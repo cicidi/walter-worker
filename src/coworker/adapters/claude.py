@@ -154,13 +154,24 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
     the user's config for ever, because removing entries risks deleting ones
     the user added. Remembering what we wrote separates the two: we prune our
     own, and leave everything else untouched.
+
+    Only the `mcpServers` key is ours. `~/.claude.json` is Claude Code's own
+    state file (projects, usage counters, onboarding); every other key is
+    written back as it was read. A file that does not hold a JSON object is
+    left alone: Claude Code rewrites its file about once a minute, and a read
+    that lands in the middle of a write must not replace it.
     """
-    existing_mcp = {}
+    doc: dict = {}
     if mcp_path.exists():
         try:
-            existing_mcp = json.loads(mcp_path.read_text(encoding="utf-8")).get("mcpServers", {})
-        except (json.JSONDecodeError, KeyError):
-            pass
+            doc = json.loads(mcp_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            doc = None
+        if not isinstance(doc, dict):
+            return [f"  [warn] MCP sync skipped: {mcp_path} does not hold a JSON object; left untouched"]
+    servers = doc.get("mcpServers")
+    existing_mcp = dict(servers) if isinstance(servers, dict) else {}
+    before = dict(existing_mcp)
 
     ours = {}
     for server in config.mcp:
@@ -184,8 +195,8 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
             removed.append(name)
 
     merged = {**existing_mcp, **ours}  # our entries win on name collision
-    mcp_doc = {"mcpServers": merged}
-    _write_json_atomic(mcp_path, mcp_doc)
+    if merged != before:
+        _write_json_atomic(mcp_path, {**doc, "mcpServers": merged})
     _save_managed_mcp(mcp_path, ours)
 
     added = [k for k in ours if k not in existing_mcp]
