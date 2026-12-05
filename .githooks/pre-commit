@@ -13,7 +13,7 @@ get_version() {
     local target="$1"
     if [[ "$target" == "HEAD:"* ]]; then
         local ref="${target#HEAD:}"
-        git show "HEAD:$ref" 2>/dev/null | grep -m1 '^version:' | sed 's/version: *//' | xargs
+        grep -m1 '^version:' <(git show "HEAD:$ref" 2>/dev/null) | sed 's/version: *//' | xargs
     else
         grep -m1 '^version:' "$target" 2>/dev/null | sed 's/version: *//' | xargs
     fi
@@ -36,7 +36,7 @@ for f in $STAGED_SKILLS; do
     fi
 
     # If content is unchanged vs HEAD, skip (version unchanged is fine)
-    if git diff --cached "$f" 2>/dev/null | grep -qv '^[+-]version:' || true; then
+    if grep -qv '^[+-]version:' <(git diff --cached "$f" 2>/dev/null) || true; then
         # Content beyond version changed — version must also change
         if [[ "$old_ver" == "$new_ver" ]]; then
             echo "ERROR: $f — body changed but version not bumped (was $old_ver)"
