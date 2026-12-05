@@ -279,7 +279,7 @@ def classify_sections(
                         cat = CONFLICT
                         # The base says which lines are the user's own.
                         theirs = set(_user_added_lines(s.body, base_by_key[key].body))
-                        at_risk = [l for l in _user_added_lines(s.body, fut.body) if l in theirs]
+                        at_risk = [line for line in _user_added_lines(s.body, fut.body) if line in theirs]
                 else:
                     user_only = _user_added_lines(s.body, fut.body)
                     template_only = _user_added_lines(fut.body, s.body)
