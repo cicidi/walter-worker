@@ -81,7 +81,7 @@ SKEOF
   # name older wording ("Question Requirement"), which the template no longer
   # has, so the checks had been failing on stale strings.
   grep -q "Ask and Confirm Before Coding" "$HOME/.claude/CLAUDE.md"
-  grep -q "clarifying questions to confirm scope" "$HOME/.claude/CLAUDE.md"
+  grep -q "Act when you are over 80% confident" "$HOME/.claude/CLAUDE.md"
 }
 
 @test "a created CLAUDE.md gets a merge base, claimed for uninstall" {
