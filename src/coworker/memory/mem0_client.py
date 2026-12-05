@@ -185,6 +185,7 @@ class Mem0Client:
         top_k: int = 10,
         user_id: str = "default",
         min_score: float = 0.0,
+        track_use: bool = True,
     ) -> list[dict]:
         """Search memory entries using hybrid retrieval.
 
@@ -194,6 +195,9 @@ class Mem0Client:
             top_k: Maximum number of results.
             user_id: User ID filter (mem0 v2 requires user_id/agent_id/run_id).
             min_score: Minimum relevance score (0.0 = no filter).
+            track_use: Count each returned entry as used. Pass False for a
+                lookup that is not a recall, such as the duplicate check
+                before a lesson is stored.
 
         Returns:
             List of memory entry dicts (empty list on error or no results).
@@ -218,7 +222,7 @@ class Mem0Client:
                 results_list = [r for r in results_list if r.get("score", 0) >= min_score]
 
             # Auto-increment use_count for retrieved entries (W-5, C-5)
-            for entry in results_list:
+            for entry in results_list if track_use else []:
                 try:
                     meta = entry.get("metadata", {})
                     current_count = int(meta.get("use_count", 0))
