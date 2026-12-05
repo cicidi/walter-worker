@@ -79,7 +79,7 @@ Before implementing:
 **When user asks to fix an issue and it's in walter-worker itself, invoke the `walter-worker-fix` skill.**
 
 - Analyze: is the issue in walter-worker source code (not just usage/config)?
-- If yes: edit walter-worker source files, run tests, commit, push, then invoke `walter-worker-upgrade` to distribute.
+- If yes: edit walter-worker source files, run tests, commit on a branch, open a pull request, then distribute once it is merged.
 - Dogfood: the fix workflow applies walter-worker's own tools to itself.
 ## 0. Golden Rule: Think → Ask only when it matters → Act
 
