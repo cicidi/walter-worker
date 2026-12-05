@@ -13,6 +13,9 @@ CLAUDE_GLOBAL_DIR = Path.home() / ".claude"
 CLAUDE_GLOBAL_SETTINGS = CLAUDE_GLOBAL_DIR / "settings.json"
 CLAUDE_GLOBAL_SKILLS = CLAUDE_GLOBAL_DIR / "skills"
 CLAUDE_GLOBAL_MCP = Path.home() / ".claude.json"
+# walter-worker's own skills, in the repo next to src/. Absent when the package
+# is installed from a wheel; sync then installs the central copies as they are.
+BUNDLED_SKILLS = Path(__file__).resolve().parents[3] / "skills"
 
 STATIC_START = "<!-- COWORKER:STATIC START -->"
 STATIC_END = "<!-- COWORKER:STATIC END -->"
@@ -197,6 +200,26 @@ def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:
     return actions
 
 
+def _refresh_bundled_copy(name: str, central: Path) -> bool:
+    """Bring the central copy of one of walter-worker's own skills up to date.
+
+    ~/.coworker/skills/ holds a copy of each of these skills that was made once
+    and never updated, and sync installs from that copy. The repo is where the
+    skills are edited, so its files replace the copy's. Returns True when a
+    file changed.
+    """
+    source = BUNDLED_SKILLS / name
+    if not (source / "SKILL.md").is_file() or not central.is_dir():
+        return False
+    changed = False
+    for f in source.iterdir():
+        target = central / f.name
+        if f.is_file() and not (target.is_file() and target.read_bytes() == f.read_bytes()):
+            shutil.copy2(f, target)
+            changed = True
+    return changed
+
+
 def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     """Sync coworker config to Claude Code. Returns list of actions taken."""
     actions = []
@@ -272,6 +295,10 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
         if not skill_path.is_absolute():
             base = project_dir or (Path.home() / ".coworker")
             skill_path = base / skill.path
+            if not project_dir and _refresh_bundled_copy(skill.name, skill_path):
+                actions.append(
+                    f"  refreshed '{skill.name}' from {BUNDLED_SKILLS / skill.name}"
+                )
         if not skill_path.exists():
             actions.append(f"  [warn] skill path not found: {skill_path}")
             continue

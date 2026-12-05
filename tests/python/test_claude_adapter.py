@@ -1167,3 +1167,65 @@ def test_sync_leaves_a_linked_skill_alone(tmp_path, monkeypatch):
     assert (repo_skill / "SKILL.md").read_text() == "# current"
     assert any("linked" in a and "left alone" in a for a in actions)
     assert not any("installed skill 'linked'" in a for a in actions)
+
+
+def _global_sync_home(tmp_path, monkeypatch):
+    """Point a global sync at tmp_path: ~/.claude, ~/.coworker and the repo skills."""
+    claude_dir = tmp_path / ".claude"
+    claude_dir.mkdir()
+    settings = claude_dir / "settings.json"
+    settings.write_text("{}")
+    skills_dir = claude_dir / "skills"
+    skills_dir.mkdir()
+    bundled = tmp_path / "repo" / "skills"
+    bundled.mkdir(parents=True)
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_DIR", claude_dir)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SETTINGS", settings)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SKILLS", skills_dir)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_MCP", tmp_path / ".claude.json")
+    monkeypatch.setattr(claude, "BUNDLED_SKILLS", bundled)
+    monkeypatch.setattr(claude.backup, "snapshot", lambda files, tag: None)
+    return skills_dir, bundled
+
+
+def test_sync_installs_the_repo_version_of_its_own_skill(tmp_path, monkeypatch):
+    """The central copy of a skill the repo ships is brought up to date first.
+
+    ~/.coworker/skills/ held copies made in August. Sync installed those, so a
+    skill edited in the repo since then reached ~/.claude/skills/ in its old form.
+    """
+    skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
+    (bundled / "own").mkdir()
+    (bundled / "own" / "SKILL.md").write_text("# current")
+    central = tmp_path / ".coworker" / "skills" / "own"
+    central.mkdir(parents=True)
+    (central / "SKILL.md").write_text("# old")
+
+    config = CoworkerConfig(skills=[Skill(name="own", path="skills/own")])
+    actions = claude.sync(config)
+
+    assert (skills_dir / "own" / "SKILL.md").read_text() == "# current"
+    assert (central / "SKILL.md").read_text() == "# current"
+    assert any("refreshed 'own'" in a for a in actions)
+
+    again = claude.sync(config)
+    assert not any("refreshed" in a for a in again), "nothing left to refresh"
+
+
+def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeypatch):
+    """A skill kept only in ~/.coworker/skills/ is installed from there, untouched."""
+    skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
+    (bundled / "own").mkdir()
+    (bundled / "own" / "SKILL.md").write_text("# another skill")
+    central = tmp_path / ".coworker" / "skills" / "mine"
+    central.mkdir(parents=True)
+    (central / "SKILL.md").write_text("# written by the user")
+
+    config = CoworkerConfig(skills=[Skill(name="mine", path="skills/mine")])
+    actions = claude.sync(config)
+
+    assert (skills_dir / "mine" / "SKILL.md").read_text() == "# written by the user"
+    assert (central / "SKILL.md").read_text() == "# written by the user"
+    assert not any("refreshed" in a for a in actions)
