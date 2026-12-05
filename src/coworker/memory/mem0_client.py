@@ -124,14 +124,24 @@ class Mem0Client:
         run_id: str | None = None,
         metadata: dict | None = None,
         max_retries: int = 3,
+        infer: bool = True,
     ) -> str:
         """Add a memory entry. Retries with exponential backoff on failure.
+
+        With `infer` (mem0's default) mem0 runs its own model over the text
+        and stores what that model writes. The text goes in as a user message,
+        so the result is phrased as something the user said or prefers: a plain
+        lesson such as "save the page with curl, then grep -n" came back as
+        "User prefers to save pages with curl". Pass infer=False to store text
+        that is already a finished lesson exactly as written.
 
         Returns:
             The mem0 entry ID string.
         """
         messages = [{"role": "user", "content": memory}]
         kwargs: dict = {"messages": messages, "user_id": user_id}
+        if not infer:
+            kwargs["infer"] = False
         if agent_id:
             kwargs["agent_id"] = agent_id
         if run_id:
