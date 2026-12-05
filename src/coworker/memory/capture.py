@@ -214,6 +214,8 @@ def process_turn(
         # Store lessons in mem0
         for lesson in lessons:
             try:
+                if _seen_before(mem0_client, lesson["memory"], session_id):
+                    continue
                 mem0_client.add(
                     memory=lesson["memory"],
                     user_id="default",
@@ -315,6 +317,8 @@ def process_session_end(
         stored = 0
         for lesson in lessons:
             try:
+                if _seen_before(mem0_client, lesson["memory"], session_id):
+                    continue
                 mem0_client.add(
                     memory=lesson["memory"],
                     user_id="default",
@@ -392,6 +396,36 @@ def process_session_end(
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+
+# Search score at or above which a new lesson counts as one already stored.
+# Measured on the live store: copies and near-copies of a lesson score 0.97 or
+# more, two different lessons on one topic score about 0.90.
+DUPLICATE_SCORE = 0.97
+
+
+def _seen_before(mem0_client, text: str, session_id: str) -> bool:
+    """Say whether a lesson with this wording is already stored.
+
+    When it is, the stored lesson records this session in `seen_sessions`, so
+    how often a lesson comes back stays visible. Any failure counts as "not
+    seen": storing a duplicate costs less than losing a lesson.
+    """
+    try:
+        found = mem0_client.search(query=text, top_k=1, track_use=False)
+        if not isinstance(found, list) or not found:
+            return False
+        match = found[0]
+        if float(match.get("score", 0)) < DUPLICATE_SCORE:
+            return False
+        meta = match.get("metadata") or {}
+        sessions = list(meta.get("seen_sessions") or [])
+        if session_id not in sessions and session_id != meta.get("source_session"):
+            mem0_client.update(match["id"], metadata={"seen_sessions": sessions + [session_id]})
+        return True
+    except Exception as exc:
+        logger.debug("duplicate check failed, storing the lesson: %s", exc)
+        return False
 
 
 def _load_reply(content: str) -> dict:

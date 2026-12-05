@@ -276,6 +276,14 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
             actions.append(f"  [warn] skill path not found: {skill_path}")
             continue
         dest = skills_dir / skill.name
+        if dest.is_symlink():
+            # The installer links this folder to the skill's source. Copying
+            # into it writes through the link and replaced the source's
+            # SKILL.md with the older central copy.
+            actions.append(
+                f"  skill '{skill.name}' is linked to {dest.resolve()} — left alone"
+            )
+            continue
         dest.mkdir(parents=True, exist_ok=True)
         if skill_path.is_dir():
             for f in skill_path.iterdir():
