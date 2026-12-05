@@ -1107,9 +1107,40 @@ def feature():
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--role", default="peer", help="Project role: upstream|downstream|peer")
 @click.option("--branch", "-b", "branches", default="main", help="Branches (comma-separated)")
-def feature_start(name, description, proj_dir, role, branches):
-    """Quick-start: create, add project, and activate in one step."""
+@click.option(
+    "--worktree/--no-worktree", "use_worktree", default=True,
+    help="Give the feature its own git worktree beside the project (default: yes, when the project is a git checkout)",
+)
+def feature_start(name, description, proj_dir, role, branches, use_worktree):
+    """Quick-start: create, add project, and activate in one step.
+
+    In a git checkout the feature gets its own worktree at
+    <project>-worktrees/<name> on branch feat/<name>, and is activated there;
+    the original checkout is left as it is.
+    """
+    from .config import _validate_feature_name
+    from .features.worktree import ensure_worktree, main_checkout
+
     pd = Path(proj_dir) if proj_dir else Path.cwd()
+
+    try:
+        _validate_feature_name(name)
+    except ValueError as e:
+        console.print(f"[red]{e}[/red]")
+        return
+
+    # The catalog lists the original checkout, also when started from a worktree.
+    origin_dir = main_checkout(pd) or pd
+    target = pd
+    if use_worktree:
+        try:
+            made = ensure_worktree(pd, name)
+        except RuntimeError as e:
+            console.print(f"[yellow]No worktree ({e}); activating in {pd}.[/yellow]")
+            made = None
+        if made:
+            target, message = made
+            console.print(f"  [green]✓[/green] {message}")
 
     def _project_name(pp: Path) -> str:
         """Resolve a directory to a catalog project name, falling back to basename."""
@@ -1121,7 +1152,7 @@ def feature_start(name, description, proj_dir, role, branches):
             pass
         return pp.name
 
-    mgr = FeatureManager(project_dir=pd)
+    mgr = FeatureManager(project_dir=target)
 
     try:
         mgr.create(name, description)
@@ -1134,7 +1165,7 @@ def feature_start(name, description, proj_dir, role, branches):
     # Always add the current (or -p specified) project
     config = load_feature(name)
     if config:
-        proj_name = _project_name(pd)
+        proj_name = _project_name(origin_dir)
         if not any(p.name == proj_name for p in config.projects):
             branch_list = [b.strip() for b in branches.split(",") if b.strip()]
             config.projects.append(
@@ -1155,6 +1186,8 @@ def feature_start(name, description, proj_dir, role, branches):
         # and returning made the command exit 0, so `feature activate nope`
         # read as success to anything scripting it.
         raise click.ClickException(str(e))
+    if target != pd:
+        console.print(f"  Open sessions for this feature in [bold]{target}[/bold]")
 
 
 @feature.command("create")

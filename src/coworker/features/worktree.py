@@ -1,0 +1,96 @@
+"""One git worktree per feature.
+
+The project's own checkout stays on its default branch. Each feature gets a
+copy beside it, on its own branch:
+
+    ~/project/app/                    the original checkout
+    ~/project/app-worktrees/<feature>/    branch feat/<feature>
+
+Sessions that share one checkout switch branches under each other. A worktree
+per feature gives every piece of work its own folder, its own branch and its
+own CLAUDE.local.md, while paths that point at the original keep working.
+"""
+from __future__ import annotations
+
+import shutil
+import subprocess
+from pathlib import Path
+
+
+def _git(cwd: Path, *args: str, timeout: int = 60) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args], capture_output=True, text=True, timeout=timeout
+    )
+
+
+def main_checkout(project_dir: Path) -> Path | None:
+    """The original checkout that `project_dir` belongs to, or None.
+
+    `project_dir` must itself be the top folder of a checkout (the original or
+    one of its worktrees). A subfolder of some larger repository is not a
+    project of its own, so it gets no worktree.
+    """
+    project_dir = Path(project_dir).resolve()
+    top = _git(project_dir, "rev-parse", "--show-toplevel")
+    if top.returncode != 0 or Path(top.stdout.strip()).resolve() != project_dir:
+        return None
+    common = _git(project_dir, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    if common.returncode != 0:
+        return None
+    git_dir = Path(common.stdout.strip())
+    return git_dir.parent if git_dir.name == ".git" else None
+
+
+def worktree_dir(main: Path, feature: str) -> Path:
+    return main.parent / f"{main.name}-worktrees" / feature
+
+
+def _base_ref(main: Path) -> str:
+    """Where a new feature branch starts: the remote's default branch when
+    there is one, else whatever the original checkout has checked out."""
+    if _git(main, "remote", "get-url", "origin").returncode == 0:
+        try:
+            _git(main, "fetch", "--quiet", "origin", timeout=30)
+        except subprocess.TimeoutExpired:
+            pass
+        head = _git(main, "symbolic-ref", "--quiet", "--short", "refs/remotes/origin/HEAD")
+        if head.returncode == 0 and head.stdout.strip():
+            return head.stdout.strip()
+    return "HEAD"
+
+
+def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
+    """Make sure the feature has its worktree; return (path, what happened).
+
+    Returns None when `project_dir` is not a git checkout with at least one
+    commit. Raises RuntimeError when git refuses, for example because the
+    branch is checked out somewhere else.
+    """
+    main = main_checkout(Path(project_dir))
+    if main is None:
+        return None
+    if _git(main, "rev-parse", "--verify", "--quiet", "HEAD").returncode != 0:
+        return None
+
+    target = worktree_dir(main, feature)
+    branch = f"feat/{feature}"
+    if (target / ".git").exists():
+        return target, f"worktree already at {target}"
+
+    target.parent.mkdir(parents=True, exist_ok=True)
+    has_branch = (
+        _git(main, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0
+    )
+    if has_branch:
+        made = _git(main, "worktree", "add", str(target), branch)
+    else:
+        made = _git(main, "worktree", "add", "-b", branch, str(target), _base_ref(main))
+    if made.returncode != 0:
+        raise RuntimeError(made.stderr.strip() or "git worktree add failed")
+
+    # CLAUDE.local.md is not tracked, so git does not carry it over. Start the
+    # worktree from the original's copy to keep the project notes it holds.
+    local_md = main / "CLAUDE.local.md"
+    if local_md.exists() and not (target / "CLAUDE.local.md").exists():
+        shutil.copy2(local_md, target / "CLAUDE.local.md")
+    return target, f"created worktree {target} on branch {branch}"
