@@ -1,6 +1,6 @@
 ---
 name: dashboard
-version: 0.1.1
+version: 0.1.2
 description: |
   Use when viewing analytics, starting the web dashboard, importing session
   data, or managing the analytics daemon. Use when the user asks for
@@ -75,7 +75,7 @@ Open http://localhost:8099 in a browser after starting. Pages:
   browser for stored lessons.
 - **Sessions**, **Tools and skills**, **Files**, **Projects** — explorers with
   expandable rows.
-- **Rules** — the standing rules in `~/.coworker/rules.yaml`, each with an on/off switch. The rules that are on are written into `CLAUDE.local.md` when a feature is started or activated.
+- **Rules** — the standing rules in `~/.coworker/rules.yaml`, each with an on/off switch. The rules that are on are written into `CLAUDE.local.md` when a feature is started or activated, and a switch changed on the page is written at once into every project folder and worktree that has an active feature.
 - **Evolution** — agent-written skills and drafts awaiting review.
 - **Data health** — how much of each field is actually recorded.
 
