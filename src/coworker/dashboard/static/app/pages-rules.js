@@ -22,7 +22,8 @@ function toggle(rule, onChange) {
         rule.enabled = saved.enabled;
         btn.setAttribute("aria-checked", String(rule.enabled));
         btn.setAttribute("aria-label", (rule.enabled ? "Disable: " : "Enable: ") + rule.text);
-        msg.textContent = "";
+        const n = (saved.synced || []).length;
+        msg.textContent = n ? `Written to ${n} folder${n === 1 ? "" : "s"}` : "";
         onChange();
       } catch (err) {
         msg.textContent = "Not saved: " + err.message;
@@ -61,7 +62,7 @@ export async function rulesPage() {
       h("div", null, h("dt", null, "Rules file"), h("dd", { class: "ledger-path" }, h("code", null, data.path)))),
     h("div", { class: "findings" },
       finding(null, "Starting or activating a feature writes the rules that are ", strong("on"), " into that folder's CLAUDE.local.md."),
-      finding(null, "A switch changed here reaches a folder the next time its feature is activated: ", h("code", null, "coworker feature activate <name>"), ".")),
+      finding(null, "A switch changed here is written at once into every project folder and worktree that has an active feature. A session that is already open keeps its old rules until it is restarted.")),
     rules.length ? groups : empty("No rules yet.", "Add them to the rules file; each needs an id and a text."),
     note("Keep the list short. A rule belongs here only when it is a real habit, a firm requirement, or a safety measure."));
 }

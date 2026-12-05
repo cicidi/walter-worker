@@ -354,6 +354,38 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
     return updated.rstrip() + "\n", sum(1 for r in rules if r.enabled)
 
 
+_FEATURE_MARK = re.compile(r"<!-- FEATURE:\S+ START -->")
+
+
+def sync_rules() -> list[str]:
+    """Rewrite the rules block in every folder that already takes the rules.
+
+    A folder takes the rules when its CLAUDE.local.md has an active feature or
+    a rules block. The folders looked at are each catalog project's checkout
+    and that repo's worktrees. Returns the files that changed.
+    """
+    from ..config import load_project_catalog
+    from ..features.worktree import checkouts
+    from ..rules import RULES_START
+
+    changed: list[str] = []
+    seen: set[Path] = set()
+    for project in load_project_catalog().projects:
+        for folder in checkouts(Path(project.local_path).expanduser()):
+            target = folder / "CLAUDE.local.md"
+            if target in seen or not target.is_file():
+                continue
+            seen.add(target)
+            content = target.read_text()
+            if RULES_START not in content and not _FEATURE_MARK.search(content):
+                continue
+            updated, _ = _apply_rules_block(content)
+            if updated != content:
+                target.write_text(updated)
+                changed.append(str(target))
+    return changed
+
+
 def remove_feature(project_dir: Path | None = None) -> list[str]:
     actions = []
     target = _resolve_local_md(project_dir)

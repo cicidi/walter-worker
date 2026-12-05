@@ -685,13 +685,15 @@ def api_v2_rules():
 
 @app.post("/api/v2/rules/{rule_id}", dependencies=[RequireDashboard])
 def api_v2_rule_set(rule_id: str, enabled: bool):
-    """Switch one rule on or off."""
+    """Switch one rule on or off and write the change into the folders that take the rules."""
+    from coworker.adapters.claude import sync_rules
     from coworker.rules import set_enabled
 
     try:
-        return set_enabled(rule_id, enabled).model_dump()
+        rule = set_enabled(rule_id, enabled)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found")
+    return {**rule.model_dump(), "synced": sync_rules()}
 
 
 class RevalidatedStatic(StaticFiles):

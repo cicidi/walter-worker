@@ -41,6 +41,22 @@ def main_checkout(project_dir: Path) -> Path | None:
     return git_dir.parent if git_dir.name == ".git" else None
 
 
+def checkouts(project_dir: Path) -> list[Path]:
+    """Every checkout of a repo: the original and each of its worktrees.
+
+    A folder that is not a git checkout comes back alone; a missing folder
+    gives an empty list.
+    """
+    if not project_dir.is_dir():
+        return []
+    listed = _git(project_dir, "worktree", "list", "--porcelain")
+    if listed.returncode != 0:
+        return [project_dir]
+    prefix = "worktree "
+    paths = [Path(line[len(prefix):]) for line in listed.stdout.splitlines() if line.startswith(prefix)]
+    return paths or [project_dir]
+
+
 def worktree_dir(main: Path, feature: str) -> Path:
     return main.parent / f"{main.name}-worktrees" / feature
 

@@ -222,3 +222,14 @@ def _isolate_rules_file(tmp_path, monkeypatch):
     ~/.coworker/rules.yaml and assert against whatever they have switched on.
     """
     monkeypatch.setenv("COWORKER_RULES_FILE", str(tmp_path / "rules.yaml"))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_project_catalog(tmp_path, monkeypatch):
+    """Point the project catalog at a temp path for every test.
+
+    Switching a rule rewrites CLAUDE.local.md in every catalog project. With
+    the developer's own ~/.coworker/project.yaml in reach, a test that flips a
+    switch would write its test rules into their real project folders.
+    """
+    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", tmp_path / "project.yaml")
