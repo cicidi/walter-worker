@@ -1,9 +1,16 @@
 """One git worktree per feature.
 
 The project's own checkout stays on its default branch. Each feature gets a
-copy beside it, on its own branch:
+copy beside it, on its own branch. When the original checkout already sits in
+its own `<name>-worktrees` folder, features go next to it there, named with
+the project as prefix so every folder says which project it belongs to:
 
-    ~/project/app/                    the original checkout
+    ~/project/app-worktrees/app/              the original checkout
+    ~/project/app-worktrees/app-<feature>/    branch feat/<feature>
+
+Otherwise the `-worktrees` folder is made beside the original:
+
+    ~/project/app/                        the original checkout
     ~/project/app-worktrees/<feature>/    branch feat/<feature>
 
 Sessions that share one checkout switch branches under each other. A worktree
@@ -58,6 +65,8 @@ def checkouts(project_dir: Path) -> list[Path]:
 
 
 def worktree_dir(main: Path, feature: str) -> Path:
+    if main.parent.name == f"{main.name}-worktrees":
+        return main.parent / f"{main.name}-{feature}"
     return main.parent / f"{main.name}-worktrees" / feature
 
 

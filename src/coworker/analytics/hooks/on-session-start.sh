@@ -54,6 +54,11 @@ if os.path.isfile(local_md):
         m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
     name = m.group(1) if m else None
 sid = os.environ["SID"]
+parent, base = os.path.split(project.rstrip("/"))
+if os.path.basename(parent) == base + "-worktrees":
+    wt_at = f"{parent}/{base}-<name>"
+else:
+    wt_at = project.rstrip("/") + "-worktrees/<name>"
 if name:
     msg = f"Session {sid}. Feature: {name} (from {local_md})."
 else:
@@ -66,7 +71,7 @@ else:
         "list the existing ones with coworker feature list and suggest a name "
         "based on the folder. On a new name run "
         f"coworker feature start <name> -p {project}; in a git checkout this "
-        f"makes a worktree at {project}-worktrees/<name> with its own "
+        f"makes a worktree at {wt_at} with its own "
         "CLAUDE.local.md, and the next session belongs in that folder. On an "
         f"existing one run coworker feature activate <name> -p {project}, "
         f"which writes {local_md}. Tell the user to restart the session "

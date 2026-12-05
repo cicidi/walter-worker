@@ -243,3 +243,12 @@ _system() {
   [[ "$ctx" == *"Session sess1"* ]]
   [[ "$ctx" == *"could not be read"* ]]
 }
+
+@test "points a new feature beside an original that sits in its -worktrees folder" {
+  nested="$HOME/project/demo-worktrees/demo"
+  mkdir -p "$nested"
+  _run_hook "$nested"
+  ctx="$(_context)"
+  [[ "$ctx" == *"worktree at $HOME/project/demo-worktrees/demo-<name>"* ]]
+  [[ "$ctx" != *"demo-worktrees/demo-worktrees"* ]]
+}
