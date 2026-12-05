@@ -52,6 +52,16 @@ def _get_skill_threshold() -> int:
 # Prompts
 # ---------------------------------------------------------------------------
 
+LESSON_RULES = """Rules for every lesson:
+- A lesson must still be useful in a different session. Leave out one-off facts:
+  counts, dates, branch names, test totals, what this session happened to do.
+- Write the lesson as a plain statement of the rule or the fact.
+- Say the user requires, prefers or decided something only when the user said so
+  in their own words in the transcript. What the assistant chose to do is not the
+  user's rule: describe it as an approach that worked, without naming the user.
+- A session with no real task (only startup messages, a greeting, a model check)
+  has no lessons: return an empty list."""
+
 EXTRACTION_PROMPT = """You are extracting reusable knowledge from an AI coding session.
 
 Given the current tool event and recent conversation context, extract:
@@ -63,6 +73,8 @@ Rules:
 - "git status", simple reads, echoing values → never extract.
 - MCP errors with workarounds, project-specific conventions, repeated patterns → extract.
 - If existing lessons on the same topic already cover this, skip it.
+
+""" + LESSON_RULES + """
 
 Existing lessons on related topics:
 {existing_lessons}
@@ -86,6 +98,8 @@ Read the full session transcript and produce:
 1. Lessons learned — patterns, pitfalls, conventions, workarounds discovered in this session.
    - Do NOT repeat lessons that were already captured during individual turns.
    - Focus on cross-turn patterns that only emerge from the full session view.
+
+""" + LESSON_RULES + """
 
 2. Skill candidates — if any task pattern in this session is reusable, describe it as a skill.
    - A skill-worthy task must involve >= 10 tool calls.
@@ -216,6 +230,9 @@ def process_turn(
                         "use_count": 0,
                         "last_used": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     },
+                    # The extraction model already wrote the lesson; mem0's own
+                    # rewrite turned every one into "User prefers ...".
+                    infer=False,
                 )
             except Exception as exc:
                 logger.error("Failed to store lesson in mem0: %s", exc)
@@ -289,7 +306,7 @@ def process_session_end(
             max_tokens=4000,
             response_format={"type": "json_object"},
         )
-        data = json.loads(response.content)
+        data = _load_reply(response.content)
         lessons = data.get("lessons", [])
         skill_candidates = data.get("skill_candidates", [])
         ms = int((time.time() - start) * 1000)
@@ -314,6 +331,9 @@ def process_session_end(
                         "use_count": 0,
                         "last_used": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
                     },
+                    # The extraction model already wrote the lesson; mem0's own
+                    # rewrite turned every one into "User prefers ...".
+                    infer=False,
                 )
                 stored += 1
             except Exception as exc:
@@ -372,6 +392,40 @@ def process_session_end(
 # ---------------------------------------------------------------------------
 # Internal helpers
 # ---------------------------------------------------------------------------
+
+
+def _load_reply(content: str) -> dict:
+    """Parse the session-end reply, keeping what arrived when it was cut off.
+
+    The reply is one JSON object with the lessons first. When the model stops
+    mid-string the whole object fails to parse, and about a third of all
+    captures were lost that way. The lessons that did arrive complete are still
+    good, so read them one by one up to the break. A reply with no complete
+    lesson raises the original error.
+    """
+    try:
+        return json.loads(content)
+    except json.JSONDecodeError as exc:
+        start = content.find("[", content.find('"lessons"'))
+        if '"lessons"' not in content or start < 0:
+            raise
+        decoder = json.JSONDecoder()
+        lessons: list = []
+        pos = start + 1
+        while True:
+            while pos < len(content) and content[pos] in " \t\r\n,":
+                pos += 1
+            if pos >= len(content) or content[pos] != "{":
+                break
+            try:
+                item, pos = decoder.raw_decode(content, pos)
+            except json.JSONDecodeError:
+                break
+            lessons.append(item)
+        if not lessons:
+            raise
+        logger.warning("session-end reply was cut off (%s); kept %d complete lesson(s)", exc, len(lessons))
+        return {"lessons": lessons}
 
 
 def _append_state_delta(state_dir: str, delta: str) -> None:

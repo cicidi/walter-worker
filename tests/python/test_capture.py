@@ -278,3 +278,92 @@ class TestSessionEndErrorIsAudited:
                                     transcript_path=str(t), audit_dir=str(tmp_path))
         line = (tmp_path / "audit.log").read_text()
         assert 'error reason="RuntimeError: provider said 429"' in line
+
+
+class TestLessonsAreStoredAsWritten:
+    """mem0's own rewrite turned every lesson into "User prefers ...".
+
+    The text reaches mem0 as a user message, so its inference model phrased the
+    result as the user's wish. Measured on 2026-12-05: 2,392 of 2,595 stored
+    lessons were attributed to the user. Capture now stores the lesson text
+    exactly as the extraction model wrote it.
+    """
+
+    def _run(self, tmp_path, content):
+        from coworker.memory import capture
+        from coworker.memory.llm import LLMResponse
+
+        transcript = tmp_path / "t.txt"
+        transcript.write_text("x" * 600)
+        calls = []
+
+        class _Mem0:
+            def add(self, **kw):
+                calls.append(kw)
+                return "m"
+
+        class _LLM:
+            def chat(self, messages, **kw):
+                return LLMResponse(content=content, model="f", provider="f")
+
+        result = capture.process_session_end(
+            mem0_client=_Mem0(), llm_client=_LLM(), session_id="s1", transcript_path=str(transcript)
+        )
+        return result, calls
+
+    def test_session_end_lessons_skip_mem0_inference(self, tmp_path):
+        import json as _json
+
+        reply = _json.dumps({"lessons": [{"memory": "Quote globs in zsh.", "type": "lesson"}]})
+        result, calls = self._run(tmp_path, reply)
+        assert result.error is None
+        assert [c["memory"] for c in calls] == ["Quote globs in zsh."]
+        assert calls[0]["infer"] is False
+
+    def test_the_client_passes_infer_false_through(self):
+        from unittest.mock import MagicMock
+
+        from coworker.memory.mem0_client import Mem0Client
+
+        memory = MagicMock()
+        memory.add.return_value = {"results": [{"id": "m1", "memory": "x", "event": "ADD"}]}
+        client = Mem0Client.__new__(Mem0Client)
+        client._memory = memory
+        assert client.add(memory="x", infer=False) == "m1"
+        assert memory.add.call_args.kwargs["infer"] is False
+        client.add(memory="x")
+        assert "infer" not in memory.add.call_args.kwargs
+
+    def test_the_prompts_carry_the_lesson_rules(self):
+        from coworker.memory import capture
+
+        for prompt in (capture.EXTRACTION_PROMPT, capture.SESSION_END_PROMPT):
+            assert "only when the user said so" in prompt
+            assert "one-off facts" in prompt
+        # EXTRACTION_PROMPT goes through str.format, so the rules must not add braces.
+        assert "{" not in capture.LESSON_RULES
+
+
+class TestACutOffReplyKeepsItsCompleteLessons:
+    """About a third of captures failed on "Unterminated string": the reply
+    stopped mid-way and the whole object was thrown out."""
+
+    def test_complete_lessons_before_the_break_are_stored(self, tmp_path):
+        reply = (
+            '{"lessons": [{"memory": "First lesson.", "type": "lesson"}, '
+            '{"memory": "Second lesson.", "type": "convention"}, {"memory": "Third less'
+        )
+        result, calls = TestLessonsAreStoredAsWritten()._run(tmp_path, reply)
+        assert result.error is None
+        assert [c["memory"] for c in calls] == ["First lesson.", "Second lesson."]
+        assert result.reconciled == 2
+
+    def test_a_reply_with_no_complete_lesson_is_still_an_error(self, tmp_path):
+        result, calls = TestLessonsAreStoredAsWritten()._run(tmp_path, '{"lessons": [{"memory": "Fir')
+        assert result.error and "Unterminated" in result.error
+        assert calls == []
+
+    def test_a_reply_that_is_not_json_is_still_an_error(self, tmp_path):
+        result, calls = TestLessonsAreStoredAsWritten()._run(tmp_path, "sorry, no")
+        assert result.error
+        assert calls == []
