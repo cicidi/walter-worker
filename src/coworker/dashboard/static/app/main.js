@@ -3,6 +3,7 @@ import { h, empty } from "./ui.js";
 import { overview, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
+import { rulesPage } from "./pages-rules.js";
 
 const PAGES = [
   { path: "", label: "Overview", render: overview, filtered: true },
@@ -12,6 +13,7 @@ const PAGES = [
   { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true },
   { path: "files", label: "Files", render: filesPage, filtered: true },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true },
+  { path: "rules", label: "Rules", render: rulesPage, filtered: false },
   { path: "evolution", label: "Evolution", render: evolutionPage, filtered: false },
   { path: "health", label: "Data health", render: healthPage, filtered: false },
 ];

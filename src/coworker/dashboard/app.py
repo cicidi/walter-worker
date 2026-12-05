@@ -669,6 +669,31 @@ def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str =
     return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit)
 
 
+@app.get("/api/v2/rules")
+def api_v2_rules():
+    """The standing rules, with where the file lives."""
+    from coworker.rules import load_rules, rules_path
+
+    rules = load_rules()
+    return {
+        "path": str(rules_path()),
+        "total": len(rules),
+        "enabled": sum(1 for r in rules if r.enabled),
+        "rules": [r.model_dump() for r in rules],
+    }
+
+
+@app.post("/api/v2/rules/{rule_id}", dependencies=[RequireDashboard])
+def api_v2_rule_set(rule_id: str, enabled: bool):
+    """Switch one rule on or off."""
+    from coworker.rules import set_enabled
+
+    try:
+        return set_enabled(rule_id, enabled).model_dump()
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found")
+
+
 class RevalidatedStatic(StaticFiles):
     """Static files the browser must revalidate before reuse.
 

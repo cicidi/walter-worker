@@ -1,0 +1,121 @@
+"""Standing rules: the file, the CLAUDE.local.md block, and the dashboard switch."""
+from __future__ import annotations
+
+import pytest
+from coworker import rules as rules_mod
+from coworker.adapters.claude import inject_feature
+from coworker.dashboard.app import app
+from coworker.models import FeatureConfig
+from coworker.rules import (
+    RULES_END,
+    RULES_START,
+    Rule,
+    build_rules_block,
+    load_rules,
+    save_rules,
+    set_enabled,
+)
+from fastapi.testclient import TestClient
+
+HEADERS = {"X-Coworker-Dashboard": "1"}
+
+
+@pytest.fixture
+def two_rules():
+    save_rules([
+        Rule(id="explicit-add", text="Stage explicit paths only.", category="safety", enabled=True),
+        Rule(id="new-file", text="Write derived content to a new file.", category="habit", enabled=False),
+    ])
+
+
+def test_a_missing_file_means_no_rules():
+    assert load_rules() == []
+    assert build_rules_block([]) is None
+
+
+def test_rules_survive_a_save_and_load(two_rules):
+    loaded = load_rules()
+    assert [r.id for r in loaded] == ["explicit-add", "new-file"]
+    assert [r.enabled for r in loaded] == [True, False]
+    assert rules_mod.rules_path().read_text().startswith("# Standing rules")
+
+
+def test_set_enabled_writes_the_file(two_rules):
+    assert set_enabled("new-file", True).enabled is True
+    assert [r.enabled for r in load_rules()] == [True, True]
+
+
+def test_set_enabled_rejects_an_unknown_rule(two_rules):
+    with pytest.raises(KeyError):
+        set_enabled("no-such-rule", True)
+
+
+def test_the_block_holds_only_enabled_rules(two_rules):
+    block = build_rules_block(load_rules())
+    assert block.startswith(RULES_START) and block.endswith(RULES_END)
+    assert "Stage explicit paths only." in block
+    assert "Write derived content" not in block
+
+
+def test_activating_a_feature_writes_the_enabled_rules(two_rules, tmp_path):
+    actions = inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    text = (tmp_path / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in text
+    assert "Stage explicit paths only." in text
+    assert "Write derived content" not in text
+    assert any("1 standing rule" in a for a in actions)
+
+
+def test_activating_twice_keeps_one_block(two_rules, tmp_path):
+    inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    first = (tmp_path / "CLAUDE.local.md").read_text()
+    inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    second = (tmp_path / "CLAUDE.local.md").read_text()
+    assert second.count(RULES_START) == 1
+    assert second[second.index(RULES_START):] == first[first.index(RULES_START):]
+
+
+def test_switching_every_rule_off_removes_the_block(two_rules, tmp_path):
+    inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    set_enabled("explicit-add", False)
+    inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    text = (tmp_path / "CLAUDE.local.md").read_text()
+    assert RULES_START not in text and "Stage explicit paths only." not in text
+    assert "<!-- FEATURE:demo START -->" in text
+
+
+def test_no_rules_file_leaves_the_local_md_without_a_block(tmp_path):
+    actions = inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
+    assert RULES_START not in (tmp_path / "CLAUDE.local.md").read_text()
+    assert not any("standing rule" in a for a in actions)
+
+
+# ── Dashboard ────────────────────────────────────────────────────────────────
+
+
+def test_the_api_lists_rules_with_counts(two_rules):
+    body = TestClient(app).get("/api/v2/rules").json()
+    assert body["total"] == 2 and body["enabled"] == 1
+    assert body["path"] == str(rules_mod.rules_path())
+    assert [r["id"] for r in body["rules"]] == ["explicit-add", "new-file"]
+
+
+def test_the_api_switches_a_rule(two_rules):
+    client = TestClient(app)
+    res = client.post("/api/v2/rules/new-file?enabled=true", headers=HEADERS)
+    assert res.status_code == 200 and res.json()["enabled"] is True
+    assert [r.enabled for r in load_rules()] == [True, True]
+    res = client.post("/api/v2/rules/new-file?enabled=false", headers=HEADERS)
+    assert res.json()["enabled"] is False
+    assert [r.enabled for r in load_rules()] == [True, False]
+
+
+def test_the_switch_needs_the_dashboard_header(two_rules):
+    res = TestClient(app).post("/api/v2/rules/new-file?enabled=true")
+    assert res.status_code in (400, 403)
+    assert [r.enabled for r in load_rules()] == [True, False]
+
+
+def test_switching_an_unknown_rule_is_a_404(two_rules):
+    res = TestClient(app).post("/api/v2/rules/nope?enabled=true", headers=HEADERS)
+    assert res.status_code == 404

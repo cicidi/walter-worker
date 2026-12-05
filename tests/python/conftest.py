@@ -211,3 +211,14 @@ def _isolate_analytics_db(tmp_path, monkeypatch):
     accumulated and fails on their machine only.
     """
     monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "analytics.db"))
+
+
+@pytest.fixture(autouse=True)
+def _isolate_rules_file(tmp_path, monkeypatch):
+    """Point the standing-rules file at a temp path for every test.
+
+    Activating a feature writes the enabled rules into CLAUDE.local.md. Left
+    alone, every activation test would pick up the developer's own
+    ~/.coworker/rules.yaml and assert against whatever they have switched on.
+    """
+    monkeypatch.setenv("COWORKER_RULES_FILE", str(tmp_path / "rules.yaml"))
