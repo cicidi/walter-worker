@@ -1131,3 +1131,39 @@ class TestManagedMcpPruning:
         doc = json.loads(mcp.read_text())
         assert "shared" in doc["mcpServers"], "a user-edited entry must survive"
         assert "other" in doc["mcpServers"]
+
+
+def test_sync_leaves_a_linked_skill_alone(tmp_path, monkeypatch):
+    """A skill whose installed folder is a link to its source is not overwritten.
+
+    The installer links ~/.claude/skills/<name> to the repo. Copying the
+    central copy into that folder wrote an old SKILL.md into the repo.
+    """
+    claude_dir = tmp_path / ".claude"
+    claude_dir.mkdir()
+    settings = claude_dir / "settings.json"
+    settings.write_text("{}")
+    skills_dir = claude_dir / "skills"
+    skills_dir.mkdir()
+
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_DIR", claude_dir)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SETTINGS", settings)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_SKILLS", skills_dir)
+    monkeypatch.setattr(claude, "CLAUDE_GLOBAL_MCP", tmp_path / ".claude.json")
+    monkeypatch.setattr(claude.backup, "snapshot", lambda files, tag: None)
+
+    repo_skill = tmp_path / "repo" / "skills" / "linked"
+    repo_skill.mkdir(parents=True)
+    (repo_skill / "SKILL.md").write_text("# current")
+    (skills_dir / "linked").symlink_to(repo_skill)
+
+    old_copy = tmp_path / "central" / "linked"
+    old_copy.mkdir(parents=True)
+    (old_copy / "SKILL.md").write_text("# old")
+
+    config = CoworkerConfig(skills=[Skill(name="linked", path=str(old_copy))])
+    actions = claude.sync(config)
+
+    assert (repo_skill / "SKILL.md").read_text() == "# current"
+    assert any("linked" in a and "left alone" in a for a in actions)
+    assert not any("installed skill 'linked'" in a for a in actions)
