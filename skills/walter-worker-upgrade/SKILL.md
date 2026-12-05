@@ -1,15 +1,9 @@
 ---
 name: walter-worker-upgrade
-version: 0.1.0
-description: 'Use when updating the walter-worker installation — pulls latest code from
-
-  walter-worker and the-super-lab, updates global and project-level CLAUDE.md
-
-  with semantic merge, installs new/updated skills from both repos, re-runs
-
-  install, syncs configs to all IDE tools.
-
-  '
+version: 0.2.0
+description: 'Use when updating the walter-worker installation — pulls the latest
+  walter-worker, re-runs the installer with the saved choices, merges template
+  updates into the global CLAUDE.md, restarts the dashboard and checks the result.'
 triggers:
 - update walter-worker
 - update ai-worker
@@ -29,561 +23,193 @@ compatibility: claude-code,opencode
 
 # walter-worker-upgrade
 
-Updates the walter-worker installation end-to-end: pull latest source from
-both walter-worker and the-super-lab, semantic-merge CLAUDE.md updates
-(global + project-level), install new/updated skills from both repos into
-IDE config directories, re-run install for analytics and hooks, sync
-configs to all IDEs.
+Brings this machine's walter-worker installation up to date: the code, the
+skills, the hooks, the global CLAUDE.md and the dashboard. Two scripts and one
+command do the work; this skill says in which order to run them, what to check
+before, and what to check after.
+
+## What comes from where
+
+| Part | Source | Installed to | Installed by |
+|------|--------|--------------|--------------|
+| `coworker` code | `~/project/walter-worker/src` | nowhere — the package is an editable install that imports from this folder | a `git pull` is the upgrade |
+| walter-worker's own skills (`skills/*`) | `~/project/walter-worker/skills/` | `~/.claude/skills/<name>` and `~/.config/opencode/skills/walter-worker/` | `coworker sync` (Claude) and installer step 6 (OpenCode) |
+| the-super-lab skills (`skills/*`, `personal-skills/*`) | **the branch checked out** in `~/project/the-super-lab` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
+| Hook scripts | `src/coworker/analytics/hooks/` | `~/.coworker/analytics/hooks/` (copies) and `~/.claude/settings.json` | installer step 14 |
+| Global `~/.claude/CLAUDE.md` | `src/coworker/templates/global_claude_md.py` | merged into the existing file | `coworker upgrade` (the installer only creates the file when it is missing) |
+| Dashboard on port 8099 | its own clone at `~/.coworker/deploy/walter-worker` | — | the service pulls the clone each time it starts |
+
+Three facts that follow from this table and are easy to get wrong:
+
+- A skill folder in `~/.claude/skills/` that is a link into `~/project/walter-worker/skills/`
+  is the repo's working tree. `coworker sync` leaves such a folder alone.
+- `~/.coworker/skills/` keeps a copy of each of walter-worker's own skills.
+  `coworker sync` refreshes that copy from the repo before it installs it, so
+  the copy is never the place to edit a skill.
+- The installer deploys the-super-lab from whatever is checked out there, not
+  from `origin/master`. A branch that is behind the remote default branch
+  installs older skills.
 
 ## Process
 
-### Phase 1: Pull latest walter-worker
-
-**MUST** — find the repo, fetch, merge. If conflicts, report and stop.
-After this phase, `walter-worker/skills/` is up to date on disk.
-
-Step 1 — Locate the walter-worker repo:
+### Phase 1: Look before changing anything
 
 ```bash
-COWORKER_ROOT=$(git -C ~/project/walter-worker rev-parse --show-toplevel 2>/dev/null || echo "")
-if [[ -z "$COWORKER_ROOT" ]]; then
-  echo "walter-worker repo not found at ~/project/walter-worker"
-  exit 1
-fi
-```
+WW=~/project/walter-worker
+SL="${THE_SUPER_LAB_DIR:-$HOME/project/the-super-lab}"
 
-Step 2 — Check for local modifications first:
-
-```bash
-cd "$COWORKER_ROOT"
-if ! git diff --quiet; then
-  echo "Local changes detected:"
-  git diff --stat
-  echo ""
-fi
-```
-
-If local changes exist, ask the user: "Coworker has local changes. Stash them before merging?"
-
-Step 3 — Fetch and merge:
-
-```bash
-cd "$COWORKER_ROOT"
-git fetch origin main || git fetch upstream main 2>/dev/null
-git merge --ff-only origin/main || git merge --ff-only upstream/main 2>/dev/null || {
-  echo "Could not fast-forward. Stashing and retrying..."
-  git stash
-  git merge --ff-only origin/main || git merge --ff-only upstream/main 2>/dev/null
+default_branch() {   # the remote's default branch: master here, main elsewhere
+  git -C "$1" ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/","",$2); print $2}'
 }
-```
 
-Step 4 — Confirm the update:
+git -C "$WW" fetch origin --quiet
+DEFAULT=$(default_branch "$WW")
+echo "walter-worker: on $(git -C "$WW" rev-parse --abbrev-ref HEAD), default branch $DEFAULT"
+git -C "$WW" status --short
+git -C "$WW" log --oneline "HEAD..origin/$DEFAULT"
 
-```bash
-git log --oneline -3
-```
-
-If merge conflicts arise, report them to the user and stop. The user must resolve them manually.
-
-### Phase 2: Update Global CLAUDE.md
-
-This phase reads the current `~/.claude/CLAUDE.md`, extracts the latest
-template from `install.sh`, and performs a **semantic merge** — the AI
-understands section semantics, not just text diff.
-
-**Do NOT fabricate rules.** The "future" version comes exclusively from
-the install.sh template. The AI's job is to classify and present, not to generate.
-
-Step 1 — Read current CLAUDE.md:
-
-```bash
-cat ~/.claude/CLAUDE.md 2>/dev/null || echo "(global CLAUDE.md not found)"
-```
-
-If not found, write the template directly and skip the merge.
-
-Step 2 — Extract future template from install.sh:
-
-```bash
-cd "$COWORKER_ROOT" && python3 -c "
-import re
-with open('setup/install.sh') as f:
-    content = f.read()
-m = re.search(r\"CLAUDE_MD_CONTENT='(.*?)'\", content, re.DOTALL)
-if m: print(m.group(1))
-"
-```
-
-The extracted template is the complete, canonical future version. Use it as-is.
-
-Step 3 — Semantic merge classification.
-
-Break both `current` and `future` into sections (by `##` headings). For each
-section in either document, classify it into one of four categories:
-
-| Category | Meaning | Handling |
-|----------|---------|----------|
-| **OUTDATED** | current has a section that future doesn't, AND its topic is about a removed/historic coworker feature (old MCP, deprecated skill reference, stale rule) | Offer to delete |
-| **OVERWRITE** | Both have the same heading/section but future's content is materially different | Offer to replace with future version |
-| **MERGE_ADD** | future has a section that current doesn't (new capability, new rule, new skill reference) | Offer to append |
-| **KEEP** | Section exists only in current and is clearly user-created (custom rules, project-specific notes, user preferences, `<!-- PROTECTED -->` blocks) | Keep unchanged |
-
-Classification guidelines:
-- Sections with matching `## Heading` names → compare content. If identical, KEEP. If different, OVERWRITE.
-- Sections in current but not in future → check topic. If about coworker mechanics → OUTDATED. If user custom content → KEEP.
-- Sections in future but not in current → MERGE_ADD.
-- `<!-- PROTECTED -->` blocks in current → always KEEP, never touch.
-- Initiative context blocks (`<!-- INITIATIVE:... -->`) → always KEEP (managed by initiative system).
-
-Step 4 — Present the merge plan to the user.
-
-Format each classified section as:
-
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Global CLAUDE.md — Merge Plan
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-[OUTDATED] ## Old Feature X
-  This section references a removed feature. (delete)
-
-[OVERWRITE] ## Question Requirement
-  Current:  "ask 2 questions before acting"
-  Future:   "ask 1-3 clarifying questions before acting..."
-  (replace with future version)
-
-[MERGE_ADD] ## Initiative Context
-  New section from template, not in current. (append)
-
-[KEEP] ## My Custom Rules
-  User-defined content. (unchanged)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Accept all? [y / n: revoke one-by-one / q: skip CLAUDE.md update]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-Step 5 — Handle user response:
-- **y (accept all):** Apply all classifications — generate the merged file, write it to `~/.claude/CLAUDE.md`.
-- **n (revoke one-by-one):** For each change item, ask: "[OUTDATED] ## Old X — delete? [y/n/s(keep)]". Then apply the final set of approved changes.
-- **q (skip):** Skip this phase, do not modify global CLAUDE.md.
-
-Step 6 — Apply merged result:
-
-```bash
-cat /tmp/merged_global_claude.md > ~/.claude/CLAUDE.md
-```
-
-### Phase 3: Update Project-Level CLAUDE.md
-
-Scans for project CLAUDE.md files, asks user which to update, then runs
-the same semantic merge per project. The future template comes from the
-coworker init system, NOT from install.sh.
-
-Step 1 — Discover projects with CLAUDE.md.
-
-Method A (preferred) — use coworker catalog:
-
-```bash
-coworker project list 2>/dev/null
-```
-
-Method B (fallback) — filesystem scan:
-
-```bash
-find ~/project -maxdepth 3 -name ".git" -type d 2>/dev/null | sed 's|/.git||' | while read p; do
-  if [[ -f "$p/CLAUDE.md" ]]; then echo "$p|$(stat -c %y "$p/CLAUDE.md" 2>/dev/null | cut -d'.' -f1)"; fi
-done
-```
-
-Step 2 — Present project list and ask which to update:
-
-```
-Detected project CLAUDE.md files:
-
-  1) ~/project/walter-worker        (last modified: 2026-06-28)
-  2) ~/project/the-super-lab      (last modified: 2026-06-20)
-  3) ~/project/backend-service    (last modified: 2026-05-15)
-
-Which projects to update? [1 2 / all / none]
-```
-
-Step 3 — For each selected project, run the semantic merge.
-
-**Generate future template** for this project:
-
-```bash
-cd <project_dir>
-coworker init --project 2>/dev/null
-```
-
-This scans the project (language, framework, deps, IDE) and generates a
-`## Project Context` section. Capture that output as the future template.
-
-If `coworker init --project` is not available, skip this project and report.
-
-Step 4 — Read current project CLAUDE.md and classify.
-
-Same four-category classification as Phase 2 (OUTDATED / OVERWRITE / MERGE_ADD / KEEP),
-with project-specific additions:
-
-- The `## Project Context` section generated by `coworker init` → OVERWRITE if materially different
-- User-defined project rules → KEEP
-- Project-specific skill references → KEEP
-- `<!-- PROTECTED -->` blocks → KEEP
-
-Step 5 — Present per-project merge plan:
-
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  CLAUDE.md — ~/project/the-super-lab
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-[OVERWRITE] ## Project Context
-  Current generated:   Node.js, Express, 6 deps
-  Future (re-scanned): Node.js, Express, 8 deps (new: zod, vitest)
-  (replace with re-scanned version)
-
-[KEEP] ## My Build Rules
-  User-defined. (unchanged)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Accept for this project? [y / n / q: skip project]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-Step 6 — Apply per project:
-
-```bash
-cat /tmp/merged_project_claude.md > <project_dir>/CLAUDE.md
-```
-
-Step 7 — Report summary of project-level updates:
-
-```
-Project CLAUDE.md updates:
-  ✅ the-super-lab  — Project Context refreshed (2 new deps)
-  ✅ walter-worker    — no changes needed (up to date)
-  ⏭  backend-service — skipped by user
-```
-
-### Phase 4: Install Skills
-
-Scans both walter-worker (already pulled in Phase 1) and the-super-lab skills,
-compares against deployed skills in `~/.claude/skills/`, and installs
-any new or updated skills.
-
-Step 1 — Pull the-super-lab to get latest skills:
-
-```bash
-THE_SUPER_LAB_DIR="$HOME/.config/opencode/skills/the-super-lab"
-if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
-  git -C "$THE_SUPER_LAB_DIR" pull --ff-only origin main 2>/dev/null && \
-    echo "The-super-lab pulled." || \
-    echo "Could not pull the-super-lab (dirty, offline, or no upstream)."
-else
-  echo "The-super-lab not installed at $THE_SUPER_LAB_DIR"
+if [ -d "$SL/.git" ]; then
+  git -C "$SL" fetch origin --quiet
+  SL_DEFAULT=$(default_branch "$SL")
+  echo "the-super-lab: on $(git -C "$SL" rev-parse --abbrev-ref HEAD), default branch $SL_DEFAULT"
+  git -C "$SL" status --short
+  git -C "$SL" log --oneline "HEAD..origin/$SL_DEFAULT"
 fi
 ```
 
-Step 2 — Scan walter-worker skills.
+Stop and tell the user, instead of going on, when:
 
-For each `SKILL.md` under `$COWORKER_ROOT/skills/*/`:
+- walter-worker is not on its default branch, or has uncommitted changes to
+  tracked files. `setup/update.sh` merges the remote default branch into
+  whatever is checked out.
+- the-super-lab is on another branch that lacks commits from its remote default
+  branch (the last `git log` prints them). The installer would deploy the older
+  skills. That checkout may belong to another session: report the missing
+  commits and ask before merging or switching branches there.
 
-```bash
-for skill_dir in "$COWORKER_ROOT/skills"/*/; do
-  [[ -d "$skill_dir" ]] || continue
-  skill_file="${skill_dir}SKILL.md"
-  [[ -f "$skill_file" ]] || continue
-  name=$(grep -m1 '^name:' "$skill_file" 2>/dev/null | sed 's/name: *//' | xargs)
-  [[ -n "$name" ]] || continue
-
-  target="$HOME/.claude/skills/$name/SKILL.md"
-  if [[ ! -f "$target" ]]; then
-    echo "NEW (walter-worker): $name"
-  elif [[ "$skill_file" -nt "$target" ]]; then
-    echo "UPDATE (walter-worker): $name"
-  else
-    echo "SKIP (walter-worker): $name (current)"
-  fi
-done
-```
-
-Step 3 — Scan the-super-lab skills.
-
-For each SKILL.md under `$THE_SUPER_LAB_DIR/skills/*/` and
-`$THE_SUPER_LAB_DIR/personal-skills/*/`:
+### Phase 2: Back up
 
 ```bash
-for cat_dir in "$THE_SUPER_LAB_DIR/skills" "$THE_SUPER_LAB_DIR/personal-skills"; do
-  [[ -d "$cat_dir" ]] || continue
-  for skill_dir in "$cat_dir"/*/; do
-    [[ -d "$skill_dir" ]] || continue
-    skill_file="${skill_dir}SKILL.md"
-    [[ -f "$skill_file" ]] || continue
-    name=$(grep -m1 '^name:' "$skill_file" 2>/dev/null | sed 's/name: *//' | xargs)
-    [[ -n "$name" ]] || continue
-    base=$(basename "$skill_dir")
-
-    target="$HOME/.claude/skills/$name/SKILL.md"
-    if [[ ! -f "$target" ]]; then
-      echo "NEW (the-super-lab): $name"
-    elif [[ "$skill_file" -nt "$target" ]]; then
-      echo "UPDATE (the-super-lab): $name"
-    else
-      echo "SKIP (the-super-lab): $name (current)"
-    fi
-  done
-done
+B=~/.coworker/backups/pre-upgrade-$(date +%Y%m%d-%H%M%S)
+mkdir -p "$B"
+cp ~/.claude/settings.json ~/.claude/CLAUDE.md ~/.coworker/coworker.yaml "$B"/ 2>/dev/null
+cp -r ~/.coworker/analytics/hooks "$B"/hooks 2>/dev/null
+( cd ~/.claude/skills && for d in */; do
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(md5sum "$d/SKILL.md" 2>/dev/null | cut -c1-8) ${d%/}"
+  done ) > "$B/skills-before.txt"
+echo "$B"
 ```
 
-Step 4 — Present summary to user:
+Tell the user the backup folder.
 
-Group results by category (NEW / UPDATE / SKIP) and source (walter-worker / the-super-lab):
-
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Skills to Install
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-
-NEW (walter-worker):
-  analytics-create-db        analytics-daemon
-  analytics-dashboard        analytics-import
-  analytics-once             bug-hunt
-  bug-report                 init
-  initiative-activate        initiative-create
-  ... (total 26)
-
-NEW (the-super-lab):
-  auto-tdd                   contrarian-review
-  devil-advocate             english-grammar-fix
-  work-review                (total 5)
-
-UPDATE:
-  skill-create (the-super-lab) — newer version available
-
-SKIP (already current):
-  walter-worker-upgrade, doc-merge, doc-protect, ... (total 8)
-
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  Install all? [y / s: select / q: skip]
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-Step 5 — Install confirmed skills.
-
-For each confirmed skill, install as directory symlinks to both IDEs:
+### Phase 3: Update the code and re-run the installer
 
 ```bash
-install_one_skill() {
-  local src="$1"        # path to SKILL.md (inside source skill directory)
-  local name="$2"       # skill name from frontmatter
-  local src_dir
-  src_dir="$(dirname "$src")"        # e.g., ~/project/walter-worker/skills/write-doc/
-  local claude_dir="$HOME/.claude/skills"
-  local opencode_dir="$HOME/.opencode/skills"
-
-  # Claude Code: symlink entire skill directory
-  mkdir -p "$claude_dir"
-  if [[ -L "$claude_dir/$name" ]]; then
-    rm -f "$claude_dir/$name"
-  elif [[ -d "$claude_dir/$name" ]]; then
-    # Real directory exists — upgrade by removing + symlink
-    rm -rf "$claude_dir/$name"
-  fi
-  ln -sf "$src_dir" "$claude_dir/$name"
-
-  # OpenCode: symlink entire skill directory
-  mkdir -p "$opencode_dir"
-  if [[ -L "$opencode_dir/$name" ]]; then
-    rm -f "$opencode_dir/$name"
-  elif [[ -d "$opencode_dir/$name" ]]; then
-    rm -rf "$opencode_dir/$name"
-  fi
-  ln -sf "$src_dir" "$opencode_dir/$name"
-
-  echo "Installed: $name ($src_dir → claude + opencode)"
-}
+cd ~/project/walter-worker && bash setup/update.sh < /dev/null
 ```
 
-Report install summary:
+`update.sh` merges the remote default branch, then runs `install.sh` with the
+install mode and the skill selection recorded by the last install. With no
+input it answers its questions with the defaults: no extra command skills are
+selected (the ones already installed are kept) and its own pull of
+the-super-lab is skipped. The installer still tries a fast-forward pull of
+the-super-lab (step 3) and then deploys the branch checked out there.
 
-```
-Skills installed:
-  ✅ 26 NEW from walter-worker
-  ✅ 5 NEW from the-super-lab
-  ✅ 1 UPDATED
-  ⏭  8 skipped (current)
-```
+If the pull changed `pyproject.toml`, run `pip install -e ~/project/walter-worker`
+so new dependencies and commands are installed.
 
-### Phase 5: Re-run install (analytics + hooks)
+The installer ends with `coworker sync`, which writes MCP servers, permissions
+and walter-worker's own skills. Lines ending in `left alone` name skill folders
+that are links into the repo; that is expected.
 
-Re-run install.sh to deploy analytics hooks, MCP config, and project configs.
-**Do NOT select skills** — skill installation is handled by Phase 4 above.
-
-Step 1 — Detect install mode:
+### Phase 4: Merge template updates into the global CLAUDE.md
 
 ```bash
-CONFIG="$HOME/.coworker/coworker.yaml"
-if [[ -f "$CONFIG" ]]; then
-  MODE=$(grep "install_mode:" "$CONFIG" 2>/dev/null | awk '{print $2}' || echo "global")
-else
-  MODE="global"
-fi
+coworker upgrade --dry-run
 ```
 
-Step 2 — Run install with skill selection skipped:
+Read the plan. Every section is one of:
+
+| Action | Meaning |
+|--------|---------|
+| `KEEP` | unchanged, or only the user edited it |
+| `OVERWRITE` | the template changed and the user did not edit it — replaced |
+| `MERGE_ADD` | a new template section — added |
+| `OUTDATED` | no longer in the template — reported, never deleted |
+| `CONFLICT` | both changed — the user's version is kept and the lines at stake are listed |
+
+When the plan has only `KEEP`, there is nothing to do. Otherwise show the plan
+to the user and run `coworker upgrade --yes`; it takes a backup first. Use
+`--force` only when the user says so: it replaces the sections they edited.
+
+Never write rules into CLAUDE.md by hand during an upgrade. The template is the
+only source.
+
+Project-level `CLAUDE.md` and `CLAUDE.local.md` are not part of an upgrade. The
+standing-rules block in `CLAUDE.local.md` is rewritten by the Rules page of the
+dashboard and by `coworker feature activate`.
+
+### Phase 5: Restart the dashboard
 
 ```bash
-cd "$COWORKER_ROOT" && echo "0" | bash setup/install.sh "--$MODE"
+systemctl --user is-enabled coworker-dashboard >/dev/null 2>&1 \
+  && systemctl --user restart coworker-dashboard
 ```
 
-The `echo "0"` pipes "None" to the skill selection prompt, so only
-analytics hooks, MCP config, and project config are processed.
+The service fast-forwards its clone at `~/.coworker/deploy/walter-worker` when it
+starts. Skip this phase when the unit does not exist.
 
-### Phase 6: Sync MCP config
+### Phase 6: Verify
 
 ```bash
-MCP_JSON="$COWORKER_ROOT/.mcp.json"
-if [[ -f "$MCP_JSON" ]]; then
-  # (coworker import-mcp removed — not yet implemented; MCP servers are managed via coworker sync)
-fi
+git -C ~/project/walter-worker log --oneline -1
+git -C ~/project/walter-worker status --short      # must print nothing new
+( cd ~/.claude/skills && for d in */; do
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(md5sum "$d/SKILL.md" 2>/dev/null | cut -c1-8) ${d%/}"
+  done ) > "$B/skills-after.txt"
+diff "$B/skills-before.txt" "$B/skills-after.txt"
+diff -q ~/.claude/settings.json "$B/settings.json"
+coworker upgrade --dry-run | tail -3
+git -C ~/.coworker/deploy/walter-worker log --oneline -1 2>/dev/null
+curl -s -o /dev/null -w '%{http_code}\n' http://127.0.0.1:8099/   # 200, or 401 when a password is set
 ```
 
-### Phase 7: Sync configs to all IDEs
+Report to the user, with the command output as evidence:
 
-```bash
-coworker sync --tool all 2>/dev/null || {
-  python3 -c "
-import sys; sys.path.insert(0, '$COWORKER_ROOT')
-from src.coworker.cli import sync
-sync('all', False, False)
-" 2>/dev/null || echo "Sync skipped (CLI not available)"
-}
-```
+- walter-worker: the commit before and after.
+- Skills: which changed (the `diff` above), and that the repo is still clean.
+  A changed file under `~/project/walter-worker/skills/` after an upgrade means
+  something wrote through a link — stop and investigate.
+- Global CLAUDE.md: what was merged, and any `CONFLICT` left for the user.
+- the-super-lab: the branch that was deployed, and commits it lacks.
+- Dashboard: the commit its clone is at and the HTTP status.
+- The backup folder.
 
-### Phase 8: Verify
+When nothing changed anywhere, say "already up to date" and show the evidence.
 
-Report a comprehensive summary of everything that was updated:
+## Anti-patterns
 
-```bash
-echo "=== walter-worker ==="
-cd "$COWORKER_ROOT" && git log --oneline -3
+### 1. Writing CLAUDE.md rules by hand
 
-echo ""
-echo "=== Global CLAUDE.md ==="
-head -5 ~/.claude/CLAUDE.md 2>/dev/null || echo "(not found)"
+CLAUDE.md governs the agent's own behaviour. Every change in an upgrade comes
+from `coworker upgrade`; a section the template does not have is not added.
 
-echo ""
-echo "=== Installed skills (~/.claude/skills/) ==="
-ls ~/.claude/skills/ 2>/dev/null | wc -l
+### 2. Forcing over the user's edits
 
-echo ""
-echo "=== Active initiative ==="
-cat ~/.coworker/initiatives/.active 2>/dev/null || echo "(none)"
+`CONFLICT` means the user changed a section the template also changed. Report
+it and leave it. `--force` needs the user's word.
 
-echo ""
-echo "=== Analytics hooks ==="
-ls ~/.coworker/analytics/hooks/ 2>/dev/null || echo "(not installed)"
+### 3. Editing the installed copy of a skill
 
-echo ""
-echo "=== The-super-lab ==="
-git -C ~/.config/opencode/skills/the-super-lab log --oneline -1 2>/dev/null || echo "(not installed)"
-```
+A copy under `~/.claude/skills/` or `~/.coworker/skills/` is overwritten by the
+next install or sync. Edit the skill in its repo and open a pull request.
 
-Report to user in structured summary:
+### 4. Changing another session's checkout
 
-```
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-  walter-worker-upgrade — Complete
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+the-super-lab's working tree is often on a feature branch with uncommitted
+work. Report that it is behind; do not switch its branch, stash or reset there.
 
-Coworker:       abc1234 → def5678 (+3 commits)
-Global MD:      1 section overwritten, 1 added
-Project MDs:    2 updated, 1 skipped
-Skills:         26 NEW (walter-worker), 5 NEW (the-super-lab), 1 UPDATED, 8 skipped
-Analytics:      hooks installed, DB initialized
-The-super-lab:  pulled (latest: xyz9012)
-Active:         skill-migration
+### 5. Reporting success without the diff
 
-━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-```
-
-## Anti-Patterns
-
-### 1. Fabricating CLAUDE.md rules
-
-**Symptom:** The AI generates new rules or sections that were not in the
-install.sh template or `coworker init` output.
-
-**Why wrong:** CLAUDE.md governs the AI's own behavior. Fabricated rules
-are unvetted and may conflict with coworker's design.
-
-**Fix:** Every rule change must trace back to either `install.sh` template
-or `coworker init --project` output. If neither source produces content for a
-topic, do NOT add it.
-
-### 2. Deleting user content without confirmation
-
-**Symptom:** Sections marked OUTDATED are deleted without user review.
-
-**Why wrong:** The AI's classification may be wrong. What looks like an
-old coworker rule may actually be a user modification.
-
-**Fix:** Always present the merge plan before applying. Never delete
-without user approval. When in doubt, classify as KEEP.
-
-### 3. Skipping global CLAUDE.md because it already exists
-
-**Symptom:** The install.sh logic skips CLAUDE.md if the file exists
-(Step 2 of install.sh). This skill's semantic merge handles the
-"already exists" case.
-
-**Why wrong:** Without this phase, global CLAUDE.md never gets updated
-after initial install.
-
-**Fix:** Phase 2 always runs, regardless of whether global CLAUDE.md exists.
-
-### 4. Running update when nothing has changed
-
-**Symptom:** Pull returns "Already up to date", all CLAUDE.md sections are KEEP,
-no new skills found, and install produces no changes.
-
-**Why wrong:** Wastes time.
-
-**Fix:** After Phase 1, if no new commits, and after Phase 4 if all skills are
-already current, report "Everything up to date. No changes needed." and
-skip to Phase 8 (Verify). Still run Verify to confirm.
-
-### 5. Guarding PROTECTED blocks
-
-**Symptom:** `<!-- PROTECTED -->` blocks are modified or deleted during merge.
-
-**Why wrong:** PROTECTED blocks are explicitly marked as "never change" per
-coworker rules.
-
-**Fix:** Before writing any merged CLAUDE.md, scan for
-`<!-- PROTECTED -->...<!-- END PROTECTED -->` blocks and verify they are
-identical to the current version. If any differ, stop and report the violation.
-
-### 6. Installing skills from install.sh instead of Phase 4
-
-**Symptom:** Phase 5 (install.sh) is run with "1" (All) for skill selection,
-installing skills that are already managed by Phase 4.
-
-**Why wrong:** Duplicate logic — Phase 4 is the authoritative skill installer.
-Using install.sh for skills creates confusion about which source is canonical.
-
-**Fix:** Always pipe `"0"` to install.sh to skip skill selection. Skill
-installation happens exclusively in Phase 4.
-
-## Sources
-
-- Phase 1: confidence high — based on `setup/update.sh` fetch/merge logic
-- Phase 2: confidence high — template from `install.sh` CLAUDE_MD_CONTENT variable; classification model derived from coworker rules
-- Phase 3: confidence high — scanner from `coworker init --project`; classification same as Phase 2
-- Phase 4: confidence high — skill scanning from walter-worker/skills/ and the-super-lab; install via cp to IDE config dirs
-- Phase 5: confidence high — install.sh replay with piped "0" to skip skill selection
-- Phase 6-7: confidence medium — MCP import and sync may vary by coworker version
-- Phase 8: confidence high — standard verification commands
-- Anti-patterns: confidence high — informed by known update failure modes
+"Upgrade complete" is a claim. The before/after skill list, `git status` and
+the HTTP status are the evidence.
