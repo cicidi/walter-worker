@@ -283,18 +283,63 @@ def test_sync_mcp_no_env_vars_omitted(tmp_path):
     assert "env" not in data["mcpServers"]["noenv-server"]
 
 
-def test_sync_mcp_json_decode_error(tmp_path):
-    mcp_path = tmp_path / ".mcp.json"
-    mcp_path.write_text("not valid json {{{")
-    config = CoworkerConfig(
-        mcp=[
-            McpServer(name="recovered-server", command="cmd", args=["--flag"]),
-        ]
-    )
+@pytest.mark.parametrize("content", ["not valid json {{{", '["a", "list"]'])
+def test_sync_mcp_leaves_an_unreadable_file_untouched(tmp_path, monkeypatch, content):
+    """Claude Code rewrites ~/.claude.json about once a minute; a torn read must not replace it."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    mcp_path = tmp_path / ".claude.json"
+    mcp_path.write_text(content)
+    config = CoworkerConfig(mcp=[McpServer(name="server", command="cmd", args=["--flag"])])
     actions = claude._sync_mcp(config, mcp_path)
-    assert any("added" in a for a in actions)
+    assert mcp_path.read_text() == content
+    assert any("[warn]" in a for a in actions)
+    assert not (tmp_path / ".coworker" / "mcp-managed.json").exists()
+
+
+def test_sync_mcp_keeps_the_other_keys_of_the_file(tmp_path, monkeypatch):
+    """~/.claude.json is Claude Code's state file; mcpServers is one key among many.
+
+    Writing back only that key wiped projects, usage counters and onboarding
+    state on every global sync from 2026-07-07 to 2026-12-05.
+    """
+    monkeypatch.setenv("HOME", str(tmp_path))
+    mcp_path = tmp_path / ".claude.json"
+    state = {
+        "numStartups": 21,
+        "projects": {"/work/app": {"hasTrustDialogAccepted": True}},
+        "skillUsage": {"commit": {"usageCount": 3}},
+        "mcpServers": {"theirs": {"command": "their-own", "args": []}},
+    }
+    mcp_path.write_text(json.dumps(state))
+    config = CoworkerConfig(mcp=[McpServer(name="ours", command="cmd", args=[])])
+    claude._sync_mcp(config, mcp_path)
     data = json.loads(mcp_path.read_text())
-    assert "recovered-server" in data["mcpServers"]
+    assert set(data["mcpServers"]) == {"theirs", "ours"}
+    del data["mcpServers"], state["mcpServers"]
+    assert data == state
+
+
+def test_sync_mcp_does_not_write_when_the_servers_are_unchanged(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    mcp_path = tmp_path / ".claude.json"
+    config = CoworkerConfig(mcp=[McpServer(name="ours", command="cmd", args=[])])
+    claude._sync_mcp(config, mcp_path)
+    # Claude Code formats the file its own way; the bytes must survive a second sync.
+    compact = json.dumps({"numStartups": 1, **json.loads(mcp_path.read_text())}, separators=(",", ":"))
+    mcp_path.write_text(compact)
+    actions = claude._sync_mcp(config, mcp_path)
+    assert mcp_path.read_text() == compact
+    assert any("kept" in a for a in actions)
+
+
+def test_sync_mcp_treats_a_null_server_list_as_empty(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    mcp_path = tmp_path / ".claude.json"
+    mcp_path.write_text(json.dumps({"numStartups": 1, "mcpServers": None}))
+    config = CoworkerConfig(mcp=[McpServer(name="ours", command="cmd", args=[])])
+    claude._sync_mcp(config, mcp_path)
+    data = json.loads(mcp_path.read_text())
+    assert data == {"numStartups": 1, "mcpServers": {"ours": {"command": "cmd", "args": []}}}
 
 
 # ── sync ──────────────────────────────────────────────────────────────────────
