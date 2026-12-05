@@ -13,6 +13,9 @@ THE_SUPER_LAB_SRC = Path(
     os.environ.get("THE_SUPER_LAB_DIR", str(Path.home() / "project" / "the-super-lab"))
 )
 PROJECT_SKILLS_DIR = ROOT / "skills"
+#: the-super-lab keeps its presentation standards here (its decisions ARD-AJ,
+#: ARD-BX). setup/install.sh installs only folders that have a SKILL.md.
+REFERENCE_ONLY_DIRS = {"spec-html-standard"}
 
 # These tests assert against a *second* repository, which is not part of this
 # one. A fresh clone and CI do not have it, so they must skip rather than fail —
@@ -56,6 +59,11 @@ class TestSuperLabSource:
             # SKILL.md at the top level, so a directory with no top-level
             # files — only nested scratch like state/ — is not a skill.
             if not any(p.is_file() for p in skill_dir.iterdir()):
+                continue
+            # Folders that hold reference documents by design, not a skill.
+            # Named one by one: most real skills are markdown-only too, so a
+            # looser rule would let a skill that lost its SKILL.md through.
+            if skill_dir.name in REFERENCE_ONLY_DIRS:
                 continue
             skill_md = skill_dir / "SKILL.md"
             assert skill_md.is_file(), (
