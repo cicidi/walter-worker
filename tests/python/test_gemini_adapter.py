@@ -186,6 +186,17 @@ class TestManagedMcpPruning:
         assert "keeper" in data["mcpServers"]
         assert "retired" not in data["mcpServers"]
 
+    def test_the_last_server_is_retired_when_the_list_is_emptied(self, gemini_home, monkeypatch):
+        """`if config.mcp:` skipped the whole step for an empty list."""
+        import coworker.adapters.gemini as g
+
+        monkeypatch.setenv("HOME", str(gemini_home))
+        g.sync(self._config("last"))
+        g.sync(self._config())
+
+        data = json.loads((gemini_home / ".gemini" / "settings.json").read_text())
+        assert data["mcpServers"] == {}
+
     def test_the_users_server_is_never_removed(self, gemini_home, monkeypatch):
         import coworker.adapters.gemini as g
 

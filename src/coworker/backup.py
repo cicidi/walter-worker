@@ -6,8 +6,12 @@ Modeled on the intuit port's setup/lib/backup.py; stdlib only.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import shutil
+import tempfile
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -26,11 +30,13 @@ def _mirror(p: Path) -> Path:
     return Path(str(p.resolve()).lstrip("/"))
 
 
-def snapshot(paths, label: str) -> Path:
+def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     """Copy each existing path into a fresh timestamped backup dir.
 
     Nonexistent paths are skipped silently (snapshot what IS there).
-    Returns the backup directory; prints a restore hint.
+    Returns the backup directory; prints a restore hint. `trim=False` skips
+    the pruning of older backups: restore() uses it so that the copy it takes
+    first can never delete the backup it is about to read.
     """
     label = _safe_label(label or "snapshot")
     ts = datetime.now().strftime("%Y%m%d-%H%M%S")
@@ -59,7 +65,7 @@ def snapshot(paths, label: str) -> Path:
     # Self-maintaining: every snapshot trims what has accumulated, so the
     # directory stays bounded without anyone remembering to run a cleanup.
     # The directory just written is the newest of its label and is kept.
-    dropped = prune()
+    dropped = prune() if trim else []
     if dropped:
         print(f"  pruned {len(dropped)} older backup(s)")
 
@@ -106,11 +112,80 @@ def prune(keep_per_label: int = KEEP_PER_LABEL) -> list[Path]:
     return removed
 
 
+#: What snapshot() names its folders: <date>-<time>-<label>. Only those hold
+#: files at their mirrored absolute paths.
+_SNAPSHOT_NAME = re.compile(r"^\d{8}-\d{6}-.+$")
+
+
+def is_snapshot(backup_dir: Path) -> bool:
+    """True for a folder snapshot() made, going by its name."""
+    return bool(_SNAPSHOT_NAME.match(Path(backup_dir).name))
+
+
+def is_claude_state(orig: Path) -> bool:
+    """True for ~/.claude.json, the state file Claude Code keeps for itself."""
+    return Path(orig) == (Path.home() / ".claude.json").resolve()
+
+
+def _restore_claude_state(snap: Path, live: Path) -> bool:
+    """Put back `mcpServers` only; return False when the live file was left alone.
+
+    ~/.claude.json is Claude Code's own state file: projects, usage counters,
+    onboarding marks, rewritten about once a minute. coworker writes one key
+    of it, `mcpServers`. Copying a snapshot over the whole file, as restore did,
+    threw away everything Claude Code had written since the snapshot to undo a
+    change to that one key.
+
+    A live file that does not parse is most likely being written right now, so
+    it is read a second time and then left alone, as sync leaves it alone.
+    """
+    if not live.exists():
+        shutil.copy2(snap, live)
+        return True
+    snap_doc = json.loads(snap.read_text(encoding="utf-8"))
+    servers = snap_doc.get("mcpServers") if isinstance(snap_doc, dict) else None
+    doc = None
+    for attempt in range(2):
+        try:
+            doc = json.loads(live.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            doc = None
+        if isinstance(doc, dict):
+            break
+        if attempt == 0:
+            time.sleep(0.5)
+    if not isinstance(doc, dict):
+        print(f"restore: {live} does not hold a JSON object right now; left untouched")
+        return False
+    if servers is None:
+        doc.pop("mcpServers", None)
+    else:
+        doc["mcpServers"] = servers
+    fd, tmp = tempfile.mkstemp(dir=live.parent, prefix=live.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(doc, indent=2))
+        os.chmod(tmp, live.stat().st_mode & 0o777)
+        os.replace(tmp, live)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+    return True
+
+
 def restore(backup_dir) -> list[Path]:
     """Restore every file under backup_dir to its mirrored absolute path.
 
     Accepts either an absolute backup dir path or a bare label (newest match).
     Returns the list of restored paths.
+
+    Only a folder that snapshot() made is accepted. `coworker restore` used to
+    take any folder under the backup root; a hand-made one such as `pristine`
+    holds its files at the top level, so they were "restored" to `/CLAUDE.md`.
+
+    The files about to be overwritten are copied first, to a snapshot labelled
+    `pre-restore`, so a restore can itself be undone. ~/.claude.json gets only
+    its `mcpServers` key back; see _restore_claude_state.
     """
     bd = Path(backup_dir).expanduser()
     if not bd.is_absolute() and not bd.exists():
@@ -122,12 +197,23 @@ def restore(backup_dir) -> list[Path]:
     if not bd.is_dir():
         raise FileNotFoundError(f"Backup dir not found: {bd}")
 
+    if not is_snapshot(bd):
+        raise ValueError(
+            f"{bd} was not made by a coworker snapshot (its name is not "
+            "<date>-<time>-<label>); copy the files you need from it by hand"
+        )
+
+    # mirror back: prepend '/' to the path relative to the backup dir
+    pairs = [(f, Path("/") / f.relative_to(bd)) for f in bd.rglob("*") if not f.is_dir()]
+    if any(orig.exists() for _, orig in pairs):
+        snapshot([orig for _, orig in pairs], "pre-restore", trim=False)
+
     restored: list[Path] = []
-    for f in bd.rglob("*"):
-        if f.is_dir():
+    for f, orig in pairs:
+        if is_claude_state(orig):
+            if _restore_claude_state(f, orig):
+                restored.append(orig)
             continue
-        # mirror back: prepend '/' to the path relative to the backup dir
-        orig = Path("/") / f.relative_to(bd)
         orig.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, orig)
         restored.append(orig)

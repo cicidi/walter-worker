@@ -170,3 +170,103 @@ class TestRetention:
             newest = backup.snapshot([target], "json-sync")
 
         assert newest.exists(), "the snapshot just taken must not be pruned"
+
+
+# ── restore: only real snapshots, and ~/.claude.json by key ────────────────
+
+
+@pytest.fixture
+def fake_home(fake_backup_root, tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    return home
+
+
+def test_backup_code_under_test_is_this_checkout():
+    """An editable install of another checkout would make every test here pass vacuously."""
+    assert Path(backup.__file__).resolve().is_relative_to(Path(__file__).resolve().parents[2])
+
+
+def test_restore_refuses_a_folder_snapshot_did_not_make(fake_backup_root, tmp_path):
+    """A hand-made folder holds its files at the top level; they went to `/`."""
+    hand_made = fake_backup_root / "pristine"
+    hand_made.mkdir(parents=True)
+    (hand_made / "CLAUDE.md").write_text("old", encoding="utf-8")
+
+    with pytest.raises(ValueError, match="not made by a coworker snapshot"):
+        backup.restore(hand_made)
+    assert not Path("/CLAUDE.md").exists()
+
+
+def test_restore_copies_what_it_overwrites_first(fake_backup_root, tmp_path):
+    f = tmp_path / "orig.txt"
+    f.write_text("payload", encoding="utf-8")
+    dest = backup.snapshot([f], "roundtrip")
+    f.write_text("CHANGED", encoding="utf-8")
+
+    backup.restore(dest)
+
+    kept = list(fake_backup_root.glob("*-pre-restore"))
+    assert len(kept) == 1
+    assert (kept[0] / str(f.resolve()).lstrip("/")).read_text() == "CHANGED"
+
+
+def test_restore_puts_back_only_the_mcp_servers_of_claude_state(fake_home):
+    import json
+
+    state = fake_home / ".claude.json"
+    state.write_text(json.dumps({"mcpServers": {"old": {"command": "a"}}, "numStartups": 3}))
+    os.chmod(state, 0o600)
+    dest = backup.snapshot([state], "json-sync")
+    # sync changes the server list; Claude Code keeps writing its own keys
+    state.write_text(json.dumps({"mcpServers": {"new": {"command": "b"}}, "numStartups": 9, "projects": {"/p": {}}}))
+
+    restored = backup.restore(dest)
+
+    now = json.loads(state.read_text())
+    assert now == {"mcpServers": {"old": {"command": "a"}}, "numStartups": 9, "projects": {"/p": {}}}
+    assert state.resolve() in [p.resolve() for p in restored]
+    assert state.stat().st_mode & 0o777 == 0o600
+
+
+def test_restore_removes_the_server_list_the_snapshot_did_not_have(fake_home):
+    import json
+
+    state = fake_home / ".claude.json"
+    state.write_text(json.dumps({"numStartups": 3}))
+    dest = backup.snapshot([state], "json-sync")
+    state.write_text(json.dumps({"mcpServers": {"new": {}}, "numStartups": 4}))
+
+    backup.restore(dest)
+
+    assert json.loads(state.read_text()) == {"numStartups": 4}
+
+
+def test_restore_leaves_claude_state_alone_when_it_does_not_parse(fake_home, monkeypatch):
+    """A read that lands in the middle of Claude Code's own write must not replace the file."""
+    import json
+
+    monkeypatch.setattr(backup.time, "sleep", lambda s: None)
+    state = fake_home / ".claude.json"
+    state.write_text(json.dumps({"mcpServers": {}, "numStartups": 3}))
+    dest = backup.snapshot([state], "json-sync")
+    state.write_text('{"numStartups": 9, "proj')
+
+    restored = backup.restore(dest)
+
+    assert state.read_text() == '{"numStartups": 9, "proj'
+    assert restored == []
+
+
+def test_restore_copies_claude_state_whole_when_it_is_gone(fake_home):
+    import json
+
+    state = fake_home / ".claude.json"
+    state.write_text(json.dumps({"mcpServers": {}, "numStartups": 3}))
+    dest = backup.snapshot([state], "json-sync")
+    state.unlink()
+
+    backup.restore(dest)
+
+    assert json.loads(state.read_text()) == {"mcpServers": {}, "numStartups": 3}

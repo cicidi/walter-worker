@@ -1463,15 +1463,32 @@ def restore(backup, yes):
         if not target.is_dir():
             raise click.ClickException(f"No backup directory at {target}")
 
+        if not backup_mod.is_snapshot(target):
+            raise click.ClickException(
+                f"{target} was not made by a coworker snapshot (its name is not "
+                "<date>-<time>-<label>). Copy the files you need from it by hand."
+            )
+
         files = [f for f in target.rglob("*") if f.is_file()]
         if not files:
             raise click.ClickException(f"Backup at {target} holds no files")
 
         console.print(f"[cyan]{target}[/cyan] holds {len(files)} file(s):")
+        state_copy = None
         for f in files[:10]:
-            console.print(f"  [dim]/{f.relative_to(target)}[/dim]")
+            orig = Path("/") / f.relative_to(target)
+            note = ""
+            if backup_mod.is_claude_state(orig):
+                state_copy, note = f, "  (mcpServers only)"
+            console.print(f"  [dim]{orig}{note}[/dim]")
         if len(files) > 10:
             console.print(f"  [dim]… and {len(files) - 10} more[/dim]")
+        if state_copy:
+            console.print(
+                "  [dim]~/.claude.json is Claude Code's own state file; only its MCP server list "
+                "is put back, and the next `coworker sync` writes that list from coworker.yaml "
+                f"again. The whole old file stays at {state_copy}.[/dim]"
+            )
 
         if not yes and not click.confirm(
             "Overwrite those paths with the backed-up copies?", default=False
@@ -1480,7 +1497,7 @@ def restore(backup, yes):
             return
 
         restored = backup_mod.restore(target)
-    except FileNotFoundError as exc:
+    except (FileNotFoundError, ValueError) as exc:
         raise click.ClickException(str(exc))
 
     console.print(f"[green]Restored {len(restored)} file(s).[/green]")

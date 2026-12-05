@@ -76,9 +76,16 @@ def _write_json_atomic(path: Path, data: object) -> bool:
     on every install, and it was re-backing-up identical settings.json each
     time: 1813 json-sync backups on this machine held only 44 distinct
     contents, one of them 645 times over.
+
+    A symlink is written through, to the file it points at, and an existing
+    file keeps its permission bits. A rename onto the link would replace it
+    with a plain file, and the temp file is created 0600.
     """
+    if path.is_symlink():
+        path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, indent=2)
+    mode = None
     if path.exists():
         try:
             if path.read_text(encoding="utf-8") == payload:
@@ -86,10 +93,13 @@ def _write_json_atomic(path: Path, data: object) -> bool:
         except OSError:
             pass  # unreadable — fall through and rewrite it
         backup.snapshot([path], "json-sync")
+        mode = path.stat().st_mode & 0o777
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as f:
             f.write(payload)
+        if mode is not None:
+            os.chmod(tmp, mode)
         os.replace(tmp, path)
     except BaseException:
         os.unlink(tmp)
@@ -263,8 +273,9 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 
     # MCP servers → ~/.claude.json or .mcp.json (Claude Code reads MCP from
     # these files, NOT from settings.json).  Remove stale mcpServers from
-    # settings.json if present.
-    if config.mcp:
+    # settings.json if present. An empty list still runs when we wrote servers
+    # there before: skipping it left the last server we shipped in place for good.
+    if config.mcp or _load_managed_mcp(mcp_path):
         mcp_actions = _sync_mcp(config, mcp_path)
         actions.extend(mcp_actions)
     existing.pop("mcpServers", None)

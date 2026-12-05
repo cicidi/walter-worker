@@ -2475,6 +2475,38 @@ class TestRestoreCommand:
         assert target.read_text() == "CHANGED", "a declined restore must not write"
 
 
+    def test_a_hand_made_folder_is_refused(self, tmp_path, monkeypatch):
+        """`coworker restore pristine` listed CLAUDE.md and would have written /CLAUDE.md."""
+        from coworker import backup
+
+        target, _ = self._backup(tmp_path, monkeypatch)
+        hand_made = backup.BACKUP_ROOT / "pristine"
+        hand_made.mkdir()
+        (hand_made / "CLAUDE.md").write_text("old")
+
+        result = runner.invoke(main, ["restore", "pristine", "--yes"])
+
+        assert result.exit_code != 0
+        assert "not made by a coworker snapshot" in result.output
+        assert target.read_text() == "CHANGED"
+
+    def test_claude_state_is_listed_as_server_list_only(self, tmp_path, monkeypatch):
+        import json
+        from coworker import backup
+
+        self._backup(tmp_path, monkeypatch)
+        state = tmp_path / "home" / ".claude.json"
+        state.write_text(json.dumps({"mcpServers": {"old": {}}, "numStartups": 1}))
+        dest = backup.snapshot([state], "json-sync")
+        state.write_text(json.dumps({"mcpServers": {"new": {}}, "numStartups": 5}))
+
+        result = runner.invoke(main, ["restore", dest.name, "--yes"])
+
+        assert result.exit_code == 0, result.output
+        assert "mcpServers only" in result.output
+        assert json.loads(state.read_text()) == {"mcpServers": {"old": {}}, "numStartups": 5}
+
+
 class TestDashboardBindsToLoopback:
     """The dashboard bound 0.0.0.0 and announced itself as localhost.
 
