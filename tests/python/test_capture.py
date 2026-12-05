@@ -367,3 +367,94 @@ class TestACutOffReplyKeepsItsCompleteLessons:
         result, calls = TestLessonsAreStoredAsWritten()._run(tmp_path, "sorry, no")
         assert result.error
         assert calls == []
+
+
+class TestDuplicateCheck:
+    """A lesson that is already stored is not stored a second time."""
+
+    class _Mem0:
+        def __init__(self, found):
+            self.found = found
+            self.added = []
+            self.updated = []
+            self.searches = []
+
+        def search(self, **kw):
+            self.searches.append(kw)
+            return self.found
+
+        def add(self, **kw):
+            self.added.append(kw)
+            return "new"
+
+        def update(self, entry_id, metadata=None):
+            self.updated.append((entry_id, metadata))
+
+    def _run(self, tmp_path, mem0, session_id="s2"):
+        import json as _json
+
+        from coworker.memory import capture
+        from coworker.memory.llm import LLMResponse
+
+        transcript = tmp_path / "t.txt"
+        transcript.write_text("x" * 600)
+        reply = _json.dumps({"lessons": [{"memory": "Quote globs in zsh.", "type": "lesson"}]})
+
+        class _LLM:
+            def chat(self, messages, **kw):
+                return LLMResponse(content=reply, model="f", provider="f")
+
+        return capture.process_session_end(
+            mem0_client=mem0, llm_client=_LLM(), session_id=session_id, transcript_path=str(transcript)
+        )
+
+    def test_a_stored_copy_is_not_stored_again(self, tmp_path):
+        mem0 = self._Mem0([{"id": "m1", "score": 0.99, "metadata": {"source_session": "s1"}}])
+        self._run(tmp_path, mem0)
+        assert mem0.added == []
+        assert mem0.updated == [("m1", {"seen_sessions": ["s2"]})]
+
+    def test_the_check_does_not_count_as_a_use(self, tmp_path):
+        mem0 = self._Mem0([])
+        self._run(tmp_path, mem0)
+        assert mem0.searches[0]["track_use"] is False
+        assert mem0.searches[0]["top_k"] == 1
+
+    def test_a_different_lesson_on_the_same_topic_is_stored(self, tmp_path):
+        mem0 = self._Mem0([{"id": "m1", "score": 0.90, "metadata": {}}])
+        self._run(tmp_path, mem0)
+        assert [a["memory"] for a in mem0.added] == ["Quote globs in zsh."]
+        assert mem0.updated == []
+
+    def test_the_same_session_is_recorded_once(self, tmp_path):
+        mem0 = self._Mem0([{"id": "m1", "score": 0.99,
+                            "metadata": {"source_session": "s1", "seen_sessions": ["s2"]}}])
+        self._run(tmp_path, mem0)
+        assert mem0.added == [] and mem0.updated == []
+        mem0 = self._Mem0([{"id": "m1", "score": 0.99, "metadata": {"source_session": "s2"}}])
+        self._run(tmp_path, mem0)
+        assert mem0.added == [] and mem0.updated == []
+
+    def test_a_failing_search_still_stores_the_lesson(self, tmp_path):
+        mem0 = self._Mem0([])
+
+        def boom(**kw):
+            raise RuntimeError("qdrant down")
+
+        mem0.search = boom
+        self._run(tmp_path, mem0)
+        assert len(mem0.added) == 1
+
+    def test_search_skips_use_tracking_when_asked(self):
+        from unittest.mock import MagicMock
+
+        from coworker.memory.mem0_client import Mem0Client
+
+        memory = MagicMock()
+        memory.search.return_value = {"results": [{"id": "m1", "score": 0.99, "metadata": {}}]}
+        client = Mem0Client.__new__(Mem0Client)
+        client._memory = memory
+        client.search(query="x", top_k=1, track_use=False)
+        memory.update.assert_not_called()
+        client.search(query="x", top_k=1)
+        memory.update.assert_called_once()
