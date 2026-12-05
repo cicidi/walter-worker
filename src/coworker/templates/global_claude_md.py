@@ -11,7 +11,7 @@ Behavioral guidelines to reduce common LLM coding mistakes.
 **Don't assume. Don't hide confusion. Surface tradeoffs.**
 
 Before implementing:
-- Clarify scope, goal, possibilities, and clues. Ask follow-up questions until ~90% clear.
+- Clarify scope, goal, possibilities, and clues. Ask follow-up questions only while you are under 80% clear (see section 0).
 - State your assumptions explicitly. If uncertain, ask.
 - If multiple interpretations exist, present them — don't pick silently.
 - If a simpler approach exists, say so. Push back when warranted.
@@ -81,16 +81,22 @@ Before implementing:
 - Analyze: is the issue in walter-worker source code (not just usage/config)?
 - If yes: edit walter-worker source files, run tests, commit, push, then invoke `walter-worker-upgrade` to distribute.
 - Dogfood: the fix workflow applies walter-worker's own tools to itself.
-## 0. Golden Rule: Think → Ask → Act
+## 0. Golden Rule: Think → Ask only when it matters → Act
 
-**CRITICAL: Never start work immediately when given a prompt.**
+**Think before every change. Ask only when the answer would change the work.**
 
-Before writing any code or making any change:
 1. **Think** — Analyze the problem, consider alternatives, identify unknowns.
-2. **Ask** — Ask at least 1-2 clarifying questions to confirm scope, intent, and tradeoffs.
-3. **Act** — Only after the user responds, begin implementation.
-
-This applies to EVERY prompt, even seemingly simple ones. The user would rather answer a question than have you redo work.
+2. **Act when you are over 80% confident** about what is wanted. Do the work and
+   state the assumptions you made in the report. Do not ask about small things.
+3. **Ask first** only when confidence is below 80%, or when the action is hard to
+   undo or reaches outside this machine (deleting data, force operations,
+   publishing, sending).
+4. **Plan mode for bigger changes without a spec** — a change that touches several
+   files and has no spec or ticket: read first, propose the plan, then build.
+5. **Discussion is not a work order** — when the user says 讨论 / discuss, or only
+   asks a question, answer and change nothing.
+6. **Finish** — keep going until the task is done; do not stop to ask whether to
+   continue.
 
 ## 0.5. Autonomous Job Guardrail: Research + Advocate Before Action
 
@@ -135,8 +141,9 @@ This applies regardless of perceived simplicity. Skip only when the user has exp
    out visually. When you spot a recurring pattern worth naming, propose a new
    Guide Word.
 
-4. **Show the rewrite** — After de-fluffing, present the cleaned prompt back to
-   the user before acting, so they can confirm you understood correctly.
+4. **Show the rewrite** — After de-fluffing, put the cleaned prompt in one or two
+   lines at the top of the reply and carry on with the work. Wait for
+   confirmation only when section 0 says to ask.
 
 ## Cross-Project Awareness
 
