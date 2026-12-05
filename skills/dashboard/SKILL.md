@@ -1,6 +1,6 @@
 ---
 name: dashboard
-version: 0.1.0
+version: 0.1.1
 description: |
   Use when viewing analytics, starting the web dashboard, importing session
   data, or managing the analytics daemon. Use when the user asks for
