@@ -10,20 +10,27 @@
 # wrong context and the status bar shows the wrong name. So when the project
 # folder has no initiative marker of its own, tell the agent to ask the user
 # to create one before doing anything else.
+#
+# It also reports where the last session stopped, so a new session can pick the
+# work up without the old conversation: the wayfinder map (phase and last
+# action), the local tickets that are not done, and the unticked lines of
+# docs/state/todo.md. In a git checkout it asks the agent to keep todo.md current.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
+# The script is a single-quoted shell string: no single quote may appear in it.
 RAW="$raw" SID="$SESSION_ID" python3 -c '
-import json, os, re, subprocess
+import glob, json, os, re, subprocess
 try:
     cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
 except ValueError:
     cwd = os.getcwd()
 r = subprocess.run(["git", "-C", cwd, "rev-parse", "--show-toplevel"],
                    capture_output=True, text=True)
-project = r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else cwd
+in_repo = r.returncode == 0 and bool(r.stdout.strip())
+project = r.stdout.strip() if in_repo else cwd
 local_md = os.path.join(project, "CLAUDE.local.md")
 name = None
 if os.path.isfile(local_md):
@@ -42,10 +49,63 @@ else:
         "work, ask the user whether to create an initiative for this folder: "
         "list the existing ones with coworker feature list and suggest a name "
         "based on the folder. On a new name run "
-        f"coworker feature start <name> -p {project}; on an existing one run "
-        f"coworker feature activate <name> -p {project}. Either command "
-        f"creates {local_md}. Tell the user to restart the session afterwards "
-        "so the new context loads."
+        f"coworker feature start <name> -p {project}; in a git checkout this "
+        f"makes a worktree at {project}-worktrees/<name> with its own "
+        "CLAUDE.local.md, and the next session belongs in that folder. On an "
+        f"existing one run coworker feature activate <name> -p {project}, "
+        f"which writes {local_md}. Tell the user to restart the session "
+        "afterwards so the new context loads."
+    )
+
+# Where the last session stopped. Three records, each optional: the wayfinder
+# map (spec work), the local tickets (implementation), and todo.md (the rest).
+def read(path, limit=6000):
+    try:
+        with open(path, encoding="utf-8", errors="replace") as f:
+            return f.read(limit)
+    except OSError:
+        return ""
+
+notes = []
+maps = glob.glob(os.path.join(project, "docs/state/wayfinder-*/map.md"))
+maps += glob.glob(os.path.join(project, "docs/features/*/raw/state/wayfinder/map.md"))
+for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
+    head = {}
+    for line in read(path).splitlines():
+        key, sep, value = line.partition(":")
+        if sep and key in ("phase", "feature", "last_action") and key not in head:
+            head[key] = value.strip()[:300]
+    notes.append(
+        "Progress map {}: feature {}, phase {}; last action: {}.".format(
+            path, head.get("feature") or "not named", head.get("phase") or "not recorded",
+            head.get("last_action") or "not recorded"))
+
+pattern = "docs/features/*/raw/state/spec-ticket/issues/IMPL-*.md"
+tickets = sorted(glob.glob(os.path.join(project, pattern)))
+if tickets:
+    still_open = []
+    for path in tickets:
+        text = read(path, 2000)
+        if not re.search(r"^Status:\s*done\b", text, re.M | re.I):
+            still_open.append(text.splitlines()[0].lstrip("# ").strip()[:120] if text else path)
+    line = "Tickets: {} of {} not done.".format(len(still_open), len(tickets))
+    if still_open:
+        line += " Next: " + "; ".join(still_open[:5]) + "."
+    notes.append(line)
+
+todo = os.path.join(project, "docs/state/todo.md")
+items = [l.strip()[5:].strip()[:160] for l in read(todo).splitlines() if l.strip().startswith("- [ ]")]
+if items:
+    notes.append("Unfinished in {} ({}): {}.".format(todo, len(items), "; ".join(items[:10])))
+
+if notes:
+    msg += (" Where the last session stopped: " + " ".join(notes) +
+            " Start by telling the user where things stand and what you would do next.")
+if in_repo:
+    msg += (
+        f" Keep {todo} current while you work: one line starting with - [ ] for each piece "
+        "of work left unfinished or put off, changed to - [x] when it is done, so the next "
+        "session can pick it up."
     )
 print(json.dumps({"hookSpecificOutput": {
     "hookEventName": "SessionStart", "additionalContext": msg}}))

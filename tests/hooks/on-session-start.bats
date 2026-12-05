@@ -66,3 +66,43 @@ _context() {
   _run_hook "$PROJ/sub/dir"
   [[ "$(_context)" == *"Initiative: demo-feature"* ]]
 }
+
+@test "says nothing about progress when there is none" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"Where the last session stopped"* ]]
+  [[ "$(_context)" != *"todo.md"* ]]
+}
+
+@test "reports the wayfinder map, open tickets and unfinished todo lines" {
+  git -C "$PROJ" init -q
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  mkdir -p "$PROJ/docs/state/wayfinder-demo"
+  printf 'phase: Converge\nfeature: demo-feature\nlast_action: 2026-12-01 - round 3 done\n\n## Destination\n' \
+    > "$PROJ/docs/state/wayfinder-demo/map.md"
+  issues="$PROJ/docs/features/demo-feature/raw/state/spec-ticket/issues"
+  mkdir -p "$issues"
+  printf '# [demo-feature] IMPL-A — parse input\n\nParent: _feature\nBlocked by: none\nStatus: done\n' > "$issues/IMPL-A-parse-input.md"
+  printf '# [demo-feature] IMPL-B — write output\n\nParent: _feature\nBlocked by: none\n' > "$issues/IMPL-B-write-output.md"
+  printf '# Open work\n\n- [x] rename the flag\n- [ ] update the README\n' > "$PROJ/docs/state/todo.md"
+
+  _run_hook "$PROJ"
+  ctx="$(_context)"
+  [[ "$ctx" == *"Where the last session stopped"* ]]
+  [[ "$ctx" == *"feature demo-feature, phase Converge; last action: 2026-12-01 - round 3 done."* ]]
+  [[ "$ctx" == *"Tickets: 1 of 2 not done. Next: [demo-feature] IMPL-B — write output."* ]]
+  [[ "$ctx" != *"IMPL-A"* ]]
+  [[ "$ctx" == *"update the README"* ]]
+  [[ "$ctx" != *"rename the flag"* ]]
+}
+
+@test "asks a git checkout to keep todo.md current" {
+  git -C "$PROJ" init -q
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"Keep $PROJ/docs/state/todo.md current"* ]]
+}
+
+@test "points a new initiative at its worktree" {
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"$PROJ-worktrees/<name>"* ]]
+}
