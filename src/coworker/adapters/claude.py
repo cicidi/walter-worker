@@ -324,10 +324,34 @@ def inject_feature(
 
     from ..templates.local_claude_md import inject_feature_into_local_md
     updated = inject_feature_into_local_md(content, block)
+    updated, rule_count = _apply_rules_block(updated)
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(updated)
     actions.append(f"injected feature '{config.name}' into {target.name}")
+    if rule_count:
+        actions.append(f"injected {rule_count} standing rule(s) into {target.name}")
     return actions
+
+
+def _apply_rules_block(content: str) -> tuple[str, int]:
+    """Write the enabled standing rules into the text, replacing the old block.
+
+    With no rule enabled the block is taken out, so switching every rule off
+    and activating again leaves no stale rules behind.
+    """
+    from ..rules import RULES_END, RULES_START, build_rules_block, load_rules
+
+    rules = load_rules()
+    block = build_rules_block(rules)
+    if block is None:
+        pattern = re.compile(
+            re.escape(RULES_START) + r".*?" + re.escape(RULES_END) + r"\n*", re.DOTALL
+        )
+        if not pattern.search(content):
+            return content, 0
+        return pattern.sub("", content).rstrip() + "\n", 0
+    updated = _replace_or_append_block(content, RULES_START, RULES_END, block)
+    return updated.rstrip() + "\n", sum(1 for r in rules if r.enabled)
 
 
 def remove_feature(project_dir: Path | None = None) -> list[str]:
