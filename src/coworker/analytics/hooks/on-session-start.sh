@@ -15,6 +15,10 @@
 # work up without the old conversation: the wayfinder map (phase and last
 # action), the local tickets that are not done, and the unticked lines of
 # docs/state/todo.md. In a git checkout it asks the agent to keep todo.md current.
+#
+# Last, when this machine has captured session notes, it says how to search
+# them. The SessionEnd hook stores notes after every session, and nothing told
+# the next session they exist: recall ran in about 3% of sessions.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
@@ -106,6 +110,14 @@ if in_repo:
         f" Keep {todo} current while you work: one line starting with - [ ] for each piece "
         "of work left unfinished or put off, changed to - [x] when it is done, so the next "
         "session can pick it up."
+    )
+if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
+    msg += (
+        " Notes from earlier sessions can be searched. Before you ask the user for "
+        "background on this project, or work out again what an earlier session may "
+        "have decided or fixed, run: coworker memory search \"<question>\" --project "
+        f"{os.path.basename(project)} --limit 10. If the command reports an error, "
+        "say so; do not take it to mean there are no notes."
     )
 print(json.dumps({"hookSpecificOutput": {
     "hookEventName": "SessionStart", "additionalContext": msg}}))
