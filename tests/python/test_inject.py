@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from unittest.mock import MagicMock
 
+import pytest
+
 from coworker.memory.inject import (
     build_snapshot,
     inject_into_local_md,
@@ -145,7 +147,7 @@ class TestNotesForAFeature:
             "a": [self._note("one fish", 0.5, "a"), self._note("two birds", 0.9, "a")],
             "b": [self._note("three cats", 0.7, "b")],
         })
-        picked = pick_for_feature(client, "q", ["a", "b"], limit=2)
+        picked = pick_for_feature(client, "q", ["a", "b"], limit=2, rules_only=False)
         assert [r["memory"] for r in picked] == ["two birds", "three cats"]
 
     def test_skips_a_note_that_mostly_repeats_one_already_picked(self):
@@ -155,8 +157,51 @@ class TestNotesForAFeature:
             self._note("always run the full suite before any commit", 0.8, "a"),
             self._note("docs edits stay under ten lines", 0.7, "a"),
         ]})
-        picked = pick_for_feature(client, "q", ["a"], limit=5)
+        picked = pick_for_feature(client, "q", ["a"], limit=5, rules_only=False)
         assert [r["score"] for r in picked] == [0.9, 0.7]
+
+    def test_a_note_stored_in_two_languages_is_picked_once(self):
+        """No ordinary word is shared; the file names are."""
+        from coworker.memory.inject import pick_for_feature
+        client = self._client({"a": [
+            self._note("同一 concern 出现在两条路径：wayfinder-import 既在 sdd-spec-wayfinder-import.md 又在 features/wayfinder-import/", 0.9, "a"),
+            self._note("In the repository, wayfinder-import exists both as sdd-spec-wayfinder-import.md and under features/wayfinder-import/", 0.8, "a"),
+            self._note("The build order is build_reader.py then build_site.py", 0.7, "a"),
+        ]})
+        picked = pick_for_feature(client, "q", ["a"], limit=5, rules_only=False)
+        assert [r["score"] for r in picked] == [0.9, 0.7]
+
+    @pytest.mark.parametrize("text, kept", [
+        ("User's rule for SDD repos: spec writing has a single entry point", True),
+        ("User requires that every change bundle carries a review line", True),
+        ("The user prefers plain wording", True),
+        ("用户要求：先确认问的是文件内容还是 feature 的范围", True),
+        ("用户指出：机器门只扫描一个目录", True),
+        ("In the user's repository, wayfinder-import exists in two places", False),
+        ("The user's session on December 5, 2026 is tagged with a feature", False),
+        ("User's repository keeps specs under docs/features", False),
+        ("As of November 6, 2026, the README names three commands", False),
+        ("在该仓库中，harness 的 Oracle 定义在 SPEC-STANDARD.md", False),
+    ])
+    def test_only_what_the_user_said_counts_as_a_rule(self, text, kept):
+        from coworker.memory.inject import states_a_user_rule
+        assert states_a_user_rule(self._note(text, 0.9)) is kept
+
+    def test_a_preference_always_counts(self):
+        from coworker.memory.inject import states_a_user_rule
+        assert states_a_user_rule(self._note("plain wording, short sentences", 0.9, type_="preference"))
+
+    def test_rules_only_is_the_default_and_fills_the_limit_from_lower_ranks(self):
+        from coworker.memory.inject import pick_for_feature
+        client = self._client({"a": [
+            self._note("In the repository the oracle lives in one file", 0.95, "a"),
+            self._note("User's rule: run the review before the commit", 0.80, "a"),
+            self._note("As of November the judge was DeepSeek", 0.75, "a"),
+            self._note("用户要求：文档改动不超过十行", 0.70, "a"),
+        ]})
+        picked = pick_for_feature(client, "q", ["a"], limit=2)
+        assert [r["score"] for r in picked] == [0.80, 0.70]
+        assert client.search.call_args.kwargs["top_k"] == 16
 
     def test_block_is_marked_short_and_says_notes_can_be_outdated(self):
         from coworker.memory.inject import feature_block

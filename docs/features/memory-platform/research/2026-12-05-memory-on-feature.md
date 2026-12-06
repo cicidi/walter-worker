@@ -133,3 +133,30 @@ Run on the owner's machine and shown to the owner. What it showed, before the ow
 
 Open after the preview, for the owner: is this good enough to write into the project's
 context, and what to do about notes that are stale.
+
+## Second preview (2026-12-05, after the owner chose "raise the quality, then show again")
+
+Measured first: `attributed_to` is `user` on 2392 of 2622 notes and `provenance` is the same
+on all, so no stored field tells a rule of the owner's from a fact about a file. The `type`
+field does not either: a `convention` can be a line about which session ran when. What does
+differ is the opening of the note ("User's rule …", "User requires …", "用户要求…").
+
+Changed (still read-only):
+
+- Only notes of type `preference`, or notes that open by saying what the user said, are
+  kept. `--all-kinds` shows the rest.
+- A note is also a repeat when it shares most of its file names, commands and IDs with one
+  already picked. This catches one note stored in Chinese and in English.
+- The search asks for eight times the limit, so the filter has enough to choose from.
+
+Result for spec-driven-development, ten notes: all ten are rules of the owner's; the
+Chinese/English pair is gone; the three notes about the November scoring rules are gone;
+nine of ten carry the label the-super-lab.
+
+Limits that remain:
+
+- **The opening is the note's own claim.** The capture rule "name the user only for what the
+  user said in their own words" dates from 2026-12-05 (#37). Notes written before may name
+  the user for something the assistant chose.
+- Nothing says whether a rule still holds. Example: one note names skills that were renamed.
+- Project labels are still unreliable for other features.
