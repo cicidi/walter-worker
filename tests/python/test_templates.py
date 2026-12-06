@@ -122,6 +122,12 @@ class TestProjectTemplate:
 
 
 class TestLocalTemplate:
+    def test_state_points_at_the_todo_file_session_start_reads(self):
+        """The Stop hook that wrote state-<date>.md is retired; session start reads todo.md."""
+        result = generate_local_claude_md()
+        assert "State: `docs/state/todo.md`" in result
+        assert "state-{taskname}" not in result
+
     def test_under_50_lines(self):
         result = generate_local_claude_md()
         lines = result.strip().split("\n")
