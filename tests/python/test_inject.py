@@ -111,3 +111,63 @@ class TestRemoveSnapshot:
     def test_noop_if_file_missing(self, tmp_path):
         result = remove_snapshot(str(tmp_path / "nonexistent.md"), project="test")
         assert result is False
+
+
+class TestNotesForAFeature:
+    """Which stored notes a feature gets, and how they are shown."""
+
+    @staticmethod
+    def _note(text, score, project="p", type_="lesson", id_=None):
+        return {"id": id_ or text, "memory": text, "score": score, "created_at": "2026-11-20T10:00:00Z",
+                "metadata": {"type": type_, "project": project}}
+
+    def _client(self, by_project):
+        client = MagicMock()
+        client.search.side_effect = lambda query, filters, top_k, track_use: by_project.get(filters["project"], [])
+        return client
+
+    def test_query_joins_what_the_feature_says_and_skips_empty_fields(self):
+        from coworker.memory.inject import feature_query
+        assert feature_query("sdd", "spec  first\nthen code", "", "", "IMPL-AK done") == "sdd spec first then code IMPL-AK done"
+
+    def test_searches_only_the_features_projects_and_does_not_count_as_a_use(self):
+        from coworker.memory.inject import pick_for_feature
+        client = self._client({"a": [self._note("alpha rule about tests", 0.9, "a")]})
+        pick_for_feature(client, "q", ["a", "b"])
+        calls = client.search.call_args_list
+        assert [c.kwargs["filters"] for c in calls] == [
+            {"project": "a", "state": "active"}, {"project": "b", "state": "active"}]
+        assert all(c.kwargs["track_use"] is False for c in calls)
+
+    def test_takes_the_best_scores_across_projects_up_to_the_limit(self):
+        from coworker.memory.inject import pick_for_feature
+        client = self._client({
+            "a": [self._note("one fish", 0.5, "a"), self._note("two birds", 0.9, "a")],
+            "b": [self._note("three cats", 0.7, "b")],
+        })
+        picked = pick_for_feature(client, "q", ["a", "b"], limit=2)
+        assert [r["memory"] for r in picked] == ["two birds", "three cats"]
+
+    def test_skips_a_note_that_mostly_repeats_one_already_picked(self):
+        from coworker.memory.inject import pick_for_feature
+        client = self._client({"a": [
+            self._note("always run the full suite before a commit", 0.9, "a"),
+            self._note("always run the full suite before any commit", 0.8, "a"),
+            self._note("docs edits stay under ten lines", 0.7, "a"),
+        ]})
+        picked = pick_for_feature(client, "q", ["a"], limit=5)
+        assert [r["score"] for r in picked] == [0.9, 0.7]
+
+    def test_block_is_marked_short_and_says_notes_can_be_outdated(self):
+        from coworker.memory.inject import feature_block
+        block = feature_block("sdd", [self._note("x" * 400, 0.9, "the-lab", "convention")])
+        lines = block.splitlines()
+        assert lines[0] == "<!-- MEMORY:sdd START -->" and lines[-1] == "<!-- MEMORY:sdd END -->"
+        assert "possibly outdated" in block
+        note = next(line for line in lines if line.startswith("- ["))
+        assert note.startswith("- [convention · the-lab · 2026-11-20] ")
+        assert len(note) <= len("- [convention · the-lab · 2026-11-20] ") + 160 and note.endswith("…")
+
+    def test_block_says_so_when_nothing_matches(self):
+        from coworker.memory.inject import feature_block
+        assert "no stored note matches" in feature_block("sdd", [])
