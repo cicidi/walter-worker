@@ -120,3 +120,62 @@ _context() {
   [ "$status" -eq 0 ]
   [[ "$(_context)" != *"coworker memory search"* ]]
 }
+
+# ── the scheduled harness check ──────────────────────────────────────────────
+
+_result() {  # _result <file> <age in seconds> <json body without ts/time>
+  mkdir -p "$HOME/.coworker/status"
+  python3 -c "
+import json, sys, time
+body = json.loads(sys.argv[3])
+body.update(ts=int(time.time()) - int(sys.argv[2]), time='2026-12-05 18:30')
+json.dump(body, open(sys.argv[1], 'w'))
+" "$HOME/.coworker/status/$1" "$2" "$3"
+}
+
+_system() {
+  echo "$output" | python3 -c "import sys,json; print(json.load(sys.stdin).get('systemMessage', ''))"
+}
+
+@test "says nothing about the harness check when it never ran" {
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
+  [ -z "$(_system)" ]
+}
+
+@test "a passing harness check is one line for the user and no words for the model" {
+  _result harness-check.json 60 '{"ok": true, "checks": [{"name": "hooks", "ok": true, "detail": "x"}]}'
+  _result harness-tests.json 3600 '{"ok": true, "detail": "9 passed"}'
+  _run_hook "$PROJ"
+  [ "$(_system)" = "Harness check 2026-12-05 18:30: all passed." ]
+  [[ "$(_context)" != *"arness check"* ]]
+}
+
+@test "a failing harness check names the checks and says it is not about this project" {
+  _result harness-check.json 60 '{"ok": false, "checks": [{"name": "hooks", "ok": true, "detail": "x"}, {"name": "dashboard", "ok": false, "detail": "no answer"}]}'
+  _result harness-tests.json 3600 '{"ok": false, "detail": "1 failed"}'
+  _run_hook "$PROJ"
+  ctx="$(_context)"
+  [[ "$ctx" == *"Harness check 2026-12-05 18:30 failed: dashboard, tests."* ]]
+  [[ "$ctx" == *"not this project"* ]]
+  [[ "$ctx" == *"Do not investigate or fix it unless the user asks."* ]]
+  [[ "$ctx" != *"hooks"* ]]
+  [ "$(_system)" = "Harness check 2026-12-05 18:30 failed: dashboard, tests." ]
+}
+
+@test "a harness check that stopped running is reported as stopped, not as passed" {
+  _result harness-check.json 10800 '{"ok": true, "checks": []}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+  [ -z "$(_system)" ]
+}
+
+@test "an unreadable harness result does not lose the rest of the message" {
+  mkdir -p "$HOME/.coworker/status"
+  echo '{ half' > "$HOME/.coworker/status/harness-check.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"Session sess1"* ]]
+  [[ "$ctx" == *"could not be read"* ]]
+}

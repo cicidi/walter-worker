@@ -19,6 +19,11 @@
 # Last, when this machine has captured session notes, it says how to search
 # them. The SessionEnd hook stores notes after every session, and nothing told
 # the next session they exist: recall ran in about 3% of sessions.
+#
+# It also reports the scheduled harness check (coworker check, run from cron).
+# A pass is one line for the user and costs the model nothing. A failure or a
+# check that stopped running is told to the model too, with the reminder that
+# it concerns this machine, not the project the session is in.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
@@ -26,7 +31,7 @@ ensure_session "$raw"
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
 RAW="$raw" SID="$SESSION_ID" python3 -c '
-import glob, json, os, re, subprocess
+import glob, json, os, re, subprocess, time
 try:
     cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
 except ValueError:
@@ -119,6 +124,38 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         f"{os.path.basename(project)} --limit 10. If the command reports an error, "
         "say so; do not take it to mean there are no notes."
     )
-print(json.dumps({"hookSpecificOutput": {
-    "hookEventName": "SessionStart", "additionalContext": msg}}))
+# The scheduled harness check. Quick checks run every half hour, tests twice a
+# day; a result older than that means cron stopped running it.
+out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
+status = os.path.expanduser("~/.coworker/status")
+try:
+    failed, stale, when = [], "", ""
+    for fname, max_hours in (("harness-check.json", 2), ("harness-tests.json", 36)):
+        path = os.path.join(status, fname)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as f:
+            res = json.load(f)
+        when = when or res["time"]
+        if time.time() - res["ts"] > max_hours * 3600:
+            stale = stale or res["time"]
+        elif fname == "harness-check.json":
+            failed += [c["name"] for c in res["checks"] if not c["ok"]]
+        elif not res["ok"]:
+            failed.append("tests")
+    if failed:
+        out["systemMessage"] = "Harness check {} failed: {}.".format(when, ", ".join(failed))
+        msg += (" " + out["systemMessage"] + " This concerns the walter-worker installation "
+                "on this machine, not this project. Tell the user in one line. Do not "
+                "investigate or fix it unless the user asks.")
+    if stale:
+        msg += (f" The scheduled harness check has not run since {stale}. Tell the user in "
+                "one line that it may have stopped.")
+    if when and not failed and not stale:
+        out["systemMessage"] = f"Harness check {when}: all passed."
+except (OSError, ValueError, KeyError, TypeError):
+    msg += (f" The harness check result in {status} could not be read. Tell the user in "
+            "one line.")
+out["hookSpecificOutput"]["additionalContext"] = msg
+print(json.dumps(out))
 '

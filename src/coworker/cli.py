@@ -33,6 +33,7 @@ from .memory.cli_memory import register_memory_commands
 from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
 from .cli_autoworker import register_autoworker
+from .cli_check import register_check
 
 console = Console()
 
@@ -1539,3 +1540,4 @@ register_knowledge_commands(main)
 # `run --loop` spawns agent sessions that modify the repository for up to
 # --max-hours (default 12), so the first run is worth watching.
 register_autoworker(main)
+register_check(main)
