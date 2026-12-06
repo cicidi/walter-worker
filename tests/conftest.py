@@ -57,6 +57,18 @@ def installed_home(tmp_path_factory) -> Path:
 
 
 @pytest.fixture(autouse=True)
+def _no_dashboard_password_from_the_shell(monkeypatch):
+    """No test sees the developer's own dashboard password.
+
+    The dashboard reads COWORKER_DASHBOARD_PASSWORD on every request. With it
+    set in the developer's shell, 49 dashboard tests got HTTP 401 while CI,
+    where it is unset, stayed green. A test that needs it sets it itself.
+    """
+    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.delenv("COWORKER_DASHBOARD_USER", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _no_real_project_catalog(tmp_path, monkeypatch):
     """No test writes the developer's real ~/.coworker/project.yaml.
 

@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.1.0
+version: 0.2.0
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -16,7 +16,7 @@ aliases:
 
 # walter-worker-fix
 
-Fix issues in the walter-worker project source code, run tests, commit, push, then invoke `walter-worker-upgrade` to distribute the fix.
+Fix issues in the walter-worker project source code, run tests, open a pull request, then distribute the fix once it is on `master`.
 
 ## Workflow
 
@@ -46,28 +46,47 @@ Run tests and ensure nothing breaks:
 python -m pytest tests/ -x -q
 ```
 
-Also verify the install script is valid:
+When `setup/install.sh` changed, also run its tests (the installer has no dry-run flag):
 ```bash
-bash setup/install.sh --dry-run 2>&1 || true
+bats tests/setup/
 ```
 
-### 4. Commit & Push
+### 4. Commit and open a pull request
+
+Other sessions share the main checkout, so work in a worktree of your own and
+stage files by path. The default branch is `master`; nothing is pushed to it
+directly (CLAUDE.md, Mandatory Guardrails).
 
 ```bash
-git add -A
+git fetch origin
+git worktree add -b fix/{short-desc} ~/project/walter-worker-worktrees/{short-desc} origin/master
+# ... edit, test ...
+git add {each changed path}
 git diff --cached --stat
 git commit -m "fix: {desc}"
-git push origin main
+git push -u origin fix/{short-desc}
+gh pr create --base master
+gh pr checks --watch
 ```
+
+Merge the pull request only when the user has said that agents may merge in
+this repo. Otherwise report its link and stop here.
 
 ### 5. Distribute
 
-Invoke the `walter-worker-upgrade` skill to apply the fix to all projects and IDE configs. This pulls latest code, merges CLAUDE.md, installs skills, and syncs configs.
+After the pull request is merged:
+
+- A change under `src/` only: `git -C ~/project/walter-worker pull --ff-only origin master`.
+  The `coworker` command is an editable install of that checkout, so this is enough.
+- A change under `setup/`, `skills/` or `src/coworker/templates/`: invoke the
+  `walter-worker-upgrade` skill, which runs the installer and syncs configs.
+
+Then run the real command that was broken and confirm it now works.
 
 ## Rules
 
 - Only fix walter-worker code — don't fix symptoms in individual project configs
 - Always run tests before committing
-- Always push before upgrading (upgrade pulls from remote)
+- The fix must be on `master` before upgrading (upgrade pulls from the remote)
 - If tests fail, loop: fix → verify → retry until all pass
 - Keep commits focused on one fix at a time
