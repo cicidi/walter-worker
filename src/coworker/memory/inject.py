@@ -134,3 +134,66 @@ def remove_snapshot(local_md_path: str, project: str | None = None) -> bool:
         path.write_text(new_content)
         return True
     return False
+
+
+# ── notes for a feature ──────────────────────────────────────────────────────
+
+#: Few and short: the block is read in every session of the project, as text
+#: the model tends to follow. Ten notes were 2.5-3.2 KB against a 2.2 KB file.
+FEATURE_NOTES = 5
+NOTE_CHARS = 160
+
+
+def feature_query(name: str, description: str = "", goal: str = "", approach: str = "",
+                  context: str = "") -> str:
+    """What a feature is about, as one search text."""
+    return " ".join(" ".join(p.split()) for p in (name, description, goal, approach, context) if p)
+
+
+def pick_for_feature(mem0_client, query: str, projects: list[str],
+                     limit: int = FEATURE_NOTES) -> list[dict]:
+    """The stored notes closest to `query`, among the feature's projects only.
+
+    Ranked by the search score and cut at `limit`: the scores of one query sit
+    in a narrow band (0.81-0.89 for the top 30 when this was measured), so a
+    minimum score separates nothing. A note that mostly repeats one already
+    picked is skipped. The search does not count as a use: a block that is
+    rebuilt every day would otherwise keep its own notes from ever going stale.
+    """
+    found: dict[str, dict] = {}
+    for project in projects:
+        for r in mem0_client.search(query=query, filters={"project": project, "state": "active"},
+                                    top_k=limit * 4, track_use=False):
+            found.setdefault(r.get("id") or r.get("memory", ""), r)
+    picked: list[dict] = []
+    words_seen: list[set[str]] = []
+    for r in sorted(found.values(), key=lambda r: r.get("score") or 0, reverse=True):
+        words = set((r.get("memory") or "").lower().split())
+        if not words or any(len(words & w) / len(words | w) > 0.6 for w in words_seen):
+            continue
+        picked.append(r)
+        words_seen.append(words)
+        if len(picked) == limit:
+            break
+    return picked
+
+
+def feature_block(feature: str, notes: list[dict]) -> str:
+    """The notes as a marked block. Says plainly that a note can be out of date."""
+    lines = [
+        f"<!-- MEMORY:{feature} START -->",
+        f"## Notes from earlier sessions on {feature}",
+        "Written by earlier sessions and possibly outdated. Check a note before relying on it.",
+    ]
+    for r in notes:
+        meta = r.get("metadata") or {}
+        text = " ".join((r.get("memory") or "").split())
+        if len(text) > NOTE_CHARS:
+            text = text[:NOTE_CHARS - 1].rstrip() + "…"
+        when = (r.get("created_at") or "")[:10]
+        label = " · ".join(p for p in (meta.get("type", "note"), meta.get("project", ""), when) if p)
+        lines.append(f"- [{label}] {text}")
+    if not notes:
+        lines.append("<!-- no stored note matches this feature -->")
+    lines.append(f"<!-- MEMORY:{feature} END -->")
+    return "\n".join(lines)

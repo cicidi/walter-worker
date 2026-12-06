@@ -410,6 +410,38 @@ def register_memory_commands(main_group: click.Group) -> None:
             )
 
 
+    @memory.command("feature-notes")
+    @click.argument("feature")
+    @click.option("--context", default="", help="More words about the work at hand, added to the search text.")
+    @click.option("--limit", default=None, type=int, help="How many notes (default 5).")
+    def memory_feature_notes(feature, context, limit):
+        """Show the stored notes that would be given to sessions on FEATURE.
+
+        Read-only: prints the block and writes nothing. The search does not
+        count as a use of the notes it finds.
+        """
+        from coworker.config import load_feature
+        from coworker.memory.inject import FEATURE_NOTES, feature_block, feature_query, pick_for_feature
+        from coworker.memory.mem0_client import Mem0Client
+
+        config = load_feature(feature)
+        if config is None:
+            raise click.ClickException(f"no feature named {feature}")
+        projects = [p.name for p in config.projects]
+        if not projects:
+            raise click.ClickException(f"feature {feature} lists no project, so there is nothing to search")
+        try:
+            mem0 = Mem0Client.from_config()
+        except Exception as e:
+            raise click.ClickException(f"mem0 unavailable: {e}")
+        query = feature_query(config.name, config.description, config.goal, config.approach, context)
+        notes = pick_for_feature(mem0, query, projects, limit or FEATURE_NOTES)
+        click.echo(f"search text ({len(query)} characters): {query}")
+        click.echo(f"projects: {', '.join(projects)}")
+        click.echo(f"scores: {', '.join(format(r.get('score') or 0, '.3f') for r in notes) or '-'}")
+        click.echo("")
+        click.echo(feature_block(config.name, notes))
+
     @memory.command("refresh")
     def memory_refresh():
         """Refresh the CLAUDE.local.md memory snapshot + wrong-history rules."""
