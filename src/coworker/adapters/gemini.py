@@ -32,6 +32,7 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     # here for ever, with no way to tell it apart from one the user added.
     # An empty list still runs when we wrote servers here before, or the last
     # one we shipped would never be retired.
+    ours = None
     if config.mcp or _load_managed_mcp(settings_path):
         user_mcp = existing.get("mcpServers", {})
         if not isinstance(user_mcp, dict):
@@ -51,9 +52,13 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 user_mcp.pop(name)
 
         existing["mcpServers"] = {**user_mcp, **ours}
-        _save_managed_mcp(settings_path, ours)
 
+    # The record of what we wrote is saved after the file, never before it:
+    # a record of servers that never reached the file would claim entries the
+    # user adds later under the same names.
     _write_json_atomic(settings_path, existing)
+    if ours is not None:
+        _save_managed_mcp(settings_path, ours)
     actions.append(f"updated {settings_path}")
 
     return actions

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import os
-from unittest.mock import MagicMock
 
 import pytest
 from coworker.memory.engine import ExtractionResult, extract_and_store, reconcile

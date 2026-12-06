@@ -18,7 +18,6 @@ from __future__ import annotations
 import json
 import os
 import pytest
-from unittest.mock import MagicMock
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
@@ -36,7 +35,7 @@ def _mem0_available() -> bool:
 
 def _anthropic_sdk_available() -> bool:
     try:
-        import anthropic
+        import anthropic  # noqa: F401 — probes whether the SDK is installed
         return bool(os.environ.get("ANTHROPIC_API_KEY"))
     except ImportError:
         return False

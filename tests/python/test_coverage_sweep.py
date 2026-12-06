@@ -1,5 +1,4 @@
 """H3: coverage sweep — smoke tests for previously untested paths."""
-from pathlib import Path
 
 from coworker.analytics.auto_import import run_once
 from coworker.analytics.db import get_db

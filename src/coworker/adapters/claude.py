@@ -130,7 +130,16 @@ _MAX_MANAGED_MCP_TARGETS = 32
 
 
 def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
+    """Record what we wrote to `mcp_path`.
+
+    Written through a temp file and a rename: a crash in the middle of an
+    in-place write left an empty record, and after that no sync could tell
+    which servers were ours, so a retired one stayed for ever. The file is
+    0600 because an entry can carry `env` values.
+    """
     path = _managed_mcp_path()
+    if path.is_symlink():
+        path = path.resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -154,7 +163,14 @@ def _save_managed_mcp(mcp_path: Path, entries: dict) -> None:
         keep = others[len(others) - (_MAX_MANAGED_MCP_TARGETS - 1):]
         live = {**{k: live[k] for k in keep}, str(mcp_path): entries}
 
-    path.write_text(json.dumps(live, indent=2) + "\n", encoding="utf-8")
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(live, indent=2) + "\n")
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
 
 
 def _sync_mcp(config: CoworkerConfig, mcp_path: Path) -> list[str]:

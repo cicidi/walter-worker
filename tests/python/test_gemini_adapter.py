@@ -1,7 +1,6 @@
 """Tests for gemini adapter."""
 import json
 import pytest
-from pathlib import Path
 
 
 @pytest.fixture
@@ -49,7 +48,7 @@ def test_sync_project_dir(tmp_path, monkeypatch):
 
     project = tmp_path / "project"
     config = CoworkerConfig()
-    actions = gm.sync(config, project_dir=project)
+    gm.sync(config, project_dir=project)
     assert (project / ".gemini" / "settings.json").exists()
 
 
@@ -210,3 +209,19 @@ class TestManagedMcpPruning:
 
         data = json.loads((gemini_home / ".gemini" / "settings.json").read_text())
         assert "theirs" in data["mcpServers"]
+
+    def test_the_record_is_not_saved_when_the_file_write_fails(self, gemini_home, monkeypatch):
+        """Saved first, the record claimed servers that never reached the file."""
+        import coworker.adapters.claude as c
+        import coworker.adapters.gemini as g
+
+        monkeypatch.setenv("HOME", str(gemini_home))
+
+        def failing_write(path, data):
+            raise RuntimeError("simulated failure")
+
+        monkeypatch.setattr(g, "_write_json_atomic", failing_write)
+        with pytest.raises(RuntimeError):
+            g.sync(self._config("ours"))
+
+        assert c._load_managed_mcp(gemini_home / ".gemini" / "settings.json") == {}

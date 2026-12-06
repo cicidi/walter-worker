@@ -1,8 +1,9 @@
 from __future__ import annotations
+import json
 import os
+import subprocess
 from pathlib import Path
 import pytest
-import yaml
 from click.testing import CliRunner
 
 from coworker.cli import main
@@ -743,9 +744,6 @@ class TestHelpCov:
 
 # ── _scan_project coverage ────────────────────────────────────────────────────
 
-import json
-import subprocess
-
 
 class TestScanProject:
     """Cover _scan_project() branches for pyproject.toml, go.mod, Cargo.toml."""
@@ -1339,7 +1337,8 @@ class TestAnalyticsCommandBodies:
 
     def test_analytics_dashboard_body(self, monkeypatch):
         """Lines 953-959: analytics dashboard starts uvicorn."""
-        import types, sys
+        import types
+        import sys
         fake_uvicorn = types.ModuleType("uvicorn")
         captured = {}
         def fake_run(app, **kwargs):
@@ -1352,7 +1351,8 @@ class TestAnalyticsCommandBodies:
 
     def test_analytics_dashboard_default_port_is_8099(self, monkeypatch):
         """No --port: 8099, the port the coworker-dashboard service and docs use."""
-        import types, sys
+        import types
+        import sys
         fake_uvicorn = types.ModuleType("uvicorn")
         captured = {}
         fake_uvicorn.run = lambda app, **kwargs: captured.update(kwargs)
@@ -1367,7 +1367,9 @@ class TestAnalyticsCommandBodies:
 
         `during` collects the env var as observed while uvicorn would be running.
         """
-        import types, sys, os
+        import types
+        import sys
+        import os
         fake_uvicorn = types.ModuleType("uvicorn")
 
         def fake_run(app, **kwargs):
@@ -2273,7 +2275,8 @@ class TestFeatureRemoveSweepsOtherProjects:
         from coworker.adapters.claude import inject_feature
 
         here, other = tmp_path / "here", tmp_path / "other"
-        here.mkdir(); other.mkdir()
+        here.mkdir()
+        other.mkdir()
         (other / "CLAUDE.local.md").write_text("# Other project\n")
 
         save_feature(FeatureConfig(name="sweepme", description="x"))

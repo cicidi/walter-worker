@@ -1,9 +1,6 @@
 """G9 tests: state-update opt-in gate + per-day file."""
 import datetime
-import os
-from pathlib import Path
 
-import pytest
 from click.testing import CliRunner
 
 from coworker.cli import main

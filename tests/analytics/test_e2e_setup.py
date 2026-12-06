@@ -1,8 +1,6 @@
-import json
 import tempfile
 from pathlib import Path
 from src.coworker.analytics.db import init_db
-from src.coworker.analytics.import_data import import_session
 from tests.analytics.test_data import generate_test_dataset
 
 
@@ -10,7 +8,6 @@ def test_full_pipeline():
     tmp = Path(tempfile.mkdtemp())
     db_path = tmp / "analytics.db"
 
-    from src.coworker.analytics.db import init_db
     conn = init_db(db_path)
 
     generate_test_dataset(str(db_path), num_sessions=5)
@@ -44,7 +41,6 @@ def test_dashboard_api():
     tmp = Path(tempfile.mkdtemp())
     db_path = tmp / "analytics.db"
 
-    from src.coworker.analytics.db import init_db
     init_db(db_path)
 
     generate_test_dataset(str(db_path), num_sessions=5)
@@ -93,7 +89,6 @@ def test_db_idempotent():
     tmp = Path(tempfile.mkdtemp())
     db_path = tmp / "analytics.db"
 
-    from src.coworker.analytics.db import init_db
     conn1 = init_db(db_path)
     conn1.close()
 

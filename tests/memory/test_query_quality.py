@@ -11,7 +11,6 @@ Tests cover:
 
 from __future__ import annotations
 
-import pytest
 from unittest.mock import MagicMock, patch
 
 from coworker.memory.query import (
@@ -20,12 +19,9 @@ from coworker.memory.query import (
     _cut_by_budget,
     _simple_seeds,
     _bfs_from_seeds,
-    MAX_DEPTH,
     MAX_SEEDS,
-    _EDGE_SUPPRESS_THRESHOLD,
 )
 from coworker.memory.graph import Graph, Node, Edge
-from coworker.memory.decay import compute_effective_weight, query_filter
 
 
 # ── Fixtures ─────────────────────────────────────────────────────────────────

@@ -116,7 +116,7 @@ echo ""
 log "Removing hook entries..."
 if [[ -f "$CLAUDE_SETTINGS" ]]; then
   python3 -c "
-import json
+import json, os, tempfile
 m = json.load(open('$MANIFEST'))
 recorded = set(m.get('hook_commands', []))
 
@@ -167,7 +167,15 @@ if hooks:
     cfg['hooks'] = hooks
 else:
     cfg.pop('hooks', None)
-json.dump(cfg, open('$CLAUDE_SETTINGS', 'w'), indent=2)
+# Through a temp file and a rename, keeping the permission bits: writing
+# settings.json in place left it empty when the script was interrupted here.
+target = os.path.realpath('$CLAUDE_SETTINGS')
+mode = os.stat(target).st_mode & 0o777
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(target), prefix='settings.json.', suffix='.tmp')
+with os.fdopen(fd, 'w') as f:
+    json.dump(cfg, f, indent=2)
+os.chmod(tmp, mode)
+os.replace(tmp, target)
 print(f'  {n} hook entries removed')
 " | while read -r line; do
   echo "$line"

@@ -211,7 +211,7 @@ class TestPayloadFieldsAreEscaped:
         cwd = tmp_path / "proj"
         cwd.mkdir()
 
-        sessions = _run_hook(
+        _run_hook(
             "on-stop.sh", {"session_id": 'ses"sion'}, home, cwd,
         )
 

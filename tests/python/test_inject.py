@@ -5,8 +5,6 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 from coworker.memory.inject import (
-    MARKER_START,
-    MARKER_END,
     build_snapshot,
     inject_into_local_md,
     remove_snapshot,

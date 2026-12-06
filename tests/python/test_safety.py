@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-from unittest.mock import patch
 
 from coworker.memory.safety import (
     CIRCUIT_BREAKER_LIMIT,

@@ -10,7 +10,7 @@ import os
 from unittest.mock import MagicMock
 
 import pytest
-from coworker.memory.mem0_client import ConfigError, Mem0Client, Mem0Error
+from coworker.memory.mem0_client import ConfigError, Mem0Client
 
 
 def _require_mem0_and_key() -> None:

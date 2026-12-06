@@ -1,7 +1,7 @@
 """P3/P4 regression tests: fence-awareness, duplicate headings, empty sections,
 protected-range enforcement, and raise-on-unknown classification."""
 from coworker.semantic_merge import (
-    KEEP, MERGE_ADD, OVERWRITE,
+    KEEP, OVERWRITE,
     SectionClassification,
     apply_merge,
     classify_sections,

@@ -1,8 +1,6 @@
 from __future__ import annotations
 import json
-from pathlib import Path
 
-import pytest
 
 from coworker.adapters import opencode
 from coworker.models import (

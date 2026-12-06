@@ -5,28 +5,27 @@ import sys
 import os
 from pathlib import Path
 
-import pytest
 
-HOOK = Path(__file__).resolve().parents[3] / "src" / "coworker" / "analytics" / "hooks" / "on-correction.py"
+HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-correction.py"
 
 
 def _run(prompt: str, tmp_path) -> str | None:
     home = tmp_path / "home"
     home.mkdir(parents=True)
-    payload = json.dumps({"data": {"prompt": prompt}})
+    payload = json.dumps({"prompt": prompt})  # hook payloads are flat
     env = {"HOME": str(home), "PATH": os.environ.get("PATH", "/usr/bin"),
-           "PYTHONPATH": str(Path(__file__).resolve().parents[3] / "src")}
+           "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}
     r = subprocess.run(
         [sys.executable, str(HOOK)],
         input=payload, text=True, capture_output=True, timeout=10, env=env,
         cwd=str(tmp_path),
     )
+    assert r.returncode == 0, r.stderr
     td = home / ".coworker" / "analytics" / "traces"
     traces = list(td.glob("correction-*.md")) if td.is_dir() else []
     return traces[0].read_text() if traces else None
 
 
-@pytest.mark.xfail(reason="subprocess HOME resolution in pytest tmp_path — script works manually; test harness issue", strict=False)
 def test_correction_detected(tmp_path):
     content = _run("no, that's wrong", tmp_path)
     assert content is not None, "should have detected correction"

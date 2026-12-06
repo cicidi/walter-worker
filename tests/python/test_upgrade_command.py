@@ -1,5 +1,4 @@
 """Tests for the worker upgrade command (G1)."""
-import json
 from pathlib import Path
 
 from click.testing import CliRunner

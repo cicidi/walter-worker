@@ -5,8 +5,6 @@ Covers: memory-graph-test-plan.md §1.1–§1.8
 
 from __future__ import annotations
 
-import json
-import os
 import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -22,22 +20,14 @@ from coworker.memory.storage import (
     write_json_atomic,
     dict_to_graph,
     graph_to_dict,
-    MEMORY_DIR,
-    GRAPH_PATH,
-    PENDING_DIR,
-    ARCHIVE_DIR,
 )
 from coworker.memory.graphify_sync import (
     sync_graphify_skeleton,
-    init_graph_from_graphify,
-    load_graphify_output,
 )
 from coworker.memory.merge_worker import (
     _dedup_and_merge,
     _similarity,
-    _enrich_node,
     _enrich_edge,
-    write_session_pending,
 )
 
 

@@ -1,4 +1,4 @@
-from coworker.memory.wrong_history import extract_rules, build_snapshot, inject_into_local_md, MARKER_START, MARKER_END
+from coworker.memory.wrong_history import extract_rules, build_snapshot, inject_into_local_md, MARKER_START
 
 class TestExtractRules:
     def test_no_entries_dir(self, tmp_path):

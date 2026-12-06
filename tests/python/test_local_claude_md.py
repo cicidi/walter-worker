@@ -1,5 +1,4 @@
 """Tests for local_claude_md.py template functions."""
-import pytest
 from coworker.templates.local_claude_md import (
     generate_local_claude_md,
     update_project_info,

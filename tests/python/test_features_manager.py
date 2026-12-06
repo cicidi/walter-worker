@@ -7,7 +7,6 @@ sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
 import pytest
 
 from coworker.features.manager import FeatureManager, _extract_active_name
-from coworker.models import FeatureConfig
 
 
 # ── _extract_active_name (pure function) ──────────────────────────────────

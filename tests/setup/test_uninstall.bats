@@ -378,3 +378,26 @@ print('|'.join(cmds))
   # The user's own hook is theirs and stays.
   [[ "$output" == *"echo MY-OWN"* ]]
 }
+
+@test "uninstall rewrites settings.json through a temp file and keeps its mode" {
+  # The hook pass used to dump settings.json in place: an interrupted run left
+  # it empty, and a file the user had made private came back world-readable.
+  echo '{"hooks":{"Stop":[{"matcher":"","hooks":[{"type":"command","command":"coworker state-update"}]}]},"model":"keep-me"}' > "$HOME/.claude/settings.json"
+  chmod 600 "$HOME/.claude/settings.json"
+  # A second name for the same file: a rename leaves it holding the old
+  # content, an in-place write changes it too.
+  ln "$HOME/.claude/settings.json" "$TEST_TMP/before.json"
+
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
+  [ "$status" -eq 0 ]
+
+  grep -q 'coworker state-update' "$TEST_TMP/before.json"
+  [ "$(stat -c %a "$HOME/.claude/settings.json")" = "600" ]
+  run python3 -c "
+import json, os
+cfg = json.load(open(os.path.expanduser('~/.claude/settings.json')))
+print(cfg.get('model'), 'hooks' in cfg)
+"
+  [ "$output" = "keep-me False" ]
+  [ -z "$(ls "$HOME/.claude" | grep -v '^settings.json$')" ]
+}
