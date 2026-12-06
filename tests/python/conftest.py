@@ -184,6 +184,18 @@ def _isolate_managed_mcp_store(tmp_path, monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_background_notes_refresh(monkeypatch, request):
+    """Activating a feature starts a detached process that searches the memory store.
+
+    Left alone, every test that activates a feature would start one against
+    the developer's own store. Tests of the function itself ask for it back
+    with the `real_notes_refresh` marker.
+    """
+    if "real_notes_refresh" not in request.keywords:
+        monkeypatch.setattr("coworker.memory.inject.refresh_in_background", lambda feature: False)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_backup_root(tmp_path, monkeypatch):
     """Keep snapshots out of the real ~/.coworker/backups.
 

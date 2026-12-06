@@ -1102,6 +1102,15 @@ def feature():
     pass
 
 
+def _refresh_feature_notes(name: str) -> None:
+    """Look up the stored notes for the feature in the background."""
+    from coworker.memory.inject import refresh_in_background
+
+    if refresh_in_background(name):
+        console.print("  [dim]Looking up notes from earlier sessions in the background "
+                      "(coworker memory feature-notes shows them).[/dim]")
+
+
 @feature.command("start")
 @click.argument("name")
 @click.option("--description", "-d", default="")
@@ -1187,6 +1196,7 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
         # and returning made the command exit 0, so `feature activate nope`
         # read as success to anything scripting it.
         raise click.ClickException(str(e))
+    _refresh_feature_notes(name)
     if target != pd:
         console.print(f"  Open sessions for this feature in [bold]{target}[/bold]")
 
@@ -1342,6 +1352,7 @@ def feature_activate(name, proj_dir):
         # and returning made the command exit 0, so `feature activate nope`
         # read as success to anything scripting it.
         raise click.ClickException(str(e))
+    _refresh_feature_notes(name)
 
 
 @feature.command("deactivate")

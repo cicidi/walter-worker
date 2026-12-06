@@ -121,6 +121,67 @@ _context() {
   [[ "$(_context)" != *"coworker memory search"* ]]
 }
 
+# ── notes picked for the initiative ──────────────────────────────────────────
+
+_notes() {  # _notes <feature> <lines...>
+  mkdir -p "$HOME/.coworker/memory/feature-notes"
+  local f="$HOME/.coworker/memory/feature-notes/$1.md"; shift
+  printf '%s\n' "$@" > "$f"
+}
+
+@test "gives the session the notes picked for its initiative, five at most" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _notes demo-feature '<!-- MEMORY:demo-feature START -->' '## Notes' '- [convention] one' '- [lesson] two' \
+    '- [lesson] three' '- [lesson] four' '- [lesson] five' '- [lesson] six' '<!-- MEMORY:demo-feature END -->'
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"Notes picked from earlier sessions for demo-feature"* ]]
+  [[ "$ctx" == *"possibly outdated"* ]]
+  [[ "$ctx" == *"- [convention] one"* && "$ctx" == *"- [lesson] five"* ]]
+  [[ "$ctx" != *"- [lesson] six"* && "$ctx" != *"MEMORY:demo-feature"* ]]
+}
+
+@test "the picked notes come last, so a failing harness check is not glued onto a note" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _notes demo-feature '- [lesson] the last note'
+  _result harness-check.json 60 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"Harness check"*"failed: hooks"*"Notes picked"* ]]
+  [ "$(printf '%s\n' "$ctx" | tail -1)" = "- [lesson] the last note" ]
+}
+
+@test "says nothing about picked notes when the file is absent, empty of notes, or for another initiative" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"Notes picked"* ]]
+  _notes demo-feature '<!-- MEMORY:demo-feature START -->' '<!-- no stored note matches this feature -->'
+  _notes other-feature '- [lesson] not for this session'
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" != *"Notes picked"* && "$(_context)" != *"not for this session"* ]]
+}
+
+@test "a file named off turns the picked notes off" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _notes demo-feature '- [lesson] one'
+  : > "$HOME/.coworker/memory/feature-notes/off"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" != *"Notes picked"* ]]
+}
+
+@test "an initiative name that is not a plain file name reads no notes file" {
+  printf '<!-- FEATURE:../../secret START -->\n' > "$PROJ/CLAUDE.local.md"
+  mkdir -p "$HOME/.coworker/memory/feature-notes"
+  printf '%s\n' '- [lesson] outside the notes folder' > "$HOME/.coworker/secret.md"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" != *"outside the notes folder"* ]]
+}
+
 # ── the scheduled harness check ──────────────────────────────────────────────
 
 _result() {  # _result <file> <age in seconds> <json body without ts/time>

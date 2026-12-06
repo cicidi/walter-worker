@@ -20,6 +20,9 @@
 # them. The SessionEnd hook stores notes after every session, and nothing told
 # the next session they exist: recall ran in about 3% of sessions.
 #
+# When notes were picked for the initiative (coworker memory feature-notes
+# --write), it gives up to five of them to the session.
+#
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
@@ -156,6 +159,24 @@ try:
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
+# Notes picked for this initiative (coworker memory feature-notes --write, run
+# in the background when a feature is activated). They sit in their own file,
+# so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
+# They come last: a sentence added after them would read as part of the last note.
+notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
+if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists(os.path.join(notes_dir, "off")):
+    path = os.path.join(notes_dir, name + ".md")
+    picked = [l.strip()[:260] for l in read(path, 4000).splitlines() if l.startswith("- [")][:5]
+    try:
+        saved = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path)))
+    except OSError:
+        saved = "date unknown"
+    if picked:
+        msg += (
+            " Notes picked from earlier sessions for {} (saved {}; written by earlier "
+            "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
+                name, saved, "\n".join(picked))
+        )
 out["hookSpecificOutput"]["additionalContext"] = msg
 print(json.dumps(out))
 '

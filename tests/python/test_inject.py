@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -216,3 +218,127 @@ class TestNotesForAFeature:
     def test_block_says_so_when_nothing_matches(self):
         from coworker.memory.inject import feature_block
         assert "no stored note matches" in feature_block("sdd", [])
+
+
+class TestNotesFile:
+    """The file the SessionStart hook reads, and the process that fills it."""
+
+    @pytest.fixture(autouse=True)
+    def _home(self, tmp_path, monkeypatch):
+        monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
+        self.home = tmp_path
+
+    def test_written_in_one_step_and_leaves_no_temp_file(self):
+        from coworker.memory.inject import write_feature_notes
+        path = write_feature_notes("sdd", "old")
+        write_feature_notes("sdd", "new block")
+        assert path == self.home / ".coworker/memory/feature-notes/sdd.md"
+        assert path.read_text(encoding="utf-8") == "new block\n"
+        assert [p.name for p in path.parent.iterdir()] == ["sdd.md"]
+
+    @pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden", "a b", "Sdd", "a.b"])
+    def test_a_name_that_is_not_a_plain_file_name_is_refused(self, name):
+        from coworker.memory.inject import notes_file
+        with pytest.raises(ValueError):
+            notes_file(name)
+
+    @pytest.mark.real_notes_refresh
+    def test_refresh_starts_a_detached_process_and_logs_its_output(self, monkeypatch):
+        from coworker.memory import inject
+        calls = []
+        monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append((a, k)))
+        assert inject.refresh_in_background("sdd") is True
+        (argv,), kwargs = calls[0]
+        assert argv == inject.refresh_argv("sdd") and argv[-4:] == ["memory", "feature-notes", "sdd", "--write"]
+        assert kwargs["start_new_session"] is True
+        log = self.home / ".coworker/logs/feature-notes.log"
+        assert kwargs["stdout"].name == str(log)
+        # The log says when and for which feature, so an error under it can be placed.
+        assert re.fullmatch(r"\[\d{4}-\d\d-\d\d \d\d:\d\d\] sdd: looking up notes\n", log.read_text(encoding="utf-8"))
+
+    def test_the_refresh_command_line_really_runs_and_ignores_the_folder_it_starts_in(self, tmp_path):
+        """Run the real argv. A `types.py` in the folder must not shadow the standard module."""
+        import os
+        import subprocess
+
+        from coworker.memory import inject
+        (tmp_path / "types.py").write_text("raise SystemExit(\"imported from the project folder\")\n")
+        argv = inject.refresh_argv("sdd")
+        env = {**os.environ, "PYTHONPATH": str(Path(inject.__file__).parents[2])}
+        result = subprocess.run(argv[:-2] + ["--help"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stderr or result.stdout
+        assert "--write" in result.stdout
+
+    @pytest.mark.real_notes_refresh
+    def test_refresh_does_nothing_when_switched_off_or_the_name_is_odd(self, monkeypatch):
+        from coworker.memory import inject
+        calls = []
+        monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append(a))
+        assert inject.refresh_in_background("../x") is False
+        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
+        (self.home / ".coworker/memory/feature-notes/off").touch()
+        assert inject.refresh_in_background("sdd") is False
+        assert calls == []
+
+    @pytest.mark.real_notes_refresh
+    def test_refresh_that_cannot_start_is_not_an_error(self, monkeypatch):
+        from coworker.memory import inject
+
+        def boom(*a, **k):
+            raise OSError("no such interpreter")
+        monkeypatch.setattr(inject.subprocess, "Popen", boom)
+        assert inject.refresh_in_background("sdd") is False
+
+
+class TestFeatureNotesCommand:
+    """`coworker memory feature-notes --write`."""
+
+    @pytest.fixture(autouse=True)
+    def _setup(self, tmp_path, monkeypatch):
+        from coworker.config import FeatureConfig
+        monkeypatch.setattr("pathlib.Path.home", lambda: tmp_path)
+        self.home = tmp_path
+        self.found = [{"id": "1", "memory": "User requires a review line in every commit", "score": 0.9,
+                       "created_at": "2026-11-20T10:00:00Z", "metadata": {"type": "convention", "project": "lab"}}]
+        feature = FeatureConfig(name="sdd", description="spec first")
+        feature.projects = [type("P", (), {"name": "lab"})()]
+        monkeypatch.setattr("coworker.config.load_feature", lambda name: feature if name == "sdd" else None)
+        client = MagicMock()
+        client.search.side_effect = lambda **k: self.found
+        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", lambda: client)
+
+    def _run(self, *args):
+        from click.testing import CliRunner
+        from coworker.cli import main
+        return CliRunner().invoke(main, ["memory", "feature-notes", *args])
+
+    def test_without_write_nothing_is_saved(self):
+        result = self._run("sdd")
+        assert result.exit_code == 0, result.output
+        assert "User requires a review line" in result.output
+        assert not (self.home / ".coworker/memory/feature-notes").exists()
+
+    def test_write_saves_the_block(self):
+        result = self._run("sdd", "--write")
+        assert result.exit_code == 0, result.output
+        saved = (self.home / ".coworker/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
+        assert saved.startswith("<!-- MEMORY:sdd START -->") and "User requires a review line" in saved
+        assert "saved 1 notes" in result.output
+
+    def test_an_empty_search_does_not_wipe_the_saved_notes(self):
+        self._run("sdd", "--write")
+        self.found = []
+        result = self._run("sdd", "--write")
+        assert "failed or found nothing" in result.output and "left as it is" in result.output
+        assert "User requires" in (self.home / ".coworker/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
+
+    def test_switched_off_saves_nothing(self):
+        (self.home / ".coworker/memory/feature-notes").mkdir(parents=True)
+        (self.home / ".coworker/memory/feature-notes/off").touch()
+        result = self._run("sdd", "--write")
+        assert "switched off" in result.output
+        assert not (self.home / ".coworker/memory/feature-notes/sdd.md").exists()
+        assert "User requires" not in result.output  # no search was made
+
+    def test_unknown_feature_is_an_error(self):
+        assert self._run("nope").exit_code != 0

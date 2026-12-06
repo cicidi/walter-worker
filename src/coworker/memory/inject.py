@@ -8,7 +8,12 @@ mid-session mem0 writes do not refresh it.
 from __future__ import annotations
 
 import logging
+import os
 import re
+import subprocess
+import sys
+import tempfile
+import time
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -241,3 +246,80 @@ def feature_block(feature: str, notes: list[dict]) -> str:
         lines.append("<!-- no stored note matches this feature -->")
     lines.append(f"<!-- MEMORY:{feature} END -->")
     return "\n".join(lines)
+
+
+# ── the notes file the SessionStart hook reads ───────────────────────────────
+
+def notes_dir() -> Path:
+    return Path.home() / ".coworker" / "memory" / "feature-notes"
+
+
+def notes_switched_off() -> bool:
+    """An empty file named `off` in the notes folder turns the whole thing off."""
+    return (notes_dir() / "off").exists()
+
+
+def notes_file(feature: str) -> Path:
+    from coworker.config import FEATURE_NAME_RE  # the one rule for what a feature may be called
+
+    if not FEATURE_NAME_RE.match(feature):
+        raise ValueError(f"feature name {feature!r} cannot be used as a file name")
+    return notes_dir() / f"{feature}.md"
+
+
+def write_feature_notes(feature: str, block: str) -> Path:
+    """Put the block in the feature's own file, replaced in one step.
+
+    Its own file, not CLAUDE.local.md: every writer of that file reads it,
+    changes it and writes all of it back without a lock, so a write from a
+    background process could undo one made in between.
+    """
+    path = notes_file(feature)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(block + "\n")
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
+    return path
+
+
+def refresh_argv(feature: str) -> list[str]:
+    """The command line of the background refresh.
+
+    `-P` keeps the folder the command is started in off the import path. With
+    `-c` alone that folder comes first, so a `types.py` in the user's project
+    would be imported, and run, in place of the standard module.
+    """
+    return [sys.executable, "-P", "-c", "import sys; from coworker.cli import main; sys.exit(main())",
+            "memory", "feature-notes", feature, "--write"]
+
+
+def refresh_in_background(feature: str) -> bool:
+    """Start `coworker memory feature-notes FEATURE --write` and do not wait.
+
+    The search loads an embedding model (over a second), and activating a
+    feature should not wait for it. Output goes to a log, because nobody is
+    watching the process; the line written first says when and for which
+    feature, so an error below it can be placed. Returns whether a process was
+    started.
+    """
+    from coworker.config import FEATURE_NAME_RE
+
+    if notes_switched_off() or not FEATURE_NAME_RE.match(feature):
+        return False
+    log = Path.home() / ".coworker" / "logs" / "feature-notes.log"
+    try:
+        log.parent.mkdir(parents=True, exist_ok=True)
+        with open(log, "a", encoding="utf-8") as out:
+            out.write(f"[{time.strftime('%Y-%m-%d %H:%M')}] {feature}: looking up notes\n")
+            out.flush()
+            subprocess.Popen(refresh_argv(feature), stdin=subprocess.DEVNULL, stdout=out, stderr=out,
+                             start_new_session=True)
+    except OSError as exc:
+        logger.warning("could not start the notes refresh for %s: %s", feature, exc)
+        return False
+    return True

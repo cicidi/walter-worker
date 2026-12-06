@@ -160,3 +160,39 @@ Limits that remain:
   the user for something the assistant chose.
 - Nothing says whether a rule still holds. Example: one note names skills that were renamed.
 - Project labels are still unreliable for other features.
+
+## Step 3 as built (2026-12-05, after the owner said the second preview is good enough)
+
+Built the way the review amended it:
+
+- The block is saved to its own file, `~/.coworker/memory/feature-notes/FEATURE.md`,
+  replaced in one step. `CLAUDE.local.md` is not written.
+- `coworker feature activate` and `start` start `coworker memory feature-notes FEATURE
+  --write` detached. No refresh from the SessionStart hook.
+- The SessionStart hook reads the file for the session's initiative and adds up to five
+  notes to the context, with the save date and the warning that a note can be out of date.
+- An empty search does not replace a saved file (a failed search also comes back empty).
+- An empty file named `off` in the notes folder turns saving and reading off.
+- A feature name is used as a file name only when it is a plain name.
+
+Not built: the relabel, the feature tag at capture, a periodic refresh.
+
+### Review of the step 3 code (2026-12-05, before merge)
+
+An independent review of the diff found one thing that had to be fixed and four that should be:
+
+- **Fixed (must):** the detached process was started with `-c` alone, which puts the folder
+  it starts in first on the import path. A `types.py` in the user's project was imported,
+  and run, in place of the standard module. Now started with `-P`; a test runs the real
+  command line in a folder that holds such a file.
+- **Fixed:** the hook added the harness-check sentence after the last note, so it read as
+  part of the note. The notes now come last.
+- **Fixed:** a failed refresh left an error in the log with no time and no feature. The
+  log gets a dated line before the process starts.
+- **Fixed:** the message for an empty search says "failed or found nothing", and the help
+  says the saved file is cleared by deleting it.
+- **Fixed:** the date of the notes file is read inside a guard; the name rule is the one in
+  `config.FEATURE_NAME_RE`; `--write` checks the off switch before searching.
+- **Accepted, not fixed:** a search that fails for one project of several still saves a
+  thinner set; two activations at once in embedded Qdrant mode would make the second fail
+  with a logged error.

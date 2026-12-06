@@ -549,18 +549,28 @@ class TestFeatureActivate:
             "coworker.features.manager.remove_feature",
             lambda project_dir: ["no feature"],
         )
+        refreshed = []
+        monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+                            lambda feature: refreshed.append(feature) or True)
         result = runner.invoke(
             main, ["feature", "activate", "activate-it"]
         )
         assert result.exit_code == 0
         assert "Activated" in result.output
+        # The notes for the feature are looked up, in the background.
+        assert refreshed == ["activate-it"]
+        assert "in the background" in result.output
 
     def test_feature_activate_missing(self, temp_features_dir, temp_project_dir, monkeypatch):
         """Activate a non-existent feature."""
         monkeypatch.chdir(temp_project_dir)
+        refreshed = []
+        monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+                            lambda feature: refreshed.append(feature) or True)
         result = runner.invoke(main, ["feature", "activate", "no-such"])
         assert result.exit_code != 0  # a missing entity is a failure
         assert "not found" in result.output.lower()
+        assert refreshed == []
 
 
 # ── Feature Deactivate ────────────────────────────────────────────────

@@ -416,14 +416,23 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--limit", default=None, type=int, help="How many notes (default 5).")
     @click.option("--all-kinds", is_flag=True,
                   help="Also show notes that are not something the user said (facts about files, session details).")
-    def memory_feature_notes(feature, context, limit, all_kinds):
-        """Show the stored notes that would be given to sessions on FEATURE.
+    @click.option("--write", "write", is_flag=True,
+                  help="Save the notes for the SessionStart hook, which gives them to new sessions on FEATURE.")
+    def memory_feature_notes(feature, context, limit, all_kinds, write):
+        """Show the stored notes that are given to sessions on FEATURE.
 
-        Read-only: prints the block and writes nothing. The search does not
-        count as a use of the notes it finds.
+        Without --write it prints the block and writes nothing. With --write it
+        saves the block to ~/.coworker/memory/feature-notes/FEATURE.md;
+        `coworker feature activate` and `start` do that in the background.
+        An empty file named `off` in that folder turns the notes off.
+        A search that finds nothing leaves the saved file as it is, because a
+        search that failed also comes back empty; delete the file to clear it.
+        The search does not count as a use of the notes it finds.
         """
         from coworker.config import load_feature
-        from coworker.memory.inject import FEATURE_NOTES, feature_block, feature_query, pick_for_feature
+        from coworker.memory.inject import (
+            FEATURE_NOTES, feature_block, feature_query, notes_switched_off, pick_for_feature, write_feature_notes,
+        )
         from coworker.memory.mem0_client import Mem0Client
 
         config = load_feature(feature)
@@ -432,6 +441,9 @@ def register_memory_commands(main_group: click.Group) -> None:
         projects = [p.name for p in config.projects]
         if not projects:
             raise click.ClickException(f"feature {feature} lists no project, so there is nothing to search")
+        if write and notes_switched_off():
+            click.echo(f"{feature}: notes are switched off; nothing searched or saved")
+            return
         try:
             mem0 = Mem0Client.from_config()
         except Exception as e:
@@ -442,7 +454,17 @@ def register_memory_commands(main_group: click.Group) -> None:
         click.echo(f"projects: {', '.join(projects)}")
         click.echo(f"scores: {', '.join(format(r.get('score') or 0, '.3f') for r in notes) or '-'}")
         click.echo("")
-        click.echo(feature_block(config.name, notes))
+        block = feature_block(config.name, notes)
+        click.echo(block)
+        if not write:
+            return
+        if not notes:
+            # A search that failed also comes back empty (Mem0Client.search
+            # logs the error and returns nothing). Do not let it wipe a file
+            # that holds notes.
+            click.echo(f"{feature}: the search failed or found nothing; the saved file is left as it is")
+        else:
+            click.echo(f"{feature}: saved {len(notes)} notes to {write_feature_notes(config.name, block)}")
 
     @memory.command("refresh")
     def memory_refresh():
