@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import json
-from pathlib import Path
 
-from coworker.memory.metrics import compute_evolution_score, record_session_metrics, get_metrics_report, _load_metrics, _save_metrics
+from coworker.memory.metrics import compute_evolution_score, record_session_metrics, get_metrics_report, _load_metrics
 
 
 class TestMetricsCollection:

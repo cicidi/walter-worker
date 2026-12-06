@@ -2,8 +2,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -178,8 +176,6 @@ def test_write_json_atomic_exception_safety(tmp_path, monkeypatch):
     path.parent.mkdir(parents=True, exist_ok=True)
 
     # Make os.replace fail after temp file is created
-    original_replace = os.replace
-
     def failing_replace(src, dst):
         raise RuntimeError("simulated failure")
 
@@ -190,6 +186,8 @@ def test_write_json_atomic_exception_safety(tmp_path, monkeypatch):
 
     # Path should NOT exist (was never replaced)
     assert not path.exists()
+    # and the temp file is gone
+    assert list(tmp_path.glob("*.tmp")) == []
 
 
 # ── _sync_mcp ─────────────────────────────────────────────────────────────────
@@ -661,7 +659,6 @@ def test_sync_project_dir_affects_skill_base_path(tmp_path, monkeypatch):
     project.mkdir()
     claude_sub = project / ".claude"
     claude_sub.mkdir()
-    settings = claude_sub / "settings.json"
     skills_dir = claude_sub / "skills"
     skills_dir.mkdir()
 
@@ -800,7 +797,7 @@ def test_inject_feature_replaces_previous_feature(tmp_path, monkeypatch):
     monkeypatch.setattr(claude, "_resolve_local_md", lambda pd: local_md)
 
     config = FeatureConfig(name="new-feature", description="Fresh start")
-    actions = claude.inject_feature(config, project_dir=project)
+    claude.inject_feature(config, project_dir=project)
     content = local_md.read_text()
     assert "new-feature" in content
     assert "old" not in content  # old feature fully removed
@@ -1318,3 +1315,32 @@ def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeyp
     assert (skills_dir / "mine" / "SKILL.md").read_text() == "# written by the user"
     assert (central / "SKILL.md").read_text() == "# written by the user"
     assert not any("refreshed" in a for a in actions)
+
+
+# ── the record of what we wrote ───────────────────────────────────────────────
+
+
+def test_managed_record_survives_a_failed_write(tmp_path, monkeypatch):
+    """A write that fails half way leaves the old record, and no temp file."""
+    record = claude._managed_mcp_path()  # conftest points it into tmp_path
+    target = tmp_path / "mcp.json"
+    target.write_text("{}")
+    claude._save_managed_mcp(target, {"a": {"command": "x", "args": []}})
+
+    def failing_replace(src, dst):
+        raise RuntimeError("simulated failure")
+
+    monkeypatch.setattr(os, "replace", failing_replace)
+    with pytest.raises(RuntimeError):
+        claude._save_managed_mcp(target, {"b": {"command": "y", "args": []}})
+
+    assert list(claude._load_managed_mcp(target)) == ["a"]
+    assert list(record.parent.glob(record.name + ".*")) == []
+
+
+def test_managed_record_is_private(tmp_path, monkeypatch):
+    """An entry can carry env values, so the record is readable by the owner only."""
+    target = tmp_path / "mcp.json"
+    target.write_text("{}")
+    claude._save_managed_mcp(target, {"a": {"command": "x", "args": [], "env": {"K": "v"}}})
+    assert claude._managed_mcp_path().stat().st_mode & 0o777 == 0o600

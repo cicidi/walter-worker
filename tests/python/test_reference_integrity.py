@@ -63,7 +63,7 @@ def test_all_script_skill_refs_resolve_in_cli():
         missing.append(f"  {cmd_str!r}  (from {src})")
 
     assert not missing, (
-        f"Phantom coworker subcommands in setup scripts:\n"
+        "Phantom coworker subcommands in setup scripts:\n"
         + "\n".join(missing)
         + f"\n\nKnown ({len(known)}): {sorted(known)}"
     )

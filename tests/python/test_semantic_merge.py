@@ -10,7 +10,6 @@ from coworker.semantic_merge import (
     sections_to_text,
     _is_placeholder,
     SectionClassification,
-    Section,
     OVERWRITE,
     MERGE_ADD,
     KEEP,

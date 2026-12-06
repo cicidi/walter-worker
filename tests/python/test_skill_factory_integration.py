@@ -36,7 +36,7 @@ class TestSuperLabSource:
     def test_source_has_conventions(self):
         conventions = THE_SUPER_LAB_SRC / "CONVENTIONS.md"
         assert conventions.exists(), (
-            f"CONVENTIONS.md missing from the-super-lab source"
+            "CONVENTIONS.md missing from the-super-lab source"
         )
 
     def test_source_has_skill_dirs(self):

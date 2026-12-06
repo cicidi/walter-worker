@@ -1,7 +1,6 @@
 """P5 tests: adapter sync respects user-owned entries (permissions union,
 MCP union, hook dedup, atomic writes). All tests use a temp HOME."""
 import json
-import pytest
 from coworker.models import CoworkerConfig, McpServer, Permissions, ClaudeOverrides, GeminiOverrides
 from coworker.adapters import claude, gemini
 from coworker import backup as bu
@@ -103,8 +102,10 @@ def test_mcp_written_to_claude_json_not_settings(tmp_path, monkeypatch):
 
 
 def test_gemini_mcp_union(tmp_path, monkeypatch):
-    home = tmp_path / "home"; home.mkdir()
-    gem_dir = home / ".gemini"; gem_dir.mkdir()
+    home = tmp_path / "home"
+    home.mkdir()
+    gem_dir = home / ".gemini"
+    gem_dir.mkdir()
     settings = gem_dir / "settings.json"
     monkeypatch.setattr(gemini, "GEMINI_SETTINGS", settings)
     settings.write_text(json.dumps({
