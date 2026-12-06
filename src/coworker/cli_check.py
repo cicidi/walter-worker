@@ -1,0 +1,226 @@
+"""`coworker check` — is the walter-worker installation on this machine working.
+
+Meant for cron. The quick checks run every half hour and the test run twice a
+day; each writes a small result file under ~/.coworker/status/, and the
+SessionStart hook reads those files, so a failure is seen at the start of the
+next session instead of in a log nobody opens.
+
+The two scripts this replaces asked the dashboard on a port it had left and
+reported it down 3124 times; the one true thing they reported, a failing test,
+was read by nobody.
+
+Everything here must work in cron's environment: PATH is /usr/bin:/bin, and
+there is no session bus, so tools are run as `python -m ...` and the dashboard
+is asked over HTTP, not through `systemctl --user`.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+
+import click
+
+HOOKS_MARK = "/.coworker/analytics/hooks/"
+#: Messages are stored when a reply ends, so a long turn lags by its own length.
+MAX_LAG_HOURS = 2
+TEST_TIMEOUT = 600
+
+Result = tuple[bool, str] | None  # None: the check does not apply here
+
+
+def status_dir(home: Path) -> Path:
+    return home / ".coworker" / "status"
+
+
+def dashboard_port(home: Path) -> int | None:
+    """The port in the dashboard unit, or None when there is no unit."""
+    unit = home / ".config" / "systemd" / "user" / "coworker-dashboard.service"
+    if not unit.is_file():
+        return None
+    port = 8099
+    files = [unit, *sorted(Path(str(unit) + ".d").glob("*.conf"))]
+    for f in files:  # a drop-in overrides the unit, so the last match wins
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            m = re.match(r"\s*ExecStart=.*--port[ =](\d+)", line)
+            if m:
+                port = int(m.group(1))
+    return port
+
+
+def check_dashboard(home: Path) -> Result:
+    port = dashboard_port(home)
+    if port is None:
+        return None
+    try:
+        urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=5).close()
+    except urllib.error.HTTPError:
+        pass  # 401 with a password set: it answered, so it is up
+    except (urllib.error.URLError, OSError) as e:
+        return False, f"no answer on port {port} ({getattr(e, 'reason', e)})"
+    return True, f"answers on port {port}"
+
+
+def check_hooks(home: Path) -> Result:
+    settings = home / ".claude" / "settings.json"
+    installed = (home / ".coworker" / "install-manifest.json").is_file()
+    if not settings.is_file():
+        return (False, "~/.claude/settings.json is missing") if installed else None
+    try:
+        hooks = json.loads(settings.read_text(encoding="utf-8")).get("hooks") or {}
+        commands = [h.get("command") or "" for groups in hooks.values()
+                    for g in groups for h in (g.get("hooks") or [])]
+    except (ValueError, AttributeError, TypeError):
+        return False, "~/.claude/settings.json could not be read"
+    ours = [c for c in commands if HOOKS_MARK in c]
+    if not ours:
+        # An empty list is what a wiped settings.json looks like.
+        return (False, "no coworker hook is listed in settings.json") if installed else None
+    missing = [tok for c in ours for tok in c.split()
+               if HOOKS_MARK in tok and not Path(os.path.expanduser(tok)).is_file()]
+    if missing:
+        return False, "hook file missing: " + ", ".join(Path(m).name for m in missing)
+    return True, f"{len(ours)} hooks listed, every file is there"
+
+
+def check_session_data(home: Path) -> Result:
+    """Do finished replies still reach analytics.db."""
+    transcripts = list((home / ".claude" / "projects").glob("*/*.jsonl"))
+    if not transcripts:
+        return None
+    newest = max(t.stat().st_mtime for t in transcripts)
+    db = Path(os.environ.get("COWORKER_ANALYTICS_DB",
+                             str(home / ".coworker" / "analytics" / "analytics.db")))
+    if not db.is_file():
+        return False, "analytics.db is missing"
+    try:
+        con = sqlite3.connect(f"file:{db}?mode=ro", uri=True)
+        try:
+            row = con.execute("select max(ts) from messages").fetchone()
+        finally:
+            con.close()
+        stored = datetime.fromisoformat(row[0].replace("Z", "+00:00"))
+        if stored.tzinfo is None:
+            stored = stored.replace(tzinfo=timezone.utc)
+    except (sqlite3.Error, AttributeError, TypeError, ValueError):
+        return False, "analytics.db holds no readable message time"
+    lag = (newest - stored.timestamp()) / 3600
+    if lag > MAX_LAG_HOURS:
+        return False, f"the newest transcript is {lag:.0f} hours newer than the newest stored message"
+    return True, "session messages are reaching analytics.db"
+
+
+def check_claude_state(home: Path) -> Result:
+    """~/.claude.json still holds Claude Code's own state, not only MCP servers."""
+    path = home / ".claude.json"
+    if not path.is_file():
+        return None
+    doc = None
+    for attempt in range(2):  # Claude Code rewrites the file about once a minute
+        try:
+            doc = json.loads(path.read_text(encoding="utf-8"))
+            break
+        except (OSError, ValueError):
+            if attempt == 0:
+                time.sleep(0.5)
+    if not isinstance(doc, dict):
+        return False, "~/.claude.json does not hold a JSON object"
+    if set(doc) <= {"mcpServers"}:
+        return False, "~/.claude.json holds only MCP servers; the rest of Claude Code's state is gone"
+    return True, f"~/.claude.json holds {len(doc)} keys"
+
+
+QUICK = {
+    "dashboard": check_dashboard,
+    "hooks": check_hooks,
+    "session data": check_session_data,
+    "claude state": check_claude_state,
+}
+
+
+def _stamp() -> dict:
+    return {"ts": int(time.time()), "time": time.strftime("%Y-%m-%d %H:%M")}
+
+
+def run_quick(home: Path) -> dict:
+    checks = []
+    for name, fn in QUICK.items():
+        result = fn(home)
+        if result is not None:
+            checks.append({"name": name, "ok": result[0], "detail": result[1]})
+    return {**_stamp(), "ok": all(c["ok"] for c in checks), "checks": checks}
+
+
+def _run(cmd: list[str], repo: Path, timeout: int) -> tuple[int, str]:
+    try:
+        r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=timeout)
+        return r.returncode, r.stdout + r.stderr
+    except subprocess.TimeoutExpired:
+        return -1, ""
+
+
+def run_tests(repo: Path) -> dict:
+    """ruff and pytest in `repo`. Counts and a verdict only; never the output."""
+    _, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
+    ruff_rc, _ = _run([sys.executable, "-m", "ruff", "check", "src", "tests"], repo, 120)
+    rc, out = _run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
+                   repo, TEST_TIMEOUT)
+    last = out.strip().splitlines()[-1] if out.strip() else ""
+    counts = {word: int(n) for n, word in re.findall(r"(\d+) (passed|failed|skipped|error)", last)}
+    if rc == -1:
+        detail = f"pytest timed out after {TEST_TIMEOUT} s"
+    else:
+        detail = ", ".join(f"{n} {word}" for word, n in counts.items()) or "pytest printed no summary"
+    if ruff_rc != 0:
+        detail += "; ruff reports findings"
+    return {**_stamp(), "ok": rc == 0 and ruff_rc == 0, "repo": str(repo),
+            "commit": commit.strip(), "ruff_ok": ruff_rc == 0, **counts, "detail": detail}
+
+
+def write_result(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=path.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2)
+        os.replace(tmp, path)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+
+
+def register_check(main_group: click.Group) -> None:
+    @main_group.command("check")
+    @click.option("--tests", is_flag=True,
+                  help="Run ruff and the test suite of this checkout instead of the quick checks.")
+    def check(tests: bool):
+        """Check that this machine's walter-worker installation works.
+
+        Writes the result under ~/.coworker/status/ for the SessionStart hook.
+        Exit status 1 when a check failed.
+        """
+        home = Path.home()
+        if tests:
+            repo = Path(__file__).resolve().parents[2]
+            if not (repo / "tests").is_dir():
+                raise click.ClickException(f"{repo} is not a source checkout: no tests folder")
+            result = run_tests(repo)
+            write_result(status_dir(home) / "harness-tests.json", result)
+            click.echo(f"[{result['time']}] tests at {result['commit']}: "
+                       f"{'ok' if result['ok'] else 'FAILED'} ({result['detail']})")
+        else:
+            result = run_quick(home)
+            write_result(status_dir(home) / "harness-check.json", result)
+            for c in result["checks"]:
+                click.echo(f"[{result['time']}] {'ok    ' if c['ok'] else 'FAILED'} {c['name']}: {c['detail']}")
+        sys.exit(0 if result["ok"] else 1)
