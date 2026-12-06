@@ -106,3 +106,17 @@ _context() {
   _run_hook "$PROJ"
   [[ "$(_context)" == *"$PROJ-worktrees/<name>"* ]]
 }
+
+@test "says how to search earlier sessions when notes were captured" {
+  mkdir -p "$HOME/.coworker/memory"
+  : > "$HOME/.coworker/memory/audit.log"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *'coworker memory search "<question>" --project demo --limit 10'* ]]
+}
+
+@test "does not mention the notes on a machine that never captured any" {
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" != *"coworker memory search"* ]]
+}

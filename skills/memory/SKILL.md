@@ -1,6 +1,6 @@
 ---
 name: memory
-version: 0.1.0
+version: 0.2.0
 description: |
   Use when searching past session memories, knowledge cards, or the code
   knowledge graph. Use when the user asks to search memory, recall past work,
@@ -42,8 +42,15 @@ Search the memory graph and session memories via `coworker memory query`.
 
 ### Step 1: If no query given
 
-Ask the user what they want to search for. Be specific — a few keywords
-or a short question works best.
+Form the query from the task at hand: the feature, the file, the error, the
+decision in question. A few keywords or a short question works best. Ask the
+user only when there is no task to go on.
+
+For notes about one project, this is faster and returns each note in full:
+
+```bash
+coworker memory search "<question>" --project <project folder name> --limit 10
+```
 
 ### Step 2: Run the query
 
