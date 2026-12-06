@@ -160,3 +160,19 @@ Limits that remain:
   the user for something the assistant chose.
 - Nothing says whether a rule still holds. Example: one note names skills that were renamed.
 - Project labels are still unreliable for other features.
+
+## Step 3 as built (2026-12-05, after the owner said the second preview is good enough)
+
+Built the way the review amended it:
+
+- The block is saved to its own file, `~/.coworker/memory/feature-notes/FEATURE.md`,
+  replaced in one step. `CLAUDE.local.md` is not written.
+- `coworker feature activate` and `start` start `coworker memory feature-notes FEATURE
+  --write` detached. No refresh from the SessionStart hook.
+- The SessionStart hook reads the file for the session's initiative and adds up to five
+  notes to the context, with the save date and the warning that a note can be out of date.
+- An empty search does not replace a saved file (a failed search also comes back empty).
+- An empty file named `off` in the notes folder turns saving and reading off.
+- A feature name is used as a file name only when it is a plain name.
+
+Not built: the relabel, the feature tag at capture, a periodic refresh.

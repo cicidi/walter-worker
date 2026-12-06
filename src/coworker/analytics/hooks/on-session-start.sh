@@ -20,6 +20,9 @@
 # them. The SessionEnd hook stores notes after every session, and nothing told
 # the next session they exist: recall ran in about 3% of sessions.
 #
+# When notes were picked for the initiative (coworker memory feature-notes
+# --write), it gives up to five of them to the session.
+#
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
@@ -124,6 +127,19 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         f"{os.path.basename(project)} --limit 10. If the command reports an error, "
         "say so; do not take it to mean there are no notes."
     )
+# Notes picked for this initiative (coworker memory feature-notes --write, run
+# in the background when a feature is activated). They sit in their own file,
+# so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
+notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
+if name and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) and not os.path.exists(os.path.join(notes_dir, "off")):
+    path = os.path.join(notes_dir, name + ".md")
+    picked = [l.strip()[:260] for l in read(path, 4000).splitlines() if l.startswith("- [")][:5]
+    if picked:
+        msg += (
+            " Notes picked from earlier sessions for {} (saved {}; written by earlier "
+            "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
+                name, time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path))), "\n".join(picked))
+        )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it.
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}

@@ -88,9 +88,13 @@ def test_a_branch_checked_out_elsewhere_is_reported(repo):
 # ── CLI ──────────────────────────────────────────────────────────────────────
 
 
-def test_feature_start_activates_in_the_worktree(repo, temp_features_dir):
+def test_feature_start_activates_in_the_worktree(repo, temp_features_dir, monkeypatch):
+    refreshed = []
+    monkeypatch.setattr("coworker.memory.inject.refresh_in_background",
+                        lambda feature: refreshed.append(feature) or True)
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo)])
     assert result.exit_code == 0, result.output
+    assert refreshed == ["demo"]
     wt = repo.parent / "app-worktrees" / "demo"
     assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
     assert not (repo / "CLAUDE.local.md").exists()

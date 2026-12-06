@@ -44,6 +44,7 @@ where = ["src"]
 markers = [
     "real: tests that require real API keys (DEEPSEEK_API_KEY) and external services",
     "integration: exercises real external services such as mem0; skipped when unavailable",
+    "real_notes_refresh: the test calls the real refresh_in_background (conftest replaces it otherwise)",
 ]
 
 [tool.setuptools.package-data]
