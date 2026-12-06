@@ -1,6 +1,6 @@
 ---
 name: feature
-version: 0.2.0
+version: 0.3.0
 description: |
   Use when managing cross-project features — create, edit, activate, deactivate,
   list, show, or delete. Use when the user mentions features, wants to switch
@@ -60,14 +60,43 @@ feature is active, show a summary with key info.
 `coworker initiative ...` still works and prints a deprecation warning. Prefer
 `coworker feature`.
 
+After `create` or `activate`, move the session into the feature's worktree
+(see "Move the session into the feature's worktree").
+
 ### Create workflow (guided)
 
 When the user runs `create`, don't just pass through to CLI. Instead:
 1. Ask for the feature name (kebab-case)
 2. Ask for a one-sentence description
 3. Ask which projects are in scope (suggest from project catalog)
-4. Run `coworker feature start <name> -d "<desc>" -p <project-dir>`
-5. Offer to activate immediately
+4. Run `coworker feature start <name> -d "<desc>" -p <project-dir>`. In a git
+   checkout this makes the feature's worktree, or reuses the one it has, and
+   activates the feature there
+5. Move the session into that worktree (see below)
+
+### Move the session into the feature's worktree
+
+`coworker` runs as a child process, so it cannot change the folder the session
+works in. After `start` the feature is active in its worktree while the session
+is still in the original checkout. Move it there yourself.
+
+1. Find the worktree. `start` prints `Open sessions for this feature in <path>`.
+   For `activate`, look for branch `feat/<name>` in `git worktree list`. Take
+   the path from one of these two; do not build it by hand, the layout can
+   change.
+2. For `activate`, when the feature has a worktree, activate it there:
+   `coworker feature activate <name> -p <path>`.
+3. When the session is not already in that folder, switch into it. In Claude
+   Code call `EnterWorktree` with `path` set to it. Do this also when the
+   worktree existed before: reporting the path, or telling the user to open a
+   new session, is not enough when the session can switch.
+4. Check with `pwd` and `git branch --show-current`, and tell the user which
+   folder and branch the session is in now.
+
+Stay where you are when there is no worktree: the project is not a git
+checkout, `--no-worktree` was given, or `start` printed `No worktree (...)`.
+In a client with no tool that switches folders (OpenCode), give the user the
+path and ask them to start the next session there.
 
 ### Edit workflow
 
