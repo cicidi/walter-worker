@@ -8,6 +8,7 @@ mid-session mem0 writes do not refresh it.
 from __future__ import annotations
 
 import logging
+import re
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -150,29 +151,72 @@ def feature_query(name: str, description: str = "", goal: str = "", approach: st
     return " ".join(" ".join(p.split()) for p in (name, description, goal, approach, context) if p)
 
 
+#: How capture opens a note it took to be a rule of the user's. The opening
+#: tells such a note from a fact about one file; the `type` field does not (a
+#: "convention" can be a line about which session ran when). It is the note's
+#: own claim, not proof: only since 2026-12-05 does the capture prompt allow
+#: these openings solely for what the user said in their own words
+#: (capture.LESSON_RULES). An older note may name the user for something the
+#: assistant chose.
+_USER_SAID = re.compile(
+    r"^\s*(?:the\s+)?user(?:'s|\s+(?:requires?|prefers?|decided|wants?|confirmed|rule))\b(?!\s+(?:repository|session))"
+    r"|^\s*用户(?:要求|规定|指出|偏好|决定|确认|的规则)",
+    re.IGNORECASE,
+)
+#: File names, commands, IDs: the same in a note stored once in Chinese and
+#: once in English, where no ordinary word is shared.
+_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9_./-]{3,}")
+
+
+def states_a_user_rule(note: dict) -> bool:
+    """A preference, or a note that opens by saying what the user said."""
+    meta = note.get("metadata") or {}
+    return meta.get("type") == "preference" or bool(_USER_SAID.search(note.get("memory") or ""))
+
+
+def _names(text: str) -> set[str]:
+    return {t.strip(".").lower() for t in _NAME.findall(text) if re.search(r"[_./-]|\d", t.strip("."))}
+
+
+def _repeats(text: str, earlier: list[str]) -> bool:
+    """Most words shared, or (two languages) most of the names shared."""
+    words, names = set(text.lower().split()), _names(text)
+    for other in earlier:
+        other_words, other_names = set(other.lower().split()), _names(other)
+        if len(words & other_words) / len(words | other_words) > 0.6:
+            return True
+        if len(names) >= 2 and len(other_names) >= 2 and \
+                len(names & other_names) / min(len(names), len(other_names)) >= 0.6:
+            return True
+    return False
+
+
 def pick_for_feature(mem0_client, query: str, projects: list[str],
-                     limit: int = FEATURE_NOTES) -> list[dict]:
+                     limit: int = FEATURE_NOTES, rules_only: bool = True) -> list[dict]:
     """The stored notes closest to `query`, among the feature's projects only.
 
     Ranked by the search score and cut at `limit`: the scores of one query sit
     in a narrow band (0.81-0.89 for the top 30 when this was measured), so a
-    minimum score separates nothing. A note that mostly repeats one already
-    picked is skipped. The search does not count as a use: a block that is
-    rebuilt every day would otherwise keep its own notes from ever going stale.
+    minimum score separates nothing. A note that repeats one already picked is
+    skipped. The search does not count as a use: a block that is rebuilt every
+    day would otherwise keep its own notes from ever going stale.
+
+    With `rules_only`, only what the user said is kept. The first preview
+    without it put facts about single files ahead of the user's rules.
     """
     found: dict[str, dict] = {}
     for project in projects:
         for r in mem0_client.search(query=query, filters={"project": project, "state": "active"},
-                                    top_k=limit * 4, track_use=False):
+                                    top_k=limit * 8, track_use=False):
             found.setdefault(r.get("id") or r.get("memory", ""), r)
     picked: list[dict] = []
-    words_seen: list[set[str]] = []
     for r in sorted(found.values(), key=lambda r: r.get("score") or 0, reverse=True):
-        words = set((r.get("memory") or "").lower().split())
-        if not words or any(len(words & w) / len(words | w) > 0.6 for w in words_seen):
+        text = r.get("memory") or ""
+        if not text.split() or (rules_only and not states_a_user_rule(r)):
+            continue
+        if _repeats(text, [p.get("memory") or "" for p in picked]):
             continue
         picked.append(r)
-        words_seen.append(words)
         if len(picked) == limit:
             break
     return picked

@@ -414,7 +414,9 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.argument("feature")
     @click.option("--context", default="", help="More words about the work at hand, added to the search text.")
     @click.option("--limit", default=None, type=int, help="How many notes (default 5).")
-    def memory_feature_notes(feature, context, limit):
+    @click.option("--all-kinds", is_flag=True,
+                  help="Also show notes that are not something the user said (facts about files, session details).")
+    def memory_feature_notes(feature, context, limit, all_kinds):
         """Show the stored notes that would be given to sessions on FEATURE.
 
         Read-only: prints the block and writes nothing. The search does not
@@ -435,7 +437,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         except Exception as e:
             raise click.ClickException(f"mem0 unavailable: {e}")
         query = feature_query(config.name, config.description, config.goal, config.approach, context)
-        notes = pick_for_feature(mem0, query, projects, limit or FEATURE_NOTES)
+        notes = pick_for_feature(mem0, query, projects, limit or FEATURE_NOTES, rules_only=not all_kinds)
         click.echo(f"search text ({len(query)} characters): {query}")
         click.echo(f"projects: {', '.join(projects)}")
         click.echo(f"scores: {', '.join(format(r.get('score') or 0, '.3f') for r in notes) or '-'}")
