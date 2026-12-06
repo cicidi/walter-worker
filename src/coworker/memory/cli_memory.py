@@ -425,10 +425,10 @@ def register_memory_commands(main_group: click.Group) -> None:
         saves the block to ~/.coworker/memory/feature-notes/FEATURE.md;
         `coworker feature activate` and `start` do that in the background.
         An empty file named `off` in that folder turns the notes off.
+        A search that finds nothing leaves the saved file as it is, because a
+        search that failed also comes back empty; delete the file to clear it.
         The search does not count as a use of the notes it finds.
         """
-        import time
-
         from coworker.config import load_feature
         from coworker.memory.inject import (
             FEATURE_NOTES, feature_block, feature_query, notes_switched_off, pick_for_feature, write_feature_notes,
@@ -441,6 +441,9 @@ def register_memory_commands(main_group: click.Group) -> None:
         projects = [p.name for p in config.projects]
         if not projects:
             raise click.ClickException(f"feature {feature} lists no project, so there is nothing to search")
+        if write and notes_switched_off():
+            click.echo(f"{feature}: notes are switched off; nothing searched or saved")
+            return
         try:
             mem0 = Mem0Client.from_config()
         except Exception as e:
@@ -455,15 +458,13 @@ def register_memory_commands(main_group: click.Group) -> None:
         click.echo(block)
         if not write:
             return
-        stamp = time.strftime("%Y-%m-%d %H:%M")
-        if notes_switched_off():
-            click.echo(f"[{stamp}] {feature}: notes are switched off; nothing saved")
-        elif not notes:
-            # A search that failed also comes back empty. Do not let it wipe
-            # a file that holds notes.
-            click.echo(f"[{stamp}] {feature}: no note found; the saved file is left as it is")
+        if not notes:
+            # A search that failed also comes back empty (Mem0Client.search
+            # logs the error and returns nothing). Do not let it wipe a file
+            # that holds notes.
+            click.echo(f"{feature}: the search failed or found nothing; the saved file is left as it is")
         else:
-            click.echo(f"[{stamp}] {feature}: saved {len(notes)} notes to {write_feature_notes(config.name, block)}")
+            click.echo(f"{feature}: saved {len(notes)} notes to {write_feature_notes(config.name, block)}")
 
     @memory.command("refresh")
     def memory_refresh():

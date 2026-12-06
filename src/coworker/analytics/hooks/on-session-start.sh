@@ -127,19 +127,6 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         f"{os.path.basename(project)} --limit 10. If the command reports an error, "
         "say so; do not take it to mean there are no notes."
     )
-# Notes picked for this initiative (coworker memory feature-notes --write, run
-# in the background when a feature is activated). They sit in their own file,
-# so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
-notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
-if name and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", name) and not os.path.exists(os.path.join(notes_dir, "off")):
-    path = os.path.join(notes_dir, name + ".md")
-    picked = [l.strip()[:260] for l in read(path, 4000).splitlines() if l.startswith("- [")][:5]
-    if picked:
-        msg += (
-            " Notes picked from earlier sessions for {} (saved {}; written by earlier "
-            "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
-                name, time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path))), "\n".join(picked))
-        )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it.
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
@@ -172,6 +159,24 @@ try:
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
+# Notes picked for this initiative (coworker memory feature-notes --write, run
+# in the background when a feature is activated). They sit in their own file,
+# so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
+# They come last: a sentence added after them would read as part of the last note.
+notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
+if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists(os.path.join(notes_dir, "off")):
+    path = os.path.join(notes_dir, name + ".md")
+    picked = [l.strip()[:260] for l in read(path, 4000).splitlines() if l.startswith("- [")][:5]
+    try:
+        saved = time.strftime("%Y-%m-%d", time.localtime(os.path.getmtime(path)))
+    except OSError:
+        saved = "date unknown"
+    if picked:
+        msg += (
+            " Notes picked from earlier sessions for {} (saved {}; written by earlier "
+            "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
+                name, saved, "\n".join(picked))
+        )
 out["hookSpecificOutput"]["additionalContext"] = msg
 print(json.dumps(out))
 '

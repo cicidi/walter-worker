@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
@@ -234,7 +236,7 @@ class TestNotesFile:
         assert path.read_text(encoding="utf-8") == "new block\n"
         assert [p.name for p in path.parent.iterdir()] == ["sdd.md"]
 
-    @pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden", "a b"])
+    @pytest.mark.parametrize("name", ["../x", "a/b", "", ".hidden", "a b", "Sdd", "a.b"])
     def test_a_name_that_is_not_a_plain_file_name_is_refused(self, name):
         from coworker.memory.inject import notes_file
         with pytest.raises(ValueError):
@@ -247,9 +249,25 @@ class TestNotesFile:
         monkeypatch.setattr(inject.subprocess, "Popen", lambda *a, **k: calls.append((a, k)))
         assert inject.refresh_in_background("sdd") is True
         (argv,), kwargs = calls[0]
-        assert argv[-4:] == ["memory", "feature-notes", "sdd", "--write"]
+        assert argv == inject.refresh_argv("sdd") and argv[-4:] == ["memory", "feature-notes", "sdd", "--write"]
         assert kwargs["start_new_session"] is True
-        assert kwargs["stdout"].name == str(self.home / ".coworker/logs/feature-notes.log")
+        log = self.home / ".coworker/logs/feature-notes.log"
+        assert kwargs["stdout"].name == str(log)
+        # The log says when and for which feature, so an error under it can be placed.
+        assert re.fullmatch(r"\[\d{4}-\d\d-\d\d \d\d:\d\d\] sdd: looking up notes\n", log.read_text(encoding="utf-8"))
+
+    def test_the_refresh_command_line_really_runs_and_ignores_the_folder_it_starts_in(self, tmp_path):
+        """Run the real argv. A `types.py` in the folder must not shadow the standard module."""
+        import os
+        import subprocess
+
+        from coworker.memory import inject
+        (tmp_path / "types.py").write_text("raise SystemExit(\"imported from the project folder\")\n")
+        argv = inject.refresh_argv("sdd")
+        env = {**os.environ, "PYTHONPATH": str(Path(inject.__file__).parents[2])}
+        result = subprocess.run(argv[:-2] + ["--help"], cwd=tmp_path, env=env, capture_output=True, text=True, timeout=60)
+        assert result.returncode == 0, result.stderr or result.stdout
+        assert "--write" in result.stdout
 
     @pytest.mark.real_notes_refresh
     def test_refresh_does_nothing_when_switched_off_or_the_name_is_odd(self, monkeypatch):
@@ -311,7 +329,7 @@ class TestFeatureNotesCommand:
         self._run("sdd", "--write")
         self.found = []
         result = self._run("sdd", "--write")
-        assert "left as it is" in result.output
+        assert "failed or found nothing" in result.output and "left as it is" in result.output
         assert "User requires" in (self.home / ".coworker/memory/feature-notes/sdd.md").read_text(encoding="utf-8")
 
     def test_switched_off_saves_nothing(self):
@@ -320,6 +338,7 @@ class TestFeatureNotesCommand:
         result = self._run("sdd", "--write")
         assert "switched off" in result.output
         assert not (self.home / ".coworker/memory/feature-notes/sdd.md").exists()
+        assert "User requires" not in result.output  # no search was made
 
     def test_unknown_feature_is_an_error(self):
         assert self._run("nope").exit_code != 0

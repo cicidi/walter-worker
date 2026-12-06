@@ -142,6 +142,17 @@ _notes() {  # _notes <feature> <lines...>
   [[ "$ctx" != *"- [lesson] six"* && "$ctx" != *"MEMORY:demo-feature"* ]]
 }
 
+@test "the picked notes come last, so a failing harness check is not glued onto a note" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _notes demo-feature '- [lesson] the last note'
+  _result harness-check.json 60 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"Harness check"*"failed: hooks"*"Notes picked"* ]]
+  [ "$(printf '%s\n' "$ctx" | tail -1)" = "- [lesson] the last note" ]
+}
+
 @test "says nothing about picked notes when the file is absent, empty of notes, or for another initiative" {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"

@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 from pathlib import Path
 
 logger = logging.getLogger(__name__)
@@ -249,10 +250,6 @@ def feature_block(feature: str, notes: list[dict]) -> str:
 
 # ── the notes file the SessionStart hook reads ───────────────────────────────
 
-#: A feature name becomes a file name, so only plain names are taken.
-_PLAIN_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
-
-
 def notes_dir() -> Path:
     return Path.home() / ".coworker" / "memory" / "feature-notes"
 
@@ -263,7 +260,9 @@ def notes_switched_off() -> bool:
 
 
 def notes_file(feature: str) -> Path:
-    if not _PLAIN_NAME.fullmatch(feature):
+    from coworker.config import FEATURE_NAME_RE  # the one rule for what a feature may be called
+
+    if not FEATURE_NAME_RE.match(feature):
         raise ValueError(f"feature name {feature!r} cannot be used as a file name")
     return notes_dir() / f"{feature}.md"
 
@@ -288,24 +287,38 @@ def write_feature_notes(feature: str, block: str) -> Path:
     return path
 
 
+def refresh_argv(feature: str) -> list[str]:
+    """The command line of the background refresh.
+
+    `-P` keeps the folder the command is started in off the import path. With
+    `-c` alone that folder comes first, so a `types.py` in the user's project
+    would be imported, and run, in place of the standard module.
+    """
+    return [sys.executable, "-P", "-c", "import sys; from coworker.cli import main; sys.exit(main())",
+            "memory", "feature-notes", feature, "--write"]
+
+
 def refresh_in_background(feature: str) -> bool:
     """Start `coworker memory feature-notes FEATURE --write` and do not wait.
 
     The search loads an embedding model (over a second), and activating a
     feature should not wait for it. Output goes to a log, because nobody is
-    watching the process. Returns whether a process was started.
+    watching the process; the line written first says when and for which
+    feature, so an error below it can be placed. Returns whether a process was
+    started.
     """
-    if notes_switched_off() or not _PLAIN_NAME.fullmatch(feature):
+    from coworker.config import FEATURE_NAME_RE
+
+    if notes_switched_off() or not FEATURE_NAME_RE.match(feature):
         return False
     log = Path.home() / ".coworker" / "logs" / "feature-notes.log"
     try:
         log.parent.mkdir(parents=True, exist_ok=True)
         with open(log, "a", encoding="utf-8") as out:
-            subprocess.Popen(
-                [sys.executable, "-c", "import sys; from coworker.cli import main; sys.exit(main())",
-                 "memory", "feature-notes", feature, "--write"],
-                stdin=subprocess.DEVNULL, stdout=out, stderr=out, start_new_session=True,
-            )
+            out.write(f"[{time.strftime('%Y-%m-%d %H:%M')}] {feature}: looking up notes\n")
+            out.flush()
+            subprocess.Popen(refresh_argv(feature), stdin=subprocess.DEVNULL, stdout=out, stderr=out,
+                             start_new_session=True)
     except OSError as exc:
         logger.warning("could not start the notes refresh for %s: %s", feature, exc)
         return False
