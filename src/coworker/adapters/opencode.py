@@ -5,7 +5,7 @@ from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 # Shared with the Claude adapter rather than duplicated, as gemini.py already
 # does for _write_json_atomic: the managed-entry bookkeeping has to mean the
 # same thing wherever it is read.
-from .claude import _load_managed_mcp, _save_managed_mcp
+from .claude import _load_managed_mcp, _save_managed_mcp, _write_json_atomic
 
 OPENCODE_DIR = Path.home() / ".config" / "opencode"
 OPENCODE_CONFIG = OPENCODE_DIR / "config.json"
@@ -29,14 +29,16 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     config_path.parent.mkdir(parents=True, exist_ok=True)
     existing = {}
     if config_path.exists():
-        with open(config_path) as f:
+        with open(config_path, encoding="utf-8") as f:
             existing = json.load(f)
 
     # apply opencode-specific overrides
     existing.update(config.opencode.extra)
 
-    # apply MCP servers
-    if config.mcp:
+    # apply MCP servers. An empty list still runs when we wrote servers here
+    # before, or the last one we shipped would never be retired.
+    ours = None
+    if config.mcp or _load_managed_mcp(config_path):
         mcp_servers = {}
         for server in config.mcp:
             if not server.enabled:
@@ -61,20 +63,26 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
                 user_mcp.pop(name)
 
         existing["mcp"] = {**user_mcp, **mcp_servers}
-        _save_managed_mcp(config_path, mcp_servers)
+        ours = mcp_servers
 
-    with open(config_path, "w") as f:
-        json.dump(existing, f, indent=2)
+    # Allow the coworker CLI. A `permission` the user set to one word for
+    # everything ("allow") is theirs and is left as it is.
+    permission = existing.setdefault("permission", {})
+    if isinstance(permission, dict):
+        bash_perms = permission.get("bash", {})
+        if isinstance(bash_perms, dict):
+            bash_perms["coworker *"] = "allow"
+            permission["bash"] = bash_perms
+
+    # One write, through the same helper as the Claude and Gemini adapters:
+    # a copy of the old file first, then temp file + rename, and no write when
+    # nothing changed. This used to be two `open(path, "w")` in a row, so a
+    # crash in between left an empty or half-written config. The record of
+    # what we wrote is saved after the file, never before it.
+    _write_json_atomic(config_path, existing)
+    if ours is not None:
+        _save_managed_mcp(config_path, ours)
     actions.append(f"updated {config_path}")
-
-    # Add state-update permission
-    existing.setdefault("permission", {})
-    bash_perms = existing["permission"].get("bash", {})
-    if isinstance(bash_perms, dict):
-        bash_perms["coworker *"] = "allow"
-        existing["permission"]["bash"] = bash_perms
-        with open(config_path, "w") as f:
-            json.dump(existing, f, indent=2)
 
     return actions
 

@@ -30,7 +30,9 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     # MCP servers — the user's are never touched; ours are retired when we stop
     # shipping them. Union-only meant a server dropped from coworker.yaml lived
     # here for ever, with no way to tell it apart from one the user added.
-    if config.mcp:
+    # An empty list still runs when we wrote servers here before, or the last
+    # one we shipped would never be retired.
+    if config.mcp or _load_managed_mcp(settings_path):
         user_mcp = existing.get("mcpServers", {})
         if not isinstance(user_mcp, dict):
             user_mcp = {}

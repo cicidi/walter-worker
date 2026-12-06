@@ -481,3 +481,73 @@ class TestResolveInstructionsMd:
         monkeypatch.setattr("pathlib.Path.cwd", lambda: tmp_path)
         result = opencode._resolve_instructions_md(None)
         assert result == tmp_path / ".opencode" / "instructions.md"
+
+
+class TestSyncWritesSafely:
+    """sync wrote the config twice with open(path, "w"): no copy, no temp file."""
+
+    def _home(self, tmp_path, monkeypatch):
+        from coworker import backup
+
+        monkeypatch.setenv("HOME", str(tmp_path))
+        monkeypatch.setattr(backup, "BACKUP_ROOT", tmp_path / "backups")
+        monkeypatch.setattr(opencode, "OPENCODE_CONFIG", tmp_path / "config.json")
+        return tmp_path / "config.json"
+
+    def test_the_old_file_is_copied_before_it_changes(self, tmp_path, monkeypatch):
+        path = self._home(tmp_path, monkeypatch)
+        path.write_text(json.dumps({"model": "theirs"}))
+
+        opencode.sync(_make_config(mcp=[McpServer(name="one", command="cmd")]))
+
+        copies = list((tmp_path / "backups").glob("*-json-sync"))
+        assert len(copies) == 1
+        assert json.loads((copies[0] / str(path.resolve()).lstrip("/")).read_text()) == {"model": "theirs"}
+        assert not list(tmp_path.glob("config.json.*.tmp"))
+
+    def test_a_second_sync_with_nothing_new_does_not_write(self, tmp_path, monkeypatch):
+        path = self._home(tmp_path, monkeypatch)
+        config = _make_config(mcp=[McpServer(name="one", command="cmd")])
+        opencode.sync(config)
+        before = path.stat().st_mtime_ns
+
+        actions = opencode.sync(config)
+
+        assert path.stat().st_mtime_ns == before
+        assert len(list((tmp_path / "backups").glob("*-json-sync"))) == 0
+        assert any("updated" in a for a in actions)
+
+    def test_the_file_mode_and_a_symlink_are_kept(self, tmp_path, monkeypatch):
+        path = self._home(tmp_path, monkeypatch)
+        real = tmp_path / "dotfiles" / "opencode.json"
+        real.parent.mkdir()
+        real.write_text("{}")
+        real.chmod(0o664)
+        path.symlink_to(real)
+
+        opencode.sync(_make_config(mcp=[McpServer(name="one", command="cmd")]))
+
+        assert path.is_symlink()
+        assert "one" in json.loads(real.read_text())["mcp"]
+        assert real.stat().st_mode & 0o777 == 0o664
+
+    def test_a_one_word_permission_is_left_alone(self, tmp_path, monkeypatch):
+        """`"permission": "allow"` crashed sync after the server record was already saved."""
+        path = self._home(tmp_path, monkeypatch)
+        path.write_text(json.dumps({"permission": "allow"}))
+
+        opencode.sync(_make_config(mcp=[McpServer(name="one", command="cmd")]))
+
+        written = json.loads(path.read_text())
+        assert written["permission"] == "allow"
+        assert "one" in written["mcp"]
+
+    def test_the_last_server_we_shipped_is_retired_when_the_list_is_emptied(self, tmp_path, monkeypatch):
+        path = self._home(tmp_path, monkeypatch)
+        path.write_text(json.dumps({"mcp": {"theirs": {"type": "local", "command": ["x"]}}}))
+        opencode.sync(_make_config(mcp=[McpServer(name="ours", command="cmd")]))
+        assert "ours" in json.loads(path.read_text())["mcp"]
+
+        opencode.sync(_make_config(mcp=[]))
+
+        assert list(json.loads(path.read_text())["mcp"]) == ["theirs"]

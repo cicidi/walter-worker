@@ -391,6 +391,50 @@ def test_sync_project_scope(tmp_path, monkeypatch):
     assert "npm" in str(data["permissions"]["allow"])
 
 
+def test_sync_retires_the_last_server_when_the_list_is_emptied(tmp_path, monkeypatch):
+    """sync() called _sync_mcp only `if config.mcp:`, so the last server we shipped stayed for good."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(claude.backup, "snapshot", lambda files, tag: None)
+    project = tmp_path / "proj"
+    project.mkdir()
+    mcp_file = project / ".mcp.json"
+    mcp_file.write_text(json.dumps({"mcpServers": {"theirs": {"command": "x", "args": []}}}))
+
+    claude.sync(CoworkerConfig(mcp=[McpServer(name="ours", command="cmd", args=[])]), project_dir=project)
+    assert set(json.loads(mcp_file.read_text())["mcpServers"]) == {"theirs", "ours"}
+
+    claude.sync(CoworkerConfig(mcp=[]), project_dir=project)
+
+    assert set(json.loads(mcp_file.read_text())["mcpServers"]) == {"theirs"}
+
+
+def test_sync_with_no_servers_and_none_recorded_leaves_the_mcp_file_alone(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr(claude.backup, "snapshot", lambda files, tag: None)
+    project = tmp_path / "proj"
+    project.mkdir()
+
+    claude.sync(CoworkerConfig(mcp=[]), project_dir=project)
+
+    assert not (project / ".mcp.json").exists()
+    assert not (tmp_path / ".coworker" / "mcp-managed.json").exists()
+
+
+def test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink(tmp_path, monkeypatch):
+    monkeypatch.setattr(claude.backup, "snapshot", lambda files, tag: None)
+    real = tmp_path / "real.json"
+    real.write_text("{}")
+    real.chmod(0o640)
+    link = tmp_path / "link.json"
+    link.symlink_to(real)
+
+    assert claude._write_json_atomic(link, {"a": 1}) is True
+
+    assert link.is_symlink()
+    assert json.loads(real.read_text()) == {"a": 1}
+    assert real.stat().st_mode & 0o777 == 0o640
+
+
 def test_sync_permissions_union_merge(tmp_path, monkeypatch):
     """Existing permissions should be preserved, new ones merged."""
     project = tmp_path / "proj"
