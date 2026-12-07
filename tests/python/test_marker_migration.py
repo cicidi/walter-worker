@@ -5,6 +5,8 @@ Deprecated with the INITIATIVE read shims: remove after 0.2.0.
 from __future__ import annotations
 
 import subprocess
+import sys
+from types import SimpleNamespace
 
 import pytest
 from click.testing import CliRunner
@@ -127,12 +129,37 @@ def test_upgrade_runs_the_migration(home):
 
     dry = CliRunner().invoke(main, ["upgrade", "--dry-run"])
     assert dry.exit_code == 0, dry.output
-    assert "Would rewrite" in dry.output and old.read_text(encoding="utf-8") == OLD
+    assert str(old) in dry.output and old.read_text(encoding="utf-8") == OLD
+
+    # No terminal and no --yes: listed, not written.
+    plain = CliRunner().invoke(main, ["upgrade"])
+    assert str(old) in plain.output and old.read_text(encoding="utf-8") == OLD
 
     result = CliRunner().invoke(main, ["upgrade", "--yes"])
     assert result.exit_code == 0, result.output
-    assert "Rewrote old INITIATIVE markers" in result.output
+    assert "Rewrote 1 file(s)" in result.output
     assert old.read_text(encoding="utf-8") == NEW
 
     again = CliRunner().invoke(main, ["upgrade", "--yes"])
     assert "INITIATIVE" not in again.output
+
+
+def test_interactive_upgrade_asks_before_rewriting(home, monkeypatch):
+    old = home / "CLAUDE.local.md"
+    old.write_text(OLD, encoding="utf-8")
+    # CliRunner swaps sys.stdout during invoke, so patching sys.stdout.isatty
+    # here would not reach the command. Give the cli module a sys whose
+    # stdout says it is a terminal.
+    monkeypatch.setattr(
+        "coworker.cli.sys",
+        SimpleNamespace(stdout=SimpleNamespace(isatty=lambda: True), exit=sys.exit),
+    )
+
+    declined = CliRunner().invoke(main, ["upgrade"], input="n\n")
+    assert declined.exit_code == 0, declined.output
+    assert "Rewrite these 1 file(s)?" in declined.output
+    assert old.read_text(encoding="utf-8") == OLD
+
+    accepted = CliRunner().invoke(main, ["upgrade"], input="y\n")
+    assert accepted.exit_code == 0, accepted.output
+    assert old.read_text(encoding="utf-8") == NEW

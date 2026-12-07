@@ -713,20 +713,30 @@ def status():
         console.print("\n[dim]No remaining work items defined. Use /feature edit to add.[/dim]")
 
 
-def _migrate_legacy_markers(dry_run: bool) -> None:
+def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
     """Rewrite pre-rename INITIATIVE markers to FEATURE in the known files.
+
+    Same rule as the merge: --dry-run or no terminal only lists the files,
+    --yes writes, and an interactive run asks first.
 
     Deprecated, remove after 0.2.0 together with the INITIATIVE read shims.
     """
     from .marker_migration import known_files, migrate_files
 
-    changed = migrate_files(known_files(), dry_run=dry_run)
-    if not changed:
+    pending = migrate_files(known_files(), dry_run=True)
+    if not pending:
         return
-    verb = "Would rewrite" if dry_run else "Rewrote"
-    console.print(f"{verb} old INITIATIVE markers as FEATURE in {len(changed)} file(s):")
-    for path in changed:
-        console.print(f"  {path}")
+    console.print(f"Old INITIATIVE markers to rewrite as FEATURE in {len(pending)} file(s):")
+    for path in pending:
+        console.print(f"  {path}", soft_wrap=True)
+    if dry_run or not (auto_confirm or sys.stdout.isatty()):
+        return
+    if not auto_confirm and not click.confirm(
+        f"Rewrite these {len(pending)} file(s)?", default=True
+    ):
+        return
+    changed = migrate_files(pending)
+    console.print(f"[green]Rewrote {len(changed)} file(s).[/green]")
 
 
 @main.command()
@@ -743,7 +753,7 @@ def upgrade(dry_run, auto_confirm, force):
     First rewrites pre-rename INITIATIVE markers as FEATURE in the known
     CLAUDE.md / CLAUDE.local.md files (backup taken).
     """
-    _migrate_legacy_markers(dry_run or not (auto_confirm or sys.stdout.isatty()))
+    _migrate_legacy_markers(dry_run, auto_confirm)
     global_md = Path.home() / ".claude" / "CLAUDE.md"
     if not global_md.exists():
         console.print("[yellow]No global CLAUDE.md found — run install.sh first.[/yellow]")
