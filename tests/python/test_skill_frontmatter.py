@@ -1,5 +1,6 @@
 """G11: All skills/*/SKILL.md must conform to the canonical frontmatter schema.
 Required fields: name, version, description, triggers (list, >=1), when-to-use."""
+import re
 from pathlib import Path
 import pytest
 import yaml
@@ -63,3 +64,16 @@ def test_scaffold_conforms(monkeypatch):
         assert fm["version"] == "0.1.0"
         assert isinstance(fm["triggers"], list) and len(fm["triggers"]) >= 1
         assert fm["when-to-use"].strip()
+
+
+@pytest.mark.parametrize("skill_file", _skill_files(), ids=lambda p: p.parent.name)
+def test_no_positional_parameters(skill_file):
+    """A client replaces $1, $2 ... in a skill's text with the words of the skill's
+    arguments, so a shell snippet that uses them breaks when it is invoked with
+    arguments (#58). Use named variables instead."""
+    hits = [
+        f"{n}: {line.strip()}"
+        for n, line in enumerate(skill_file.read_text(encoding="utf-8").splitlines(), 1)
+        if re.search(r"\$\d", line)
+    ]
+    assert not hits, f"{skill_file}: $<digit> is replaced by skill arguments:\n" + "\n".join(hits)

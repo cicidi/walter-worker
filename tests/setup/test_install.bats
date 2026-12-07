@@ -132,6 +132,45 @@ SKEOF
   [ -f "$HOME/.cursor/skills/personal-skill/SKILL.md" ]
 }
 
+@test "finds the-super-lab in the <name>-worktrees layout (#57)" {
+  mkdir -p "$HOME/project/the-super-lab-worktrees"
+  mv "$SUPERLAB" "$HOME/project/the-super-lab-worktrees/the-super-lab"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  # The fake checkout has no .git, so the installer names it "using it as-is".
+  [[ "$output" == *"at $HOME/project/the-super-lab-worktrees/the-super-lab"* ]]
+  [[ "$output" != *"the-super-lab not found"* ]]
+  [ -f "$HOME/.claude/skills/skill-create/SKILL.md" ]
+}
+
+@test "THE_SUPER_LAB_DIR still overrides both default locations" {
+  _fake_skill "$TEST_TMP/elsewhere/skills/only-here" only-here
+  THE_SUPER_LAB_DIR="$TEST_TMP/elsewhere" run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.claude/skills/only-here/SKILL.md" ]
+  [ ! -e "$HOME/.claude/skills/skill-create" ]
+}
+
+@test "deploys a shared folder of standards that has no SKILL.md" {
+  mkdir -p "$SUPERLAB/skills/spec-html-standard" "$SUPERLAB/skills/no-markdown"
+  echo "rule v1" > "$SUPERLAB/skills/spec-html-standard/SPEC-HTML-STANDARD.md"
+  echo "data" > "$SUPERLAB/skills/no-markdown/data.txt"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"and 1 shared folder(s)"* ]]
+  [ -f "$HOME/.claude/skills/spec-html-standard/SPEC-HTML-STANDARD.md" ]
+  [ -f "$HOME/.cursor/skills/spec-html-standard/SPEC-HTML-STANDARD.md" ]
+  [ -f "$HOME/.config/opencode/skills/the-super-lab/spec-html-standard/SPEC-HTML-STANDARD.md" ]
+  # A folder with neither SKILL.md nor .md files is not deployed.
+  [ ! -e "$HOME/.claude/skills/no-markdown" ]
+
+  # The next install refreshes the copy instead of leaving it stale.
+  echo "rule v2" > "$SUPERLAB/skills/spec-html-standard/SPEC-HTML-STANDARD.md"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ "$(cat "$HOME/.claude/skills/spec-html-standard/SPEC-HTML-STANDARD.md")" = "rule v2" ]
+}
+
 @test "a skill directory symlinked back to the source does not abort the install" {
   # The SDD installer symlinks spec-write and spec-review from ~/.claude/skills
   # back into the-super-lab so edits are live. cp reports "same file" there and
