@@ -84,7 +84,9 @@ IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
   [ "$status" -eq 0 ]
   ms="${output##*dispose_ms=}"
   [ "$ms" -lt 1000 ]
-  [ "$(grep -c '^memory' "$TEST_TMP/calls" 2>/dev/null)" = 0 ]
+  # Count from stdin: grep -c on a calls file that does not exist yet prints
+  # nothing, not 0, and the detached export may not have written it so far.
+  [ "$(cat "$TEST_TMP/calls" 2>/dev/null | grep -c '^memory')" = 0 ]
 }
 
 @test "summarises each session once" {

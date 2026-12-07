@@ -731,9 +731,8 @@ with open('$CLAUDE_SETTINGS', 'w') as f: json.dump(cfg, f, indent=2)
 
 # Register OpenCode analytics plugin
 #
-# .opencode/ is gitignored and its plugin sources were removed from the repo,
-# so a fresh clone has no .opencode/coworker-analytics. Registering the path
-# anyway wrote an entry pointing at nothing into the user's OpenCode config,
+# The plugin is tracked in the repo again (#66), but a checkout from before
+# that has no .opencode/coworker-analytics. Registering the path anyway wrote an entry pointing at nothing into the user's OpenCode config,
 # which OpenCode then failed to load. Only claim a plugin that is really there.
 OPENCODE_CONFIG="$HOME/.config/opencode/config.json"
 OPENCODE_PLUGIN="$REPO_ROOT/.opencode/coworker-analytics"
