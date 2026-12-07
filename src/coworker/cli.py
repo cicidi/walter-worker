@@ -1116,7 +1116,10 @@ def _refresh_feature_notes(name: str) -> None:
 @click.option("--description", "-d", default="")
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--role", default="peer", help="Project role: upstream|downstream|peer")
-@click.option("--branch", "-b", "branches", default="main", help="Branches (comma-separated)")
+@click.option(
+    "--branch", "-b", "branches", default=None,
+    help="Branches (comma-separated; default: the branch checked out where the feature is activated)",
+)
 @click.option(
     "--worktree/--no-worktree", "use_worktree", default=True,
     help="Give the feature its own git worktree beside the project (default: yes, when the project is a git checkout)",
@@ -1129,7 +1132,7 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     the original checkout is left as it is.
     """
     from .config import _validate_feature_name
-    from .features.worktree import ensure_worktree, main_checkout
+    from .features.worktree import current_branch, ensure_worktree, main_checkout
 
     pd = Path(proj_dir) if proj_dir else Path.cwd()
 
@@ -1177,7 +1180,11 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     if config:
         proj_name = _project_name(origin_dir)
         if not any(p.name == proj_name for p in config.projects):
-            branch_list = [b.strip() for b in branches.split(",") if b.strip()]
+            if branches is not None:
+                branch_list = [b.strip() for b in branches.split(",") if b.strip()]
+            else:
+                checked_out = current_branch(target)
+                branch_list = [checked_out] if checked_out else []
             config.projects.append(
                 FeatureProjectRef(
                     name=proj_name,

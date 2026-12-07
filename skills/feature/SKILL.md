@@ -71,7 +71,9 @@ When the user runs `create`, don't just pass through to CLI. Instead:
 3. Ask which projects are in scope (suggest from project catalog)
 4. Run `coworker feature start <name> -d "<desc>" -p <project-dir>`. In a git
    checkout this makes the feature's worktree, or reuses the one it has, and
-   activates the feature there
+   activates the feature there. Without `--branch` the project is recorded
+   with the branch checked out there (`feat/<name>` in the worktree), or with
+   none outside git
 5. Move the session into that worktree (see below)
 
 ### Move the session into the feature's worktree

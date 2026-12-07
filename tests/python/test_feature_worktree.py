@@ -122,3 +122,66 @@ def test_feature_start_rejects_a_bad_name_before_touching_git(repo, temp_feature
     CliRunner().invoke(main, ["feature", "start", "Bad Name", "-p", str(repo)])
     assert not (repo.parent / "app-worktrees").exists()
     assert not list(temp_features_dir.glob("*.yaml"))
+
+
+# ── Recorded branch (#59) ────────────────────────────────────────────────────
+
+
+@pytest.fixture
+def master_repo(tmp_path):
+    """A repo whose only branch is master: there is no main to record."""
+    root = tmp_path / "app"
+    root.mkdir()
+    git(root, "init", "-q", "-b", "master")
+    git(root, "config", "user.email", "test@example.com")
+    git(root, "config", "user.name", "Test")
+    (root / ".gitignore").write_text("CLAUDE.local.md\n")
+    git(root, "add", ".gitignore")
+    git(root, "commit", "-q", "-m", "init")
+    return root
+
+
+def _recorded_branches(name):
+    from coworker.config import load_feature
+    return load_feature(name).projects[0].branches
+
+
+def test_feature_start_records_the_worktree_branch(master_repo, temp_features_dir):
+    result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(master_repo)])
+    assert result.exit_code == 0, result.output
+    assert _recorded_branches("demo") == ["feat/demo"]
+    local_md = (master_repo.parent / "app-worktrees" / "demo" / "CLAUDE.local.md").read_text()
+    assert "| app | peer | feat/demo |" in local_md
+
+
+def test_feature_start_reusing_the_worktree_records_its_branch(master_repo, temp_features_dir):
+    ensure_worktree(master_repo, "demo")
+    result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(master_repo)])
+    assert result.exit_code == 0, result.output
+    assert _recorded_branches("demo") == ["feat/demo"]
+
+
+def test_feature_start_without_worktree_records_the_checked_out_branch(master_repo, temp_features_dir):
+    result = CliRunner().invoke(
+        main, ["feature", "start", "demo", "-p", str(master_repo), "--no-worktree"]
+    )
+    assert result.exit_code == 0, result.output
+    assert _recorded_branches("demo") == ["master"]
+    assert "| app | peer | master |" in (master_repo / "CLAUDE.local.md").read_text()
+
+
+def test_feature_start_outside_git_records_no_branch(tmp_path, temp_features_dir):
+    plain = tmp_path / "plain"
+    plain.mkdir()
+    result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(plain)])
+    assert result.exit_code == 0, result.output
+    assert _recorded_branches("demo") == []
+    assert "| plain | peer | - |" in (plain / "CLAUDE.local.md").read_text()
+
+
+def test_feature_start_given_branch_wins(master_repo, temp_features_dir):
+    result = CliRunner().invoke(
+        main, ["feature", "start", "demo", "-p", str(master_repo), "-b", "release,hotfix"]
+    )
+    assert result.exit_code == 0, result.output
+    assert _recorded_branches("demo") == ["release", "hotfix"]
