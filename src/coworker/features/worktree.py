@@ -110,3 +110,9 @@ def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
     if local_md.exists() and not (target / "CLAUDE.local.md").exists():
         shutil.copy2(local_md, target / "CLAUDE.local.md")
     return target, f"created worktree {target} on branch {branch}"
+
+
+def current_branch(path: Path) -> str | None:
+    """The branch checked out at `path`, or None outside git or on a detached HEAD."""
+    shown = _git(Path(path), "branch", "--show-current")
+    return (shown.stdout.strip() or None) if shown.returncode == 0 else None
