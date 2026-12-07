@@ -420,6 +420,31 @@ print('registered=' + str(any('coworker-analytics' in p for p in cfg.get('plugin
   [ "$output" = "registered=True" ]
 }
 
+@test "drops the plugin entry of an earlier checkout location" {
+  # After the checkout moved (e.g. to <name>-worktrees/<name>), the old path
+  # stayed registered and pointed at a folder that no longer exists.
+  local fake="$TEST_TMP/fake-repo3"
+  mkdir -p "$fake/.opencode/coworker-analytics"
+  cp -r "$REPO_ROOT/setup" "$fake/setup"
+  cp -r "$REPO_ROOT/skills" "$fake/skills"
+  cp -r "$REPO_ROOT/src" "$fake/src"
+
+  mkdir -p "$HOME/.config/opencode"
+  echo '{"plugin": ["other-plugin@git+https://example.com/x.git", "/gone/walter-worker/.opencode/coworker-analytics"]}' \
+    > "$HOME/.config/opencode/config.json"
+
+  run bash "$fake/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  run bash "$fake/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+
+  run python3 -c "
+import json, os
+print(json.load(open(os.path.expanduser('~/.config/opencode/config.json')))['plugin'])
+"
+  [ "$output" = "['other-plugin@git+https://example.com/x.git', '$fake/.opencode/coworker-analytics']" ]
+}
+
 @test "installs on a platform without md5sum" {
   # md5sum is GNU coreutils. macOS ships BSD `md5` and has no md5sum, and this
   # script deliberately supports macOS (see the bash-3.2 note by the parallel
