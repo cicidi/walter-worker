@@ -15,6 +15,7 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-F** | 2026-12-07 | Old `INITIATIVE` markers in known `CLAUDE.md` / `CLAUDE.local.md` files are migrated to `FEATURE` by `coworker upgrade`, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends ARD-C. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
 | **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 `initiative-system` drafts are renamed to `feature-system` and rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |

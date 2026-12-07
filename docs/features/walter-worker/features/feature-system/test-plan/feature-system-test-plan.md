@@ -24,7 +24,7 @@ Each case names the requirement from the [PRD](../prd/feature-system-prd.md) it 
 | **TST-G** | PRD-F | Edit options change the record, and archiving sets the status | `test_cli.py` `TestFeatureEdit`, `TestFeatureArchive` |
 | **TST-H** | PRD-G | `list` and `show` print without writing | `test_cli.py` `TestFeatureList`, `TestFeatureShow` |
 | **TST-I** | PRD-H | Removing an active feature deactivates it first, clears its block in other catalog projects while keeping their other text, and names the documentation folders it kept | `test_features_manager.py::test_remove_deactivates_if_active`; `test_cli.py` `TestFeatureRemove`, `TestFeatureRemoveSweepsOtherProjects::test_the_block_is_cleared_elsewhere_too`, `TestFeatureRemoveReportsKeptDocs::test_the_kept_docs_are_named` |
-| **TST-J** | PRD-I | The old placeholder is upgraded and old marker blocks are removed; the `initiative` group mirrors every subcommand | `test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded`, `test_legacy_marker_block_is_removed`; `test_cli.py` `test_alias_mirrors_every_feature_subcommand` |
+| **TST-J** | PRD-I | The old placeholder is upgraded and old marker blocks are removed; the `initiative` group mirrors every subcommand | `test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded`, `test_legacy_marker_block_is_removed`; `test_cli.py` `test_alias_mirrors_every_feature_subcommand`; the marker migration (rewrite, backup, second run unchanged, clean file untouched, known files, run by `upgrade`) in `test_marker_migration.py` |
 | **TST-K** | PRD-J | `remove` backs up another project's file before clearing its block | No test yet; the sweep test in TST-I does not check the backup |
 | **TST-L** | PRD-E | Activating a feature twice and then deactivating it leaves the file byte for byte as it was | No test yet; today the case would fail (QUES-G) |
 
@@ -60,3 +60,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 0.1 | 2026-11-04 | Draft as `initiative-system` (never committed) |
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to pytest tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the sweep and kept-docs tests mapped to TST-I; TST-K narrowed to the backup; TST-L added for byte stability (ARD-D, ARD-E) |
+| 0.4 | 2026-12-07 | TST-J covers the marker migration (ARD-F) |

@@ -111,7 +111,7 @@ Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pen
 | Each lesson's text, when it is stored | DeepSeek, through mem0's own extraction |
 | Session excerpts up to 12,000 characters (`knowledge`) | DeepSeek, or Gemini if DeepSeek fails |
 | The title, type, and summary of up to five existing knowledge cards and of the new card, for the duplicate check in `knowledge` | DeepSeek |
-| Up to five stored notes picked for the session's initiative, at each SessionStart event (DSGN-E) | Anthropic, as part of the session's context |
+| Up to five stored notes picked for the session's feature, at each SessionStart event (DSGN-E) | Anthropic, as part of the session's context |
 | The task text given to `memory validate`, sent twice through the Claude Code command line (`claude -p`); the second run is told to search stored memories, so what it finds goes too | Anthropic |
 
 Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CLAUDE.local.md` stay local. mem0 telemetry is off. Keys come only from the process environment; no code reads `~/.coworker/.env`, although the installer tells users to put keys there (QUES-D). There is no command to delete a memory (QUES-D). PRD-H is not met.

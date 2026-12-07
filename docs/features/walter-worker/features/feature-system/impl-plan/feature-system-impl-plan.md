@@ -49,9 +49,9 @@ Verify: `tests/python/test_features_manager.py::test_remove_deactivates_if_activ
 
 ## IMPL-E — Old "initiative" name
 
-Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden `initiative` command group (DSGN-F). Depends on IMPL-A to IMPL-D. Blocks nothing.
+Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden `initiative` command group (DSGN-F). `coworker upgrade` migrates old markers in the known files (`src/coworker/marker_migration.py`). All of it is removed after 0.2.0 (ARD-F). Depends on IMPL-A to IMPL-D. Blocks nothing.
 
-Verify: `tests/python/test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded` and `tests/python/test_cli.py` `test_alias_mirrors_every_feature_subcommand` pass.
+Verify: `tests/python/test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded`, `tests/python/test_cli.py` `test_alias_mirrors_every_feature_subcommand`, and `tests/python/test_marker_migration.py` pass.
 
 ## Change Log
 
@@ -60,3 +60,4 @@ Verify: `tests/python/test_local_claude_md.py` `test_legacy_placeholder_is_read_
 | 0.1 | 2026-11-04 | Draft as `initiative-system` (never committed) |
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: IMPL-D Verify names the existing sweep and kept-docs tests; IMPL-C and IMPL-D Verify lines made consistent; the blank-line gap noted in Global Constraints (ARD-D, ARD-E) |
+| 0.4 | 2026-12-07 | IMPL-E: marker migration and removal point (ARD-F) |
