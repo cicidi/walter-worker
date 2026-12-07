@@ -650,7 +650,7 @@ cfg.setdefault('hooks', {})
 def _steps(command):
     return [s.strip() for s in re.split(r';|&&|[|][|]', command or '')]
 
-def _merge_hook(event, cmd):
+def _merge_hook(event, cmd, matcher='', timeout=None):
     entries = cfg['hooks'].setdefault(event, [])
     has_it = any(
         cmd in _steps(h.get('command'))
@@ -658,7 +658,10 @@ def _merge_hook(event, cmd):
         for h in (g.get('hooks') or [])
     )
     if not has_it:
-        entries.append({'matcher': '', 'hooks': [{'type': 'command', 'command': cmd}]})
+        hook = {'type': 'command', 'command': cmd}
+        if timeout:
+            hook['timeout'] = timeout
+        entries.append({'matcher': matcher, 'hooks': [hook]})
 
 _merge_hook('UserPromptSubmit', '$HOME/.coworker/analytics/hooks/on-user-prompt.sh')
 # The correction detector is the first stage of the self-heal loop: it reads
@@ -702,6 +705,13 @@ _merge_hook('SessionEnd',        '$HOME/.coworker/analytics/hooks/on-session-end
 # initiative in CLAUDE.local.md; when it does not, the agent asks the user to
 # create one instead of inheriting a parent folder's initiative.
 _merge_hook('SessionStart',      '$HOME/.coworker/analytics/hooks/on-session-start.sh')
+# Desktop notification when Claude waits for the user, naming the folder, for
+# when several sessions run at once. Off: touch the file notify-off in the
+# .coworker folder, or set COWORKER_NOTIFY=0. The matcher keeps it to the
+# kinds that mean Claude is waiting; auth_success or quota notices are not.
+_merge_hook('Notification',      '$HOME/.coworker/analytics/hooks/on-notification.sh',
+            matcher='idle_prompt|permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input',
+            timeout=10)
 
 with open('$CLAUDE_SETTINGS', 'w') as f: json.dump(cfg, f, indent=2)
 " 2>/dev/null && ok "Claude Code hooks configured" || warn "Failed to configure Claude Code hooks"
