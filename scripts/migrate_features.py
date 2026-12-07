@@ -10,6 +10,9 @@ round-trip would silently drop the ones it does not know.
 Dry-run by default; pass --apply to perform the move.
 
 Usage:  python3 scripts/migrate_features.py [--apply]
+
+Deprecated, remove after 0.2.0 together with LEGACY_FEATURES_DIR in
+src/coworker/config.py.
 """
 import argparse
 import shutil

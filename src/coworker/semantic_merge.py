@@ -250,6 +250,8 @@ def classify_sections(
         # Both marker dialects are protected: INITIATIVE is what CLAUDE.local.md
         # files created before the rename still carry, and letting `coworker
         # upgrade` merge over one would destroy the user's active context.
+        # Deprecated, remove the INITIATIVE check after 0.2.0 (see
+        # marker_migration.py).
         if (
             "<!-- PROTECTED" in s.body
             or "<!-- FEATURE:" in s.body
