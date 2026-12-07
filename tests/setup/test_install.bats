@@ -596,7 +596,7 @@ print('\n'.join(h.get('command', '')
   [ "$(grep -c on-session-end.sh <<< "$output")" = "1" ]
 }
 
-@test "registers the initiative check on SessionStart, once" {
+@test "registers the feature check on SessionStart, once" {
   run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
   [ "$status" -eq 0 ]
   run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'

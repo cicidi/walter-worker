@@ -1670,7 +1670,7 @@ class TestSkillListEmpty:
         assert "No skills configured" in result.output
 
 
-# ── Deprecated `initiative` alias ──────────────────────────────────────────
+# ── Deprecated `initiative` alias (remove after 0.2.0) ─────────────────────
 
 class TestDeprecatedInitiativeAlias:
     """`coworker initiative` stays working after the rename, and warns."""
@@ -1689,6 +1689,7 @@ class TestDeprecatedInitiativeAlias:
         result = runner.invoke(main, ["initiative", "list"])
         assert result.exit_code == 0
         assert "deprecated" in result.output
+        assert "removed after 0.2.0" in result.output
         assert "coworker feature" in result.output
 
     def test_feature_is_not_marked_deprecated(self):

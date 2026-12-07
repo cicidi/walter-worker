@@ -39,11 +39,14 @@ Skills: _(set during feature activation)_
 
 FEATURE_PLACEHOLDER = "<!-- FEATURE_PLACEHOLDER -->"
 # Written before the initiative→feature rename. Still read so an existing
-# CLAUDE.local.md keeps working, and upgraded on its next write.
+# CLAUDE.local.md keeps working, and upgraded on its next write or by the
+# migration in marker_migration.py. Deprecated, remove after 0.2.0.
 LEGACY_FEATURE_PLACEHOLDER = "<!-- INITIATIVE_PLACEHOLDER -->"
 
 # Marker dialect: FEATURE is what we write, INITIATIVE is what older files carry.
 # Shared with the Claude adapter so both agree on what counts as a block.
+# Deprecated, remove after 0.2.0: INITIATIVE is read only until
+# marker_migration.py has run on every machine; then this becomes "FEATURE".
 MARKER_DIALECT = r"(?:FEATURE|INITIATIVE)"
 
 _FEATURE_ANY_RE = re.compile(

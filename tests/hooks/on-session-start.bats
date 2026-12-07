@@ -1,14 +1,14 @@
 #!/usr/bin/env bats
 
 # on-session-start.sh — the SessionStart hook: registers the session and checks
-# that the session's project folder has its own initiative.
+# that the session's project folder has its own feature.
 
 setup() {
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
   mkdir -p "$HOME"
-  # A parent folder's initiative must not count for a child project.
-  printf '<!-- INITIATIVE:parent-initiative START -->\n' > "$HOME/CLAUDE.local.md"
+  # A parent folder's feature must not count for a child project.
+  printf '<!-- FEATURE:parent-feature START -->\n' > "$HOME/CLAUDE.local.md"
   PROJ="$HOME/project/demo"
   mkdir -p "$PROJ"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-start.sh"
@@ -32,31 +32,34 @@ _context() {
   [ -f "$HOME/.coworker/analytics/sessions/sess1/session.yaml" ]
 }
 
-@test "asks for an initiative when the folder has no CLAUDE.local.md" {
+@test "asks for a feature when the folder has no CLAUDE.local.md" {
   _run_hook "$PROJ"
   ctx="$(_context)"
   [[ "$ctx" == *"Session sess1"* ]]
-  [[ "$ctx" == *"has no initiative"* ]]
+  [[ "$ctx" == *"has no feature: no FEATURE marker"* ]]
   [[ "$ctx" == *"coworker feature start <name> -p $PROJ"* ]]
-  [[ "$ctx" != *"Initiative: parent-initiative"* ]]
+  [[ "$ctx" != *"parent-feature"* ]]
+  [[ "$ctx" != *[Ii]nitiative* ]]
 }
 
 @test "asks when CLAUDE.local.md has no marker" {
   echo "# notes" > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"
-  [[ "$(_context)" == *"has no initiative"* ]]
+  [[ "$(_context)" == *"has no feature"* ]]
 }
 
 @test "reports the FEATURE marker" {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"
-  [[ "$(_context)" == *"Initiative: demo-feature"* ]]
+  [[ "$(_context)" == *"Feature: demo-feature"* ]]
+  [[ "$(_context)" != *[Ii]nitiative* ]]
 }
 
-@test "reports the legacy INITIATIVE marker" {
+# Deprecated shim, remove after 0.2.0 together with the INITIATIVE reading.
+@test "reports the feature of a not yet migrated INITIATIVE marker, as a feature" {
   printf '<!-- INITIATIVE:old-one START -->\n' > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"
-  [[ "$(_context)" == *"Initiative: old-one"* ]]
+  [[ "$(_context)" == *"Feature: old-one"* ]]
 }
 
 @test "reads the git root from a subfolder" {
@@ -64,7 +67,7 @@ _context() {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   mkdir -p "$PROJ/sub/dir"
   _run_hook "$PROJ/sub/dir"
-  [[ "$(_context)" == *"Initiative: demo-feature"* ]]
+  [[ "$(_context)" == *"Feature: demo-feature"* ]]
 }
 
 @test "says nothing about progress when there is none" {
@@ -102,7 +105,7 @@ _context() {
   [[ "$(_context)" == *"Keep $PROJ/docs/state/todo.md current"* ]]
 }
 
-@test "points a new initiative at its worktree" {
+@test "points a new feature at its worktree" {
   _run_hook "$PROJ"
   [[ "$(_context)" == *"$PROJ-worktrees/<name>"* ]]
 }
@@ -121,7 +124,7 @@ _context() {
   [[ "$(_context)" != *"coworker memory search"* ]]
 }
 
-# ── notes picked for the initiative ──────────────────────────────────────────
+# ── notes picked for the feature ─────────────────────────────────────────────
 
 _notes() {  # _notes <feature> <lines...>
   mkdir -p "$HOME/.coworker/memory/feature-notes"
@@ -129,7 +132,7 @@ _notes() {  # _notes <feature> <lines...>
   printf '%s\n' "$@" > "$f"
 }
 
-@test "gives the session the notes picked for its initiative, five at most" {
+@test "gives the session the notes picked for its feature, five at most" {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _notes demo-feature '<!-- MEMORY:demo-feature START -->' '## Notes' '- [convention] one' '- [lesson] two' \
     '- [lesson] three' '- [lesson] four' '- [lesson] five' '- [lesson] six' '<!-- MEMORY:demo-feature END -->'
@@ -153,7 +156,7 @@ _notes() {  # _notes <feature> <lines...>
   [ "$(printf '%s\n' "$ctx" | tail -1)" = "- [lesson] the last note" ]
 }
 
-@test "says nothing about picked notes when the file is absent, empty of notes, or for another initiative" {
+@test "says nothing about picked notes when the file is absent, empty of notes, or for another feature" {
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"
   [[ "$(_context)" != *"Notes picked"* ]]
@@ -173,7 +176,7 @@ _notes() {  # _notes <feature> <lines...>
   [[ "$(_context)" != *"Notes picked"* ]]
 }
 
-@test "an initiative name that is not a plain file name reads no notes file" {
+@test "a feature name that is not a plain file name reads no notes file" {
   printf '<!-- FEATURE:../../secret START -->\n' > "$PROJ/CLAUDE.local.md"
   mkdir -p "$HOME/.coworker/memory/feature-notes"
   printf '%s\n' '- [lesson] outside the notes folder' > "$HOME/.coworker/secret.md"

@@ -204,7 +204,8 @@ def save_project_catalog(catalog: ProjectCatalog) -> None:
 
 FEATURES_DIR = GLOBAL_DIR / "features"
 # Pre-rename location. Still resolved so that upgrading the tool does not orphan
-# an existing data directory; `coworker feature migrate` moves it across.
+# an existing data directory; scripts/migrate_features.py moves it across.
+# Deprecated, remove after 0.2.0 together with that script.
 LEGACY_FEATURES_DIR = GLOBAL_DIR / "initiatives"
 #: Kebab-case feature names. The one definition: features/manager.py
 #: imported its own copy of this pattern, so the rule that decides what a

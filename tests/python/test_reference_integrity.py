@@ -102,7 +102,7 @@ def test_all_skill_code_refs_resolve_in_cli():
     assert refs, "No coworker command references found in skill code blocks"
 
     known = _cli_commands()
-    known |= {"state-update", "initiative"}  # deprecated alias, still resolves
+    known |= {"state-update", "initiative"}  # deprecated alias, removed after 0.2.0
     removed = {"import-mcp"}
 
     missing = []

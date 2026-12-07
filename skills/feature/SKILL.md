@@ -25,7 +25,8 @@ when-to-use: >
 Manage cross-project features — work contexts that group projects, links,
 decisions, and reference docs.
 
-Renamed from `initiative`; that name remains available as a deprecated alias.
+Renamed from `initiative`; that name remains available as a deprecated alias
+until it is removed after 0.2.0.
 
 ## When to Use
 
@@ -57,8 +58,8 @@ feature is active, show a summary with key info.
 | `show <name>` | `coworker feature show <name>` | Display full YAML config |
 | `delete <name>` | `coworker feature remove <name>` | Permanently remove (asks confirmation) |
 
-`coworker initiative ...` still works and prints a deprecation warning. Prefer
-`coworker feature`.
+`coworker initiative ...` still works and prints a deprecation warning; it is
+removed after 0.2.0. Use `coworker feature`.
 
 After `create` or `activate`, move the session into the feature's worktree
 (see "Move the session into the feature's worktree").

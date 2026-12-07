@@ -713,6 +713,32 @@ def status():
         console.print("\n[dim]No remaining work items defined. Use /feature edit to add.[/dim]")
 
 
+def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
+    """Rewrite pre-rename INITIATIVE markers to FEATURE in the known files.
+
+    Same rule as the merge: --dry-run or no terminal only lists the files,
+    --yes writes, and an interactive run asks first.
+
+    Deprecated, remove after 0.2.0 together with the INITIATIVE read shims.
+    """
+    from .marker_migration import known_files, migrate_files
+
+    pending = migrate_files(known_files(), dry_run=True)
+    if not pending:
+        return
+    console.print(f"Old INITIATIVE markers to rewrite as FEATURE in {len(pending)} file(s):")
+    for path in pending:
+        console.print(f"  {path}", soft_wrap=True)
+    if dry_run or not (auto_confirm or sys.stdout.isatty()):
+        return
+    if not auto_confirm and not click.confirm(
+        f"Rewrite these {len(pending)} file(s)?", default=True
+    ):
+        return
+    changed = migrate_files(pending)
+    console.print(f"[green]Rewrote {len(changed)} file(s).[/green]")
+
+
 @main.command()
 @click.option("--dry-run", is_flag=True, help="Print the merge plan without writing")
 @click.option("--yes", "-y", "auto_confirm", is_flag=True, help="Skip confirmation prompts")
@@ -722,7 +748,12 @@ def status():
     help="Take the template's version of sections you have edited, discarding your lines",
 )
 def upgrade(dry_run, auto_confirm, force):
-    """Merge template updates into ~/.claude/CLAUDE.md."""
+    """Merge template updates into ~/.claude/CLAUDE.md.
+
+    First rewrites pre-rename INITIATIVE markers as FEATURE in the known
+    CLAUDE.md / CLAUDE.local.md files (backup taken).
+    """
+    _migrate_legacy_markers(dry_run, auto_confirm)
     global_md = Path.home() / ".claude" / "CLAUDE.md"
     if not global_md.exists():
         console.print("[yellow]No global CLAUDE.md found — run install.sh first.[/yellow]")
@@ -1524,15 +1555,16 @@ def restore(backup, yes):
 
 # ── Deprecated alias ────────────────────────────────────────────────────────
 # `initiative` was the pre-rename name for this concept. The group stays as a
-# hidden alias so existing scripts keep working, and warns on every use so it
-# can be removed once nothing depends on it.
+# hidden alias so existing scripts keep working, and warns on every use.
+# Deprecated, remove after 0.2.0.
 
 
 @main.group("initiative", hidden=True)
 def initiative_alias():
     """Deprecated alias for `feature`."""
     click.secho(
-        "`coworker initiative` is deprecated — use `coworker feature` instead.",
+        "`coworker initiative` is deprecated and will be removed after 0.2.0 "
+        "— use `coworker feature` instead.",
         fg="yellow",
         err=True,
     )

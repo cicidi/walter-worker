@@ -253,6 +253,9 @@ def _migrate_rename_initiative_to_feature(conn: sqlite3.Connection) -> None:
     Data is preserved in place; only the column name changes. Idempotent — a
     fresh database already has `feature`, and an already-migrated one has no
     `initiative`, so both paths are no-ops.
+
+    Deprecated, remove after 0.2.0: by then every database has been opened
+    by a version that runs this.
     """
     columns = {row[1] for row in conn.execute("PRAGMA table_info(sessions)")}
     if "initiative" in columns and "feature" not in columns:

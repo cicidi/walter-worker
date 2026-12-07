@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# SessionStart hook: register the session and make sure its folder has an
-# initiative.
+# SessionStart hook: register the session and make sure its folder has a
+# feature.
 #
 # Every session gets its own record under analytics/sessions/<session_id>.
-# The initiative is read from CLAUDE.local.md in the session's project folder
+# The feature is read from CLAUDE.local.md in the session's project folder
 # (the git root, or the folder itself when it is not a repo). A folder under
 # $HOME that has no CLAUDE.local.md of its own inherits $HOME/CLAUDE.local.md,
-# whose initiative belongs to some other project; the agent then loads the
+# whose feature belongs to some other project; the agent then loads the
 # wrong context and the status bar shows the wrong name. So when the project
-# folder has no initiative marker of its own, tell the agent to ask the user
+# folder has no feature marker of its own, tell the agent to ask the user
 # to create one before doing anything else.
+#
+# Deprecated, remove after 0.2.0: the marker pattern also matches the
+# pre-rename INITIATIVE marker, so a CLAUDE.local.md that `coworker upgrade`
+# has not migrated yet still reports its feature.
 #
 # It also reports where the last session stopped, so a new session can pick the
 # work up without the old conversation: the wayfinder map (phase and last
@@ -20,7 +24,7 @@
 # them. The SessionEnd hook stores notes after every session, and nothing told
 # the next session they exist: recall ran in about 3% of sessions.
 #
-# When notes were picked for the initiative (coworker memory feature-notes
+# When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
@@ -51,14 +55,14 @@ if os.path.isfile(local_md):
     name = m.group(1) if m else None
 sid = os.environ["SID"]
 if name:
-    msg = f"Session {sid}. Initiative: {name} (from {local_md})."
+    msg = f"Session {sid}. Feature: {name} (from {local_md})."
 else:
     msg = (
-        f"Session {sid}. The project folder {project} has no initiative: "
-        f"no FEATURE or INITIATIVE marker in {local_md}. Any initiative that "
+        f"Session {sid}. The project folder {project} has no feature: "
+        f"no FEATURE marker in {local_md}. Any feature that "
         "appears in a CLAUDE.local.md of a parent folder belongs to another "
-        "project; do not treat it as this session initiative. Before any other "
-        "work, ask the user whether to create an initiative for this folder: "
+        "project; do not treat it as this session feature. Before any other "
+        "work, ask the user whether to create a feature for this folder: "
         "list the existing ones with coworker feature list and suggest a name "
         "based on the folder. On a new name run "
         f"coworker feature start <name> -p {project}; in a git checkout this "
@@ -159,7 +163,7 @@ try:
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
-# Notes picked for this initiative (coworker memory feature-notes --write, run
+# Notes picked for this feature (coworker memory feature-notes --write, run
 # in the background when a feature is activated). They sit in their own file,
 # so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
 # They come last: a sentence added after them would read as part of the last note.

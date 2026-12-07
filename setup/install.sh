@@ -715,8 +715,8 @@ if 'Stop' in cfg['hooks']:
     cfg['hooks']['Stop'] = _stop
 _merge_hook('SessionEnd',        '$HOME/.coworker/analytics/hooks/on-session-end.sh')
 # Session start: register the session and check that its folder has its own
-# initiative in CLAUDE.local.md; when it does not, the agent asks the user to
-# create one instead of inheriting a parent folder's initiative.
+# feature in CLAUDE.local.md; when it does not, the agent asks the user to
+# create one instead of inheriting a parent folder's feature.
 _merge_hook('SessionStart',      '$HOME/.coworker/analytics/hooks/on-session-start.sh')
 # Desktop notification when Claude waits for the user, naming the folder, for
 # when several sessions run at once. Off: touch the file notify-off in the
