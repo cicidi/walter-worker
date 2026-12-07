@@ -2029,6 +2029,24 @@ class TestMemoryCaptureCommand:
         assert seen["transcript_path"] == str(transcript)
         assert "2" in result.output
 
+    def test_passes_the_payload_cwd_on(self, monkeypatch, tmp_path):
+        """The OpenCode plugin's transcript names no cwd; its payload does."""
+        import json
+
+        from coworker.memory.capture import SessionEndResult
+
+        transcript = tmp_path / "t.json"
+        transcript.write_text("{}")
+        seen = self._patch(monkeypatch, SessionEndResult(reconciled=0))
+
+        payload = json.dumps(
+            {"session_id": "ses_1", "transcript_path": str(transcript), "cwd": "/p/my-app"}
+        )
+        result = runner.invoke(main, ["memory", "capture"], input=payload)
+
+        assert result.exit_code == 0, result.output
+        assert seen["cwd"] == "/p/my-app"
+
     def test_empty_stdin_is_an_error_not_a_silent_pass(self):
         result = runner.invoke(main, ["memory", "capture"], input="")
 

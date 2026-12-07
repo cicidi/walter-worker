@@ -60,7 +60,9 @@ GEMINI.md
 .claude/commands/
 .cursor/
 .gemini/
-.opencode/
+.opencode/*
+# The analytics plugin is ours, not generated: install.sh registers it from here.
+!.opencode/coworker-analytics/
 
 # Git worktrees
 .worktrees/
