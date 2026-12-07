@@ -243,3 +243,24 @@ _system() {
   [[ "$ctx" == *"Session sess1"* ]]
   [[ "$ctx" == *"could not be read"* ]]
 }
+
+@test "a folder that only holds checkouts is not taken for a project" {
+  box="$HOME/project/demo-worktrees"
+  mkdir -p "$box/demo" "$box/demo-fix-a" "$box/notes"
+  git -C "$box/demo" init -q
+  printf 'gitdir: %s\n' "$box/demo/.git/worktrees/x" > "$box/demo-fix-a/.git"
+  _run_hook "$box"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"not a project"* ]]
+  [[ "$ctx" == *"$box/demo"* ]]
+  [[ "$ctx" == *"$box/demo-fix-a"* ]]
+  [[ "$ctx" != *"$box/notes"* ]]
+  [[ "$ctx" != *"coworker feature start"* ]]
+  [[ "$ctx" != *"demo-worktrees-worktrees"* ]]
+}
+
+@test "a plain folder with no checkouts inside is still asked for a feature" {
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"coworker feature start <name> -p $PROJ"* ]]
+}

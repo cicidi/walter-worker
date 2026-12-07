@@ -54,8 +54,29 @@ if os.path.isfile(local_md):
         m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
     name = m.group(1) if m else None
 sid = os.environ["SID"]
+# A folder outside any repo that holds checkouts, such as app-worktrees with
+# the original and its feature worktrees, is a container, not a project. Asking
+# for a feature there made the agent offer one for the container itself, with a
+# worktree path of app-worktrees-worktrees.
+held = []
+if not in_repo:
+    try:
+        entries = sorted(os.scandir(cwd), key=lambda e: e.name)
+    except OSError:
+        entries = []
+    held = [e.path for e in entries
+            if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 if name:
     msg = f"Session {sid}. Feature: {name} (from {local_md})."
+elif held:
+    shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
+    msg = (
+        f"Session {sid}. {cwd} is not a project: it is a folder that holds "
+        f"the checkouts {shown}. Do not ask to create a feature for it. When "
+        "the work belongs to one of these checkouts, tell the user to start "
+        "the session inside that folder, so its CLAUDE.md, CLAUDE.local.md "
+        "and feature load."
+    )
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
