@@ -12,6 +12,12 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 THE_SUPER_LAB_DIR="${THE_SUPER_LAB_DIR:-$HOME/project/the-super-lab}"
+# `coworker feature start` moves a main checkout to <name>-worktrees/<name>.
+# Without this fallback the installer finds no the-super-lab there and deploys
+# none of its skills (#57). THE_SUPER_LAB_DIR still overrides both.
+if [[ ! -d "$THE_SUPER_LAB_DIR" && -d "$HOME/project/the-super-lab-worktrees/the-super-lab" ]]; then
+  THE_SUPER_LAB_DIR="$HOME/project/the-super-lab-worktrees/the-super-lab"
+fi
 
 default_branch() {
     local ref

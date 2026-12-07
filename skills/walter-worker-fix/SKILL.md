@@ -58,8 +58,11 @@ stage files by path. The default branch is `master`; nothing is pushed to it
 directly (CLAUDE.md, Mandatory Guardrails).
 
 ```bash
-git fetch origin
-git worktree add -b fix/{short-desc} ~/project/walter-worker-worktrees/{short-desc} origin/master
+# The main checkout: the folder the coworker package is installed from. It can be
+# ~/project/walter-worker or ~/project/walter-worker-worktrees/walter-worker.
+WW=$(python3 -c 'import coworker, pathlib; print(pathlib.Path(coworker.__file__).resolve().parents[2])')
+cd "$WW" && git fetch origin
+git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
 # ... edit, test ...
 git add {each changed path}
 git diff --cached --stat
@@ -76,7 +79,7 @@ this repo. Otherwise report its link and stop here.
 
 After the pull request is merged:
 
-- A change under `src/` only: `git -C ~/project/walter-worker pull --ff-only origin master`.
+- A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
   The `coworker` command is an editable install of that checkout, so this is enough.
 - A change under `setup/`, `skills/` or `src/coworker/templates/`: invoke the
   `walter-worker-upgrade` skill, which runs the installer and syncs configs.

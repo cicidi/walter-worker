@@ -32,16 +32,16 @@ before, and what to check after.
 
 | Part | Source | Installed to | Installed by |
 |------|--------|--------------|--------------|
-| `coworker` code | `~/project/walter-worker/src` | nowhere — the package is an editable install that imports from this folder | a `git pull` is the upgrade |
-| walter-worker's own skills (`skills/*`) | `~/project/walter-worker/skills/` | `~/.claude/skills/<name>` and `~/.config/opencode/skills/walter-worker/` | `coworker sync` (Claude) and installer step 6 (OpenCode) |
-| the-super-lab skills (`skills/*`, `personal-skills/*`) | **the branch checked out** in `~/project/the-super-lab` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
+| `coworker` code | `$WW/src` | nowhere — the package is an editable install that imports from this folder | a `git pull` is the upgrade |
+| walter-worker's own skills (`skills/*`) | `$WW/skills/` | `~/.claude/skills/<name>` and `~/.config/opencode/skills/walter-worker/` | `coworker sync` (Claude) and installer step 6 (OpenCode) |
+| the-super-lab skills (`skills/*`, `personal-skills/*`) | **the branch checked out** in `$SL` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
 | Hook scripts | `src/coworker/analytics/hooks/` | `~/.coworker/analytics/hooks/` (copies) and `~/.claude/settings.json` | installer step 14 |
 | Global `~/.claude/CLAUDE.md` | `src/coworker/templates/global_claude_md.py` | merged into the existing file | `coworker upgrade` (the installer only creates the file when it is missing) |
 | Dashboard on port 8099 | its own clone at `~/.coworker/deploy/walter-worker` | — | the service pulls the clone each time it starts |
 
 Three facts that follow from this table and are easy to get wrong:
 
-- A skill folder in `~/.claude/skills/` that is a link into `~/project/walter-worker/skills/`
+- A skill folder in `~/.claude/skills/` that is a link into `$WW/skills/`
   is the repo's working tree. `coworker sync` leaves such a folder alone.
 - `~/.coworker/skills/` keeps a copy of each of walter-worker's own skills.
   `coworker sync` refreshes that copy from the repo before it installs it, so
@@ -50,27 +50,41 @@ Three facts that follow from this table and are easy to get wrong:
   from `origin/master`. A branch that is behind the remote default branch
   installs older skills.
 
+`$WW` and `$SL` in this skill are the two checkouts. Neither is assumed to sit
+at a fixed path: a checkout can live at `~/project/<name>` or, after
+`coworker feature start`, at `~/project/<name>-worktrees/<name>`.
+
 ## Process
+
+Each shell block below starts in a new shell, so each one that needs `$WW` or
+`$SL` begins with these lines (the "paths" lines):
+
+```bash
+# walter-worker: the folder the coworker package is installed from (editable install)
+WW=$(python3 -c 'import coworker, pathlib; print(pathlib.Path(coworker.__file__).resolve().parents[2])')
+# the-super-lab: the same rule as setup/install.sh; THE_SUPER_LAB_DIR overrides it
+SL="${THE_SUPER_LAB_DIR:-$HOME/project/the-super-lab}"
+[ -d "$SL" ] || [ ! -d "$HOME/project/the-super-lab-worktrees/the-super-lab" ] || SL="$HOME/project/the-super-lab-worktrees/the-super-lab"
+```
+
+Use `$WW` and `$SL`; never type either path out.
 
 ### Phase 1: Look before changing anything
 
+Run the paths lines, then:
+
 ```bash
-WW=~/project/walter-worker
-SL="${THE_SUPER_LAB_DIR:-$HOME/project/the-super-lab}"
-
-default_branch() {   # the remote's default branch: master here, main elsewhere
-  git -C "$1" ls-remote --symref origin HEAD | awk '/^ref:/ {sub("refs/heads/","",$2); print $2}'
-}
-
+echo "walter-worker at $WW; the-super-lab at $SL"
 git -C "$WW" fetch origin --quiet
-DEFAULT=$(default_branch "$WW")
+# The remote's default branch: master here, main elsewhere.
+DEFAULT=$(git -C "$WW" ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')
 echo "walter-worker: on $(git -C "$WW" rev-parse --abbrev-ref HEAD), default branch $DEFAULT"
 git -C "$WW" status --short
 git -C "$WW" log --oneline "HEAD..origin/$DEFAULT"
 
 if [ -d "$SL/.git" ]; then
   git -C "$SL" fetch origin --quiet
-  SL_DEFAULT=$(default_branch "$SL")
+  SL_DEFAULT=$(git -C "$SL" ls-remote --symref origin HEAD | sed -n 's|^ref: refs/heads/\(.*\)\tHEAD$|\1|p')
   echo "the-super-lab: on $(git -C "$SL" rev-parse --abbrev-ref HEAD), default branch $SL_DEFAULT"
   git -C "$SL" status --short
   git -C "$SL" log --oneline "HEAD..origin/$SL_DEFAULT"
@@ -95,7 +109,7 @@ mkdir -p "$B"
 cp ~/.claude/settings.json ~/.claude/CLAUDE.md ~/.coworker/coworker.yaml "$B"/ 2>/dev/null
 cp -r ~/.coworker/analytics/hooks "$B"/hooks 2>/dev/null
 ( cd ~/.claude/skills && for d in */; do
-    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(md5sum "$d/SKILL.md" 2>/dev/null | cut -c1-8) ${d%/}"
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | md5sum | cut -c1-8) ${d%/}"
   done ) > "$B/skills-before.txt"
 echo "$B"
 ```
@@ -104,9 +118,14 @@ Tell the user the backup folder.
 
 ### Phase 3: Update the code and re-run the installer
 
+Run the paths lines, then:
+
 ```bash
-cd ~/project/walter-worker && bash setup/update.sh < /dev/null
+cd "$WW" && THE_SUPER_LAB_DIR="$SL" bash setup/update.sh < /dev/null
 ```
+
+Check the log for `the-super-lab ready at <path>` and `Deployed <n> the-super-lab
+skill(s)`. A line `the-super-lab not found` means `$SL` is wrong: stop.
 
 `update.sh` merges the remote default branch, then runs `install.sh` with the
 install mode and the skill selection recorded by the last install. With no
@@ -115,7 +134,7 @@ selected (the ones already installed are kept) and its own pull of
 the-super-lab is skipped. The installer still tries a fast-forward pull of
 the-super-lab (step 3) and then deploys the branch checked out there.
 
-If the pull changed `pyproject.toml`, run `pip install -e ~/project/walter-worker`
+If the pull changed `pyproject.toml`, run `pip install -e "$WW"`
 so new dependencies and commands are installed.
 
 The installer ends with `coworker sync`, which writes MCP servers, permissions
@@ -161,11 +180,13 @@ starts. Skip this phase when the unit does not exist.
 
 ### Phase 6: Verify
 
+Run the paths lines, set `B` to the backup folder from Phase 2, then:
+
 ```bash
-git -C ~/project/walter-worker log --oneline -1
-git -C ~/project/walter-worker status --short      # must print nothing new
+git -C "$WW" log --oneline -1
+git -C "$WW" status --short      # must print nothing new
 ( cd ~/.claude/skills && for d in */; do
-    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(md5sum "$d/SKILL.md" 2>/dev/null | cut -c1-8) ${d%/}"
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | md5sum | cut -c1-8) ${d%/}"
   done ) > "$B/skills-after.txt"
 diff "$B/skills-before.txt" "$B/skills-after.txt"
 diff -q ~/.claude/settings.json "$B/settings.json"
@@ -178,7 +199,7 @@ Report to the user, with the command output as evidence:
 
 - walter-worker: the commit before and after.
 - Skills: which changed (the `diff` above), and that the repo is still clean.
-  A changed file under `~/project/walter-worker/skills/` after an upgrade means
+  A changed file under `$WW/skills/` after an upgrade means
   something wrote through a link — stop and investigate.
 - Global CLAUDE.md: what was merged, and any `CONFLICT` left for the user.
 - the-super-lab: the branch that was deployed, and commits it lacks.

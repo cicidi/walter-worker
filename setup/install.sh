@@ -18,6 +18,12 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # the-super-lab is the source of truth for skills. Edit there first; this
 # script deploys its skills to Claude Code, OpenCode, and Cursor.
 THE_SUPER_LAB_DIR="${THE_SUPER_LAB_DIR:-$HOME/project/the-super-lab}"
+# `coworker feature start` moves a main checkout to <name>-worktrees/<name>.
+# Without this fallback the installer finds no the-super-lab there and deploys
+# none of its skills (#57). THE_SUPER_LAB_DIR still overrides both.
+if [[ ! -d "$THE_SUPER_LAB_DIR" && -d "$HOME/project/the-super-lab-worktrees/the-super-lab" ]]; then
+  THE_SUPER_LAB_DIR="$HOME/project/the-super-lab-worktrees/the-super-lab"
+fi
 THE_SUPER_LAB_OPENCODE_DIR="$HOME/.config/opencode/skills/the-super-lab"
 THE_SUPER_LAB_OPENCODE_PERSONAL_DIR="$HOME/.config/opencode/skills/the-super-lab-personal"
 # Cursor loads Agent Skills from <root>/skills/<name>/SKILL.md. The flat
@@ -547,14 +553,23 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
     done
   }
 
+  # A folder with no SKILL.md but with .md files (spec-html-standard/) holds
+  # standards that skills read. It is deployed the same way, so the installed
+  # copy beside the skills stays current instead of being a stale hand copy.
   deploy_superlab_tree() {
     local src_root="$1" opencode_dir="$2" label="$3"
-    local skill_dir skill_file name deployed=0
+    local skill_dir skill_file name deployed=0 shared=0
     [[ -d "$src_root" ]] || { warn "No $label at $src_root — skipping."; return; }
     for skill_dir in "$src_root"/*/; do
       [[ -d "$skill_dir" ]] || continue
       skill_file="${skill_dir}SKILL.md"
-      [[ -f "$skill_file" ]] || continue
+      if [[ -f "$skill_file" ]]; then
+        deployed=$((deployed + 1))
+      elif compgen -G "${skill_dir}*.md" >/dev/null; then
+        shared=$((shared + 1))
+      else
+        continue
+      fi
       name="$(basename "$skill_dir")"
 
       deploy_skill_copy "${skill_dir%/}" "$HOME/.claude/skills" "$name"
@@ -565,10 +580,8 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
         rm -rf "${opencode_dir:?}/$name"
       fi
       ln -sfn "${skill_dir%/}" "$opencode_dir/$name"
-
-      deployed=$((deployed + 1))
     done
-    ok "Deployed $deployed $label skill(s) to Claude, Cursor, and OpenCode."
+    ok "Deployed $deployed $label skill(s) and $shared shared folder(s) to Claude, Cursor, and OpenCode."
   }
 
   mkdir -p "$HOME/.claude/skills" "$CURSOR_SKILLS_DIR" \
