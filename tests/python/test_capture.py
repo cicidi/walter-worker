@@ -196,6 +196,35 @@ class TestMemoriesAreTaggedWithTheRealProject:
         assert project_cwd("not json\n") == ""
         assert resolve_project("") == "walter-worker"
 
+    def test_the_payload_cwd_names_the_project_when_the_transcript_does_not(self, tmp_path):
+        """An OpenCode export is one JSON document, so no line carries a cwd."""
+        import json as _json
+
+        from coworker.memory import capture
+        from coworker.memory.llm import LLMResponse
+
+        transcript = tmp_path / "export.json"
+        transcript.write_text(_json.dumps({"info": {"directory": "/x"}}, indent=2))
+        stored = []
+
+        class _Mem0:
+            def add(self, **kw):
+                stored.append(kw)
+                return "m"
+
+        class _LLM:
+            def chat(self, messages, **kw):
+                reply = {"lessons": [{"memory": "Quote globs in zsh."}]}
+                return LLMResponse(content=_json.dumps(reply), model="f", provider="f")
+
+        result = capture.process_session_end(
+            mem0_client=_Mem0(), llm_client=_LLM(), session_id="ses_1",
+            transcript_path=str(transcript), cwd="/home/x/project/my-app",
+        )
+
+        assert result.error is None, result.error
+        assert stored[0]["metadata"]["project"] == "my-app"
+
     def test_the_reader_filters_on_the_same_project(self, monkeypatch, tmp_path):
         """inject must look for what capture wrote, not for the tool's name."""
         from coworker.memory import inject

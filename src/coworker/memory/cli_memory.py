@@ -260,7 +260,8 @@ def register_memory_commands(main_group: click.Group) -> None:
         command, so the stage was unreachable rather than missing.
 
         Reads {"session_id", "transcript_path"} from stdin: the same flat
-        payload every Claude Code hook receives.
+        payload every Claude Code hook receives. Its "cwd", when present,
+        names the project if the transcript does not (the OpenCode plugin's).
 
         Wired to the Stop hook by setup/install.sh. That is one LLM call per
         session — the cheap half of capture. process_turn, the per-PostToolUse
@@ -311,6 +312,7 @@ def register_memory_commands(main_group: click.Group) -> None:
                 session_id=session_id,
                 transcript_path=transcript_path,
                 audit_dir="~/.coworker/memory/",
+                cwd=payload.get("cwd") or "",
             )
         except Exception as exc:
             raise click.ClickException(f"{session_id}: {exc}")

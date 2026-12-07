@@ -1,0 +1,119 @@
+#!/usr/bin/env bats
+
+# The OpenCode plugin's session end: the same summary as on-session-end.sh,
+# memory capture then close, once per session, detached.
+#
+# Drives .opencode/coworker-analytics/index.ts under bun (OpenCode's runtime)
+# with OpenCode-shaped events, then calls dispose as OpenCode does on quit.
+
+setup() {
+  command -v bun >/dev/null || skip "bun is not installed"
+  TEST_TMP="$(mktemp -d)"
+  export HOME="$TEST_TMP/home"
+  export TMPDIR="$TEST_TMP/tmp"
+  mkdir -p "$HOME" "$TMPDIR" "$TEST_TMP/bin"
+  # opencode export prints the session; coworker records each call, and for
+  # capture also what the transcript named in its payload held.
+  cat > "$TEST_TMP/bin/opencode" <<MOCK
+#!/usr/bin/env bash
+echo "opencode \$*" >> "$TEST_TMP/calls"
+echo "{\"exported\":\"\$2\"}"
+MOCK
+  cat > "$TEST_TMP/bin/coworker" <<MOCK
+#!/usr/bin/env bash
+sleep \${MOCK_SLEEP:-0}
+if [ "\$2" = capture ]; then
+  p=\$(cat)
+  echo "memory capture \$p" >> "$TEST_TMP/calls"
+  tp=\$(python3 -c 'import json,sys; print(json.loads(sys.argv[1])["transcript_path"])' "\$p")
+  echo "transcript \$(cat "\$tp")" >> "$TEST_TMP/calls"
+else
+  echo "\$*" >> "$TEST_TMP/calls"
+fi
+MOCK
+  chmod +x "$TEST_TMP/bin/opencode" "$TEST_TMP/bin/coworker"
+  export PATH="$TEST_TMP/bin:$PATH"
+  PLUGIN="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/.opencode/coworker-analytics/index.ts"
+  cat > "$TEST_TMP/drive.ts" <<'DRIVE'
+const plugin = (await import(process.argv[2])).default
+const hooks = await plugin.server({ directory: "/p/my-app", $: null } as any)
+for (const event of JSON.parse(process.argv[3])) await hooks.event({ event })
+const start = Date.now()
+for (let i = 0; i < Number(process.argv[4] || 1); i++) await hooks.dispose()
+console.log(`dispose_ms=${Date.now() - start}`)
+DRIVE
+}
+
+teardown() {
+  rm -rf "$TEST_TMP"
+}
+
+_drive() {
+  bun "$TEST_TMP/drive.ts" "$PLUGIN" "$1" "${2:-1}"
+}
+
+_wait_calls() {
+  for _ in $(seq 50); do
+    [[ -f "$TEST_TMP/calls" ]] && [[ $(wc -l < "$TEST_TMP/calls") -ge $1 ]] && return 0
+    sleep 0.1
+  done
+  return 1
+}
+
+IDLE='{"type":"session.idle","properties":{"sessionID":"ses_1"}}'
+
+@test "on quit, exports the session, runs capture on it, then close" {
+  run _drive "[$IDLE]"
+  [ "$status" -eq 0 ]
+  _wait_calls 4
+  run cat "$TEST_TMP/calls"
+  [ "${lines[0]}" = "opencode export ses_1" ]
+  [[ "${lines[1]}" == "memory capture "* ]]
+  [ "${lines[2]}" = 'transcript {"exported":"ses_1"}' ]
+  [ "${lines[3]}" = "memory close" ]
+  payload="${lines[1]#memory capture }"
+  run python3 -c 'import json,sys; p=json.loads(sys.argv[1]); print(p["session_id"], p["cwd"])' "$payload"
+  [ "$output" = "ses_1 /p/my-app" ]
+}
+
+# OpenCode ends the process moments after dispose and the summary takes 15-20 s,
+# so dispose must return at once and leave the work running.
+@test "returns before the summary finishes" {
+  export MOCK_SLEEP=3
+  run _drive "[$IDLE]"
+  [ "$status" -eq 0 ]
+  ms="${output##*dispose_ms=}"
+  [ "$ms" -lt 1000 ]
+  [ "$(grep -c '^memory' "$TEST_TMP/calls" 2>/dev/null)" = 0 ]
+}
+
+@test "summarises each session once" {
+  run _drive "[$IDLE,$IDLE,{\"type\":\"session.idle\",\"properties\":{\"sessionID\":\"ses_2\"}}]" 2
+  [ "$status" -eq 0 ]
+  _wait_calls 8
+  sleep 0.5
+  [ "$(grep -c '^opencode export' "$TEST_TMP/calls")" = 2 ]
+  grep -q '^opencode export ses_1$' "$TEST_TMP/calls"
+  grep -q '^opencode export ses_2$' "$TEST_TMP/calls"
+}
+
+@test "skips subagent, deleted and never-used sessions" {
+  events='[
+    {"type":"session.created","properties":{"info":{"id":"ses_sub","parentID":"ses_1"}}},
+    {"type":"session.idle","properties":{"sessionID":"ses_sub"}},
+    {"type":"session.idle","properties":{"sessionID":"ses_gone"}},
+    {"type":"session.deleted","properties":{"info":{"id":"ses_gone"}}},
+    {"type":"session.created","properties":{"info":{"id":"ses_unused"}}}
+  ]'
+  run _drive "$events"
+  [ "$status" -eq 0 ]
+  sleep 1
+  [ ! -f "$TEST_TMP/calls" ]
+}
+
+@test "leaves no temporary files behind" {
+  run _drive "[$IDLE]"
+  _wait_calls 4
+  sleep 0.3
+  [ -z "$(ls "$TMPDIR")" ]
+}

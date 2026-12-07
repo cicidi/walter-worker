@@ -1,16 +1,9 @@
 import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import { createSession } from "./session"
 import { Recorder } from "./recorder"
+import { summarise } from "./session-end"
 
 export default {
-
-  // Memory sync on tool execution (spec §3.2)
-  tool_execute_after: {
-    async event({ event }) {
-      const { exec } = await import("child_process");
-      exec.spawnSync('coworker', ['memory','sync','--ide','opencode','--trigger','posttooluse']);
-    }
-  },
 
   id: "coworker-analytics",
 
@@ -18,16 +11,34 @@ export default {
     let currentRecorder: Recorder | null = null
     let currentSessionId: string | null = null
     const $ = input.$
+    // Sessions that finished a turn in this process, summarised once on quit.
+    // Subagent sessions are part of their parent's, as in Claude Code.
+    const toSummarise = new Set<string>()
+    const subagents = new Set<string>()
 
     return {
       async event({ event }) {
         try {
           if (event.type === "session.created") {
+            if (event.properties.info.parentID) subagents.add(event.properties.info.id)
             const { id, recorder } = createSession(process.cwd(), "opencode")
             currentSessionId = id
             currentRecorder = recorder
           }
+          if (event.type === "session.idle" && !subagents.has(event.properties.sessionID)) {
+            toSummarise.add(event.properties.sessionID)
+          }
+          if (event.type === "session.deleted") toSummarise.delete(event.properties.info.id)
         } catch {}
+      },
+
+      async dispose() {
+        for (const id of toSummarise) {
+          try {
+            summarise(id, input.directory)
+          } catch {}
+        }
+        toSummarise.clear()
       },
 
       "chat.message"(input, output) {

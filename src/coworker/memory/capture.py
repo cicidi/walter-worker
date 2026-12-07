@@ -270,11 +270,15 @@ def process_session_end(
     transcript_path: str,
     db=None,
     audit_dir: str | None = None,
+    cwd: str = "",
 ) -> SessionEndResult:
     """Full-transcript reconciliation pass called on session Stop.
 
     Back-fills missed captures, deduplicates, and assesses
     whether any task pattern is skill-worthy.
+
+    cwd names the project when the transcript does not: an OpenCode export is
+    one JSON document, not lines carrying a cwd the way Claude Code's are.
     """
     from coworker.memory.audit import write_audit_record
 
@@ -326,7 +330,7 @@ def process_session_end(
                     run_id=session_id,
                     metadata={
                         "type": lesson.get("type", "lesson"),
-                        "project": resolve_project(project_cwd(transcript_text)),
+                        "project": resolve_project(project_cwd(transcript_text) or cwd),
                         "topic": lesson.get("topic", ""),
                         "problem": lesson.get("problem", ""),
                         "provenance": "agent",
