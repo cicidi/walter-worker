@@ -1,0 +1,130 @@
+"""on-notification.sh: a desktop notification when Claude is waiting for the user.
+
+The user often runs several sessions at once (two or more in about half of the
+active 10-minute windows, up to ten), and nothing told them which one was
+waiting. The hook hands the notifier the folder name and Claude's message.
+"""
+import json
+import os
+import stat
+import subprocess
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+HOOK = REPO / "src" / "coworker" / "analytics" / "hooks" / "on-notification.sh"
+
+
+def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
+    """A PATH dir with a notify-send that records its arguments, one per line."""
+    bindir = tmp_path / "bin"
+    bindir.mkdir()
+    log = tmp_path / "notify.log"
+    script = bindir / "notify-send"
+    script.write_text(f'#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done >> "{log}"\n')
+    script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    return bindir, log
+
+
+def _run(payload: dict, home: Path, path: str, **extra) -> subprocess.CompletedProcess:
+    env = {**os.environ, "HOME": str(home), "PATH": path, **extra}
+    for k in ("COWORKER_NOTIFY", "TMUX", "TERM_PROGRAM"):
+        if k not in extra:
+            env.pop(k, None)
+    return subprocess.run(
+        ["/bin/bash", str(HOOK)], input=json.dumps(payload), text=True,
+        env=env, capture_output=True, timeout=30,
+    )
+
+
+def _payload(**kw) -> dict:
+    return {"session_id": "s1", "hook_event_name": "Notification",
+            "cwd": "/home/u/project/stock", "message": "Claude needs your permission to use Bash",
+            "notification_type": "permission_prompt", **kw}
+
+
+def test_notifies_with_folder_and_message(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    proc = _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin")
+    assert proc.returncode == 0, proc.stderr
+    args = log.read_text().splitlines()
+    assert any("stock" in a for a in args), args
+    assert "Claude needs your permission to use Bash" in args
+
+
+def test_message_with_shell_characters_arrives_unchanged(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    msg = 'say "hi" $(touch pwned) `id` ; done'
+    _run(_payload(message=msg), tmp_path, f"{bindir}:/usr/bin:/bin")
+    assert msg in log.read_text().splitlines()
+    assert not (tmp_path / "pwned").exists()
+
+
+def test_off_switch_file_silences_it(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    off = tmp_path / ".coworker" / "notify-off"
+    off.parent.mkdir(parents=True)
+    off.touch()
+    proc = _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin")
+    assert proc.returncode == 0
+    assert not log.exists()
+
+
+def test_env_switch_silences_it(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bindir}:/usr/bin:/bin", "COWORKER_NOTIFY": "0"}
+    subprocess.run(["/bin/bash", str(HOOK)], input=json.dumps(_payload()), text=True,
+                   env=env, capture_output=True, timeout=30)
+    assert not log.exists()
+
+
+def test_no_notifier_installed_is_silent_success(tmp_path):
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    # python3 must stay reachable; give only a dir holding a python3 link.
+    os.symlink("/usr/bin/python3", empty / "python3")
+    proc = _run(_payload(), tmp_path, str(empty))
+    assert proc.returncode == 0
+    assert proc.stdout == "" and proc.stderr == ""
+
+
+def test_bad_json_is_silent_success(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bindir}:/usr/bin:/bin"}
+    proc = subprocess.run(["/bin/bash", str(HOOK)], input="not json", text=True,
+                          env=env, capture_output=True, timeout=30)
+    assert proc.returncode == 0
+
+
+def test_second_alert_within_cooldown_is_dropped(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    path = f"{bindir}:/usr/bin:/bin"
+    _run(_payload(), tmp_path, path)
+    _run(_payload(message="second"), tmp_path, path)
+    assert "second" not in log.read_text().splitlines()
+    _run(_payload(session_id="other", message="other session"), tmp_path, path)
+    assert "other session" in log.read_text().splitlines()
+
+
+def test_terminal_with_its_own_alerts_is_skipped(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin", TERM_PROGRAM="ghostty")
+    assert not log.exists()
+
+
+def test_title_names_the_tmux_session(tmp_path):
+    bindir, log = _fake_bin(tmp_path)
+    tmux = bindir / "tmux"
+    tmux.write_text("#!/bin/sh\necho stock-main\n")
+    tmux.chmod(0o755)
+    _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin", TMUX="/tmp/tmux-1/default,1,0")
+    assert any("stock-main" in a for a in log.read_text().splitlines())
+
+
+def test_installer_registers_notification_hook(installed_home):
+    cfg = json.loads((installed_home / ".claude" / "settings.json").read_text())
+    cmds = [h["command"] for g in cfg["hooks"].get("Notification", []) for h in g["hooks"]]
+    assert any(c.endswith("/hooks/on-notification.sh") for c in cmds), cmds
+    group = next(g for g in cfg["hooks"]["Notification"]
+                 if g["hooks"][0]["command"].endswith("on-notification.sh"))
+    assert "idle_prompt" in group["matcher"] and "auth_success" not in group["matcher"]
+    assert (installed_home / ".coworker" / "analytics" / "hooks" / "on-notification.sh").exists()
