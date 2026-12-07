@@ -164,8 +164,12 @@ to the user and run `coworker upgrade --yes`; it takes a backup first. Use
 Never write rules into CLAUDE.md by hand during an upgrade. The template is the
 only source.
 
-Project-level `CLAUDE.md` and `CLAUDE.local.md` are not part of an upgrade. The
-standing-rules block in `CLAUDE.local.md` is rewritten by the Rules page of the
+Project-level `CLAUDE.md` and `CLAUDE.local.md` get one change from
+`coworker upgrade`: old `INITIATIVE` markers are rewritten as `FEATURE` in the
+home folder's pair and in every checkout of every catalog project, after a
+backup. The dry run lists these files under "Would rewrite old INITIATIVE
+markers"; without `--yes` the command asks before writing them. Nothing else in
+those files is part of an upgrade. The standing-rules block in `CLAUDE.local.md` is rewritten by the Rules page of the
 dashboard and by `coworker feature activate`.
 
 ### Phase 5: Restart the dashboard
