@@ -89,7 +89,7 @@ html[data-strike="off"] del { display: none; }
   display: flex;
   align-items: baseline;
   gap: 8px;
-  padding: 7px 16px 7px 12px;
+  padding: 7px 16px 7px 28px;
   border-radius: 0 20px 20px 0;
   color: var(--fg);
   text-decoration: none;
@@ -99,25 +99,19 @@ html[data-strike="off"] del { display: none; }
 .tree-link:hover { background: var(--bg-3); color: var(--fg); text-decoration: none; }
 .tree-link[aria-current="page"] { background: var(--blue-soft); color: var(--link-hover); font-weight: 500; }
 .tree-link__num { display: none; }
-.tree-ord { flex: 0 0 auto; min-width: 1.4rem; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+.tree-ord { flex: 0 0 auto; min-width: 1.4rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .tree-branch > details > summary > .tree-link { display: flex; align-items: baseline; gap: 8px; }
 .tree-branch > details > summary {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 10px 16px 6px 12px;
+  position: relative;
+  display: block;
   cursor: pointer;
   list-style: none;
   color: var(--fg);
-  font-family: var(--font-display);
-  font-size: 13.5px;
-  font-weight: 500;
 }
 .tree-branch > details > summary::-webkit-details-marker { display: none; }
-.tree-branch > details > summary::before { content: "▾"; color: var(--muted); font-size: 11px; }
+.tree-branch > details > summary::before { content: "▾"; position: absolute; left: 12px; top: 7px; width: 16px; line-height: 18px; color: var(--muted); font-size: 11px; }
 .tree-branch > details:not([open]) > summary::before { content: "▸"; }
 .tree-branch > details > summary:hover { color: var(--link-hover); }
-.tree-branch > details > summary .tree-link { flex: 1; padding-top: 0; padding-bottom: 0; }
 
 /* content column */
 .content { min-width: 0; padding: 20px 40px 0; }
