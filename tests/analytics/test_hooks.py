@@ -499,6 +499,15 @@ def test_the_live_state_keeps_the_last_prompt(tmp_path):
     _run_hook("on-user-prompt.sh", {**payload, "prompt": "now the tests"}, home, tmp_path)
     assert _live(home)["prompt"] == "now the tests"
 
+    # Claude Code sends the same event for a message of its own, such as the end of a background task.
+    # The session works again; the user's prompt and the count of prompts stay as they were.
+    _run_hook("on-stop.sh", payload, home, tmp_path)
+    _run_hook("on-user-prompt.sh", {**payload, "prompt": "now the tests"}, home, tmp_path)
+    notice = "<task-notification>\n<task-id>b1</task-id>\n</task-notification>"
+    _run_hook("on-user-prompt.sh", {**payload, "prompt": notice}, home, tmp_path)
+    state = _live(home)
+    assert (state["state"], state["prompt"], state["prompts"], state["reply"]) == ("working", "now the tests", "1", "")
+
 
 def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
     home = tmp_path / "home"

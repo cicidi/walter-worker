@@ -116,4 +116,8 @@ if kind == "before":
     print(asked(rec["args"]) if rec["tool"] == "AskUserQuestion" else purpose(rec["args"]))
     print(choices(rec["args"]) if rec["tool"] == "AskUserQuestion" else "")
 elif kind == "prompt":
-    print(" ".join(str(rec["content"]).split())[:PROMPT_LIMIT])
+    # Claude Code also sends this event for what it puts in itself, such as the
+    # notice that a background task has ended. Those start with a tag, and are
+    # not what the user asked: nothing is printed for them.
+    said = " ".join(str(rec["content"]).split())
+    print("" if said.startswith("<") else said[:PROMPT_LIMIT])

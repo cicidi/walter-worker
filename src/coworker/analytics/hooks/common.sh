@@ -58,7 +58,8 @@ escape_yaml() {
 # `detail` are the last tool called in the turn and what the call was for.
 # Events of one session can run at the same time (parallel tool calls) and the
 # last writer wins, so a count can run low until the next Stop puts it right.
-# $1 is the event: start, prompt, tool-start, tool-end, notify, stop or end.
+# $1 is the event: start, prompt, wake, tool-start, tool-end, notify, stop or end.
+# wake is a turn Claude Code started itself, with a message of its own.
 # With prompt, $2 is the prompt on one line; it is kept until the next one.
 # With tool-start, $2 is the tool's name, $3 what the call is for and $4 the
 # answers of a choice the page can give; they go when the call ends.
@@ -98,6 +99,7 @@ record_state() {
   case "$event" in
     start) state=idle; tool=""; detail=""; question="" ;;
     prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail=""; question=""; reply=""; said="${2:-}" ;;
+    wake) state=working; turn=$now; tool=""; detail=""; question=""; reply="" ;;
     tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question=""; choices="${4:-}" ;;
     tool-end) state=working ;;
     notify)
