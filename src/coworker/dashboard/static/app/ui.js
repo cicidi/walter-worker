@@ -143,7 +143,56 @@ export function disclosure(summary, body, { open = false } = {}) {
 // ── Table with sortable columns and expandable rows ──────────────────────────
 // cols: [{ key, label, num, render(row), sort(row), width }]
 // expand(row) -> node | promise<node>; rows open in place under the row.
-export function table({ cols, rows, expand, emptyText = "Nothing recorded for this filter.", limit = 0, sortBy, sortDir = -1 }) {
+const MIN_COL_PX = 40;
+
+// Lets the user drag the right edge of a column header to set that column's
+// width. `name` keys the widths in localStorage, so they survive a re-render.
+// Double-clicking an edge returns the table to its automatic layout.
+function resizable(tbl, head, cols, name) {
+  const store = "coworker.colwidths." + name;
+  const ths = [...head.children];
+  const apply = (widths) => {
+    tbl.classList.add("is-resized");
+    ths.forEach((th, i) => { th.style.width = widths[i] + "px"; });
+    tbl.style.width = widths.reduce((a, b) => a + b, 0) + "px";
+  };
+  const reset = () => {
+    tbl.classList.remove("is-resized");
+    ths.forEach((th, i) => { th.style.width = cols[i].width || ""; });
+    tbl.style.width = "";
+    try { localStorage.removeItem(store); } catch { /* storage is off: nothing was kept */ }
+  };
+  try {
+    const saved = JSON.parse(localStorage.getItem(store)) || {};
+    if (cols.every((c) => saved[c.key] >= MIN_COL_PX)) apply(cols.map((c) => saved[c.key]));
+  } catch { /* storage is off or holds something else: keep the automatic layout */ }
+
+  tbl.classList.add("can-resize");
+  ths.forEach((th, i) => {
+    const grip = h("span", { class: "col-grip", "aria-hidden": "true", title: "Drag to resize. Double-click to reset." });
+    grip.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const widths = ths.map((x) => x.getBoundingClientRect().width);
+      const startX = e.clientX, startW = widths[i];
+      let moved = false;
+      grip.setPointerCapture(e.pointerId);
+      const move = (ev) => { moved = true; widths[i] = Math.max(MIN_COL_PX, startW + ev.clientX - startX); apply(widths); };
+      const up = () => {
+        grip.removeEventListener("pointermove", move);
+        grip.removeEventListener("pointerup", up);
+        if (!moved) return; // a click on the edge is not a resize
+        try { localStorage.setItem(store, JSON.stringify(Object.fromEntries(cols.map((c, j) => [c.key, Math.round(widths[j])])))); }
+        catch { /* storage is off: the widths last until the next render */ }
+      };
+      grip.addEventListener("pointermove", move);
+      grip.addEventListener("pointerup", up);
+    });
+    grip.addEventListener("dblclick", reset);
+    th.append(grip);
+  });
+}
+
+export function table({ cols, rows, expand, emptyText = "Nothing recorded for this filter.", limit = 0, sortBy, sortDir = -1, resize }) {
   if (!rows || !rows.length) return empty(emptyText);
   let sort = sortBy ? { key: sortBy, dir: sortDir } : null;
   let shown = limit || rows.length;
@@ -214,7 +263,9 @@ export function table({ cols, rows, expand, emptyText = "Nothing recorded for th
   }));
   more.addEventListener("click", () => { shown += limit || 50; draw(); });
   draw();
-  return h("div", { class: "table-wrap" }, h("table", null, h("thead", null, head), tbody), more);
+  const tbl = h("table", null, h("thead", null, head), tbody);
+  if (resize) resizable(tbl, head, cols, resize);
+  return h("div", { class: "table-wrap" }, tbl, more);
 }
 
 // ── Charts (plain SVG and CSS, no library) ───────────────────────────────────

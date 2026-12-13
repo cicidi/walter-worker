@@ -147,6 +147,7 @@ export async function sessionsPage(extra) {
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
       limit: 50,
+      resize: "sessions",
       cols: sessionCols([
         { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
         { key: "prompts", label: "Prompts", num: true, render: (r) => fmt.n(r.prompts) },

@@ -144,6 +144,13 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 0.9rem; }
 th[aria-sort] .th-btn { color: var(--clay); }
 th[aria-sort="ascending"] .th-btn::after { content: " ▲"; font-size: 0.7em; }
 th[aria-sort="descending"] .th-btn::after { content: " ▼"; font-size: 0.7em; }
+/* Columns the user can drag. Once dragged, widths are fixed and a cell's content stays inside it. */
+table.can-resize th { position: relative; }
+.col-grip { position: absolute; top: 0; right: 0; bottom: 0; width: 0.4rem; cursor: col-resize; touch-action: none; border-right: 2px solid transparent; }
+.col-grip:hover, .col-grip:active { border-right-color: var(--clay); }
+table.is-resized { table-layout: fixed; }
+table.is-resized > tbody > tr:not(.detail) > td { overflow: hidden; text-overflow: ellipsis; overflow-wrap: anywhere; }
+table.is-resized > tbody > tr:not(.detail) > td > .model-id, table.is-resized > tbody > tr:not(.detail) > td > .clip { max-width: 100%; }
 tr.can-open { cursor: pointer; }
 td:first-child { white-space: nowrap; }
 tr.can-open:hover > td { background: rgba(140, 192, 238, 0.05); }
