@@ -311,10 +311,14 @@ class TestPageFiles:
     def test_a_long_model_id_cannot_widen_the_session_tables(self):
         # A router-wrapped model id is one unbreakable word of 68 characters.
         # Unbounded, it widened the table and pushed Cost out of its wrapper.
-        assert 'h("span", { class: "model-id" }, r.model)' in self.sources()["pages-core.js"]
+        # Wrapped at 14rem it still made Model the second-widest column, so it is
+        # now one line the width of an ordinary id, with the full id on hover.
+        assert 'h("span", { class: "model-id", title: r.model }, r.model)' in self.sources()["pages-core.js"]
         css = (self.static / "app.css").read_text()
         rule = css[css.index(".model-id {"):].split("}")[0]
-        assert "max-width" in rule and "overflow-wrap: break-word" in rule
+        assert "max-width: 8.5rem" in rule
+        for part in ("white-space: nowrap", "overflow: hidden", "text-overflow: ellipsis"):
+            assert part in rule
 
     def test_the_sessions_table_has_columns_the_user_can_drag(self):
         # Only the Sessions page opts in; the shared table stays as it was elsewhere.
