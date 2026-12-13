@@ -301,10 +301,12 @@ def _live(home: Path, sid: str = "s1") -> dict:
     return dict(line.split("=", 1) for line in text.splitlines())
 
 
-def _event(event: str, home: Path, sid: str = "s1") -> dict:
+def _event(event: str, home: Path, sid: str = "s1", tmux: str = "") -> dict:
     """Record one event the way a hook does, without the rest of the hook."""
     env = {**os.environ, "HOME": str(home), "SESSION_ID": sid}
     env.pop("TMUX", None)
+    if tmux:
+        env.update(TMUX=tmux, TMUX_PANE="%999")
     subprocess.run(
         ["bash", "-c", 'source "$0/common.sh"; record_state "$1"', str(HOOKS), event],
         env=env, cwd=str(home), check=True, capture_output=True, timeout=30,
@@ -340,6 +342,16 @@ def test_the_live_state_keeps_its_start_time_until_the_state_changes(tmp_path):
     assert _event("notify", tmp_path)["since"] != "100"
 
 
+def test_the_live_state_keeps_the_tmux_name_when_the_window_is_closed(tmp_path):
+    """SessionEnd runs after the pane has gone, so tmux can no longer say which session it was in."""
+    _event("start", tmp_path)
+    record = tmp_path / ".coworker" / "analytics" / "live" / "s1"
+    record.write_text(record.read_text(encoding="utf-8").replace("tmux=", "tmux=main"), encoding="utf-8")
+    gone = str(tmp_path / "no-such-socket") + ",1,0"
+    assert _event("end", tmp_path, tmux=gone)["tmux"] == "main"
+    assert _event("start", tmp_path)["tmux"] == ""  # started again outside tmux
+
+
 def test_the_hooks_record_the_live_state(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
@@ -349,6 +361,7 @@ def test_the_hooks_record_the_live_state(tmp_path):
     _run_hook("on-pre-tool.sh", payload, home, tmp_path)
     state = _live(home)
     assert (state["state"], state["prompts"], state["tools"]) == ("working", "1", "1")
+    assert (state["tool"], state["detail"]) == ("Bash", "")  # a command can hold a secret
 
     # Alerts are switched off here; the state is recorded all the same.
     proc = subprocess.run(
@@ -361,3 +374,31 @@ def test_the_hooks_record_the_live_state(tmp_path):
 
     _run_hook("on-post-tool.sh", payload, home, tmp_path)
     assert _live(home)["state"] == "working"
+
+
+def test_the_live_state_says_what_the_session_is_doing(tmp_path):
+    """The page shows the last tool of the turn and what the call was for."""
+    home = tmp_path / "home"
+    home.mkdir()
+
+    def call(tool, **args):
+        payload = {"session_id": "s1", "prompt": "hi", "tool_name": tool, "tool_use_id": "t1", "tool_input": args}
+        _run_hook("on-pre-tool.sh", payload, home, tmp_path)
+        state = _live(home)
+        return state["tool"], state["detail"]
+
+    # The description says more than the command, and a record is one line per field.
+    assert call("Bash", command="pytest -q", description="Run the\ntests") == ("Bash", "Run the tests")
+    assert call("Edit", file_path="/repo/src/live.py", old_string="a") == ("Edit", "live.py")
+    assert call("Grep", pattern="x" * 200) == ("Grep", "x" * 80)
+    assert call("TaskList") == ("TaskList", "")
+    assert call("Bash", command="curl -H 'Authorization: Bearer abc'") == ("Bash", "")
+
+    call("Read", file_path="/repo/a=b.md")
+    _run_hook("on-post-tool.sh", {"session_id": "s1", "tool_name": "Read", "tool_use_id": "t1"}, home, tmp_path)
+    state = _live(home)
+    assert (state["tool"], state["detail"]) == ("Read", "a=b.md")  # kept until the next call
+
+    _run_hook("on-user-prompt.sh", {"session_id": "s1", "prompt": "next"}, home, tmp_path)
+    state = _live(home)
+    assert (state["tool"], state["detail"]) == ("", "")  # a new turn has called no tool yet

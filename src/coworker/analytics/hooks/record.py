@@ -1,6 +1,8 @@
 """Append one hook record to a session's JSONL file.
 
 Usage: record.py <before|after|prompt> <seq_file> <out_file>, payload on stdin.
+For `before` it prints two lines, the tool's name and what the call is for,
+which the hook puts in the session's live state record (common.sh, record_state).
 
 The hooks used to print one field per line from Python and read them back with
 read -r, then splice them into JSON with printf. A field holding a newline
@@ -13,8 +15,28 @@ fcntl is in the standard library on Linux and macOS; flock(1) is not on macOS.
 """
 import fcntl
 import json
+import os
 import sys
 import time
+
+# The argument that says most about a call, in the order they are looked for.
+# A command or a prompt is not among them: the line is shown on the Sessions
+# page for as long as the call runs, and either can hold a secret.
+TELLING = ("description", "file_path", "pattern", "skill", "query", "url")
+
+
+def purpose(args) -> str:
+    """One line that says what a tool call is for, from its arguments."""
+    if not isinstance(args, dict):
+        return ""
+    for key in TELLING:
+        value = args.get(key)
+        if isinstance(value, str) and value.strip():
+            if key == "file_path":
+                value = os.path.basename(value)
+            return " ".join(value.split())[:80]
+    return ""
+
 
 kind, seq_file, out_file = sys.argv[1:4]
 try:
@@ -54,3 +76,7 @@ with open(seq_file, "a+") as s:
                       ensure_ascii=False)
     with open(out_file, "a", encoding="utf-8") as o:
         o.write(line + "\n")
+
+if kind == "before":
+    print(" ".join(str(rec["tool"]).split()))
+    print(purpose(rec["args"]))
