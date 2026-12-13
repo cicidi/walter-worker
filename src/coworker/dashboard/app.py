@@ -1,8 +1,10 @@
 import base64
 import binascii
+import html
 import json
 import logging
 import os
+import re
 import secrets
 import time
 from pathlib import Path
@@ -10,6 +12,7 @@ from importlib.resources import files as resource_files
 
 
 from fastapi import Depends, FastAPI, Header, WebSocket, HTTPException
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import live, queries, queries_memory_roi, queries_v2
@@ -714,6 +717,85 @@ class RevalidatedStatic(StaticFiles):
         response.headers["Cache-Control"] = "no-cache"
         return response
 
+
+SPECS_URL = "/specs"
+DASHBOARD_URL = "/dashboard/"
+
+# The links put on each page of a project's specs. Those pages are built in
+# the project, by a builder that knows nothing of this site, so the way up to
+# the list of projects and to the home page is added as they are served. The
+# links stay in a corner of the window: a spec page is long, and its own header
+# and directory already hold the top and the left. The styles are the links'
+# own, because the page's stylesheet is the project's.
+SITE_BAR = (
+    '<nav aria-label="Site" style="position:fixed;right:1rem;bottom:1rem;z-index:2147483000;display:flex;'
+    "gap:.55rem;align-items:center;padding:.4rem .95rem;border:1px solid #2d5b86;border-radius:999px;"
+    "background:#081a2b;box-shadow:0 2px 10px rgba(0,0,0,.35);color:#7c97b1;"
+    "font:14px/1.4 Inter,'Segoe UI',system-ui,sans-serif\">"
+    '<a href="/" style="color:#d98a3a">&larr; Home</a><span>/</span>'
+    '<a href="{specs}/" style="color:#d98a3a">Specs</a><span>/</span>'
+    '<span style="color:#eef3f8">{project}</span><span>&middot;</span>'
+    '<a href="{dashboard}" style="color:#d98a3a">Dashboard</a></nav>'
+)
+BODY_TAG = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
+
+
+def with_site_bar(page: str, project: str) -> str:
+    """A project's spec page with the way up put in it."""
+    bar = SITE_BAR.format(specs=SPECS_URL, dashboard=DASHBOARD_URL, project=html.escape(project))
+    body = BODY_TAG.search(page)
+    return page[:body.end()] + bar + page[body.end():] if body else bar + page
+
+
+def web_dir() -> Path:
+    """The website folder of the checkout this server is installed from (web/README.md)."""
+    return Path(os.environ.get("COWORKER_WEB_DIR") or Path(__file__).resolve().parents[3] / "web")
+
+
+@app.get("/api/v2/site")
+def api_v2_site():
+    """What this server offers beside the dashboard, so the page can link to it."""
+    listed = (web_dir() / "specs" / "index.html").is_file()
+    return {"specs": SPECS_URL + "/" if listed else None}
+
+
+class SpecPages(StaticFiles):
+    """Static files from a folder that may not exist yet: until it does, nothing is found."""
+
+    async def __call__(self, scope, receive, send):
+        # Checked on every request: the parent checks once and then fails for good.
+        if not os.path.isdir(self.directory):
+            raise HTTPException(status_code=404)
+        await super().__call__(scope, receive, send)
+
+    async def get_response(self, path, scope):
+        response = await super().get_response(path, scope)
+        if not (isinstance(response, FileResponse) and response.status_code == 200
+                and response.media_type == "text/html"):
+            return response
+        # The folder a page is in is its project. The list of projects, at the
+        # top, is in none and carries its own way up.
+        project, *inside = Path(os.path.relpath(response.path, self.directory)).parts
+        if not inside:
+            return response
+        page = Path(response.path).read_text(encoding="utf-8", errors="replace")
+        return HTMLResponse(with_site_bar(page, project), headers={"Cache-Control": "no-cache"})
+
+
+def mount_specs(target: FastAPI, folder: Path) -> None:
+    """Serve every project's spec pages at /specs.
+
+    Each entry of folder/specs is a link to a project's own docs/book/html
+    (web/link_specs.py), so the links are followed. The folder need not exist
+    yet: the pages appear when the links are made, with no restart.
+    """
+    target.mount(SPECS_URL, SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True,
+                                      check_dir=False), name="specs")
+    # A mount answers only below its path; the bare address goes to its home page.
+    target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
+
+
+mount_specs(app, web_dir())
 
 static_dir = resource_files("coworker.dashboard") / "static"
 if static_dir.is_dir():

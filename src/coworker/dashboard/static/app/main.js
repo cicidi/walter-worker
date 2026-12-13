@@ -7,9 +7,9 @@ import { rulesPage } from "./pages-rules.js";
 
 const PAGES = [
   { path: "", label: "Overview", render: overview, filtered: true },
+  { path: "sessions", label: "Sessions", render: sessionsPage, filtered: true },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true },
   { path: "memory", label: "Memory", render: memoryPage, filtered: false },
-  { path: "sessions", label: "Sessions", render: sessionsPage, filtered: true },
   { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true },
   { path: "files", label: "Files", render: filesPage, filtered: true },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true },
@@ -104,12 +104,25 @@ async function render() {
   }
 }
 
+// The dashboard is one part of the site: the link above its name goes up to the
+// home page, where the other part is chosen. What the server offers beside the
+// dashboard is the spec pages of every project (web/README.md). It is asked
+// once; the link to them appears when the answer arrives.
+let site = null, navPage = null;
+
 function drawNav(current) {
+  navPage = current;
   const nav = document.getElementById("nav");
   nav.replaceChildren(
+    h("a", { class: "up", href: "/" }, "← Home"),
     h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
     h("ul", null, PAGES.map((p) =>
-      h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label)))));
+      h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label))),
+      site?.specs ? h("li", null, h("a", { href: site.specs }, "Specs")) : null));
+  if (site === null) {
+    site = {};
+    api("v2/site").then((s) => { site = s; drawNav(navPage); }, () => {});
+  }
 }
 
 let options = null;
