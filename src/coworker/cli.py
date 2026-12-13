@@ -1159,7 +1159,9 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     """Quick-start: create, add project, and activate in one step.
 
     In a git checkout the feature gets its own worktree at
-    <project>-worktrees/<name> on branch feat/<name>, and is activated there;
+    <project>-worktrees/<name> on branch feat/<name> (at
+    <project>-worktrees/<project>-<name> when the original already sits in
+    <project>-worktrees/<project>), and is activated there;
     the original checkout is left as it is.
     """
     from .config import _validate_feature_name

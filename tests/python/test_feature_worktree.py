@@ -15,10 +15,8 @@ def git(cwd, *args):
     ).stdout.strip()
 
 
-@pytest.fixture
-def repo(tmp_path):
-    root = tmp_path / "app"
-    root.mkdir()
+def _init_repo(root):
+    root.mkdir(parents=True)
     git(root, "init", "-q", "-b", "main")
     git(root, "config", "user.email", "test@example.com")
     git(root, "config", "user.name", "Test")
@@ -27,6 +25,17 @@ def repo(tmp_path):
     git(root, "add", "README.md", ".gitignore")
     git(root, "commit", "-q", "-m", "init")
     return root
+
+
+@pytest.fixture
+def repo(tmp_path):
+    return _init_repo(tmp_path / "app")
+
+
+@pytest.fixture
+def nested_repo(tmp_path):
+    """The original checkout already sits in its own -worktrees folder."""
+    return _init_repo(tmp_path / "app-worktrees" / "app")
 
 
 def test_a_folder_outside_git_gets_no_worktree(tmp_path):
@@ -52,6 +61,19 @@ def test_the_worktree_sits_beside_the_project_on_its_own_branch(repo):
     assert git(path, "branch", "--show-current") == "feat/demo"
     assert (path / "README.md").read_text() == "app\n"
     assert git(repo, "branch", "--show-current") == "main"
+
+
+def test_an_original_in_its_worktrees_folder_gets_features_beside_it(nested_repo):
+    path, _ = ensure_worktree(nested_repo, "demo")
+    assert path == nested_repo.parent / "app-demo" == worktree_dir(nested_repo, "demo")
+    assert git(path, "branch", "--show-current") == "feat/demo"
+    assert not (nested_repo.parent / "app-worktrees").exists()
+
+
+def test_started_from_a_nested_worktree_the_new_one_sits_beside_it(nested_repo):
+    first, _ = ensure_worktree(nested_repo, "one")
+    second, _ = ensure_worktree(first, "two")
+    assert second == nested_repo.parent / "app-two"
 
 
 def test_asking_twice_reuses_the_worktree(repo):
@@ -100,6 +122,14 @@ def test_feature_start_activates_in_the_worktree(repo, temp_features_dir, monkey
     assert not (repo / "CLAUDE.local.md").exists()
     assert not (repo / "docs").exists()
     assert (temp_features_dir / "demo.yaml").exists()
+    assert "name: app" in (temp_features_dir / "demo.yaml").read_text()
+
+
+def test_feature_start_in_the_nested_layout(nested_repo, temp_features_dir):
+    result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(nested_repo)])
+    assert result.exit_code == 0, result.output
+    wt = nested_repo.parent / "app-demo"
+    assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
     assert "name: app" in (temp_features_dir / "demo.yaml").read_text()
 
 
