@@ -7,9 +7,9 @@ import { rulesPage } from "./pages-rules.js";
 
 const PAGES = [
   { path: "", label: "Overview", render: overview, filtered: true },
+  { path: "sessions", label: "Sessions", render: sessionsPage, filtered: true },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true },
   { path: "memory", label: "Memory", render: memoryPage, filtered: false },
-  { path: "sessions", label: "Sessions", render: sessionsPage, filtered: true },
   { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true },
   { path: "files", label: "Files", render: filesPage, filtered: true },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true },

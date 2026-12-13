@@ -299,6 +299,12 @@ class TestPageFiles:
     def test_index_loads_the_module_entry_and_stylesheet(self):
         html = (self.static / "dashboard" / "index.html").read_text()
         assert 'type="module" src="/app/main.js' in html and "/app.css" in html
+
+    def test_sessions_is_the_second_page_in_the_navigation(self):
+        main = (self.static / "app" / "main.js").read_text()
+        pages = main[main.index("const PAGES = ["):main.index("];", main.index("const PAGES = ["))]
+        labels = [part.split('"')[0] for part in pages.split('label: "')[1:]]
+        assert labels[:2] == ["Overview", "Sessions"]
         assert (self.static / "app.css").is_file()
 
     def test_a_long_model_id_cannot_widen_the_session_tables(self):
