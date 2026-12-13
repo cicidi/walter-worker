@@ -48,7 +48,7 @@ export function sessionCols(extra = []) {
     { key: "created_at", label: "Started", render: (r) => fmt.date(r.created_at), width: "9.5rem" },
     { key: "project", label: "Project" },
     { key: "ide", label: "Agent", render: (r) => pill(r.ide || "unknown", agentTone(r.ide)) },
-    { key: "model", label: "Model", render: (r) => (r.model === "unknown" ? null : r.model) },
+    { key: "model", label: "Model", render: (r) => (r.model === "unknown" ? null : h("span", { class: "model-id" }, r.model)) },
     ...extra,
   ];
 }

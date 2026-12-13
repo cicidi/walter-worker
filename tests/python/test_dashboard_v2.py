@@ -301,6 +301,14 @@ class TestPageFiles:
         assert 'type="module" src="/app/main.js' in html and "/app.css" in html
         assert (self.static / "app.css").is_file()
 
+    def test_a_long_model_id_cannot_widen_the_session_tables(self):
+        # A router-wrapped model id is one unbreakable word of 68 characters.
+        # Unbounded, it widened the table and pushed Cost out of its wrapper.
+        assert 'h("span", { class: "model-id" }, r.model)' in self.sources()["pages-core.js"]
+        css = (self.static / "app.css").read_text()
+        rule = css[css.index(".model-id {"):].split("}")[0]
+        assert "max-width" in rule and "overflow-wrap: break-word" in rule
+
     def test_every_import_resolves(self):
         import re
         src = self.sources()
