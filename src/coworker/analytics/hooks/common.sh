@@ -49,3 +49,60 @@ escape_json() {
 escape_yaml() {
   printf '%s' "$1" | sed 's/\\/\\\\/g; s/"/\\"/g'
 }
+
+# Replaces the session's live state record: the file the dashboard reads to
+# show whether a session is working, waiting or idle (analytics-dashboard
+# DSGN-J). One key=value line per field. `prompts` and `tools` count what has
+# happened since the last Stop, which is when the database was last brought up
+# to date, so the page can add them to the database's totals. Events of one
+# session can run at the same time (parallel tool calls) and the last writer
+# wins, so a count can run low until the next Stop puts it right.
+# $1 is the event: start, prompt, tool-start, tool-end, notify, stop or end.
+# Like every hook it never fails and never prints.
+record_state() {
+  [[ "$SESSION_ID" == "_unattributed" ]] && return 0
+  local event="$1" dir="$BASE/live" now key value
+  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name=""
+  local file="$dir/$SESSION_ID"
+  now=$(date +%s 2>/dev/null) || return 0
+  if [[ -f "$file" ]]; then
+    while IFS='=' read -r key value; do
+      case "$key" in
+        state) old="$value" ;;
+        since) since="$value" ;;
+        turn) turn="$value" ;;
+        prompts) prompts="$value" ;;
+        tools) tools="$value" ;;
+        tmux) tmux_name="$value" ;;
+      esac
+    done < "$file" 2>/dev/null
+  fi
+  [[ "$prompts" =~ ^[0-9]+$ ]] || prompts=0
+  [[ "$tools" =~ ^[0-9]+$ ]] || tools=0
+  case "$event" in
+    start) state=idle ;;
+    prompt) state=working; turn=$now; prompts=$((prompts + 1)) ;;
+    tool-start) state=working; tools=$((tools + 1)) ;;
+    tool-end) state=working ;;
+    notify)
+      # While Claude works, a notification means it needs the user. At the
+      # prompt it is only a reminder, and the state stays as it was.
+      if [[ "$old" == working || "$old" == waiting ]]; then state=waiting; else state=${old:-idle}; fi ;;
+    stop) state=idle; prompts=0; tools=0 ;;
+    end) state=ended ;;
+    *) return 0 ;;
+  esac
+  [[ "$state" == "$old" && -n "$since" ]] || since=$now
+  # Tool events are the frequent ones: they keep the tmux name already found.
+  if [[ "$event" != tool-* ]]; then
+    tmux_name=""
+    if [[ -n "${TMUX:-}" ]]; then
+      tmux_name=$(tmux display-message -p ${TMUX_PANE:+-t "$TMUX_PANE"} '#S' 2>/dev/null) || tmux_name=""
+    fi
+  fi
+  mkdir -p "$dir" 2>/dev/null || return 0
+  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\n' \
+    "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
+    > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
+  return 0
+}

@@ -346,3 +346,53 @@ class TestPageFiles:
     def test_static_files_must_be_revalidated(self):
         r = TestClient(app).get("/app/ui.js")
         assert r.status_code == 200 and r.headers["cache-control"] == "no-cache"
+
+
+def _live_record(folder, name, **fields):
+    (folder / name).write_text("".join(f"{k}={v}\n" for k, v in fields.items()), encoding="utf-8")
+
+
+def test_live_sessions_add_what_happened_since_the_last_stop(db, tmp_path, monkeypatch):
+    from coworker.dashboard import live
+
+    folder = tmp_path / "live"
+    folder.mkdir()
+    monkeypatch.setattr(live, "live_dir", lambda: folder)
+    now = 2_000_000_000
+    _live_record(folder, "a", state="working", since=now - 30, last=now - 5, turn=now - 120,
+                 prompts=1, tools=3, tmux="main", cwd="/p/alpha")
+    # Never imported, and silent for an hour while "waiting": the terminal may be gone.
+    _live_record(folder, "fresh", state="waiting", since=now - 3700, last=now - 3600, turn="",
+                 prompts=1, tools=0, tmux="", cwd="/p/gamma")
+    _live_record(folder, "old", state="idle", since=now - 200_000, last=now - 200_000)
+    _live_record(folder, ".a.123", state="working", last=now)  # a record being written
+
+    body = live.live_sessions(now=now)
+    by_id = {s["id"]: s for s in body["sessions"]}
+    assert body["now"] == now and set(by_id) == {"a", "fresh"}
+
+    a = by_id["a"]  # the database has 2 prompts, 5 tool calls and 20 active minutes for it
+    assert (a["state"], a["since"], a["tmux"], a["project"]) == ("working", now - 30, "main", "alpha")
+    assert (a["prompts"], a["tool_count"], a["active_min"]) == (3, 8, 22)
+
+    fresh = by_id["fresh"]
+    assert (fresh["state"], fresh["since"], fresh["tmux"], fresh["project"]) == ("unknown", now - 3600, None, "gamma")
+    assert (fresh["prompts"], fresh["tool_count"], fresh["active_min"]) == (1, 0, None)
+
+
+def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatch):
+    from coworker.dashboard import live
+
+    monkeypatch.setattr(live, "live_dir", lambda: tmp_path / "never-made")
+    r = TestClient(app).get("/api/v2/sessions/live")
+    assert r.status_code == 200 and r.json()["sessions"] == []
+
+
+def test_the_sessions_page_watches_the_live_states():
+    static = resource_files("coworker.dashboard") / "static"
+    page = (static / "app" / "pages-core.js").read_text(encoding="utf-8")
+    css = (static / "app.css").read_text(encoding="utf-8")
+    assert 'api("v2/sessions/live")' in page
+    assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
+    assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
+    assert "@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }" in css

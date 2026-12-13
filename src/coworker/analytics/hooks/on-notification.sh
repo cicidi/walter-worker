@@ -8,14 +8,7 @@
 # Never fails and never prints: a hook must not get in the way. No display or
 # no notifier (SSH, headless, cron) means nothing happens.
 
-[[ "${COWORKER_NOTIFY:-1}" == "0" ]] && exit 0
-[[ -e "$HOME/.coworker/notify-off" ]] && exit 0
-# These terminals raise their own alert for Claude Code; a second one is noise.
-case "${TERM_PROGRAM:-}" in ghostty|kitty|iTerm.app) exit 0 ;; esac
-if command -v notify-send >/dev/null 2>&1; then notifier=notify-send
-elif command -v osascript >/dev/null 2>&1; then notifier=osascript
-else exit 0
-fi
+source "${0%/*}/common.sh"
 
 # Session id on the first line, title on the second, message on the rest.
 # The values reach the notifier as arguments, never through the shell, so
@@ -37,6 +30,22 @@ sid=${parsed%%$'\n'*}
 rest=${parsed#*$'\n'}
 title=${rest%%$'\n'*}
 message=${rest#*$'\n'}
+
+# The live state record is kept whether or not an alert is shown, so the
+# payload is read before the off switches below.
+if [[ "$sid" != unknown ]]; then
+  SESSION_ID="$sid"
+  record_state notify
+fi
+
+[[ "${COWORKER_NOTIFY:-1}" == "0" ]] && exit 0
+[[ -e "$HOME/.coworker/notify-off" ]] && exit 0
+# These terminals raise their own alert for Claude Code; a second one is noise.
+case "${TERM_PROGRAM:-}" in ghostty|kitty|iTerm.app) exit 0 ;; esac
+if command -v notify-send >/dev/null 2>&1; then notifier=notify-send
+elif command -v osascript >/dev/null 2>&1; then notifier=osascript
+else exit 0
+fi
 
 # One alert per session per 30 s: a permission prompt followed by the idle
 # reminder, or a burst from one session, would otherwise stack up.

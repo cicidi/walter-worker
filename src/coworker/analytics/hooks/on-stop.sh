@@ -2,6 +2,7 @@
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
+record_state stop
 
 # Idempotently write the closed: line (replace if present, don't append per turn).
 #

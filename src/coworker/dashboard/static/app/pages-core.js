@@ -138,26 +138,107 @@ export async function overview() {
 
 const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most tool calls"], ["errors", "Most failures"], ["cost", "Highest cost"]];
 
+// ── Live states ──────────────────────────────────────────────────────────────
+// The hook scripts record each session's state at every Claude Code event. The
+// page asks for the states every few seconds and redraws the clocks every
+// second, so a working session is seen to move without a reload.
+
+const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", unknown: "unknown", ended: "ended" };
+const LIVE_ORDER = ["working", "waiting", "idle", "unknown"];
+const POLL_S = 3;
+
+function age(seconds) {
+  const s = Math.max(0, Math.round(seconds));
+  if (s < 60) return s + "s";
+  if (s < 3600) return Math.floor(s / 60) + "m " + String(s % 60).padStart(2, "0") + "s";
+  return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
+}
+
+// A place the watcher fills: `field` is state, prompts, tool_count or active_min.
+const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
+
+function watchLive(root) {
+  let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, listed = null;
+  const most = new Map(); // a count is never drawn lower than it was a moment ago
+
+  const fill = (el, s, now) => {
+    const field = el.dataset.live;
+    if (field === "state") {
+      // Rebuilt only when the state changes: redrawing it would restart the blink.
+      if (el.dataset.state !== s.state) {
+        el.dataset.state = s.state;
+        el.className = "live live-" + s.state;
+        el.title = s.tmux ? "tmux session " + s.tmux : "";
+        el.replaceChildren(h("span", { class: "live-dot", "aria-hidden": "true" }), LIVE_LABEL[s.state] || s.state, " ", h("span", { class: "live-age" }));
+        el.closest("tr")?.classList.toggle("is-working", s.state === "working");
+      }
+      el.lastChild.textContent = age(now - s.since);
+    } else if (field === "active_min") {
+      el.textContent = fmt.mins(s.active_min == null ? null : s.active_min + (s.state === "working" ? (now - data.now) / 60 : 0));
+    } else {
+      const key = s.id + field, value = Math.max(most.get(key) || 0, s[field]);
+      most.set(key, value);
+      el.textContent = fmt.n(value);
+    }
+  };
+
+  const draw = () => {
+    const now = Date.now() / 1000 - ahead;
+    const running = data.sessions.filter((s) => s.state !== "ended")
+      .sort((a, b) => LIVE_ORDER.indexOf(a.state) - LIVE_ORDER.indexOf(b.state) || b.last - a.last);
+    const sign = running.map((s) => s.id + s.state).join();
+    if (sign !== listed) {
+      listed = sign;
+      root.querySelector(".live-now").replaceChildren(...(running.length ? running.map((s) => h("li", null,
+        liveSlot("state", s.id), " ", strong(s.project || "session"), s.tmux ? ` in tmux ${s.tmux}` : null,
+        ", prompts ", liveSlot("prompts", s.id), ", tool calls ", liveSlot("tool_count", s.id)))
+        : [h("li", { class: "note" }, "No session is running.")]));
+    }
+    const byId = new Map(data.sessions.map((s) => [s.id, s]));
+    for (const el of root.querySelectorAll("[data-live]")) {
+      const s = byId.get(el.dataset.sid);
+      if (s) fill(el, s, now);
+    }
+  };
+
+  const load = async () => {
+    try {
+      data = await api("v2/sessions/live");
+      ahead = Date.now() / 1000 - data.now; // this clock against the server's
+    } catch { /* keep the last states; the next try may get through */ }
+    draw();
+  };
+
+  const timer = setInterval(() => {
+    if (!root.isConnected) return clearInterval(timer); // the user left the page
+    if (++ticks % POLL_S === 0) load(); else draw();
+  }, 1000);
+  return load();
+}
+
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
   const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
-  return h("div", null,
+  const root = h("div", null,
     pageHead("Sessions", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
+    h("ul", { class: "live-now", "aria-label": "Sessions running now" }),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
       limit: 50,
       resize: "sessions",
-      cols: sessionCols([
+      cols: [{ key: "live", label: "State", render: (r) => liveSlot("state", r.id) }, ...sessionCols([
         { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
-        { key: "prompts", label: "Prompts", num: true, render: (r) => fmt.n(r.prompts) },
-        { key: "tool_count", label: "Tool calls", num: true, render: (r) => fmt.n(r.tool_count) },
+        { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
+        { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
         { key: "errors", label: "Failures", num: true, render: (r) => (r.errors ? fmt.n(r.errors) : null) },
-        { key: "duration_min", label: "Active", num: true, render: (r) => fmt.mins(r.duration_min) },
+        { key: "duration_min", label: "Active", num: true, render: (r) => liveSlot("active_min", r.id, fmt.mins(r.duration_min)) },
         { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
-      ]),
+      ])],
       rows: data.rows, expand: sessionDetail,
     }));
+  await watchLive(root);
+  return root;
 }
 
 // ── Tools and skills ─────────────────────────────────────────────────────────

@@ -144,6 +144,21 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 0.9rem; }
 th[aria-sort] .th-btn { color: var(--clay); }
 th[aria-sort="ascending"] .th-btn::after { content: " ▲"; font-size: 0.7em; }
 th[aria-sort="descending"] .th-btn::after { content: " ▼"; font-size: 0.7em; }
+/* Live session states. The dot of a working session blinks; a waiting one blinks slowly. */
+.live-now { list-style: none; display: flex; flex-wrap: wrap; gap: 0.4rem 1.75rem; margin: 0 0 1rem; padding: 0; color: var(--ink-2); }
+.live { color: var(--ink-3); }
+td > [data-live] { white-space: nowrap; }
+.live-dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.4rem; border-radius: 50%; background: var(--ink-3); }
+.live-age { font-variant-numeric: tabular-nums; }
+.live-working { color: var(--forest); }
+.live-working .live-dot { background: var(--forest); animation: live-blink 1s ease-in-out infinite; }
+.live-waiting { color: var(--crayon); }
+.live-waiting .live-dot { background: var(--crayon); animation: live-blink 2s ease-in-out infinite; }
+.live-idle .live-dot { background: var(--sky); }
+tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
+@keyframes live-blink { 50% { opacity: 0.15; box-shadow: 0 0 0.5rem currentColor; } }
+@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }
+
 /* Columns the user can drag. Once dragged, widths are fixed and a cell's content stays inside it. */
 table.can-resize th { position: relative; }
 .col-grip { position: absolute; top: 0; right: 0; bottom: 0; width: 0.4rem; cursor: col-resize; touch-action: none; border-right: 2px solid transparent; }

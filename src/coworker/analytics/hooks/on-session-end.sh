@@ -12,6 +12,11 @@
 # and returns at once. macOS has no setsid; nohup is the fallback there.
 payload=$(mktemp "${TMPDIR:-/tmp}/coworker-session-end.XXXXXX") || exit 0
 cat > "$payload"
+
+# The live state record says the session is over (common.sh, record_state).
+source "${0%/*}/common.sh"
+ensure_session "$(cat "$payload")"
+record_state end
 run='coworker memory capture < "$1"; coworker memory close; rm -f "$1"'
 if command -v setsid >/dev/null 2>&1; then
   setsid sh -c "$run" sh "$payload" </dev/null >/dev/null 2>&1 &

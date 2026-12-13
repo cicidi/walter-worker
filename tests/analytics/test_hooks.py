@@ -294,3 +294,70 @@ def test_tool_id_with_newline_keeps_fields_in_place(tmp_path):
     assert before["args"] == {"command": "ls"}
     assert after["result"] == "out"
     assert after["duration_ms"] == 7
+
+
+def _live(home: Path, sid: str = "s1") -> dict:
+    text = (home / ".coworker" / "analytics" / "live" / sid).read_text(encoding="utf-8")
+    return dict(line.split("=", 1) for line in text.splitlines())
+
+
+def _event(event: str, home: Path, sid: str = "s1") -> dict:
+    """Record one event the way a hook does, without the rest of the hook."""
+    env = {**os.environ, "HOME": str(home), "SESSION_ID": sid}
+    env.pop("TMUX", None)
+    subprocess.run(
+        ["bash", "-c", 'source "$0/common.sh"; record_state "$1"', str(HOOKS), event],
+        env=env, cwd=str(home), check=True, capture_output=True, timeout=30,
+    )
+    return _live(home, sid)
+
+
+def test_the_live_state_follows_the_events(tmp_path):
+    """The dashboard shows working, waiting or idle from this record (DSGN-J)."""
+    assert _event("start", tmp_path)["state"] == "idle"
+
+    state = _event("prompt", tmp_path)
+    assert (state["state"], state["prompts"], state["tools"]) == ("working", "1", "0")
+    assert state["turn"] == state["since"] and state["cwd"] == str(tmp_path)
+
+    assert _event("tool-start", tmp_path)["tools"] == "1"
+    assert _event("notify", tmp_path)["state"] == "waiting"  # Claude needs the user
+    assert _event("tool-end", tmp_path)["state"] == "working"  # the user answered
+
+    # Stop is when the database is brought up to date, so the counts start again.
+    state = _event("stop", tmp_path)
+    assert (state["state"], state["prompts"], state["tools"]) == ("idle", "0", "0")
+    assert _event("notify", tmp_path)["state"] == "idle"  # only a reminder at the prompt
+    assert _event("end", tmp_path)["state"] == "ended"
+    assert not list((tmp_path / ".coworker" / "analytics" / "live").glob(".*")), "a half-written record was left"
+
+
+def test_the_live_state_keeps_its_start_time_until_the_state_changes(tmp_path):
+    _event("prompt", tmp_path)
+    record = tmp_path / ".coworker" / "analytics" / "live" / "s1"
+    record.write_text(record.read_text(encoding="utf-8").replace("since=", "since=100\nwas="), encoding="utf-8")
+    assert _event("tool-start", tmp_path)["since"] == "100"
+    assert _event("notify", tmp_path)["since"] != "100"
+
+
+def test_the_hooks_record_the_live_state(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    payload = {"session_id": "s1", "prompt": "hi", "tool_name": "Bash", "tool_use_id": "t1",
+               "tool_input": {"command": "ls"}, "cwd": str(tmp_path), "message": "Claude needs your permission"}
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    _run_hook("on-pre-tool.sh", payload, home, tmp_path)
+    state = _live(home)
+    assert (state["state"], state["prompts"], state["tools"]) == ("working", "1", "1")
+
+    # Alerts are switched off here; the state is recorded all the same.
+    proc = subprocess.run(
+        ["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
+        env={**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
+        capture_output=True, timeout=60,
+    )
+    assert proc.returncode == 0 and proc.stdout == ""
+    assert _live(home)["state"] == "waiting"
+
+    _run_hook("on-post-tool.sh", payload, home, tmp_path)
+    assert _live(home)["state"] == "working"

@@ -12,7 +12,7 @@ from importlib.resources import files as resource_files
 from fastapi import Depends, FastAPI, Header, WebSocket, HTTPException
 from fastapi.staticfiles import StaticFiles
 
-from . import queries, queries_memory_roi, queries_v2
+from . import live, queries, queries_memory_roi, queries_v2
 
 logger = logging.getLogger(__name__)
 
@@ -637,6 +637,11 @@ def api_v2_cost(f: queries_v2.Filters = V2Filters):
 def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
                     f: queries_v2.Filters = V2Filters):
     return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort)
+
+
+@app.get("/api/v2/sessions/live")
+def api_v2_sessions_live():
+    return live.live_sessions()
 
 
 @app.get("/api/v2/tools")
