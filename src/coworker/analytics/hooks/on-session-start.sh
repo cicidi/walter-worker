@@ -34,6 +34,10 @@
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
+# A session compacted in the middle of a turn starts again while it is still
+# working; every other start leaves it at the prompt.
+compact='"source"[[:space:]]*:[[:space:]]*"compact"'
+[[ "$raw" =~ $compact ]] || record_state start
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
