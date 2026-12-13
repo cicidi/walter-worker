@@ -34,6 +34,7 @@ message=${rest#*$'\n'}
 # The live state record is kept whether or not an alert is shown, so the
 # payload is read before the off switches below.
 if [[ "$sid" != unknown ]]; then
+  # shellcheck disable=SC2034  # record_state, in common.sh, reads it
   SESSION_ID="$sid"
   record_state notify
 fi
