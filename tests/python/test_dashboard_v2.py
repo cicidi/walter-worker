@@ -8,6 +8,7 @@ as using it.
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
@@ -455,6 +456,35 @@ echo '[{"sessionId": "run", "pid": 7, "status": "busy"}, {"sessionId": "stopped"
     assert live._ask_claude() is None
 
 
+def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypatch):
+    """The user goes to that pane to carry on, so it comes from the process, not from the last hook event."""
+    from coworker.dashboard import live
+
+    answers = {
+        "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
+                              {"sessionId": "bare", "pid": 500}]),
+        # One tmux session with one pane, one with two, as `pane_pid name window.pane`.
+        "tmux": "100\tmain\t0.0\n200\twork\t0.0\n400\twork\t0.1\n",
+        # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
+        "ps": "  100     1\n  250   100\n  300   250\n  400     1\n  410   400\n  500     1\n",
+    }
+    monkeypatch.setattr(live, "_claude", lambda: "claude")
+    monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])
+    alive = live._ask_claude()
+    assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
+
+    _, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
+    # The last event recorded another name: the tmux session was renamed since.
+    _live_record(folder, "solo", state="idle", since=1, last=2_000_000_000 - 60, tmux="old-name", cwd="/p/alpha")
+    _live_record(folder, "gone", state="ended", since=1, last=2_000_000_000 - 60, tmux="main", cwd="/p/alpha")
+    by_id = {s["id"]: s for s in live.live_sessions(now=2_000_000_000)["sessions"]}
+    assert (by_id["solo"]["tmux"], by_id["paired"]["tmux"], by_id["bare"]["tmux"]) == ("main", "work:0.1", None)
+    assert by_id["gone"]["tmux"] == "main"  # closed: the name its last event recorded
+
+    answers["tmux"] = ""  # no tmux server, or no tmux
+    assert [e["tmux"] if "tmux" in e else None for e in live._ask_claude().values()] == [None, None, None]
+
+
 def test_the_running_list_is_asked_once_for_several_pages(monkeypatch):
     from coworker.dashboard import live
 
@@ -480,6 +510,7 @@ def test_the_sessions_page_watches_the_live_states():
     page = (static / "app" / "pages-core.js").read_text(encoding="utf-8")
     css = (static / "app.css").read_text(encoding="utf-8")
     assert 'api("v2/sessions/live")' in page
+    assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.
