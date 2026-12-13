@@ -1,5 +1,5 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
-import { api, href, state } from "./main.js";
+import { api, href, post, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
@@ -194,6 +194,22 @@ function sync(parent, kids, keys, make, quiet) {
   }
 }
 
+// The answers of a choice a session waits on, one button each. A click presses
+// that answer's key in the session's terminal and nothing else; the server
+// gives the answers, and takes the click, only for a browser on its own machine.
+const liveChoices = (s) => h("span", { class: "live-choices" }, s.choices.map((label, i) =>
+  h("button", { type: "button", onclick: async (event) => {
+    const row = event.currentTarget.parentNode, said = h("span", { class: "live-sent" });
+    for (const button of row.querySelectorAll("button")) button.disabled = true;
+    row.append(said);
+    try {
+      await post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question });
+      said.textContent = "sent: " + label;
+    } catch (err) {
+      said.textContent = "Not sent: " + err.message;
+    }
+  } }, `${i + 1}. ${label}`)));
+
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("tmux", id)),
   h("div", { class: "live-said" }, liveSlot("prompt", id)),
@@ -236,13 +252,14 @@ function watchLive(root) {
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";
-      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
+      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question, ...(s.choices || [])].join("\n") : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       // A running session no hook has recorded has no last event, and nothing is known of its turn.
       // A question is read whole, so it may take several lines; the rest keeps to one.
       el.classList.toggle("is-question", open && !!s.question);
-      el.replaceChildren(...(!open ? [] : s.question ? [s.question] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
+      el.replaceChildren(...(!open ? [] : s.question ? [s.question, s.choices ? liveChoices(s) : ""]
+        : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
     } else if (field === "active_min") {

@@ -186,6 +186,12 @@ tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 /* The question a session waits on is read whole, so it wraps. */
 .live-sub [data-live="doing"].is-question { white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
+/* The answers of a choice: one click gives the answer in the session's terminal. */
+.live-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.35rem; }
+.live-choices button { background: var(--ocean-600); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0.15rem 0.6rem; cursor: pointer; }
+.live-choices button:hover:not(:disabled) { border-color: var(--crayon); }
+.live-choices button:disabled { opacity: 0.5; cursor: default; }
+.live-sent { font-size: 0.9rem; color: var(--ink-3); }
 .live-nums { white-space: nowrap; }
 .live-item.is-closed, .live-item.is-closed strong { color: var(--ink-3); }
 [data-live="prompts"], [data-live="tool_count"] { display: inline-block; }
