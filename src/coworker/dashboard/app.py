@@ -729,10 +729,11 @@ def api_v2_site():
 class SpecPages(StaticFiles):
     """Static files from a folder that may not exist yet: until it does, nothing is found."""
 
-    async def get_response(self, path, scope):
+    async def __call__(self, scope, receive, send):
+        # Checked on every request: the parent checks once and then fails for good.
         if not os.path.isdir(self.directory):
             raise HTTPException(status_code=404)
-        return await super().get_response(path, scope)
+        await super().__call__(scope, receive, send)
 
 
 def mount_specs(target: FastAPI, folder: Path) -> None:
