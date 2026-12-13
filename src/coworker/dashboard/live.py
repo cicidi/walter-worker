@@ -18,6 +18,7 @@ import os
 import shutil
 import subprocess
 import time
+from collections import Counter
 from pathlib import Path
 
 from . import queries_v2
@@ -66,22 +67,60 @@ def _claude() -> str | None:
     return None
 
 
+def _run(*command: str) -> str:
+    """What a command prints. Nothing when it cannot be run."""
+    try:
+        return subprocess.run(command, capture_output=True, text=True, timeout=5,
+                              stdin=subprocess.DEVNULL).stdout
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+
+def _panes() -> dict[int, str]:
+    """Where each tmux pane is, by the id of the process tmux started in it.
+
+    The place is the tmux session's name. When the session has several panes
+    the window and pane follow, as tmux itself writes a target: `name:0.1`.
+    """
+    rows = [line.split("\t") for line in _run(
+        "tmux", "list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}").splitlines()]
+    rows = [row for row in rows if len(row) == 3 and row[0].isdigit()]
+    panes = Counter(name for _, name, _ in rows)
+    return {int(pid): name if panes[name] == 1 else f"{name}:{at}" for pid, name, at in rows}
+
+
+def _place(pid, panes: dict[int, str], parents: dict[int, int]) -> str | None:
+    """The tmux pane a process runs in: the one tmux started it in, or started a process above it in."""
+    for _ in range(20):  # a shell or two lie between the pane and the session
+        if pid in panes:
+            return panes[pid]
+        pid = parents.get(pid)
+        if not pid:
+            break
+    return None
+
+
 def _ask_claude() -> dict[str, dict] | None:
-    """The sessions whose process is alive, by id. None when Claude Code cannot be asked."""
+    """The sessions whose process is alive, by id, each with its tmux pane. None when Claude Code cannot be asked."""
     command = _claude()
     if not command:
         return None
     try:
-        done = subprocess.run([command, "agents", "--json"], capture_output=True, text=True,
-                              timeout=5, stdin=subprocess.DEVNULL)
-        entries = json.loads(done.stdout)
-    except (OSError, subprocess.SubprocessError, ValueError):
+        entries = json.loads(_run(command, "agents", "--json"))
+    except ValueError:
         return None
     if not isinstance(entries, list):
         return None
     # A background session that has stopped is listed too; only a live one has a process id.
-    return {e["sessionId"]: e for e in entries
-            if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
+    alive = {e["sessionId"]: e for e in entries
+             if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
+    panes = _panes() if alive else {}
+    if panes:
+        pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
+        parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
+        for entry in alive.values():
+            entry["tmux"] = _place(entry["pid"], panes, parents)
+    return alive
 
 
 def running(now: float) -> tuple[dict[str, dict] | None, bool]:
@@ -158,7 +197,8 @@ def live_sessions(now: float | None = None) -> dict:
             "state": state,
             "since": since,
             "last": last,
-            "tmux": record.get("tmux") or None,
+            # The pane the process is in now; for a closed session, the name its last event recorded.
+            "tmux": entry.get("tmux") or record.get("tmux") or None,
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "tool": record.get("tool") or None,

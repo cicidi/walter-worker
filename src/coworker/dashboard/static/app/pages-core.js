@@ -307,7 +307,8 @@ export async function sessionsPage(extra) {
     table({
       limit: 50,
       resize: "sessions",
-      cols: [{ key: "live", label: "State", render: (r) => liveSlot("state", r.id) }, ...sessionCols([
+      // Under the state, the tmux pane the session runs in: where to go to carry on with it.
+      cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id))] }, ...sessionCols([
         { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },

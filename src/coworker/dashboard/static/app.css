@@ -178,7 +178,9 @@ tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
 .live-project > ul { list-style: none; margin: 0; padding: 0; }
 .live-item { margin: 0 -0.5rem; padding: 0.35rem 0.5rem; border-radius: 4px; color: var(--ink-2); }
 .live-item strong { color: var(--ink); font-weight: 600; }
-.live-item [data-live="tmux"], .live-sub { font-size: 0.9rem; color: var(--ink-3); }
+.live-item [data-live="tmux"], .live-sub, .live-where { font-size: 0.9rem; color: var(--ink-3); }
+/* The tmux place is read as one word: it wraps whole, never in the middle. */
+.live-where, .live-item [data-live="tmux"] { white-space: nowrap; }
 .live-sub { display: flex; justify-content: space-between; gap: 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 .live-nums { white-space: nowrap; }
