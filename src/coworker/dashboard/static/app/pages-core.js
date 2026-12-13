@@ -196,8 +196,9 @@ function sync(parent, kids, keys, make, quiet) {
 
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("tmux", id)),
+  h("div", { class: "live-said" }, liveSlot("prompt", id)),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
-    h("span", { class: "live-nums" }, "prompts ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
+    h("span", { class: "live-nums" }, "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
 const liveGroup = (project) => h("section", { class: "live-project" },
   h("h3", null, project, " ", h("span", { class: "live-count" })), h("ul", null));
@@ -228,6 +229,10 @@ function watchLive(root) {
       el.textContent = names.get(s.id) || "session " + s.id.slice(0, 8);
     } else if (field === "tmux") {
       el.textContent = s.tmux ? "tmux " + s.tmux : "";
+    } else if (field === "prompt") {
+      // The user's last prompt, on one line; the whole of what is kept shows on hover.
+      el.textContent = s.prompt ? "you: " + s.prompt : "";
+      el.title = s.prompt || "";
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";

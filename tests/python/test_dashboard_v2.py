@@ -486,6 +486,29 @@ def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_
     assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
 
 
+def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, tmp_path, monkeypatch):
+    now = 2_000_000_000
+    alive = {"a": {"sessionId": "a", "status": "waiting", "waitingFor": "input needed"},
+             "c": {"sessionId": "c", "status": "busy"}}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    # A turn that runs: the record has its prompt, and the choice the session has put before the user.
+    _live_record(folder, "a", state="working", since=now - 60, last=now - 5, prompts=1, cwd="/p/alpha",
+                 prompt="Which port = free?", tool="AskUserQuestion", detail="Which port? — 8099 / 8100")
+    # No prompt since the hooks were installed: the database has the last one before the last Stop.
+    _live_record(folder, "c", state="working", since=now - 60, last=now - 5, cwd="/p/alpha",
+                 tool="AskUserQuestion", detail="Not shown while it works")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    a = by_id["a"]
+    assert (a["state"], a["prompt"], a["question"]) == ("waiting", "Which port = free?", "Which port? — 8099 / 8100")
+    assert a["prompts"] == 3  # the turn it is on: two in the database and the one that runs
+    assert (by_id["c"]["state"], by_id["c"]["question"]) == ("working", None)
+
+    (folder / "a").unlink()
+    again = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert again["a"]["prompt"] == "不对，还是失败"  # injected and empty messages are not prompts
+
+
 def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypatch):
     """A window left open and forgotten: its process runs, and it is no longer listed."""
     now = 2_000_000_000
@@ -562,6 +585,9 @@ def test_the_sessions_page_watches_the_live_states():
     css = (static / "app.css").read_text(encoding="utf-8")
     assert 'api("v2/sessions/live")' in page
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
+    # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
+    assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
+    assert 's.question ? [s.question]' in page and ".is-question { white-space: normal" in css
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.

@@ -454,3 +454,37 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
 
     _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Restarted."}, home, tmp_path)
     assert (_live(home)["state"], _live(home)["question"]) == ("idle", "")
+
+
+def test_the_live_state_keeps_the_last_prompt(tmp_path):
+    """The page shows what the user last asked of each session, on one line."""
+    home = tmp_path / "home"
+    home.mkdir()
+    payload = {"session_id": "s1", "prompt": "Fix the\nlogin = bug" + " please" * 60, "cwd": str(tmp_path),
+               "tool_name": "Bash", "tool_use_id": "t1", "tool_input": {"command": "ls"},
+               "last_assistant_message": "Fixed."}
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    said = _live(home)["prompt"]
+    assert said.startswith("Fix the login = bug please") and len(said) == 200
+
+    # It stays through the turn and after it, until the next prompt.
+    _run_hook("on-pre-tool.sh", payload, home, tmp_path)
+    _run_hook("on-stop.sh", payload, home, tmp_path)
+    assert _live(home)["prompt"] == said
+    _run_hook("on-user-prompt.sh", {**payload, "prompt": "now the tests"}, home, tmp_path)
+    assert _live(home)["prompt"] == "now the tests"
+
+
+def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    dialog = {"questions": [{"question": "Which port should\nthe server use?", "header": "Port", "multiSelect": False,
+                             "options": [{"label": "8099", "description": "as now"}, {"label": "8100"}]},
+                            {"question": "And the host?", "options": []}]}
+    payload = {"session_id": "s1", "tool_name": "AskUserQuestion", "tool_use_id": "t1", "tool_input": dialog}
+    _run_hook("on-pre-tool.sh", payload, home, tmp_path)
+    state = _live(home)
+    assert (state["tool"], state["detail"]) == ("AskUserQuestion", "Which port should the server use? — 8099 / 8100")
+
+    _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": "broken"}}, home, tmp_path)
+    assert _live(home)["detail"] == ""

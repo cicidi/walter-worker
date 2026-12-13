@@ -2,7 +2,8 @@
 
 Usage: record.py <before|after|prompt> <seq_file> <out_file>, payload on stdin.
 For `before` it prints two lines, the tool's name and what the call is for,
-which the hook puts in the session's live state record (common.sh, record_state).
+and for `prompt` the prompt on one line. The hook puts them in the session's
+live state record (common.sh, record_state), which the Sessions page shows.
 
 The hooks used to print one field per line from Python and read them back with
 read -r, then splice them into JSON with printf. A field holding a newline
@@ -23,6 +24,8 @@ import time
 # A command or a prompt is not among them: the line is shown on the Sessions
 # page for as long as the call runs, and either can hold a secret.
 TELLING = ("description", "file_path", "pattern", "skill", "query", "url")
+PROMPT_LIMIT = 200  # characters of the user's last prompt the page shows
+QUESTION_LIMIT = 300
 
 
 def purpose(args) -> str:
@@ -36,6 +39,18 @@ def purpose(args) -> str:
                 value = os.path.basename(value)
             return " ".join(value.split())[:80]
     return ""
+
+
+def asked(args) -> str:
+    """The first question of a choice dialog and the answers it offers, on one line."""
+    questions = args.get("questions") if isinstance(args, dict) else None
+    first = questions[0] if isinstance(questions, list) and questions else None
+    if not isinstance(first, dict) or not isinstance(first.get("question"), str):
+        return ""
+    options = first.get("options") if isinstance(first.get("options"), list) else []
+    labels = [o["label"] for o in options if isinstance(o, dict) and isinstance(o.get("label"), str)]
+    text = first["question"] + (" — " + " / ".join(labels) if labels else "")
+    return " ".join(text.split())[:QUESTION_LIMIT]
 
 
 kind, seq_file, out_file = sys.argv[1:4]
@@ -79,4 +94,7 @@ with open(seq_file, "a+") as s:
 
 if kind == "before":
     print(" ".join(str(rec["tool"]).split()))
-    print(purpose(rec["args"]))
+    # A choice dialog waits for the user, who has to know what it asks.
+    print(asked(rec["args"]) if rec["tool"] == "AskUserQuestion" else purpose(rec["args"]))
+elif kind == "prompt":
+    print(" ".join(str(rec["content"]).split())[:PROMPT_LIMIT])

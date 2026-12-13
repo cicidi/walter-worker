@@ -11,7 +11,8 @@ A session the list no longer holds is closed, and the list's state replaces
 the one the events led to.
 
 Two things the list does not say are added. A session whose reply ended with a
-question is waiting for the user, though Claude Code calls it idle. And a
+question is waiting for the user, though Claude Code calls it idle; so is one
+that put a choice before the user, and both give the question. And a
 session left open with no event for two days is taken as closed: it is a
 window that was forgotten, and it is no longer listed.
 """
@@ -34,6 +35,7 @@ LIST_S = 2  # the list is asked at most this often, however many pages are open
 WATCHED_S = 10  # the list was asked this recently: a session that left it closed just now
 NEW_S = 5  # a record with an event this recent is believed: the list may not hold a new session yet
 
+PROMPT_CHARS = 200  # of the user's last prompt
 OPEN = ("working", "waiting", "idle")
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
@@ -203,6 +205,8 @@ def live_sessions(now: float | None = None) -> dict:
         question = record.get("question") or None
         if state == "idle" and question:
             state = "waiting"  # the reply ended with a question; since is when it was asked
+        elif record.get("tool") == "AskUserQuestion":
+            question = record.get("detail") or None  # a choice the session has put before the user
         db = totals.get(sid, {})
         active = db.get("duration_min")
         turn = _int(record.get("turn"))
@@ -218,6 +222,8 @@ def live_sessions(now: float | None = None) -> dict:
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state == "waiting" else None,
+            # The record has the prompt of the turn that runs; the database, the one before the last Stop.
+            "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "project": db.get("project") or Path(record.get("cwd") or "").name or None,
