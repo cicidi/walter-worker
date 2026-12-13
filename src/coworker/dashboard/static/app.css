@@ -144,6 +144,46 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 0.9rem; }
 th[aria-sort] .th-btn { color: var(--clay); }
 th[aria-sort="ascending"] .th-btn::after { content: " ▲"; font-size: 0.7em; }
 th[aria-sort="descending"] .th-btn::after { content: " ▼"; font-size: 0.7em; }
+/* Live session states. The dot of a working session blinks; a waiting one blinks slowly. */
+.live { color: var(--ink-3); }
+td > [data-live] { white-space: nowrap; }
+.live-dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.4rem; border-radius: 50%; background: var(--ink-3); }
+.live-age { font-variant-numeric: tabular-nums; }
+.live-working { color: var(--forest); }
+.live-working .live-dot { background: var(--forest); animation: live-blink 1s ease-in-out infinite; }
+.live-waiting { color: var(--crayon); }
+.live-waiting .live-dot { background: var(--crayon); animation: live-blink 2s ease-in-out infinite; }
+.live-idle .live-dot { background: var(--sky); }
+tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
+@keyframes live-blink { 50% { opacity: 0.15; box-shadow: 0 0 0.5rem currentColor; } }
+/* The running sessions, one group per project, drawn with a hairline like the rest of the page. */
+.live-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
+.live-board:empty { display: none; }
+.live-project { min-width: 0; padding-top: 0.55rem; border-top: 1px solid var(--line-strong); }
+.live-project > h3 { margin: 0 0 0.25rem; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
+.live-count { margin-left: 0.4rem; font-family: var(--sans); font-size: 0.84rem; color: var(--ink-3); }
+.live-project > ul { list-style: none; margin: 0; padding: 0; }
+.live-item { margin: 0 -0.5rem; padding: 0.35rem 0.5rem; border-radius: 4px; color: var(--ink-2); }
+.live-item strong { color: var(--ink); font-weight: 600; }
+.live-item [data-live="tmux"], .live-sub { font-size: 0.9rem; color: var(--ink-3); }
+.live-sub { display: flex; justify-content: space-between; gap: 1rem; }
+.live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+.live-nums { white-space: nowrap; }
+.live-item.is-closed, .live-item.is-closed strong { color: var(--ink-3); }
+[data-live="prompts"], [data-live="tool_count"] { display: inline-block; }
+/* Movements: a session or a project comes in, a state changes, a new tool call, a count goes up, a closed session leaves. */
+.is-new { animation: live-enter 3s ease-out; }
+.live-item.is-changed { animation: live-flash 1.5s ease-out; }
+.is-fresh { animation: live-fresh 0.5s ease-out; }
+.is-bumped { animation: live-bump 0.6s ease-out; }
+.is-leaving { animation: live-leave 0.4s ease-in forwards; }
+@keyframes live-enter { 0% { opacity: 0; transform: translateY(-0.6rem); background: rgba(242, 201, 76, 0.28); } 12% { opacity: 1; transform: none; } 100% { background: transparent; } }
+@keyframes live-flash { from { background: rgba(242, 201, 76, 0.22); } to { background: transparent; } }
+@keyframes live-fresh { from { opacity: 0; transform: translateY(0.3rem); } }
+@keyframes live-bump { 30% { color: var(--crayon); transform: translateY(-0.15rem); } }
+@keyframes live-leave { to { opacity: 0; transform: translateX(0.6rem); } }
+@media (prefers-reduced-motion: reduce) { .live-dot, .is-new, .is-changed, .is-fresh, .is-bumped, .is-leaving { animation: none; } }
+
 /* Columns the user can drag. Once dragged, widths are fixed and a cell's content stays inside it. */
 table.can-resize th { position: relative; }
 .col-grip { position: absolute; top: 0; right: 0; bottom: 0; width: 0.4rem; cursor: col-resize; touch-action: none; border-right: 2px solid transparent; }

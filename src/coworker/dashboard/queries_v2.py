@@ -438,6 +438,22 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
         conn.close()
 
 
+def session_totals(ids: list[str]) -> dict[str, dict]:
+    """Project, prompts, tool calls and active minutes of the given sessions, by id."""
+    if not ids:
+        return {}
+    conn = get_db()
+    try:
+        rows = _rows(conn, f"""
+            SELECT s.id, s.project, ss.tool_count, ss.duration_min,
+                   (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts
+            FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
+            WHERE s.id IN ({",".join("?" * len(ids))})""", ids)
+        return {r["id"]: r for r in rows}
+    finally:
+        conn.close()
+
+
 # ── Tools ────────────────────────────────────────────────────────────────────
 
 def _family(tool: str) -> str:
