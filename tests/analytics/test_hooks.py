@@ -485,6 +485,38 @@ def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
     _run_hook("on-pre-tool.sh", payload, home, tmp_path)
     state = _live(home)
     assert (state["tool"], state["detail"]) == ("AskUserQuestion", "Which port should the server use? — 8099 / 8100")
+    assert state["choices"] == ""  # two questions take more than one key: answered in the terminal
 
     _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": "broken"}}, home, tmp_path)
-    assert _live(home)["detail"] == ""
+    assert (_live(home)["detail"], _live(home)["choices"]) == ("", "")
+
+
+def test_a_single_choice_records_the_answers_the_page_can_give(tmp_path):
+    """One question with one answer: the key of an answer's number gives it (measured on Claude Code 2.1.346)."""
+    home = tmp_path / "home"
+    home.mkdir()
+    one = {"question": "Which fruit = best?", "header": "Fruit", "multiSelect": False,
+           "options": [{"label": "Apple", "description": "x"}, {"label": "Banana\nsplit"}, {"label": "Cherry"}]}
+    payload = {"session_id": "s1", "tool_name": "AskUserQuestion", "tool_use_id": "t1",
+               "tool_input": {"questions": [one]}, "cwd": str(tmp_path), "message": "Claude needs your permission"}
+
+    def choices(**changed):
+        _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": [{**one, **changed}]}}, home, tmp_path)
+        return _live(home)["choices"]
+
+    assert choices(multiSelect=True) == ""
+    assert choices(options=[{"label": "Only"}]) == "" and choices(options=[{"label": "A"}, {"nolabel": 1}]) == ""
+    assert json.loads(choices()) == ["Apple", "Banana split", "Cherry"]
+    assert _live(home)["detail"] == "Which fruit = best? — Apple / Banana split / Cherry"
+
+    # The reminder Claude Code sends while the dialog is open leaves them; the answer ends them.
+    subprocess.run(["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
+                   env={**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
+                   capture_output=True, timeout=60)
+    assert (_live(home)["state"], json.loads(_live(home)["choices"])) == ("waiting", ["Apple", "Banana split", "Cherry"])
+    _run_hook("on-post-tool.sh", payload, home, tmp_path)
+    assert _live(home)["choices"] == ""
+
+    # Another tool's call records none.
+    _run_hook("on-pre-tool.sh", {**payload, "tool_name": "Bash", "tool_input": {"description": "List"}}, home, tmp_path)
+    assert (_live(home)["detail"], _live(home)["choices"]) == ("List", "")

@@ -1,8 +1,8 @@
 """Append one hook record to a session's JSONL file.
 
 Usage: record.py <before|after|prompt> <seq_file> <out_file>, payload on stdin.
-For `before` it prints two lines, the tool's name and what the call is for,
-and for `prompt` the prompt on one line. The hook puts them in the session's
+For `before` it prints the tool's name, what the call is for and, for a choice
+the page can answer, its answers; for `prompt` the prompt on one line. The hook puts them in the session's
 live state record (common.sh, record_state), which the Sessions page shows.
 
 The hooks used to print one field per line from Python and read them back with
@@ -53,6 +53,24 @@ def asked(args) -> str:
     return " ".join(text.split())[:QUESTION_LIMIT]
 
 
+def choices(args) -> str:
+    """The answers of a choice the Sessions page can give with one key, as a JSON list; else nothing.
+
+    That is one question that takes one answer: in its dialog the key of an
+    answer's number gives the answer. Several questions, or several answers to
+    one, take more keys, and are answered in the terminal.
+    """
+    questions = args.get("questions") if isinstance(args, dict) else None
+    if not isinstance(questions, list) or len(questions) != 1 or not isinstance(questions[0], dict):
+        return ""
+    only = questions[0]
+    options = only.get("options") if isinstance(only.get("options"), list) else []
+    labels = [o.get("label") if isinstance(o, dict) else None for o in options]
+    if only.get("multiSelect") or not 2 <= len(labels) <= 9 or not all(isinstance(x, str) and x.strip() for x in labels):
+        return ""
+    return json.dumps([" ".join(x.split()) for x in labels], ensure_ascii=False)
+
+
 kind, seq_file, out_file = sys.argv[1:4]
 try:
     d = json.load(sys.stdin)
@@ -96,5 +114,6 @@ if kind == "before":
     print(" ".join(str(rec["tool"]).split()))
     # A choice dialog waits for the user, who has to know what it asks.
     print(asked(rec["args"]) if rec["tool"] == "AskUserQuestion" else purpose(rec["args"]))
+    print(choices(rec["args"]) if rec["tool"] == "AskUserQuestion" else "")
 elif kind == "prompt":
     print(" ".join(str(rec["content"]).split())[:PROMPT_LIMIT])

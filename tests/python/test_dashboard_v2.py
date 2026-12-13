@@ -509,6 +509,100 @@ def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, t
     assert again["a"]["prompt"] == "不对，还是失败"  # injected and empty messages are not prompts
 
 
+def _choice(tmp_path, monkeypatch, **entry):
+    """A session waiting on a choice of three answers, and the tmux commands that were run."""
+    now = 2_000_000_000
+    alive = {"ask": {"sessionId": "ask", "status": "waiting", "pid": 9, "tmux": "main", "pane": "%7", **entry}}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, cwd="/p/alpha", tool="AskUserQuestion",
+                 detail="Which fruit? — Apple / Banana / Cherry", choices='["Apple", "Banana", "Cherry"]')
+    monkeypatch.setattr(live.time, "time", lambda: now)
+    sent = []
+
+    def run(command, **_):
+        sent.append(command)
+        return type("Done", (), {"returncode": 0})()
+
+    monkeypatch.setattr(live.subprocess, "run", run)
+    return live, folder, sent, now
+
+
+def test_the_answers_of_a_choice_are_listed_while_its_dialog_is_open(db, tmp_path, monkeypatch):
+    live, folder, _, now = _choice(tmp_path, monkeypatch)
+    ask = live.live_sessions(now=now)["sessions"][0]
+    assert (ask["state"], ask["question"], ask["choices"]) == (
+        "waiting", "Which fruit? — Apple / Banana / Cherry", ["Apple", "Banana", "Cherry"])
+
+    # Several questions, or several answers to one: the hook records no answers, and none are offered.
+    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, tool="AskUserQuestion",
+                 detail="Which fruit?", choices="")
+    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None
+    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, tool="AskUserQuestion",
+                 detail="Which fruit?", choices="not json")
+    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None
+
+
+def test_a_choice_is_not_offered_outside_a_tmux_pane(db, tmp_path, monkeypatch):
+    live, _, sent, now = _choice(tmp_path, monkeypatch, tmux=None, pane=None)
+    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None  # there is no pane to press a key in
+    assert live.answer("ask", 1, "Which fruit? — Apple / Banana / Cherry") and not sent
+
+
+def test_an_answer_presses_the_key_of_its_number_and_nothing_else(db, tmp_path, monkeypatch):
+    live, folder, sent, now = _choice(tmp_path, monkeypatch)
+    question = "Which fruit? — Apple / Banana / Cherry"
+
+    # What is refused: another question than the one on the page, a number with no answer, another session.
+    assert live.answer("ask", 1, "Which port?") == "The session has moved on to another question."
+    assert live.answer("ask", 3, question) == "The choice has no such answer."
+    assert live.answer("ask", -1, question) == "The choice has no such answer."
+    assert live.answer("other", 1, question) == "This session is not waiting on a choice."
+    assert not sent
+
+    assert live.answer("ask", 1, question) == ""
+    assert sent == [["tmux", "send-keys", "-t", "%7", "-l", "2"]]  # Banana: one literal key, and no Enter
+
+    # Answered: the hook ends the choice, and a second click reaches nothing.
+    _live_record(folder, "ask", state="working", since=now, last=now, tool="AskUserQuestion", detail=question, choices="")
+    assert live.answer("ask", 1, question) == "This session is not waiting on a choice."
+    assert len(sent) == 1
+
+
+def test_a_choice_is_answered_only_from_this_machine(db, tmp_path, monkeypatch):
+    """The server listens on every interface; the one request that reaches a terminal is taken from loopback only."""
+    live, _, sent, now = _choice(tmp_path, monkeypatch)
+    question = "Which fruit? — Apple / Banana / Cherry"
+    mark = {"X-Coworker-Dashboard": "1"}
+    url, params = "/api/v2/sessions/ask/answer", {"choice": 0, "question": question}
+
+    def answers(client, **headers):
+        return client.get("/api/v2/sessions/live", headers=headers).json()["sessions"][0]["choices"]
+
+    here = TestClient(app, base_url="http://127.0.0.1:8099", client=("127.0.0.1", 50000))
+    away = TestClient(app, base_url="http://192.168.1.20:8099", client=("192.168.1.77", 50000))
+    assert answers(here) == ["Apple", "Banana", "Cherry"]
+    assert answers(away) is None  # another machine reads the question and cannot answer it
+    assert away.post(url, params=params, headers=mark).status_code == 403
+    # Passed on by a proxy on this machine, or sent to a foreign name that points here.
+    assert here.post(url, params=params, headers={**mark, "X-Forwarded-For": "203.0.113.9"}).status_code == 403
+    assert answers(here, **{"X-Forwarded-For": "203.0.113.9"}) is None
+    renamed = TestClient(app, base_url="http://evil.example:8099", client=("127.0.0.1", 50000))
+    assert renamed.post(url, params=params, headers=mark).status_code == 403
+    # A page of another site, in this machine's browser, cannot set the header.
+    assert here.post(url, params=params).status_code == 403
+    assert not sent
+
+    assert here.post(url, params={"choice": 9, "question": question}, headers=mark).status_code == 409
+    assert here.post(url, params={"choice": "ls; rm", "question": question}, headers=mark).status_code == 422
+    assert not sent
+    done = here.post(url, params=params, headers=mark)
+    assert (done.status_code, done.json()) == (200, {"sent": True})
+    assert sent == [["tmux", "send-keys", "-t", "%7", "-l", "1"]]
+    local = TestClient(app, base_url="http://localhost:8099", client=("::1", 50000))
+    assert local.post(url, params=params, headers=mark).status_code == 200
+    assert local.post(url, params=params, headers={**mark, "Host": "[::1]:8099"}).status_code == 200
+
+
 def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypatch):
     """A window left open and forgotten: its process runs, and it is no longer listed."""
     now = 2_000_000_000
@@ -537,8 +631,8 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
                               {"sessionId": "bare", "pid": 500}]),
-        # One tmux session with one pane, one with two, as `pane_pid name window.pane`.
-        "tmux": "100\tmain\t0.0\n200\twork\t0.0\n400\twork\t0.1\n",
+        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id`.
+        "tmux": "100\tmain\t0.0\t%1\n200\twork\t0.0\t%2\n400\twork\t0.1\t%3\n",
         # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
         "ps": "  100     1\n  250   100\n  300   250\n  400     1\n  410   400\n  500     1\n",
     }
@@ -546,6 +640,7 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])
     alive = live._ask_claude()
     assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
+    assert {sid: e["pane"] for sid, e in alive.items()} == {"solo": "%1", "paired": "%3", "bare": None}
 
     _, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
     # The last event recorded another name: the tmux session was renamed since.
@@ -587,7 +682,11 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
-    assert 's.question ? [s.question]' in page and ".is-question { white-space: normal" in css
+    assert 's.question ? [s.question, s.choices ? liveChoices(s) : ""]' in page
+    assert ".is-question { white-space: normal" in css
+    # A click sends the number of an answer and the question it answers, and nothing the user typed.
+    assert 'post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question })' in page
+    assert "<input" not in page and "textarea" not in page
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.

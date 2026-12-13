@@ -60,13 +60,14 @@ escape_yaml() {
 # last writer wins, so a count can run low until the next Stop puts it right.
 # $1 is the event: start, prompt, tool-start, tool-end, notify, stop or end.
 # With prompt, $2 is the prompt on one line; it is kept until the next one.
-# With tool-start, $2 is the tool's name and $3 what the call is for.
+# With tool-start, $2 is the tool's name, $3 what the call is for and $4 the
+# answers of a choice the page can give; they go when the call ends.
 # With stop, $2 is the question the reply ends with, if it ends with one.
 # Like every hook it never fails and never prints.
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   local event="$1" dir="$BASE/live" now key value
-  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said=""
+  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" choices=""
   local file="$dir/$SESSION_ID"
   now=$(date +%s 2>/dev/null) || return 0
   if [[ -f "$file" ]]; then
@@ -82,15 +83,20 @@ record_state() {
         detail) detail="$value" ;;
         question) question="$value" ;;
         prompt) said="$value" ;;
+        choices) choices="$value" ;;
       esac
     done < "$file" 2>/dev/null
   fi
   [[ "$prompts" =~ ^[0-9]+$ ]] || prompts=0
   [[ "$tools" =~ ^[0-9]+$ ]] || tools=0
   case "$event" in
+    notify) ;;  # a choice still stands when Claude Code reminds the user of it
+    *) choices="" ;;
+  esac
+  case "$event" in
     start) state=idle; tool=""; detail=""; question="" ;;
     prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail=""; question=""; said="${2:-}" ;;
-    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question="" ;;
+    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question=""; choices="${4:-}" ;;
     tool-end) state=working ;;
     notify)
       # While Claude works, a notification means it needs the user. At the
@@ -112,9 +118,9 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\n' \
+  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nchoices=%s\n' \
     "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" \
+    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${choices//$'\n'/ }" \
     > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }
