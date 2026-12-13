@@ -404,12 +404,19 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
     assert (state["tool"], state["detail"]) == ("", "")  # a new turn has called no tool yet
 
 
-def _question(reply) -> str:
+def _ending(reply) -> list[str]:
+    """The two lines question.py prints: the question a reply ends with, and else the paragraph it ends with."""
     proc = subprocess.run(
         ["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
         text=True, capture_output=True, timeout=30, check=True,
     )
-    return proc.stdout.rstrip("\n")
+    lines = proc.stdout.split("\n")
+    assert len(lines) == 3 and lines[2] == "", "two lines, whatever the reply holds"
+    return lines[:2]
+
+
+def _question(reply) -> str:
+    return _ending(reply)[0]
 
 
 def test_a_reply_that_ends_with_a_question_gives_the_question():
@@ -431,7 +438,19 @@ def test_a_reply_that_reports_gives_no_question():
     assert _question("Done:\n\n- tests pass\n- lint is clean") == ""
     assert _question("") == "" and _question(None) == ""
     proc = subprocess.run(["python3", str(HOOKS / "question.py")], input="not json", text=True, capture_output=True)
-    assert (proc.returncode, proc.stdout.strip()) == (0, "")
+    assert (proc.returncode, proc.stdout) == (0, "\n\n")
+
+
+def test_a_reply_that_reports_gives_the_paragraph_it_ends_with():
+    """The page shows what Claude said last, so the user sees whether a session needs them."""
+    assert _ending("Why did it fail? The port was taken.\n\nFixed and\nverified.") == ["", "Fixed and verified."]
+    assert _ending("Done:\n\n- tests pass\n- lint is clean") == ["", "- tests pass - lint is clean"]
+    assert _ending("Merged.\n\nShall I deploy it?") == ["Shall I deploy it?", ""]  # a question is not said twice
+    # The user's output style marks a question for the user with ❓, whatever it ends with.
+    assert _ending("Merged.\n\n❓ Deploy now, or wait for the review") == ["❓ Deploy now, or wait for the review", ""]
+    assert _ending("Merged.\n\n> ❓ **Deploy now**") == ["> ❓ **Deploy now**", ""]
+    said = _ending("word " * 100 + "and it is done.")[1]
+    assert len(said) == 300 and said.startswith("…") and said.endswith("and it is done.")
 
 
 def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_path):
@@ -453,7 +472,13 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
     assert _live(home)["question"] == ""
 
     _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Restarted."}, home, tmp_path)
-    assert (_live(home)["state"], _live(home)["question"]) == ("idle", "")
+    assert (_live(home)["state"], _live(home)["question"], _live(home)["reply"]) == ("idle", "", "Restarted.")
+
+    # What Claude said last stays until the user's next prompt.
+    _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Why = so?\n\nIt is\ndone = now."}, home, tmp_path)
+    assert (_live(home)["question"], _live(home)["reply"]) == ("", "It is done = now.")
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    assert _live(home)["reply"] == ""
 
 
 def test_the_live_state_keeps_the_last_prompt(tmp_path):

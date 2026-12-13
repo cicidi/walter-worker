@@ -474,15 +474,19 @@ def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_
     live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
     _live_record(folder, "asked", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha",
                  question="Should I merge PR #76 = and restart?")
-    _live_record(folder, "done", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="")
-    _live_record(folder, "busy", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="An old one?")
+    _live_record(folder, "done", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="",
+                 reply="Merged and deployed.")
+    _live_record(folder, "busy", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="An old one?",
+                 reply="Said before this turn.")
     _live_record(folder, "gone", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="Too late?")
 
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     asked = by_id["asked"]
     assert (asked["state"], asked["since"], asked["question"]) == ("waiting", now - 300, "Should I merge PR #76 = and restart?")
     assert (by_id["done"]["state"], by_id["done"]["question"]) == ("idle", None)
+    assert (by_id["done"]["reply"], asked["reply"]) == ("Merged and deployed.", None)  # what Claude said last
     assert (by_id["busy"]["state"], by_id["busy"]["question"]) == ("working", None)  # it is at work again
+    assert by_id["busy"]["reply"] is None
     assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
 
 
@@ -684,6 +688,7 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
     assert 's.question ? [s.question, s.choices ? liveChoices(s) : ""]' in page
     assert ".is-question { white-space: normal" in css
+    assert '"claude: " + s.reply' in page and ".is-reply { display: -webkit-box; -webkit-line-clamp: 2" in css
     # A click sends the number of an answer and the question it answers, and nothing the user typed.
     assert 'post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question })' in page
     assert "<input" not in page and "textarea" not in page

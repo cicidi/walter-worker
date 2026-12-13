@@ -268,6 +268,8 @@ def live_sessions(now: float | None = None) -> dict:
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state == "waiting" else None,
             "choices": choices,
+            # What Claude said last, for a session that has stopped and asks nothing.
+            "reply": (record.get("reply") or None) if state == "idle" else None,
             # The record has the prompt of the turn that runs; the database, the one before the last Stop.
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,

@@ -186,6 +186,12 @@ tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 /* The question a session waits on is read whole, so it wraps. */
 .live-sub [data-live="doing"].is-question { white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
+/* A question or a reply is a sentence or more: it takes the row's whole width, and the counts go under it. */
+.live-sub:has(.is-question), .live-sub:has(.is-reply) { flex-wrap: wrap; row-gap: 0.15rem; }
+.live-sub [data-live="doing"].is-question, .live-sub [data-live="doing"].is-reply { flex-basis: 100%; }
+.live-nums { margin-left: auto; }
+/* What Claude said last, on two lines at most. */
+.live-sub [data-live="doing"].is-reply { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; white-space: normal; overflow-wrap: anywhere; color: var(--ink-3); }
 /* The answers of a choice: one click gives the answer in the session's terminal. */
 .live-choices { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-top: 0.35rem; }
 .live-choices button { background: var(--ocean-600); border: 1px solid var(--line-strong); border-radius: 4px; padding: 0.15rem 0.6rem; cursor: pointer; }
