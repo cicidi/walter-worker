@@ -309,6 +309,17 @@ class TestPageFiles:
         rule = css[css.index(".model-id {"):].split("}")[0]
         assert "max-width" in rule and "overflow-wrap: break-word" in rule
 
+    def test_the_sessions_table_has_columns_the_user_can_drag(self):
+        # Only the Sessions page opts in; the shared table stays as it was elsewhere.
+        src = self.sources()
+        assert 'resize: "sessions"' in src["pages-core.js"]
+        assert sum(text.count("resize:") for text in src.values()) == 1
+        ui = src["ui.js"]
+        assert "if (resize) resizable(tbl, head, cols, resize);" in ui
+        assert "if (!moved) return;" in ui, "a click on a column edge must not count as a resize"
+        css = (self.static / "app.css").read_text()
+        assert "table.is-resized { table-layout: fixed; }" in css and ".col-grip {" in css
+
     def test_every_import_resolves(self):
         import re
         src = self.sources()
