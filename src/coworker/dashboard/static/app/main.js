@@ -104,12 +104,22 @@ async function render() {
   }
 }
 
+// What the server offers beside the dashboard: the spec pages of every project
+// (web/README.md). Asked once; the link appears when the answer arrives.
+let site = null, navPage = null;
+
 function drawNav(current) {
+  navPage = current;
   const nav = document.getElementById("nav");
   nav.replaceChildren(
     h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
     h("ul", null, PAGES.map((p) =>
-      h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label)))));
+      h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label))),
+      site?.specs ? h("li", null, h("a", { href: site.specs }, "Specs")) : null));
+  if (site === null) {
+    site = {};
+    api("v2/site").then((s) => { site = s; drawNav(navPage); }, () => {});
+  }
 }
 
 let options = null;

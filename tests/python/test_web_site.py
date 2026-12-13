@@ -1,0 +1,125 @@
+"""The website folder: every project's spec pages beside the dashboard (web/README.md).
+
+The pages stay in each project. web/link_specs.py links them into web/specs,
+and the dashboard serves that folder at /specs.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+from pathlib import Path
+
+import pytest
+from coworker.dashboard import app as dashboard
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def link_specs():
+    spec = importlib.util.spec_from_file_location("link_specs", REPO / "web" / "link_specs.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _project(root: Path, rel: str, *, pages: bool = True, git: str | None = "dir") -> Path:
+    repo = root / rel
+    (repo / "docs/features/demo/prd").mkdir(parents=True)
+    (repo / "docs/features/demo/prd/demo-prd.md").write_text("# Demo\n", encoding="utf-8")
+    if pages:
+        (repo / "docs/book/html").mkdir(parents=True)
+        (repo / "docs/book/html/index.html").write_text(f"<h1>{rel} specs</h1>", encoding="utf-8")
+    if git == "dir":
+        (repo / ".git").mkdir()
+    elif git == "file":  # a linked worktree
+        (repo / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    return repo
+
+
+@pytest.fixture
+def projects(tmp_path):
+    root = tmp_path / "project"
+    _project(root, "alpha")
+    _project(root, "group-worktrees/beta")
+    _project(root, "group-worktrees/beta-feature", git="file")
+    _project(root, "notes", git=None)  # a folder that is not a git checkout still counts
+    _project(root, "gamma", pages=False)
+    (root / "no-specs").mkdir()
+    return root
+
+
+def test_each_project_is_found_once(link_specs, projects):
+    built, unbuilt = link_specs.discover(projects)
+    assert [p["name"] for p in built] == ["alpha", "beta", "notes"]
+    assert unbuilt == ["gamma"]
+    assert all(p["features"] == 1 for p in built)
+
+
+def test_pages_are_linked_and_never_copied(link_specs, projects, tmp_path):
+    out = tmp_path / "web" / "specs"
+    built, _ = link_specs.discover(projects)
+    link_specs.link(out, built)
+    assert sorted(p.name for p in out.iterdir()) == ["alpha", "beta", "notes"]
+    assert all(p.is_symlink() for p in out.iterdir())
+    assert (out / "beta").resolve() == projects / "group-worktrees/beta/docs/book/html"
+
+    # A rebuild in the project shows through the link.
+    (projects / "alpha/docs/book/html/index.html").write_text("rebuilt", encoding="utf-8")
+    assert (out / "alpha/index.html").read_text(encoding="utf-8") == "rebuilt"
+
+
+def test_a_link_to_a_project_that_is_gone_is_dropped(link_specs, projects, tmp_path):
+    out = tmp_path / "web" / "specs"
+    built, _ = link_specs.discover(projects)
+    link_specs.link(out, built)
+    link_specs.link(out, [p for p in built if p["name"] != "notes"])
+    assert sorted(p.name for p in out.iterdir()) == ["alpha", "beta"]
+    assert (projects / "notes/docs/book/html/index.html").is_file(), "the project's own pages must stay"
+
+
+def test_a_real_folder_is_never_replaced(link_specs, projects, tmp_path):
+    out = tmp_path / "web" / "specs"
+    (out / "alpha").mkdir(parents=True)
+    built, _ = link_specs.discover(projects)
+    with pytest.raises(SystemExit):
+        link_specs.link(out, built)
+
+
+def test_the_home_page_lists_projects_and_names_stale_ones(link_specs, projects):
+    built, unbuilt = link_specs.discover(projects)
+    built[0]["stale"] = True
+    page = link_specs.render(built, unbuilt)
+    assert 'href="alpha/index.html"' in page and 'href="/"' in page
+    assert page.count('class="stale"') == 1
+    assert "Specs with no pages built yet: gamma." in page
+
+
+def test_the_server_follows_the_links(link_specs, projects, tmp_path):
+    web = tmp_path / "web"
+    built, unbuilt = link_specs.discover(projects)
+    link_specs.link(web / "specs", built)
+    (web / "specs" / "index.html").write_text(link_specs.render(built, unbuilt), encoding="utf-8")
+    server = FastAPI()
+    dashboard.mount_specs(server, web)
+    client = TestClient(server)
+    assert "Specs" in client.get("/specs/").text
+    assert client.get("/specs", follow_redirects=False).headers["location"] == "/specs/"
+    assert client.get("/specs/beta/index.html").text == "<h1>group-worktrees/beta specs</h1>"
+    assert client.get("/specs/gamma/index.html").status_code == 404
+
+
+def test_the_page_is_told_whether_there_are_specs(tmp_path, monkeypatch):
+    client = TestClient(dashboard.app)
+    monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path))
+    assert client.get("/api/v2/site").json() == {"specs": None}
+    (tmp_path / "specs").mkdir()
+    (tmp_path / "specs" / "index.html").write_text("home", encoding="utf-8")
+    assert client.get("/api/v2/site").json() == {"specs": "/specs/"}
+
+
+def test_no_spec_pages_are_committed_here():
+    ignore = (REPO / "web" / ".gitignore").read_text(encoding="utf-8")
+    assert "specs/" in ignore.split()

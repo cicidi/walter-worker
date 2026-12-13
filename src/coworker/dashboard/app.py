@@ -10,6 +10,7 @@ from importlib.resources import files as resource_files
 
 
 from fastapi import Depends, FastAPI, Header, WebSocket, HTTPException
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import queries, queries_memory_roi, queries_v2
@@ -709,6 +710,36 @@ class RevalidatedStatic(StaticFiles):
         response.headers["Cache-Control"] = "no-cache"
         return response
 
+
+SPECS_URL = "/specs"
+
+
+def web_dir() -> Path:
+    """The website folder of the checkout this server is installed from (web/README.md)."""
+    return Path(os.environ.get("COWORKER_WEB_DIR") or Path(__file__).resolve().parents[3] / "web")
+
+
+@app.get("/api/v2/site")
+def api_v2_site():
+    """What this server offers beside the dashboard, so the page can link to it."""
+    listed = (web_dir() / "specs" / "index.html").is_file()
+    return {"specs": SPECS_URL + "/" if listed else None}
+
+
+def mount_specs(target: FastAPI, folder: Path) -> None:
+    """Serve every project's spec pages at /specs.
+
+    Each entry of folder/specs is a link to a project's own docs/book/html
+    (web/link_specs.py), so the links are followed. The folder need not exist
+    yet: the pages appear when the links are made, with no restart.
+    """
+    target.mount(SPECS_URL, StaticFiles(directory=str(folder / "specs"), html=True, follow_symlink=True,
+                                        check_dir=False), name="specs")
+    # A mount answers only below its path; the bare address goes to its home page.
+    target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
+
+
+mount_specs(app, web_dir())
 
 static_dir = resource_files("coworker.dashboard") / "static"
 if static_dir.is_dir():
