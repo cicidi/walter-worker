@@ -104,14 +104,17 @@ async function render() {
   }
 }
 
-// What the server offers beside the dashboard: the spec pages of every project
-// (web/README.md). Asked once; the link appears when the answer arrives.
+// The dashboard is one part of the site: the link above its name goes up to the
+// home page, where the other part is chosen. What the server offers beside the
+// dashboard is the spec pages of every project (web/README.md). It is asked
+// once; the link to them appears when the answer arrives.
 let site = null, navPage = null;
 
 function drawNav(current) {
   navPage = current;
   const nav = document.getElementById("nav");
   nav.replaceChildren(
+    h("a", { class: "up", href: "/" }, "← Home"),
     h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
     h("ul", null, PAGES.map((p) =>
       h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label))),

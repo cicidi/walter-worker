@@ -297,7 +297,7 @@ class TestPageFiles:
         return {f.name: f.read_text() for f in (self.static / "app").iterdir() if f.name.endswith(".js")}
 
     def test_index_loads_the_module_entry_and_stylesheet(self):
-        html = (self.static / "index.html").read_text()
+        html = (self.static / "dashboard" / "index.html").read_text()
         assert 'type="module" src="/app/main.js' in html and "/app.css" in html
         assert (self.static / "app.css").is_file()
 

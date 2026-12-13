@@ -96,7 +96,7 @@ PAGE = """<!doctype html>
 </style>
 </head>
 <body>
-<a href="/">&larr; Coworker dashboard</a>
+<a href="/">&larr; Home</a>
 <h1>Specs</h1>
 <p>{count} projects. Each card opens that project's own pages, in its <code>docs/book/html</code> folder.</p>
 <div class="cards">

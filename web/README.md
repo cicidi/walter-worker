@@ -5,9 +5,24 @@ every project's spec pages, at one address.
 
 | Address | What it shows | Where the files are |
 |---|---|---|
-| `/` | The Coworker dashboard | `src/coworker/dashboard/static/` |
+| `/` | The home page: one entry for the dashboard, one for the specs | `src/coworker/dashboard/static/index.html` |
+| `/dashboard/` | The Coworker dashboard | `src/coworker/dashboard/static/dashboard/` and `static/app/` |
 | `/specs/` | A page that lists every project with spec pages | `web/specs/index.html`, written by `link_specs.py` |
 | `/specs/<project>/` | That project's spec pages | The project's own `docs/book/html`, through a link |
+
+Every page has a way back, so no address has to be remembered:
+
+| Page | The way back |
+|---|---|
+| Dashboard | "← Home" above the name in the left column |
+| List of projects | "← Home" at the top |
+| A project's spec pages | Links in the lower right corner of the window: Home, Specs, Dashboard |
+
+A project's pages are built in the project and know nothing of this site. The
+server adds the links as it sends a page; the files are not changed.
+
+The dashboard was at `/` before the home page. A link to one of its pages kept
+from then, such as `/#/sessions`, goes on to `/dashboard/#/sessions`.
 
 No project's pages are copied here. `web/specs/<project>` is a link to the
 project's `docs/book/html`, so the pages stay with the spec they were built

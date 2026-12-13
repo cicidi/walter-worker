@@ -92,7 +92,7 @@ def test_the_home_page_lists_projects_and_names_stale_ones(link_specs, projects)
     built, unbuilt = link_specs.discover(projects)
     built[0]["stale"] = True
     page = link_specs.render(built, unbuilt)
-    assert 'href="alpha/index.html"' in page and 'href="/"' in page
+    assert 'href="alpha/index.html"' in page and '<a href="/">&larr; Home</a>' in page
     assert page.count('class="stale"') == 1
     assert "Specs with no pages built yet: gamma." in page
 
@@ -107,8 +107,53 @@ def test_the_server_follows_the_links(link_specs, projects, tmp_path):
     client = TestClient(server)
     assert "Specs" in client.get("/specs/").text
     assert client.get("/specs", follow_redirects=False).headers["location"] == "/specs/"
-    assert client.get("/specs/beta/index.html").text == "<h1>group-worktrees/beta specs</h1>"
+    assert client.get("/specs/beta/index.html").text.endswith("<h1>group-worktrees/beta specs</h1>")
     assert client.get("/specs/gamma/index.html").status_code == 404
+
+
+def test_a_projects_pages_get_the_way_up(link_specs, projects, tmp_path):
+    """The pages are built in the project and know nothing of this site, so the server adds the links."""
+    web = tmp_path / "web"
+    built, unbuilt = link_specs.discover(projects)
+    link_specs.link(web / "specs", built)
+    (web / "specs" / "index.html").write_text(link_specs.render(built, unbuilt), encoding="utf-8")
+    pages = projects / "alpha/docs/book/html"
+    (pages / "prd").mkdir()
+    (pages / "prd" / "a.html").write_text('<html><body class="doc"><h1>PRD</h1></body></html>', encoding="utf-8")
+    (pages / "styles.css").write_text("body { color: red; }", encoding="utf-8")
+    server = FastAPI()
+    dashboard.mount_specs(server, web)
+    client = TestClient(server)
+
+    up = ('<a href="/" style="color:#d98a3a">&larr; Home</a><span>/</span>'
+          '<a href="/specs/" style="color:#d98a3a">Specs</a><span>/</span>'
+          '<span style="color:#eef3f8">alpha</span>')
+    deep = client.get("/specs/alpha/prd/a.html").text
+    assert deep.startswith('<html><body class="doc"><nav aria-label="Site"') and deep.endswith("<h1>PRD</h1></body></html>")
+    assert up in deep and 'href="/dashboard/"' in deep
+    # A page with no body tag, and a project's address with no file name.
+    assert up in client.get("/specs/alpha/index.html").text and up in client.get("/specs/alpha/").text
+    # Nothing is written into the project, and only its pages are changed.
+    assert (pages / "prd" / "a.html").read_text(encoding="utf-8") == '<html><body class="doc"><h1>PRD</h1></body></html>'
+    assert client.get("/specs/alpha/styles.css").text == "body { color: red; }"
+    # The list of projects carries its own link and gets no second one.
+    listing = client.get("/specs/").text
+    assert 'aria-label="Site"' not in listing and '<a href="/">&larr; Home</a>' in listing
+
+
+def test_the_home_page_leads_to_both_parts():
+    client = TestClient(dashboard.app)
+    home = client.get("/").text
+    assert 'href="/dashboard/"' in home and 'href="/specs/"' in home
+    # A link to a dashboard page kept from before the home page goes on to the dashboard.
+    assert 'if (location.hash.startsWith("#/")) location.replace("/dashboard/" + location.hash)' in home
+    assert 'addEventListener("hashchange", onward)' in home
+
+    page = client.get("/dashboard/")
+    assert page.status_code == 200 and 'type="module" src="/app/main.js' in page.text
+    assert client.get("/dashboard", follow_redirects=False).headers["location"].endswith("/dashboard/")
+    main = client.get("/app/main.js").text
+    assert 'h("a", { class: "up", href: "/" }, "← Home")' in main  # the way back up from the dashboard
 
 
 def test_before_the_links_are_made_nothing_is_found(tmp_path):
