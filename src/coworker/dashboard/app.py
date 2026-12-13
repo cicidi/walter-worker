@@ -726,6 +726,15 @@ def api_v2_site():
     return {"specs": SPECS_URL + "/" if listed else None}
 
 
+class SpecPages(StaticFiles):
+    """Static files from a folder that may not exist yet: until it does, nothing is found."""
+
+    async def get_response(self, path, scope):
+        if not os.path.isdir(self.directory):
+            raise HTTPException(status_code=404)
+        return await super().get_response(path, scope)
+
+
 def mount_specs(target: FastAPI, folder: Path) -> None:
     """Serve every project's spec pages at /specs.
 
@@ -733,8 +742,8 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
     (web/link_specs.py), so the links are followed. The folder need not exist
     yet: the pages appear when the links are made, with no restart.
     """
-    target.mount(SPECS_URL, StaticFiles(directory=str(folder / "specs"), html=True, follow_symlink=True,
-                                        check_dir=False), name="specs")
+    target.mount(SPECS_URL, SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True,
+                                      check_dir=False), name="specs")
     # A mount answers only below its path; the bare address goes to its home page.
     target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
 

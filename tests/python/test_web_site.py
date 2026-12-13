@@ -111,6 +111,15 @@ def test_the_server_follows_the_links(link_specs, projects, tmp_path):
     assert client.get("/specs/gamma/index.html").status_code == 404
 
 
+def test_before_the_links_are_made_nothing_is_found(tmp_path):
+    # A fresh checkout has no web/specs: the address must answer 404, not fail.
+    server = FastAPI()
+    dashboard.mount_specs(server, tmp_path / "web")
+    client = TestClient(server)
+    assert client.get("/specs/").status_code == 404
+    assert client.get("/specs/alpha/index.html").status_code == 404
+
+
 def test_the_page_is_told_whether_there_are_specs(tmp_path, monkeypatch):
     client = TestClient(dashboard.app)
     monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path))
