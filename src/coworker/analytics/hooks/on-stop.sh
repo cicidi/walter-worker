@@ -2,7 +2,10 @@
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
-record_state stop
+# A reply that ends with a question leaves the session waiting for the user,
+# though Claude Code calls it idle. The Sessions page shows the question.
+asked=$(printf '%s' "$raw" | python3 "${0%/*}/question.py" 2>/dev/null) || asked=""
+record_state stop "$asked"
 
 # Idempotently write the closed: line (replace if present, don't append per turn).
 #

@@ -466,6 +466,70 @@ echo '[{"sessionId": "run", "pid": 7, "status": "busy"}, {"sessionId": "stopped"
     assert live._ask_claude() is None
 
 
+def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_path, monkeypatch):
+    """Claude Code calls it idle once the reply is finished; the record holds the question it ended with."""
+    now = 2_000_000_000
+    alive = {"asked": {"sessionId": "asked", "status": "idle"}, "done": {"sessionId": "done", "status": "idle"},
+             "busy": {"sessionId": "busy", "status": "busy"}}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    _live_record(folder, "asked", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha",
+                 question="Should I merge PR #76 = and restart?")
+    _live_record(folder, "done", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="")
+    _live_record(folder, "busy", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="An old one?")
+    _live_record(folder, "gone", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="Too late?")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    asked = by_id["asked"]
+    assert (asked["state"], asked["since"], asked["question"]) == ("waiting", now - 300, "Should I merge PR #76 = and restart?")
+    assert (by_id["done"]["state"], by_id["done"]["question"]) == ("idle", None)
+    assert (by_id["busy"]["state"], by_id["busy"]["question"]) == ("working", None)  # it is at work again
+    assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
+
+
+def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, tmp_path, monkeypatch):
+    now = 2_000_000_000
+    alive = {"a": {"sessionId": "a", "status": "waiting", "waitingFor": "input needed"},
+             "c": {"sessionId": "c", "status": "busy"}}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    # A turn that runs: the record has its prompt, and the choice the session has put before the user.
+    _live_record(folder, "a", state="working", since=now - 60, last=now - 5, prompts=1, cwd="/p/alpha",
+                 prompt="Which port = free?", tool="AskUserQuestion", detail="Which port? — 8099 / 8100")
+    # No prompt since the hooks were installed: the database has the last one before the last Stop.
+    _live_record(folder, "c", state="working", since=now - 60, last=now - 5, cwd="/p/alpha",
+                 tool="AskUserQuestion", detail="Not shown while it works")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    a = by_id["a"]
+    assert (a["state"], a["prompt"], a["question"]) == ("waiting", "Which port = free?", "Which port? — 8099 / 8100")
+    assert a["prompts"] == 3  # the turn it is on: two in the database and the one that runs
+    assert (by_id["c"]["state"], by_id["c"]["question"]) == ("working", None)
+
+    (folder / "a").unlink()
+    again = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert again["a"]["prompt"] == "不对，还是失败"  # injected and empty messages are not prompts
+
+
+def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypatch):
+    """A window left open and forgotten: its process runs, and it is no longer listed."""
+    now = 2_000_000_000
+    hours = 3600
+    alive = {sid: {"sessionId": sid, "status": "idle", "pid": 1, "startedAt": (now - started * hours) * 1000}
+             for sid, started in (("forgotten", 100), ("open", 100), ("old-bare", 50), ("new-bare", 47))}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    _live_record(folder, "forgotten", state="idle", since=now - 49 * hours, last=now - 49 * hours, cwd="/p/alpha")
+    _live_record(folder, "open", state="idle", since=now - 47 * hours, last=now - 47 * hours, cwd="/p/alpha")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    # No hook has written a record for the bare ones: the time they started is all that is known.
+    assert set(by_id) == {"open", "new-bare"}
+    assert by_id["open"]["state"] == "idle"  # open in its window, so it stays, however long it has been idle
+    assert "state=idle" in (folder / "forgotten").read_text(encoding="utf-8")  # the record is left as it is
+
+    # It comes back with its next event.
+    _live_record(folder, "forgotten", state="working", since=now, last=now, cwd="/p/alpha")
+    assert "forgotten" in {s["id"] for s in live.live_sessions(now=now)["sessions"]}
+
+
 def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypatch):
     """The user goes to that pane to carry on, so it comes from the process, not from the last hook event."""
     from coworker.dashboard import live
@@ -521,6 +585,9 @@ def test_the_sessions_page_watches_the_live_states():
     css = (static / "app.css").read_text(encoding="utf-8")
     assert 'api("v2/sessions/live")' in page
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
+    # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
+    assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
+    assert 's.question ? [s.question]' in page and ".is-question { white-space: normal" in css
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.

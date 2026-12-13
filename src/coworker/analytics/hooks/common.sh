@@ -59,12 +59,14 @@ escape_yaml() {
 # Events of one session can run at the same time (parallel tool calls) and the
 # last writer wins, so a count can run low until the next Stop puts it right.
 # $1 is the event: start, prompt, tool-start, tool-end, notify, stop or end.
+# With prompt, $2 is the prompt on one line; it is kept until the next one.
 # With tool-start, $2 is the tool's name and $3 what the call is for.
+# With stop, $2 is the question the reply ends with, if it ends with one.
 # Like every hook it never fails and never prints.
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   local event="$1" dir="$BASE/live" now key value
-  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail=""
+  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said=""
   local file="$dir/$SESSION_ID"
   now=$(date +%s 2>/dev/null) || return 0
   if [[ -f "$file" ]]; then
@@ -78,22 +80,24 @@ record_state() {
         tmux) tmux_name="$value" ;;
         tool) tool="$value" ;;
         detail) detail="$value" ;;
+        question) question="$value" ;;
+        prompt) said="$value" ;;
       esac
     done < "$file" 2>/dev/null
   fi
   [[ "$prompts" =~ ^[0-9]+$ ]] || prompts=0
   [[ "$tools" =~ ^[0-9]+$ ]] || tools=0
   case "$event" in
-    start) state=idle; tool=""; detail="" ;;
-    prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail="" ;;
-    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}" ;;
+    start) state=idle; tool=""; detail=""; question="" ;;
+    prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail=""; question=""; said="${2:-}" ;;
+    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question="" ;;
     tool-end) state=working ;;
     notify)
       # While Claude works, a notification means it needs the user. At the
       # prompt it is only a reminder, and the state stays as it was.
       if [[ "$old" == working || "$old" == waiting ]]; then state=waiting; else state=${old:-idle}; fi ;;
-    stop) state=idle; prompts=0; tools=0; tool=""; detail="" ;;
-    end) state=ended; tool=""; detail="" ;;
+    stop) state=idle; prompts=0; tools=0; tool=""; detail=""; question="${2:-}" ;;
+    end) state=ended; tool=""; detail=""; question="" ;;
     *) return 0 ;;
   esac
   [[ "$state" == "$old" && -n "$since" ]] || since=$now
@@ -108,9 +112,9 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\n' \
+  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\n' \
     "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" \
+    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" \
     > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }

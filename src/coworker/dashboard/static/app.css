@@ -181,8 +181,11 @@ tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
 .live-item [data-live="tmux"], .live-sub, .live-where { font-size: 0.9rem; color: var(--ink-3); }
 /* The tmux place is read as one word: it wraps whole, never in the middle. */
 .live-where, .live-item [data-live="tmux"] { white-space: nowrap; }
+.live-said { font-size: 0.9rem; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .live-sub { display: flex; justify-content: space-between; gap: 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+/* The question a session waits on is read whole, so it wraps. */
+.live-sub [data-live="doing"].is-question { white-space: normal; overflow-wrap: anywhere; color: var(--ink); }
 .live-nums { white-space: nowrap; }
 .live-item.is-closed, .live-item.is-closed strong { color: var(--ink-3); }
 [data-live="prompts"], [data-live="tool_count"] { display: inline-block; }
