@@ -352,12 +352,19 @@ def _live_record(folder, name, **fields):
     (folder / name).write_text("".join(f"{k}={v}\n" for k, v in fields.items()), encoding="utf-8")
 
 
-def test_live_sessions_add_what_happened_since_the_last_stop(db, tmp_path, monkeypatch):
+def _live_folder(tmp_path, monkeypatch, alive=None, watched=False):
+    """A folder of state records, and what Claude Code's list of running sessions answers."""
     from coworker.dashboard import live
 
     folder = tmp_path / "live"
     folder.mkdir()
     monkeypatch.setattr(live, "live_dir", lambda: folder)
+    monkeypatch.setattr(live, "running", lambda now: (alive, watched))
+    return live, folder
+
+
+def test_live_sessions_add_what_happened_since_the_last_stop(db, tmp_path, monkeypatch):
+    live, folder = _live_folder(tmp_path, monkeypatch)  # the list cannot be asked
     now = 2_000_000_000
     _live_record(folder, "a", state="working", since=now - 30, last=now - 5, turn=now - 120,
                  prompts=1, tools=3, tmux="main", cwd="/p/alpha")
@@ -380,10 +387,90 @@ def test_live_sessions_add_what_happened_since_the_last_stop(db, tmp_path, monke
     assert (fresh["prompts"], fresh["tool_count"], fresh["active_min"]) == (1, 0, None)
 
 
+def test_a_session_that_left_the_running_list_is_closed(db, tmp_path, monkeypatch):
+    """No hook fires when a process is killed; Claude Code's own list says it is gone."""
+    now = 2_000_000_000
+    live, folder = _live_folder(tmp_path, monkeypatch, alive={}, watched=True)
+    _live_record(folder, "killed", state="working", since=now - 900, last=now - 600, prompts=1, tools=4,
+                 tmux="main", cwd="/p/alpha", tool="Bash", detail="Run the tests")
+    _live_record(folder, "new", state="idle", since=now - 2, last=now - 2, cwd="/p/alpha")
+    _live_record(folder, "left", state="ended", since=now - 50, last=now - 50, cwd="/p/alpha")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    # The list was asked a moment ago and held it then, so it closed now.
+    assert (by_id["killed"]["state"], by_id["killed"]["since"], by_id["killed"]["tool"]) == ("ended", now, None)
+    assert by_id["killed"]["tool_count"] == 4 and by_id["killed"]["tmux"] == "main"
+    assert by_id["new"]["state"] == "idle"  # the list may not hold a session this new yet
+    assert (by_id["left"]["state"], by_id["left"]["since"]) == ("ended", now - 50)
+
+    # The record keeps the time, so it does not move at the next request.
+    again = {s["id"]: s for s in live.live_sessions(now=now + 30)["sessions"]}
+    assert (again["killed"]["state"], again["killed"]["since"]) == ("ended", now)
+    assert not list(folder.glob(".*")), "a half-written record was left"
+
+
+def test_a_session_found_closed_later_keeps_the_time_of_its_last_event(db, tmp_path, monkeypatch):
+    now = 2_000_000_000
+    live, folder = _live_folder(tmp_path, monkeypatch, alive={}, watched=False)  # nobody was looking
+    _live_record(folder, "killed", state="idle", since=now - 900, last=now - 600, cwd="/p/alpha")
+    (session,) = live.live_sessions(now=now)["sessions"]
+    assert (session["state"], session["since"]) == ("ended", now - 600)
+
+
+def test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded(db, tmp_path, monkeypatch):
+    now = 2_000_000_000
+    alive = {
+        "a": {"sessionId": "a", "pid": 11, "status": "waiting", "waitingFor": "input needed", "name": "Fix the build"},
+        "bare": {"sessionId": "bare", "pid": 12, "status": "busy", "cwd": "/p/beta", "name": "Photo fix"},
+    }
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
+    # The hook last saw a tool start; Claude Code says it now waits for the user.
+    _live_record(folder, "a", state="working", since=now - 300, last=now - 40, cwd="/p/alpha", tool="Bash", detail="ls")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    a = by_id["a"]
+    assert (a["state"], a["since"], a["waiting_for"], a["name"]) == ("waiting", now - 40, "input needed", "Fix the build")
+    assert (a["tool"], a["detail"]) == ("Bash", "ls")
+    bare = by_id["bare"]
+    assert (bare["state"], bare["since"], bare["project"], bare["name"]) == ("working", None, "beta", "Photo fix")
+    assert (bare["prompts"], bare["tool_count"], bare["waiting_for"]) == (0, 0, None)
+    assert sorted(p.name for p in folder.iterdir()) == ["a"]  # nothing is written for a running session
+
+
+def test_the_running_list_is_read_from_claude_code(tmp_path, monkeypatch):
+    from coworker.dashboard import live
+
+    fake = tmp_path / "claude"
+    fake.write_text("""#!/bin/sh
+[ "$1 $2" = "agents --json" ] || exit 2
+echo '[{"sessionId": "run", "pid": 7, "status": "busy"}, {"sessionId": "stopped", "state": "blocked"}, 3]'
+""", encoding="utf-8")
+    fake.chmod(0o755)
+    monkeypatch.setattr(live, "_claude", lambda: str(fake))
+    assert list(live._ask_claude()) == ["run"]  # a stopped background session has no process
+
+    fake.write_text("#!/bin/sh\necho not json\n", encoding="utf-8")
+    assert live._ask_claude() is None
+    monkeypatch.setattr(live, "_claude", lambda: None)
+    assert live._ask_claude() is None
+
+
+def test_the_running_list_is_asked_once_for_several_pages(monkeypatch):
+    from coworker.dashboard import live
+
+    asked = []
+    monkeypatch.setattr(live, "_ask_claude", lambda: asked.append(1) or {"a": {}})
+    monkeypatch.setattr(live, "_list", {"at": 0.0, "before": 0.0, "sessions": None})
+    assert live.running(1000.0) == ({"a": {}}, False)  # the first look after a long time
+    assert live.running(1001.0) == ({"a": {}}, False) and len(asked) == 1
+    assert live.running(1003.0) == ({"a": {}}, True) and len(asked) == 2
+
+
 def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatch):
     from coworker.dashboard import live
 
     monkeypatch.setattr(live, "live_dir", lambda: tmp_path / "never-made")
+    monkeypatch.setattr(live, "running", lambda now: (None, False))
     r = TestClient(app).get("/api/v2/sessions/live")
     assert r.status_code == 200 and r.json()["sessions"] == []
 
@@ -395,4 +482,10 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'api("v2/sessions/live")' in page
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
-    assert "@media (prefers-reduced-motion: reduce) { .live-dot { animation: none; } }" in css
+    # Every movement has its keyframes, and none plays for a user who asked for less motion.
+    moves = {"is-new": "live-enter", "is-changed": "live-flash", "is-fresh": "live-fresh",
+             "is-bumped": "live-bump", "is-leaving": "live-leave"}
+    still = css.split("@media (prefers-reduced-motion: reduce) { .live-dot")[1].split("}")[0]
+    for cls, frames in moves.items():
+        assert f'"{cls}"' in page and f"animation: {frames} " in css and f"@keyframes {frames} " in css
+        assert f".{cls}" in still
