@@ -402,3 +402,55 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
     _run_hook("on-user-prompt.sh", {"session_id": "s1", "prompt": "next"}, home, tmp_path)
     state = _live(home)
     assert (state["tool"], state["detail"]) == ("", "")  # a new turn has called no tool yet
+
+
+def _question(reply) -> str:
+    proc = subprocess.run(
+        ["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
+        text=True, capture_output=True, timeout=30, check=True,
+    )
+    return proc.stdout.rstrip("\n")
+
+
+def test_a_reply_that_ends_with_a_question_gives_the_question():
+    """Claude Code calls such a session idle; the page shows it waiting for the user, with the question."""
+    assert _question("Both checks passed.\n\nShould I merge\nPR #76 and PR #77?") == "Should I merge PR #76 and PR #77?"
+    assert _question("改好了。\n\n要不要我合并 PR #76，然后重启服务？") == "要不要我合并 PR #76，然后重启服务？"
+    assert _question("Done.\n\n**Want me to push it?**  \n") == "**Want me to push it?**"
+    # The answers to choose from can follow the question as a list.
+    assert _question("Two ways.\n\nWhich one do you want?\n\n- the fast one\n- the safe one") == "Which one do you want?"
+    assert _question("Which one do you want?\n1. the fast one\n2. the safe one") == "Which one do you want?"
+    assert _question("Next:\n\n- Merge it?") == "- Merge it?"
+    # A long paragraph keeps its end, where the question is, on one line.
+    long = _question("word " * 100 + "shall I go on?")
+    assert len(long) == 300 and long.startswith("…") and long.endswith("shall I go on?")
+
+
+def test_a_reply_that_reports_gives_no_question():
+    assert _question("Why did it fail? The port was taken.\n\nFixed and verified.") == ""
+    assert _question("Done:\n\n- tests pass\n- lint is clean") == ""
+    assert _question("") == "" and _question(None) == ""
+    proc = subprocess.run(["python3", str(HOOKS / "question.py")], input="not json", text=True, capture_output=True)
+    assert (proc.returncode, proc.stdout.strip()) == (0, "")
+
+
+def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    payload = {"session_id": "s1", "prompt": "yes", "cwd": str(tmp_path),
+               "last_assistant_message": "All merged.\n\nShall I restart\nthe service = now?"}
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    _run_hook("on-stop.sh", payload, home, tmp_path)
+    state = _live(home)
+    assert (state["state"], state["question"]) == ("idle", "Shall I restart the service = now?")
+
+    # A reminder at the prompt leaves it; the answer removes it.
+    env = {**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}
+    subprocess.run(["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
+                   env=env, cwd=str(tmp_path), capture_output=True, timeout=60)
+    assert _live(home)["question"] == "Shall I restart the service = now?"
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    assert _live(home)["question"] == ""
+
+    _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Restarted."}, home, tmp_path)
+    assert (_live(home)["state"], _live(home)["question"]) == ("idle", "")

@@ -9,6 +9,11 @@ No hook fires when a session's process is killed, so the records are checked
 against Claude Code's own list of running sessions (`claude agents --json`).
 A session the list no longer holds is closed, and the list's state replaces
 the one the events led to.
+
+Two things the list does not say are added. A session whose reply ended with a
+question is waiting for the user, though Claude Code calls it idle. And a
+session left open with no event for two days is taken as closed: it is a
+window that was forgotten, and it is no longer listed.
 """
 
 from __future__ import annotations
@@ -23,7 +28,7 @@ from pathlib import Path
 
 from . import queries_v2
 
-RECENT_S = 24 * 3600  # a record with no event for this long is no longer listed
+RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
 LIST_S = 2  # the list is asked at most this often, however many pages are open
 WATCHED_S = 10  # the list was asked this recently: a session that left it closed just now
@@ -143,29 +148,37 @@ def _close(path: Path, record: dict[str, str], since: int) -> None:
 
 
 def live_sessions(now: float | None = None) -> dict:
-    """Every session that is running or had an event in the last day: its state and its totals so far.
+    """Every session that had an event in the last two days: its state and its totals so far.
 
     A record counts the prompts and tool calls since the last Stop, and the
     database holds everything up to that Stop, so the two are added. Active
     time grows with the turn that is running. A running session no hook has
-    written a record for is listed with the state Claude Code gives it.
+    written a record for is listed with the state Claude Code gives it, and
+    the time it started stands for its last event.
     """
     now = time.time() if now is None else now
     try:
         paths = [p for p in live_dir().iterdir() if not p.name.startswith(".")]
     except OSError:
         paths = []  # no hook has written a record yet
-    records, files = {}, {}
+    records, files, silent = {}, {}, set()
     for path in paths:
         try:
             record = _read(path)
         except OSError:
             continue  # replaced or removed while it was being read
-        if record.get("state") and now - _int(record.get("last")) <= RECENT_S:
+        if not record.get("state"):
+            continue
+        if now - _int(record.get("last")) <= RECENT_S:
             records[path.name], files[path.name] = record, path
+        else:
+            silent.add(path.name)
     alive, watched = running(now)
     for sid, entry in (alive or {}).items():
-        if sid not in records:
+        if sid in records or sid in silent:
+            continue
+        started = _int(entry.get("startedAt")) / 1000  # Claude Code gives it in milliseconds
+        if not started or now - started <= RECENT_S:
             records[sid] = {"state": STATUS.get(entry.get("status"), "unknown"), "cwd": entry.get("cwd") or ""}
     totals = queries_v2.session_totals(list(records))
     sessions = []
@@ -187,6 +200,9 @@ def live_sessions(now: float | None = None) -> dict:
             # Otherwise the last event is the latest it is known to have run.
             state, since = "ended", int(now) if watched else last
             _close(files[sid], record, since)
+        question = record.get("question") or None
+        if state == "idle" and question:
+            state = "waiting"  # the reply ended with a question; since is when it was asked
         db = totals.get(sid, {})
         active = db.get("duration_min")
         turn = _int(record.get("turn"))
@@ -201,6 +217,7 @@ def live_sessions(now: float | None = None) -> dict:
             "tmux": entry.get("tmux") or record.get("tmux") or None,
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
+            "question": question if state == "waiting" else None,
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "project": db.get("project") or Path(record.get("cwd") or "").name or None,

@@ -231,11 +231,13 @@ function watchLive(root) {
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";
-      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for].join("\n") : "";
+      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       // A running session no hook has recorded has no last event, and nothing is known of its turn.
-      el.replaceChildren(...(!open ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
+      // A question is read whole, so it may take several lines; the rest keeps to one.
+      el.classList.toggle("is-question", open && !!s.question);
+      el.replaceChildren(...(!open ? [] : s.question ? [s.question] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
     } else if (field === "active_min") {
