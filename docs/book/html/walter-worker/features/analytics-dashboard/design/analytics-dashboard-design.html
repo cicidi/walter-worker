@@ -121,6 +121,33 @@
 <td>Whether there are spec pages to link to</td>
 </tr>
 </tbody></table></div>
+<p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Message</th>
+<th>Prompt?</th>
+</tr></thead><tbody>
+<tr>
+<td>Typed text, also when it was sent while Claude was working</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill started with a request, shown as it was typed: <code>/loop 15 min check the dashboard</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Text the user pasted, shown without the marks Claude Code puts around it</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill without a request, or a setting such as <code>/model</code></td>
+<td>no; Insights counts commands on their own</td>
+</tr>
+<tr>
+<td>The summary after a compaction, notices of finished tasks, output of local commands</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<p>In an opened session&#x27;s timeline these last messages carry the mark &quot;system&quot;, the user&#x27;s words &quot;you&quot;, and Claude&#x27;s &quot;agent&quot;.</p>
 <p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
@@ -140,7 +167,7 @@
 </tr>
 <tr>
 <td><code>/api/sessions/{id}/timeline</code></td>
-<td>Messages, tool calls, and file operations merged in time order</td>
+<td>Messages, tool calls, and file operations merged in time order; <code>prompt</code> holds the user&#x27;s own words and is null for every other event</td>
 </tr>
 <tr>
 <td><code>/api/sessions/{id}/messages</code>, <code>/api/activity</code>, <code>/api/tool-sessions</code>, <code>/api/skill-sessions</code></td>
@@ -603,6 +630,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> says which messages are prompts</td>
 </tr>
 </tbody></table></div>
       </div>

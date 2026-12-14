@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-J — The user's own words
+
+One rule for what counts as a prompt (DSGN-C), in `src/coworker/analytics/prompts.py`, read by the Session history, the Overview, Insights, the Live page, and the timeline. The importer also stores what the user typed while Claude was working, which a transcript holds as an attachment (`_queued_prompt` in `auto_import.py`).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `TestWhatTheUserSaid` in `tests/python/test_dashboard_v2.py` and `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` in `tests/python/test_auto_import.py` pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-J added |

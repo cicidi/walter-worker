@@ -1248,6 +1248,29 @@ def test_import_claude_jsonl_stores_typed_prompt_string(auto_db, tmp_path):
     assert [(r["type"], r["content"]) for r in rows] == [("user", "合并吧，然后重装")]
 
 
+def test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked(auto_db, tmp_path):
+    """A prompt sent during a turn is an attachment, not a "user" entry. Notices and other agents' messages are too."""
+    from coworker.analytics.auto_import import import_claude_jsonl
+
+    def queued(prompt, kind="human", mode="prompt"):
+        return {"type": "attachment", "timestamp": "2025-01-01T10:00:05", "attachment": {
+            "type": "queued_command", "prompt": prompt, "commandMode": mode, "origin": {"kind": kind}}}
+
+    d = tmp_path / "p"
+    d.mkdir()
+    f = _make_jsonl(d / "s1.jsonl", [
+        _typed("start"), queued("also check the spec"),
+        queued([{"type": "text", "text": "see this"}, {"type": "image", "source": {}}]),
+        queued("<task-notification>x</task-notification>", "task-notification", "task-notification"),
+        queued("from another agent", "peer"),
+    ])
+    import_claude_jsonl(f, auto_db)
+    import_claude_jsonl(f, auto_db)  # the Stop hook imports again after every reply
+
+    rows = auto_db.execute("SELECT type, content FROM messages WHERE session_id='s1' ORDER BY seq").fetchall()
+    assert [tuple(r) for r in rows] == [("user", "start"), ("user", "also check the spec"), ("user", "see this")]
+
+
 def test_import_claude_jsonl_typed_prompt_without_prompt_source(auto_db, tmp_path):
     """Older transcripts carry no promptSource; a non-meta string is the user's."""
     from coworker.analytics.auto_import import import_claude_jsonl
