@@ -24,7 +24,7 @@ Most cases below run the real script against a temporary home directory, with `g
 | **TST-G** | PRD-D | A destination symlinked back to the source does not abort the install or claim source files | `test_install.bats` "a skill directory symlinked back to the source does not abort the install" |
 | **TST-H** | PRD-E | `init` is always installed as a command | `test_install.bats` "always installs the core init skill" |
 | **TST-I** | PRD-F | Every shipped hook is registered, and a second run adds none | `test_install.bats` "no shipped on-* hook is left unregistered", "registers the session summary on SessionEnd, not on Stop", "does not add a second SessionEnd hook when one is present" |
-| **TST-J** | PRD-G | A path claimed earlier and no longer produced is removed; a path never claimed is left alone | `test_install.bats` "retires a path an earlier install claimed and this one does not", "leaves a skill this installer never wrote alone" |
+| **TST-J** | PRD-G | A path claimed earlier and no longer produced is removed; a path never claimed is left alone | `test_install.bats` "retires a path an earlier install claimed and this one does not", "leaves a skill this installer never wrote alone", "a claimed link that became a folder is not pruned with the folder" |
 | **TST-K** | PRD-H | A second identical run skips every up-to-date file, and answering "None" keeps installed commands | `test_install.bats` "skips already up-to-date skills", "skipping skills does not retire the ones already installed", "a second install keeps the CLAUDE.md the first install created" |
 | **TST-L** | PRD-I | Update resolves the mode from the manifest and reuses the recorded selection without asking | `test_update.bats` "resolves the install mode from the manifest, not coworker.yaml", "update reuses the recorded skill selection instead of re-asking" |
 | **TST-M** | PRD-J | Uninstall aborts without confirmation, refuses a version-1 manifest, keeps the user's files, and preserves analytics data | `test_uninstall.bats` "aborts without confirmation", "refuses to remove files from a pre-schema_version manifest", "uninstall keeps the user's own CLAUDE.md and their own hooks", "preserves analytics data it claims to preserve", "uninstall keeps the user's data in ~/.coworker" |
@@ -66,3 +66,4 @@ All cases must pass; the threshold is 100%. A failing case blocks a merge, becau
 | 0.4 | 2026-11-24 | TST-I cites the tests PR #22 renamed; the compound-hook test is gone |
 | 0.5 | 2026-12-13 | TST-E covers `import-skills/` (ARD-F) |
 | 0.6 | 2026-12-14 | TST-E covers a link whose source has moved |
+| 0.7 | 2026-12-14 | TST-J covers a claimed link that became a folder |

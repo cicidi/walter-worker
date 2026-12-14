@@ -1010,6 +1010,10 @@ try:
         for _p in _prev.get('files', []):
             if _p in _current or not os.path.lexists(_p):
                 continue
+            # Claimed as a link before, a folder of copies now: the files in it
+            # are claimed one by one, so removing the folder would remove them.
+            if any(_c.startswith(_p + os.sep) for _c in _current):
+                continue
             try:
                 if os.path.isdir(_p) and not os.path.islink(_p):
                     shutil.rmtree(_p)

@@ -175,6 +175,18 @@ SKEOF
   [ -f "$HOME/.cursor/skills/tdd/SKILL.md" ]
 }
 
+@test "a claimed link that became a folder is not pruned with the folder" {
+  mkdir -p "$SUPERLAB/import-skills" "$HOME/.cursor/skills"
+  ln -s "$SUPERLAB/skills/tdd" "$HOME/.cursor/skills/tdd"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -L "$HOME/.cursor/skills/tdd" ]
+  mv "$SUPERLAB/skills/tdd" "$SUPERLAB/import-skills/tdd"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.cursor/skills/tdd/SKILL.md" ]
+}
+
 @test "finds the-super-lab in the <name>-worktrees layout (#57)" {
   mkdir -p "$HOME/project/the-super-lab-worktrees"
   mv "$SUPERLAB" "$HOME/project/the-super-lab-worktrees/the-super-lab"
