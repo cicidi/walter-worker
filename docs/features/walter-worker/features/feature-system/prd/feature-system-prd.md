@@ -48,6 +48,7 @@ As a developer who used walter-worker before the rename, I want my initiatives t
 | **PRD-K** | Claude cannot change files or commit in a checkout that has no feature. The refusal says how to give it one. |
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
 | **PRD-M** | An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first. |
+| **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
 
 ## Out of Scope
 
@@ -66,3 +67,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.3 | 2026-11-24 | Review fixes: PRD-H names the project catalog; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | PRD-I: marker migration and removal point (ARD-F) |
 | 0.5 | 2026-12-14 | PRD-K to PRD-M: the feature gate and the handoff (ARD-G) |
+| 0.6 | 2026-12-14 | PRD-N: the fixed facts (ARD-H) |

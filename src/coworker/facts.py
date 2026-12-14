@@ -1,0 +1,153 @@
+"""What a new session needs and a handoff does not repeat (SDD ARD-DD, PIPE-H-M).
+
+Where the code is, who is involved, what the work depends on, which documents
+there are and what was decided last. All of it is read when the session starts,
+so it cannot be out of date; people and dependencies come from the feature
+record. A part that cannot be read is left out.
+"""
+from __future__ import annotations
+
+import os
+import re
+import subprocess
+from pathlib import Path
+
+from .config import load_feature, load_project_catalog
+
+LIMIT = 3000        # characters given to a session
+DECISIONS = 5
+FILES = 14
+TYPES = ("prd", "proposal", "design", "synthesis", "spec", "decision-history", "judgment-log", "impl-plan", "test-plan")
+DATE = re.compile(r"\d{4}-\d\d-\d\d")
+
+
+def _git(root: str | Path, *args: str) -> str:
+    try:
+        r = subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, timeout=3)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return r.stdout.strip() if r.returncode == 0 else ""
+
+
+def main_folder(root: str | Path) -> Path:
+    """The original checkout of the repo `root` is in, or `root` itself outside git."""
+    common = _git(root, "rev-parse", "--path-format=absolute", "--git-common-dir")
+    return Path(common).parent if common.endswith("/.git") else Path(root)
+
+
+def checkout(root: str) -> list[str]:
+    branch = _git(root, "branch", "--show-current")
+    if not branch:
+        return [f"- This folder: {root} (no git branch checked out)"]
+    state = [f"branch {branch}"]
+    changed = len(_git(root, "status", "--porcelain").splitlines())
+    state.append(f"{changed} files not committed" if changed else "nothing uncommitted")
+    default = _git(root, "symbolic-ref", "--short", "refs/remotes/origin/HEAD") or "origin/master"
+    counts = _git(root, "rev-list", "--left-right", "--count", f"HEAD...{default}").split()
+    if len(counts) == 2:
+        state.append(f"{counts[0]} commits ahead of and {counts[1]} behind {default} at the last fetch")
+    lines = [f"- This checkout: {root}; " + "; ".join(state)]
+    main = main_folder(root)
+    if str(main) != root:
+        lines.append(f"- Main checkout of this repo: {main}")
+    last = _git(root, "log", "-3", "--format=%h %cs %s")
+    if last:
+        lines.append("- Last commits: " + "; ".join(x[:110] for x in last.splitlines()))
+    return lines
+
+
+def project_path(name: str, root: str, catalog: dict[str, str]) -> str:
+    """Where a project's code is, or "" when no place is known."""
+    home = Path.home() / "project"
+    main = main_folder(root)
+    for path in (catalog.get(name), main if main.name == name else None,
+                 home / f"{name}-worktrees" / name, home / name):
+        if path and Path(path).is_dir():
+            return str(path)
+    return ""
+
+
+def docs_folder(feature: str, root: str) -> Path | None:
+    """docs/features/**/<feature>, the one nearest the top."""
+    level = [Path(root) / "docs" / "features"]
+    while level:
+        below = []
+        for folder in level:
+            try:
+                below += sorted(e for e in folder.iterdir() if e.is_dir() and e.name != "raw")
+            except OSError:
+                continue
+        for folder in below:
+            if folder.name == feature:
+                return folder
+        level = below
+    return None
+
+
+def documents(folder: Path) -> list[str]:
+    found = []
+    for kind in TYPES:
+        # The main document of a type has the shortest name; its parts add to it.
+        found += sorted((f"{kind}/{p.name}" for p in (folder / kind).glob("*.md")), key=lambda n: (len(n), n))
+    other = sorted(str(p.relative_to(folder)) for p in folder.rglob("*.md"))
+    return found + [n for n in other if n not in found and not n.startswith(("raw/", "features/"))]
+
+
+def state_notes(root: str) -> list[str]:
+    """The two newest notes about the state of the work, from before it was kept in the tracker."""
+    notes = [p for p in (Path(root) / "docs" / "state").glob("*.md") if p.name != "INDEX.md"]
+    return [str(p) for p in sorted(notes, key=lambda p: p.stat().st_mtime, reverse=True)[:2]]
+
+
+def decisions(config, folder: Path | None) -> list[str]:
+    """The latest decisions of the record and of the Decision Log, newest first."""
+    rows = [(d.date, f"{d.date} {d.decision}" + (f" — {d.rationale}" if d.rationale else ""))
+            for d in (config.decisions if config else [])]
+    for path in [*folder.glob("decision-history/*.md"), *folder.glob("judgment-log/*.md")] if folder else []:
+        in_log = False
+        for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.startswith("## "):
+                in_log = bool(re.match(r"## (Decision|Judgment) Log", line))
+            elif in_log and line.startswith("|") and "~~" not in line and (date := DATE.search(line)):
+                cells = [c.strip().strip("*") for c in line.strip("|").split("|")]
+                said = [c for c in cells[1:] if c != date[0]]
+                rows.append((date[0], f"{date[0]} {cells[0]}: {max(said, key=len, default='')}"))
+    rows.sort(key=lambda r: r[0], reverse=True)
+    return [" ".join(text.split())[:220] for _, text in rows[:DECISIONS]]
+
+
+def facts(feature: str, root: str) -> str:
+    config = load_feature(feature)
+    try:
+        catalog = {p.name: p.local_path for p in load_project_catalog().projects}
+    except Exception:  # a catalog that cannot be read only costs the paths it holds
+        catalog = {}
+    lines = [f"Fixed facts of the feature {feature}, read just now from git, the feature record and the documents:"]
+    lines += checkout(root)
+    if config and config.projects:
+        lines.append("- Projects: " + "; ".join(
+            f"{p.name} ({p.role}) at {project_path(p.name, root, catalog) or 'a place that is not known'}"
+            for p in config.projects))
+    if config:
+        for label, entries in (("People", config.people), ("Depends on", config.dependencies)):
+            text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in entries)
+            option = "--add-person \"name|role\"" if label == "People" else "--add-dependency \"name|what for\""
+            lines.append(f"- {label}: " + (text or f"none recorded. When you learn of one: coworker feature edit {feature} {option}"))
+    folder = docs_folder(feature, root)
+    if folder:
+        names = documents(folder)
+        more = f", and {len(names) - FILES} more" if len(names) > FILES else ""
+        lines.append(f"- Documents in {folder}: " + (", ".join(names[:FILES]) + more if names else "none yet"))
+    notes = state_notes(root)
+    if notes:
+        lines.append("- Newest state notes: " + ", ".join(notes))
+    last = decisions(config, folder)
+    if last:
+        lines.append("- Latest decisions:\n" + "\n".join("  - " + d for d in last))
+    text = "\n".join(lines)
+    return text if len(text) <= LIMIT else text[:LIMIT].rstrip() + f"… (cut; all of it: coworker feature facts {feature})"
+
+
+def memory_project(root: str) -> str:
+    """The project name notes are kept under: one name for a repo and all its worktrees."""
+    return main_folder(root).name if os.path.isdir(root) else Path(root).name

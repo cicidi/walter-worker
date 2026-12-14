@@ -77,6 +77,10 @@
 <td><code>list</code> prints every feature with its status and marks the one active in the project. A record file that cannot be read appears as a row whose description is <code>[error: ...]</code>, and the command still succeeds. <code>show</code> prints the record as YAML; it accepts <code>-p DIR</code> but ignores it. Neither changes a record or a project file. Both create the empty folder <code>~/.coworker/features/</code> when neither it nor the old <code>initiatives/</code> folder exists, even when the name is invalid (<a class="id-ref" href="#QUES-I">QUES-I</a>). Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-G">PRD-G</a>.</td>
 </tr>
 <tr>
+<td><code>facts NAME [-p DIR]</code></td>
+<td>See <a class="id-ref" href="#DSGN-I">DSGN-I</a>.</td>
+</tr>
+<tr>
 <td><code>remove NAME [-p DIR] [--force]</code></td>
 <td>See <a class="id-ref" href="#DSGN-E">DSGN-E</a>.</td>
 </tr>
@@ -108,6 +112,10 @@
 <p>The rules are PIPE-H-L in the same part. <code>coworker handoff show</code> prints what a new session reads, <code>auto</code> writes the handoff a closed session owes, and <code>sweep</code> does so for killed sessions. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a>.</p>
 <p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With no single match nothing is written.</p>
 <p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>.</p>
+<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
+<p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a>.</p>
+<p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked.</p>
+<p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -286,6 +294,11 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a> and <a class="id-ref" href="#DSGN-H">DSGN-H</a>: the feature gate and the handoff; <code>activate --create</code> (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-G">ARD-G</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the fixed facts, one name for notes (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-H">ARD-H</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
