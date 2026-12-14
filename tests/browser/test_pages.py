@@ -490,6 +490,29 @@ def test_the_file_tree_opens_down_to_a_file(page, board):
     expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
 
 
+def test_a_folder_an_agent_listed_still_opens(page, board):
+    """Reading the project's own folder made the whole project one closed line."""
+    from coworker.dashboard import queries_v2
+    conn = queries_v2.get_db()
+    conn.executemany("INSERT INTO file_ops (session_id, call_id, op, path, project, seq, ts) VALUES ('alpha-1', ?, 'read', ?, 'alpha', 9, '')",
+                     [("dir-1", "/p/alpha"), ("dir-2", "/p/alpha/src")])
+    conn.commit()
+    conn.close()
+    go(page, board, "files", "Files")
+    page.locator(".tree .disc-btn").filter(has_text="alpha").click()
+    page.locator(".tree .disc-btn").filter(has_text="src/").click()
+    expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
+
+
+def test_installed_skills_nobody_used_are_named(page, board):
+    for name, file in (("spare", "SKILL.md"), ("feature", "SKILL.md"), ("not-a-skill", "notes.md")):
+        folder = board.home / ".claude" / "skills" / name
+        folder.mkdir(parents=True)
+        (folder / file).write_text("x")
+    go(page, board, "tools")
+    expect(section(page, "skills")).to_contain_text("1 installed skills were never used, in any session on record: spare.")
+
+
 def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
     go(page, board, "projects", "Projects")
     line = row(page.locator("#main"), "oldies")

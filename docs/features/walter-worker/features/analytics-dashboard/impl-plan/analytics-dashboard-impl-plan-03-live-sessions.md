@@ -150,7 +150,7 @@ Depends on: nothing. Blocks: IMPL-CK.
 
 Verify: `tests/python/test_dashboard_v2.py` `test_a_skill_counts_when_it_is_typed_and_once_when_resumed` passes, and the counts of the skills typed most equal a count in the transcripts.
 
-Status: done 2026-12-13 (PR #82)
+Status: done 2026-12-13 (PR #82); the skills never used, the average time, and the folders of the Files page done 2026-12-14
 
 ## IMPL-CK — See this feature's own progress
 
@@ -210,3 +210,4 @@ Status: done 2026-12-14 (PR #85)
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |

@@ -499,6 +499,8 @@ def _family(tool: str) -> str:
         if server[:half] + "_" + server[:half] == server:  # plugin_playwright_playwright
             server = server[:half]
         return "MCP: " + server
+    if tool.startswith("MCP:"):  # Cursor writes "MCP:search_code"
+        return "MCP: server not recorded"
     if tool.startswith(("github_", "memory-graph_")):
         return "MCP: " + tool.split("_", 1)[0]
     return "Built-in"
@@ -509,7 +511,8 @@ _COMMAND = re.compile(r"\s*(?:<command-message>.*?</command-message>\s*)?<comman
 
 def _installed_skills() -> set[str]:
     try:
-        return {p.name for p in (Path.home() / ".claude" / "skills").iterdir() if p.is_dir()}
+        return {p.name for p in (Path.home() / ".claude" / "skills").iterdir()
+                if (p / "SKILL.md").is_file()}
     except OSError:
         return set()
 
@@ -561,7 +564,7 @@ def tools(f: Filters) -> dict:
     try:
         rows = _rows(conn, f"""
             SELECT tc.tool, COUNT(*) AS calls, COUNT(DISTINCT tc.session_id) AS sessions,
-                   ROUND(AVG(tc.duration_ms)) AS avg_ms, MAX(tc.duration_ms) AS max_ms,
+                   ROUND(AVG(NULLIF(tc.duration_ms, 0))) AS avg_ms, MAX(tc.duration_ms) AS max_ms,
                    SUM(tc.is_error IS NOT NULL) AS known, COALESCE(SUM(tc.is_error), 0) AS errors,
                    MAX(tc.ts) AS last_used
             FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE {w}
@@ -570,7 +573,9 @@ def tools(f: Filters) -> dict:
             r["family"] = _family(r["tool"])
             r["rate"] = _rate(r["errors"], r["known"])
         skills = _skills(conn, w, p)
-        return {"tools": rows, "skills": skills}
+        # Over all time, whatever the filter: a skill is spare when nothing ever used it.
+        idle = _installed_skills() - {s["skill"] for s in _skills(conn, "1=1", [])}
+        return {"tools": rows, "skills": skills, "never_used": sorted(idle)}
     finally:
         conn.close()
 
