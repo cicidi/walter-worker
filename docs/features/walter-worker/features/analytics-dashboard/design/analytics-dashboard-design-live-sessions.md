@@ -259,6 +259,8 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
+No test touches the developer's own files. `tests/conftest.py` gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer's open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.
+
 ## DSGN-CQ — Files as tiles, progress as bars
 
 A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
@@ -388,3 +390,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.23 | 2026-12-14 | DSGN-CO: the median time of a tool |
 | 0.24 | 2026-12-14 | DSGN-CW: the model of a turn |
 | 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
+| 0.26 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
