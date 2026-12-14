@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Design: live sessions and spec progress · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-core-prd.html">Core CLI &amp; Initiative System PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-dashboard-prd.html">Dashboard PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-knowledge-skill-prd.html">Knowledge Skill PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/ai-coworker-prd.html">walter-worker PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.html">Decision Record — 2025-04-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.html">Decision Record — 2026-03-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.html">Decision Record — 2026-05-01</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.html">Decision Record — 2026-05-06</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.html">Decision Record — 2026-06-11</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-12-feat-add-opencode-context-injection-initiativema-decision.html">Decision Record — 2026-06-12</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.html">Decision Record — 2026-06-16</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-23-chore-remove-self-strain-decision.html">Decision Record — 2026-06-23</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.html">Decision Record — 2026-06-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.html">Decision Record — 2026-06-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.html">Decision Record — 2026-07-02</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.html">Decision Record — 2026-07-07</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.html">Decision Record — 2026-07-08</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.html">Decision Record — 2026-07-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.html">Decision Record — 2026-07-13</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.html">Decision Record — 2026-07-17</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.html">Decision Record — 2026-07-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-fixdashboard-restore-original-css-420442-line-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/unknown-remove-budget-related-features-from-prd-budget-fl-decision.html">Decision Record — unknown</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../design/ai-coworker-design.html">walter-worker Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-dashboard-superpowers.html">Analytics Listener + Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-listener-design.html">Analytics Listener — Design Document</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-core-architecture-design.html">Core Architecture Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-feature-tracker.html">Feature Tracker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-planning-hub.html">Planning Hub</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-09-25-deletion-list.html">Deletion List — 2026-09-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2-advocate.html">Advocate report: harness loop, batch 2</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2.html">Research: harness loop, batch 2 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3-advocate.html">Advocate report: harness loop, batch 3</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3.html">Research: harness loop, batch 3 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4-advocate.html">Advocate report: harness loop, batch 4</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4.html">Research: harness loop, batch 4 (config writes that can lose data)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5-advocate.html">Advocate report: harness loop, batch 5 (memory pointer in the SessionStart hook)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5.html">Research: harness loop, batch 5 (memory is written every session and never read)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6-advocate.html">Advocate report: harness loop, batch 6</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6.html">Research: harness loop, batch 6 (uninstall leaves MCP servers; the record is written in place; lint on tests)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7-advocate.html">Advocate report: harness loop, batch 7</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7.html">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json-advocate.html">Advocate report: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json.html">Research: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap-advocate.html">Advocate report: community-practices gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap.html">Community Claude Code practices vs walter-worker — gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/2026-06-12-initiative-project-level-design.html">Initiative — Global to Project-Level Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/ai-coworker-spec.html">walter-worker Technical Specification</a></li><li class="tree-leaf"><a class="tree-link" href="../../../state/2026-07-26-decision-timeline.html">Decision Timeline — walter-worker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/acceptance.html">Analytics Dashboard — Acceptance Review</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/report.html">Acceptance Report — Analytics Dashboard</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ai-coworker-test-plan.html">walter-worker Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design.html">analytics-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd-live-sessions.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd.html">Analytics Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history.html">Analytics Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design-live-sessions.html" aria-current="page"><span class="tree-ord">3</span>Analytics Dashboard — Design: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-session-page.html">Analytics Dashboard — Design: Session Page</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design.html">Analytics Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html">Analytics Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan: live sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan.html">Analytics Dashboard — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/prd/analytics-listener-prd.html"><span class="tree-ord">1</span>Analytics Listener — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/decision-history/analytics-listener-decision-history.html"><span class="tree-ord">2</span>Analytics Listener — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html"><span class="tree-ord">3</span>Analytics Listener — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html"><span class="tree-ord">4</span>Analytics Listener — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/test-plan/analytics-listener-test-plan.html"><span class="tree-ord">5</span>Analytics Listener — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../core-cli/design/core-cli-design.html">core-cli</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../core-cli/prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../feature-system/design/feature-system-design.html">feature-system</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../feature-system/prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html">setup-deploy</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/prd/setup-deploy-prd.html"><span class="tree-ord">1</span>Setup and Deploy — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/decision-history/setup-deploy-decision-history.html"><span class="tree-ord">2</span>Setup and Deploy — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html"><span class="tree-ord">3</span>Setup and Deploy — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/impl-plan/setup-deploy-impl-plan.html"><span class="tree-ord">4</span>Setup and Deploy — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/test-plan/setup-deploy-test-plan.html"><span class="tree-ord">5</span>Setup and Deploy — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>walter-worker</span> / <span>features</span> / <span>analytics-dashboard</span> / <span>design</span> / <span>Analytics Dashboard — Design: live sessions and spec progress</span></nav>
+    <article class="doc" data-doc="walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-sessions">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Analytics Dashboard — Design: live sessions and spec progress</h1>
+        <p class="source">Canonical: docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--design-live-sessions-and-spec-progress">Analytics Dashboard — Design: live sessions and spec progress</h2>
+<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>, refers to the entry file.</p>
+<p><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="#DSGN-CG">DSGN-CG</a> describe behavior that is built. <a class="id-ref" href="#DSGN-CH">DSGN-CH</a> to <a class="id-ref" href="#DSGN-CL">DSGN-CL</a> and <a class="id-ref" href="#DSGN-CN">DSGN-CN</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a> describe behavior that the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a> builds next; its task list says which of it is done.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Hook</td>
+<td>A script Claude Code runs when a named event happens in a session, such as the end of a turn</td>
+</tr>
+<tr>
+<td>State record</td>
+<td>One small file per session in <code>~/.coworker/analytics/live/</code>, replaced by the hooks at every event</td>
+</tr>
+<tr>
+<td>Running list</td>
+<td>What <code>claude agents --json</code> prints: the sessions whose process is alive, with Claude Code&#x27;s own state for each</td>
+</tr>
+<tr>
+<td>Board</td>
+<td>The part of the Live page that shows the running sessions</td>
+</tr>
+<tr>
+<td>Turn</td>
+<td>One prompt from the user and everything Claude does before it stops</td>
+</tr>
+<tr>
+<td>Checkout</td>
+<td>One working folder of a git repository. A repository can have several, called worktrees, each on its own branch</td>
+</tr>
+<tr>
+<td>Spec folder</td>
+<td>The folder of one feature below <code>docs/features/</code> that holds its document folders, such as <code>prd/</code> and <code>design/</code></td>
+</tr>
+<tr>
+<td>Document type</td>
+<td>One of <code>prd</code>, <code>design</code>, <code>impl-plan</code>, <code>test-plan</code>, <code>decision-history</code>; a research feature uses <code>proposal</code>, <code>synthesis</code>, <code>judgment-log</code>, <code>monitoring-plan</code>, <code>verification</code> instead</td>
+</tr>
+</tbody></table></div>
+<h3 id="DSGN-CA"><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h3>
+<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds three links to each page as it sends it: Home, Specs, and Dashboard, in the lower right corner of the window. An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a>.</p>
+<h3 id="DSGN-CB"><a class="id-ref" href="#DSGN-CB">DSGN-CB</a> — Where the live data comes from</h3>
+<p>Four sources are joined for each session. No source alone is enough, and the table says what each one adds.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Source</th>
+<th>What it gives</th>
+<th>Why the others do not have it</th>
+</tr></thead><tbody>
+<tr>
+<td>State record</td>
+<td>What happened last: the tool that runs, the user&#x27;s last prompt, how the last reply ended, when the state began</td>
+<td>The running list has only a one-word state</td>
+</tr>
+<tr>
+<td>Running list</td>
+<td>Whether the process is alive, the session&#x27;s name, Claude Code&#x27;s own state</td>
+<td>No hook runs when a terminal is killed</td>
+</tr>
+<tr>
+<td>tmux</td>
+<td>The window and pane the process is in now</td>
+<td>A session can be moved after its last event</td>
+</tr>
+<tr>
+<td>Analytics database</td>
+<td>Totals up to the end of the last turn, and the last prompt and reply when the state record lacks them</td>
+<td>The state record counts only the turn that runs</td>
+</tr>
+</tbody></table></div>
+<p>A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CA">ARD-CA</a>). The page asks for the states every three seconds and redraws the clocks every second. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a>, and answers <a class="id-ref" href="analytics-dashboard-design.html#QUES-O">QUES-O</a> of the entry design.</p>
+<h3 id="DSGN-CC"><a class="id-ref" href="#DSGN-CC">DSGN-CC</a> — The states</h3>
+<p>The state follows from the events, then is corrected by the running list, then by how the last reply ended. The first row that applies decides.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>State</th>
+<th>When</th>
+</tr></thead><tbody>
+<tr>
+<td>closed</td>
+<td>The session has exited, or the running list no longer holds it</td>
+</tr>
+<tr>
+<td>working</td>
+<td>Claude Code says the session is busy</td>
+</tr>
+<tr>
+<td>waiting</td>
+<td>Claude Code says the session waits: a choice or a permission is open in its terminal</td>
+</tr>
+<tr>
+<td>ready</td>
+<td>The turn has ended, and the reply says that the work is finished or asks for the last step (<a class="id-ref" href="#DSGN-CD">DSGN-CD</a>)</td>
+</tr>
+<tr>
+<td>waiting</td>
+<td>The turn has ended, and the reply ends with any other question</td>
+</tr>
+<tr>
+<td>idle</td>
+<td>The turn has ended, and neither of the above holds</td>
+</tr>
+<tr>
+<td>unknown</td>
+<td>The running list cannot be asked, and a working or waiting record has been silent for 30 minutes</td>
+</tr>
+</tbody></table></div>
+<p>Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design&#x27;s <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a> and implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>.</p>
+<h3 id="DSGN-CD"><a class="id-ref" href="#DSGN-CD">DSGN-CD</a> — When a session is ready</h3>
+<p>The hook that runs at the end of a turn receives the last reply. It reads only how that reply ends, and it decides by words, not by looking at git.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>How the reply ends</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td>A question that asks to merge, deploy, or put something online</td>
+<td>ready to merge</td>
+</tr>
+<tr>
+<td>A question that asks to open a pull request</td>
+<td>ready for a PR</td>
+</tr>
+<tr>
+<td>A question that asks to commit or push</td>
+<td>ready to commit</td>
+</tr>
+<tr>
+<td>A question that asks to review, or a statement that it is the user&#x27;s turn to review</td>
+<td>ready for review</td>
+</tr>
+<tr>
+<td>No question, and the reply holds 🎉, or its first line is marked 🟢 and says the work is done</td>
+<td>ready</td>
+</tr>
+<tr>
+<td>Any other question</td>
+<td>not ready: waiting</td>
+</tr>
+</tbody></table></div>
+<p>A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user (&quot;要我…吗？&quot;, &quot;shall I…?&quot;). Words that say what will not be done, such as &quot;不提交&quot;, are ignored. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is a label of the wrong color, and the reply itself is always shown beside it (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CB">QUES-CB</a>).</p>
+<h3 id="DSGN-CE"><a class="id-ref" href="#DSGN-CE">DSGN-CE</a> — The board</h3>
+<p>The board has two views, chosen with two buttons above it and remembered in the browser. &quot;By project&quot; has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name. &quot;By state&quot; has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column. On a narrow window the four columns become two, then one.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part of a row</th>
+<th>Color</th>
+</tr></thead><tbody>
+<tr>
+<td>State label</td>
+<td>grey, blue, yellow, or green (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>)</td>
+</tr>
+<tr>
+<td>Session name</td>
+<td>the page&#x27;s text color, bold</td>
+</tr>
+<tr>
+<td>tmux window</td>
+<td>brown</td>
+</tr>
+<tr>
+<td>What Claude said last</td>
+<td>clay</td>
+</tr>
+<tr>
+<td>What the user said last</td>
+<td>white</td>
+</tr>
+<tr>
+<td>Context, turn, and tool calls</td>
+<td>dimmed</td>
+</tr>
+</tbody></table></div>
+<p>A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, and a session that closes fades. None of this plays for a user whose system asks for less motion. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>.</p>
+<h3 id="DSGN-CF"><a class="id-ref" href="#DSGN-CF">DSGN-CF</a> — What was said last</h3>
+<p>The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown whole, with its answers numbered as the terminal numbers them. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user&#x27;s last words.</p>
+<p>Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user&#x27;s last words. The command a tool runs and the text given to a subagent are never shown, because either can hold a secret.</p>
+<p>The page offers no way to answer (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CB">ARD-CB</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a>.</p>
+<h3 id="DSGN-CG"><a class="id-ref" href="#DSGN-CG">DSGN-CG</a> — How full the context is</h3>
+<p>Claude Code writes each reply to the session&#x27;s transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model&#x27;s context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.</p>
+<p>The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CD">QUES-CD</a>). Nothing is shown between a compaction, which is when Claude Code shortens a full conversation, and the next reply.</p>
+<p>The number does not say how near a compaction is. In the owner&#x27;s transcripts compaction happened at about 370,000 tokens, which the row shows as 37% (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CC">QUES-CC</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a>.</p>
+<h3 id="DSGN-CH"><a class="id-ref" href="#DSGN-CH">DSGN-CH</a> — The feature a session works on</h3>
+<p>A session names its feature by what it edits. The first rule that gives an answer is used.</p>
+<ol>
+<li><strong>The spec it edited last.</strong> When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database&#x27;s list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session&#x27;s own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.</li>
+<li><strong>The marker of its folder.</strong> <code>coworker feature activate</code> writes the name of the active feature into the folder&#x27;s <code>CLAUDE.local.md</code>. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says &quot;no spec&quot;.</li>
+<li><strong>None.</strong> The row says &quot;no feature&quot;.</li>
+</ol>
+<p>Only an edit made with Claude Code&#x27;s own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.</p>
+<p>The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is <a class="id-ref" href="analytics-dashboard-design.html#QUES-CA">QUES-CA</a>. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a>.</p>
+<h3 id="DSGN-CI"><a class="id-ref" href="#DSGN-CI">DSGN-CI</a> — How long the rule files are</h3>
+<p>The row gives the number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and of <code>CLAUDE.local.md</code> in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user&#x27;s own <code>~/.claude/CLAUDE.md</code>, which every session reads, is the same for all and is not repeated on each row. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>.</p>
+<h3 id="DSGN-CJ"><a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> — How progress is counted</h3>
+<p>The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file, and files under <code>raw/</code> do not count. The counts rest on marks in the documents, never on a guess about their meaning.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Count</th>
+<th>Where</th>
+<th>What is counted</th>
+</tr></thead><tbody>
+<tr>
+<td>Lines</td>
+<td>every document type</td>
+<td>The lines of the type&#x27;s files, added up</td>
+</tr>
+<tr>
+<td>Decisions</td>
+<td><code>decision-history</code></td>
+<td>Rows of the Decision Log with an <code>ARD-</code> identifier, without struck rows. In a research feature, <code>KJ-</code> rows of the judgment log</td>
+</tr>
+<tr>
+<td>Questions</td>
+<td>any document&#x27;s Open Questions table</td>
+<td>Rows with a <code>QUES-</code> identifier</td>
+</tr>
+<tr>
+<td>Answered</td>
+<td>the same rows</td>
+<td>Rows that are struck, or whose answer starts with a word that closes it: Decided, Answered, Closed, Resolved, 已定, 已决定, 已回答, 已解决, 已答, 不再适用</td>
+</tr>
+<tr>
+<td>Blocking</td>
+<td>the same rows</td>
+<td>Unanswered rows whose last column starts with yes or 是</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td><code>impl-plan</code></td>
+<td>Sections whose heading starts with an <code>IMPL-</code> identifier, without struck ones</td>
+</tr>
+<tr>
+<td>Tasks done</td>
+<td>the same sections</td>
+<td>Sections with the mark of <a class="id-ref" href="#DSGN-CL">DSGN-CL</a> that says done</td>
+</tr>
+<tr>
+<td>Tests</td>
+<td><code>test-plan</code></td>
+<td>Rows or headings with a <code>TST-</code> identifier</td>
+</tr>
+<tr>
+<td>Passed and failed</td>
+<td>the same rows</td>
+<td>Rows whose Result says pass or fail (<a class="id-ref" href="#DSGN-CL">DSGN-CL</a>)</td>
+</tr>
+</tbody></table></div>
+<p>A task or a test without a mark is counted as having none, and the row says so: &quot;12 tasks, none marked&quot; is not the same as &quot;0 of 12 done&quot;. This follows <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> of the entry PRD: what is not recorded is shown as missing, not as zero.</p>
+<p>The stage is the first row of this table that applies.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Stage</th>
+<th>When</th>
+</tr></thead><tbody>
+<tr>
+<td>requirements</td>
+<td>there is no design</td>
+</tr>
+<tr>
+<td>design</td>
+<td>there is no implementation plan</td>
+</tr>
+<tr>
+<td>design</td>
+<td>no task is marked done or in progress, and a blocking question is open</td>
+</tr>
+<tr>
+<td>planned</td>
+<td>no task is marked done or in progress</td>
+</tr>
+<tr>
+<td>building</td>
+<td>some tasks are not done</td>
+</tr>
+<tr>
+<td>testing</td>
+<td>every task is done, and some test has not passed</td>
+</tr>
+<tr>
+<td>done</td>
+<td>every task is done and every test has passed</td>
+</tr>
+</tbody></table></div>
+<p>A research feature has no such tasks or tests; its stage is &quot;research&quot;. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a>.</p>
+<h3 id="DSGN-CK"><a class="id-ref" href="#DSGN-CK">DSGN-CK</a> — The link to the spec pages</h3>
+<p>The name of the feature links to its pages in the session&#x27;s own checkout, so that the pages belong to the branch the session works on. The server offers them at <code>/checkouts/&lt;name&gt;/</code>, where the name is that of the checkout&#x27;s folder. It offers only checkouts that the board has named, and from each only the folder of built pages, <code>docs/book/html</code>. The document counts on the row link to that document&#x27;s page. The pages at <code>/specs/</code> stay as they are: they show each project&#x27;s main checkout.</p>
+<p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. A checkout with no built pages gives the name without a link. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
+<h3 id="DSGN-CL"><a class="id-ref" href="#DSGN-CL">DSGN-CL</a> — What the SDD skills write</h3>
+<p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Mark</th>
+<th>Where</th>
+<th>Form</th>
+</tr></thead><tbody>
+<tr>
+<td>Status of a task</td>
+<td>a line of its own in each <code>IMPL-</code> section</td>
+<td><code>Status: todo</code>, <code>Status: in progress</code>, or <code>Status: done 2026-12-13 (PR #81)</code></td>
+</tr>
+<tr>
+<td>Result of a test</td>
+<td>a column named Result in the Test Cases table, or a line <code>Result:</code> when each test is a section of its own</td>
+<td><code>pass 2026-12-13</code>, <code>fail 2026-12-13: reason</code>, or <code>not run</code></td>
+</tr>
+</tbody></table></div>
+<p>The Chinese forms <code>状态：</code> with 未开始, 进行中, 已完成 and 结果 with 通过, 失败, 未跑 mean the same. The line <code>现状：已完成</code>, which existing plans use, counts as done.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Skill</th>
+<th>What it has to do</th>
+</tr></thead><tbody>
+<tr>
+<td>spec-write</td>
+<td>Write a status line for each new task and a Result column for each new test table</td>
+</tr>
+<tr>
+<td>implement</td>
+<td>Set a task to in progress when it starts, and to done with the date and the commit or pull request when its tests pass</td>
+</tr>
+<tr>
+<td>auto-tdd, implement</td>
+<td>Write each test&#x27;s result after it has run</td>
+</tr>
+<tr>
+<td>spec-publish</td>
+<td>Rebuild the pages of the checkout it is run in, so that the row&#x27;s link shows the current documents</td>
+</tr>
+</tbody></table></div>
+<p>No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository <code>the-super-lab</code>, whose document standard has to name the two marks first (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
+<h3 id="DSGN-CM"><a class="id-ref" href="#DSGN-CM">DSGN-CM</a> — The interface</h3>
+<p><code>GET /api/v2/sessions/live</code> answers with the server&#x27;s time and a list of sessions. Besides the totals, each session has these fields.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Content</th>
+</tr></thead><tbody>
+<tr>
+<td><code>state</code>, <code>since</code>, <code>ready_for</code></td>
+<td>The state, when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done</td>
+</tr>
+<tr>
+<td><code>question</code>, <code>reply</code>, <code>prompt</code></td>
+<td>The open question with its answers, how the last reply ended, and the user&#x27;s last words</td>
+</tr>
+<tr>
+<td><code>tool</code>, <code>detail</code>, <code>waiting_for</code></td>
+<td>What the session does or waits for now</td>
+</tr>
+<tr>
+<td><code>tmux</code>, <code>name</code>, <code>project</code></td>
+<td>Where the session is and what it is called</td>
+</tr>
+<tr>
+<td><code>context</code></td>
+<td>The tokens in the context and the percentage, or nothing</td>
+</tr>
+<tr>
+<td><code>rules</code></td>
+<td>The number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code></td>
+</tr>
+<tr>
+<td><code>spec</code></td>
+<td>The feature&#x27;s name, its stage, its counts, the address of its pages, and whether they are out of date; or nothing</td>
+</tr>
+</tbody></table></div>
+<p>The request reads the documents and needs the dashboard&#x27;s login when a password is set. There is no request that acts on a session.</p>
+<h3 id="DSGN-CN"><a class="id-ref" href="#DSGN-CN">DSGN-CN</a> — The look and the left column</h3>
+<p>The colors are Benjamin Blue, the owner&#x27;s own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Group</th>
+<th>Pages</th>
+</tr></thead><tbody>
+<tr>
+<td>(none)</td>
+<td>Overview</td>
+</tr>
+<tr>
+<td>Session</td>
+<td>Live, Session history</td>
+</tr>
+<tr>
+<td>Analysis</td>
+<td>Memory, Tools and skills, Files, Projects, Rules, Data health</td>
+</tr>
+<tr>
+<td>Insight</td>
+<td>Insights, Evolution</td>
+</tr>
+<tr>
+<td>at the bottom</td>
+<td>Spec</td>
+</tr>
+</tbody></table></div>
+<p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a>.</p>
+<h3 id="DSGN-CO"><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
+<p>The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.</p>
+<p>A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as <code>/spec-write</code>, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in <code>~/.claude/skills</code>, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as <code>/clear</code>, are left out.</p>
+<p>A resumed session holds a copy of the session it goes on from. A use that stands in two sessions counts once. What a subagent loads is missing, because the import does not read the transcripts of subagents (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CG">QUES-CG</a>). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-13</td>
+<td>Created with <a class="id-ref" href="#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/analytics-dashboard-prd.html"><span class="label">Previous</span>Analytics Dashboard — PRD</a><a class="next" href="analytics-dashboard-design-session-page.html"><span class="label">Next</span>Analytics Dashboard — Design: Session Page</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

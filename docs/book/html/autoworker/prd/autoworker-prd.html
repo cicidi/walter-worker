@@ -31,11 +31,11 @@
       </header>
       
       <div class="doc-body">
-        <h2>Auto-worker — PRD</h2>
-<h3>Overview</h3>
+        <h2 id="auto-worker--prd">Auto-worker — PRD</h2>
+<h3 id="overview">Overview</h3>
 <p>The auto-worker runs unattended review of a project. <code>coworker run --loop</code> repeatedly starts a headless Claude Code session (one that runs a single prompt and exits, with no interactive window) whose prompt asks it to audit the project against its specifications, fix real problems, and report what it found; each round&#x27;s report is appended to a dated state file. <code>coworker find-issues run</code> is a quick inspection that counts requirement and specification entries and runs the test suite. Both are meant for long, unwatched runs, so they must stop on their own, leave a record, and never claim success they did not have.</p>
 <p>This document states what the auto-worker must do. The <a href="../design/autoworker-design.html">design</a> states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
-<h3>Goals and Success Metrics</h3>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
 <th>Success metric</th>
@@ -53,10 +53,10 @@
 <td>A run where every round failed does not report success</td>
 </tr>
 </tbody></table></div>
-<h3>User Stories</h3>
+<h3 id="user-stories">User Stories</h3>
 <p>As a maintainer, I want to start a review loop before I leave, so that I come back to findings and fixes instead of an untouched backlog.</p>
 <p>As a maintainer, I want a quick inspection command that fails when tests fail, so that a script or a scheduled job can tell a healthy project from a broken one.</p>
-<h3>Functional Requirements</h3>
+<h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Requirement</th>
@@ -87,12 +87,12 @@
 </tr>
 </tbody></table></div>
 <p>The wrong-history is a folder of recorded past mistakes, each with a severity and the prevention rule learned from it.</p>
-<h3>Out of Scope</h3>
+<h3 id="out-of-scope">Out of Scope</h3>
 <p>What the agent changes in the repository is governed by the user&#x27;s Claude Code permission settings, not by this feature. The rule classes for gap checking in <a href="../../../../../src/coworker/autoworker/rules.py"><code>src/coworker/autoworker/rules.py</code></a> are not called by either command and are not part of this contract. Creating GitHub issues, commits, or branches is not done by the Python code.</p>
-<h3>Resources Needed</h3>
+<h3 id="resources-needed">Resources Needed</h3>
 <p>The <code>claude</code> command-line tool on the path for <code>run</code>; Python with pytest for <code>find-issues</code>. Tests are under <code>tests/python/</code>.</p>
 <p><code>run --loop</code> also needs the <code>memory</code> optional extra from <code>pyproject.toml</code>, because it imports the <code>openai</code> package. Without the extra, it stops with <code>ModuleNotFoundError</code> before any round runs (see the design&#x27;s <a class="id-ref" href="../design/autoworker-design.html#QUES-G">QUES-G</a>).</p>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -119,7 +119,7 @@
     <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../decision-history/autoworker-decision-history.html"><span class="label">Next</span>Auto-worker — Decision History</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

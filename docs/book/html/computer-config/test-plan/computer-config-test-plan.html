@@ -31,8 +31,8 @@
       </header>
       
       <div class="doc-body">
-        <h2>computer-config — Test Plan</h2>
-<h3>Change Log</h3>
+        <h2 id="computer-config--test-plan">computer-config — Test Plan</h2>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Version</th>
@@ -60,7 +60,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>1. Test Strategy</h3>
+<h3 id="1-test-strategy">1. Test Strategy</h3>
 <p>Covers two workstreams: the claude-tmux-config project (A) and the walter-worker strip (B).</p>
 <p>Three test layers:</p>
 <ol>
@@ -69,15 +69,15 @@
 <li><strong>Regression tests</strong> — walter-worker existing test suite stays green</li>
 </ol>
 <hr>
-<h3>2. Test Environment</h3>
+<h3 id="2-test-environment">2. Test Environment</h3>
 <ul>
 <li>Temp HOME (<code>mktemp -d</code>) isolation, avoiding real-environment pollution</li>
 <li>Mock skill-factory (local fake, no network)</li>
 <li>Assert file states of settings.json / .tmux.conf</li>
 </ul>
 <hr>
-<h3>3. Test Cases</h3>
-<h4>3.1 claude-tmux-config unit tests</h4>
+<h3 id="3-test-cases">3. Test Cases</h3>
+<h4 id="31-claude-tmux-config-unit-tests">3.1 claude-tmux-config unit tests</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Case</th>
@@ -109,7 +109,7 @@
 <td><code>assets/statusline-command.sh</code> matches the live <code>~/.claude/statusline-command.sh</code> except the 3 parameterized paths (§3.11); <code>settings.json</code> <code>model</code> field is NOT touched by install</td>
 </tr>
 </tbody></table></div>
-<h4>3.2 claude-tmux-config integration tests</h4>
+<h4 id="32-claude-tmux-config-integration-tests">3.2 claude-tmux-config integration tests</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Case</th>
@@ -176,7 +176,7 @@
 <td>simulated mid-write crash leaves <code>.bak</code> intact, original not truncated</td>
 </tr>
 </tbody></table></div>
-<h4>3.3 walter-worker strip regression tests</h4>
+<h4 id="33-walter-worker-strip-regression-tests">3.3 walter-worker strip regression tests</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Case</th>
@@ -214,7 +214,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>4. Test Commands</h3>
+<h3 id="4-test-commands">4. Test Commands</h3>
 <pre><code># claude-tmux-config (if a test framework exists)
 cd ~/project/claude-tmux-config &amp;&amp; bash tests/run.sh
 
@@ -223,7 +223,7 @@ cd ~/project/walter-worker &amp;&amp; python -m pytest
 # bats install tests
 cd ~/project/walter-worker &amp;&amp; bats tests/setup/*.bats</code></pre>
 <hr>
-<h3>5. Coverage Matrix</h3>
+<h3 id="5-coverage-matrix">5. Coverage Matrix</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
 <th>Test</th>
@@ -282,7 +282,7 @@ cd ~/project/walter-worker &amp;&amp; bats tests/setup/*.bats</code></pre>
 </tr>
 </tbody></table></div>
 <hr>
-<h3>6. Acceptance</h3>
+<h3 id="6-acceptance">6. Acceptance</h3>
 <p>After all tests pass, manual acceptance:</p>
 <ol>
 <li>Run <code>install.sh</code> in the real environment, observe 0/1/2/3 menu + confirm prompts</li>
@@ -293,9 +293,9 @@ cd ~/project/walter-worker &amp;&amp; bats tests/setup/*.bats</code></pre>
 <li>(Existing walter-worker user) confirm grey-theme → Benjamin Blue migration prompt appears</li>
 </ol>
 <hr>
-<h3>7. Verification — How to confirm it actually worked</h3>
+<h3 id="7-verification--how-to-confirm-it-actually-worked">7. Verification — How to confirm it actually worked</h3>
 <blockquote class="callout" data-label="NOTE"><p>This section defines the <strong>verification deliverable</strong>: how to confirm the migration succeeded on a real machine, beyond the automated tests above. Core principle: <strong>fixed input → byte diff</strong> (deterministic, immune to live data changes); <strong>live display → human-reported feature checklist</strong> (the user pastes terminal text, the reviewer checks ANSI-encoded features).</p></blockquote>
-<h4>7.1 Four verification layers</h4>
+<h4 id="71-four-verification-layers">7.1 Four verification layers</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Layer</th>
 <th>Name</th>
@@ -327,7 +327,7 @@ cd ~/project/walter-worker &amp;&amp; bats tests/setup/*.bats</code></pre>
 <td>full suite green</td>
 </tr>
 </tbody></table></div>
-<h4>7.2 Verification deliverables (in claude-tmux-config repo)</h4>
+<h4 id="72-verification-deliverables-in-claude-tmux-config-repo">7.2 Verification deliverables (in claude-tmux-config repo)</h4>
 <pre><code>claude-tmux-config/
 └── verify/
     ├── fixtures/sample-status.json      # fixed stdin input → deterministic statusline output
@@ -335,11 +335,11 @@ cd ~/project/walter-worker &amp;&amp; bats tests/setup/*.bats</code></pre>
     ├── expected/tmux-status-golden.txt  # tmux status bar output
     ├── expected/feature-checklist.md    # human-readable expected-feature table (shared with user)
     └── verify.sh                        # modes: auto | smoke | rollback</code></pre>
-<h4>7.3 verify.sh modes</h4>
+<h4 id="73-verifysh-modes">7.3 verify.sh modes</h4>
 <pre><code>verify.sh auto       # L1: temp HOME + byte diff + idempotent + uninstall
 verify.sh smoke      # L2: real-machine render → prints &quot;paste terminal text&quot; prompt → reviewer checks
 verify.sh rollback   # L3: install → verify → uninstall → verify → reinstall → verify</code></pre>
-<h4>7.4 Boundary (what goes in the repo vs. what&#x27;s collaborative)</h4>
+<h4 id="74-boundary-what-goes-in-the-repo-vs-whats-collaborative">7.4 Boundary (what goes in the repo vs. what&#x27;s collaborative)</h4>
 <p><strong>In the repo</strong> (executable/mechanical):</p>
 <ol>
 <li><code>fixtures/sample-status.json</code> — fixed input for deterministic rendering.</li>
@@ -351,12 +351,12 @@ verify.sh rollback   # L3: install → verify → uninstall → verify → reins
 </ol>
 <p>   user to read and the reviewer to check against pasted text).</p>
 <p><strong>NOT in the repo</strong> (human/model collaborative): the ANSI feature-checking on pasted live text. When the user pastes their Claude Code / tmux terminal text, the reviewer (Claude) inspects the ANSI escape sequences against the checklist. This is not automated code — it&#x27;s a live review step.</p>
-<h4>7.5 Judgment rules</h4>
+<h4 id="75-judgment-rules">7.5 Judgment rules</h4>
 <pre><code>Fixed input  → byte diff      (stable; immune to cost/model/turns changing)
 Live display → user pastes text → reviewer runs feature checks on the ANSI
    all pass → PASS ✅ (print per-feature detail)
    any fail → report the specific feature + likely cause + fix command</code></pre>
-<h4>7.6 Feature checklist (what the reviewer checks on pasted text)</h4>
+<h4 id="76-feature-checklist-what-the-reviewer-checks-on-pasted-text">7.6 Feature checklist (what the reviewer checks on pasted text)</h4>
 <p><strong>Claude Code statusline</strong> (bottom 4 lines):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -436,12 +436,12 @@ Live display → user pastes text → reviewer runs feature checks on the ANSI
 <td><code>bind C-c</code> exists</td>
 </tr>
 </tbody></table></div>
-<h4>7.7 Rollback verification (L3)</h4>
+<h4 id="77-rollback-verification-l3">7.7 Rollback verification (L3)</h4>
 <pre><code>verify.sh rollback
   1. install → 2. run all feature checks → 3. uninstall
   4. confirm files gone → 5. reinstall → 6. re-run feature checks
   all pass → rollback is safe (can be re-applied cleanly)</code></pre>
-<h4>7.8 Success criteria (end-to-end)</h4>
+<h4 id="78-success-criteria-end-to-end">7.8 Success criteria (end-to-end)</h4>
 <ol>
 <li><code>verify.sh auto</code> → PASS on a temp HOME (L1).</li>
 <li>User runs <code>install.sh</code> on the real machine; pastes Claude Code + tmux terminal</li>
@@ -457,7 +457,7 @@ Live display → user pastes text → reviewer runs feature checks on the ANSI
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/computer-config-impl-plan.html"><span class="label">Previous</span>computer-config — Implementation Plan (Impl Plan)</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

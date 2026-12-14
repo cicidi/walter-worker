@@ -31,9 +31,9 @@
       </header>
       
       <div class="doc-body">
-        <h2>Auto-worker — Test Plan</h2>
+        <h2 id="auto-worker--test-plan">Auto-worker — Test Plan</h2>
 <p>Each case names the requirement from the <a href="../prd/autoworker-prd.html">PRD</a> it covers and the pytest test that implements it at commit <code>a0f4ce0</code>. Agent starts are tested with the subprocess replaced, so no real Claude Code session runs.</p>
-<h3>Test Cases</h3>
+<h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Covers</th>
@@ -79,11 +79,11 @@
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-D">TST-D</a> are partial. <a class="id-ref" href="#TST-C">TST-C</a> checks only the command line, the working folder, and the time limit. It does not test that the specifications and the prior state reach the agent as context, or that the report is appended to the state file. <a class="id-ref" href="#TST-D">TST-D</a> checks only that <code>_spawn_agent</code>, the function that starts the agent, returns failure. It does not test that the failed round is recorded, or that a run whose rounds all failed exits non-zero. Those two <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> clauses are unmet today (<a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a>), and the context clause of <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a> is met only partly (<a class="id-ref" href="../design/autoworker-design.html#QUES-C">QUES-C</a>).</p>
 <p>Not covered today: the loop and the <code>run</code> command as a whole, an empty <code>--phases</code> value (<a class="id-ref" href="../design/autoworker-design.html#QUES-J">QUES-J</a>), the exit status of a fully failed run (<a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a>), and the <code>find-issues</code> timeout (<a class="id-ref" href="../design/autoworker-design.html#QUES-B">QUES-B</a>). <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> and <code>test_autoworker_state.py</code> test code no command calls (<a class="id-ref" href="../design/autoworker-design.html#QUES-F">QUES-F</a>). The open questions are in the <a href="../design/autoworker-design.html#open-questions">design</a>.</p>
-<h3>Test Execution Order</h3>
+<h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_autoworker_engine.py</code> first, then the <code>find-issues</code> classes in <code>test_cli.py</code>. The order does not matter for correctness; each test is independent.</p>
-<h3>Expected Pass Threshold</h3>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, and <a class="id-ref" href="#TST-F">TST-F</a> have no test, and <a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-D">TST-D</a> are partial. So <a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a>, and <a class="id-ref" href="../prd/autoworker-prd.html#PRD-F">PRD-F</a> are not verified by automation. A 100% pass today does not mean <a class="id-ref" href="../prd/autoworker-prd.html#PRD-D">PRD-D</a> holds.</p>
-<h3>Traceability</h3>
+<h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
 <th>Test cases</th>
@@ -113,7 +113,7 @@
 <td><a class="id-ref" href="#TST-F">TST-F</a> (no test yet)</td>
 </tr>
 </tbody></table></div>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -140,7 +140,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/autoworker-impl-plan.html"><span class="label">Previous</span>Auto-worker — Implementation Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

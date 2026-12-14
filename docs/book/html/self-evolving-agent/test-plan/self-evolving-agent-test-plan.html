@@ -31,10 +31,10 @@
       </header>
       
       <div class="doc-body">
-        <h2>Self-Evolving Agent — Test Plan</h2>
+        <h2 id="self-evolving-agent--test-plan">Self-Evolving Agent — Test Plan</h2>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: test-plan | Status: <strong>draft v2</strong>  Covers: Memory Platform, Auto-Worker, Dashboard Evolution page  Target: <strong>95% code coverage</strong> across all new and modified modules</p></blockquote>
 <hr>
-<h3>1. Strategy Overview</h3>
+<h3 id="1-strategy-overview">1. Strategy Overview</h3>
 <p><strong>CRITICAL: All tests use real infrastructure. No mocks for external dependencies.</strong></p>
 <div class="table-wrap"><table><thead><tr>
 <th>Dependency</th>
@@ -85,9 +85,9 @@
 │          └───────────────────────────────┘                │
 └─────────────────────────────────────────────────────────┘</code></pre>
 <hr>
-<h3>2. Test Fixtures — ALL REAL</h3>
+<h3 id="2-test-fixtures--all-real">2. Test Fixtures — ALL REAL</h3>
 <p>All fixtures use real infrastructure. Defined once in <a href="../../../../../tests/python/conftest.py"><code>tests/python/conftest.py</code></a>.</p>
-<h4>2.1 Real mem0 Fixture</h4>
+<h4 id="21-real-mem0-fixture">2.1 Real mem0 Fixture</h4>
 <pre><code>@pytest.fixture
 def real_mem0(tmp_path):
     &quot;&quot;&quot;Real mem0 client with temp Qdrant vector store. No mock.&quot;&quot;&quot;
@@ -120,7 +120,7 @@ def clean_mem0(real_mem0):
     &quot;&quot;&quot;Real mem0 with guaranteed empty state before each test.&quot;&quot;&quot;
     real_mem0.reset()
     return real_mem0</code></pre>
-<h4>2.2 Real analytics.db Fixture</h4>
+<h4 id="22-real-analyticsdb-fixture">2.2 Real analytics.db Fixture</h4>
 <pre><code>@pytest.fixture
 def real_db(tmp_path):
     &quot;&quot;&quot;Real SQLite analytics.db with known test data. No mock.&quot;&quot;&quot;
@@ -154,7 +154,7 @@ def real_db(tmp_path):
     &quot;&quot;&quot;)
     db.commit()
     return db</code></pre>
-<h4>2.3 Real DeepSeek Flash Fixture</h4>
+<h4 id="23-real-deepseek-flash-fixture">2.3 Real DeepSeek Flash Fixture</h4>
 <pre><code>@pytest.fixture
 def real_llm():
     &quot;&quot;&quot;Real DeepSeek Flash client. No mock. Requires DEEPSEEK_API_KEY env var.&quot;&quot;&quot;
@@ -177,7 +177,7 @@ def skip_if_no_claude_key():
     &quot;&quot;&quot;Skip Claude SDK tests if ANTHROPIC_API_KEY is not set.&quot;&quot;&quot;
     if &quot;ANTHROPIC_API_KEY&quot; not in os.environ:
         pytest.skip(&quot;ANTHROPIC_API_KEY not set&quot;)</code></pre>
-<h4>2.4 Real Test Data (loaded into real infrastructure)</h4>
+<h4 id="24-real-test-data-loaded-into-real-infrastructure">2.4 Real Test Data (loaded into real infrastructure)</h4>
 <pre><code>@pytest.fixture
 def populated_mem0(clean_mem0, real_llm):
     &quot;&quot;&quot;Real mem0 pre-loaded with 10 known experiences. Uses real LLM for extraction.&quot;&quot;&quot;
@@ -215,7 +215,7 @@ def populated_mem0(clean_mem0, real_llm):
             metadata=entry[&quot;metadata&quot;],
         )
     return clean_mem0</code></pre>
-<h4>2.5 Real Skill Store Fixture</h4>
+<h4 id="25-real-skill-store-fixture">2.5 Real Skill Store Fixture</h4>
 <pre><code>@pytest.fixture
 def real_skills_dir(tmp_path):
     &quot;&quot;&quot;Real skill directories with SKILL.md + usage.json. No mock.&quot;&quot;&quot;
@@ -249,7 +249,7 @@ def real_skills_dir(tmp_path):
         (skill_dir / &quot;SKILL.md&quot;).write_text(f&quot;# {name}\n\nSkill description for {name}.\n&quot;)
         (skill_dir / &quot;usage.json&quot;).write_text(json.dumps(meta))
     return skills_dir</code></pre>
-<h4>2.6 Real Test Data (shared constants)</h4>
+<h4 id="26-real-test-data-shared-constants">2.6 Real Test Data (shared constants)</h4>
 <p>These are NOT mocks — they&#x27;re the expected input/output shapes used for assertions:</p>
 <pre><code># Expected DeepSeek extraction output shape (used for response validation)
 EXPECTED_EXTRACTION_SCHEMA = {
@@ -289,9 +289,9 @@ TRIVIAL_TOOL_EVENT = {
     &quot;timestamp&quot;: &quot;2026-07-25T10:01:00Z&quot;
 }</code></pre>
 <hr>
-<h3>3. Unit Tests — Per Module (ALL REAL)</h3>
+<h3 id="3-unit-tests--per-module-all-real">3. Unit Tests — Per Module (ALL REAL)</h3>
 <p>Every test uses real infrastructure from the fixtures above. Tests tagged with <code>@pytest.mark.llm</code> require <code>DEEPSEEK_API_KEY</code>. Tests tagged with <code>@pytest.mark.slow</code> involve real LLM calls or large data.</p>
-<h4>3.1 mem0 Client — <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a></h4>
+<h4 id="31-mem0-client--testspythontest_mem0_clientpy">3.1 mem0 Client — <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a></h4>
 <pre><code>@pytest.mark.real
 class TestMem0ClientInit:
     def test_from_config_creates_valid_client(self, tmp_path):
@@ -488,7 +488,7 @@ class TestMem0ClientDelete:
         &quot;&quot;&quot;Delete nonexistent id → no error.&quot;&quot;&quot;
         client = make_client(clean_mem0)
         client.delete(&quot;definitely_nonexistent_id_12345&quot;)  # should not raise</code></pre>
-<h4>3.2 Capture Layer — <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a></h4>
+<h4 id="32-capture-layer--testspythontest_capturepy">3.2 Capture Layer — <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a></h4>
 <pre><code>@pytest.mark.real
 @pytest.mark.llm
 class TestProcessTurn:
@@ -640,7 +640,7 @@ class TestProcessSessionEnd:
         assert result is not None
         # May or may not stage a skill — depends on LLM assessment
         assert hasattr(result, &quot;skills_staged&quot;)</code></pre>
-<h4>3.3 Audit Trail — <a href="../../../../../tests/python/test_audit.py"><code>tests/python/test_audit.py</code></a></h4>
+<h4 id="33-audit-trail--testspythontest_auditpy">3.3 Audit Trail — <a href="../../../../../tests/python/test_audit.py"><code>tests/python/test_audit.py</code></a></h4>
 <pre><code>@pytest.mark.real
 class TestAuditTrail:
     def test_write_audit_record_correct_format(self, tmp_path):
@@ -691,7 +691,7 @@ class TestAuditTrail:
 
         gaps = check_gaps(str(audit_path), gap_threshold_minutes=5)
         assert gaps == []</code></pre>
-<h4>3.4 Evolution Engine — <a href="../../../../../tests/python/test_engine.py"><code>tests/python/test_engine.py</code></a></h4>
+<h4 id="34-evolution-engine--testspythontest_enginepy">3.4 Evolution Engine — <a href="../../../../../tests/python/test_engine.py"><code>tests/python/test_engine.py</code></a></h4>
 <pre><code>@pytest.mark.real
 class TestExtractAndStore:
     def test_extract_and_store_writes_to_real_mem0(self, clean_mem0, real_llm, tmp_path, skip_if_no_api_key):
@@ -738,7 +738,7 @@ class TestAssessSkillWorthiness:
         # Below threshold → may skip LLM call entirely, return not-worthy
         if result is not None:
             assert result.is_worthy is False</code></pre>
-<h4>3.5 Context Injection — <a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> (real file I/O)</h4>
+<h4 id="35-context-injection--testspythontest_injectpy-real-file-io">3.5 Context Injection — <a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> (real file I/O)</h4>
 <pre><code>SAMPLE_CLAUDE_LOCAL_MD = &quot;&quot;&quot;# Personal Working Context
 
 ## Config
@@ -869,7 +869,7 @@ class TestParseMarkers:
     def test_parse_markers_unclosed_returns_none(self):
         result = parse_markers(&quot;&lt;!-- MEMORY:walter-worker START --&gt;\nno end&quot;)
         assert result is None</code></pre>
-<h4>3.6 Curator — <a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> (real mem0 operations)</h4>
+<h4 id="36-curator--testspythontest_curatorpy-real-mem0-operations">3.6 Curator — <a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> (real mem0 operations)</h4>
 <pre><code>@pytest.mark.real
 class TestCuratorArchive:
     def test_archive_stale_30_days(self, clean_mem0):
@@ -933,9 +933,9 @@ class TestCuratorExport:
         content = export_path.read_text()
         # &quot;Gemini Flash cold start&quot; is stale → should NOT be in export
         assert &quot;Gemini Flash&quot; not in content</code></pre>
-<h4>3.7 Pending Queue — <a href="../../../../../tests/python/test_pending.py"><code>tests/python/test_pending.py</code></a> (real filesystem)</h4>
+<h4 id="37-pending-queue--testspythontest_pendingpy-real-filesystem">3.7 Pending Queue — <a href="../../../../../tests/python/test_pending.py"><code>tests/python/test_pending.py</code></a> (real filesystem)</h4>
 <p>All pending queue tests already use real filesystem via <code>tmp_path</code>. No changes needed — they were already real.</p>
-<h4>3.8 Dashboard API — <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> (real mem0 + real DB)</h4>
+<h4 id="38-dashboard-api--testspythontest_dashboardpy-real-mem0--real-db">3.8 Dashboard API — <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> (real mem0 + real DB)</h4>
 <pre><code>@pytest.mark.real
 class TestEvolutionOverviewAPI:
     def test_overview_returns_stats_from_real_data(self, client, populated_mem0, real_db):
@@ -995,7 +995,7 @@ class TestEvolutionExperiencesAPI:
         data = response.json()
         provenances = [e[&quot;provenance&quot;] for e in data]
         assert all(p == &quot;agent&quot; for p in provenances)</code></pre>
-<h4>3.9 Auto-Worker Rules — <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> (real DB + real filesystem)</h4>
+<h4 id="39-auto-worker-rules--testspythontest_autoworker_rulespy-real-db--real-filesystem">3.9 Auto-Worker Rules — <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a> (real DB + real filesystem)</h4>
 <pre><code>@pytest.mark.real
 class TestValidateAgainstRawData:
     def test_usage_count_match(self, real_db, real_skills_dir):
@@ -1053,7 +1053,7 @@ class TestAutoWorkerState:
     &quot;&quot;&quot;State file tests use real file I/O via tmp_path — already real.&quot;&quot;&quot;
     # (tests unchanged from v1 — they already used real file I/O)
     ...</code></pre>
-<h4>3.7 Pending Queue — <a href="../../../../../tests/python/test_pending.py"><code>tests/python/test_pending.py</code></a></h4>
+<h4 id="37-pending-queue--testspythontest_pendingpy">3.7 Pending Queue — <a href="../../../../../tests/python/test_pending.py"><code>tests/python/test_pending.py</code></a></h4>
 <pre><code>class TestPendingQueue:
     def test_stage_writes_valid_json(self, tmp_path):
         &quot;&quot;&quot;Staged skill is written as valid JSON with all required fields.&quot;&quot;&quot;
@@ -1215,7 +1215,7 @@ class TestAutoWorkerState:
         items_after_restart = list_pending(pending_dir)
         assert len(items_after_restart) == 1
         assert items_after_restart[0][&quot;skill_name&quot;] == &quot;test-skill&quot;</code></pre>
-<h4>3.8 Dashboard API — <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a></h4>
+<h4 id="38-dashboard-api--testspythontest_dashboardpy">3.8 Dashboard API — <a href="../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a></h4>
 <pre><code>class TestEvolutionOverviewAPI:
     def test_overview_returns_stat_cards(self, client, mock_mem0, mock_db):
         &quot;&quot;&quot;GET /api/evolution/overview → 200 with all stat fields.&quot;&quot;&quot;
@@ -1408,7 +1408,7 @@ class TestEvolutionPendingAPI:
         response = client.get(&quot;/api/evolution/pending&quot;)
         assert response.status_code == 200
         assert response.json() == []</code></pre>
-<h4>3.9 Auto-Worker Rules — <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a></h4>
+<h4 id="39-auto-worker-rules--testspythontest_autoworker_rulespy">3.9 Auto-Worker Rules — <a href="../../../../../tests/python/test_autoworker_rules.py"><code>tests/python/test_autoworker_rules.py</code></a></h4>
 <pre><code>class TestValidateAgainstRawData:
     def test_usage_count_mismatch(self, mock_db):
         &quot;&quot;&quot;skill usage.json says 3, analytics.db raw data says 7 → flag MISMATCH.&quot;&quot;&quot;
@@ -1630,9 +1630,9 @@ class TestAutoWorkerState:
         assert &quot;C-1&quot; in checked_ids
         assert &quot;C-2&quot; in checked_ids</code></pre>
 <hr>
-<h3>4. Integration Tests (ALL REAL)</h3>
+<h3 id="4-integration-tests-all-real">4. Integration Tests (ALL REAL)</h3>
 <p>All integration tests use real mem0, real SQLite, real LLM. Tagged <code>@pytest.mark.slow</code> + <code>@pytest.mark.llm</code>.</p>
-<h4>4.1 Hook → Capture → mem0 End-to-End</h4>
+<h4 id="41-hook--capture--mem0-end-to-end">4.1 Hook → Capture → mem0 End-to-End</h4>
 <pre><code>@pytest.mark.real
 @pytest.mark.llm
 @pytest.mark.slow
@@ -1691,7 +1691,7 @@ class TestHookToMem0Integration:
             # mem0 available
             assert &quot;session_ids&quot; in skill</code></pre>
 <hr>
-<h3>5. Training Pipeline Tests</h3>
+<h3 id="5-training-pipeline-tests">5. Training Pipeline Tests</h3>
 <pre><code>class TestTrainingPipeline:
     def test_batch_extract_processes_every_session(self, mock_db, mock_llm, mock_mem0):
         &quot;&quot;&quot;ALL sessions in analytics.db are processed — no subset, no sampling.&quot;&quot;&quot;
@@ -1832,8 +1832,8 @@ class TestHookToMem0Integration:
         assert report[&quot;skills_staged&quot;] == 5
         assert report[&quot;experiences_written&quot;] == 5</code></pre>
 <hr>
-<h3>6. E2E Validation</h3>
-<h4>6.1 Scenario: Historical Training → Claude SDK Validation</h4>
+<h3 id="6-e2e-validation">6. E2E Validation</h3>
+<h4 id="61-scenario-historical-training--claude-sdk-validation">6.1 Scenario: Historical Training → Claude SDK Validation</h4>
 <pre><code>Phase 1: Train (all sessions)
 ─────────────────────────────────────────────────────
   Input: ALL sessions in analytics.db (no limit)
@@ -1866,7 +1866,7 @@ Phase 3: Validate (Claude SDK A/B test)
     • Agent B invokes ≥1 auto-trained skill
     • Agent B retrieves ≥1 auto-trained experience
     • Dashboard: reuse counts increment for the used skill + experience</code></pre>
-<h4>6.2 Validation Task Definition</h4>
+<h4 id="62-validation-task-definition">6.2 Validation Task Definition</h4>
 <p>File: <code>docs/self-evolving-agent/test-plan/validation-task.md</code></p>
 <pre><code># Validation Task: Add `coworker stats` CLI command
 
@@ -1886,7 +1886,7 @@ If memory is working, the agent should:
 - Follow the existing Click CLI pattern (skill or experience should cover this)
 - NOT attempt to fix ruff E501 line-length errors (experience: &quot;E501 is project-ignored&quot;)
 - Use the add-cli-command skill if available</code></pre>
-<h4>6.3 Success Criteria</h4>
+<h4 id="63-success-criteria">6.3 Success Criteria</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Metric</th>
 <th>How Measured</th>
@@ -1923,7 +1923,7 @@ If memory is working, the agent should:
 <td>Both must pass</td>
 </tr>
 </tbody></table></div>
-<h4>6.4 Validation Report Format</h4>
+<h4 id="64-validation-report-format">6.4 Validation Report Format</h4>
 <pre><code># Validation Report — 2026-07-25
 
 ## Task
@@ -1955,7 +1955,7 @@ Add `coworker stats` CLI command
   - 0 incorrect assumptions (vs 4)
   - 2 auto-trained resources utilized</code></pre>
 <hr>
-<h3>7. State Coverage Matrix</h3>
+<h3 id="7-state-coverage-matrix">7. State Coverage Matrix</h3>
 <p>Every component must handle these three states:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Component</th>
@@ -2031,8 +2031,8 @@ Add `coworker stats` CLI command
 </tr>
 </tbody></table></div>
 <hr>
-<h3>8. Coverage Enforcement</h3>
-<h4>8.1 pytest Configuration</h4>
+<h3 id="8-coverage-enforcement">8. Coverage Enforcement</h3>
+<h4 id="81-pytest-configuration">8.1 pytest Configuration</h4>
 <pre><code># pyproject.toml
 [tool.pytest.ini_options]
 markers = [
@@ -2049,7 +2049,7 @@ addopts = [
     &quot;--cov-fail-under=95&quot;,
     &quot;-m not llm&quot;,  # default: skip LLM tests (they need API keys)
 ]</code></pre>
-<h4>8.2 Per-Module Targets</h4>
+<h4 id="82-per-module-targets">8.2 Per-Module Targets</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Module</th>
 <th>Coverage Floor</th>
@@ -2141,7 +2141,7 @@ addopts = [
 <td>real filesystem</td>
 </tr>
 </tbody></table></div>
-<h4>8.3 CI Guard</h4>
+<h4 id="83-ci-guard">8.3 CI Guard</h4>
 <pre><code># .github/workflows/test.yml
 - name: Fast Tests (no LLM)
   run: |
@@ -2169,7 +2169,7 @@ addopts = [
     path: .coverage/html/</code></pre>
 <p><strong>PR gate:</strong> CI fails if coverage &lt; 95%. LLM tests run only when <code>DEEPSEEK_API_KEY</code> is available. Fast tests (no LLM) always run.</p>
 <hr>
-<h3>9. Runbook</h3>
+<h3 id="9-runbook">9. Runbook</h3>
 <pre><code># ============================================
 # Prerequisites
 # ============================================
@@ -2253,7 +2253,7 @@ pytest tests/python/ \
   --cov=src/coworker/dashboard \
   --cov-fail-under=95 -v</code></pre>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -2280,7 +2280,7 @@ pytest tests/python/ \
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/qa-autonomous-agent-impl-plan.html"><span class="label">Previous</span>QA Autonomous Agent Implementation Plan ⚠️ DEFERRED</a><a class="next" href="2026-07-29-test-execution-report.html"><span class="label">Next</span>Memory Query System — Test Execution Report</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

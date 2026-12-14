@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>Dashboard INIT call overwritten during Edit insertion</h2>
+        <h2 id="dashboard-init-call-overwritten-during-edit-insertion">Dashboard INIT call overwritten during Edit insertion</h2>
 <p><strong>What happened:</strong> When using Edit tool to insert new loader functions before <code>// INIT</code> at the end of dashboard.js, the original initialization call (<code>renderSidebar();loadOverview();startAR(&#x27;overview&#x27;,15000);</code>) was replaced with just <code>// INIT</code> — no code after it. This caused the dashboard to show a completely blank page because the sidebar never rendered and loadOverview() was never called. No JS errors in console — the page was syntactically valid but logically dead.</p>
 <p><strong>Root cause:</strong> The Edit tool matched on <code>old_string</code> that included the init call, and the <code>new_string</code> was the new loader functions followed by <code>// INIT</code> — but the init call was accidentally omitted from <code>new_string</code>. The auto-worker&#x27;s JS function-count check detected function definitions were present, but didn&#x27;t check that the initialization CALL was present.</p>
 <p><strong>How it was discovered:</strong> User reported &quot;dashboard 现在什么都不显示了&quot; after multiple rounds of CSS/JS fixes. Manual inspection of <code>tail -5 dashboard.js</code> revealed the missing init call.</p>
@@ -44,7 +44,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-25-dashboard-css-js-overwrite.html"><span class="label">Previous</span>Dashboard CSS/JS silently overwritten by Write tool</a><a class="next" href="2026-07-27-adversarial-review-pro-agent-must-not-surrender.html"><span class="label">Next</span>Adversarial review&#x27;s PRO agent surrendered 12/12 — review became a 1-agent monologue, missed a HIGH bug</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>file_ops table accumulated 47,933 duplicates (96%) due to missing UNIQUE constraint</h2>
+        <h2 id="file_ops-table-accumulated-47933-duplicates-96-due-to-missing-unique-constraint">file_ops table accumulated 47,933 duplicates (96%) due to missing UNIQUE constraint</h2>
 <p><strong>What happened:</strong> Analytics daemon re-imports sessions every 30min. file_ops had INSERT OR IGNORE but no UNIQUE constraint. Each import added duplicates. Session a3d923aa had 890 rows for 17 actual reads (53x inflation). Total DB had 50,012 rows, only 2,079 were real.</p>
 <p><strong>Root cause:</strong> No UNIQUE constraint on file_ops(session_id, call_id, op, path). INSERT OR IGNORE is a no-op without a constraint. Same pattern as wrong-history entries #1 and #2: checking API returns OK ≠ data is correct.</p>
 <p><strong>How it was discovered:</strong> auto-worker health check</p>
@@ -45,7 +45,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-27-dashboard-data-not-verified.html"><span class="label">Previous</span>Dashboard data was present but WRONG — never validated against source of truth</a><a class="next" href="2026-07-28-find-issues-command-always-fails-on-code-phase-due-to-120s-t.html"><span class="label">Next</span>find-issues command always fails on code phase due to 120s test timeout</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

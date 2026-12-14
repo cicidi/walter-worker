@@ -11,6 +11,8 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
+ARD-CA to ARD-CG are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+
 ## Decision Log
 
 | ID | Date | Decision |
@@ -104,3 +106,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: added ARD-E (edit-size authorization) and ARD-F, which supersedes ARD-B with the correct date and commit `b9f9e85` |
 | 0.3 | 2026-12-12 | Added ARD-G to ARD-M for the Sessions page additions |
+| 0.4 | 2026-12-13 | Linked the part on live sessions |

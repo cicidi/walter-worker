@@ -31,10 +31,10 @@
       </header>
       
       <div class="doc-body">
-        <h2>Auto-Worker — Design</h2>
+        <h2 id="auto-worker--design">Auto-Worker — Design</h2>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: design | Status: <strong>draft v1</strong>  Builds on: <a href="../prd/self-evolving-agent-prd.html">PRD v6</a> (requirements), <a href="../spec/self-evolving-agent-spec.html">Spec v1.1</a> (technical detail), <a href="memory-platform-design.html">Memory Platform Design</a> (infrastructure)  The auto-worker is a self-looping QA agent that reads PRD/spec/design docs, audits project state, finds gaps and inconsistencies, and self-executes improvements. It runs on the memory platform but has its own decision-making logic — what to check, how to judge, when to act, when to stop and ask.</p></blockquote>
 <hr>
-<h3>1. What the Auto-Worker Does</h3>
+<h3 id="1-what-the-auto-worker-does">1. What the Auto-Worker Does</h3>
 <p>The auto-worker is NOT a test runner. It&#x27;s a <strong>QA reviewer that also fixes things</strong>. It reads the project&#x27;s declared intent (PRD, spec, design) and compares it to reality (code, data, runtime behavior). When it finds a gap, it doesn&#x27;t just report — it fixes. When it&#x27;s unsure, it asks. When no one answers, it moves on and comes back later.</p>
 <pre><code>┌──────────────────────────────────────────────────────────┐
 │                    AUTO-WORKER LOOP                        │
@@ -65,9 +65,9 @@
 │     └─ Loop again (or stop if nothing left to check)        │
 └──────────────────────────────────────────────────────────┘</code></pre>
 <hr>
-<h3>2. Core Rules</h3>
+<h3 id="2-core-rules">2. Core Rules</h3>
 <p>These rules govern every decision the auto-worker makes. They are binding — not guidelines.</p>
-<h4>Rule 1: Validate Against Raw Data</h4>
+<h4 id="rule-1-validate-against-raw-data">Rule 1: Validate Against Raw Data</h4>
 <p>Trust nothing derived. Every number, every claim, every metric must be traceable to raw source data.</p>
 <pre><code>skill usage count → verify against raw session transcripts
 &quot;X was implemented&quot; → grep the code, don&#x27;t trust a state file
@@ -81,7 +81,7 @@
 <li>State files / derived data (read with skepticism)</li>
 <li>LLM summaries (read with more skepticism)</li>
 </ol>
-<h4>Rule 2: Dead Code Detection</h4>
+<h4 id="rule-2-dead-code-detection">Rule 2: Dead Code Detection</h4>
 <p>Scan for things that exist but are never used:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Check</th>
@@ -108,7 +108,7 @@
 <td>Static analysis</td>
 </tr>
 </tbody></table></div>
-<h4>Rule 3: Three-Layer Attribution</h4>
+<h4 id="rule-3-three-layer-attribution">Rule 3: Three-Layer Attribution</h4>
 <p>For every requirement (PRD item, spec section, design decision), determine:</p>
 <pre><code>Layer 1 — Exists?
   grep/code search → found / not_found
@@ -122,7 +122,7 @@ Layer 3 — Correct?
   Compare implementation intent with requirement intent
   → &quot;found and passes&quot; → classification: DONE RIGHT
   → &quot;found, passes, but wrong approach&quot; → DONE WRONG (design-level)</code></pre>
-<h4>Rule 4: Working Notes — Don&#x27;t Repeat</h4>
+<h4 id="rule-4-working-notes--dont-repeat">Rule 4: Working Notes — Don&#x27;t Repeat</h4>
 <p>Every check, every test, every fix → write a note. Before starting any work, read prior notes.</p>
 <pre><code>State file section:
   ## Checked (this round)
@@ -144,7 +144,7 @@ Layer 3 — Correct?
 <li>New round (all items checked at least once): full re-check allowed</li>
 <li>Fixes applied: re-check the fixed area only</li>
 </ul>
-<h4>Rule 5: Vision Check</h4>
+<h4 id="rule-5-vision-check">Rule 5: Vision Check</h4>
 <p>Before any change, answer:</p>
 <blockquote class="callout" data-label="NOTE"><p>&quot;Self-evolving agent 的愿景是让 agent 通过使用越来越聪明。这个改动是让 agent 更聪明，还是仅仅修了一个无关紧要的东西？&quot;</p></blockquote>
 <p><strong>Tie-breaker questions:</strong></p>
@@ -155,7 +155,7 @@ Layer 3 — Correct?
 <li>Does this expose a pattern that should be captured as a skill?</li>
 </ul>
 <p>If the answer to ALL is &quot;no&quot; → deprioritize. The auto-worker has limited time and should focus on changes that compound.</p>
-<h4>Rule 6: Research → Advocate → Act</h4>
+<h4 id="rule-6-research--advocate--act">Rule 6: Research → Advocate → Act</h4>
 <p>Before making any change:</p>
 <pre><code>1. Research
    ├─ Search web: how do other projects solve this?
@@ -172,7 +172,7 @@ Layer 3 — Correct?
 3. Act
    └─ Only after both steps pass</code></pre>
 <p><strong>Exception:</strong> Trivial fixes (typo, obvious broken config) skip advocate review but still do step 1 research.</p>
-<h4>Rule 7: Context-Aware Input</h4>
+<h4 id="rule-7-context-aware-input">Rule 7: Context-Aware Input</h4>
 <p>Every run reads more than just the PRD. Gather all relevant discussion:</p>
 <ul>
 <li>PRD items, spec sections, design decisions</li>
@@ -183,7 +183,7 @@ Layer 3 — Correct?
 <li>CLAUDE.local.md active initiative context</li>
 </ul>
 <p>Cross-reference them: does the spec contradict the PRD? Does the design say one thing but the impl-plan another?</p>
-<h4>Rule 8: Ask, Don&#x27;t Block</h4>
+<h4 id="rule-8-ask-dont-block">Rule 8: Ask, Don&#x27;t Block</h4>
 <pre><code>Need human input?
   ├─ Send question (Telegram / terminal notification)
   ├─ Write to State File → Open Questions
@@ -198,7 +198,7 @@ Layer 3 — Correct?
 <li>The change is destructive (deleting code, changing API)</li>
 </ul>
 <hr>
-<h3>3. Decision Tree</h3>
+<h3 id="3-decision-tree">3. Decision Tree</h3>
 <p>The auto-worker&#x27;s decision logic for every finding:</p>
 <pre><code>┌─────────────────────────────────────────────────────────────────┐
 │                      FINDING DISCOVERED                          │
@@ -255,8 +255,8 @@ Layer 3 — Correct?
 │                                    → continue loop               │
 └─────────────────────────────────────────────────────────────────┘</code></pre>
 <hr>
-<h3>4. Gap Detection Dimensions</h3>
-<h4>4.1 Numerical Sanity</h4>
+<h3 id="4-gap-detection-dimensions">4. Gap Detection Dimensions</h3>
+<h4 id="41-numerical-sanity">4.1 Numerical Sanity</h4>
 <p>Compare claimed numbers against raw data:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Check</th>
@@ -283,7 +283,7 @@ Layer 3 — Correct?
 <td>Calculated from raw data, not read from derived tables</td>
 </tr>
 </tbody></table></div>
-<h4>4.2 Requirement Audit</h4>
+<h4 id="42-requirement-audit">4.2 Requirement Audit</h4>
 <p>For every requirement in PRD §3–§5, every spec section, every design decision:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -311,7 +311,7 @@ Layer 3 — Correct?
 <td>...</td>
 </tr>
 </tbody></table></div>
-<h4>4.3 Document Consistency</h4>
+<h4 id="43-document-consistency">4.3 Document Consistency</h4>
 <p>Cross-reference documents for contradictions:</p>
 <ul>
 <li>Spec says X, PRD says Y → flag</li>
@@ -319,7 +319,7 @@ Layer 3 — Correct?
 <li>Impl-plan references a module that doesn&#x27;t exist → flag</li>
 <li>Open Questions in PRD have no corresponding work item → flag</li>
 </ul>
-<h4>4.4 Discovery Dimensions (from deferred QA design)</h4>
+<h4 id="44-discovery-dimensions-from-deferred-qa-design">4.4 Discovery Dimensions (from deferred QA design)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Dimension</th>
 <th>Check</th>
@@ -352,10 +352,10 @@ Layer 3 — Correct?
 </tr>
 </tbody></table></div>
 <hr>
-<h3>5. Loop Mechanics</h3>
-<h4>5.1 SDK Mode</h4>
+<h3 id="5-loop-mechanics">5. Loop Mechanics</h3>
+<h4 id="51-sdk-mode">5.1 SDK Mode</h4>
 <p>The auto-worker runs via <code>coworker run --loop</code> (SDK mode — PRD §2.2). One cycle = one complete pass through the gap detection loop.</p>
-<h4>5.2 Termination</h4>
+<h4 id="52-termination">5.2 Termination</h4>
 <p>Default max time: 12 hours. The loop stops when ANY of:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Condition</th>
@@ -378,7 +378,7 @@ Layer 3 — Correct?
 <td>&quot;stop&quot; signal received</td>
 </tr>
 </tbody></table></div>
-<h4>5.3 State Continuity</h4>
+<h4 id="53-state-continuity">5.3 State Continuity</h4>
 <pre><code>Run N                     Run N+1
 ┌──────────────┐         ┌──────────────┐
 │ Read state   │         │ Read state   │
@@ -390,7 +390,7 @@ Layer 3 — Correct?
 └──────────────┘         └──────────────┘</code></pre>
 <p>State file is the continuity mechanism. Every run reads the previous run&#x27;s state before doing anything.</p>
 <hr>
-<h3>6. Integration with Memory Platform</h3>
+<h3 id="6-integration-with-memory-platform">6. Integration with Memory Platform</h3>
 <p>The auto-worker is a consumer of the memory platform:</p>
 <pre><code>Memory Platform                    Auto-Worker
 ──────────────                     ────────────
@@ -400,7 +400,7 @@ CLAUDE.local.md snapshot ──────▶ project conventions
 memory.add()             ◀────── new lessons discovered
 state files              ◀────── check results + working notes
 pending queue            ◀────── skills auto-created from patterns</code></pre>
-<h4>6.1 Training Pipeline (Phase 1 of Validation)</h4>
+<h4 id="61-training-pipeline-phase-1-of-validation">6.1 Training Pipeline (Phase 1 of Validation)</h4>
 <p>Before the auto-worker runs its loop, it needs initial knowledge. <strong>All</strong> historical sessions are used — no subset, no sampling:</p>
 <pre><code>ALL historical session data (analytics.db)
          │
@@ -429,9 +429,9 @@ pending queue            ◀────── skills auto-created from patterns
 │    skills identified)    │
 └──────────────────────────┘</code></pre>
 <hr>
-<h3>7. Validation Harness (Phase 2)</h3>
+<h3 id="7-validation-harness-phase-2">7. Validation Harness (Phase 2)</h3>
 <p>After training, validate that the knowledge is useful:</p>
-<h4>7.1 Task Design</h4>
+<h4 id="71-task-design">7.1 Task Design</h4>
 <p>The validation task is designed by the auto-worker based on available skills and experiences. Example approach:</p>
 <ol>
 <li>Scan the 10 auto-trained skills → pick one that involves code modification</li>
@@ -445,7 +445,7 @@ pending queue            ◀────── skills auto-created from patterns
 <li>Agent searches memory → finds the analytics.db schema (no need to re-discover)</li>
 <li>Agent may invoke an auto-trained skill for &quot;add CLI command&quot;</li>
 </ul>
-<h4>7.2 Comparison Metrics</h4>
+<h4 id="72-comparison-metrics">7.2 Comparison Metrics</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Metric</th>
 <th>Without Memory</th>
@@ -477,7 +477,7 @@ pending queue            ◀────── skills auto-created from patterns
 <td>≥1</td>
 </tr>
 </tbody></table></div>
-<h4>7.3 Claude SDK Integration</h4>
+<h4 id="73-claude-sdk-integration">7.3 Claude SDK Integration</h4>
 <p>The validation harness uses Claude SDK to spawn two agents:</p>
 <ul>
 <li><strong>Agent A (no memory):</strong> Fresh Claude SDK session, no context injection</li>
@@ -485,7 +485,7 @@ pending queue            ◀────── skills auto-created from patterns
 </ul>
 <p>Both agents get the same task. Their transcripts are compared against the metrics above.</p>
 <hr>
-<h3>8. Model Routing</h3>
+<h3 id="8-model-routing">8. Model Routing</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Task</th>
 <th>Model</th>
@@ -543,7 +543,7 @@ pending queue            ◀────── skills auto-created from patterns
 </tr>
 </tbody></table></div>
 <hr>
-<h3>9. Error Handling</h3>
+<h3 id="9-error-handling">9. Error Handling</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Failure</th>
 <th>Behavior</th>
@@ -578,7 +578,7 @@ pending queue            ◀────── skills auto-created from patterns
 </tr>
 </tbody></table></div>
 <hr>
-<h3>10. Out of Scope (v1)</h3>
+<h3 id="10-out-of-scope-v1">10. Out of Scope (v1)</h3>
 <ul>
 <li>Adversarial multi-agent review within the auto-worker (delegated to contrarian-review skill)</li>
 <li>Cross-project gap detection (single-project scope)</li>
@@ -586,7 +586,7 @@ pending queue            ◀────── skills auto-created from patterns
 <li>GEPA/DSPy prompt evolution</li>
 </ul>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -601,7 +601,7 @@ pending queue            ◀────── skills auto-created from patterns
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/2026-07-29-devil-advocate-reviews-summary.html"><span class="label">Previous</span>Devil&#x27;s Advocate Reviews — Consolidated Decision History</a><a class="next" href="dashboard-design.html"><span class="label">Next</span>Dashboard — Evolution Page Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

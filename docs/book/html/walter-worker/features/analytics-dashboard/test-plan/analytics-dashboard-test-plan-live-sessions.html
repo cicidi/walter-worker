@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Test Plan: live sessions · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-core-prd.html">Core CLI &amp; Initiative System PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-dashboard-prd.html">Dashboard PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-knowledge-skill-prd.html">Knowledge Skill PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/ai-coworker-prd.html">walter-worker PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.html">Decision Record — 2025-04-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.html">Decision Record — 2026-03-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.html">Decision Record — 2026-05-01</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.html">Decision Record — 2026-05-06</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.html">Decision Record — 2026-06-11</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-12-feat-add-opencode-context-injection-initiativema-decision.html">Decision Record — 2026-06-12</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.html">Decision Record — 2026-06-16</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-23-chore-remove-self-strain-decision.html">Decision Record — 2026-06-23</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.html">Decision Record — 2026-06-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.html">Decision Record — 2026-06-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.html">Decision Record — 2026-07-02</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.html">Decision Record — 2026-07-07</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.html">Decision Record — 2026-07-08</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.html">Decision Record — 2026-07-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.html">Decision Record — 2026-07-13</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.html">Decision Record — 2026-07-17</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.html">Decision Record — 2026-07-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-fixdashboard-restore-original-css-420442-line-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/unknown-remove-budget-related-features-from-prd-budget-fl-decision.html">Decision Record — unknown</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../design/ai-coworker-design.html">walter-worker Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-dashboard-superpowers.html">Analytics Listener + Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-listener-design.html">Analytics Listener — Design Document</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-core-architecture-design.html">Core Architecture Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-feature-tracker.html">Feature Tracker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-planning-hub.html">Planning Hub</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-09-25-deletion-list.html">Deletion List — 2026-09-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2-advocate.html">Advocate report: harness loop, batch 2</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2.html">Research: harness loop, batch 2 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3-advocate.html">Advocate report: harness loop, batch 3</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3.html">Research: harness loop, batch 3 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4-advocate.html">Advocate report: harness loop, batch 4</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4.html">Research: harness loop, batch 4 (config writes that can lose data)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5-advocate.html">Advocate report: harness loop, batch 5 (memory pointer in the SessionStart hook)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5.html">Research: harness loop, batch 5 (memory is written every session and never read)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6-advocate.html">Advocate report: harness loop, batch 6</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6.html">Research: harness loop, batch 6 (uninstall leaves MCP servers; the record is written in place; lint on tests)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7-advocate.html">Advocate report: harness loop, batch 7</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7.html">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json-advocate.html">Advocate report: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json.html">Research: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap-advocate.html">Advocate report: community-practices gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap.html">Community Claude Code practices vs walter-worker — gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/2026-06-12-initiative-project-level-design.html">Initiative — Global to Project-Level Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/ai-coworker-spec.html">walter-worker Technical Specification</a></li><li class="tree-leaf"><a class="tree-link" href="../../../state/2026-07-26-decision-timeline.html">Decision Timeline — walter-worker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/acceptance.html">Analytics Dashboard — Acceptance Review</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/report.html">Acceptance Report — Analytics Dashboard</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ai-coworker-test-plan.html">walter-worker Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/analytics-dashboard-design.html">analytics-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd-live-sessions.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd.html">Analytics Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history.html">Analytics Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/analytics-dashboard-design-live-sessions.html"><span class="tree-ord">3</span>Analytics Dashboard — Design: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/analytics-dashboard-design-session-page.html">Analytics Dashboard — Design: Session Page</a></li><li class="tree-leaf"><a class="tree-link" href="../design/analytics-dashboard-design.html">Analytics Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html">Analytics Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-test-plan-live-sessions.html" aria-current="page"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan: live sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-test-plan.html">Analytics Dashboard — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/prd/analytics-listener-prd.html"><span class="tree-ord">1</span>Analytics Listener — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/decision-history/analytics-listener-decision-history.html"><span class="tree-ord">2</span>Analytics Listener — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html"><span class="tree-ord">3</span>Analytics Listener — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html"><span class="tree-ord">4</span>Analytics Listener — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/test-plan/analytics-listener-test-plan.html"><span class="tree-ord">5</span>Analytics Listener — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../core-cli/design/core-cli-design.html">core-cli</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../core-cli/prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../feature-system/design/feature-system-design.html">feature-system</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../feature-system/prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html">setup-deploy</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/prd/setup-deploy-prd.html"><span class="tree-ord">1</span>Setup and Deploy — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/decision-history/setup-deploy-decision-history.html"><span class="tree-ord">2</span>Setup and Deploy — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html"><span class="tree-ord">3</span>Setup and Deploy — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/impl-plan/setup-deploy-impl-plan.html"><span class="tree-ord">4</span>Setup and Deploy — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/test-plan/setup-deploy-test-plan.html"><span class="tree-ord">5</span>Setup and Deploy — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>walter-worker</span> / <span>features</span> / <span>analytics-dashboard</span> / <span>test-plan</span> / <span>Analytics Dashboard — Test Plan: live sessions</span></nav>
+    <article class="doc" data-doc="walter-worker/features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-sessions">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Analytics Dashboard — Test Plan: live sessions</h1>
+        <p class="source">Canonical: docs/features/walter-worker/features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-sessions.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
+<p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-CA"><a class="id-ref" href="#TST-CA">TST-CA</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
+<td>The home page leads to both parts, old addresses lead on, and a spec page gets the way back</td>
+<td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CB"><a class="id-ref" href="#TST-CB">TST-CB</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
+<td>The running list decides who is open; a session that left it is closed with the time it closed</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_that_left_the_running_list_is_closed</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CC"><a class="id-ref" href="#TST-CC">TST-CC</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a></td>
+<td>A session without an event for 48 hours is left out, whether it runs or not</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_silent_for_two_days_is_taken_as_closed</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CD"><a class="id-ref" href="#TST-CD">TST-CD</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
+<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CE"><a class="id-ref" href="#TST-CE">TST-CE</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
+<td>By hand in a browser: both views hold the same sessions, the four columns stand in order, and the view survives a reload</td>
+<td>By hand on a local port with real sessions</td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CF"><a class="id-ref" href="#TST-CF">TST-CF</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
+<td>The window, the turn, and the counts of a running session are right</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_running_session_says_which_tmux_pane_it_is_in</code>, <code>test_live_sessions_add_what_happened_since_the_last_stop</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CG"><a class="id-ref" href="#TST-CG">TST-CG</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a></td>
+<td>The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code&#x27;s own does not replace the prompt</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_last_prompt</code>, <code>test_a_choice_dialog_records_its_question_and_answers</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CH"><a class="id-ref" href="#TST-CH">TST-CH</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a></td>
+<td>The part of the page that draws the sessions sends no request that changes anything</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_sessions_page_watches_the_live_states</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CI"><a class="id-ref" href="#TST-CI">TST-CI</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
+<td>The context share follows the last reply, leaves subagents out, and is empty after a compaction</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_context_of_a_session_is_read_from_the_end_of_its_transcript</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CJ"><a class="id-ref" href="#TST-CJ">TST-CJ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a></td>
+<td>The spec edited last wins over the folder&#x27;s marker; with neither there is no feature</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_spec_edited_last_names_the_feature</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_spec_written_last</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CK"><a class="id-ref" href="#TST-CK">TST-CK</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a></td>
+<td>The lines of both rule files are those of the checkout the session works in; a missing file is missing, not 0</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_rule_files_are_those_of_the_checkout</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CL"><a class="id-ref" href="#TST-CL">TST-CL</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a></td>
+<td>Documents, decisions, and questions are counted with struck rows, parts, and both languages</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_documents_decisions_and_questions_are_counted</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CM"><a class="id-ref" href="#TST-CM">TST-CM</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
+<td>Tasks and tests are counted by their marks, and unmarked ones are told apart from undone ones</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_tasks_and_tests_are_counted_by_their_marks</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CN"><a class="id-ref" href="#TST-CN">TST-CN</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a></td>
+<td>Each stage follows from the counts</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_stage_follows_from_the_counts</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CO"><a class="id-ref" href="#TST-CO">TST-CO</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
+<td>An uncommitted change of a document changes the counts at the next request, and the pages are then out of date</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_change_shows_at_the_next_request</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CP"><a class="id-ref" href="#TST-CP">TST-CP</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a></td>
+<td>In a trial run the implement skill marks a finished task done</td>
+<td>By hand, after <a class="id-ref" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-CJ">IMPL-CJ</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-CQ"><a class="id-ref" href="#TST-CQ">TST-CQ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a></td>
+<td>By hand in a browser: every page has the colors of the theme, and text can be read on every ground</td>
+<td>By hand on a local port</td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CR"><a class="id-ref" href="#TST-CR">TST-CR</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a></td>
+<td>The groups and their order are those of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>, and an old address still opens its page</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_navigation_groups_the_pages</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CS"><a class="id-ref" href="#TST-CS">TST-CS</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a></td>
+<td>A typed skill and a loaded one are added, a command that is no skill is left out, and a resumed session&#x27;s copy counts once</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>Run <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> first, because the page shows what the hooks record. Then run <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a>, <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a>, and <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>. The cases done by hand come last, on a dashboard that runs the new code.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case must pass. <a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CP">TST-CP</a>, and <a class="id-ref" href="#TST-CQ">TST-CQ</a> are done by hand, because the test suite opens no browser and runs no skill.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Test cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
+<td><a class="id-ref" href="#TST-CA">TST-CA</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
+<td><a class="id-ref" href="#TST-CB">TST-CB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a></td>
+<td><a class="id-ref" href="#TST-CC">TST-CC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
+<td><a class="id-ref" href="#TST-CE">TST-CE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
+<td><a class="id-ref" href="#TST-CF">TST-CF</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a></td>
+<td><a class="id-ref" href="#TST-CG">TST-CG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a></td>
+<td><a class="id-ref" href="#TST-CH">TST-CH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
+<td><a class="id-ref" href="#TST-CI">TST-CI</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a></td>
+<td><a class="id-ref" href="#TST-CJ">TST-CJ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a></td>
+<td><a class="id-ref" href="#TST-CK">TST-CK</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a></td>
+<td><a class="id-ref" href="#TST-CL">TST-CL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
+<td><a class="id-ref" href="#TST-CM">TST-CM</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a></td>
+<td><a class="id-ref" href="#TST-CN">TST-CN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
+<td><a class="id-ref" href="#TST-CO">TST-CO</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a></td>
+<td><a class="id-ref" href="#TST-CP">TST-CP</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a></td>
+<td><a class="id-ref" href="#TST-CQ">TST-CQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a></td>
+<td><a class="id-ref" href="#TST-CR">TST-CR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a></td>
+<td><a class="id-ref" href="#TST-CS">TST-CS</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-13</td>
+<td>Created with <a class="id-ref" href="#TST-CA">TST-CA</a> to <a class="id-ref" href="#TST-CS">TST-CS</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/analytics-dashboard-impl-plan.html"><span class="label">Previous</span>Analytics Dashboard — Implementation Plan</a><a class="next" href="analytics-dashboard-test-plan.html"><span class="label">Next</span>Analytics Dashboard — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

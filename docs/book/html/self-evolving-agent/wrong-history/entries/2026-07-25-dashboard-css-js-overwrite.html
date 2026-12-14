@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>Dashboard CSS/JS silently overwritten by Write tool</h2>
+        <h2 id="dashboard-cssjs-silently-overwritten-by-write-tool">Dashboard CSS/JS silently overwritten by Write tool</h2>
 <p><strong>What happened:</strong> In commit <code>6d3a3dc</code>, the dashboard CSS was reduced from 420 to 177 lines and JS from 531 to ~199 lines. The Write tool was used to create &quot;new&quot; files instead of Edit tool to surgically modify existing files. This silently removed: <code>.lexpand</code>/<code>.lexpand.open</code> expandable row CSS, <code>.tab-bar</code>/<code>.tbtn</code> tab styles, <code>expRow()</code>/<code>toggleExp()</code> expand functions, <code>goBack()</code> navigation, <code>startAR()</code> auto-refresh, full <code>viewSession()</code> detail view, and helper functions (<code>fmtNum</code>, <code>fmtTime</code>, <code>trunc</code>, <code>escHtml</code>, <code>shortId</code>, <code>ideIconHtml</code>). The dashboard still loaded (no JS errors), but all advanced functionality was gone.</p>
 <p><strong>Root cause:</strong> Using Write tool on existing files replaces ALL content. The mental model was &quot;add new feature&quot; but the tool action was &quot;replace entire file.&quot; The <code>6d3a3dc</code> commit was focused on adding Evolution page features; the CSS/JS changes were treated as &quot;create new styles&quot; rather than &quot;append to existing styles.&quot;</p>
 <p><strong>How it was discovered:</strong> User report — &quot;dashboard 之前我是有expand ，每一都能expand一个扩展页面，展示细节 ，怎么现在全没了&quot;</p>
@@ -46,7 +46,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../INDEX.html"><span class="label">Previous</span>Wrong History — Index</a><a class="next" href="2026-07-25-dashboard-init-call-lost.html"><span class="label">Next</span>Dashboard INIT call overwritten during Edit insertion</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

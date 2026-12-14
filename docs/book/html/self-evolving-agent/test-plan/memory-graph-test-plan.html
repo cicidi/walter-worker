@@ -31,11 +31,11 @@
       </header>
       
       <div class="doc-body">
-        <h2>Memory Graph — Test Plan</h2>
+        <h2 id="memory-graph--test-plan">Memory Graph — Test Plan</h2>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: test-plan | Status: <strong>draft v1.0</strong>  Covers: memory-graph-spec.md §1–§7</p></blockquote>
 <hr>
-<h3>1. Unit Tests</h3>
-<h4>1.1 Passive Decay</h4>
+<h3 id="1-unit-tests">1. Unit Tests</h3>
+<h4 id="11-passive-decay">1.1 Passive Decay</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -97,7 +97,7 @@
 <td>effective = base (clamp to 0)</td>
 </tr>
 </tbody></table></div>
-<h4>1.2 Confidence Mapping</h4>
+<h4 id="12-confidence-mapping">1.2 Confidence Mapping</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -135,7 +135,7 @@
 <td>score=0.5</td>
 </tr>
 </tbody></table></div>
-<h4>1.3 Node ID Namespace</h4>
+<h4 id="13-node-id-namespace">1.3 Node ID Namespace</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -173,7 +173,7 @@
 <td>0 ID conflicts</td>
 </tr>
 </tbody></table></div>
-<h4>1.4 Graphify Sync</h4>
+<h4 id="14-graphify-sync">1.4 Graphify Sync</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -211,7 +211,7 @@
 <td>Orphaned in graph.json (no crash)</td>
 </tr>
 </tbody></table></div>
-<h4>1.5 Atomic Write</h4>
+<h4 id="15-atomic-write">1.5 Atomic Write</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -237,7 +237,7 @@
 <td>Old graph.json preserved</td>
 </tr>
 </tbody></table></div>
-<h4>1.6 Concurrency (Write-Ahead Queue, merge worker triggered by session-end hook)</h4>
+<h4 id="16-concurrency-write-ahead-queue-merge-worker-triggered-by-session-end-hook">1.6 Concurrency (Write-Ahead Queue, merge worker triggered by session-end hook)</h4>
 <blockquote class="callout" data-label="NOTE"><p><strong>From review #3:</strong> merge worker runs synchronously on the session-end hook (<code>coworker memory close</code>), not a 30s daemon. capture.py writes raw <code>pending/&lt;session&gt;.json</code>; the merge worker enriches + dedups + writes graph.json.</p></blockquote>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -264,7 +264,7 @@
 <td>No race possible</td>
 </tr>
 </tbody></table></div>
-<h4>1.7 Node Deduplication</h4>
+<h4 id="17-node-deduplication">1.7 Node Deduplication</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -290,7 +290,7 @@
 <td>Two separate nodes</td>
 </tr>
 </tbody></table></div>
-<h4>1.8 Schema Version</h4>
+<h4 id="18-schema-version">1.8 Schema Version</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -323,8 +323,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>2. Integration Tests</h3>
-<h4>2.1 capture.py → graph.json</h4>
+<h3 id="2-integration-tests">2. Integration Tests</h3>
+<h4 id="21-capturepy--graphjson">2.1 capture.py → graph.json</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -362,7 +362,7 @@
 <td>Graceful error, no corrupt write</td>
 </tr>
 </tbody></table></div>
-<h4>2.2 Full Pipeline</h4>
+<h4 id="22-full-pipeline">2.2 Full Pipeline</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -388,7 +388,7 @@
 <td>Old edges ranked lower than fresh edges</td>
 </tr>
 </tbody></table></div>
-<h4>2.3 Graphify Interop</h4>
+<h4 id="23-graphify-interop">2.3 Graphify Interop</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -421,8 +421,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>3. Behavioral Tests</h3>
-<h4>3.1 Path Reinforcement (v2 — needs agent-protocol)</h4>
+<h3 id="3-behavioral-tests">3. Behavioral Tests</h3>
+<h4 id="31-path-reinforcement-v2--needs-agent-protocol">3.1 Path Reinforcement (v2 — needs agent-protocol)</h4>
 <blockquote class="callout" data-label="NOTE"><p><strong>Deferred to v1.5</strong> (spec §3): reinforcement weight-mutation requires agents to report traversal outcome. v1 only refreshes <code>last_traversed_at</code> (decay works); <code>base_weight</code> stays at the initial <code>confidence_score</code>.</p></blockquote>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -450,7 +450,7 @@
 <td>Both edges survive at 90%, agent sees both</td>
 </tr>
 </tbody></table></div>
-<h4>3.2 Long-Term Decay</h4>
+<h4 id="32-long-term-decay">3.2 Long-Term Decay</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Scenario</th>
@@ -472,7 +472,7 @@
 <td>Full weight, not decayed</td>
 </tr>
 </tbody></table></div>
-<h4>3.3 Edge Cases</h4>
+<h4 id="33-edge-cases">3.3 Edge Cases</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Scenario</th>
@@ -500,8 +500,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>4. Metrics &amp; Validation</h3>
-<h4>4.1 Accuracy</h4>
+<h3 id="4-metrics--validation">4. Metrics &amp; Validation</h3>
+<h4 id="41-accuracy">4.1 Accuracy</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -533,7 +533,7 @@
 <td>Dashboard shows gap list</td>
 </tr>
 </tbody></table></div>
-<h4>4.2 Token/Tool Call Comparison</h4>
+<h4 id="42-tokentool-call-comparison">4.2 Token/Tool Call Comparison</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -559,7 +559,7 @@
 <td>Reduction visible in SQL output</td>
 </tr>
 </tbody></table></div>
-<h4>4.3 Time</h4>
+<h4 id="43-time">4.3 Time</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Test</th>
@@ -579,7 +579,7 @@
 <td>Matches session.yaml timestamps</td>
 </tr>
 </tbody></table></div>
-<h3>5. Non-Functional</h3>
+<h3 id="5-non-functional">5. Non-Functional</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Metric</th>
@@ -612,8 +612,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>5. Test Data</h3>
-<h4>5.1 Sample Session Transcript (minimal)</h4>
+<h3 id="5-test-data">5. Test Data</h3>
+<h4 id="51-sample-session-transcript-minimal">5.1 Sample Session Transcript (minimal)</h4>
 <pre><code>Tool: Write
 Input: {&quot;file_path&quot;: &quot;src/auth.py&quot;, &quot;content&quot;: &quot;def authenticate(token): ...&quot;}
 Result: File created
@@ -626,7 +626,7 @@ Result: HTTP 200 {&quot;status&quot;: &quot;ok&quot;}</code></pre>
 <li>node: <code>src/auth.py::authenticate</code> (type=code)</li>
 <li>edge: <code>session_N::attempt_bearer → src/auth.py::authenticate</code> (relation=modifies)</li>
 </ul>
-<h4>5.2 Sample Graphify Output (minimal)</h4>
+<h4 id="52-sample-graphify-output-minimal">5.2 Sample Graphify Output (minimal)</h4>
 <pre><code>{
   &quot;nodes&quot;: [
     {&quot;id&quot;: &quot;src/auth.py::authenticate&quot;, &quot;label&quot;: &quot;authenticate&quot;, &quot;file_type&quot;: &quot;code&quot;, &quot;source_file&quot;: &quot;src/auth.py&quot;}
@@ -635,7 +635,7 @@ Result: HTTP 200 {&quot;status&quot;: &quot;ok&quot;}</code></pre>
     {&quot;source&quot;: &quot;src/auth.py::authenticate&quot;, &quot;target&quot;: &quot;src/dashboard/app.py::dashboard_app&quot;, &quot;relation&quot;: &quot;calls&quot;, &quot;confidence&quot;: &quot;EXTRACTED&quot;}
   ]
 }</code></pre>
-<h4>5.3 Merge Operation</h4>
+<h4 id="53-merge-operation">5.3 Merge Operation</h4>
 <pre><code>def test_merge_preserves_weights():
     my_graph = load_graph(&quot;test_fixtures/my_graph.json&quot;)
     graphify_new = load_graph(&quot;test_fixtures/graphify_new.json&quot;)
@@ -652,7 +652,7 @@ Result: HTTP 200 {&quot;status&quot;: &quot;ok&quot;}</code></pre>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-29-test-execution-report.html"><span class="label">Previous</span>Memory Query System — Test Execution Report</a><a class="next" href="memory-query-test-plan.html"><span class="label">Next</span>Memory Query System — Test Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

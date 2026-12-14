@@ -31,18 +31,18 @@
       </header>
       
       <div class="doc-body">
-        <h2>Pioneer.ai — Reference Documentation</h2>
+        <h2 id="pioneerai--reference-documentation">Pioneer.ai — Reference Documentation</h2>
 <blockquote class="callout" data-label="NOTE"><p>Source: https://docs.pioneer.ai | Promo code: HACKATHONSF0724 Agent: https://agent.pioneer.ai Company: Fastino Labs (backed by $25M from Khosla Ventures, Insight Partners, M12/Microsoft, NEA)</p></blockquote>
-<h3>Overview</h3>
+<h3 id="overview">Overview</h3>
 <p>Pioneer is a platform that identifies model failures, retrains specialist models on user data, and routes traffic automatically — all behind OpenAI/Anthropic-compatible endpoints requiring no code changes.</p>
-<h3>Core Capabilities</h3>
+<h3 id="core-capabilities">Core Capabilities</h3>
 <ol>
 <li><strong>Drop-in inference</strong> — Clients point existing SDKs at Pioneer, preserving the same API surface and code.</li>
 <li><strong>Automatic gap detection</strong> — Traffic is clustered by use case; Pioneer highlights accuracy/cost/latency gaps.</li>
 <li><strong>Specialist model training</strong> — Fleet of small fine-tuned models (Qwen, Llama, DeepSeek, GLiNER, etc.) trained without user MLOps.</li>
 <li><strong>User-controlled routing</strong> — Lift, cost, latency metrics per specialist; routing decisions remain with user.</li>
 </ol>
-<h3>Adaptive Inference (Self-Improving Loop)</h3>
+<h3 id="adaptive-inference-self-improving-loop">Adaptive Inference (Self-Improving Loop)</h3>
 <p>Continuous improvement loop that:</p>
 <ul>
 <li><strong>Monitors</strong> live inference traces for failure patterns</li>
@@ -53,14 +53,14 @@
 <li><strong>Regression gates</strong> ensure updates pass tests; auto-rolls back on degradation</li>
 <li>Each run produces downloadable PDF audit report</li>
 </ul>
-<h3>Supported Models</h3>
-<h4>Encoder Models (Structured Extraction)</h4>
+<h3 id="supported-models">Supported Models</h3>
+<h4 id="encoder-models-structured-extraction">Encoder Models (Structured Extraction)</h4>
 <ul>
 <li>GLiNER2 Large — NER, text classification, structured JSON extraction</li>
 <li>GLiGuard 300M — Content moderation/safety classification</li>
 <li>GLiNER2-PII — PII detection and redaction</li>
 </ul>
-<h4>Decoder Models (LLMs)</h4>
+<h4 id="decoder-models-llms">Decoder Models (LLMs)</h4>
 <ul>
 <li>Qwen3 32B — Coding, multilingual, multi-step reasoning</li>
 <li>Llama — RAG, summarization, general chat</li>
@@ -69,12 +69,12 @@
 <li>Nemotron — High-throughput coding/reasoning</li>
 <li>Kimi K2.6 — 256K-context, long-context retrieval</li>
 </ul>
-<h4>Proprietary (Inference Only)</h4>
+<h4 id="proprietary-inference-only">Proprietary (Inference Only)</h4>
 <ul>
 <li>Claude Sonnet 4.6 / Claude Opus 4.7</li>
 <li>GPT-4.1 / GPT-5.5</li>
 </ul>
-<h3>API Endpoints</h3>
+<h3 id="api-endpoints">API Endpoints</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Method</th>
@@ -101,7 +101,7 @@
 <td>Benchmark fine-tuned vs base model</td>
 </tr>
 </tbody></table></div>
-<h3>Workflow</h3>
+<h3 id="workflow">Workflow</h3>
 <ol>
 <li>Upload dataset (or use synthetic data generation)</li>
 <li>Run inference via <code>POST /inference</code></li>
@@ -109,20 +109,20 @@
 <li>Evaluate via <code>POST /felix/evaluations</code></li>
 <li>Deploy — route traffic by referencing training job ID</li>
 </ol>
-<h3>Performance Highlights</h3>
+<h3 id="performance-highlights">Performance Highlights</h3>
 <ul>
 <li>ARC-Challenge (Llama 3B): 5.3% → 72.6% after 11 autonomous iterations (~$36)</li>
 <li>SMS Spam (GLiNER2): F1 0.159 → 0.997</li>
 <li>HumanEval (Qwen 8B): 71.3% → 92.7%</li>
 <li>GSM8K with 15% poisoned logs: 75.9% → 81.2% (naive retraining dropped to 62.6%)</li>
 </ul>
-<h3>Pricing</h3>
+<h3 id="pricing">Pricing</h3>
 <ul>
 <li>Free: $75 usage credits, no credit card</li>
 <li>Paid: From $40/month</li>
 <li>Promo: HACKATHONSF0724</li>
 </ul>
-<h3>Technical Report</h3>
+<h3 id="technical-report">Technical Report</h3>
 <ul>
 <li>arXiv:2604.09791 — Pioneer Agent: Continual Improvement of Small Language Models in Production</li>
 </ul>
@@ -131,7 +131,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="jam-docs.html"><span class="label">Previous</span>Jam.dev MCP — Reference Documentation</a><a class="next" href="senso-ai-docs.html"><span class="label">Next</span>Senso.ai — Reference Documentation</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

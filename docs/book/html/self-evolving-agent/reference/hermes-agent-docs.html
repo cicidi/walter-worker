@@ -31,16 +31,16 @@
       </header>
       
       <div class="doc-body">
-        <h2>Hermes Agent — Reference Documentation</h2>
+        <h2 id="hermes-agent--reference-documentation">Hermes Agent — Reference Documentation</h2>
 <blockquote class="callout" data-label="NOTE"><p>Source: https://github.com/NousResearch/hermes-agent Tagline: &quot;The agent that grows with you&quot; Latest: v0.18.2 (July 2026) | MIT License | Nous Research</p></blockquote>
-<h3>Overview</h3>
+<h3 id="overview">Overview</h3>
 <p>Hermes Agent is an open-source, multi-platform autonomous agent with a built-in <strong>closed learning loop</strong> — it creates skills from experience, improves them during use, persists knowledge across sessions, and builds a deepening model of users over time. Accessible from 22+ messaging platforms, supports 25+ LLM providers.</p>
-<h3>Core Self-Evolving Learning Loop</h3>
-<h4>1. Autonomous Skill Creation</h4>
+<h3 id="core-self-evolving-learning-loop">Core Self-Evolving Learning Loop</h3>
+<h4 id="1-autonomous-skill-creation">1. Autonomous Skill Creation</h4>
 <p>After completing a complex task involving <strong>5+ tool calls</strong>, the agent automatically creates a reusable <code>SKILL.md</code> file (agentskills.io standard). Ships with 166+ tracked skills (87 bundled + 79 optional) across 26+ categories.</p>
-<h4>2. Skill Self-Improvement (Patch/Edit)</h4>
+<h4 id="2-skill-self-improvement-patchedit">2. Skill Self-Improvement (Patch/Edit)</h4>
 <p>When a skill becomes outdated or wrong during use, the agent <strong>autonomously patches</strong> it. <code>patch</code> action: surgical edits via old_string/new_string. <code>edit</code> action: major rewrites. <code>patch_count</code> telemetry feeds the Curator.</p>
-<h4>3. The Autonomous Curator</h4>
+<h4 id="3-the-autonomous-curator">3. The Autonomous Curator</h4>
 <p>Background process every 7 days (after 2+ hours idle):</p>
 <ul>
 <li>Tracks view_count, use_count, patch_count per skill</li>
@@ -48,15 +48,15 @@
 <li>Consolidates overlapping skills, generates REPORT.md</li>
 <li>Never touches bundled or hub-installed skills</li>
 </ul>
-<h4>4. GEPA-Driven Self-Evolution</h4>
+<h4 id="4-gepa-driven-self-evolution">4. GEPA-Driven Self-Evolution</h4>
 <p>Pairs DSPy with GEPA (Genetic-Pareto prompt evolution). Reads execution traces, proposes targeted mutations. Evolved variants must pass test suite + size limits + caching checks + PR review. ~$2-10 per optimization run, no GPU training needed.</p>
-<h4>5. Procedural Memory (Three-Layer)</h4>
+<h4 id="5-procedural-memory-three-layer">5. Procedural Memory (Three-Layer)</h4>
 <ul>
 <li><strong>Context compression</strong>: configurable first-turn protection + recent-message floor (default: 20)</li>
 <li><strong>SQLite FTS5 session search</strong> with LLM summarization for cross-session recall</li>
 <li><strong>Persistent MEMORY.md</strong>: agent-curated facts with periodic nudges</li>
 </ul>
-<h3>Architecture</h3>
+<h3 id="architecture">Architecture</h3>
 <ul>
 <li><strong>Single agent core</strong> (<code>AIAgent</code>): one implementation serves CLI, gateway, ACP, cron, API</li>
 <li><strong>Transport abstraction</strong>: <code>ProviderTransport</code> ABC separates provider-specific format from agent orchestration</li>
@@ -66,7 +66,7 @@
 <li><strong>Lifecycle hooks</strong>: pre_llm_call, post_llm_call, on_session_start, on_session_end</li>
 <li><strong>Profile system</strong>: run multiple isolated Hermes instances from same installation</li>
 </ul>
-<h3>Key Design Patterns</h3>
+<h3 id="key-design-patterns">Key Design Patterns</h3>
 <ol>
 <li>Single-agent-core consistency across all surfaces</li>
 <li>Self-improving loop: create → use → patch → curator cycle</li>
@@ -76,14 +76,14 @@
 <li>Research-to-production pipeline: export ShareGPT traces for SFT/RL training</li>
 <li>Smart approval system that learns safe commands over time</li>
 </ol>
-<h3>Install</h3>
+<h3 id="install">Install</h3>
 <pre><code>curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash</code></pre>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="hermes-agent-README.html"><span class="label">Previous</span>Hermes Agent ☤</a><a class="next" href="jam-agent-README.html"><span class="label">Next</span>jam agent README</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

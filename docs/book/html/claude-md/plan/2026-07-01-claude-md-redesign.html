@@ -31,13 +31,13 @@
       </header>
       
       <div class="doc-body">
-        <h2>CLAUDE.md Redesign Implementation Plan</h2>
+        <h2 id="claudemd-redesign-implementation-plan">CLAUDE.md Redesign Implementation Plan</h2>
 <blockquote class="callout" data-label="NOTE"><p><strong>For agentic workers:</strong> Use TDD — each task writes tests first, then implements. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p></blockquote>
 <p><strong>Goal:</strong> Implement the three-layer CLAUDE.md architecture (Global → Project → Local) in walter-worker, generate canonical templates, update init/install/update/initiative commands, and dogfood on walter-worker itself.</p>
 <p><strong>Architecture:</strong> New <code>templates/</code> module holds canonical template content. New <code>semantic_merge.py</code> handles CLAUDE.md updates. CLI <code>init</code> generates the new project structure. Initiatives inject into <code>CLAUDE.local.md</code> instead of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. Install script uses new global template.</p>
 <p><strong>Tech Stack:</strong> Python 3.12+, Click, Pydantic 2, pytest, ruff</p>
 <hr>
-<h3>File Structure</h3>
+<h3 id="file-structure">File Structure</h3>
 <pre><code>src/coworker/
 ├── templates/
 │   ├── __init__.py          (NEW - module init)
@@ -58,7 +58,7 @@ tests/
 ├── test_semantic_merge.py   (NEW)
 └── test_init.py             (MODIFY)</code></pre>
 <hr>
-<h4>Task 1: Global CLAUDE.md Canonical Template</h4>
+<h4 id="task-1-global-claudemd-canonical-template">Task 1: Global CLAUDE.md Canonical Template</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/templates/__init__.py"><code>src/coworker/templates/__init__.py</code></a></li>
@@ -214,7 +214,7 @@ def generate_global_claude_md() -&gt; str:
 <pre><code>git add src/coworker/templates/__init__.py src/coworker/templates/global_claude_md.py tests/test_templates.py
 git commit -m &quot;feat: add Global CLAUDE.md canonical template (Karpathy 8 principles)&quot;</code></pre>
 <hr>
-<h4>Task 2: Project CLAUDE.md Canonical Template</h4>
+<h4 id="task-2-project-claudemd-canonical-template">Task 2: Project CLAUDE.md Canonical Template</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/templates/project_claude_md.py"><code>src/coworker/templates/project_claude_md.py</code></a></li>
@@ -490,7 +490,7 @@ def generate_project_claude_md(
 <pre><code>git add src/coworker/templates/project_claude_md.py tests/test_templates.py
 git commit -m &quot;feat: add Project CLAUDE.md canonical template&quot;</code></pre>
 <hr>
-<h4>Task 3: CLAUDE.local.md Template</h4>
+<h4 id="task-3-claudelocalmd-template">Task 3: CLAUDE.local.md Template</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/templates/local_claude_md.py"><code>src/coworker/templates/local_claude_md.py</code></a></li>
@@ -617,7 +617,7 @@ def remove_initiative_from_local_md(content: str, name: str) -&gt; str:
 <pre><code>git add src/coworker/templates/local_claude_md.py tests/test_templates.py
 git commit -m &quot;feat: add CLAUDE.local.md template with initiative injection&quot;</code></pre>
 <hr>
-<h4>Task 4: Semantic Merge Engine</h4>
+<h4 id="task-4-semantic-merge-engine">Task 4: Semantic Merge Engine</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/semantic_merge.py"><code>src/coworker/semantic_merge.py</code></a></li>
@@ -892,7 +892,7 @@ def apply_merge(
 <pre><code>git add src/coworker/semantic_merge.py tests/test_semantic_merge.py
 git commit -m &quot;feat: add semantic merge engine for CLAUDE.md updates&quot;</code></pre>
 <hr>
-<h4>Task 5: Update <code>cli.py</code> — Init Command</h4>
+<h4 id="task-5-update-clipy--init-command">Task 5: Update <code>cli.py</code> — Init Command</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <code>src/coworker/cli.py:_scan_project</code>, <code>_build_project_section</code>, <code>init</code></li>
@@ -1097,7 +1097,7 @@ def test_generated_claude_md_under_200_lines():
 <pre><code>git add src/coworker/cli.py tests/test_init.py
 git commit -m &quot;feat: update init command for new CLAUDE.md architecture&quot;</code></pre>
 <hr>
-<h4>Task 6: Update Initiative Manager — Inject to local.md</h4>
+<h4 id="task-6-update-initiative-manager--inject-to-localmd">Task 6: Update Initiative Manager — Inject to local.md</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <code>src/coworker/initiatives/manager.py</code></li>
@@ -1236,7 +1236,7 @@ def test_deactivate_removes_from_local_md():
 <pre><code>git add src/coworker/initiatives/manager.py src/coworker/adapters/claude.py src/coworker/adapters/opencode.py tests/test_initiatives.py
 git commit -m &quot;feat: redirect initiative injection to CLAUDE.local.md&quot;</code></pre>
 <hr>
-<h4>Task 7: Update install.sh — Global CLAUDE.md Template</h4>
+<h4 id="task-7-update-installsh--global-claudemd-template">Task 7: Update install.sh — Global CLAUDE.md Template</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <a href="../../../../../setup/install.sh"><code>setup/install.sh</code></a></li>
@@ -1277,7 +1277,7 @@ print(generate_global_claude_md())
 <pre><code>git add setup/install.sh
 git commit -m &quot;feat: use canonical Global CLAUDE.md template in install.sh&quot;</code></pre>
 <hr>
-<h4>Task 8: Dogfood — Apply New CLAUDE.md to walter-worker</h4>
+<h4 id="task-8-dogfood--apply-new-claudemd-to-walter-worker">Task 8: Dogfood — Apply New CLAUDE.md to walter-worker</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <code>/home/cicidi/project/walter-worker/CLAUDE.md</code> (existing)</li>
@@ -1333,7 +1333,7 @@ head -10 ~/project/walter-worker/CLAUDE.md</code></pre>
 <pre><code>git add CLAUDE.md CLAUDE.local.md .gitignore
 git commit -m &quot;chore: dogfood new CLAUDE.md design on walter-worker itself&quot;</code></pre>
 <hr>
-<h4>Task 9: Integration Test — Full Workflow</h4>
+<h4 id="task-9-integration-test--full-workflow">Task 9: Integration Test — Full Workflow</h4>
 <p><strong>Test:</strong> <code>tests/test_integration.py</code></p>
 <ul>
 <li>[ ] <strong>Step 1: Write end-to-end test</strong></li>
@@ -1409,7 +1409,7 @@ def test_claude_md_local_md_not_committed():
 <pre><code>git add tests/test_integration.py
 git commit -m &quot;test: add end-to-end integration test for full workflow&quot;</code></pre>
 <hr>
-<h4>Task 10: Run Full Test Suite &amp; Lint</h4>
+<h4 id="task-10-run-full-test-suite--lint">Task 10: Run Full Test Suite &amp; Lint</h4>
 <ul>
 <li>[ ] <strong>Step 1: Run all tests</strong></li>
 </ul>
@@ -1423,7 +1423,7 @@ git commit -m &quot;test: add end-to-end integration test for full workflow&quot
 </ul>
 <pre><code>git add -A &amp;&amp; git commit -m &quot;chore: pass all tests and lint&quot;</code></pre>
 <hr>
-<h3>Self-Review</h3>
+<h3 id="self-review">Self-Review</h3>
 <ol>
 <li><strong>Spec coverage</strong>: All sections of the spec are implemented — Global template (Task 1), Project template (Task 2), Local template (Task 3), Semantic merge (Task 4), Init/scaffolding (Task 5), Initiative redirect (Task 6), Install update (Task 7), Dogfood (Task 8).</li>
 </ol>
@@ -1438,7 +1438,7 @@ git commit -m &quot;test: add end-to-end integration test for full workflow&quot
     <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../spec/2026-07-01-claude-md-best-practices-paper.html"><span class="label">Next</span>CLAUDE.md Engineering: Best Practices and Anti-Patterns in AI Agent Instruction Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

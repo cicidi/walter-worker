@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>GLM-5.2 Independent Review Report — computer-config-spec.md</h2>
+        <h2 id="glm-52-independent-review-report--computer-config-specmd">GLM-5.2 Independent Review Report — computer-config-spec.md</h2>
 <ul>
 <li><strong>Date</strong>: 2026-08-01</li>
 <li><strong>Reviewer model</strong>: GLM-5.2 (second opinion, after the DeepSeek devil-advocate review)</li>
@@ -40,10 +40,10 @@
 <li><strong>Prior DeepSeek findings</strong>: 7 resolved, 4 still-broken, 1 disagreement</li>
 </ul>
 <hr>
-<h3>Headline finding (critical) — reframed by the main agent</h3>
+<h3 id="headline-finding-critical--reframed-by-the-main-agent">Headline finding (critical) — reframed by the main agent</h3>
 <p>The live <code>settings.json</code> <code>model</code> field hex-decodes to <strong><code>Z.AI/glm-5.2</code></strong> (not the <code>deepseek-v4-flash</code> the spec hardcoded). Root cause: the <code>model</code> field is a <strong>moving target</strong> — it is rewritten every time the user switches models via <code>/model</code>. When first inspected it was flash; after switching to GLM-5.2 it became glm-5.2. The env vars (<code>ANTHROPIC_MODEL</code> = <code>deepseek-v4-pro</code>) are static.</p>
 <p><strong>Implication</strong>: documenting a specific decoded value is fragile; the &quot;reconcile model field to pro&quot; impl step is infeasible AND unnecessary (CCR routes by env vars; the field just tracks the last <code>/model</code> selection). Correct fix: remove the reconciliation step; document the mechanism, not a snapshot.</p>
-<h3>Critical new findings (GLM-5.2)</h3>
+<h3 id="critical-new-findings-glm-52">Critical new findings (GLM-5.2)</h3>
 <ol>
 <li><strong>Old walter-worker grey-theme users have no migration path</strong> — the detection</li>
 </ol>
@@ -64,7 +64,7 @@
 <li><strong>New-repo vs subdirectory decision has no decision record</strong> — (note: user</li>
 </ol>
 <p>   explicitly chose a new repo; record the rationale).</p>
-<h3>Major new findings</h3>
+<h3 id="major-new-findings">Major new findings</h3>
 <ul>
 <li>Manifest scope narrative says <code>~/.tmux/conf.d/ ONLY</code> but also deploys to <code>~/.tmux/scripts/</code> (self-contradiction).</li>
 <li>4 stale <code>0/1/2 menu</code> text refs: PRD FR-6, PRD §5 AC#2, spec §9 AC#2, test-plan §6 AC#1.</li>
@@ -79,7 +79,7 @@
 <li><strong>Effort threshold table wrong</strong>: spec says high=yellow; code says high=red (brick_red).</li>
 <li>Spec §6.3 incorrectly describes walter-worker manifest scope (omits ~/.claude/ walk).</li>
 </ul>
-<h3>Minor / nit</h3>
+<h3 id="minor--nit">Minor / nit</h3>
 <ul>
 <li>status_info.sh = 15 lines, spec says 13.</li>
 <li>Spec §2.2 model-field hex malformed (odd-length suffix, copy-paste).</li>
@@ -87,7 +87,7 @@
 <li>Test plan references <code>tests/run.sh</code> that no workstream creates.</li>
 <li>PRD US-4 &quot;one-click&quot; slightly overpromises (needs menu + y/N).</li>
 </ul>
-<h3>Disagreement with DeepSeek</h3>
+<h3 id="disagreement-with-deepseek">Disagreement with DeepSeek</h3>
 <ul>
 <li>U3 (&quot;remove tmux tracking = phantom task&quot;): GLM-5.2 says NOT phantom — walter-worker</li>
 </ul>
@@ -99,7 +99,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="discussion.html"><span class="label">Previous</span>Adversarial Review — computer-config-spec.md</a><a class="next" href="report.html"><span class="label">Next</span>Adversarial Review Report — computer-config-spec.md</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

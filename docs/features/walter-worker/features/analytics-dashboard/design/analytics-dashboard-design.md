@@ -85,6 +85,8 @@ Token and cost columns exist in the database, but no importer fills them at `a0f
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
+DSGN-CA to DSGN-CO are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -146,11 +148,18 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | **QUES-L** | Is an outcome summary generated automatically when a session ends, or only on request? | Only on request until decided (DSGN-G). | cicidi | no |
 | **QUES-M** | Does Regenerate also store knowledge cards, as `summarize_session` does today? | Found in `knowledge.py` at `a9ea197` (DSGN-H). | cicidi | no |
 | **QUES-N** | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L). The language is open. | cicidi | no |
-| **QUES-O** | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Not decided (DSGN-J). | cicidi | no |
+| **QUES-O** | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
 | **QUES-P** | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | The differences are listed in the session-page part. | cicidi | no |
 | **QUES-Q** | The status line and the database can give different costs for one session. Which does the page show? | Found on 2026-12-12 (DSGN-F). | cicidi | no |
 | **QUES-R** | The summary prompt keeps only a session's first 12,000 characters. How are long sessions summarised? | Prompts and each reply's first sentence are sent; tool calls are not (ARD-K). | cicidi | no |
 | **QUES-S** | When the user accepts an offered method, what does the page do? | Proposal: stage it as a proposed skill (DSGN-L). | cicidi | no |
+| QUES-CA | Does the spec a session edited last name its feature, before the folder's marker? | Proposed: yes (DSGN-CH). | cicidi | no |
+| QUES-CB | Are the words that make a session ready the right ones? | Proposed from 110 real replies (DSGN-CD). | cicidi | no |
+| QUES-CC | Should the context share count to the point of compaction, not to the full window? | Proposed: no, as in the status line (DSGN-CG). | cicidi | no |
+| QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | UNKNOWN; tokens are shown (DSGN-CG). | cicidi | no |
+| QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Proposed: yes. It needs a change in `the-super-lab`. | cicidi | no |
+| QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
+| QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Not decided. It raises every count of tool calls. | cicidi | no |
 
 ## Reversibility
 
@@ -179,3 +188,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0` with the 13 required sections; gaps recorded as QUES-A to QUES-E (ARD-A, ARD-D) |
 | 0.3 | 2026-11-24 | Review fixes: the page's reachable writes, polling refresh, the 14-day rule, zero for missing figures, public `/docs`, `/redoc`, and `/openapi.json`, and write error cases corrected; PRD-G anchored; terms defined; memory platform linked; QUES-F to QUES-J added, QUES-G and QUES-H blocking (ARD-E, ARD-F) |
 | 0.4 | 2026-12-12 | Session page part linked (DSGN-F to DSGN-L); QUES-K to QUES-S added, QUES-K blocking (ARD-G to ARD-M) |
+| 0.5 | 2026-12-13 | Linked the part on live sessions; QUES-O answered; QUES-CA to QUES-CG added |

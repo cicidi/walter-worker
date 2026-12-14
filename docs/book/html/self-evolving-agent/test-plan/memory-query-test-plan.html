@@ -31,24 +31,24 @@
       </header>
       
       <div class="doc-body">
-        <h2>Memory Query System — Test Plan</h2>
-<h3>Background</h3>
+        <h2 id="memory-query-system--test-plan">Memory Query System — Test Plan</h2>
+<h3 id="background">Background</h3>
 <p>After the memory query code refactoring, two core scenarios need verification:</p>
 <ol>
 <li><strong>Query quality</strong>: Search &quot;how to update or change a skill&quot; → find skill update conventions (update → grade install)</li>
 <li><strong>Subagent using experience</strong>: Create a subagent, give it a task → verify it retrieves and uses past experience</li>
 </ol>
-<h3>Test Environment</h3>
+<h3 id="test-environment">Test Environment</h3>
 <ul>
 <li>mem0 data: skill creation conventions, naming conventions, bug fix patterns (3018 graph nodes, 5571 edges)</li>
 <li>mem0 search results: skill-related queries score 0.50-0.87</li>
 <li>New code features: min_score filtering, token budget, decay suppression, MCP server fix</li>
 </ul>
 <hr>
-<h3>Test 1: Query &quot;how to update or change a skill&quot;</h3>
-<h4>Purpose</h4>
+<h3 id="test-1-query-how-to-update-or-change-a-skill">Test 1: Query &quot;how to update or change a skill&quot;</h3>
+<h4 id="purpose">Purpose</h4>
 <p>Verify memory query returns high-quality skill update memories via min_score quality filtering + token budget.</p>
-<h4>Test Points</h4>
+<h4 id="test-points">Test Points</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Test</th>
@@ -86,17 +86,17 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Test 2: Subagent Using Past Experience</h3>
-<h4>Purpose</h4>
+<h3 id="test-2-subagent-using-past-experience">Test 2: Subagent Using Past Experience</h3>
+<h4 id="purpose-1">Purpose</h4>
 <p>Verify a subagent, when given a task, can search and apply past experience from memory.</p>
-<h4>Scenario</h4>
+<h4 id="scenario">Scenario</h4>
 <p>Give subagent the task: &quot;Create a new CLI command skill for walter-worker&quot;</p>
 <ol>
 <li>Subagent should first call search_memory for &quot;skill creation&quot; experience</li>
 <li>Found conventions include: create SKILL.md in skill-factory/personal-skills/, write design spec, update all references</li>
 <li>Subagent should reflect these conventions in its approach</li>
 </ol>
-<h4>Test Points</h4>
+<h4 id="test-points-1">Test Points</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Test</th>
@@ -129,8 +129,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Test 3: Graph Query</h3>
-<h4>Purpose</h4>
+<h3 id="test-3-graph-query">Test 3: Graph Query</h3>
+<h4 id="purpose-2">Purpose</h4>
 <p>Verify graph search results follow graphify standards (token budget, BFS depth, decay suppression).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
@@ -159,7 +159,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Execution Steps</h3>
+<h3 id="execution-steps">Execution Steps</h3>
 <ol>
 <li>Write unit tests → <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a></li>
 <li>Write integration tests → <a href="../../../../../tests/memory/test_memory_integration.py"><code>tests/memory/test_memory_integration.py</code></a></li>
@@ -167,7 +167,7 @@
 <li>Run all tests</li>
 <li>Generate execution report</li>
 </ol>
-<h3>Expected Results</h3>
+<h3 id="expected-results">Expected Results</h3>
 <ul>
 <li>Test 1: All min_score/budget assertions pass, quality filtering effective</li>
 <li>Test 2: Subagent retrieves and references past experience</li>
@@ -178,7 +178,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="memory-graph-test-plan.html"><span class="label">Previous</span>Memory Graph — Test Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

@@ -112,6 +112,8 @@ A session from another tool, or a session with no recorded folder, shows no comm
 
 ### DSGN-J — Live state
 
+The state is built. How it is decided now is in the part [live sessions](analytics-dashboard-design-live-sessions.md), DSGN-CB and DSGN-CC.
+
 Claude Code gives no state value to read: the JSON document it hands the status line has no such field among those the owner's script reads. It does run hook commands at the moments a state changes, and seven of those events already call walter-worker scripts (`~/.claude/settings.json`, read 2026-12-12). The state is therefore derived from the most recent event (PRD-L, ARD-J).
 
 | Event | Meaning | State after it |
@@ -171,3 +173,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-12 | Created with DSGN-F to DSGN-L for the Sessions page additions (ARD-G to ARD-M) |
+| 0.2 | 2026-12-13 | Linked the part on live sessions |

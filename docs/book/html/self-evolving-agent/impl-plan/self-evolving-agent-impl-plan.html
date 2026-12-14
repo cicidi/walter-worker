@@ -31,13 +31,13 @@
       </header>
       
       <div class="doc-body">
-        <h2>Self-Evolving Agent — Implementation Plan</h2>
+        <h2 id="self-evolving-agent--implementation-plan">Self-Evolving Agent — Implementation Plan</h2>
 <blockquote class="callout" data-label="NOTE"><p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p></blockquote>
 <p class="impl-goal"><strong>Goal:</strong> Build a self-evolving agent platform — mem0 memory substrate, dual-IDE capture hooks, self-evolution engine, auto-worker QA loop, and Evolution dashboard page. All real infrastructure: real mem0, real SQLite, real DeepSeek Flash, real Claude SDK.</p>
 <p><strong>Architecture:</strong> 7 waves, 17 tasks. Wave 1 (mem0 + DB) → Wave 2 (capture) → Wave 3 (engine + injection + pending) → Wave 4 (curator + training) → Wave 5 (dashboard) → Wave 6 (auto-worker) → Wave 7 (hooks + deploy).</p>
 <p><strong>Tech Stack:</strong> Python 3.12+, mem0ai (library mode), fastembed (BAAI/bge-small-en-v1.5), DeepSeek Flash API, Claude SDK (E2E only), FastAPI (dashboard), SQLite (analytics.db), Click (CLI)</p>
 <hr>
-<h3>Global Constraints</h3>
+<h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Real infrastructure only — no mocks in production code. Tests use real mem0 + real SQLite + real LLM.</li>
 <li>95% code coverage on all new/modified modules (<code>--cov-fail-under=95</code>)</li>
@@ -50,7 +50,7 @@
 <li>Safety: circuit breaker at &gt;3 skill create/patch per 24h. Sandbox dry-run before promotion.</li>
 </ul>
 <hr>
-<h3>File Structure</h3>
+<h3 id="file-structure">File Structure</h3>
 <pre><code>src/coworker/memory/          # NEW: Memory platform module
 ├── __init__.py
 ├── llm.py                    # LLM client (DeepSeek Flash, fallback chain)
@@ -78,8 +78,8 @@ src/coworker/dashboard/       # MODIFY: Evolution page
     ├── dashboard.js          # +loadEvolution() view
     └── dashboard.css         # +20 tag classes</code></pre>
 <hr>
-<h3>Wave 1: Foundation (Tasks 1-3)</h3>
-<h4>Task 1: Install &amp; Verify mem0</h4>
+<h3 id="wave-1-foundation-tasks-1-3">Wave 1: Foundation (Tasks 1-3)</h3>
+<h4 id="task-1-install--verify-mem0">Task 1: Install &amp; Verify mem0</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/__init__.py"><code>src/coworker/memory/__init__.py</code></a></li>
@@ -480,7 +480,7 @@ def real_skills_dir(tmp_path):
        tests/python/conftest.py
 git commit -m &quot;feat(memory): add mem0 client wrapper with DeepSeek Flash LLM fallback&quot;</code></pre>
 <hr>
-<h4>Task 2: Audit Trail</h4>
+<h4 id="task-2-audit-trail">Task 2: Audit Trail</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/audit.py"><code>src/coworker/memory/audit.py</code></a></li>
@@ -595,7 +595,7 @@ class TestAuditTrail:
 git add src/coworker/memory/audit.py tests/python/test_audit.py
 git commit -m &quot;feat(memory): add audit trail with gap detection&quot;</code></pre>
 <hr>
-<h4>Task 3: Database Schema Extensions</h4>
+<h4 id="task-3-database-schema-extensions">Task 3: Database Schema Extensions</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> — add evolution-related queries</li>
@@ -667,8 +667,8 @@ def get_transcript(self, session_id: str) -&gt; list[dict] | None:
 <pre><code>git add src/coworker/analytics/db.py src/coworker/analytics/import_data.py
 git commit -m &quot;feat(analytics): add evolution-related query methods to AnalyticsDB&quot;</code></pre>
 <hr>
-<h3>Wave 2: Capture Layer (Tasks 4-6)</h3>
-<h4>Task 4: Per-Turn Capture</h4>
+<h3 id="wave-2-capture-layer-tasks-4-6">Wave 2: Capture Layer (Tasks 4-6)</h3>
+<h4 id="task-4-per-turn-capture">Task 4: Per-Turn Capture</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a></li>
@@ -867,7 +867,7 @@ class TestProcessTurn:
 git add src/coworker/memory/capture.py tests/python/test_capture.py
 git commit -m &quot;feat(memory): add per-turn capture with real LLM extraction&quot;</code></pre>
 <hr>
-<h4>Task 5: Session-End Capture</h4>
+<h4 id="task-5-session-end-capture">Task 5: Session-End Capture</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a> — add <code>process_session_end</code></li>
@@ -995,7 +995,7 @@ def process_session_end(mem0_client, llm_client, session_id: str, transcript_pat
 git add src/coworker/memory/capture.py
 git commit -m &quot;feat(memory): add session-end capture with reconciliation and skill staging&quot;</code></pre>
 <hr>
-<h4>Task 6: CLI Commands (memory sync, memory close)</h4>
+<h4 id="task-6-cli-commands-memory-sync-memory-close">Task 6: CLI Commands (memory sync, memory close)</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a> — add <code>memory</code> and <code>skill</code> command groups</li>
@@ -1223,8 +1223,8 @@ coworker skill pending</code></pre>
 <pre><code>git add src/coworker/cli.py src/coworker/memory/pending.py src/coworker/memory/inject.py
 git commit -m &quot;feat(cli): add memory and skill CLI command groups&quot;</code></pre>
 <hr>
-<h3>Wave 3: Evolution Engine (Tasks 7-9)</h3>
-<h4>Task 7: Evolution Engine</h4>
+<h3 id="wave-3-evolution-engine-tasks-7-9">Wave 3: Evolution Engine (Tasks 7-9)</h3>
+<h4 id="task-7-evolution-engine">Task 7: Evolution Engine</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/engine.py"><code>src/coworker/memory/engine.py</code></a></li>
@@ -1305,7 +1305,7 @@ def reconcile_session(mem0_client, llm_client, session_id, total_turns, db, audi
 git add src/coworker/memory/engine.py tests/python/test_engine.py
 git commit -m &quot;feat(memory): add evolution engine with skill assessment&quot;</code></pre>
 <hr>
-<h4>Task 8: Context Injection</h4>
+<h4 id="task-8-context-injection">Task 8: Context Injection</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Replace: <a href="../../../../../src/coworker/memory/inject.py"><code>src/coworker/memory/inject.py</code></a> — full implementation replacing stub</li>
@@ -1470,7 +1470,7 @@ class TestParseMarkers:
 git add src/coworker/memory/inject.py tests/python/test_inject.py
 git commit -m &quot;feat(memory): add CLAUDE.local.md context injection with marker parsing&quot;</code></pre>
 <hr>
-<h4>Task 9: Pending Queue (full implementation)</h4>
+<h4 id="task-9-pending-queue-full-implementation">Task 9: Pending Queue (full implementation)</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Replace: <a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a> — full implementation replacing stub</li>
@@ -1518,8 +1518,8 @@ def batch_approve(pending_dir, skills_dir, item_type=None):
 git add src/coworker/memory/pending.py tests/python/test_pending.py
 git commit -m &quot;feat(memory): add pending queue with auto-expiry and batch operations&quot;</code></pre>
 <hr>
-<h3>Wave 4: Curator + Training (Tasks 10-11)</h3>
-<h4>Task 10: Curator</h4>
+<h3 id="wave-4-curator--training-tasks-10-11">Wave 4: Curator + Training (Tasks 10-11)</h3>
+<h4 id="task-10-curator">Task 10: Curator</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/curator.py"><code>src/coworker/memory/curator.py</code></a></li>
@@ -1628,7 +1628,7 @@ def merge_duplicates(mem0_client):
 git add src/coworker/memory/curator.py tests/python/test_curator.py
 git commit -m &quot;feat(memory): add curator with archive, pin, merge, and MEMORY.md export&quot;</code></pre>
 <hr>
-<h4>Task 11: Training Pipeline</h4>
+<h4 id="task-11-training-pipeline">Task 11: Training Pipeline</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/memory/train.py"><code>src/coworker/memory/train.py</code></a></li>
@@ -1802,8 +1802,8 @@ def train_cmd(sessions: str, target_skills: int, target_experiences: int):
 git add src/coworker/memory/train.py tests/python/test_training.py src/coworker/cli.py
 git commit -m &quot;feat(memory): add training pipeline for batch skill + experience extraction&quot;</code></pre>
 <hr>
-<h3>Wave 5: Dashboard (Tasks 12-13)</h3>
-<h4>Task 12: Dashboard API Endpoints</h4>
+<h3 id="wave-5-dashboard-tasks-12-13">Wave 5: Dashboard (Tasks 12-13)</h3>
+<h4 id="task-12-dashboard-api-endpoints">Task 12: Dashboard API Endpoints</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <a href="../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> — add 8 evolution endpoints</li>
@@ -1997,11 +1997,11 @@ def api_evolution_reject(item_id: str, reason: str = &quot;&quot;):
 git add src/coworker/dashboard/app.py src/coworker/dashboard/queries.py tests/python/test_dashboard.py
 git commit -m &quot;feat(dashboard): add Evolution API endpoints (overview, skills, experiences, pending)&quot;</code></pre>
 <hr>
-<h4>Task 13: Dashboard Frontend</h4>
+<h4 id="task-13-dashboard-frontend">Task 13: Dashboard Frontend</h4>
 <p><strong>Files:</strong></p>
 <ul>
-<li>Modify: <a href="../../../../../src/coworker/dashboard/static/dashboard.js"><code>src/coworker/dashboard/static/dashboard.js</code></a> — add <code>loadEvolution()</code> view</li>
-<li>Modify: <a href="../../../../../src/coworker/dashboard/static/dashboard.css"><code>src/coworker/dashboard/static/dashboard.css</code></a> — add evolution tag classes</li>
+<li>Modify: <code>src/coworker/dashboard/static/dashboard.js</code> — add <code>loadEvolution()</code> view</li>
+<li>Modify: <code>src/coworker/dashboard/static/dashboard.css</code> — add evolution tag classes</li>
 </ul>
 <ul>
 <li>[ ] <strong>Step 1: Add CSS classes</strong></li>
@@ -2040,8 +2040,8 @@ input:checked+.toggle-slider:before{transform:translateX(16px);background:white}
 <pre><code>git add src/coworker/dashboard/static/dashboard.js src/coworker/dashboard/static/dashboard.css
 git commit -m &quot;feat(dashboard): add Evolution page with skills + experiences tables&quot;</code></pre>
 <hr>
-<h3>Wave 6: Auto-Worker (Tasks 14-15)</h3>
-<h4>Task 14: Auto-Worker State + Rules</h4>
+<h3 id="wave-6-auto-worker-tasks-14-15">Wave 6: Auto-Worker (Tasks 14-15)</h3>
+<h4 id="task-14-auto-worker-state--rules">Task 14: Auto-Worker State + Rules</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/autoworker/__init__.py"><code>src/coworker/autoworker/__init__.py</code></a></li>
@@ -2176,7 +2176,7 @@ def audit_requirement(prd_item, grep_results, test_results, spec_intent=None):
 <pre><code>git add src/coworker/autoworker/ tests/python/test_autoworker_state.py tests/python/test_autoworker_rules.py
 git commit -m &quot;feat(autoworker): add state file management and 8 validation rules&quot;</code></pre>
 <hr>
-<h4>Task 15: Auto-Worker Engine + CLI</h4>
+<h4 id="task-15-auto-worker-engine--cli">Task 15: Auto-Worker Engine + CLI</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <a href="../../../../../src/coworker/autoworker/engine.py"><code>src/coworker/autoworker/engine.py</code></a></li>
@@ -2279,8 +2279,8 @@ def run(loop: bool, skill: str, max_hours: int, project: str):
 <pre><code>git add src/coworker/autoworker/engine.py src/coworker/cli.py
 git commit -m &quot;feat(autoworker): add auto-worker loop engine and run --loop CLI&quot;</code></pre>
 <hr>
-<h3>Wave 7: Hooks + Deploy (Tasks 16-17)</h3>
-<h4>Task 16: Hook Configuration</h4>
+<h3 id="wave-7-hooks--deploy-tasks-16-17">Wave 7: Hooks + Deploy (Tasks 16-17)</h3>
+<h4 id="task-16-hook-configuration">Task 16: Hook Configuration</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Modify: <code>~/.claude/settings.json</code> — add PostToolUse, SubagentStop, Stop hooks</li>
@@ -2326,7 +2326,7 @@ Runs `coworker memory search --query &quot;&lt;query&gt;&quot;` and returns resu
 <pre><code>git add skills/ ~/.claude/settings.json
 git commit -m &quot;feat(hooks): add PostToolUse, SubagentStop, Stop hooks + memory-search skill&quot;</code></pre>
 <hr>
-<h4>Task 17: End-to-End Deploy &amp; Dogfood</h4>
+<h4 id="task-17-end-to-end-deploy--dogfood">Task 17: End-to-End Deploy &amp; Dogfood</h4>
 <ul>
 <li>[ ] <strong>Step 1: Full deploy</strong></li>
 </ul>
@@ -2368,7 +2368,7 @@ coworker skill pending  # should have new staged skills
 git commit -m &quot;feat: deploy self-evolving agent — hooks, training, dashboard, auto-worker&quot;
 git push origin feat/self-evolving-agent</code></pre>
 <hr>
-<h3>Self-Review Checklist</h3>
+<h3 id="self-review-checklist">Self-Review Checklist</h3>
 <ol>
 <li><strong>Spec coverage:</strong> PRD R1-R15 all mapped to tasks. Spec §2-§12 all have corresponding implementation.</li>
 <li><strong>No placeholders:</strong> Every step has actual code or exact commands.</li>
@@ -2377,7 +2377,7 @@ git push origin feat/self-evolving-agent</code></pre>
 <li><strong>Test coverage:</strong> Every module has a test file. 95% target enforced via <code>--cov-fail-under=95</code>.</li>
 </ol>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -2392,7 +2392,7 @@ git push origin feat/self-evolving-agent</code></pre>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../wrong-history/entries/2026-09-25-install.sh-re-run-on-a-live-machine-pruned-13-deployed-skill.html"><span class="label">Previous</span>install.sh re-run on a live machine pruned 13 deployed skill mirrors</a><a class="next" href="dependency-and-sequencing-impl-plan.html"><span class="label">Next</span>Dependency &amp; Sequencing — QA Skill vs Self-Evolution Engine</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

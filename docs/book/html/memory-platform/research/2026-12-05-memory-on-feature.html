@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated · research · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="2026-12-05-memory-on-feature-advocate.html">Advocate report: memory written into CLAUDE.local.md on feature activation</a></li><li class="tree-leaf"><a class="tree-link" href="2026-12-05-memory-on-feature.html" aria-current="page">Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>memory-platform</span> / <span>research</span> / <span>Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</span></nav>
+    <article class="doc" data-doc="memory-platform/research/2026-12-05-memory-on-feature">
+      <header class="doc-head">
+        <p class="eyebrow">memory-platform</p>
+        <h1>Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</h1>
+        <p class="source">Canonical: docs/features/memory-platform/research/2026-12-05-memory-on-feature.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="research-memory-written-into-the-projects-claudelocalmd-when-a-feature-is-activated">Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</h2>
+<p>Date: 2026-12-05. Written before any change, for an adversarial review (global CLAUDE.md section 0.5).</p>
+<h3 id="what-the-owner-asked-for">What the owner asked for</h3>
+<p>2026-12-05, in their words: memory injection &quot;和每次 feature create 有一点关系，可以不可以先 create feature 然后在后台搜索记忆，然后把有用信息放到 claude local md quietly&quot;. Asked with options whether to build it, they chose: build it, and show the first result before it is switched on.</p>
+<p>Their earlier question: capturing is fine, but how do we judge that a memory has to do with what is being worked on.</p>
+<h3 id="what-exists-measured-on-this-machine-today">What exists (measured on this machine today)</h3>
+<ul>
+<li>The vector store holds 2622 memories: 1225 lessons, 1081 conventions, 302 preferences.</li>
+</ul>
+<p>  2530 are <code>active</code>, 92 <code>stale</code>. Every one carries <code>project</code>, <code>type</code>, <code>topic</code>, <code>state</code>,   <code>source_session</code>, <code>use_count</code>, <code>last_used</code>.</p>
+<ul>
+<li><code>project</code> is <code>Path(cwd).name</code> of the session at capture (<code>memory/capture.py</code>,</li>
+</ul>
+<p>  <code>resolve_project</code>), with the fallback <code>&quot;walter-worker&quot;</code>.</p>
+<ul>
+<li><strong>371 memories (14%) carry a label that is not a project.</strong> Looked up through</li>
+</ul>
+<p>  <code>source_session</code> in <code>analytics.db</code> (<code>sessions.cwd</code>; all 371 sessions are there):</p>
+<p>  | Label now | Count | The session&#x27;s folder belongs to |   |---|---:|---|   | <code>spec</code>, <code>docs</code>, <code>tests</code>, <code>site</code>, <code>spec-driven-development</code>, <code>html</code>, <code>style-samples</code>, <code>runs</code> | 123 | git repository the-super-lab (a subfolder) |   | <code>raw</code> | 33 | 9 in git repository stock; 24 under <code>franklin</code>, which is not a git repository |   | empty | 70 | deterministic-ai-agent 23, the old <code>ai-coworker</code> folder 18, omnigent 7, hackathon-video-gen 6, video-gen-initiative 5, mfangdai-video 3, mfangdai-ai-agent 1, home folder 7 |   | <code>-home-cicidi-project-ai-coworker</code> | 7 | the old <code>ai-coworker</code> folder (the repository was renamed walter-worker) |   | <code>unknown</code> | 6 | mfangdai-video 4, mfangdai-ai-agent 2 |   | <code>cicidi</code>, <code>Downloads</code> | 132 | the home folder or Downloads: no project |</p>
+<ul>
+<li>One project alone has 1263 memories (the-super-lab). A project filter is a first sieve only.</li>
+<li><code>coworker memory refresh</code> (design <a class="id-ref" href="../design/memory-platform-design.html#DSGN-E">DSGN-E</a>, <code>memory/inject.py</code>) builds a block of up to ten</li>
+</ul>
+<p>  memories and writes it between <code>&lt;!-- MEMORY:&lt;project&gt; START/END --&gt;</code>. Its query is the   fixed text &quot;project context knowledge convention preference&quot;. Its target is the   home-level <code>~/CLAUDE.local.md</code>. Nothing calls it.</p>
+<ul>
+<li><code>coworker feature activate</code> already writes a block into the project&#x27;s <code>CLAUDE.local.md</code></li>
+</ul>
+<p>  (<code>adapters/claude.py</code>, <code>inject_feature</code>). A feature has <code>name</code>, <code>description</code>, <code>goal</code>,   <code>approach</code> and a list of <code>projects</code>.</p>
+<ul>
+<li><code>sessions.feature</code> in <code>analytics.db</code> is filled for 85 of 451 sessions. Memories carry no</li>
+</ul>
+<p>  feature.</p>
+<ul>
+<li>A project-filtered search takes about 1.3 seconds (model load).</li>
+</ul>
+<h3 id="proposed-in-three-steps-one-pull-request-each">Proposed, in three steps (one pull request each)</h3>
+<p><strong>Step 1 — the project label is right.</strong></p>
+<ul>
+<li>One resolver, <code>project_for_path(path)</code>: the name of the git repository the path belongs to</li>
+</ul>
+<p>  (through <code>git rev-parse --git-common-dir</code>, so a worktree and a subfolder give the main   repository&#x27;s name); else the Project Catalog entry (<code>~/.coworker/project.yaml</code>) whose   <code>local_path</code> contains the path; else the folder name. The home folder and folders outside   any project give <code>&quot;&quot;</code> (no project), not the user&#x27;s login name.</p>
+<ul>
+<li><code>resolve_project</code> in capture uses it. The <code>&quot;walter-worker&quot;</code> fallback goes.</li>
+<li><code>coworker memory relabel</code> (dry run unless <code>--apply</code>): for each memory, look up</li>
+</ul>
+<p>  <code>source_session</code> → <code>sessions.cwd</code> → the resolver; print a table old label → new label;   with <code>--apply</code>, first write every (id, old label) to a file under <code>~/.coworker/backups/</code>,   then set the new label. A renamed repository is handled by one explicit alias table in   the command&#x27;s options (<code>--alias ai-coworker=walter-worker</code>), not guessed.</p>
+<ul>
+<li>On this machine: run the dry run, record the table, apply.</li>
+</ul>
+<p><strong>Step 2 — pick the memories for a feature (shown to the owner first).</strong></p>
+<ul>
+<li><code>coworker memory refresh --feature &lt;name&gt; [--project-dir DIR] [--dry-run]</code>.</li>
+<li>Query: the feature&#x27;s name, description and goal. Scope: <code>project</code> in the feature&#x27;s</li>
+</ul>
+<p>  project list (or the project of DIR), plus memories of type <code>preference</code> with no project.   <code>state</code> active only. A minimum score; at most ten; conventions, decisions and preferences   before lessons.</p>
+<ul>
+<li>Output: a block <code>&lt;!-- MEMORY:&lt;feature&gt; START --&gt;</code> … <code>END</code> for the project&#x27;s</li>
+</ul>
+<p>  <code>CLAUDE.local.md</code>, each line with its type and date. <code>--dry-run</code> prints it and writes nothing.</p>
+<ul>
+<li>The owner sees the dry run for the active feature of the-super-lab and says yes or no.</li>
+</ul>
+<p><strong>Step 3 — it runs by itself (only after the owner&#x27;s yes).</strong></p>
+<ul>
+<li><code>feature activate</code> / <code>start</code> starts the refresh detached, so the command does not wait.</li>
+<li>The SessionStart hook starts a detached refresh when the block is older than a day.</li>
+<li>Capture stores the active feature&#x27;s name with each memory, so later the tie between a</li>
+</ul>
+<p>  memory and a feature is recorded, not guessed.</p>
+<ul>
+<li><code>coworker feature show</code> lists what is injected; each change is logged.</li>
+<li><a class="id-ref" href="../design/memory-platform-design.html#DSGN-E">DSGN-E</a> in the design document is rewritten to say this; the home-level block is retired.</li>
+</ul>
+<h3 id="risks-to-check">Risks to check</h3>
+<ul>
+<li>Changing <code>project</code> on 240 stored memories: is there another reader of the old labels</li>
+</ul>
+<p>  (the curator, <code>~/.coworker/memory/MEMORY.md</code>, the dashboard, <code>memory validate</code>)? Does   mem0&#x27;s <code>update</code> keep the vector and the other fields? Is a payload-only write available?</p>
+<ul>
+<li>Duplicates: after relabelling, do two memories of the same content end up in one project?</li>
+<li>The resolver runs <code>git</code> in capture (a hook path): cost, and behaviour when the folder is gone.</li>
+<li>&quot;No project&quot; memories (132 from the home folder): leave the label, or clear it?</li>
+<li>Step 2 score threshold: what does the store return as score, and on what scale?</li>
+<li>A wrong memory written quietly into every session: how is it seen and removed?</li>
+<li>The project&#x27;s <code>CLAUDE.local.md</code> is rewritten by <code>feature activate</code> and by the Rules page:</li>
+</ul>
+<p>  do three writers of one file collide (the same question as memory-platform <a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>)?</p>
+<ul>
+<li>the-super-lab limits AI edits under <code>docs/</code>; <code>CLAUDE.local.md</code> is not under <code>docs/</code>. Any</li>
+</ul>
+<p>  other project rule that forbids a tool writing that file?</p>
+<h3 id="outcome-after-the-adversarial-review">Outcome (after the adversarial review)</h3>
+<p>The review is in <a href="2026-12-05-memory-on-feature-advocate.html"><code>2026-12-05-memory-on-feature-advocate.md</code></a>. It changed the plan:</p>
+<ul>
+<li><strong>Order reversed.</strong> The read-only preview is built first, so the owner can judge</li>
+</ul>
+<p>  relevance before anything is stored or rewritten. the-super-lab already has 1263 correct   labels; the relabel would add 123.</p>
+<ul>
+<li><strong>The relabel rule in this proposal is wrong as a general rule.</strong> The 2622 memories come</li>
+</ul>
+<p>  from 70 sessions, and a session has one folder. Applied to every memory, the lookup would   change about 706 labels, among them 269 <code>walter-worker</code> → <code>.claude</code>. A later relabel   touches an explicit list of bad labels only, through a payload-only write.</p>
+<ul>
+<li><strong>No minimum score.</strong> The top 30 scores of one query sit in a band 0.08 wide. Notes are</li>
+</ul>
+<p>  ranked and cut at a count; a note that mostly repeats one already picked is skipped.</p>
+<ul>
+<li><strong>Five notes, 160 characters each</strong>, under a line that says they may be outdated.</li>
+<li><strong>The search does not count as a use</strong>, or a block rebuilt daily would keep its own notes alive.</li>
+<li><strong>Step 3 as written is refuted</strong>: every writer of <code>CLAUDE.local.md</code> reads, changes and</li>
+</ul>
+<p>  writes the whole file without a lock, and <code>feature activate</code> would race its own detached   refresh. When it is built, the block goes to its own file, replaced atomically. The daily   refresh from the SessionStart hook is cut.</p>
+<p>Built in this change (read-only): <code>feature_query</code>, <code>pick_for_feature</code>, <code>feature_block</code> in <code>memory/inject.py</code>, and <code>coworker memory feature-notes FEATURE [--context TEXT] [--limit N]</code>, which prints the block and writes nothing.</p>
+<h3 id="first-preview-2026-12-05-feature-spec-driven-development-ten-notes">First preview (2026-12-05, feature spec-driven-development, ten notes)</h3>
+<p>Run on the owner&#x27;s machine and shown to the owner. What it showed, before the owner&#x27;s verdict:</p>
+<ul>
+<li>All ten are about spec-driven development: the search finds the topic.</li>
+<li>Scores 0.896 to 0.861: no gap to cut at, as the review said.</li>
+<li>Notes 1 and 6 are one note stored twice, once in Chinese and once in English. Word</li>
+</ul>
+<p>  overlap cannot see that.</p>
+<ul>
+<li>Seven of ten are labelled <code>walter-worker</code> although they describe the the-super-lab</li>
+</ul>
+<p>  repository. The feature lists both projects, so they are found, but a feature that lists   only the-super-lab would miss them.</p>
+<ul>
+<li>Several look out of date (scoring rules of the November harness). Nothing in the store</li>
+</ul>
+<p>  says which.</p>
+<ul>
+<li>The search text is 117 characters, mostly Chinese, and the feature has no <code>goal</code>.</li>
+</ul>
+<p>Open after the preview, for the owner: is this good enough to write into the project&#x27;s context, and what to do about notes that are stale.</p>
+<h3 id="second-preview-2026-12-05-after-the-owner-chose-raise-the-quality-then-show-again">Second preview (2026-12-05, after the owner chose &quot;raise the quality, then show again&quot;)</h3>
+<p>Measured first: <code>attributed_to</code> is <code>user</code> on 2392 of 2622 notes and <code>provenance</code> is the same on all, so no stored field tells a rule of the owner&#x27;s from a fact about a file. The <code>type</code> field does not either: a <code>convention</code> can be a line about which session ran when. What does differ is the opening of the note (&quot;User&#x27;s rule …&quot;, &quot;User requires …&quot;, &quot;用户要求…&quot;).</p>
+<p>Changed (still read-only):</p>
+<ul>
+<li>Only notes of type <code>preference</code>, or notes that open by saying what the user said, are</li>
+</ul>
+<p>  kept. <code>--all-kinds</code> shows the rest.</p>
+<ul>
+<li>A note is also a repeat when it shares most of its file names, commands and IDs with one</li>
+</ul>
+<p>  already picked. This catches one note stored in Chinese and in English.</p>
+<ul>
+<li>The search asks for eight times the limit, so the filter has enough to choose from.</li>
+</ul>
+<p>Result for spec-driven-development, ten notes: all ten are rules of the owner&#x27;s; the Chinese/English pair is gone; the three notes about the November scoring rules are gone; nine of ten carry the label the-super-lab.</p>
+<p>Limits that remain:</p>
+<ul>
+<li><strong>The opening is the note&#x27;s own claim.</strong> The capture rule &quot;name the user only for what the</li>
+</ul>
+<p>  user said in their own words&quot; dates from 2026-12-05 (#37). Notes written before may name   the user for something the assistant chose.</p>
+<ul>
+<li>Nothing says whether a rule still holds. Example: one note names skills that were renamed.</li>
+<li>Project labels are still unreliable for other features.</li>
+</ul>
+<h3 id="step-3-as-built-2026-12-05-after-the-owner-said-the-second-preview-is-good-enough">Step 3 as built (2026-12-05, after the owner said the second preview is good enough)</h3>
+<p>Built the way the review amended it:</p>
+<ul>
+<li>The block is saved to its own file, <code>~/.coworker/memory/feature-notes/FEATURE.md</code>,</li>
+</ul>
+<p>  replaced in one step. <code>CLAUDE.local.md</code> is not written.</p>
+<ul>
+<li><code>coworker feature activate</code> and <code>start</code> start `coworker memory feature-notes FEATURE</li>
+</ul>
+<p>  --write` detached. No refresh from the SessionStart hook.</p>
+<ul>
+<li>The SessionStart hook reads the file for the session&#x27;s initiative and adds up to five</li>
+</ul>
+<p>  notes to the context, with the save date and the warning that a note can be out of date.</p>
+<ul>
+<li>An empty search does not replace a saved file (a failed search also comes back empty).</li>
+<li>An empty file named <code>off</code> in the notes folder turns saving and reading off.</li>
+<li>A feature name is used as a file name only when it is a plain name.</li>
+</ul>
+<p>Not built: the relabel, the feature tag at capture, a periodic refresh.</p>
+<h4 id="review-of-the-step-3-code-2026-12-05-before-merge">Review of the step 3 code (2026-12-05, before merge)</h4>
+<p>An independent review of the diff found one thing that had to be fixed and four that should be:</p>
+<ul>
+<li><strong>Fixed (must):</strong> the detached process was started with <code>-c</code> alone, which puts the folder</li>
+</ul>
+<p>  it starts in first on the import path. A <code>types.py</code> in the user&#x27;s project was imported,   and run, in place of the standard module. Now started with <code>-P</code>; a test runs the real   command line in a folder that holds such a file.</p>
+<ul>
+<li><strong>Fixed:</strong> the hook added the harness-check sentence after the last note, so it read as</li>
+</ul>
+<p>  part of the note. The notes now come last.</p>
+<ul>
+<li><strong>Fixed:</strong> a failed refresh left an error in the log with no time and no feature. The</li>
+</ul>
+<p>  log gets a dated line before the process starts.</p>
+<ul>
+<li><strong>Fixed:</strong> the message for an empty search says &quot;failed or found nothing&quot;, and the help</li>
+</ul>
+<p>  says the saved file is cleared by deleting it.</p>
+<ul>
+<li><strong>Fixed:</strong> the date of the notes file is read inside a guard; the name rule is the one in</li>
+</ul>
+<p>  <code>config.FEATURE_NAME_RE</code>; <code>--write</code> checks the off switch before searching.</p>
+<ul>
+<li><strong>Accepted, not fixed:</strong> a search that fails for one project of several still saves a</li>
+</ul>
+<p>  thinner set; two activations at once in embedded Qdrant mode would make the second fail   with a logged error.</p>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-12-05-memory-on-feature-advocate.html"><span class="label">Previous</span>Advocate report: memory written into CLAUDE.local.md on feature activation</a><a class="next" href="../impl-plan/memory-platform-impl-plan.html"><span class="label">Next</span>Memory Platform — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

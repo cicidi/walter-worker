@@ -15,6 +15,8 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
+The running sessions and their spec progress, PRD-CA to PRD-CS, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
+
 ## Goals and Success Metrics
 
 | Goal | Success metric |
@@ -68,3 +70,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false Flask, read-only, waterfall, replay, and heatmap claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the Overview states requirements, not current behavior; terms explained; memory platform linked; PRD-G added for viewing one session (ARD-E) |
 | 0.4 | 2026-12-12 | Sessions page additions: PRD-H to PRD-M, one goal, and one user story (ARD-G to ARD-M) |
+| 0.5 | 2026-12-13 | Linked the part on live sessions |
