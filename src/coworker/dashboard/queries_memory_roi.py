@@ -146,10 +146,10 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
     A transcript is read in its own order. OpenCode numbers calls apart from messages, so there the time orders them.
     """
     events = conn.execute(f"""
-        SELECT s.id, {MODEL_SQL} AS model, e.prompt, e.call, unixepoch(e.ts) AS at, e.read, e.written FROM sessions s JOIN (
-            SELECT session_id, ts, seq, {PROMPT_SQL} AS prompt, NULL AS call, NULL AS read, NULL AS written FROM messages m
-            UNION ALL SELECT session_id, ts, seq_before, 0, id, NULL, NULL FROM tool_calls
-            UNION ALL SELECT session_id, ts, seq, 0, NULL, tokens_input + tokens_cache_read + tokens_cache_write, tokens_output
+        SELECT s.id, {MODEL_SQL} AS model, e.prompt, e.call, unixepoch(e.ts) AS at, e.read, e.written, e.by FROM sessions s JOIN (
+            SELECT session_id, ts, seq, {PROMPT_SQL} AS prompt, NULL AS call, NULL AS read, NULL AS written, NULL AS by FROM messages m
+            UNION ALL SELECT session_id, ts, seq_before, 0, id, NULL, NULL, NULL FROM tool_calls
+            UNION ALL SELECT session_id, ts, seq, 0, NULL, tokens_input + tokens_cache_read + tokens_cache_write, tokens_output, NULLIF(model, '')
             FROM replies) e ON e.session_id = s.id
         WHERE s.id NOT IN (SELECT value FROM json_each(?))
         ORDER BY s.id, CASE WHEN s.ide != 'opencode' THEN e.seq END, e.ts, e.prompt DESC, e.seq, e.call""", (json.dumps(ran),))
@@ -171,6 +171,8 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
         if e["at"] and turn["at"] and 0 < e["at"] - turn["at"] <= IDLE_SECONDS:
             turn["seconds"] += e["at"] - turn["at"]
         turn["at"] = e["at"] or turn["at"]
+        if e["by"] and "by" not in turn:  # the model that answered; a session can change it on the way
+            turn["by"] = turn["model"] = e["by"]
         turn["read"] += e["read"] or 0
         turn["written"] += e["written"] or 0
         if e["call"]:

@@ -164,6 +164,8 @@ CREATE TABLE IF NOT EXISTS replies (
     tokens_output       INTEGER DEFAULT 0,
     tokens_cache_read   INTEGER DEFAULT 0,
     tokens_cache_write  INTEGER DEFAULT 0,
+    model               TEXT,  -- that gave it; a session can change its model
+    cost                REAL,  -- NULL where the agent reports no price
     PRIMARY KEY (session_id, reply_id)
 );
 

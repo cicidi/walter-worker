@@ -284,8 +284,8 @@
 <tr>
 <td><strong id="TST-DI"><a id="tst-di"></a><a class="id-ref" href="#TST-DI">TST-DI</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td>Insights and Memory show the recorded figures, a lesson is found, a skill changes its state, and a draft is approved or rejected</td>
-<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_insights_show_the_recorded_figures</code>, <code>test_memory_shows_its_stages_and_finds_a_lesson</code>, <code>test_a_skill_changes_state_and_a_draft_is_decided</code></td>
+<td>Insights and Memory show the recorded figures, tokens and cost stand under the model that gave each reply, a lesson is found, a skill changes its state, and a draft is approved or rejected</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_tokens_stand_under_the_model_that_used_them</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_insights_show_the_recorded_figures</code>, <code>test_memory_shows_its_stages_and_finds_a_lesson</code>, <code>test_a_skill_changes_state_and_a_draft_is_decided</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
@@ -637,6 +637,11 @@
 <td>0.22</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DF">TST-DF</a>: the median time</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DI">TST-DI</a>: tokens by the model of each reply</td>
 </tr>
 </tbody></table></div>
       </div>

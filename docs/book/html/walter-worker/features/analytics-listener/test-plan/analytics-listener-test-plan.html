@@ -109,8 +109,8 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>A tool call from a transcript has the time from the call to its result</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_records_tool_errors</code></td>
+<td>A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_records_tool_errors</code>, <code>test_import_claude_jsonl_ignores_replayed_tool_calls</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_a_model_has_its_own_name</code></td>
 </tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
@@ -205,6 +205,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-L">TST-L</a> added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>: the model and cost of a reply</td>
 </tr>
 </tbody></table></div>
       </div>
