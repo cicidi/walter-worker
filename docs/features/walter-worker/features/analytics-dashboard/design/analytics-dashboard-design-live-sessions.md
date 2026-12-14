@@ -237,7 +237,13 @@ The page has three parts, in this order: skills, MCP servers, and the built-in t
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
 
+Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them. A skill used only inside a subagent would be named too, because that use is not recorded.
+
+A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the average time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
+
 A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+
+**The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
 ## DSGN-CP — How the pages are tested
 
@@ -314,3 +320,4 @@ This implements PRD-B.
 | 0.9 | 2026-12-14 | DSGN-CS added: sessions of scripts and trials stand apart (QUES-CI) |
 | 0.10 | 2026-12-14 | DSGN-CS: every figure under the filters leaves out what a script ran |
 | 0.11 | 2026-12-14 | DSGN-CT added: the verdicts of the Memory page |
+| 0.12 | 2026-12-14 | DSGN-CO: skills never used, average time without missing values, folders on the Files page |

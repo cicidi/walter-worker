@@ -240,6 +240,7 @@ class TestOtherPages:
     def test_tool_families(self):
         assert v2._family("Bash") == "Built-in"
         assert v2._family("mcp__github__search_code") == "MCP: github"
+        assert v2._family("MCP:search_code") == "MCP: server not recorded"  # Cursor's spelling
         assert v2._family("mcp__plugin_playwright_playwright__browser_click") == "MCP: playwright"
 
     def test_files_and_cost_and_shape(self, db):
@@ -412,6 +413,15 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     assert set(skills) == {"commit", "feature", "plug:in"}
     # The filters narrow what is counted, not what is known to be a skill.
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
+def test_a_time_that_was_not_recorded_does_not_lower_the_average(db):
+    conn = db()
+    conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, duration_ms, ts) VALUES ('a', ?, 'Timed', '{}', ?, '')",
+                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300)])
+    conn.commit()
+    conn.close()
+    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["avg_ms"] == 200
 
 
 class TestPageFiles:

@@ -626,7 +626,7 @@ export async function toolsPage() {
   const maxCalls = Math.max(...d.tools.map((t) => t.calls), 1);
   const toolTable = (rows) => table({
     cols: [
-      { key: "tool", label: "Tool", render: (t) => t.tool.replace(/^mcp__[^_]+(?:_[^_]+)*?__/, "") },
+      { key: "tool", label: "Tool", render: (t) => t.tool.replace(/^mcp__[^_]+(?:_[^_]+)*?__|^MCP:/, "") },
       { key: "calls", label: "Calls", num: true, render: (t) => meter(t.calls, maxCalls, fmt.n(t.calls)) },
       { key: "sessions", label: "Sessions", num: true, render: (t) => fmt.n(t.sessions) },
       { key: "rate", label: "Failure rate", num: true, title: "Failures divided by calls with a known outcome", render: (t) => (t.known ? fmt.pct(t.rate) : null) },
@@ -650,6 +650,7 @@ export async function toolsPage() {
         ],
         rows: d.skills,
       }),
+      d.never_used.length ? finding("plain", `${fmt.n(d.never_used.length)} installed skills were never used, in any session on record: `, d.never_used.join(", "), ".") : null,
       note("What a subagent loads is not recorded and not counted here.")),
     servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
       servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
@@ -704,16 +705,17 @@ function buildTree(rows) {
 function treeNode(node, depth, max) {
   // Fold a chain of single-child folders into one line: src/coworker/dashboard
   let name = node.name;
-  while (!node.leaf && node.kids.size === 1) {
+  while (node.kids.size === 1) {
     const only = [...node.kids.values()][0];
-    if (only.leaf || depth === 0) break;
+    if (!only.kids.size || depth === 0) break;
     name += "/" + only.name; node = only;
   }
+  const leaf = node.kids.size ? null : node.leaf; // an agent can list a folder: it has a row of its own and is still a folder
   const figures = h("span", { class: "tree-figs" },
     meter(node.writes, max, fmt.n(node.writes) + " edits", "accent"),
     h("span", { class: "tree-reads" }, fmt.n(node.reads) + " reads"),
-    node.leaf ? h("span", { class: "tree-reads" }, fmt.ago(node.leaf.last_touched)) : h("span", { class: "tree-reads" }, fmt.n(node.files) + " files"));
-  if (node.leaf) return h("div", { class: "tree-row leaf", style: { paddingLeft: depth * 1.1 + 1.4 + "rem" } }, h("span", { class: "tree-name", title: node.leaf.path }, name), figures);
+    leaf ? h("span", { class: "tree-reads" }, fmt.ago(leaf.last_touched)) : h("span", { class: "tree-reads" }, fmt.n(node.files) + " files"));
+  if (leaf) return h("div", { class: "tree-row leaf", style: { paddingLeft: depth * 1.1 + 1.4 + "rem" } }, h("span", { class: "tree-name", title: leaf.path }, name), figures);
   const kids = [...node.kids.values()].sort((a, b) => b.writes + b.reads - (a.writes + a.reads));
   const d = disclosure(h("span", { class: "tree-line" }, h("span", { class: "tree-name" }, name + (depth ? "/" : "")), figures),
     () => h("div", null, kids.map((k) => treeNode(k, depth + 1, max))));
