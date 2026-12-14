@@ -4,7 +4,7 @@ Date: 2026-12-05. Written before any change, for an adversarial review (global C
 
 ## The owner's decision
 
-Asked with options on 2026-12-05, the owner chose: stop the mfangdai job; merge the other two
+Asked with options on 2026-12-05, the owner chose: stop the private app job; merge the other two
 into one; fix the port; drop the checks that mean nothing now; run the whole suite twice a
 day; show the last result at the start of every new session.
 
@@ -12,7 +12,7 @@ day; show the last result at the start of every new session.
 
 Three cron lines, each every 30 minutes:
 
-- `~/project/mfangdai/loop_check.sh` — `mvn test`; fails every run; last commit there 2026-08-06.
+- `~/project/<private app>/loop_check.sh` — `mvn test`; fails every run; last commit there 2026-08-06.
 - `~/.coworker/scripts/30min-check.py` (2026-07-14) and `~/.coworker/scripts/code-scanner.py`
   (last edited 2026-09-25). Neither is in this repository; nothing in `src`, `setup` or
   `skills` refers to them.
@@ -58,7 +58,7 @@ note when the result is more than two days old. No file: nothing is added.
 **On this machine, after the merge (not in the repository):** back up the crontab; replace
 the three lines by two (`*/30 … coworker check`, `0 6,18 * * * … coworker check --tests`,
 absolute path, output to `~/.coworker/logs/harness-check.log`); move the two old scripts to
-`~/.coworker/scripts/retired-20261205/`. The mfangdai script stays in its project.
+`~/.coworker/scripts/retired-20261205/`. The private app script stays in its project.
 
 ## Dropped on purpose
 

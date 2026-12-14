@@ -90,7 +90,7 @@
 <h3 id="6-the-local-cron-change--confirmed-with-an-order">6. The local cron change — CONFIRMED, with an order</h3>
 <ul>
 <li>The crontab holds only the three job lines and two comment lines. No variables, no other jobs. No systemd timer does this work.</li>
-<li>mfangdai: the script writes to its own <code>logs/loop_check/</code> (100 files, 68 MB). Removing the cron line stops the growth. Leave the script and the folder.</li>
+<li>private app: the script writes to its own <code>logs/loop_check/</code> (100 files, 68 MB). Removing the cron line stops the growth. Leave the script and the folder.</li>
 <li>No reader of the old scripts or logs in <code>src</code>, <code>setup</code>, <code>skills</code> or <code>tests</code> (grep empty). <code>install.sh</code> and <code>uninstall.sh</code> do not touch the crontab; <code>uninstall.sh</code> works from the manifest, so the new status files need no installer change. After an uninstall the cron lines stay: a manual step to note.</li>
 <li>Order: merge; upgrade (deploys the hook and restarts the dashboard, which pulls the clone); run each new line once by hand under <code>env -i HOME=$HOME PATH=/usr/bin:/bin</code>; only then back up and replace the crontab. Read the crontab again just before writing: another agent shares this machine.</li>
 <li>Keep the old logs next to the retired scripts; do not delete them. Print one line per run. No <code>%</code> in a cron line.</li>

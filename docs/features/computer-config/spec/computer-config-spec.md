@@ -64,7 +64,7 @@ Main config at `~/.claude/settings.json`, 10 top-level keys:
 
 | Key | Value | Purpose |
 |-----|-------|---------|
-| `apiKeyHelper` | `/home/cicidi/.claude-code-router/bin/ccr-claude-code-api-key-default-claude-code` | Routes API key requests through CCR, returns Anthropic-format keys regardless of backend model |
+| `apiKeyHelper` | `~/.claude-code-router/bin/ccr-claude-code-api-key-default-claude-code` | Routes API key requests through CCR, returns Anthropic-format keys regardless of backend model |
 | `env.ANTHROPIC_BASE_URL` | `http://127.0.0.1:3456` | Points at local CCR proxy |
 | `env.ANTHROPIC_API_BASE_URL` | `http://127.0.0.1:3456` | Same (different Claude Code internals read different vars) |
 | `env.CLAUDE_AGENT_API_BASE_URL` | `http://127.0.0.1:3456` | Same |

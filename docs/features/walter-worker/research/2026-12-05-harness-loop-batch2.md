@@ -88,7 +88,7 @@ measured one run of this hook at 30,476 ms out of 196. Nothing reads `state-<dat
 
 **Proposed.** Back up the file, then remove that one hook entry (leaving `permissions` as
 it is). The 14 state files stay. Two other catalog projects carry the same hook in a
-tracked file (`hackathon-video-gen`, `jac-hack`); not touched in this batch.
+tracked file (two other projects); not touched in this batch.
 
 ## Outcome (after the adversarial review)
 
@@ -110,5 +110,5 @@ The review is in `2026-12-05-harness-loop-batch2-advocate.md`. A first reviewer 
   `~/project/the-super-lab/.claude/settings.json`; `permissions` is unchanged.
 
 Follow-ups, not done: `src/coworker/templates/local_claude_md.py:30` still points at
-`docs/state/state-{taskname}.md`; `hackathon-video-gen` and `jac-hack` carry the retired
+`docs/state/state-{taskname}.md`; two other projects carry the retired
 hook in a tracked file; `core.hooksPath` is unset in the main clone.

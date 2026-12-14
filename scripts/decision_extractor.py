@@ -25,45 +25,22 @@ HOME = Path.home()
 CLAUDE_PROJECTS = HOME / ".claude" / "projects"
 OPENCODE_DB = HOME / ".local" / "share" / "opencode" / "opencode.db"
 
-# Project directory name -> canonical project name
+# Project directory name -> canonical project name. This machine's own projects
+# are not in the repository: {"projects": {directory: name}, "skip": [directory]}.
+PROJECTS_FILE = HOME / ".coworker" / "decision-projects.json"
+_LOCAL = json.loads(PROJECTS_FILE.read_text(encoding="utf-8")) if PROJECTS_FILE.exists() else {}
+
 PROJECT_MAP = {
     "walter-worker": "walter-worker",
-    "-home-cicidi-project-walter-worker": "walter-worker",
-    "deterministic-ai-agent": "deterministic-workflow",
-    "deterministic-workflow": "deterministic-workflow",
-    "-home-cicidi-project-deterministic-ai-agent": "deterministic-workflow",
-    "mfangdai-ai-agent": "mfangdai",
-    "-home-cicidi-project-mfangdai-ai-agent": "mfangdai",
     # The repo was renamed skill-factory -> the-super-lab. Sessions recorded
     # before the rename still carry the old name, so both canonicalise here.
     "skill-factory": "the-super-lab",
     "the-super-lab": "the-super-lab",
-    "computer-config": "computer-config",
-    "hackathon-video-gen": "hackathon-video-gen",
-    "-home-cicidi-project-hackathon-video-gen": "hackathon-video-gen",
-    "mratequote": "mratequote",
-    "-home-cicidi-project-mratequote": "mratequote",
-    "luma": "luma",
-    "homework-ai": "homework-ai",
-    "video-gen-initiative": "video-gen",
-    "-home-cicidi-project-video-gen-initiative": "video-gen",
-    "mfangdai-video": "mfangdai-video",
-    "-home-cicidi-project-mfangdai-video": "mfangdai-video",
-    "omnigent": "omnigent",
-    "-home-cicidi-project-omnigent": "omnigent",
+    **_LOCAL.get("projects", {}),
 }
 
 # Projects to SKIP (not first-author or non-project dirs)
-SKIP_PROJECTS = {
-    "openclaw", "opencode", "andrej-karpathy-skills",
-    "guild-agent", "jam-agent", "hermes-agent",
-    "-home-cicidi", "-home-cicidi-project",
-    "-home-cicidi-project-backup-my-files",
-    "-home-cicidi-project-claude-study",
-    "-home-cicidi-project-claude-study-openclaw-setup",
-    "-home-cicidi-project-openclaw",
-    "-home-cicidi-project-walter-worker--claude-worktrees-feat-test-coverage-95",
-}
+SKIP_PROJECTS = set(_LOCAL.get("skip", []))
 
 DECISION_EXTRACTION_PROMPT = """Analyze this AI coding session transcript and extract KEY DEVELOPMENT DECISIONS.
 
@@ -541,19 +518,7 @@ def main():
         oc_ids = opencode_sessions.get(proj_name, [])
 
         # Determine repo path
-        repo_path_map = {
-            "walter-worker": HOME / "project" / "walter-worker",
-            "deterministic-workflow": HOME / "project" / "deterministic-workflow",
-            "mfangdai": HOME / "project" / "mfangdai",
-            "the-super-lab": HOME / "project" / "the-super-lab",
-            "computer-config": HOME / "project" / "computer-config",
-            "hackathon-video-gen": HOME / "project" / "hackathon-video-gen",
-            "mratequote": HOME / "project" / "mratequote",
-            "luma": HOME / "project" / "luma",
-            "video-gen": HOME / "project" / "video-gen",
-            "homework-ai": HOME / "project" / "homework-ai",
-        }
-        repo_path = repo_path_map.get(proj_name)
+        repo_path = HOME / "project" / proj_name if proj_name in PROJECT_MAP.values() else None
 
         result = process_project(
             proj_name, cc_dirs, oc_ids, opencode_conn, repo_path,

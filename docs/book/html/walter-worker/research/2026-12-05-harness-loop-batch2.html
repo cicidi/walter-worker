@@ -75,7 +75,7 @@
 <h3 id="fix-4--a-retired-stop-hook-is-still-installed-in-one-project">Fix 4 — a retired Stop hook is still installed in one project</h3>
 <p><strong>Now.</strong> <code>~/project/the-super-lab/.claude/settings.json</code> (not tracked by git) holds a Stop hook <code>coworker state-update</code>. <code>src/coworker/adapters/claude.py:276-295</code> says why the hook was retired (&quot;Called without --summary it only ever appended an empty &#x27;Progress checkpoint&#x27; line, every turn&quot;) and removes it on sync, but only from the settings file that sync is pointed at; a global sync never visits this project file.</p>
 <p><strong>Evidence.</strong> <code>docs/state/state-2026-12-05.md</code> in that project holds only empty &quot;_Progress checkpoint._&quot; entries; the project has 14 such files. <code>/doctor</code> on 2026-12-05 measured one run of this hook at 30,476 ms out of 196. Nothing reads <code>state-&lt;date&gt;.md</code>: <code>on-session-start.sh</code> reads <code>docs/state/todo.md</code> and the wayfinder map.</p>
-<p><strong>Proposed.</strong> Back up the file, then remove that one hook entry (leaving <code>permissions</code> as it is). The 14 state files stay. Two other catalog projects carry the same hook in a tracked file (<code>hackathon-video-gen</code>, <code>jac-hack</code>); not touched in this batch.</p>
+<p><strong>Proposed.</strong> Back up the file, then remove that one hook entry (leaving <code>permissions</code> as it is). The 14 state files stay. Two other catalog projects carry the same hook in a tracked file (two other projects); not touched in this batch.</p>
 <h3 id="outcome-after-the-adversarial-review">Outcome (after the adversarial review)</h3>
 <p>The review is in <a href="2026-12-05-harness-loop-batch2-advocate.html"><code>2026-12-05-harness-loop-batch2-advocate.md</code></a>. A first reviewer stalled for 45 minutes and was stopped; the second pass was time-boxed. What changed in the plan:</p>
 <ul>
@@ -94,7 +94,7 @@
 <li>Fix 4 (done on this machine): the hook entry is removed from</li>
 </ul>
 <p>  <code>~/project/the-super-lab/.claude/settings.json</code>; <code>permissions</code> is unchanged.</p>
-<p>Follow-ups, not done: <code>src/coworker/templates/local_claude_md.py:30</code> still points at <code>docs/state/state-{taskname}.md</code>; <code>hackathon-video-gen</code> and <code>jac-hack</code> carry the retired hook in a tracked file; <code>core.hooksPath</code> is unset in the main clone.</p>
+<p>Follow-ups, not done: <code>src/coworker/templates/local_claude_md.py:30</code> still points at <code>docs/state/state-{taskname}.md</code>; two other projects carry the retired hook in a tracked file; <code>core.hooksPath</code> is unset in the main clone.</p>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-12-05-harness-loop-batch2-advocate.html"><span class="label">Previous</span>Advocate report: harness loop, batch 2</a><a class="next" href="2026-12-05-harness-loop-batch3-advocate.html"><span class="label">Next</span>Advocate report: harness loop, batch 3</a></nav>

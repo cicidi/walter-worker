@@ -1700,7 +1700,7 @@ def generate_test_session(session_id: str, project: str, branch: str, initiative
         f'created: "{created}"\n'
         f'closed: "{closed}"\n'
         f'ide: "opencode"\n'
-        f'cwd: "/home/cicidi/project/{project}"\n'
+        f'cwd: "/home/user/project/{project}"\n'
         f'project: "{project}"\n'
         f'initiative: "{initiative or ""}"\n'
         f'branch: "{branch}"\n'
@@ -1749,7 +1749,7 @@ def generate_test_session(session_id: str, project: str, branch: str, initiative
         if tool == "Skill":
             args = {"name": random.choice(SKILLS)}
         elif tool in ("Read", "Write", "Edit"):
-            args = {"filePath": f"/home/cicidi/project/{project}/{random.choice(FILES)}"}
+            args = {"filePath": f"/home/user/project/{project}/{random.choice(FILES)}"}
         elif tool == "Bash":
             args = {"command": random.choice(["ls", "pytest", "git status", "npm run build"])}
         else:
