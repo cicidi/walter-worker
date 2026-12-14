@@ -83,7 +83,7 @@ Token and cost columns exist in the database, but no importer fills them at `a0f
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CQ are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
+DSGN-CA to DSGN-CR are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
 
 ### Sub-problem ownership (子问题归属)
 

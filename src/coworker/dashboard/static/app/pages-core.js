@@ -257,11 +257,12 @@ function sign(path) {
 }
 
 // A file and its length. One that does not exist keeps its place, empty.
-function tile(kind, count, { url, stale } = {}) {
+function tile(kind, count, { url, path: at, stale } = {}) {
   const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
   const missing = count == null, name = label || own;
-  return h(url ? "a" : "div", { href: url, "data-kind": looks, class: "tile" + (missing ? " is-missing" : "") + (stale ? " is-stale" : ""),
-    title: missing ? `${name}: there is no such file` : `${name}: ${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}` },
+  const link = url && !missing;
+  return h(link ? "a" : "div", { href: link ? url : null, target: link ? "_blank" : null, "data-kind": looks, class: "tile" + (missing ? " is-missing" : "") + (stale ? " is-stale" : ""),
+    title: missing ? `${name}: there is no such file` : `${at || name}\n${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}` },
     h("span", { class: "tile-name" }, sign(path), name), " ", h("b", null, missing ? "none" : fmt.n(count)));
 }
 
@@ -277,7 +278,8 @@ function stretches(label, total, parts) {
 
 function specParts(s) {
   const p = s.spec, rules = s.rules || {};
-  const ruled = h("div", { class: "tiles tiles-rules" }, tile("claude", rules.claude), tile("local", rules.local));
+  const ruled = h("div", { class: "tiles tiles-rules" }, [["claude", "CLAUDE.md"], ["local", "CLAUDE.local.md"]]
+    .map(([kind, file]) => tile(kind, rules[kind], { url: rules.url && rules.url + file, path: `${rules.folder}/${file}` })));
   if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
   if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
   const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
