@@ -65,6 +65,16 @@ Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_h
 
 Status: done 2026-11-24 (`a0f4ce0`)
 
+## IMPL-E — Resume command
+
+The command that continues a past session, on its opened row and as a button in the Session history (DSGN-I). The code is `src/coworker/dashboard/resume.py`, read by `/api/v2/sessions` and `/api/v2/sessions/{id}/resume`.
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_the_command_that_resumes_it` and `test_the_command_is_copied_without_a_clipboard_object` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -74,3 +84,4 @@ Status: done 2026-11-24 (`a0f4ce0`)
 | 0.3 | 2026-11-24 | Review fixes: IMPL-C blocks IMPL-D; the JavaScript header test moved to IMPL-D; session detail tests added to IMPL-B; blocking QUES-G and QUES-H named in Acceptance Criteria (ARD-E) |
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
+| 0.6 | 2026-12-14 | IMPL-E added |

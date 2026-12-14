@@ -11,7 +11,7 @@ last_verified: 2026-12-12
 
 This is a part of the [design](analytics-dashboard-design.md). It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are PRD-H to PRD-M in the [PRD](../prd/analytics-dashboard-prd.md). The decisions are ARD-G to ARD-M in the [decision history](../decision-history/analytics-dashboard-decision-history.md). The open questions are QUES-K to QUES-S in the entry design's [Open Questions](analytics-dashboard-design.md#open-questions); this part explains each one where it arises and gives a proposal, but the tracker row is the authority on its status.
 
-Of the four additions only the live state is built (DSGN-J). Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
+Of the four additions the live state (DSGN-J) and the resume command (DSGN-I) are built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
 
 ## What exists today
 
@@ -19,7 +19,7 @@ Of the four additions only the live state is built (DSGN-J). Every clause below 
 |---|---|---|
 | Status line fields | The `sessions` and `session_stats` tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (`analytics/db.py`). | The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere. |
 | Outcome summary | `coworker knowledge summarize` writes a summary through DeepSeek into the `session_summaries` table (`analytics/knowledge.py`). | The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button. |
-| Resume command | The session id and the folder are recorded for 318 of the 321 Claude Code sessions. | The page shows no command. |
+| Resume command | The session id and the folder are recorded for 318 of the 321 Claude Code sessions. | Built since: DSGN-I. |
 | Live state | Seven Claude Code hook events are wired to walter-worker scripts (`analytics/hooks/`). | Built since: see the live part, DSGN-CB. At `a9ea197` no script recorded a state. |
 
 ## Design
@@ -98,17 +98,21 @@ One side effect needs a decision. The function behind the command, `summarize_se
 
 ### DSGN-I — Resume command
 
-For a Claude Code session with a recorded folder, the page shows this text and a Copy button (PRD-K, ARD-I):
+For a Claude Code session whose transcript and folder still exist, the page shows this text and a Copy button (PRD-K, ARD-I). It is built (IMPL-E):
 
 ```
 cd '<folder>' && claude --resume <session-id>
 ```
 
-`claude --resume <session-id>` is Claude Code's own option; `claude --help` on this machine lists it as "Resume a conversation by session ID" (checked 2026-12-12). The command changes folder first because Claude Code keeps each session's transcript under `~/.claude/projects/` in a directory named after the folder the session ran in. Whether `claude --resume <id>` finds a session when it is run from a different folder is UNKNOWN; it was not tested.
+`claude --resume <session-id>` is Claude Code's own option; `claude --help` on this machine lists it as "Resume a conversation by session ID" (checked 2026-12-12). The command changes folder first because Claude Code keeps each session's transcript under `~/.claude/projects/` in a directory named after the folder the session ran in, with every character but letters and digits written as `-`.
 
-Four rules apply. The page only builds the text and never runs it (ARD-I). The folder is written inside single quotes with any single quote in it escaped, so a folder name cannot add a second command. The text is always shown so that it can be selected by hand, because browsers allow a page to write to the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one. When the folder no longer exists, which happens after a git worktree is removed, the page says so beside the command.
+The folder is found from the place of the transcript, not from `sessions.cwd`. Checkouts were moved into worktree folders and their transcripts with them, so the recorded folder is often an old one: on 2026-12-14, of the 105 recorded Claude Code sessions that had a transcript, 67 had a recorded folder that did not match it. The name of the directory is turned back into a folder by looking at which folders exist, because `a-b` can stand for `a/b`, `a-b`, or `a.b`. When two folders fit, the first in the order of the alphabet is taken. When a transcript has copies, the newest counts. Whether `claude --resume <id>` finds a session when it is run from a different folder is UNKNOWN; it was not tested.
 
-A session from another tool, or a session with no recorded folder, shows no command. The command that resumes an OpenCode session is UNKNOWN.
+Four rules apply. The page only builds the text and never runs it (ARD-I). A folder name that holds anything a shell could read as more than a name is quoted, so it cannot add a second command. The text is always shown so that it can be selected by hand, because browsers give a page the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one; there the button falls back to the browser's older copy command. When the transcript or the folder no longer exists, the page gives that reason instead of a command that would fail.
+
+The command stands in the opened row of a session, on every page that lists sessions. A row of the Session history also has a button that copies it. A session that still runs has no button in its row, because its tmux place is there to go to.
+
+A session from another tool shows no command. The command that resumes an OpenCode session is UNKNOWN.
 
 ### DSGN-J — Live state
 
@@ -174,3 +178,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 |---|---|---|
 | 0.1 | 2026-12-12 | Created with DSGN-F to DSGN-L for the Sessions page additions (ARD-G to ARD-M) |
 | 0.2 | 2026-12-13 | Linked the part on live sessions |
+| 0.3 | 2026-12-14 | DSGN-I described as built; the folder comes from the transcript, not from the database |

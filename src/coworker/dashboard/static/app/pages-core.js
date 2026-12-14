@@ -22,13 +22,44 @@ export function pageHead(title, ...lead) {
 
 const KIND = { message: "said", tool_call: "tool", file_op: "file" };
 
+// Writes to the clipboard. A page opened over plain HTTP from another machine has
+// no clipboard object, so the older way through a selected field is the fallback.
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; } catch { /* not allowed here: the older way */ }
+  const field = h("textarea", { readonly: true, class: "copy-field" });
+  field.value = text;
+  document.body.append(field);
+  field.select();
+  const done = document.execCommand("copy");
+  field.remove();
+  return done;
+}
+
+function copyButton(label, text) {
+  const button = h("button", { type: "button", class: "copy", title: text }, label);
+  button.addEventListener("click", async () => {
+    button.textContent = (await copyText(text)) ? "Copied" : "Not copied: open the row and select it";
+    setTimeout(() => { button.textContent = label; }, 2000);
+  });
+  return button;
+}
+
+// The command that continues a session, as text to select and with a button. The page never runs it.
+function resumeLine(resume) {
+  if (!resume) return null; // another agent's session
+  if (!resume.command) return h("p", { class: "note resume" }, resume.reason);
+  return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
+}
+
 export async function sessionDetail(row) {
   const id = row.id || row.session_id;
-  const events = await api(`sessions/${encodeURIComponent(id)}/timeline`);
+  const at = encodeURIComponent(id);
+  const [events, resume] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`)]);
   const prompts = events.filter((e) => e.kind === "message" && e.subtype === "user" && e.detail && !e.detail.trimStart().startsWith("<") && e.detail.trim());
   const rows = events.filter((e) => e.kind !== "file_op");
   return h("div", { class: "detail-body" },
     h("p", { class: "note" }, "Session ", h("code", null, id), row.branch ? [" on branch ", h("code", null, row.branch)] : null),
+    resumeLine(resume),
     prompts.length ? disclosure(`${prompts.length} prompts you wrote`, () =>
       h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.detail)))), { open: prompts.length <= 4 }) : null,
     disclosure(`Full timeline, ${fmt.n(rows.length)} events`, () => table({
@@ -466,7 +497,8 @@ export async function sessionsPage(extra) {
       limit: 50,
       resize: "sessions",
       // Under the state, the tmux pane the session runs in: where to go to carry on with it.
-      cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id))] }, ...sessionCols([
+      cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id)),
+        r.resume?.command ? copyButton("Copy resume", r.resume.command) : null] }, ...sessionCols([
         { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
