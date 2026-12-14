@@ -584,7 +584,7 @@
 <tr>
 <td id="QUES-CG"><a id="ques-cg"></a><a class="id-ref" href="#QUES-CG">QUES-CG</a></td>
 <td>Should the import read the transcripts of subagents, so that their tool calls and skills count?</td>
-<td>Not decided. It raises every count of tool calls.</td>
+<td>Proposed and built on 2026-12-14: yes (analytics listener, <a class="id-ref" href="#DSGN-C">DSGN-C</a>). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model of its session, also when it ran on another one.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -747,6 +747,11 @@
 <td>0.21</td>
 <td>2026-12-14</td>
 <td>Tokens and cost stand under the model that gave the reply</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#QUES-CG">QUES-CG</a> carries a proposal</td>
 </tr>
 </tbody></table></div>
       </div>

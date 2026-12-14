@@ -1,6 +1,7 @@
 """Auto-import daemon: scan sessions, store metadata + stats only. Raw data lives at source."""
 import json
 import time
+from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
 from .db import get_db
@@ -139,6 +140,33 @@ def _ms_between(start: str | None, end: str) -> int | None:
     return round(ms) if ms >= 0 else None
 
 
+def _sub_agents(jsonl_file: Path) -> list[Path]:
+    """The transcripts of the agents a session started; Claude Code keeps them in a folder beside its own."""
+    return sorted((jsonl_file.with_suffix("") / "subagents").rglob("*.jsonl"))
+
+
+def _started_by(file: Path) -> str:
+    """The call that started a sub-agent, or the sub-agent's own name when that is not recorded."""
+    try:
+        return json.loads(file.with_suffix(".meta.json").read_text()).get("toolUseId") or file.stem
+    except (OSError, ValueError, AttributeError):
+        return file.stem
+
+
+def _conversation(file: Path):
+    """The prompts, replies and results of a sub-agent's transcript. Most of the file are copies of what the model was sent."""
+    with file.open(errors="replace") as lines:
+        for line in lines:
+            if '"api-request-blob"' in line[:400]:
+                continue
+            try:
+                obj = json.loads(line)
+            except ValueError:
+                continue
+            if isinstance(obj, dict) and obj.get("type") in ("user", "assistant") and isinstance(obj.get("message"), dict):
+                yield obj
+
+
 def import_claude_jsonl(jsonl_file: Path, conn):
     """Store a Claude Code session from its JSONL transcript.
 
@@ -159,7 +187,6 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     cwd = _first_cwd(lines)
     project = project_from_cwd(cwd) or project_from_slug(jsonl_file.parent.name)
     active_skill = None
-    read_count = write_count = bash_count = 0
     # file_ops, messages and tool_calls reference sessions(id), so they are
     # collected here and inserted after the session row exists.
     file_ops_rows: list[tuple] = []
@@ -168,6 +195,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
     reply_at: dict[str, tuple[int, str, str]] = {}  # line, time, model
+    agent_of: dict[str, str] = {}  # of the replies, those a sub-agent gave
+    clock: list[str] = []  # the latest time up to each line
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     answered = False
     # tool_use_id -> (is_error, error text, milliseconds) from the tool_result blocks.
@@ -180,13 +209,68 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     seen_calls = {r[0] for r in conn.execute(
         "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
 
+    def take_results(content: list, ts: str) -> None:
+        for b in content:
+            if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id"):
+                err = 1 if b.get("is_error") else 0
+                out = b.get("content")
+                if isinstance(out, list):
+                    out = "\n".join(x.get("text", "") for x in out if isinstance(x, dict))
+                # Of a lookup in memory the answer is kept too: the Memory page counts what was found.
+                kept = 500 if err else LOOKUP_LIMIT if b["tool_use_id"] in lookups else 0
+                results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None,
+                                             _ms_between(called_at.get(b["tool_use_id"]), ts))
+
+    def take_calls(content: list, seq: int, ts: str, agent: str | None = None) -> None:
+        """`agent`: the call that started the sub-agent these calls are from."""
+        nonlocal active_skill
+        for block in content:
+            if not isinstance(block, dict) or block.get("type") != "tool_use":
+                continue
+            call_id = block.get("id", f"{sid}-{seq}")
+            if call_id in seen_ids:
+                continue
+            seen_ids.add(call_id)
+            called_at[call_id] = ts
+            tname = block.get("name", "")
+            args = block.get("input") or {}
+            if questions(tname, args):
+                lookups.add(call_id)
+
+            if tname == "Skill":
+                active_skill = _skill_name(block) or None
+                if active_skill and call_id not in seen_calls:
+                    conn.execute("INSERT OR IGNORE INTO skills (name) VALUES (?)", (active_skill,))
+                    conn.execute(
+                        "UPDATE skills SET total_calls = total_calls + 1, "
+                        "first_invoked = COALESCE(first_invoked, ?), "
+                        "last_invoked = MAX(COALESCE(last_invoked, ''), ?) WHERE name = ?",
+                        (utc_iso(ts), utc_iso(ts), active_skill))
+            elif tname not in ("Read", "Write", "Edit", "Glob", "Bash"):
+                # Non-skill, non-file tool ends the skill context.
+                active_skill = None
+
+            tool_call_rows.append((
+                sid, call_id, tname, "builtin", None, agent,
+                None if tname == "Skill" else active_skill,
+                json.dumps(args), None, None, seq, seq, ts,
+            ))
+            fpath = args.get("file_path") or args.get("path") or args.get("filePath") or ""
+            if fpath and tname in ("Read", "Write", "Edit", "Glob"):
+                file_ops_rows.append(
+                    (sid, call_id, tname.lower(), fpath, Path(fpath).suffix.lstrip(".") or None,
+                     project, active_skill, seq, ts)
+                )
+
     for seq, line in enumerate(lines):
         try:
             obj = json.loads(line)
         except json.JSONDecodeError:
+            clock.append(clock[-1] if clock else "")
             continue
         etype = obj.get("type")
         ts = obj.get("timestamp", "")
+        clock.append(max(ts or "", clock[-1] if clock else ""))
         if etype == "api-request" and isinstance(obj.get("params"), dict):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
@@ -224,67 +308,37 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         if text:
             message_rows.append((sid, seq, etype, text, ts))
 
-        if etype != "assistant":
-            for b in content:
-                if isinstance(b, dict) and b.get("type") == "tool_result" and b.get("tool_use_id"):
-                    err = 1 if b.get("is_error") else 0
-                    out = b.get("content")
-                    if isinstance(out, list):
-                        out = "\n".join(x.get("text", "") for x in out if isinstance(x, dict))
-                    # Of a lookup in memory the answer is kept too: the Memory page counts what was found.
-                    kept = 500 if err else LOOKUP_LIMIT if b["tool_use_id"] in lookups else 0
-                    results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None,
-                                                 _ms_between(called_at.get(b["tool_use_id"]), ts))
-            continue
-        for block in content:
-            if not isinstance(block, dict) or block.get("type") != "tool_use":
-                continue
-            call_id = block.get("id", f"{sid}-{seq}")
-            if call_id in seen_ids:
-                continue
-            seen_ids.add(call_id)
-            called_at[call_id] = ts
-            tname = block.get("name", "")
-            args = block.get("input") or {}
-            if questions(tname, args):
-                lookups.add(call_id)
-
-            if tname == "Skill":
-                active_skill = _skill_name(block) or None
-                if active_skill and call_id not in seen_calls:
-                    conn.execute("INSERT OR IGNORE INTO skills (name) VALUES (?)", (active_skill,))
-                    conn.execute(
-                        "UPDATE skills SET total_calls = total_calls + 1, "
-                        "first_invoked = COALESCE(first_invoked, ?), "
-                        "last_invoked = MAX(COALESCE(last_invoked, ''), ?) WHERE name = ?",
-                        (utc_iso(ts), utc_iso(ts), active_skill))
-            elif tname not in ("Read", "Write", "Edit", "Glob", "Bash"):
-                # Non-skill, non-file tool ends the skill context.
-                active_skill = None
-
-            tool_call_rows.append((
-                sid, call_id, tname, "builtin", None, None,
-                None if tname == "Skill" else active_skill,
-                json.dumps(args), None, None, seq, seq, ts,
-            ))
-
-            if tname in ("Read", "Glob"):
-                read_count += 1
-            elif tname in ("Write", "Edit"):
-                write_count += 1
-            elif tname == "Bash":
-                bash_count += 1
-            fpath = args.get("file_path") or args.get("path") or args.get("filePath") or ""
-            if fpath and tname in ("Read", "Write", "Edit", "Glob"):
-                file_ops_rows.append(
-                    (sid, call_id, tname.lower(), fpath, Path(fpath).suffix.lstrip(".") or None,
-                     project, active_skill, seq, ts)
-                )
+        if etype == "assistant":
+            take_calls(content, seq, ts)
+        else:
+            take_results(content, ts)
 
     # Opened and left, or only a setting changed: nothing to find again later.
     if not answered and all(text.startswith("<") for _, _, _, text, _ in message_rows) \
             and not conn.execute("SELECT 1 FROM sessions WHERE id = ?", (sid,)).fetchone():
         return
+
+    # Numbered by the line the conversation had reached, so that a turn holds what its sub-agents did.
+    imported_at = conn.execute("SELECT updated_at FROM session_stats WHERE session_id = ?", (sid,)).fetchone()
+    known = {r[0] for r in conn.execute("SELECT DISTINCT agent_id FROM replies WHERE session_id = ?", (sid,))}
+    for file in _sub_agents(jsonl_file):
+        agent = file.stem
+        if agent in known and imported_at and not _changed(file, imported_at[0]):
+            continue  # one session had 900 MB of them, and the Stop hook imports after every reply
+        active_skill = None
+        started_by = _started_by(file)
+        for obj in _conversation(file):
+            msg, ts = obj["message"], obj.get("timestamp") or ""
+            seq = max(0, bisect_right(clock, ts) - 1)
+            content = msg.get("content") if isinstance(msg.get("content"), list) else []
+            if obj["type"] == "user":
+                take_results(content, ts)
+                continue
+            if isinstance(msg.get("usage"), dict) and (reply := msg.get("id")):
+                usage_by_msg[reply] = msg["usage"]
+                reply_at.setdefault(reply, (seq, ts, model_name(msg.get("model"))))
+                agent_of[reply] = agent
+            take_calls(content, seq, ts, started_by)
 
     model = model or request_model
     created_u, closed_u = utc_iso(created), utc_iso(last_ts)
@@ -319,31 +373,26 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         file_ops_rows)
 
     _write_replies(conn, sid, [
-        (reply, None, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
+        (reply, agent_of.get(reply), None, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
+         (u.get("output_tokens_details") or {}).get("thinking_tokens"))
         for reply, u in usage_by_msg.items()])
-
-    def _u(key, sub=None):
-        total = 0
-        for u in usage_by_msg.values():
-            v = u.get(key) if sub is None else (u.get(key) or {}).get(sub)
-            total += v if isinstance(v, int) else 0
-        return total
-
-    _write_stats(conn, sid, read_count, write_count, bash_count,
-                 minutes_between(created_u, closed_u),
-                 tokens=(_u("input_tokens"), _u("output_tokens"),
-                         _u("output_tokens_details", "thinking_tokens"),
-                         _u("cache_read_input_tokens"), _u("cache_creation_input_tokens")),
-                 cost=0)
+    # From the rows, not from this pass: it leaves out the sub-agents that did not change.
+    counts = conn.execute("""SELECT COALESCE(SUM(tool IN ('Read', 'Glob')), 0), COALESCE(SUM(tool IN ('Write', 'Edit')), 0),
+        COALESCE(SUM(tool = 'Bash'), 0) FROM tool_calls WHERE session_id = ?""", (sid,)).fetchone()
+    tokens = conn.execute("""SELECT COALESCE(SUM(tokens_input), 0), COALESCE(SUM(tokens_output), 0), COALESCE(SUM(tokens_reasoning), 0),
+        COALESCE(SUM(tokens_cache_read), 0), COALESCE(SUM(tokens_cache_write), 0) FROM replies WHERE session_id = ?""", (sid,)).fetchone()
+    _write_stats(conn, sid, *counts, minutes_between(created_u, closed_u), tokens=tuple(tokens), cost=0)
     conn.commit()
 
 
 def _write_replies(conn, sid, rows) -> None:
-    """Each row: reply id, cost, seq, time, model, tokens of input, output, cache read, cache write. An answer that failed used none."""
+    """Each row: reply id, sub-agent or None, cost, seq, time, model, tokens of input, output, cache read, cache write, thinking.
+    An answer that failed used none."""
     conn.executemany(
-        "INSERT OR REPLACE INTO replies (session_id, reply_id, cost, seq, ts, model, tokens_input, tokens_output, "
-        "tokens_cache_read, tokens_cache_write) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [(sid, reply, cost, seq, ts, model, *(n if isinstance(n, int) else 0 for n in tokens)) for reply, cost, seq, ts, model, *tokens in rows
+        "INSERT OR REPLACE INTO replies (session_id, reply_id, agent_id, cost, seq, ts, model, tokens_input, tokens_output, "
+        "tokens_cache_read, tokens_cache_write, tokens_reasoning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(sid, reply, agent, cost, seq, ts, model, *(n if isinstance(n, int) else 0 for n in tokens))
+         for reply, agent, cost, seq, ts, model, *tokens in rows
          if ts and any(isinstance(n, int) and n for n in tokens)])
 
 
@@ -536,12 +585,13 @@ def import_opencode(conn, force: bool = False) -> int:
             call_id = d.get("callID") or p["id"]
             conn.execute(
                 """INSERT INTO tool_calls
-                   (session_id, call_id, tool, tool_type, server_name, args, result,
+                   (session_id, call_id, tool, tool_type, server_name, parent_call_id, args, result,
                     duration_ms, seq_before, seq_after, ts, is_error)
-                   VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?)
+                   VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?)
                    ON CONFLICT(session_id, call_id) DO UPDATE SET result=excluded.result,
-                       duration_ms=excluded.duration_ms, is_error=excluded.is_error""",
-                (root_id, call_id, tool, "builtin", json.dumps(args),
+                       duration_ms=excluded.duration_ms, is_error=excluded.is_error, parent_call_id=excluded.parent_call_id""",
+                # OpenCode does not name the call that started a sub-agent here; its session stands for it.
+                (root_id, call_id, tool, "builtin", None if p["session_id"] == root_id else p["session_id"], json.dumps(args),
                  (str(out) if out is not None else "")[:2000], dur, seq, seq, ts,
                  {"error": 1, "completed": 0}.get(st.get("status"))),
             )
@@ -567,8 +617,8 @@ def import_opencode(conn, force: bool = False) -> int:
 
         used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
         _write_replies(conn, root_id, [
-            (m["id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]), u.get("input"), u.get("output"),
-             *((u.get("cache") or {}).get(k) for k in ("read", "write")))
+            (m["id"], None if m["session_id"] == root_id else m["session_id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]),
+             u.get("input"), u.get("output"), *((u.get("cache") or {}).get(k) for k in ("read", "write")), u.get("reasoning"))
             for m in msgs if (u := used.get(m["id"]))])
 
         def tot(col):
@@ -595,8 +645,12 @@ def _hook_ide(session_dir: Path) -> str:
 
 
 def _newer(jsonl_file: Path, imported_at: str | None) -> bool:
-    """Whether a transcript changed after its last import."""
-    return datetime.fromtimestamp(jsonl_file.stat().st_mtime).isoformat() > (imported_at or "")
+    """Whether a transcript, or one of its sub-agents, changed after its last import."""
+    return any(_changed(file, imported_at) for file in (jsonl_file, *_sub_agents(jsonl_file)))
+
+
+def _changed(file: Path, imported_at: str | None) -> bool:
+    return datetime.fromtimestamp(file.stat().st_mtime).isoformat() > (imported_at or "")
 
 
 def catch_up(conn) -> int:

@@ -107,6 +107,12 @@
 <td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_end_of_a_session_catches_up_on_interrupted_turns</code>, <code>test_a_session_in_which_nothing_happened_is_not_stored</code>, <code>test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 </tr>
 <tr>
+<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_what_a_sub_agent_did_counts_in_its_session</code>, <code>test_import_opencode_full_session</code></td>
+</tr>
+<tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
 <td>A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost</td>
@@ -146,7 +152,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-M">TST-M</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
@@ -210,6 +216,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-L">TST-L</a>: the model and cost of a reply</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-M">TST-M</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -89,7 +89,7 @@ export async function sessionDetail(row) {
       limit: 60,
       cols: [
         { key: "ts", label: "When", render: (e) => fmt.date(e.ts), width: "9.5rem" },
-        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? pill(e.subtype) : pill(e.prompt ? "you" : e.subtype === "user" ? "system" : "agent", e.prompt ? "accent" : null), width: "9rem" },
+        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? [pill(e.subtype), e.sub_agent ? h("div", { class: "note" }, "in a subagent") : null] : pill(e.prompt ? "you" : e.subtype === "user" ? "system" : "agent", e.prompt ? "accent" : null), width: "9rem" },
         { key: "detail", label: KIND.message, render: (e) => h("span", { class: "clip" }, (e.prompt || e.detail || "").slice(0, 180)) },
       ],
       rows,
@@ -651,7 +651,7 @@ export async function toolsPage() {
         rows: d.skills,
       }),
       d.never_used.length ? finding("plain", `${fmt.n(d.never_used.length)} installed skills were never used, in any session on record: `, d.never_used.join(", "), ".") : null,
-      note("What a subagent loads is not recorded and not counted here.")),
+      note("What a subagent loads or calls counts in the session that started it.")),
     servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
       servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
     groups["Built-in"] ? section("Tools", `${groups["Built-in"].length} built-in tools, ${fmt.n(callsOf("Built-in"))} calls.`, toolTable(groups["Built-in"])) : null);

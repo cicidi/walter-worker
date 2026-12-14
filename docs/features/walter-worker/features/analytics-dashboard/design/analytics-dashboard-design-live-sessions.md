@@ -239,11 +239,11 @@ The page has three parts, in this order: skills, MCP servers, and the built-in t
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
 
-Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them. A skill used only inside a subagent would be named too, because that use is not recorded.
+Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.
 
 A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
 
-A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (QUES-CG), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
 
 **The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
@@ -349,7 +349,7 @@ The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by
 | Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
 | No answer | The questions memory had nothing for, with the number of files opened after each and the project searched. A project name without any note is marked: the question was never really asked. All six on 2026-12-14 were of this kind. A row opens its session, over what the knowledge graph holds on the question today (`GET /api/v2/memory/graph-answer?q=`) |
 | A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
-| Tokens of a turn | The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. A sub-agent of Claude Code has a transcript of its own, and its tokens are in no figure |
+| Tokens of a turn | The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. What a sub-agent did counts in the turn it ran in |
 | The model of a turn | The one that gave the first reply in it, since a session can change its model; without a stored reply, that of the session |
 | With and without a lookup | The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
 
@@ -387,3 +387,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.22 | 2026-12-14 | DSGN-CT: one total of sessions on the page |
 | 0.23 | 2026-12-14 | DSGN-CO: the median time of a tool |
 | 0.24 | 2026-12-14 | DSGN-CW: the model of a turn |
+| 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
