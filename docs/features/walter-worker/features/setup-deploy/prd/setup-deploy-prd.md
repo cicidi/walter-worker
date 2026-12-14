@@ -41,7 +41,7 @@ As a developer leaving walter-worker, I want uninstall to remove what was instal
 | **PRD-A** | The installer runs in global mode (writes under the home directory, the default) or project mode (writes under one project path given with `--project`). |
 | **PRD-B** | The installer creates the global `CLAUDE.md` when it is missing and never overwrites one that exists. It points the user to `coworker upgrade` for merging template changes. |
 | **PRD-C** | Before its first change on a machine, the installer saves a pristine snapshot of `settings.json` and `CLAUDE.md`, recording which of them did not exist. `uninstall.sh --restore-pristine` returns the machine to that state. |
-| **PRD-D** | Every skill in the-super-lab's `skills/` and `personal-skills/` reaches Claude Code, Cursor, and OpenCode, and reaches each tool exactly once. |
+| **PRD-D** | Every skill in the-super-lab's `skills/`, `import-skills/` and `personal-skills/` reaches Claude Code, Cursor, and OpenCode, and reaches each tool exactly once. |
 | **PRD-E** | walter-worker's own bundle skills are offered for selection and installed as Claude Code commands. The core `init` skill is always installed. |
 | **PRD-F** | The installer registers its analytics hooks and its session-summary hook in `~/.claude/settings.json`. It never adds a hook that is already present and never removes an entry it did not add. |
 | **PRD-G** | Every path the installer writes is recorded in the manifest by name. A path an earlier run recorded and this run did not produce is removed. A path the installer did not write is never recorded. |
@@ -66,3 +66,4 @@ The scripts need bash, python3, and git on the machine. Skills come from a the-s
 | 0.2 | 2026-11-24 | Rewritten from the scripts at `a0f4ce0`; requirements renamed to letter IDs; false claims about `pipx install` and managed CLAUDE.md regions removed (ARD-D) |
 | 0.3 | 2026-11-24 | Out of Scope corrected for the OpenCode plugin; requirements the code does not meet are tracked in the design's Open Questions (ARD-E) |
 | 0.4 | 2026-11-24 | PRD-F names the one session-summary hook (walter-worker PR #22) |
+| 0.5 | 2026-12-13 | PRD-D covers `import-skills/` (ARD-F) |

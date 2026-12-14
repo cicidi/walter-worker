@@ -15,6 +15,7 @@ Decisions about the install, update, and uninstall scripts. Newest first. Each d
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-F** | 2026-12-13 | Skills by other authors live in the-super-lab's own `import-skills/` folder. They install to the same places as `skills/`, with their licence file, so the tools see one set of skills. |
 | **ARD-E** | 2026-11-24 | Where the scripts do not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the conflict is a design Open Question with the owner deciding. The spec does not silently follow either side. |
 | **ARD-D** | 2026-11-24 | The uncommitted 2026-11-04 drafts of this feature are rewritten whole in their first commit. Their IDs were never published, so they are renamed to letter IDs without an old-to-new table. From the first commit on, edits follow the normal size limit. |
 | **ARD-C** | 2026-11-24 | A the-super-lab skill is deployed only as a skill. Only walter-worker's bundle skills are offered as Claude Code commands, and command copies an earlier release wrote are retired while identical to the source. |
@@ -22,6 +23,10 @@ Decisions about the install, update, and uninstall scripts. Newest first. Each d
 | **ARD-A** | 2026-09-25 | The install manifest claims each written path by name (schema version 2), and uninstall refuses a manifest without a schema version. |
 
 ## Evidence Appendix
+
+### ARD-F
+
+The user said on 2026-12-13 (session 8f2adb13) that imported skills belong to other people, so the source keeps them in `import-skills/` for their copyright, while the install may put all skills together. The folder is optional, so an older the-super-lab checkout installs as before. The installer has to ship before the-super-lab moves the skills: an installer that does not know the folder would treat them as dropped and remove the installed copies. Rejected: a third OpenCode folder for imported skills, because it adds a place to look and solves no known name clash.
 
 ### ARD-E
 
@@ -50,3 +55,4 @@ The schema-1 manifest claimed every file found under `~/.claude`, `~/.opencode`,
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Added ARD-E |
 | 0.3 | 2026-11-24 | ARD-A evidence: QUES-E closed by PR #17 |
+| 0.4 | 2026-12-13 | Added ARD-F |

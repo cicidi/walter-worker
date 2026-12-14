@@ -71,7 +71,7 @@ class TestSuperLabSource:
             )
 
     def test_source_skills_have_valid_frontmatter(self):
-        for skills_sub in ["skills", "personal-skills"]:
+        for skills_sub in ["skills", "import-skills", "personal-skills"]:
             skills_dir = THE_SUPER_LAB_SRC / skills_sub
             if not skills_dir.is_dir():
                 continue
