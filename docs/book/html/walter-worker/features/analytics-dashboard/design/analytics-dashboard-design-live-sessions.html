@@ -704,6 +704,29 @@
 </tr>
 </tbody></table></div>
 <p>One file per session, <code>~/.coworker/analytics/status/&lt;session&gt;.json</code>, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.</p>
+<p>Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in <code>~/.claude.json</code>, which hold the cost of one session per project; no resume was watched. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What comes in</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>A new run, and a counter is lower than before</td>
+<td>The last figures of the run before are added to the sum</td>
+</tr>
+<tr>
+<td>A new run, and no counter is lower</td>
+<td>The counter went on; nothing is added</td>
+</tr>
+<tr>
+<td>The same run, and a figure is lower</td>
+<td>The figure before stays: this drawing is older and finished late, or a new run has not been recorded yet</td>
+</tr>
+<tr>
+<td>A cost the script worked out itself</td>
+<td>It covers the whole transcript, so it stands alone</td>
+</tr>
+</tbody></table></div>
+<p>A run is told by the process that the <code>SessionStart</code> hook records. A run that begins anew and passes the last figure of the run before in its first drawing would be taken for one that went on; its first figure is near zero, so this is not expected.</p>
 <p>The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line&#x27;s stand in.</p>
 <p>Where the database has another cost, the status line&#x27;s is shown, because the database is brought up to date only after a reply (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>). The import puts the status line&#x27;s cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>.</p>
 <h3 id="DSGN-CY"><a id="dsgn-cy"></a><a class="id-ref" href="#DSGN-CY">DSGN-CY</a> — The summary is written when a session ends</h3>
@@ -870,6 +893,11 @@
 <td>0.26</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a> and <a class="id-ref" href="#DSGN-CY">DSGN-CY</a> added; <a class="id-ref" href="#DSGN-CG">DSGN-CG</a>, CI, CM, CQ, and CR follow the owner&#x27;s answers (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>)</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a>: a resumed session keeps the cost of its earlier runs</td>
 </tr>
 </tbody></table></div>
       </div>

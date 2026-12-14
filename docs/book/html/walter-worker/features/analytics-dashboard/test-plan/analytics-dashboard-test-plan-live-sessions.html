@@ -424,7 +424,7 @@
 <tr>
 <td><strong id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
-<td>What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
+<td>What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. A resumed session keeps the cost and lines of its earlier runs, and none is added twice. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
 <td><a href="../../../../../../../tests/python/test_status_line.py"><code>tests/python/test_status_line.py</code></a>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_shows_what_the_status_line_shows</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -673,6 +673,11 @@
 <td>0.25</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-EC">TST-EC</a> and <a class="id-ref" href="#TST-ED">TST-ED</a> added; <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-DM">TST-DM</a>, and <a class="id-ref" href="#TST-DP">TST-DP</a> follow <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a></td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EC">TST-EC</a>: a resumed session</td>
 </tr>
 </tbody></table></div>
       </div>

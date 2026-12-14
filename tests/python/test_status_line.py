@@ -36,14 +36,17 @@ def show(tmp_path, monkeypatch):
 
 def test_the_figures_of_the_script_come_before_those_of_claude_code(show):
     kept = show(GIVEN, "cost=2.5", "window=1000000")
-    assert kept.pop("at") > 0
-    assert kept == {"model": "Opus 5.5", "effort": "high", "cost": 2.5, "tokens": 50_000, "window": 1_000_000, "added": 12, "removed": 3}
+    assert kept["at"] > 0
+    assert {key: kept[key] for key in ("model", "effort", "cost", "tokens", "window", "added", "removed")} == {"model": "Opus 5.5", "effort": "high", "cost": 2.5, "tokens": 50_000, "window": 1_000_000, "added": 12, "removed": 3}
+
+
+def test_without_the_figures_of_the_script_those_of_claude_code_stand(show):
     assert show(GIVEN, "cost=", "window=?")["cost"] == 99.0
 
 
 def test_what_is_not_known_is_not_a_zero(show):
     kept = show({"session_id": "s1"})
-    assert {key for key, value in kept.items() if value is not None} == {"at"}
+    assert all(kept[key] is None for key in ("model", "effort", "cost", "tokens", "window", "added", "removed"))
 
 
 @pytest.mark.parametrize("given", ["", "no json", "[]", {}, {"session_id": "../s1"}, {"session_id": "?"}])
@@ -68,6 +71,49 @@ def test_the_cost_of_a_session_comes_from_the_status_line(show, tmp_path, monkey
     assert stored() == 0
     show(GIVEN, "cost=2.5")
     assert stored() == 2.5
+
+
+@pytest.fixture
+def draw(show, tmp_path):
+    """One drawing of the status line in a run of the session: the run's process, its cost and added lines."""
+    process = tmp_path / ".coworker/analytics/sessions/s1/process"
+    process.parent.mkdir(parents=True)
+
+    def once(run, cost, added=0, whole=None):
+        process.write_text(f"{run} Mon Dec 14 10:00:00 2026\n")
+        kept = show({"session_id": "s1", "cost": {"total_cost_usd": cost, "total_lines_added": added}},
+                    f"cost={cost if whole is None else whole}")
+        return kept["cost"], kept["added"]
+
+    return once
+
+
+def test_a_resumed_session_keeps_what_its_earlier_runs_cost(draw):
+    assert draw(1, 60.0, 100) == (60.0, 100)
+    assert draw(2, 0.5, 2) == (60.5, 102)  # the counter starts again
+    assert draw(2, 2.0, 5) == (62.0, 105)
+    assert draw(3, 0.0, 0) == (62.0, 105)
+    assert draw(3, 1.0, 1) == (63.0, 106)
+
+
+def test_a_counter_that_goes_on_after_a_resume_is_not_added_twice(draw):
+    draw(1, 60.0, 100)
+    assert draw(2, 60.0, 100) == (60.0, 100)
+    assert draw(2, 61.0, 101) == (61.0, 101)
+
+
+def test_a_drawing_that_comes_late_changes_no_total(draw):
+    draw(1, 60.0, 100)
+    assert draw(1, 59.9, 99) == (60.0, 100)
+    assert draw(1, 0.5, 1) == (60.0, 100)  # a new run, before its process is recorded
+    assert draw(2, 0.6, 2) == (60.6, 102)
+
+
+def test_a_cost_worked_out_from_the_whole_transcript_is_not_added(draw):
+    draw(1, 60.0, 100, whole=4.0)
+    assert draw(2, 0.5, 2, whole=4.1) == (4.1, 102)
+    draw(3, 5.0)  # Claude's own figure, then the session turns to a model the script prices
+    assert draw(3, 6.0, whole=1.5)[0] == 1.5
 
 
 def test_the_board_takes_the_window_of_the_status_line(show):

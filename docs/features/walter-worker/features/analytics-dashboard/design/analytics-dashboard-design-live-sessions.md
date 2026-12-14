@@ -381,6 +381,17 @@ The script is the owner's and not part of walter-worker, so the installer does n
 
 One file per session, `~/.coworker/analytics/status/<session>.json`, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.
 
+Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in `~/.claude.json`, which hold the cost of one session per project; no resume was watched. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.
+
+| What comes in | What happens |
+|---|---|
+| A new run, and a counter is lower than before | The last figures of the run before are added to the sum |
+| A new run, and no counter is lower | The counter went on; nothing is added |
+| The same run, and a figure is lower | The figure before stays: this drawing is older and finished late, or a new run has not been recorded yet |
+| A cost the script worked out itself | It covers the whole transcript, so it stands alone |
+
+A run is told by the process that the `SessionStart` hook records. A run that begins anew and passes the last figure of the run before in its first drawing would be taken for one that went on; its first figure is near zero, so this is not expected.
+
 The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
 
 Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements PRD-H.
@@ -431,3 +442,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.24 | 2026-12-14 | DSGN-CW: the model of a turn |
 | 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
+| 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
