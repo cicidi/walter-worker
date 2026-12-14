@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -330,6 +330,20 @@
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-DP"><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
+<td>Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_tile_opens_the_file_on_the_disk</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DQ"><a class="id-ref" href="#TST-DQ">TST-DQ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
+<td>The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link</td>
+<td><a href="../../../../../../../tests/python/test_local_files.py"><code>tests/python/test_local_files.py</code></a></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>These functions have no test of their own yet: the knowledge graph page, &quot;Show more&quot; in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session&#x27;s ten minutes.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -425,6 +439,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
 <td><a class="id-ref" href="#TST-DM">TST-DM</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
+<td><a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -446,6 +464,11 @@
 <td>0.3</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DM">TST-DM</a> to <a class="id-ref" href="#TST-DO">TST-DO</a> added; <a class="id-ref" href="#TST-DA">TST-DA</a> reworded (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CJ">ARD-CJ</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DP">TST-DP</a> and <a class="id-ref" href="#TST-DQ">TST-DQ</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CK">ARD-CK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

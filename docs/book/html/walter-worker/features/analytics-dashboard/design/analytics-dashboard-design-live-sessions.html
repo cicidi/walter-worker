@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--design-live-sessions-and-spec-progress">Analytics Dashboard — Design: live sessions and spec progress</h2>
-<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>, refers to the entry file.</p>
 <p>Which clause is built, and since when, is in the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a>. Terms used across walter-worker are in the <a href="../../../design/walter-worker-design.html#glossary">glossary</a>.</p>
 <h3 id="terms">Terms</h3>
@@ -337,9 +337,9 @@
 </tbody></table></div>
 <p>A research feature has no such tasks or tests; its stage is &quot;research&quot;. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a>.</p>
 <h3 id="DSGN-CK"><a class="id-ref" href="#DSGN-CK">DSGN-CK</a> — The link to the spec pages</h3>
-<p>The name of the feature links to its pages in the session&#x27;s own checkout, so that the pages belong to the branch the session works on. The server offers them at <code>/checkouts/&lt;name&gt;/</code>, where the name is that of the checkout&#x27;s folder. When two checkouts share a folder name, the one the board met second has its parent folder&#x27;s name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, <code>docs/book/html</code>. The document counts on the row link to that document&#x27;s page. The pages at <code>/specs/</code> stay as they are: they show each project&#x27;s main checkout.</p>
+<p>The name of the feature links to its pages in the session&#x27;s own checkout, so that the pages belong to the branch the session works on. The server offers them at <code>/checkouts/&lt;name&gt;/</code>, where the name is that of the checkout&#x27;s folder. When two checkouts share a folder name, the one the board met second has its parent folder&#x27;s name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, <code>docs/book/html</code>. The tiles of the files do not link to these pages but to the files themselves (<a class="id-ref" href="#DSGN-CR">DSGN-CR</a>). The pages at <code>/specs/</code> stay as they are: they show each project&#x27;s main checkout.</p>
 <p>A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under <code>/checkouts/</code> and <code>/specs/</code> with the header <code>Content-Security-Policy: sandbox</code> with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard&#x27;s data nor send a write.</p>
-<p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. A checkout with no built pages gives the name without a link. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
+<p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. In a checkout with no built pages the name links to the first document&#x27;s file. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CL"><a class="id-ref" href="#DSGN-CL">DSGN-CL</a> — What the SDD skills write</h3>
 <p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -478,7 +478,7 @@
 </tbody></table></div>
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>.</p>
 <h3 id="DSGN-CQ"><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> — Files as tiles, progress as bars</h3>
-<p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and links to the document&#x27;s page.</p>
+<p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (<a class="id-ref" href="#DSGN-CR">DSGN-CR</a>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Kind of file</th>
 <th>Color</th>
@@ -517,6 +517,10 @@
 </tbody></table></div>
 <p>How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with &quot;none&quot; means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.</p>
 <p>Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme&#x27;s other colors do not tell this many kinds apart. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>.</p>
+<h3 id="DSGN-CR"><a class="id-ref" href="#DSGN-CR">DSGN-CR</a> — The tiles open the files on the disk</h3>
+<p>A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>CLAUDE.local.md</code>, and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.</p>
+<p>A browser does not open a <code>file://</code> address from a page that came over <code>http://</code>. The server therefore reads the file and shows it formatted at <code>/local/&lt;name&gt;/&lt;path&gt;</code>, where the name is that of the checkout as in <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.</p>
+<p>The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its <code>docs</code> folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -537,6 +541,11 @@
 <td>0.3</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> added; the tmux place is said in words (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CJ">ARD-CJ</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CR">DSGN-CR</a> added; <a class="id-ref" href="#DSGN-CK">DSGN-CK</a> and <a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> follow it (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CK">ARD-CK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

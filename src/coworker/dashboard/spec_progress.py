@@ -231,6 +231,7 @@ def progress(spec: Path) -> dict | None:
         entries = sorted(entries, key=lambda e: (e[0].name != f"{spec.name}-{kind}.md", e[0].name))
         page = next((str(e[1].relative_to(root / PAGES)) for e in entries if e[3] is not None), None)
         documents.append({"type": kind, "lines": sum(len(p.splitlines()) for p in parts), "page": page,
+                          "file": str(entries[0][0].relative_to(root)),
                           # Out of date: a file has no page, or was changed after its page was built.
                           "stale": any(at is None or written > at + BUILT_S for *_, written, at in entries)})
     any_page = any(at is not None for *_, at in seen)
