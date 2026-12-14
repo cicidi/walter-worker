@@ -639,9 +639,9 @@ def api_v2_cost(f: queries_v2.Filters = V2Filters):
 
 
 @app.get("/api/v2/sessions")
-def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
+def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent", scripted: bool = True,
                     f: queries_v2.Filters = V2Filters):
-    return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort)
+    return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort, scripted=scripted)
 
 
 @app.get("/api/v2/sessions/live")

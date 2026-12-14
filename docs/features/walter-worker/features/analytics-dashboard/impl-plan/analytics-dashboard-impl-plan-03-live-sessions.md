@@ -202,6 +202,16 @@ Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sess
 
 Status: done 2026-12-14 (PR #85)
 
+## IMPL-CU — Sessions of scripts stand apart
+
+Tell the sessions a script ran and the trials in a temporary folder from the user's, and leave them out of the board and the Session history until asked for (DSGN-CS).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DU pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -210,3 +220,4 @@ Status: done 2026-12-14 (PR #85)
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | IMPL-CU added |

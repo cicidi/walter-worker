@@ -32,6 +32,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 from . import queries_v2, spec_progress
+from .scripted import by_script
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -351,4 +352,7 @@ def live_sessions(now: float | None = None) -> dict:
             "active_min": active,
             **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
         })
+    ran = by_script([{"id": s["id"], "cwd": records[s["id"]].get("cwd"), "prompts": s["prompts"]} for s in sessions])
+    for session in sessions:
+        session["by_script"] = session["id"] in ran
     return {"now": now, "sessions": sessions}

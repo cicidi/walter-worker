@@ -81,9 +81,9 @@
 <td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
 </tr>
 <tr>
-<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;scripted=</code> (filters)</td>
 <td>Session history</td>
-<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once</td>
+<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once; <code>scripted=false</code> leaves out what a script ran (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>)</td>
 </tr>
 <tr>
 <td><code>/api/v2/sessions/live</code></td>
@@ -496,7 +496,7 @@
 <tr>
 <td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
-<td>Proposed: yes, folded on the board.</td>
+<td>Proposed and built: yes, left out until asked for, on the board and in the history (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -603,6 +603,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><code>scripted</code> added to the session list; <a class="id-ref" href="#QUES-CI">QUES-CI</a> points to what was built</td>
 </tr>
 </tbody></table></div>
       </div>

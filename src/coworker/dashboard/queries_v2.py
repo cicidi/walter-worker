@@ -19,6 +19,7 @@ from pathlib import Path
 
 from ..analytics.db import get_db
 from .resume import commands
+from .scripted import by_script
 from .spec_progress import spec_folder
 
 MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
@@ -421,10 +422,16 @@ _SORTS = {"recent": "s.created_at DESC", "longest": "ss.duration_min DESC", "too
           "errors": "errors DESC", "cost": "ss.cost DESC"}
 
 
-def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent") -> dict:
+def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent", scripted: bool = True) -> dict:
+    """One page of the sessions. `scripted` False leaves out those a script ran; `by_script` says how many there are."""
     w, p = f.where()
     conn = get_db()
     try:
+        ran = by_script(_rows(conn, f"""
+            SELECT s.id, s.cwd, (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts
+            FROM sessions s WHERE {w}""", p))
+        if not scripted:
+            w, p = f"{w} AND s.id NOT IN ({','.join('?' * len(ran))})", [*p, *ran]
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
             SELECT s.id, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
@@ -441,7 +448,8 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     resume = commands(rows)
     for r in rows:
         r["resume"] = resume.get(r["id"])
-    return {"total": total, "rows": rows}
+        r["by_script"] = r["id"] in ran
+    return {"total": total, "by_script": len(ran), "rows": rows}
 
 
 def session_resume(session_id: str) -> dict | None:
