@@ -89,6 +89,9 @@ def test_a_page_whose_data_fails_says_so(page, board):
     expect(page.locator("#main")).to_contain_text("This page could not load.")
     expect(page.locator("#main")).to_contain_text("500 database is locked")
     page.errors.clear()
+    page.unroute("**/api/v2/tools*")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.locator("#main h1")).to_have_text("Tools and skills")
 
 
 def test_the_home_page_leads_to_both_parts(page, board):

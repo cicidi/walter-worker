@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import sqlite3
 
 import pytest
@@ -687,17 +688,41 @@ class TestApiFileStats:
             assert "ops" in item
 
 
-# ===================================================================
-# Part 3: WebSocket endpoint test
-# ===================================================================
+def test_every_route_answers_on_a_new_database(monkeypatch, tmp_path):
+    """The first start of the dashboard: no database, and nothing under the home folder."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "new.db"))
+    required = {"/api/skill-timeline": "?name=x", "/api/tool-sessions": "?tool=x", "/api/skill-session-ids": "?name=x",
+                "/api/skill-mentions": "?name=x", "/api/v2/adoption/sessions": "?key=plan", "/api/v2/friction/tool": "?tool=x"}
+    asked = {}
+    with TestClient(app, raise_server_exceptions=False) as web:
+        for route in app.routes:
+            if route.path.startswith("/api/") and "GET" in route.methods:
+                path = re.sub(r"{knowledge_id}", "1", route.path)
+                asked[route.path] = web.get(re.sub(r"{[^}]+}", "none", path) + required.get(route.path, "")).status_code
+    assert len(asked) > 40
+    assert {path: code for path, code in asked.items() if code not in (200, 404)} == {}
 
 
-class TestWebSocket:
-    def test_websocket_returns_overview_on_refresh(self, client):
-        with client.websocket_connect("/ws") as ws:
-            ws.send_text("refresh")
-            data = ws.receive_json()
-            assert "total_sessions" in data
+@pytest.mark.parametrize("path", [
+    "/api/sessions?", "/api/top-files?", "/api/hotspots?", "/api/session-errors?", "/api/tool-sessions?tool=Bash&",
+    "/api/file-detail?", "/api/v2/memories?"])
+def test_a_limit_below_one_is_refused(client, path):
+    """SQLite reads LIMIT -1 as no limit, so it returned every row."""
+    assert client.get(path + "limit=-1").status_code == 422
+
+
+def test_a_draft_that_fails_the_safety_check_says_so(client, monkeypatch, tmp_path):
+    """It answered 404 "not found", though the draft was there and had just been rejected."""
+    from coworker.memory import pending
+
+    monkeypatch.setattr(pending, "_pending_dir", lambda: tmp_path)
+    monkeypatch.setattr(pending, "_sandbox_check", lambda data: ["runs rm -rf"])
+    (tmp_path / "bad.json").write_text('{"status": "pending"}')
+    header = {"X-Coworker-Dashboard": "1"}
+    r = client.post("/api/evolution/approve/bad", headers=header)
+    assert r.status_code == 409 and "runs rm -rf" in r.json()["detail"]
+    assert client.post("/api/evolution/approve/none", headers=header).status_code == 404
 
 
 class TestEveryRouteAnswers:

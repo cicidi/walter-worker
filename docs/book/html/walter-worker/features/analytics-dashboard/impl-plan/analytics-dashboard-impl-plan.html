@@ -37,7 +37,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>Bind to the loopback address unless told otherwise. Every write endpoint requires the dashboard header. No read endpoint may return a server error on an empty or new database.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Three of them are blocking: <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-K">QUES-K</a> (who writes the status line snapshot), <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a> (no <code>Host</code> header check, which exposes session content to DNS rebinding) and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a> (the WebSocket accepts any origin).</p>
+<p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. One of them is blocking: <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-K">QUES-K</a> (who writes the status line snapshot).</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the server needs the database the <a href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html">analytics listener</a> defines (its <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a>). <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> depends on <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>, because the page reads through the read interface and posts skill status changes to the write interface.</p>
 <h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Server and launch</h3>
@@ -46,9 +46,9 @@
 <p>Verify: <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code> and <code>test_an_explicit_host_is_honoured_and_warned_about</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
-<p>The read endpoints, including one session&#x27;s detail and timeline, and the WebSocket (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
+<p>The read endpoints, including one session&#x27;s detail and timeline (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
-<p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, <code>test_returns_200_with_interleaved_timeline</code>, and <code>test_websocket_returns_overview_on_refresh</code> pass. The WebSocket test checks the <code>/ws</code> endpoint only; the page does not use it.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, and <code>test_returns_200_with_interleaved_timeline</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
 <p>The write endpoints behind the dashboard header (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>).</p>
@@ -64,6 +64,11 @@
 <p>The command that continues a past session, on its opened row and as a button in the Session history (<a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>). The code is <a href="../../../../../../../src/coworker/dashboard/resume.py"><code>src/coworker/dashboard/resume.py</code></a>, read by <code>/api/v2/sessions</code> and <code>/api/v2/sessions/{id}/resume</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> passes, and so do <code>test_a_session_gives_the_command_that_resumes_it</code> and <code>test_the_command_is_copied_without_a_clipboard_object</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Foreign pages are kept out</h3>
+<p>Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-N">TST-N</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-O">TST-O</a> pass.</p>
 <p>Status: done 2026-12-14</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -100,6 +105,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-E">IMPL-E</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added; the WebSocket taken out of <a class="id-ref" href="#IMPL-B">IMPL-B</a>; <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a> and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a> no longer block</td>
 </tr>
 </tbody></table></div>
       </div>

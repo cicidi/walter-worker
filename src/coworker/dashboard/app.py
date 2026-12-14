@@ -8,10 +8,11 @@ import re
 import secrets
 import time
 from pathlib import Path
+from typing import Annotated
 from importlib.resources import files as resource_files
 
 
-from fastapi import Depends, FastAPI, Header, Request, WebSocket, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -71,13 +72,29 @@ def _record_failure(address: str) -> None:
     _auth_failures.setdefault(address, []).append(_now())
 
 
+#: The names a browser on this machine calls the server by.
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
+
+
+def _local_host(scope) -> bool:
+    """Whether the request was addressed to this machine by a local name.
+
+    A foreign site can point its own name at 127.0.0.1 (DNS rebinding). The
+    browser then takes the dashboard for a part of that site and lets it read
+    every answer and send the write header. The name in Host gives it away.
+    """
+    host = dict(scope.get("headers") or []).get(b"host", b"").decode("latin-1").lower()
+    return re.sub(r":\d+$", "", host) in LOCAL_HOSTS
+
+
 class BasicAuthMiddleware:
-    """HTTP Basic Auth on every HTTP and WebSocket request.
+    """HTTP Basic Auth on every request.
 
     On only when COWORKER_DASHBOARD_PASSWORD is set (user name from
     COWORKER_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
-    works as before. Read per request, so tests and restarts see the current
-    value. The CLI refuses to listen beyond loopback without a password.
+    asks for none; it answers only to LOCAL_HOSTS instead. With a password a
+    rebound name needs no check: the browser has no login for it. Both are read
+    per request, so tests and restarts see the current value. The CLI refuses to listen beyond loopback without a password.
 
     An address that sends AUTH_FAIL_LIMIT wrong passwords within
     AUTH_FAIL_WINDOW seconds gets 429 until the window passes, whatever it
@@ -90,8 +107,17 @@ class BasicAuthMiddleware:
 
     async def __call__(self, scope, receive, send):
         password = os.environ.get("COWORKER_DASHBOARD_PASSWORD", "")
-        if scope["type"] not in ("http", "websocket") or not password:
+        if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
+            return await send({"type": "websocket.close", "code": 1008})
+        if scope["type"] != "http":
             return await self.inner(scope, receive, send)
+        if not password:
+            if _local_host(scope):
+                return await self.inner(scope, receive, send)
+            await send({"type": "http.response.start", "status": 403,
+                        "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
+            return await send({"type": "http.response.body", "body": b"Open the dashboard as localhost or 127.0.0.1, "
+                               b"or set COWORKER_DASHBOARD_PASSWORD to use another name.\n"})
         address = (scope.get("client") or ("unknown",))[0]
         wait = _lockout_seconds(address)
         if not wait:
@@ -100,9 +126,6 @@ class BasicAuthMiddleware:
                 return await self.inner(scope, receive, send)
             if dict(scope.get("headers") or []).get(b"authorization"):
                 _record_failure(address)
-        if scope["type"] == "websocket":
-            await send({"type": "websocket.close", "code": 1008})
-            return
         if wait:
             await send({
                 "type": "http.response.start",
@@ -154,6 +177,9 @@ async def require_dashboard_header(
         )
 
 
+#: How many rows to return. SQLite takes a negative LIMIT for no limit at all.
+Limit = Annotated[int, Query(ge=1)]
+
 #: Attach to every route that mutates anything.
 RequireDashboard = Depends(require_dashboard_header)
 
@@ -164,7 +190,7 @@ def api_overview():
 
 
 @app.get("/api/sessions")
-def api_sessions(limit: int = 50):
+def api_sessions(limit: Limit = 50):
     return queries.query_sessions(limit)
 
 
@@ -209,7 +235,7 @@ def api_skill_sessions():
 
 
 @app.get("/api/top-files")
-def api_top_files(limit: int = 50):
+def api_top_files(limit: Limit = 50):
     return queries.query_top_files(limit)
 
 
@@ -360,9 +386,11 @@ def api_evolution_pending():
 
 @app.post("/api/evolution/approve/{item_id}", dependencies=[RequireDashboard])
 def api_evolution_approve(item_id: str):
-    from coworker.memory.pending import approve
+    from coworker.memory.pending import approve, failures
     ok = approve(item_id)
     if not ok:
+        if why := failures(item_id):
+            raise HTTPException(status_code=409, detail=f"It failed the safety check and is rejected: {'; '.join(why)}")
         raise HTTPException(status_code=404, detail=f"Pending item '{item_id}' not found")
     return {"status": "approved", "id": item_id}
 
@@ -379,7 +407,6 @@ def api_evolution_reject(item_id: str):
 @app.post("/api/evolution/skills/{name}/status", dependencies=[RequireDashboard])
 def api_evolution_skill_status(name: str, status: str = "active"):
     """Change a skill's status: active, pending, or inactive."""
-    import json
     from pathlib import Path
 
     valid = {"active", "pending", "inactive"}
@@ -411,7 +438,7 @@ def api_projects():
 
 
 @app.get("/api/hotspots")
-def api_hotspots(limit: int = 30):
+def api_hotspots(limit: Limit = 30):
     """Most frequently modified files with churn metrics."""
     return queries.query_file_hotspots(limit)
 
@@ -462,7 +489,7 @@ def api_memory_reset_circuit():
 
 
 @app.get("/api/session-errors")
-def api_session_errors(limit: int = 20):
+def api_session_errors(limit: Limit = 20):
     """Sessions with the most errors."""
     return queries.query_session_errors(limit)
 
@@ -492,17 +519,6 @@ def api_data_quality():
     return queries.query_data_quality()
 
 
-@app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
-    try:
-        while True:
-            await websocket.receive_text()
-            overview = queries.query_overview()
-            await websocket.send_text(json.dumps(overview, default=str))
-    except Exception:
-        logger.exception("WebSocket error")
-
 # ═══════════════════════════════════════════════════════
 # Restored original endpoints (required by dashboard.js)
 # ═══════════════════════════════════════════════════════
@@ -528,12 +544,12 @@ def api_tool_detail(tool: str = None):
 
 
 @app.get("/api/tool-sessions")
-def api_tool_sessions(tool: str, limit: int = 50):
+def api_tool_sessions(tool: str, limit: Limit = 50):
     return queries.query_tool_sessions(tool, limit)
 
 
 @app.get("/api/file-detail")
-def api_file_detail(file_path: str = None, project: str = None, limit: int = 200):
+def api_file_detail(file_path: str = None, project: str = None, limit: Limit = 200):
     return queries.query_file_detail(file_path, project, limit)
 
 
@@ -680,7 +696,7 @@ def api_v2_memory_roi():
 
 
 @app.get("/api/v2/memories")
-def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: int = 200):
+def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200):
     return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit)
 
 

@@ -59,7 +59,7 @@
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
-<td>Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. The empty or new database case has no test.</td>
+<td>Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. A new database is <a class="id-ref" href="#TST-O">TST-O</a>.</td>
 <td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -112,8 +112,22 @@
 <td><a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
+<td>Without a password only a local name is answered, for reads and writes; with one any name is, after the login; no WebSocket opens</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_auth.py"><code>tests/python/test_dashboard_auth.py</code></a> <code>test_without_a_password_only_a_local_name_is_answered</code>, <code>test_with_a_password_any_name_is_answered_after_the_login</code>, <code>test_no_websocket_is_offered</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
+<td>Every read endpoint answers on a new database; a limit below 1 is refused; a draft that fails the safety check gives the reasons</td>
+<td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_every_route_answers_on_a_new_database</code>, <code>test_a_limit_below_one_is_refused</code>, <code>test_a_draft_that_fails_the_safety_check_says_so</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
-<p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
+<p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_dashboard.py</code> first, then the launch tests in <code>test_cli.py</code>, then <code>test_e2e_setup.py</code>, which depends on the whole analytics pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -133,11 +147,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
-<td><a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CU">TST-CU</a>, <a class="id-ref" href="#TST-J">TST-J</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CU">TST-CU</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-O">TST-O</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DH">TST-DH</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DH">TST-DH</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a></td>
@@ -191,6 +205,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> and <a class="id-ref" href="#TST-I">TST-I</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, and <a class="id-ref" href="#TST-J">TST-J</a> for the endpoints</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-N">TST-N</a> and <a class="id-ref" href="#TST-O">TST-O</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

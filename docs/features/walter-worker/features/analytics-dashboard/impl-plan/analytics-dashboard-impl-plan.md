@@ -19,7 +19,7 @@ Bind to the loopback address unless told otherwise. Every write endpoint require
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Three of them are blocking: QUES-K (who writes the status line snapshot), QUES-G (no `Host` header check, which exposes session content to DNS rebinding) and QUES-H (the WebSocket accepts any origin).
+The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. One of them is blocking: QUES-K (who writes the status line snapshot).
 
 ## Execution order
 
@@ -37,11 +37,11 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-B — Read interface
 
-The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C).
+The read endpoints, including one session's detail and timeline (DSGN-C).
 
 Depends on: IMPL-A. Blocks: IMPL-D.
 
-Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
+Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, and `test_returns_200_with_interleaved_timeline` pass.
 
 Status: done 2026-11-24 (`a0f4ce0`)
 
@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-I — Foreign pages are kept out
+
+Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so (DSGN-A, DSGN-C, DSGN-D).
+
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
+
+Verify: the tests of TST-N and TST-O pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-I added; the WebSocket taken out of IMPL-B; QUES-G and QUES-H no longer block |

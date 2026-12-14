@@ -59,7 +59,7 @@ def test_dashboard_api():
 
         from src.coworker.dashboard.app import app
         from fastapi.testclient import TestClient
-        client = TestClient(app)
+        client = TestClient(app, base_url="http://localhost")
 
         endpoints = [
             "/api/overview", "/api/sessions", "/api/skills",

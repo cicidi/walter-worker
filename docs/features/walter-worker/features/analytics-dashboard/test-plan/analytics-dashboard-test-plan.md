@@ -19,7 +19,7 @@ TST-CA to TST-DQ, among them every browser test, are in the part [live sessions]
 |---|---|---|---|---|
 | **TST-A** | PRD-A | The default host is loopback, an explicit host is honoured with a warning, and `--db` points the run at another database and restores the old setting afterwards | `tests/python/test_cli.py` `test_the_default_host_is_loopback`, `test_an_explicit_host_is_honoured_and_warned_about`, `test_analytics_dashboard_with_db`, `test_analytics_dashboard_restores_previous_db` | pass 2026-12-13 |
 | **TST-B** | PRD-B | Endpoints answer through the full pipeline. The pages themselves are covered by TST-CT to TST-DI | `tests/analytics/test_e2e_setup.py` `test_dashboard_api` | pass 2026-12-13 |
-| **TST-C** | PRD-C | Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. The empty or new database case has no test. | `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id` | pass 2026-12-13 |
+| **TST-C** | PRD-C | Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. A new database is TST-O. | `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id` | pass 2026-12-13 |
 | **TST-D** | PRD-D | A write request without the header is refused, and the page's own script sends it | `tests/python/test_dashboard.py` `test_a_bare_post_is_refused`, `test_the_dashboards_own_js_sends_the_header` | pass 2026-12-13 |
 | **TST-E** | PRD-E | A figure with no data behind it is shown as missing | No test yet (QUES-C) | not run |
 | **TST-F** | PRD-F | The Overview refreshes itself while it is open | No test: the page of today does not do it (QUES-CJ) | not run |
@@ -27,8 +27,10 @@ TST-CA to TST-DQ, among them every browser test, are in the part [live sessions]
 | **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
 | **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-J** | PRD-C | The design names every endpoint of the code, and none that the code lacks, except those marked as planned | `tests/python/test_dashboard_spec.py` | pass 2026-12-14 |
+| **TST-N** | PRD-D | Without a password only a local name is answered, for reads and writes; with one any name is, after the login; no WebSocket opens | `tests/python/test_dashboard_auth.py` `test_without_a_password_only_a_local_name_is_answered`, `test_with_a_password_any_name_is_answered_after_the_login`, `test_no_websocket_is_offered` | pass 2026-12-14 |
+| **TST-O** | PRD-C | Every read endpoint answers on a new database; a limit below 1 is refused; a draft that fails the safety check gives the reasons | `tests/python/test_dashboard.py` `test_every_route_answers_on_a_new_database`, `test_a_limit_below_one_is_refused`, `test_a_draft_that_fails_the_safety_check_says_so` | pass 2026-12-14 |
 
-Not covered today: the refresh of the Overview (TST-F), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (QUES-B), negative limits (QUES-D), and the missing `Host` and `Origin` checks (QUES-G, QUES-H). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
+Not covered today: the refresh of the Overview (TST-F). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -44,8 +46,8 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 |---|---|
 | PRD-A | TST-A |
 | PRD-B | TST-B, TST-CT, TST-CW, TST-DG, TST-DH, TST-DI |
-| PRD-C | TST-C, TST-CU, TST-J |
-| PRD-D | TST-D, TST-DC, TST-DH, TST-DI |
+| PRD-C | TST-C, TST-CU, TST-J, TST-O |
+| PRD-D | TST-D, TST-N, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
 | PRD-G | TST-G, TST-DE |
@@ -61,3 +63,4 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added the Result column and ran the cases |
 | 0.5 | 2026-12-13 | Linked the browser tests; TST-F reworded (ARD-CH) |
 | 0.6 | 2026-12-14 | TST-H and TST-I added for PRD-K, and TST-J for the endpoints |
+| 0.7 | 2026-12-14 | TST-N and TST-O added |
