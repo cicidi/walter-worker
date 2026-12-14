@@ -826,6 +826,8 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     expect(section(page, "what-is-stored")).to_contain_text("3 lessons from 1 sessions.")
     expect(section(page, "recall")).to_contain_text("1 lookups in 1 of 19 sessions.")
     assert figure(page, "Found nothing").inner_text() == "1" and figure(page, "Found something").inner_text() == "0"
+    expect(section(page, "session-summaries")).to_contain_text("No session has a summary yet.")
+    expect(section(page, "session-summaries")).to_contain_text("1 session holds older notes")
     recall = section(page, "recall")
     expect(recall).to_contain_text("1 of these 1 searched under a project name that has no notes")
     expect(row(recall, "retries")).to_contain_text("gamma: no notes")

@@ -36,8 +36,6 @@ _AUDIT_RE = re.compile(
     r"lessons=(?P<lessons>\d+) ms=(?P<ms>\d+) (?P<status>ok|error)(?: reason=(?P<reason>.*))?$")
 IDLE_SECONDS = 1800
 MIN_TURNS = 5  # fewer turns with a lookup say nothing about a model
-_SUMMARY_FIELDS = ("context_to_remember", "memory_keywords", "sop_workflows", "effective_operations",
-                   "pitfalls_and_fixes", "wasted_actions", "bottlenecks", "efficiency_tip", "efficiency_score")
 
 
 def _capture(memory_dir: Path) -> dict:
@@ -246,19 +244,14 @@ def _inject(memory_dir: Path, home: Path) -> dict:
     return out
 
 
-def _summaries(conn) -> dict:
-    total_sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-    n, first, last = conn.execute(
-        "SELECT COUNT(*), MIN(generated_at), MAX(generated_at) FROM session_summaries").fetchone()
-    fields = []
-    for col in _SUMMARY_FIELDS:
-        filled = conn.execute(
-            f"SELECT COUNT(*) FROM session_summaries WHERE COALESCE({col}, '') NOT IN ('', '0', '[]')"
-        ).fetchone()[0]
-        fields.append({"field": col, "filled": filled})
-    return {"count": n, "sessions": total_sessions,
-            "coverage": round(n / total_sessions, 4) if total_sessions else None,
-            "first": first, "last": last, "fields": fields}
+def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
+    """The summaries a session's row shows (outcome.py). `coworker knowledge summarize` fills the same table with notes
+    for later sessions; a session that has only those says "No summary yet", so they are counted apart."""
+    n, first, last = conn.execute("""SELECT COUNT(*), MIN(outcome_at), MAX(outcome_at) FROM session_summaries
+        WHERE COALESCE(outcome, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()
+    notes, noted = conn.execute("""SELECT COUNT(*), MAX(generated_at) FROM session_summaries
+        WHERE COALESCE(context_to_remember, '') != ''""").fetchone()
+    return {"count": n, "first": first, "last": last, "notes": notes, "notes_last": noted}
 
 
 def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: dict, sessions: int) -> list[dict]:
@@ -292,11 +285,9 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
         n = notes["with_notes"]
         v.append({"tone": "good" if n else "bad", "text": f"New sessions of {n} of {len(notes['features'])} active features "
                                                           "are handed notes from earlier sessions."})
-    if summ["sessions"]:
-        tone = "bad" if (summ["coverage"] or 0) < 0.2 else "good"
-        v.append({"tone": tone, "text": f"{summ['count']} of {summ['sessions']} sessions have a summary "
-                                        f"({(summ['coverage'] or 0):.0%}); the newest is from "
-                                        f"{(summ['last'] or 'never')[:10]}."})
+    if summ["count"]:  # one is written only on request, so few of them are no fault
+        v.append({"tone": "good", "text": f"{summ['count']} of {recall['of']} sessions have a summary; "
+                                          f"the newest is from {summ['last'][:10]}."})
     return v
 
 
@@ -309,8 +300,8 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
     conn = get_db()
     try:
         recall = _recall(conn, ran)
-        summ = _summaries(conn)
-        sessions = summ["sessions"]
+        summ = _summaries(conn, ran)
+        sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
     finally:
         conn.close()
 

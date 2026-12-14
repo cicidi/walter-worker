@@ -1,6 +1,6 @@
 // Memory: is the capture-and-recall work paying off? Plus Evolution (skills and review queue).
 import { api, post } from "./main.js";
-import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, funnel, ledger, pre } from "./ui.js";
+import { h, fmt, section, finding, strong, note, empty, pill, disclosure, table, bars, columns, funnel, ledger, pre } from "./ui.js";
 import { pageHead, sessionDetail } from "./pages-core.js";
 
 const top = (list, tone) => bars((list || []).map((x) => ({ label: x.value, value: x.count, tone })));
@@ -121,18 +121,10 @@ function injectSection(i) {
       : finding("plain", "No MEMORY.md export exists."));
 }
 
-function summariesSection(s) {
-  const max = Math.max(s.count, 1);
-  return section("Session summaries", "Written by the button on a session's row, or by `coworker knowledge summarize`: what to remember, what went wrong, and an efficiency score.",
-    finding((s.coverage || 0) < 0.2 ? "bad" : "good", `${fmt.n(s.count)} of ${fmt.n(s.sessions)} sessions have a summary (${fmt.pct(s.coverage, 0)}). `,
-      s.count ? `They were written between ${fmt.day(s.first)} and ${fmt.day(s.last)}.` : null),
-    s.count ? table({
-      cols: [
-        { key: "field", label: "Field", render: (f) => h("code", null, f.field) },
-        { key: "filled", label: "Filled in", num: true, render: (f) => meter(f.filled, max, `${fmt.n(f.filled)} of ${fmt.n(s.count)}`, f.filled ? "green" : "red") },
-      ],
-      rows: s.fields,
-    }) : null);
+function summariesSection(s, of) {
+  return section("Session summaries", "What a session did and what is left, in one paragraph. The button on a session's row writes it.",
+    finding(s.count ? "good" : "plain", s.count ? `${fmt.n(s.count)} of ${fmt.n(of)} sessions have a summary, the newest from ${fmt.day(s.last)}.` : "No session has a summary yet."),
+    s.notes ? finding("plain", `${fmt.n(s.notes)} ${s.notes === 1 ? "session holds" : "sessions hold"} older notes from \`coworker knowledge summarize\`, the newest from ${fmt.day(s.notes_last)}. They are not shown on the session's row.`) : null);
 }
 
 function browser(store) {
@@ -199,7 +191,7 @@ export async function memoryPage() {
     h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel),
       note("Bar lengths use a square-root scale so the small stages stay visible.")),
     captureSection(m.capture), storeSection(m.store, m.store_error), recallSection(m.recall),
-    injectSection(m.inject), summariesSection(m.summaries), browser(m.store));
+    injectSection(m.inject), summariesSection(m.summaries, m.recall.of), browser(m.store));
 }
 
 // ── Evolution ────────────────────────────────────────────────────────────────

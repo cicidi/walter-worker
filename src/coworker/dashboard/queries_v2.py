@@ -695,8 +695,8 @@ def health() -> dict:
             ("Project name normalized", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(project, '') != '' "
                                             "AND project NOT LIKE '-%'"), n,
              "Names starting with '-' are raw folder slugs, so one project can appear twice"),
-            ("Session summary", one("SELECT COUNT(*) FROM session_summaries"), n,
-             "Written by the button on a session's row, or by `coworker knowledge summarize`"),
+            ("Session summary", one("SELECT COUNT(*) FROM session_summaries WHERE COALESCE(outcome, '') != ''"), n,
+             "Written on request, by the button on a session's row"),
             ("Tool call outcome known", one("SELECT COUNT(*) FROM tool_calls WHERE is_error IS NOT NULL"), calls,
              "Error rates are computed over these calls only"),
             ("Tool call duration", one("SELECT COUNT(*) FROM tool_calls WHERE duration_ms > 0"), calls,

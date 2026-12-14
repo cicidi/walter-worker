@@ -403,11 +403,17 @@ class TestMemoryRoi:
             "<!-- MEMORY:alpha START -->\n## Memory Snapshot\n- one\n- two\n<!-- MEMORY:alpha END -->\n")
         assert self.run(memory_home)["inject"]["snapshot_lines"] == 3
 
-    def test_summaries_coverage(self, db, memory_home):
-        s = self.run(memory_home)["summaries"]
-        assert (s["count"], s["sessions"], s["coverage"]) == (1, 3, round(1 / 3, 4))
-        filled = {f["field"]: f["filled"] for f in s["fields"]}
-        assert filled["context_to_remember"] == 1 and filled["efficiency_score"] == 0
+    def test_a_summary_is_the_one_the_session_shows(self, db, memory_home):
+        """Session a holds only notes of `knowledge summarize`: its row says "No summary yet"."""
+        r = self.run(memory_home)
+        assert (r["summaries"]["count"], r["summaries"]["notes"]) == (0, 1)
+        assert not any("summary" in v["text"] for v in r["verdicts"])
+        conn = roi.get_db()
+        conn.execute("UPDATE session_summaries SET outcome = 'Fixed the retries.', outcome_at = '2026-12-14T10:00:00.000Z'")
+        conn.commit()
+        r = self.run(memory_home)
+        assert (r["summaries"]["count"], r["summaries"]["last"][:10], r["summaries"]["notes"]) == (1, "2026-12-14", 1)
+        assert any(v["text"] == "1 of 3 sessions have a summary; the newest is from 2026-12-14." for v in r["verdicts"])
 
     def test_an_unreadable_store_is_reported_not_zeroed(self, db, memory_home):
         class Broken:
