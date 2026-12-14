@@ -239,7 +239,7 @@ A skill is used in two ways. The agent loads it through the Skill tool, which th
 
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them. A skill used only inside a subagent would be named too, because that use is not recorded.
 
-A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the average time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
+A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
 
 A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
 
@@ -381,3 +381,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.19 | 2026-12-14 | DSGN-CW: why a question got no answer |
 | 0.20 | 2026-12-14 | DSGN-CT: which summaries are counted |
 | 0.21 | 2026-12-14 | DSGN-CT: one total of sessions on the page |
+| 0.22 | 2026-12-14 | DSGN-CO: the median time of a tool |
