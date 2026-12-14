@@ -342,6 +342,21 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
 
 
+def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
+    talks = board.repo.parent / "talks"
+    (talks / "docs/features/talks/spec").mkdir(parents=True)
+    (talks / "docs/features/talks/spec/talks-spec.md").write_text("# Spec\nOne.\n")
+    log = board.home / ".coworker/analytics/sessions/alpha-1/edits.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(json.dumps({"feature": "talks", "checkout": str(talks)}) + "\n")
+    board.live.put("alpha-1", "idle", name="first", reply="## Left - **Next:** run `make` in [the folder](docs/a.md), C# 2 * 3.")
+    page.goto(f"{board.url}/dashboard/#/live")
+    row = page.locator(".live-item", has_text="first").first
+    expect(row.locator("[data-live=reply]")).to_have_text("claude: Left - Next: run make in the folder, C# 2 * 3.")
+    expect(row.locator(".spec-head")).to_contain_text("talks")
+    expect(row.locator(".tile", has_text="spec")).to_contain_text("2")
+
+
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     """A page of a branch keeps its own script and style, and gets no data and no write (DSGN-CK)."""
     monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "only-for-this-test")

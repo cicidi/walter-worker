@@ -575,6 +575,7 @@ def test_the_live_state_keeps_the_spec_written_last(tmp_path):
     _run_hook("on-stop.sh", {"session_id": "s1", "cwd": str(tmp_path), "last_assistant_message": "Done."}, home, tmp_path)
     assert _live(home)["spec"] == spec
     assert call("Write", "/p/repo/docs/features/cart/prd/cart-prd.md")["spec"] == "/p/repo/docs/features/cart"
+    assert call("Write", "/p/repo/docs/features/talks/spec/talks-spec.md")["spec"] == "/p/repo/docs/features/talks"
 
 
 def test_the_live_state_keeps_the_last_prompt(tmp_path):

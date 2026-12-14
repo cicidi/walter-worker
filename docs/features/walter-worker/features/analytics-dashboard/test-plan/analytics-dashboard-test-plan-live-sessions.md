@@ -64,6 +64,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
 | **TST-DV** | PRD-CO | No file under `/checkouts/` or `/specs/` reaches the dashboard, an SVG with a script included | `tests/browser/test_pages.py` `test_a_spec_page_cannot_reach_the_dashboard`, `tests/python/test_web_site.py` `test_every_file_of_a_spec_site_is_kept_apart` | pass 2026-12-14 |
 | **TST-DS** | PRD-CD | A statement that waits for the user's word is a question, an offer is not; a thing merged already, or a question beside another one, does not make the work ready | `tests/analytics/test_hooks.py` `test_a_statement_that_waits_for_the_user_is_a_question`, `test_only_a_question_for_the_last_step_makes_the_work_ready` | pass 2026-12-14 |
+| **TST-DW** | PRD-CJ | The last change names the feature before the folder does, also when its worktree has gone; a `spec` document has a tile and counts as a design; a reply is shown without Markdown marks | `tests/python/test_spec_progress.py` `test_the_last_change_names_the_feature_before_the_folder_does`, `test_a_single_spec_document_is_shown_and_stands_for_the_design`; `tests/browser/test_pages.py` `test_a_row_reads_well_and_names_the_work_by_its_last_change` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -88,7 +89,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CG | TST-CG, TST-CZ |
 | PRD-CH | TST-CH |
 | PRD-CI | TST-CI, TST-CZ |
-| PRD-CJ | TST-CJ, TST-CZ |
+| PRD-CJ | TST-CJ, TST-CZ, TST-DW |
 | PRD-CK | TST-CK, TST-CZ |
 | PRD-CL | TST-CL, TST-CZ, TST-DA |
 | PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK, TST-DN |
@@ -112,3 +113,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.4 | 2026-12-14 | TST-DP and TST-DQ added (ARD-CK) |
 | 0.5 | 2026-12-14 | TST-DV added; TST-CI follows DSGN-CG |
 | 0.6 | 2026-12-14 | TST-DS added |
+| 0.7 | 2026-12-14 | TST-DW added |
