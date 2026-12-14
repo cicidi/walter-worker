@@ -325,7 +325,7 @@ The page answers whether the skills that agents wrote are of use. Until 2026-12-
 | Uses, last used | Written once in `usage.json` when the skill was made | Read from the recorded sessions: loads through the Skill tool and typed commands |
 | Drafts awaiting review | Every draft on the disk: 202 | Those without a decision: 135. The 67 that expired after 30 days are folded below them |
 
-A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
+A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
 
 The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
 
@@ -446,4 +446,5 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
 | 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
+| 0.29 | 2026-12-14 | DSGN-CU: what an approved draft says |
 | 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |
