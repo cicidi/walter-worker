@@ -14,11 +14,8 @@ from datetime import datetime, timezone
 from ..redact import redact
 from .db import get_db
 from .knowledge import _parse_summary
+from .prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 
-# Text Claude Code puts among the prompts itself. A pasted block and a typed command are the user's.
-_NOT_TYPED = re.compile(r"<(?:task-notification|local-command|system-reminder|bash-std)")
-_COMMAND = re.compile(r"<command-name>\s*(\S+?)\s*</command-name>")
-_ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 _SENTENCE = re.compile(r".*?(?:[。！？!?]|\.(?=\s|$)|(?=\n)|$)")
 
 TASK = """Below are the prompts a user sent in one work session with a coding agent, and the first sentence of each \
@@ -57,23 +54,12 @@ def first_sentence(text: str) -> str:
     return _SENTENCE.match(text.strip())[0].strip()
 
 
-def typed(text: str) -> str:
-    """The words the user sent, without what Claude Code wraps around a command; empty when they sent none."""
-    text = text.strip()
-    if _NOT_TYPED.match(text):
-        return ""
-    if text.startswith("<command-"):
-        name, args = _COMMAND.search(text), _ARGS.search(text)
-        return " ".join(m[1].strip() for m in (name, args) if m).strip()
-    return text
-
-
 def record(messages) -> str:
     """The session as the model reads it; empty when the user sent nothing."""
     lines, asked = [], False
     for m in messages:
         user = m["type"] == "user"
-        text = typed(m["content"] or "") if user else first_sentence(m["content"] or "")
+        text = without_paste_marks(m["content"]) if user else first_sentence(m["content"] or "")
         if text:
             asked |= user
             lines.append(f"[{'user' if user else 'agent'}] {text}")
@@ -114,8 +100,9 @@ def generate(session_id: str, llm=None) -> dict:
 def _generate(session_id: str, llm) -> dict:
     conn = get_db()
     try:
-        text = record(conn.execute("SELECT type, content FROM messages WHERE session_id = ? ORDER BY seq, id",
-                                   (session_id,)).fetchall())
+        text = record(conn.execute(f"""SELECT m.type, CASE WHEN m.type = 'user' THEN {PROMPT_TEXT} ELSE m.content END AS content
+                                       FROM messages m WHERE m.session_id = ? AND (m.type != 'user' OR {PROMPT_SQL})
+                                       ORDER BY m.seq, m.id""", (session_id,)).fetchall())
     finally:
         conn.close()
     if not text:

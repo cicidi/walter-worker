@@ -184,7 +184,7 @@
 </tr>
 </tbody></table></div>
 <p>Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply&#x27;s first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply, so the short progress notes are sent too and trace what the session did. The input is sent in one request; DeepSeek&#x27;s <a href="https://api-docs.deepseek.com/quick_start/pricing">pricing page</a>, read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. An input that does not fit fails with the 502 of <a class="id-ref" href="#DSGN-H">DSGN-H</a>. Summarising it in consecutive parts is not built, because the largest input on 2026-12-14, 352,366 characters, is about a third of the limit even at one token per character.</p>
-<p>A prompt is what the user typed: a command is sent as its name and arguments, and the notes Claude Code puts among the prompts, such as <code>&lt;task-notification&gt;</code>, are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (<code>redact.py</code>).</p>
+<p>A prompt is what every page counts as one (<a href="analytics-dashboard-design.html">design</a>, the rule in <code>analytics/prompts.py</code>): a command with a request is sent as it was typed, and notices, the summary after a compaction, and settings such as <code>/model</code> are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (<code>redact.py</code>).</p>
 <p>One property of the owner&#x27;s sessions matters here. The owner&#x27;s global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session <code>b433a4a3</code>. Counting each piece as a reply is what keeps the answers in the input.</p>
 <p>The outcome is stored with the session&#x27;s existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); it never shows an empty outcome as if the session did nothing.</p>
 <p>Two more points are open. Whether a summary is generated automatically when a session ends, or only on request, is not decided (<a class="id-ref" href="analytics-dashboard-design.html#QUES-L">QUES-L</a>); until it is, a summary exists only after the button or the command is used. The code names the model <code>deepseek-v4-flash</code>, which the pricing page calls a legacy name that is still accepted and is now served by a newer Flash model; the page says to use <code>deepseek-flash</code>. That setting belongs to the memory platform&#x27;s model client, not to the dashboard, so this design only notes it.</p>
@@ -365,6 +365,11 @@
 <td>0.4</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>, <a class="id-ref" href="#DSGN-H">DSGN-H</a>, and <a class="id-ref" href="#DSGN-L">DSGN-L</a> described as built; <a class="id-ref" href="#DSGN-K">DSGN-K</a> shows the outcome in the row, since <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a> leaves no headline</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a> uses the one prompt rule of all pages</td>
 </tr>
 </tbody></table></div>
       </div>

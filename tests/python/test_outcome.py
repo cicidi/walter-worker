@@ -39,6 +39,10 @@ def db(tmp_path, monkeypatch):
         (1, "user", "The cart is broken.\nFix it, the key is sk-abcdefghijklmnopqrstuv"),
         (2, "assistant", "Found the fault. It was in the total."),
         (3, "user", "<task-notification>\nnoise"),
+        (4, "user", "This session is being continued from a previous conversation. noise"),
+        (5, "user", "<command-name>/model</command-name>\n<command-args></command-args>"),
+        (6, "user", "<command-message>loop</command-message>\n<command-name>/loop</command-name>\n<command-args>check it</command-args>"),
+        (7, "user", '<pasted_content id="1">a log</pasted_content>'),
     ])
     conn.commit()
     conn.close()
@@ -68,13 +72,9 @@ def test_the_model_reads_every_prompt_whole_and_one_sentence_of_each_reply(db):
     outcome.generate("s1", model)
     sent = model.asked[1]["content"]
     assert "Fix it" in sent and "Found the fault." in sent
-    assert "total" not in sent and "noise" not in sent
+    assert "total" not in sent and "noise" not in sent and "/model" not in sent
+    assert "[user] /loop check it" in sent and "[user] a log" in sent
     assert "sk-abc" not in sent  # a key never leaves the machine
-
-
-def test_a_typed_command_is_sent_as_the_user_typed_it():
-    text = "<command-message>loop</command-message>\n<command-name>/loop</command-name>\n<command-args>check it</command-args>"
-    assert outcome.typed(text) == "/loop check it"
 
 
 def test_the_outcome_and_the_older_summary_live_in_one_row(db):

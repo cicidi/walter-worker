@@ -48,7 +48,7 @@ def _by_script(path: Path) -> bool:
 def by_script(sessions: list[dict]) -> set[str]:
     """The ids of those a script ran. `sessions` hold id, cwd and prompts, the number of prompts."""
     trials = {s["id"] for s in sessions if _temporary(s["cwd"] or "")}
-    asked = {s["id"] for s in sessions if s["prompts"] <= 1} - trials
+    asked = {s["id"] for s in sessions if (s["prompts"] or 0) <= 1}  # None: not recorded yet - trials
     return trials | {path.stem for path in (Path.home() / ".claude" / "projects").glob("*/*.jsonl")
                      if path.stem in asked and _by_script(path)}
 

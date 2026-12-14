@@ -72,7 +72,7 @@ The outcome has no 12,000-character cut. The older command keeps its cut, which 
 
 Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply's first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply, so the short progress notes are sent too and trace what the session did. The input is sent in one request; DeepSeek's [pricing page](https://api-docs.deepseek.com/quick_start/pricing), read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. An input that does not fit fails with the 502 of DSGN-H. Summarising it in consecutive parts is not built, because the largest input on 2026-12-14, 352,366 characters, is about a third of the limit even at one token per character.
 
-A prompt is what the user typed: a command is sent as its name and arguments, and the notes Claude Code puts among the prompts, such as `<task-notification>`, are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (`redact.py`).
+A prompt is what every page counts as one ([design](analytics-dashboard-design.md), the rule in `analytics/prompts.py`): a command with a request is sent as it was typed, and notices, the summary after a compaction, and settings such as `/model` are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (`redact.py`).
 
 One property of the owner's sessions matters here. The owner's global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session `b433a4a3`. Counting each piece as a reply is what keeps the answers in the input.
 
@@ -182,3 +182,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.2 | 2026-12-13 | Linked the part on live sessions |
 | 0.3 | 2026-12-14 | DSGN-I described as built; the folder comes from the transcript, not from the database |
 | 0.4 | 2026-12-14 | DSGN-G, DSGN-H, and DSGN-L described as built; DSGN-K shows the outcome in the row, since ARD-L leaves no headline |
+| 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
