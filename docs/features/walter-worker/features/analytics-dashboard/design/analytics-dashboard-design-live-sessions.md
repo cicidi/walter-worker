@@ -265,6 +265,15 @@ A browser does not open a `file://` address from a page that came over `http://`
 
 The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
 
+## DSGN-CT — What the Memory page judges
+
+A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Two of them did not (found 2026-12-14):
+
+- **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
+- **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
+
+This implements PRD-B.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -273,3 +282,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CT added: the verdicts of the Memory page |

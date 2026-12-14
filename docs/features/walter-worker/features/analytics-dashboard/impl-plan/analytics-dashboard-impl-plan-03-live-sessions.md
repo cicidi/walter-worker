@@ -202,6 +202,16 @@ Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sess
 
 Status: done 2026-12-14 (PR #85)
 
+## IMPL-CX — The Memory page judges what is true now
+
+Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (DSGN-CT).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DX pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -210,3 +220,4 @@ Status: done 2026-12-14 (PR #85)
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | IMPL-CX added |
