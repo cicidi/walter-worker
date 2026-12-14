@@ -216,7 +216,7 @@ const ALIAS = { proposal: ["proposal", "prd"], synthesis: ["synthesis", "design"
   verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"] };
 const SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"];
 
-function sign(path) {
+export function sign(path) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS(svg.namespaceURI, "path");
   svg.setAttribute("viewBox", "0 0 16 16");
   svg.setAttribute("aria-hidden", "true");
