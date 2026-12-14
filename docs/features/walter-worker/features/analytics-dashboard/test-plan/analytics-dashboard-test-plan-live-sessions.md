@@ -59,7 +59,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DL** | PRD-CO | The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused | `tests/python/test_spec_progress.py` `test_a_checkout_named_by_the_board_has_its_pages` | pass 2026-12-13 |
 | **TST-DM** | PRD-CU | The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot | `tests/browser/test_pages.py` `test_each_file_is_a_tile_of_its_own_look` | pass 2026-12-14 |
 | **TST-DN** | PRD-CM, PRD-CU | Each bar has a stretch for each state, as long as its share | `tests/browser/test_pages.py` `test_the_bar_has_a_stretch_for_each_state` | pass 2026-12-14 |
-| **TST-DO** | PRD-CF | The tmux place is said in words, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
+| **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 

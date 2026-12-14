@@ -271,12 +271,13 @@ function specParts(s) {
   ].filter(Boolean);
 }
 
-// tmux writes a place as name:window.pane and counts both from 0. The window is named only when it is not the first.
+// tmux writes a place as name:window.pane and counts both from 0. The page says "screen" and counts from 1; the
+// window is named only when it is not the first.
 function tmuxPlace(at) {
   const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
   if (pane === undefined) return { text: "tmux " + name, title: `The tmux session "${name}"` };
-  return { text: `tmux ${name} · ${window === "0" ? "" : `window ${window} `}pane ${pane}`,
-    title: `The tmux session "${name}", window ${window}, pane ${pane} (${at}). tmux counts from 0; Ctrl-b q shows the numbers.` };
+  return { text: `tmux ${name} · ${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
+    title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
 }
 
 const liveItem = (id) => h("li", { class: "live-item" },

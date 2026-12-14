@@ -89,7 +89,7 @@ The board has two views, chosen with two buttons above it and remembered in the 
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
-| tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row says "lab · pane 1", and names the window only when it is not window 0 |
+| tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
 | Feature, files, and progress | DSGN-CQ |
 | What Claude said last | clay |
 | What the user said last | white |

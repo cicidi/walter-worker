@@ -215,7 +215,7 @@ def test_the_tmux_place_is_said_in_words(page, board):
     for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0")):
         board.live.put(sid, name=f"in {sid}", tmux=at)
     go(page, board, "live")
-    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · pane 1"), ("c", "tmux lab · window 2 pane 0")):
+    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · screen 2"), ("c", "tmux lab · window 3 screen 1")):
         expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
 
 
