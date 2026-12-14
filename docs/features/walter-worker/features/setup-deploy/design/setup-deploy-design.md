@@ -46,6 +46,7 @@ The installer deploys skills from two sources in different forms.
 | Source | Claude Code | Cursor | OpenCode |
 |---|---|---|---|
 | the-super-lab `skills/` | `~/.claude/skills/<name>/` (directory copy) | `~/.cursor/skills/<name>/` (directory copy) | `~/.config/opencode/skills/the-super-lab/<name>` (symlink) |
+| the-super-lab `import-skills/` (skills by other authors; skipped when the folder is absent) | same as above | same as above | `~/.config/opencode/skills/the-super-lab/<name>` (symlink) |
 | the-super-lab `personal-skills/` | same as above | same as above | `~/.config/opencode/skills/the-super-lab-personal/<name>` (symlink) |
 | walter-worker bundle `skills/` | `~/.claude/commands/<name>.md`, only when selected | not deployed | `~/.config/opencode/skills/walter-worker/` (a copy of the whole bundle `skills/` directory, made on every run) |
 
@@ -170,3 +171,4 @@ Shared terms are in the [parent glossary](../../../design/walter-worker-design.m
 | 0.4 | 2026-11-24 | QUES-A answered by PR #16; QUES-C, QUES-D, and QUES-E fixed by PR #17; merge base claimed (PR #21) |
 | 0.5 | 2026-11-24 | DSGN-D after PR #22: six hooks, the summary on SessionEnd, old capture and close steps taken off Stop; QUES-J added |
 | 0.6 | 2026-11-24 | Review fixes: CLAUDE.md claim carried forward; Stop removal is per hook (QUES-K); manifest fields; parent glossary linked |
+| 0.7 | 2026-12-13 | The deploy table lists `import-skills/` (ARD-F) |
