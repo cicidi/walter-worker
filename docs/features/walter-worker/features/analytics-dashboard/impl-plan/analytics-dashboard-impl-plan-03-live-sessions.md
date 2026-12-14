@@ -129,7 +129,7 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: the repository's own spec and skill checks pass, and a task finished with the implement skill is marked done in its plan.
 
-Status: todo
+Status: in progress
 
 ## IMPL-CL — The look and the left column
 
