@@ -212,9 +212,15 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         "say so; do not take it to mean there are no notes."
     )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
-# day; a result older than that means cron stopped running it.
+# day; a result older than that means cron stopped running it, unless the
+# machine was off: then cron gets as long after the start to run it.
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 status = os.path.expanduser("~/.coworker/status")
+try:
+    with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
+        uptime = float(f.read().split()[0])
+except (OSError, ValueError, IndexError):
+    uptime = float("inf")  # no such file on this system
 try:
     failed, stale, when = [], "", ""
     for fname, max_hours in (("harness-check.json", 2), ("harness-tests.json", 36)):
@@ -223,10 +229,12 @@ try:
             continue
         with open(path, encoding="utf-8") as f:
             res = json.load(f)
-        when = when or res["time"]
         if time.time() - res["ts"] > max_hours * 3600:
-            stale = stale or res["time"]
-        elif fname == "harness-check.json":
+            if uptime > max_hours * 3600:
+                stale = stale or res["time"]
+            continue  # an old result says nothing of today
+        when = when or res["time"]
+        if fname == "harness-check.json":
             failed += [c["name"] for c in res["checks"] if not c["ok"]]
         elif not res["ok"]:
             failed.append("tests")

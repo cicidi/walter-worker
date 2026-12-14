@@ -265,6 +265,8 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
+No test touches the developer's own files. `tests/conftest.py` gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer's open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.
+
 ## DSGN-CQ — Files as tiles, progress as bars
 
 A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
@@ -326,7 +328,7 @@ The page answers whether the skills that agents wrote are of use. Until 2026-12-
 | Uses, last used | Written once in `usage.json` when the skill was made | Read from the recorded sessions: loads through the Skill tool and typed commands |
 | Drafts awaiting review | Every draft on the disk: 202 | Those without a decision: 135. The 67 that expired after 30 days are folded below them |
 
-A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
+A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
 
 The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
 
@@ -446,5 +448,7 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
+| 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
+| 0.29 | 2026-12-14 | DSGN-CU: what an approved draft says |
 | 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |
 | 0.31 | 2026-12-14 | DSGN-CC: a program in the background does not hide that a session waits |
