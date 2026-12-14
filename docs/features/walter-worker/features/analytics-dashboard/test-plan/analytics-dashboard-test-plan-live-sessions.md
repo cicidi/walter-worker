@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Test Plan: live sessions
 
-This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CS of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CT of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as TST-G, refers to the entry file.
 
@@ -23,10 +23,10 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-CB** | PRD-CB | The running list decides who is open; a session that left it is closed with the time it closed | `tests/python/test_dashboard_v2.py` `test_a_session_that_left_the_running_list_is_closed` | pass 2026-12-13 |
 | **TST-CC** | PRD-CC | A session without an event for 48 hours is left out, whether it runs or not | `tests/python/test_dashboard_v2.py` `test_a_session_silent_for_two_days_is_taken_as_closed` | pass 2026-12-13 |
 | **TST-CD** | PRD-CD | Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said | `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`; `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` | pass 2026-12-13 |
-| **TST-CE** | PRD-CE | By hand in a browser: both views hold the same sessions, the four columns stand in order, and the view survives a reload | By hand on a local port with real sessions | pass 2026-12-13 |
+| **TST-CE** | PRD-CE | By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. TST-CY is the automated case | By hand on a local port with real sessions | pass 2026-12-13 |
 | **TST-CF** | PRD-CF | The window, the turn, and the counts of a running session are right | `tests/python/test_dashboard_v2.py` `test_a_running_session_says_which_tmux_pane_it_is_in`, `test_live_sessions_add_what_happened_since_the_last_stop` | pass 2026-12-13 |
 | **TST-CG** | PRD-CG | The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code's own does not replace the prompt | `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_last_prompt`, `test_a_choice_dialog_records_its_question_and_answers` | pass 2026-12-13 |
-| **TST-CH** | PRD-CH | The part of the page that draws the sessions sends no request that changes anything | `tests/python/test_dashboard_v2.py` `test_the_sessions_page_watches_the_live_states` | pass 2026-12-13 |
+| **TST-CH** | PRD-CH | The part of the page that draws the sessions holds no call that changes anything (the test reads the source text) | `tests/python/test_dashboard_v2.py` `test_the_sessions_page_watches_the_live_states` | pass 2026-12-13 |
 | **TST-CI** | PRD-CI | The context share follows the last reply, leaves subagents out, and is empty after a compaction | `tests/python/test_dashboard_v2.py` `test_the_context_of_a_session_is_read_from_the_end_of_its_transcript` | pass 2026-12-13 |
 | **TST-CJ** | PRD-CJ | The spec edited last wins over the folder's marker; with neither there is no feature | `tests/python/test_spec_progress.py` `test_the_spec_edited_last_names_the_feature`; `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_spec_written_last` | pass 2026-12-13 |
 | **TST-CK** | PRD-CK | The lines of both rule files are those of the checkout the session works in; a missing file is missing, not 0 | `tests/python/test_spec_progress.py` `test_the_rule_files_are_those_of_the_checkout` | pass 2026-12-13 |
@@ -35,44 +35,67 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-CN** | PRD-CN | Each stage follows from the counts | `tests/python/test_spec_progress.py` `test_the_stage_follows_from_the_counts` | pass 2026-12-13 |
 | **TST-CO** | PRD-CO | An uncommitted change of a document changes the counts at the next request, and the pages are then out of date | `tests/python/test_spec_progress.py` `test_a_change_shows_at_the_next_request` | pass 2026-12-13 |
 | **TST-CP** | PRD-CP | In a trial run the implement skill marks a finished task done | By hand, after IMPL-CJ | not run |
-| **TST-CQ** | PRD-CQ | By hand in a browser: every page has the colors of the theme, and text can be read on every ground | By hand on a local port | pass 2026-12-13 |
-| **TST-CR** | PRD-CR | The groups and their order are those of DSGN-CN, and an old address still opens its page | `tests/python/test_dashboard_v2.py` `test_the_navigation_groups_the_pages` | pass 2026-12-13 |
+| **TST-CQ** | PRD-CQ | By hand in a browser: every page has the colors of the theme. TST-DD measures the contrast | By hand on a local port | pass 2026-12-13 |
+| **TST-CR** | PRD-CR | The groups and their order are those of DSGN-CN (the test reads the source text; TST-CT uses the column) | `tests/python/test_dashboard_v2.py` `test_the_navigation_groups_the_pages` | pass 2026-12-13 |
 | **TST-CS** | PRD-CS | A typed skill and a loaded one are added, a command that is no skill is left out, and a resumed session's copy counts once | `tests/python/test_dashboard_v2.py` `test_a_skill_counts_when_it_is_typed_and_once_when_resumed` | pass 2026-12-13 |
+| **TST-CT** | PRD-B, PRD-CR | Each of the eleven pages opens at two window widths without an error and is loaded and drawn once, and the left column leads to every one | `tests/browser/test_pages.py` `test_every_page_opens`, `test_a_page_is_drawn_once`, `test_the_left_column_leads_to_every_page` | pass 2026-12-13 |
+| **TST-CU** | PRD-C | A page whose data cannot be loaded says so and can be tried again; a memory store that cannot be read is named and not shown as zero | `tests/browser/test_pages.py` `test_a_page_whose_data_fails_says_so`, `test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero` | pass 2026-12-13 |
+| **TST-CV** | PRD-CA | The home page leads to the dashboard and the specs, and an address from before leads on | `tests/browser/test_pages.py` `test_the_home_page_leads_to_both_parts` | pass 2026-12-13 |
+| **TST-CW** | PRD-B, PRD-E | The Overview shows the figures of the known data; a filter narrows every page and can be cleared | `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_a_filter_narrows_every_page_and_can_be_cleared` | pass 2026-12-13 |
+| **TST-CX** | PRD-CB | A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; no running session is said | `tests/browser/test_pages.py` `test_the_live_page_follows_the_sessions_without_a_reload`, `test_the_live_page_keeps_the_last_states_when_the_server_fails`, `test_no_running_session_is_said` | pass 2026-12-13 |
+| **TST-CY** | PRD-CE | The four columns hold the sessions of their state, the view survives a reload, and a closed session leaves the columns and stays in the view by project | `tests/browser/test_pages.py` `test_the_view_by_state_holds_the_same_sessions_and_is_kept` | pass 2026-12-13 |
+| **TST-CZ** | PRD-CF, PRD-CG, PRD-CI, PRD-CJ, PRD-CK, PRD-CL, PRD-CM, PRD-CN | A row shows the session's figures, both sides' last words, its feature with the link to its pages, and the counts of its spec | `tests/browser/test_pages.py` `test_a_running_session_shows_its_figures_and_its_feature` | pass 2026-12-13 |
+| **TST-DA** | PRD-CL, PRD-CM | Tasks and tests without a mark are shown as unmarked, without a bar, and a missing decision history as a dash | `tests/browser/test_pages.py` `test_what_has_no_mark_is_not_shown_as_undone` | pass 2026-12-13 |
+| **TST-DB** | PRD-CO | A changed document changes the counts on the open page, and the pages are then called out of date | `tests/browser/test_pages.py` `test_the_spec_counts_follow_the_documents` | pass 2026-12-13 |
+| **TST-DC** | PRD-CO, PRD-D | A script in a spec page of a branch runs, but gets no data and changes nothing; the page's own style and the way back work | `tests/browser/test_pages.py` `test_a_spec_page_cannot_reach_the_dashboard` | pass 2026-12-13 |
+| **TST-DD** | PRD-CQ | Every text on the board has a contrast of at least 4.5 to 1 | `tests/browser/test_pages.py` `test_the_row_of_a_session_can_be_read_on_its_ground` | pass 2026-12-13 |
+| **TST-DE** | PRD-G | The history lists, sorts, and opens sessions, and a column keeps the width it is dragged to | `tests/browser/test_pages.py` `test_the_history_lists_sorts_and_opens_sessions`, `test_a_column_keeps_the_width_it_is_dragged_to` | pass 2026-12-13 |
+| **TST-DF** | PRD-CS | Skills come first, then MCP servers, then the built-in tools, each with its counts | `tests/browser/test_pages.py` `test_skills_come_first_then_mcp_then_tools` | pass 2026-12-13 |
+| **TST-DG** | PRD-B | A figure and the text beside it have a gap, so that 16 sessions, last used 5 months ago, cannot be read as 165 months | `tests/browser/test_pages.py` `test_a_figure_and_the_next_column_never_read_as_one`, `test_no_two_columns_touch` | pass 2026-12-13 |
+| **TST-DH** | PRD-B, PRD-D | The file tree opens down to a file, a project opens its sessions, the health page gives each share, and a switched rule is written to the file | `tests/browser/test_pages.py` `test_the_file_tree_opens_down_to_a_file`, `test_a_project_opens_its_sessions_and_filters_every_page`, `test_data_health_gives_the_share_of_each_field`, `test_a_rule_is_switched_and_the_file_follows` | pass 2026-12-13 |
+| **TST-DI** | PRD-B, PRD-D | Insights and Memory show the recorded figures, a lesson is found, a skill changes its state, and a draft is approved or rejected | `tests/browser/test_pages.py` `test_the_insights_show_the_recorded_figures`, `test_memory_shows_its_stages_and_finds_a_lesson`, `test_a_skill_changes_state_and_a_draft_is_decided` | pass 2026-12-13 |
+| **TST-DJ** | PRD-CT | On a copy of the real database every page opens, and the totals at its head equal a plain count | `tests/browser/test_pages.py` `test_the_pages_hold_on_a_copy_of_the_real_data` | pass 2026-12-13 |
+| **TST-DK** | PRD-CB, PRD-CD, PRD-CF, PRD-CM | Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without its question part; marks are read in every form of the standard | `tests/python/test_dashboard_v2.py` `test_closing_a_session_does_not_undo_a_newer_event`; `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`, `test_the_live_state_says_what_the_session_is_doing`; `tests/python/test_spec_progress.py` `test_the_other_forms_of_a_mark` | pass 2026-12-13 |
+| **TST-DL** | PRD-CO | The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused | `tests/python/test_spec_progress.py` `test_a_checkout_named_by_the_board_has_its_pages` | pass 2026-12-13 |
+
+These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
 ## Test Execution Order
 
-Run `tests/analytics/test_hooks.py` first, because the page shows what the hooks record. Then run `tests/python/test_dashboard_v2.py`, `tests/python/test_spec_progress.py`, and `tests/python/test_web_site.py`. The cases done by hand come last, on a dashboard that runs the new code.
+Run `tests/analytics/test_hooks.py` first, because the page shows what the hooks record. Then run `tests/python/test_dashboard_v2.py`, `tests/python/test_spec_progress.py`, and `tests/python/test_web_site.py`. Then run `tests/browser`, which needs Playwright and Chromium: `pip install -e ".[test,browser-test]"` and `playwright install chromium`. TST-DJ runs before a release, with `COWORKER_CHECK_DB` set to a copy of the database. The cases done by hand come last, on a dashboard that runs the new code.
 
 ## Expected Pass Threshold
 
-Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand, because the test suite opens no browser and runs no skill.
+Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with real sessions, TST-CP because the suite runs no skill, and TST-CQ because taste cannot be computed.
 
 ## Traceability
 
 | Requirement | Test cases |
 |---|---|
-| PRD-CA | TST-CA |
-| PRD-CB | TST-CB |
+| PRD-CA | TST-CA, TST-CV |
+| PRD-CB | TST-CB, TST-CX, TST-DK |
 | PRD-CC | TST-CC |
-| PRD-CD | TST-CD |
-| PRD-CE | TST-CE |
-| PRD-CF | TST-CF |
-| PRD-CG | TST-CG |
+| PRD-CD | TST-CD, TST-DK |
+| PRD-CE | TST-CE, TST-CY |
+| PRD-CF | TST-CF, TST-CZ, TST-DK |
+| PRD-CG | TST-CG, TST-CZ |
 | PRD-CH | TST-CH |
-| PRD-CI | TST-CI |
-| PRD-CJ | TST-CJ |
-| PRD-CK | TST-CK |
-| PRD-CL | TST-CL |
-| PRD-CM | TST-CM |
-| PRD-CN | TST-CN |
-| PRD-CO | TST-CO |
+| PRD-CI | TST-CI, TST-CZ |
+| PRD-CJ | TST-CJ, TST-CZ |
+| PRD-CK | TST-CK, TST-CZ |
+| PRD-CL | TST-CL, TST-CZ, TST-DA |
+| PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK |
+| PRD-CN | TST-CN, TST-CZ |
+| PRD-CO | TST-CO, TST-DB, TST-DC, TST-DL |
 | PRD-CP | TST-CP |
-| PRD-CQ | TST-CQ |
-| PRD-CR | TST-CR |
-| PRD-CS | TST-CS |
+| PRD-CQ | TST-CQ, TST-DD |
+| PRD-CR | TST-CR, TST-CT |
+| PRD-CS | TST-CS, TST-DF |
+| PRD-CT | TST-CT to TST-DJ |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with TST-CA to TST-CS |
+| 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |

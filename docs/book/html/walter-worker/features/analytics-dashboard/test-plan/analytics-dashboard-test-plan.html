@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan">Analytics Dashboard — Test Plan</h2>
 <p>Each case names the requirement from the <a href="../prd/analytics-dashboard-prd.html">PRD</a> it covers and the pytest test that implements it at commit <code>a0f4ce0</code>. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows.</p>
-<p><a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CS">TST-CS</a> are in the part <a href="analytics-dashboard-test-plan-live-sessions.html">live sessions</a>.</p>
+<p><a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DL">TST-DL</a>, among them every browser test, are in the part <a href="analytics-dashboard-test-plan-live-sessions.html">live sessions</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -52,7 +52,7 @@
 <tr>
 <td><strong id="TST-B"><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
-<td>The page&#x27;s data endpoints answer through the full pipeline</td>
+<td>Endpoints answer through the full pipeline. The pages themselves are covered by <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
 <td><a href="../../../../../../../tests/analytics/test_e2e_setup.py"><code>tests/analytics/test_e2e_setup.py</code></a> <code>test_dashboard_api</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -80,8 +80,8 @@
 <tr>
 <td><strong id="TST-F"><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a></td>
-<td>The Summary polls <code>/api/overview</code> every 15 seconds while it is open</td>
-<td>No test yet. The page refreshes by HTTP polling, not through the WebSocket, so the WebSocket test does not cover this requirement.</td>
+<td>The Overview refreshes itself while it is open</td>
+<td>No test: the page of today does not do it (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CJ">QUES-CJ</a>)</td>
 <td>not run</td>
 </tr>
 <tr>
@@ -92,7 +92,7 @@
 <td>pass 2026-12-13</td>
 </tr>
 </tbody></table></div>
-<p>Not covered today: the front end in a real browser, the 15-second polling (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
+<p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_dashboard.py</code> first, then the launch tests in <code>test_cli.py</code>, then <code>test_e2e_setup.py</code>, which depends on the whole analytics pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -108,19 +108,19 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
-<td><a class="id-ref" href="#TST-B">TST-B</a></td>
+<td><a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CW">TST-CW</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DG">TST-DG</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DH">TST-DH</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
-<td><a class="id-ref" href="#TST-C">TST-C</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CU">TST-CU</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DH">TST-DH</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a></td>
-<td><a class="id-ref" href="#TST-E">TST-E</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CW">TST-CW</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a></td>
@@ -128,7 +128,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
-<td><a class="id-ref" href="#TST-G">TST-G</a></td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DE">TST-DE</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -156,6 +156,11 @@
 <td>0.4</td>
 <td>2026-12-13</td>
 <td>Linked the part on live sessions; added the Result column and ran the cases</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Linked the browser tests; <a class="id-ref" href="#TST-F">TST-F</a> reworded (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

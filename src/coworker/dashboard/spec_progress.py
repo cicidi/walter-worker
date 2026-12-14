@@ -26,16 +26,18 @@ _MARKER = re.compile(r"<!-- (?:FEATURE|INITIATIVE):(\S+) START -->")
 _CELLS = re.compile(r"(?<!\\)\|")
 _RULE = re.compile(r"^\|[\s:|-]+\|?$")
 _ANSWERED = re.compile(r"(?:\d{4}-\d\d-\d\d\s*)?(?:decided|answered|closed|resolved|已定|已决定|已回答|已解决|已答|已关闭|不再适用)", re.I)
-_TASK = re.compile(r"^(#{2,4}) (~~)?\**(IMPL-[A-Z]+)\b")
-_TEST = re.compile(r"^(#{2,4}) (~~)?\**(TST-[A-Z]+)\b")
+_TASK = re.compile(r"^(#{2,4}) (~~)?\**(IMPL-[A-Z]+(?:-[A-Z]+)?)\b")
+_TEST = re.compile(r"^(#{2,4}) (~~)?\**(TST-[A-Z]+(?:-[A-Z]+)?)\b")
 _HEADING = re.compile(r"^(#{1,6}) ")
-_STATUS = re.compile(r"^[\s*>-]*(?:status|状态)[\s*]*[:：][\s*]*(.+)|现状[：:]\s*(.+)", re.I)
+_STATUS = re.compile(r"^[\s*>-]*(?:status|状态)[\s*]*[:：][\s*]*(.+)", re.I)
+_STATUS_BEFORE = re.compile(r"现状[：:]\s*(.+)")  # how plans said it before the status line
+_FENCE = re.compile(r"(?ms)^(```|~~~).*?^\1[^\n]*$")  # an example is no task
 _RESULT = re.compile(r"^[\s*>-]*(?:result|结果)[\s*]*[:：][\s*]*(.+)", re.I)
 # The first word of a mark, and what it means. The failures stand first: 未通过 holds 通过.
 _TASK_WORDS = (("done", ("done", "已完成", "完成")), ("doing", ("in progress", "进行中")),
-               ("todo", ("todo", "not started", "未开始", "还没做")))
+               ("todo", ("todo", "not started", "未开始", "还没做")), ("dropped", ("dropped", "不做")))
 _TEST_WORDS = (("failed", ("fail", "失败", "未通过", "不通过")), ("passed", ("pass", "通过")),
-               ("todo", ("not run", "未跑", "没跑")))
+               ("todo", ("not run", "未跑", "没跑")), ("dropped", ("n/a", "不适用")))
 
 _read: dict[Path, tuple] = {}  # spec folder → (its files as they were when read, what was counted)
 
@@ -110,7 +112,7 @@ def _rows(text: str):
         line = line.strip()
         if line.startswith("|"):
             if _RULE.match(line):
-                header = [c.strip().lower() for c in _CELLS.split(before.strip("|"))]
+                header = [c.strip(" *").lower() for c in _CELLS.split(before.strip("|"))]
             elif header:
                 yield header, [c.strip() for c in _CELLS.split(line.strip("|"))]
         else:
@@ -140,12 +142,13 @@ def _identifier(cell: str, prefix: str) -> tuple[str, bool] | None:
 
 
 def _tally(marks: dict[str, str | None], *names: str) -> dict[str, int]:
-    values = list(marks.values())
+    values = [mark for mark in marks.values() if mark != "dropped"]  # given up, so nothing is left to do
     return {"total": len(values), **{name: values.count(name) for name in names}, "unmarked": values.count(None)}
 
 
 def _count(texts: dict[str, str]) -> dict:
     """The counts of DSGN-CJ, from the text of each document type."""
+    texts = {kind: _FENCE.sub("", text) for kind, text in texts.items()}
     decisions = {}
     for kind, prefix in (("decision-history", "ARD"), ("judgment-log", "KJ")):
         for _, cells in _rows(texts.get(kind, "")):
@@ -162,20 +165,21 @@ def _count(texts: dict[str, str]) -> dict:
     tasks = {}
     for found, body in _sections(texts.get("impl-plan", ""), _TASK):
         if not found[2]:
-            said = next((m[1] or m[2] for line in body if (m := _STATUS.search(line))), None)
-            tasks.setdefault(found[3], _meaning(said, _TASK_WORDS))
+            said = next((m[1] for form in (_STATUS, _STATUS_BEFORE) for line in body if (m := form.search(line))), None)
+            tasks[found[3]] = tasks.get(found[3]) or _meaning(said, _TASK_WORDS)
     tests = {}
     for header, cells in _rows(texts.get("test-plan", "")):
         if (found := _identifier(cells[0], "TST")) and not found[1]:
             at = next((i for i, name in enumerate(header) if name in ("result", "结果")), None)
-            tests.setdefault(found[0], _meaning(cells[at] if at is not None and at < len(cells) else None, _TEST_WORDS))
+            said = cells[at] if at is not None and at < len(cells) else None
+            tests[found[0]] = tests.get(found[0]) or _meaning(said, _TEST_WORDS)
     for found, body in _sections(texts.get("test-plan", ""), _TEST):
         if not found[2]:
             said = next((m[1] for line in body if (m := _RESULT.match(line))), None)
-            tests.setdefault(found[3], _meaning(said, _TEST_WORDS))
+            tests[found[3]] = tests.get(found[3]) or _meaning(said, _TEST_WORDS)
     answered = list(questions.values())
     return {
-        "decisions": list(decisions.values()).count(False),
+        "decisions": list(decisions.values()).count(False) if {"decision-history", "judgment-log"} & set(texts) else None,
         "questions": {"total": len(answered), "answered": answered.count("answered"),
                       "blocking": answered.count("blocking")},
         "tasks": _tally(tasks, "done", "doing"),

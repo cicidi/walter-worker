@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Analytics Dashboard — Design
 
-Requirements are in the [PRD](../prd/analytics-dashboard-prd.md). Decisions are in the [decision history](../decision-history/analytics-dashboard-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`; where it does not meet a requirement, the gap is an Open Question.
+Requirements are in the [PRD](../prd/analytics-dashboard-prd.md). Decisions are in the [decision history](../decision-history/analytics-dashboard-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`, except DSGN-B, DSGN-D, and the login, which were read again at `ac18924` on 2026-12-13; where it does not meet a requirement, the gap is an Open Question.
 
 ## Problem Statement
 
@@ -17,7 +17,7 @@ The analytics database holds months of sessions, but SQL is not how a developer 
 
 ## Solution
 
-A small FastAPI server (FastAPI is a Python web framework; uvicorn is the server that runs it) serves a static single-page front end and a JSON interface over the local analytics database and stores. The front end is plain HTML, JavaScript, and CSS. Write actions sit behind a header that only the page's own script sends. Today the page itself can reach only one write action, changing a skill's status (DSGN-D).
+A small FastAPI server (FastAPI is a Python web framework; uvicorn is the server that runs it) serves a static single-page front end and a JSON interface over the local analytics database and stores. The front end is plain HTML, JavaScript, and CSS. Write actions sit behind a header that only the page's own script sends.
 
 ## User Stories
 
@@ -25,27 +25,25 @@ The user stories are in the [PRD](../prd/analytics-dashboard-prd.md#user-stories
 
 ## Implementation Decisions
 
-The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). There is no login. A cross-site write is blocked by requiring the header `X-Coworker-Dashboard: 1` on every write request, which a page on another site cannot send without the browser asking this server first (ARD-C). The header protects only against a page whose origin differs from the dashboard's. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard's own origin; the server checks neither the `Host` header nor the WebSocket `Origin` header (QUES-G, QUES-H).
+The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (ARD-N). A cross-site write is blocked by requiring the header `X-Coworker-Dashboard: 1` on every write request, which a page on another site cannot send without the browser asking this server first (ARD-C). The header protects only against a page whose origin differs from the dashboard's. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard's own origin; the server checks neither the `Host` header nor the WebSocket `Origin` header (QUES-G, QUES-H).
 
 ## Design
 
 ### DSGN-A — Starting the server
 
-`coworker analytics dashboard [--port 8080] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning, so `--host localhost` also warns (`cli_analytics.py` at `a0f4ce0`). This implements PRD-A.
+`coworker analytics dashboard [--port 8080] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (ARD-N). This implements PRD-A.
 
 ### DSGN-B — Pages
 
-The front end has three groups. Activity holds Summary, Sessions (with filters on session id, AI tool, project, and feature, applied in the browser), and Files. Insights holds Usage, Cost, Quality, and Knowledge. System holds Health, Errors, Evolution, and Graph, which embeds the memory graph page. Most pages show an error panel with a retry button when a request fails; the Graph page shows an error without a retry button. This implements PRD-B.
+The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn--the-look-and-the-left-column). Four filters, a time range, a project, a feature, and an AI tool, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements PRD-B.
 
-The Summary refreshes by polling: while Summary is open, the page requests `/api/overview` over HTTP every 15 seconds and skips the request while the browser tab is hidden (`dashboard.js:618-619` at `a0f4ce0`). The page never opens the WebSocket at `/ws`. This implements PRD-F.
+The Overview loads once and does not refresh itself, so PRD-F is not met there (QUES-CJ). The Live page follows the sessions (DSGN-CB). The page never opens the WebSocket at `/ws`.
 
-Clicking a session row opens that session, which loads `/api/sessions/{id}` and `/api/sessions/{id}/timeline` (`viewSession` in `dashboard.js`, DSGN-C). This implements PRD-G.
-
-The page can reach only one write action: on a skill's Evolution page, buttons change the skill's status (`dashboard.js:659`). The script also defines functions that approve and reject a proposed skill, but no control calls them (`dashboard.js:660-661`). A Memory Control page with "Refresh Snapshot" and "Reset Circuit" buttons exists in the script, but no menu entry or link leads to it (`dashboard.js:590,670`). Its "Refresh Snapshot" button posts to `/api/memory/refresh`, which does not exist and answers 405; the real endpoint is `/api/memory/refresh-snapshot` (QUES-F).
+Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The main ones are listed here. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. These three paths are public to anyone who can reach the port, like every other endpoint.
+All read endpoints are `GET` under `/api/`. The main ones are listed here. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
 |---|---|
@@ -75,7 +73,7 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/memory/refresh-snapshot` | Rewrites the memory snapshot in `~/CLAUDE.local.md`; 500 on failure |
 | `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
 
-Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403. This implements PRD-D, except that the page can reach only the skill status action (DSGN-B, QUES-F) and the header does not stop a DNS rebinding attack (QUES-G).
+Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403. `POST /api/v2/rules/{id}` switches a standing rule on or off and needs the header too. From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (QUES-F). This implements PRD-D, except for those two and for the DNS rebinding attack, which the header does not stop (QUES-G).
 
 ### DSGN-E — Figures without data
 
@@ -85,13 +83,13 @@ Token and cost columns exist in the database, but no importer fills them at `a0f
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CO are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
+DSGN-CA to DSGN-CP are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
 
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
 |---|---|---|
-| Whether the dashboard should ever be reachable from another machine, and with what login | 人决定 | QUES-A |
+| Whether the dashboard should ever be reachable from another machine, and with what login | 人决定 | ARD-N |
 | Where cost and token figures should come from | AI 查完人决定 | QUES-C; the analytics listener's QUES-H |
 | How to keep other websites from reading session data (Host and Origin checks) | AI 查完人决定 | QUES-G, QUES-H |
 | Whether the page should offer approve, reject, snapshot, and circuit actions | 人决定 | QUES-F |
@@ -102,7 +100,7 @@ DSGN-CA to DSGN-CO are in the part [live sessions](analytics-dashboard-design-li
 
 ## Testing Decisions
 
-The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. No test runs the endpoints against an empty database. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
+Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](analytics-dashboard-design-live-sessions.md#dsgn-cp--how-the-pages-are-tested)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. No test runs the endpoints against an empty database. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
 
 ## Out of Scope
 
@@ -114,7 +112,7 @@ The `dashboard` skill in walter-worker's `skills/` folder documents an `import -
 
 ## Alternatives Considered
 
-A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for a loopback-only default (ARD-F).
+A server-rendered page per view was rejected in favor of one static page over a JSON interface, which keeps the server small and lets the same interface serve tests. Requiring a login was rejected for the loopback-only default; a password can be set, and has to be set beyond it (ARD-N).
 
 ## Drawbacks
 
@@ -124,41 +122,45 @@ The interface has more than forty endpoints, several overlapping. The page reads
 
 | Risk | Mitigation |
 |---|---|
-| Prompts become visible to others on the network | Loopback by default and a warning otherwise (DSGN-A); no login exists (QUES-A) |
+| Prompts become visible to others on the network | Loopback by default; beyond it the server needs a password (DSGN-A, ARD-N). The password travels over plain HTTP, so someone who can read the network's traffic can read it |
+| A spec page from a branch carries a script that reads sessions or sends a write | The server gives every spec page an origin of its own, which gets no data and no write (DSGN-CK) |
 | Another website triggers a write | The required header (DSGN-D), which works only while the other site's origin differs from the dashboard's |
-| DNS rebinding: a foreign site makes the browser treat it as the dashboard's origin, then reads every endpoint, full prompts included, and sends the header on writes | Not mitigated; the server does not check the `Host` header (QUES-G) |
-| Another website reads the overview through the WebSocket | Not mitigated; the server does not check the `Origin` header (QUES-H) |
+| DNS rebinding: a foreign site makes the browser treat it as the dashboard's origin, then reads every endpoint, full prompts and the last words of running sessions included, and sends the header on writes | A password stops it. Without one it is not mitigated; the server does not check the `Host` header (QUES-G) |
+| Another website reads the overview through the WebSocket | A password stops it. Without one it is not mitigated; the server does not check the `Origin` header (QUES-H) |
 | A figure misleads | Not mitigated where data is missing (QUES-C) |
 
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | There is no login. Bound to a non-loopback host, anyone who can reach the port reads full prompts. Refuse non-loopback binds, or add a token? | Found in the code at `a0f4ce0`; a warning is printed. | cicidi | no |
-| **QUES-B** | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
-| **QUES-C** | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). | cicidi | no |
-| **QUES-D** | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-E** | The `dashboard` skill documents options the command does not have. Update the skill? | Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
-| **QUES-F** | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Found in `dashboard.js` at `a0f4ce0` and by the 2026-11-24 review (C1). | cicidi | no |
-| **QUES-G** | The server checks no `Host` header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette's `TrustedHostMiddleware` limited to `localhost` and `127.0.0.1`? | Found in `app.py` at `a0f4ce0`; a request with `Host: evil.example:8080` gets 200 on reads and writes (2026-11-24 review, I1). | cicidi | yes |
-| **QUES-H** | The WebSocket at `/ws` accepts any `Origin`, so any website can read the overview with recent session details. Check `Origin`, or remove `/ws`, which the page does not use? | Found in `app.py:378-387` at `a0f4ce0`; a connection with `Origin: http://evil.example` received the overview (2026-11-24 review, I2). | cicidi | yes |
-| **QUES-I** | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Found in `queries.py:139-142` at `a0f4ce0`. | cicidi | no |
-| **QUES-J** | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
-| **QUES-K** | The status line script is outside walter-worker. Who writes the snapshot of its fields? | A proposal is in the session-page part, DSGN-F. | cicidi | yes |
-| **QUES-L** | Is an outcome summary generated automatically when a session ends, or only on request? | Only on request until decided (DSGN-G). | cicidi | no |
-| **QUES-M** | Does Regenerate also store knowledge cards, as `summarize_session` does today? | Found in `knowledge.py` at `a9ea197` (DSGN-H). | cicidi | no |
-| **QUES-N** | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L). The language is open. | cicidi | no |
-| **QUES-O** | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
-| **QUES-P** | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | The differences are listed in the session-page part. | cicidi | no |
-| **QUES-Q** | The status line and the database can give different costs for one session. Which does the page show? | Found on 2026-12-12 (DSGN-F). | cicidi | no |
-| **QUES-R** | The summary prompt keeps only a session's first 12,000 characters. How are long sessions summarised? | Prompts and each reply's first sentence are sent; tool calls are not (ARD-K). | cicidi | no |
-| **QUES-S** | When the user accepts an offered method, what does the page do? | Proposal: stage it as a proposed skill (DSGN-L). | cicidi | no |
+| QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
+| QUES-B | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
+| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). | cicidi | no |
+| QUES-D | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Found in the code at `a0f4ce0`. | cicidi | no |
+| QUES-E | The `dashboard` skill documents options the command does not have. Update the skill? | Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
+| QUES-F | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Approve and reject are on the Evolution page since the page was rebuilt. The other two still have no control (read at `ac18924`). | cicidi | no |
+| QUES-G | The server checks no `Host` header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette's `TrustedHostMiddleware` limited to `localhost` and `127.0.0.1`? | Found in `app.py` at `a0f4ce0`; a request with `Host: evil.example:8080` gets 200 on reads and writes (2026-11-24 review, I1). | cicidi | yes |
+| QUES-H | The WebSocket at `/ws` accepts any `Origin`, so any website can read the overview with recent session details. Check `Origin`, or remove `/ws`, which the page does not use? | Found in `app.py:378-387` at `a0f4ce0`; a connection with `Origin: http://evil.example` received the overview (2026-11-24 review, I2). | cicidi | yes |
+| QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Found in `queries.py:139-142` at `a0f4ce0`. | cicidi | no |
+| QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
+| QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | A proposal is in the session-page part, DSGN-F. | cicidi | yes |
+| QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Only on request until decided (DSGN-G). | cicidi | no |
+| QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | Found in `knowledge.py` at `a9ea197` (DSGN-H). | cicidi | no |
+| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L). The language is open. | cicidi | no |
+| QUES-O | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
+| QUES-P | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | Answered: DSGN-A, DSGN-B, DSGN-D, and the login were read again at `ac18924`. | cicidi | no |
+| QUES-Q | The status line and the database can give different costs for one session. Which does the page show? | Found on 2026-12-12 (DSGN-F). | cicidi | no |
+| QUES-R | The summary prompt keeps only a session's first 12,000 characters. How are long sessions summarised? | Answered: prompts and each reply's first sentence are sent; tool calls are not (ARD-K). | cicidi | no |
+| QUES-S | When the user accepts an offered method, what does the page do? | Proposal: stage it as a proposed skill (DSGN-L). | cicidi | no |
 | QUES-CA | Does the spec a session edited last name its feature, before the folder's marker? | Proposed: yes (DSGN-CH). | cicidi | no |
 | QUES-CB | Are the words that make a session ready the right ones? | Proposed from 110 real replies (DSGN-CD). | cicidi | no |
 | QUES-CC | Should the context share count to the point of compaction, not to the full window? | Proposed: no, as in the status line (DSGN-CG). | cicidi | no |
 | QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | UNKNOWN; tokens are shown (DSGN-CG). | cicidi | no |
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Proposed: yes. It needs a change in `the-super-lab`. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
+| QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Not decided. The row counts the checkout's two files only (DSGN-CI). | cicidi | no |
+| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed: yes, folded on the board. | cicidi | no |
+| QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Not decided. It loads once; only Live follows the sessions. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Not decided. It raises every count of tool calls. | cicidi | no |
 
 ## Reversibility
@@ -189,3 +191,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.3 | 2026-11-24 | Review fixes: the page's reachable writes, polling refresh, the 14-day rule, zero for missing figures, public `/docs`, `/redoc`, and `/openapi.json`, and write error cases corrected; PRD-G anchored; terms defined; memory platform linked; QUES-F to QUES-J added, QUES-G and QUES-H blocking (ARD-E, ARD-F) |
 | 0.4 | 2026-12-12 | Session page part linked (DSGN-F to DSGN-L); QUES-K to QUES-S added, QUES-K blocking (ARD-G to ARD-M) |
 | 0.5 | 2026-12-13 | Linked the part on live sessions; QUES-O answered; QUES-CA to QUES-CG added |
+| 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |

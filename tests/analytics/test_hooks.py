@@ -392,6 +392,7 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
     assert call("Edit", file_path="/repo/src/live.py", old_string="a") == ("Edit", "live.py")
     assert call("Grep", pattern="x" * 200) == ("Grep", "x" * 80)
     assert call("TaskList") == ("TaskList", "")
+    assert call("WebFetch", url="https://example.com/a?token=abc") == ("WebFetch", "https://example.com/a")
     assert call("Bash", command="curl -H 'Authorization: Bearer abc'") == ("Bash", "")
 
     call("Read", file_path="/repo/a=b.md")
@@ -472,6 +473,10 @@ def test_a_reply_that_finishes_the_work_says_what_it_is_ready_for():
     assert _ready("Fixed.\n\nWant me to run a code review?") == "review"
     # The question is in the middle of the last paragraph.
     assert _ready("All 🟢.\n\n❓ 要我合并 PR #13 吗？安装会更新三处的 skill。") == "merge"
+    # The word alone is not enough: these are questions about the code.
+    for other in ("Should I merge these two helper functions into one?", "Should I write the release notes first?",
+                  "Should the commit hook run the linter?"):
+        assert _ready("🟢 Done.\n\n" + other) == "", other
     # Any other question comes before the end of the work.
     assert _ready("🟢 Research 已完成。\n\n❓ 先做哪个：看板，还是时间线？") == ""
     assert _ready("计划如下。\n\n要我按这个计划改 design 文档吗？不提交、不推送。") == ""

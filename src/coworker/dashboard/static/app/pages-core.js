@@ -205,9 +205,11 @@ const DOC_LABEL = { prd: "PRD", "impl-plan": "plan", "test-plan": "tests", "deci
 const lines = (n) => (n == null ? "–" : fmt.n(n));
 
 // A count with its bar. What carries no mark is named, not taken as undone.
-const progressBar = (label, done, total, word, ...rest) => total ? h("div", { class: "spec-bar" },
-  h("span", null, `${label} `, h("b", null, `${done}/${total}`), ` ${word}`, rest.filter(Boolean).map((r) => " · " + r)),
-  h("span", { class: "spec-track" }, h("i", { style: `width:${(100 * done) / total}%` }))) : null;
+const progressBar = (label, done, total, unmarked, word, none, ...rest) => !total ? null
+  : unmarked === total ? h("div", { class: "spec-line" }, h("b", null, fmt.n(total)), ` ${label}, ${none}`)
+  : h("div", { class: "spec-bar" },
+  h("span", null, `${label} `, h("b", null, `${done}/${total}`), ` ${word}`, [...rest, unmarked && `${unmarked} ${none}`].filter(Boolean).map((r) => " · " + r)),
+  h("span", { class: "spec-track" }, h("i", { style: `width:${(100 * done) / total}%` })));
 
 function specParts(s) {
   const p = s.spec, rules = s.rules || {};
@@ -225,8 +227,8 @@ function specParts(s) {
     h("div", { class: "spec-line" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions",
       q.total ? [" · questions: ", h("b", null, fmt.n(q.answered)), " confirmed, ", h("b", null, fmt.n(q.total - q.answered)), " not confirmed",
         q.blocking ? [", ", h("b", { class: "spec-blocking" }, `${q.blocking} blocking`)] : null] : " · no open questions listed"),
-    progressBar("tasks", t.done, t.total, "done", t.doing && `${t.doing} in progress`, t.unmarked && `${t.unmarked} without a mark`),
-    progressBar("tests", c.passed, c.total, "passed", c.failed && `${c.failed} failed`, c.unmarked && `${c.unmarked} without a result`),
+    progressBar("tasks", t.done, t.total, t.unmarked, "done", "without a mark", t.doing && `${t.doing} in progress`),
+    progressBar("tests", c.passed, c.total, c.unmarked, "passed", "without a result", c.failed && `${c.failed} failed`),
     ruled].filter(Boolean);
 }
 

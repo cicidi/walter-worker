@@ -23,9 +23,10 @@ ASKING = re.compile(r"(?:要我|要不要|可以吗|好吗|want me to|shall I|sh
                     r"|(?:可以吗|好吗)[?？]", re.I)
 # What the user is asked to let through, the last step first.
 READY_FOR = (
-    ("merge", re.compile(r"合并|部署|上线|发布到|\bmerge\b|\bdeploy\b|\bpublish\b|\brelease\b", re.I)),
+    ("merge", re.compile(r"合并|部署|上线|发布到|\bmerge\b(?! (?:these|those|them|two|the two)\b)|\bdeploy\b|\bpublish\b"
+                         r"|\brelease\b(?! notes?\b)", re.I)),
     ("pr", re.compile(r"(?:开|建|提|open|create)[^。.？?]{0,20}(?:\bPRs?\b|pull request)", re.I)),
-    ("commit", re.compile(r"提交|推送|\bcommit\b|\bpush\b", re.I)),
+    ("commit", re.compile(r"提交|推送|\bcommit\b(?! (?:hooks?|messages?)\b)|\bpush\b", re.I)),
     ("review", re.compile(r"\breview\b|评审|审阅|复审", re.I)),
 )
 NOT_ASKED = re.compile(r"(?:不|没有?|未|别)再?(?:提交|推送|合并|部署)(?:[、，,]?(?:不|也不)?(?:提交|推送|合并|部署))*")

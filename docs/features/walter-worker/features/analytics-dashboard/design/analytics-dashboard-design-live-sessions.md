@@ -9,20 +9,25 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CS in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CT in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
-DSGN-CA to DSGN-CG describe behavior that is built. DSGN-CH to DSGN-CL and DSGN-CN to DSGN-CO describe behavior that the [implementation plan part](../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.md) builds next; its task list says which of it is done.
+Which clause is built, and since when, is in the [implementation plan part](../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.md). Terms used across walter-worker are in the [glossary](../../../design/walter-worker-design.md#glossary).
 
 ## Terms
 
 | Term | Meaning |
 |---|---|
 | Hook | A script Claude Code runs when a named event happens in a session, such as the end of a turn |
-| State record | One small file per session in `~/.coworker/analytics/live/`, replaced by the hooks at every event |
+| State record | One small file per session in `~/.coworker/analytics/live/`, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed |
 | Running list | What `claude agents --json` prints: the sessions whose process is alive, with Claude Code's own state for each |
 | Board | The part of the Live page that shows the running sessions |
+| Status line | The text Claude Code prints below its prompt, with model, cost, and context use |
+| Subagent | A second agent that a session starts for a piece of work and that reports back to it |
+| Token | The unit in which a model counts text, a short word or a part of one |
+| Pane | One of the parts a tmux window can be divided into |
+| Plugin | A package that adds skills and tools to Claude Code |
 | Turn | One prompt from the user and everything Claude does before it stops |
 | Checkout | One working folder of a git repository. A repository can have several, called worktrees, each on its own branch |
 | Spec folder | The folder of one feature below `docs/features/` that holds its document folders, such as `prd/` and `design/` |
@@ -43,7 +48,7 @@ Four sources are joined for each session. No source alone is enough, and the tab
 | tmux | The window and pane the process is in now | A session can be moved after its last event |
 | Analytics database | Totals up to the end of the last turn, and the last prompt and reply when the state record lacks them | The state record counts only the turn that runs |
 
-A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
+A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
 
 ## DSGN-CC — The states
 
@@ -52,12 +57,12 @@ The state follows from the events, then is corrected by the running list, then b
 | State | When |
 |---|---|
 | closed | The session has exited, or the running list no longer holds it |
-| working | Claude Code says the session is busy |
-| waiting | Claude Code says the session waits: a choice or a permission is open in its terminal |
+| unknown | The running list cannot be asked, and a working or waiting record has been silent for 30 minutes |
+| working | Claude Code says the session is busy, or the running list cannot be asked and the record says so |
+| waiting | Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so |
 | ready | The turn has ended, and the reply says that the work is finished or asks for the last step (DSGN-CD) |
 | waiting | The turn has ended, and the reply ends with any other question |
 | idle | The turn has ended, and neither of the above holds |
-| unknown | The running list cannot be asked, and a working or waiting record has been silent for 30 minutes |
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
 
@@ -74,11 +79,11 @@ The hook that runs at the end of a turn receives the last reply. It reads only h
 | No question, and the reply holds 🎉, or its first line is marked 🟢 and says the work is done | ready |
 | Any other question | not ready: waiting |
 
-A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is a label of the wrong color, and the reply itself is always shown beside it (QUES-CB).
+A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name. "By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column. On a narrow window the four columns become two, then one.
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. "By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
@@ -93,9 +98,9 @@ A session that opens comes in with a movement, a change of state is marked by a 
 
 ## DSGN-CF — What was said last
 
-The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown whole, with its answers numbered as the terminal numbers them. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user's last words.
+The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user's last words.
 
-Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are never shown, because either can hold a secret.
+Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
 The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
@@ -121,25 +126,25 @@ The edited file comes first because the folder a session was started in often sa
 
 ## DSGN-CI — How long the rule files are
 
-The row gives the number of lines of `CLAUDE.md` and of `CLAUDE.local.md` in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user's own `~/.claude/CLAUDE.md`, which every session reads, is the same for all and is not repeated on each row. This implements PRD-CK.
+The row gives the number of lines of `CLAUDE.md` and of `CLAUDE.local.md` in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user's own `~/.claude/CLAUDE.md`, which every session reads, is the same for all and is not repeated on each row. The files in the folders above, which Claude Code loads too, are not counted (QUES-CH). This implements PRD-CK.
 
 ## DSGN-CJ — How progress is counted
 
-The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file, and files under `raw/` do not count. The counts rest on marks in the documents, never on a guess about their meaning.
+The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file. Files under `raw/`, `how-to` documents, and examples in code blocks do not count. The counts rest on marks in the documents, never on a guess about their meaning.
 
 | Count | Where | What is counted |
 |---|---|---|
 | Lines | every document type | The lines of the type's files, added up |
 | Decisions | `decision-history` | Rows of the Decision Log with an `ARD-` identifier, without struck rows. In a research feature, `KJ-` rows of the judgment log |
 | Questions | any document's Open Questions table | Rows with a `QUES-` identifier |
-| Answered | the same rows | Rows that are struck, or whose answer starts with a word that closes it: Decided, Answered, Closed, Resolved, 已定, 已决定, 已回答, 已解决, 已答, 不再适用 |
+| Confirmed (answered) | the same rows | Rows that are struck, or whose answer starts with a word that closes it: Decided, Answered, Closed, Resolved, 已定, 已决定, 已回答, 已解决, 已答, 已关闭, 不再适用. A date may stand before it |
 | Blocking | the same rows | Unanswered rows whose last column starts with yes or 是 |
-| Tasks | `impl-plan` | Sections whose heading starts with an `IMPL-` identifier, without struck ones |
+| Tasks | `impl-plan` | Sections whose heading starts with an `IMPL-` identifier, without struck ones and without those marked dropped |
 | Tasks done | the same sections | Sections with the mark of DSGN-CL that says done |
-| Tests | `test-plan` | Rows or headings with a `TST-` identifier |
+| Tests | `test-plan` | Rows or headings with a `TST-` identifier, without those whose result says not applicable |
 | Passed and failed | the same rows | Rows whose Result says pass or fail (DSGN-CL) |
 
-A task or a test without a mark is counted as having none, and the row says so: "12 tasks, none marked" is not the same as "0 of 12 done". This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
+A task or a test without a mark is counted as having none, and the row says so: "12 tasks, none marked" is not the same as "0 of 12 done". The row then has no bar, and a feature without a decision history has a dash in place of the number. This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
 
 The stage is the first row of this table that applies.
 
@@ -157,7 +162,9 @@ A research feature has no such tasks or tests; its stage is "research". This imp
 
 ## DSGN-CK — The link to the spec pages
 
-The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The document counts on the row link to that document's page. The pages at `/specs/` stay as they are: they show each project's main checkout.
+The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The document counts on the row link to that document's page. The pages at `/specs/` stay as they are: they show each project's main checkout.
+
+A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
 When a document was changed after its page was built, the row says "pages out of date". A checkout with no built pages gives the name without a link. This implements PRD-CO and the last part of PRD-CP.
 
@@ -187,15 +194,16 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 
 | Field | Content |
 |---|---|
-| `state`, `since`, `ready_for` | The state, when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done |
+| `id`, `last`, `prompts`, `tool_count`, `active_min` | The session, the time of its last event, its turns, its tool calls, and the minutes it was worked in |
+| `state`, `since`, `ready_for` | The state (`working`, `waiting`, `ready`, `idle`, `ended`, or `unknown`), when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done |
 | `question`, `reply`, `prompt` | The open question with its answers, how the last reply ended, and the user's last words |
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
 | `context` | The tokens in the context and the percentage, or nothing |
 | `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md` |
-| `spec` | The feature's name, its stage, its counts, the address of its pages, and whether they are out of date; or nothing |
+| `spec` | The feature's name, its stage, its counts, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
 
-The request reads the documents and needs the dashboard's login when a password is set. There is no request that acts on a session.
+Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, anything that can reach the port reads the last words of every session, and so can a foreign site by DNS rebinding (QUES-G). There is no request that acts on a session.
 
 ## DSGN-CN — The look and the left column
 
@@ -209,7 +217,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
-Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. This implements PRD-CQ and PRD-CR.
+Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements PRD-CQ and PRD-CR.
 
 ## DSGN-CO — The Tools and skills page
 
@@ -217,10 +225,23 @@ The page has three parts, in this order: skills, MCP servers, and the built-in t
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
 
-A resumed session holds a copy of the session it goes on from. A use that stands in two sessions counts once. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+
+## DSGN-CP — How the pages are tested
+
+Until 2026-12-13 no test opened a page. The server's answers were tested and the pages were looked at by hand, so a change could break what a page shows without any test failing. Three kinds of tests now share the work.
+
+| Kind | What it proves | When it runs |
+|---|---|---|
+| Server tests | The numbers are right for known records | With every change, in CI |
+| Browser tests, `tests/browser/` | The page shows those numbers, and each control does what it says | With every change, in CI in a job of its own, where a missing browser is a failure |
+| The same pages on a copy of the real data | Every page opens, and the totals at its head equal a plain count in the database | By hand before a release, with `COWORKER_CHECK_DB` |
+
+A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with DSGN-CA to DSGN-CO |
+| 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |

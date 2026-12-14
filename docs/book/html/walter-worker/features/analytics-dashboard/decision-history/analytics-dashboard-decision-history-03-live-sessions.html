@@ -41,6 +41,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-CI">ARD-CI</a></td>
+<td>2026-12-13</td>
+<td>The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CH">ARD-CH</a></td>
+<td>2026-12-13</td>
+<td>Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-CG">ARD-CG</a></td>
 <td>2026-12-13</td>
 <td>The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages.</td>
@@ -77,6 +87,12 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-CI"><a class="id-ref" href="#ARD-CI">ARD-CI</a></h4>
+<p>The owner asked for the review of this spec and for its commit in one instruction. The review found 21 points in ten files.</p>
+<p>Rejected: edits of ten lines each, which would leave the files contradicting each other in between. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <code>raw/review/2026-12-13-spec-review-live-sessions-gaps.md</code>.</p>
+<h4 id="ARD-CH"><a class="id-ref" href="#ARD-CH">ARD-CH</a></h4>
+<p>The owner saw a figure that could not be right, &quot;165 mo&quot;, which was the count 16 standing without a gap beside &quot;5 mo ago&quot;. No test could have found it, because none opened a page. The owner asked that every function be tested, so that a change never again breaks the data a page shows, and that the test plan be part of what is delivered.</p>
+<p>Rejected: tests that search the source text of the page, which pass when the page is broken; checks by hand only. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CP">DSGN-CP</a>; <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a> to <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DL">TST-DL</a>.</p>
 <h4 id="ARD-CG"><a class="id-ref" href="#ARD-CG">ARD-CG</a></h4>
 <p>The owner liked CodeBurn&#x27;s screenshots, asked for its black ground, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.</p>
 <p>Rejected: CodeBurn&#x27;s black ground and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner&#x27;s three instructions of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).</p>
@@ -108,6 +124,11 @@
 <td>0.1</td>
 <td>2026-12-13</td>
 <td>Created with <a class="id-ref" href="#ARD-CA">ARD-CA</a> to <a class="id-ref" href="#ARD-CG">ARD-CG</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td>Added <a class="id-ref" href="#ARD-CH">ARD-CH</a> and <a class="id-ref" href="#ARD-CI">ARD-CI</a></td>
 </tr>
 </tbody></table></div>
       </div>

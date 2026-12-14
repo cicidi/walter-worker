@@ -32,9 +32,9 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--design-live-sessions-and-spec-progress">Analytics Dashboard — Design: live sessions and spec progress</h2>
-<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>, refers to the entry file.</p>
-<p><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="#DSGN-CG">DSGN-CG</a> describe behavior that is built. <a class="id-ref" href="#DSGN-CH">DSGN-CH</a> to <a class="id-ref" href="#DSGN-CL">DSGN-CL</a> and <a class="id-ref" href="#DSGN-CN">DSGN-CN</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a> describe behavior that the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a> builds next; its task list says which of it is done.</p>
+<p>Which clause is built, and since when, is in the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a>. Terms used across walter-worker are in the <a href="../../../design/walter-worker-design.html#glossary">glossary</a>.</p>
 <h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
@@ -46,7 +46,7 @@
 </tr>
 <tr>
 <td>State record</td>
-<td>One small file per session in <code>~/.coworker/analytics/live/</code>, replaced by the hooks at every event</td>
+<td>One small file per session in <code>~/.coworker/analytics/live/</code>, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed</td>
 </tr>
 <tr>
 <td>Running list</td>
@@ -55,6 +55,26 @@
 <tr>
 <td>Board</td>
 <td>The part of the Live page that shows the running sessions</td>
+</tr>
+<tr>
+<td>Status line</td>
+<td>The text Claude Code prints below its prompt, with model, cost, and context use</td>
+</tr>
+<tr>
+<td>Subagent</td>
+<td>A second agent that a session starts for a piece of work and that reports back to it</td>
+</tr>
+<tr>
+<td>Token</td>
+<td>The unit in which a model counts text, a short word or a part of one</td>
+</tr>
+<tr>
+<td>Pane</td>
+<td>One of the parts a tmux window can be divided into</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>A package that adds skills and tools to Claude Code</td>
 </tr>
 <tr>
 <td>Turn</td>
@@ -103,7 +123,7 @@
 <td>The state record counts only the turn that runs</td>
 </tr>
 </tbody></table></div>
-<p>A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CA">ARD-CA</a>). The page asks for the states every three seconds and redraws the clocks every second. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a>, and answers <a class="id-ref" href="analytics-dashboard-design.html#QUES-O">QUES-O</a> of the entry design.</p>
+<p>A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CA">ARD-CA</a>). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a>, and answers <a class="id-ref" href="analytics-dashboard-design.html#QUES-O">QUES-O</a> of the entry design.</p>
 <h3 id="DSGN-CC"><a class="id-ref" href="#DSGN-CC">DSGN-CC</a> — The states</h3>
 <p>The state follows from the events, then is corrected by the running list, then by how the last reply ended. The first row that applies decides.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -115,12 +135,16 @@
 <td>The session has exited, or the running list no longer holds it</td>
 </tr>
 <tr>
+<td>unknown</td>
+<td>The running list cannot be asked, and a working or waiting record has been silent for 30 minutes</td>
+</tr>
+<tr>
 <td>working</td>
-<td>Claude Code says the session is busy</td>
+<td>Claude Code says the session is busy, or the running list cannot be asked and the record says so</td>
 </tr>
 <tr>
 <td>waiting</td>
-<td>Claude Code says the session waits: a choice or a permission is open in its terminal</td>
+<td>Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so</td>
 </tr>
 <tr>
 <td>ready</td>
@@ -133,10 +157,6 @@
 <tr>
 <td>idle</td>
 <td>The turn has ended, and neither of the above holds</td>
-</tr>
-<tr>
-<td>unknown</td>
-<td>The running list cannot be asked, and a working or waiting record has been silent for 30 minutes</td>
 </tr>
 </tbody></table></div>
 <p>Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design&#x27;s <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a> and implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>.</p>
@@ -171,9 +191,9 @@
 <td>not ready: waiting</td>
 </tr>
 </tbody></table></div>
-<p>A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user (&quot;要我…吗？&quot;, &quot;shall I…?&quot;). Words that say what will not be done, such as &quot;不提交&quot;, are ignored. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is a label of the wrong color, and the reply itself is always shown beside it (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CB">QUES-CB</a>).</p>
+<p>A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user (&quot;要我…吗？&quot;, &quot;shall I…?&quot;). Words that say what will not be done, such as &quot;不提交&quot;, are ignored, and so is a merge of &quot;these&quot; or &quot;two&quot; things, the &quot;release notes&quot;, and the &quot;commit hook&quot;, which are questions about the code. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CB">QUES-CB</a>).</p>
 <h3 id="DSGN-CE"><a class="id-ref" href="#DSGN-CE">DSGN-CE</a> — The board</h3>
-<p>The board has two views, chosen with two buttons above it and remembered in the browser. &quot;By project&quot; has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name. &quot;By state&quot; has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column. On a narrow window the four columns become two, then one.</p>
+<p>The board has two views, chosen with two buttons above it and remembered in the browser. &quot;By project&quot; has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. &quot;By state&quot; has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Part of a row</th>
 <th>Color</th>
@@ -205,8 +225,8 @@
 </tbody></table></div>
 <p>A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, and a session that closes fades. None of this plays for a user whose system asks for less motion. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>.</p>
 <h3 id="DSGN-CF"><a class="id-ref" href="#DSGN-CF">DSGN-CF</a> — What was said last</h3>
-<p>The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown whole, with its answers numbered as the terminal numbers them. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user&#x27;s last words.</p>
-<p>Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user&#x27;s last words. The command a tool runs and the text given to a subagent are never shown, because either can hold a secret.</p>
+<p>The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user&#x27;s last words.</p>
+<p>Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user&#x27;s last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.</p>
 <p>The page offers no way to answer (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CB">ARD-CB</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a>.</p>
 <h3 id="DSGN-CG"><a class="id-ref" href="#DSGN-CG">DSGN-CG</a> — How full the context is</h3>
 <p>Claude Code writes each reply to the session&#x27;s transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model&#x27;s context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.</p>
@@ -222,9 +242,9 @@
 <p>Only an edit made with Claude Code&#x27;s own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.</p>
 <p>The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is <a class="id-ref" href="analytics-dashboard-design.html#QUES-CA">QUES-CA</a>. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a>.</p>
 <h3 id="DSGN-CI"><a class="id-ref" href="#DSGN-CI">DSGN-CI</a> — How long the rule files are</h3>
-<p>The row gives the number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and of <code>CLAUDE.local.md</code> in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user&#x27;s own <code>~/.claude/CLAUDE.md</code>, which every session reads, is the same for all and is not repeated on each row. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>.</p>
+<p>The row gives the number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and of <code>CLAUDE.local.md</code> in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user&#x27;s own <code>~/.claude/CLAUDE.md</code>, which every session reads, is the same for all and is not repeated on each row. The files in the folders above, which Claude Code loads too, are not counted (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CH">QUES-CH</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>.</p>
 <h3 id="DSGN-CJ"><a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> — How progress is counted</h3>
-<p>The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file, and files under <code>raw/</code> do not count. The counts rest on marks in the documents, never on a guess about their meaning.</p>
+<p>The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file. Files under <code>raw/</code>, <code>how-to</code> documents, and examples in code blocks do not count. The counts rest on marks in the documents, never on a guess about their meaning.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Count</th>
 <th>Where</th>
@@ -246,9 +266,9 @@
 <td>Rows with a <code>QUES-</code> identifier</td>
 </tr>
 <tr>
-<td>Answered</td>
+<td>Confirmed (answered)</td>
 <td>the same rows</td>
-<td>Rows that are struck, or whose answer starts with a word that closes it: Decided, Answered, Closed, Resolved, 已定, 已决定, 已回答, 已解决, 已答, 不再适用</td>
+<td>Rows that are struck, or whose answer starts with a word that closes it: Decided, Answered, Closed, Resolved, 已定, 已决定, 已回答, 已解决, 已答, 已关闭, 不再适用. A date may stand before it</td>
 </tr>
 <tr>
 <td>Blocking</td>
@@ -258,7 +278,7 @@
 <tr>
 <td>Tasks</td>
 <td><code>impl-plan</code></td>
-<td>Sections whose heading starts with an <code>IMPL-</code> identifier, without struck ones</td>
+<td>Sections whose heading starts with an <code>IMPL-</code> identifier, without struck ones and without those marked dropped</td>
 </tr>
 <tr>
 <td>Tasks done</td>
@@ -268,7 +288,7 @@
 <tr>
 <td>Tests</td>
 <td><code>test-plan</code></td>
-<td>Rows or headings with a <code>TST-</code> identifier</td>
+<td>Rows or headings with a <code>TST-</code> identifier, without those whose result says not applicable</td>
 </tr>
 <tr>
 <td>Passed and failed</td>
@@ -276,7 +296,7 @@
 <td>Rows whose Result says pass or fail (<a class="id-ref" href="#DSGN-CL">DSGN-CL</a>)</td>
 </tr>
 </tbody></table></div>
-<p>A task or a test without a mark is counted as having none, and the row says so: &quot;12 tasks, none marked&quot; is not the same as &quot;0 of 12 done&quot;. This follows <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> of the entry PRD: what is not recorded is shown as missing, not as zero.</p>
+<p>A task or a test without a mark is counted as having none, and the row says so: &quot;12 tasks, none marked&quot; is not the same as &quot;0 of 12 done&quot;. The row then has no bar, and a feature without a decision history has a dash in place of the number. This follows <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> of the entry PRD: what is not recorded is shown as missing, not as zero.</p>
 <p>The stage is the first row of this table that applies.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Stage</th>
@@ -313,7 +333,8 @@
 </tbody></table></div>
 <p>A research feature has no such tasks or tests; its stage is &quot;research&quot;. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a>.</p>
 <h3 id="DSGN-CK"><a class="id-ref" href="#DSGN-CK">DSGN-CK</a> — The link to the spec pages</h3>
-<p>The name of the feature links to its pages in the session&#x27;s own checkout, so that the pages belong to the branch the session works on. The server offers them at <code>/checkouts/&lt;name&gt;/</code>, where the name is that of the checkout&#x27;s folder. It offers only checkouts that the board has named, and from each only the folder of built pages, <code>docs/book/html</code>. The document counts on the row link to that document&#x27;s page. The pages at <code>/specs/</code> stay as they are: they show each project&#x27;s main checkout.</p>
+<p>The name of the feature links to its pages in the session&#x27;s own checkout, so that the pages belong to the branch the session works on. The server offers them at <code>/checkouts/&lt;name&gt;/</code>, where the name is that of the checkout&#x27;s folder. When two checkouts share a folder name, the one the board met second has its parent folder&#x27;s name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, <code>docs/book/html</code>. The document counts on the row link to that document&#x27;s page. The pages at <code>/specs/</code> stay as they are: they show each project&#x27;s main checkout.</p>
+<p>A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under <code>/checkouts/</code> and <code>/specs/</code> with the header <code>Content-Security-Policy: sandbox</code> with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard&#x27;s data nor send a write.</p>
 <p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. A checkout with no built pages gives the name without a link. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CL"><a class="id-ref" href="#DSGN-CL">DSGN-CL</a> — What the SDD skills write</h3>
 <p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.</p>
@@ -363,8 +384,12 @@
 <th>Content</th>
 </tr></thead><tbody>
 <tr>
+<td><code>id</code>, <code>last</code>, <code>prompts</code>, <code>tool_count</code>, <code>active_min</code></td>
+<td>The session, the time of its last event, its turns, its tool calls, and the minutes it was worked in</td>
+</tr>
+<tr>
 <td><code>state</code>, <code>since</code>, <code>ready_for</code></td>
-<td>The state, when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done</td>
+<td>The state (<code>working</code>, <code>waiting</code>, <code>ready</code>, <code>idle</code>, <code>ended</code>, or <code>unknown</code>), when it began, and for a ready session what it is ready for: merge, pr, commit, review, or done</td>
 </tr>
 <tr>
 <td><code>question</code>, <code>reply</code>, <code>prompt</code></td>
@@ -388,10 +413,10 @@
 </tr>
 <tr>
 <td><code>spec</code></td>
-<td>The feature&#x27;s name, its stage, its counts, the address of its pages, and whether they are out of date; or nothing</td>
+<td>The feature&#x27;s name, its stage, its counts, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing</td>
 </tr>
 </tbody></table></div>
-<p>The request reads the documents and needs the dashboard&#x27;s login when a password is set. There is no request that acts on a session.</p>
+<p>Times are in seconds since 1970. The request reads the documents and needs the dashboard&#x27;s login when a password is set. Without a password, anything that can reach the port reads the last words of every session, and so can a foreign site by DNS rebinding (<a class="id-ref" href="analytics-dashboard-design.html#QUES-G">QUES-G</a>). There is no request that acts on a session.</p>
 <h3 id="DSGN-CN"><a class="id-ref" href="#DSGN-CN">DSGN-CN</a> — The look and the left column</h3>
 <p>The colors are Benjamin Blue, the owner&#x27;s own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -419,11 +444,35 @@
 <td>Spec</td>
 </tr>
 </tbody></table></div>
-<p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a>.</p>
+<p>Live has the address <code>#/live</code>. Session history keeps <code>#/sessions</code>, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a>.</p>
 <h3 id="DSGN-CO"><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
 <p>The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.</p>
 <p>A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as <code>/spec-write</code>, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in <code>~/.claude/skills</code>, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as <code>/clear</code>, are left out.</p>
-<p>A resumed session holds a copy of the session it goes on from. A use that stands in two sessions counts once. What a subagent loads is missing, because the import does not read the transcripts of subagents (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CG">QUES-CG</a>). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a>.</p>
+<p>A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CG">QUES-CG</a>). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a>.</p>
+<h3 id="DSGN-CP"><a class="id-ref" href="#DSGN-CP">DSGN-CP</a> — How the pages are tested</h3>
+<p>Until 2026-12-13 no test opened a page. The server&#x27;s answers were tested and the pages were looked at by hand, so a change could break what a page shows without any test failing. Three kinds of tests now share the work.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>What it proves</th>
+<th>When it runs</th>
+</tr></thead><tbody>
+<tr>
+<td>Server tests</td>
+<td>The numbers are right for known records</td>
+<td>With every change, in CI</td>
+</tr>
+<tr>
+<td>Browser tests, <code>tests/browser/</code></td>
+<td>The page shows those numbers, and each control does what it says</td>
+<td>With every change, in CI in a job of its own, where a missing browser is a failure</td>
+</tr>
+<tr>
+<td>The same pages on a copy of the real data</td>
+<td>Every page opens, and the totals at its head equal a plain count in the database</td>
+<td>By hand before a release, with <code>COWORKER_CHECK_DB</code></td>
+</tr>
+</tbody></table></div>
+<p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -434,6 +483,11 @@
 <td>0.1</td>
 <td>2026-12-13</td>
 <td>Created with <a class="id-ref" href="#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td>Review fixes in <a class="id-ref" href="#DSGN-CB">DSGN-CB</a> to <a class="id-ref" href="#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="#DSGN-CI">DSGN-CI</a> to <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>, <a class="id-ref" href="#DSGN-CM">DSGN-CM</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a>; <a class="id-ref" href="#DSGN-CP">DSGN-CP</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CI">ARD-CI</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

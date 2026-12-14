@@ -147,7 +147,15 @@ def running(now: float) -> tuple[dict[str, dict] | None, bool]:
 
 
 def _close(path: Path, record: dict[str, str], since: int) -> None:
-    """Rewrites a record whose session has gone, so the time it closed is kept."""
+    """Rewrites a record whose session has gone, so the time it closed is kept.
+
+    Not when a hook has written it since it was read: that event is newer.
+    """
+    try:
+        if _read(path) != record:
+            return
+    except OSError:
+        return
     record.update(state="ended", since=str(since), tool="", detail="")
     text = "".join(f"{key}={value}\n" for key, value in record.items())
     try:
