@@ -793,9 +793,10 @@ class TestEvolutionCountsRealUse:
         path = tmp_path / "a.db"
         conn = sqlite3.connect(path)
         conn.executescript(SCHEMA)
-        conn.executemany("INSERT INTO sessions (id) VALUES (?)", [("a",), ("b",), ("c",), ("d",)])
-        conn.executemany("INSERT INTO tool_calls (session_id, tool, args, ts) VALUES (?, 'Skill', ?, ?)",
-                         [("a", '{"skill": "mine"}', "1"), ("b", '{"skill": "made"}', "2"), ("b", '{"name": "made"}', "3")])
+        conn.executemany("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude-code', '1')", [("a",), ("b",), ("c",), ("d",)])
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES (?, ?, 'Skill', ?, ?)",
+                         [("a", "k1", '{"skill": "mine"}', "1"), ("b", "k2", '{"skill": "made"}', "2"),
+                          ("b", "k3", '{"name": "made"}', "3")])
         conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', 1, 'user', "
                      "'<command-message>made</command-message>\n<command-name>/made</command-name>', '4')")
         conn.commit()
