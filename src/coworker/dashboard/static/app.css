@@ -23,6 +23,9 @@
   --forest: #86b573;
   --brick: #d9725f;
   --sky: #8cc0ee;
+  --rose: #ee8f7d; /* brick red, light enough to read as small text */
+  --mint: #6fc7b8; /* with lilac, to tell five kinds of documents apart */
+  --lilac: #b9a8ea;
   --bark: #b98d63; /* tmux names */
   --claude: #d97757; /* what Claude says */
   --you: #ffffff; /* what the user says */
@@ -74,16 +77,23 @@ code { font-family: var(--mono); font-size: 0.92em; color: var(--ink-2); }
 .home-tab[aria-disabled="true"] { border-color: var(--line); background: none; }
 .home-tab[aria-disabled="true"] h2 { color: var(--ink-3); }
 #nav ul { list-style: none; margin: 0; padding: 0; }
-.nav-group { margin-bottom: 1.2rem; }
-.nav-group h2 { margin: 0 0 0.35rem 0.75rem; font-size: 0.76rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); }
+/* A tree, as in a file manager. First level: large, with a sign; a folder has a band behind it.
+   Second level: smaller, moved in, and hung on the line that comes down from its folder. */
+.nav-group { margin-bottom: 0.9rem; }
+.nav-group h2 { margin: 0; padding: 0.4rem 0.7rem; border-radius: 8px; background: var(--ocean-700); }
+#nav svg { flex: none; width: 1.1rem; height: 1.1rem; fill: none; stroke: var(--clay); stroke-width: 1.4; stroke-linejoin: round; }
 .nav-last { margin: auto 0 0; padding-top: 0.8rem; border-top: 1px solid var(--line); }
-.up, .brand { padding-left: 0.75rem; }
-#nav li a {
-  display: block; padding: 0.42rem 0.75rem; margin: 1px 0; border-radius: 8px;
-  color: var(--ink-2); text-decoration: none;
-}
-#nav li a:hover { color: var(--ink); }
-#nav li a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--ocean-600); }
+.up, .brand { padding-left: 0.7rem; }
+#nav li a { display: block; padding: 0.4rem 0.7rem; border-radius: 8px; color: var(--ink-2); text-decoration: none; }
+#nav h2, #nav .nav-group:not(:has(h2)) a { display: flex; align-items: center; gap: 0.55rem; font-size: 1.08rem; font-weight: 700; color: var(--ink); }
+#nav h2 + ul { margin-left: 1.2rem; }
+#nav h2 + ul li { position: relative; padding: 1px 0 1px 1.05rem; }
+#nav h2 + ul li a { padding: 0.28rem 0.6rem; font-size: 0.95rem; }
+#nav h2 + ul li::before { content: ""; position: absolute; left: 0; top: 0; width: 0.8rem; height: 50%; border: solid var(--line-strong); border-width: 0 0 1.5px 1.5px; }
+#nav h2 + ul li:not(:last-child)::after { content: ""; position: absolute; left: 0; top: 50%; bottom: 0; border-left: 1.5px solid var(--line-strong); }
+#nav h2 + ul li:last-child::before { border-bottom-left-radius: 6px; }
+#nav li a:hover { color: var(--ink); background: var(--ocean-700); }
+#nav li a[aria-current="page"] { color: var(--ink); font-weight: 600; background: var(--ocean-500); box-shadow: inset 3px 0 var(--clay); }
 
 #shell { min-width: 0; }
 #filters {
@@ -217,15 +227,52 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .live-spec b { font-weight: 500; font-family: var(--mono); font-size: 0.94em; color: var(--ink); }
 .spec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; font-size: 0.95rem; }
 .spec-head a { font-weight: 600; }
-.spec-line a { color: inherit; text-decoration-color: var(--line-strong); }
-.spec-line a:hover { color: var(--clay); }
-.spec-stage { padding: 0 0.5rem; border-radius: 1rem; background: rgba(217, 138, 58, 0.18); color: #eba75f; font-size: 0.8rem; font-weight: 600; }
+.spec-stage { --hue: #eba75f; padding: 0 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--hue) 16%, transparent); color: var(--hue); font-size: 0.8rem; font-weight: 600; }
+.spec-stage[data-stage="requirements"], .spec-stage[data-stage="design"], .spec-stage[data-stage="research"] { --hue: var(--lilac); }
+.spec-stage[data-stage="planned"] { --hue: var(--mint); }
+.spec-stage[data-stage="building"] { --hue: var(--sky); }
+.spec-stage[data-stage="testing"] { --hue: var(--crayon); }
+.spec-stage[data-stage="done"] { --hue: var(--forest); }
 .spec-stale { color: var(--crayon); font-size: 0.8rem; }
 .spec-none { color: var(--ink-2); }
-.live-spec .spec-blocking { color: #ee8f7d; } /* brick red, light enough to read on the panel */
-.spec-bar { margin: 0.2rem 0; }
-.spec-track { display: block; height: 0.3rem; margin-top: 0.1rem; border-radius: 1rem; background: var(--ocean-500); overflow: hidden; }
-.spec-track > i { display: block; height: 100%; border-radius: 1rem; background: var(--clay); }
+/* A tile per file. The color and the sign say which kind it is; the look of the edge says how the file stands. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.35rem; margin: 0.4rem 0; }
+.tiles-rules { grid-template-columns: repeat(auto-fit, minmax(8.8rem, 1fr)); }
+.tiles-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tiles-five > .tile { grid-column: span 2; }
+.tiles-five > .tile:nth-child(n + 4) { grid-column: span 3; }
+.tile { --hue: var(--ink-2); position: relative; min-width: 0; padding: 0.25rem 0.45rem 0.3rem; border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent); border-radius: 7px; background: color-mix(in srgb, var(--hue) 10%, transparent); text-decoration: none; }
+.tile-name { display: flex; align-items: center; gap: 0.3rem; color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
+.tile svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.live-spec .tile b { font-size: 1.1rem; line-height: 1.25; }
+a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 22%, transparent); }
+.tile[data-kind="claude"], .tile[data-kind="local"] { --hue: var(--crayon); }
+.tile[data-kind="prd"] { --hue: var(--sky); }
+.tile[data-kind="design"] { --hue: var(--lilac); }
+.tile[data-kind="impl-plan"] { --hue: var(--mint); }
+.tile[data-kind="test-plan"] { --hue: var(--forest); }
+.tile[data-kind="decision-history"] { --hue: #eba75f; }
+.tile.is-missing { --hue: var(--ink-2); border-style: dashed; background: none; }
+.live-spec .tile.is-missing b { color: var(--ink-3); font-size: 0.9rem; }
+.tile.is-stale::after { content: ""; position: absolute; top: 0.3rem; right: 0.3rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--crayon); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0; }
+.chip { --hue: #eba75f; padding: 0 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--hue) 14%, transparent); color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
+.live-spec .chip b { color: inherit; font-weight: 600; }
+.chip.is-done { --hue: var(--forest); }
+.chip.is-open { --hue: var(--crayon); }
+.chip.is-failed { --hue: var(--rose); }
+/* Tasks and tests: one stretch of the bar for each state, and the words in the same color. */
+.quest { margin-top: 0.4rem; }
+.quest-text { display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.82rem; }
+.quest-text .is-done { color: var(--forest); }
+.quest-text .is-doing { color: var(--sky); }
+.quest-text .is-failed { color: var(--rose); }
+.quest-bar { display: flex; gap: 2px; height: 0.5rem; margin-top: 0.15rem; border-radius: 1rem; overflow: hidden; }
+.quest-bar > i { flex: 1 1 0; min-width: 3px; background: var(--ocean-500); }
+.quest-bar > .is-done { background: var(--forest); }
+.quest-bar > .is-doing { background: var(--sky); }
+.quest-bar > .is-failed { background: var(--brick); }
+.quest-bar > .is-unmarked { background: repeating-linear-gradient(135deg, var(--ocean-500) 0 4px, var(--ocean-700) 4px 8px); }
 .live-sub { display: flex; justify-content: space-between; gap: 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 .live-nums { white-space: nowrap; }
@@ -292,6 +339,12 @@ q { quotes: "“" "”"; }
 .actions button:hover:not(:disabled) { border-color: var(--clay); }
 .actions button.danger:hover:not(:disabled) { border-color: var(--brick); color: var(--brick); }
 .actions button:disabled { opacity: 0.5; cursor: default; }
+.copy { background: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.1rem 0.55rem; font-size: 0.84rem; color: var(--ink-2); cursor: pointer; }
+.copy:hover { color: var(--ink); border-color: var(--clay); }
+.copy-field { position: fixed; top: 0; opacity: 0; }
+.resume code { overflow-wrap: anywhere; user-select: all; }
+/* A session that still runs is gone to, not resumed: its tmux place stands here instead. */
+td:has(.live-working, .live-waiting, .live-idle, .live-ready) > .copy { display: none; }
 .empty { padding: 1.2rem 0; color: var(--ink-2); }
 .graph { width: 100%; height: 70vh; border: 1px solid var(--line); background: var(--ocean-900); }
 
@@ -366,6 +419,10 @@ q { quotes: "“" "”"; }
   #nav ul { display: flex; gap: 0.2rem; }
   #nav li a { margin: 0; padding: 0.3rem 0.6rem; white-space: nowrap; }
   .nav-group { display: flex; align-items: center; margin: 0; }
+  #nav h2 + ul { margin: 0; }
+  #nav h2 + ul li { padding: 0; }
+  #nav h2 + ul li::before, #nav h2 + ul li:not(:last-child)::after { content: none; }
+  .up { flex: none; margin: 0; }
   .nav-last { padding: 0; border: 0; }
   #filters { position: static; padding: 0.6rem 1rem; }
   #main { padding: 1.4rem 1rem 4rem; }

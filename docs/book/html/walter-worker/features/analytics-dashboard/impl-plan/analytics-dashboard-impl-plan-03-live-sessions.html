@@ -47,7 +47,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The part is done when every task is marked done, every test of the <a href="../test-plan/analytics-dashboard-test-plan-live-sessions.html">test plan part</a> has passed, and the owner can see this feature&#x27;s own progress on the row of the session that builds it.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> are built, in this order, because <a class="id-ref" href="#IMPL-CH">IMPL-CH</a> and <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> show what <a class="id-ref" href="#IMPL-CG">IMPL-CG</a> reads. <a class="id-ref" href="#IMPL-CL">IMPL-CL</a> and <a class="id-ref" href="#IMPL-CM">IMPL-CM</a> do not depend on them. <a class="id-ref" href="#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="#IMPL-CO">IMPL-CO</a> follow the review of 2026-12-13. <a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is in another repository and can proceed in parallel.</p>
+<p><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> are built, in this order, because <a class="id-ref" href="#IMPL-CH">IMPL-CH</a> and <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> show what <a class="id-ref" href="#IMPL-CG">IMPL-CG</a> reads. <a class="id-ref" href="#IMPL-CL">IMPL-CL</a> and <a class="id-ref" href="#IMPL-CM">IMPL-CM</a> do not depend on them. <a class="id-ref" href="#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="#IMPL-CO">IMPL-CO</a> follow the review of 2026-12-13. <a class="id-ref" href="#IMPL-CP">IMPL-CP</a> changes the look of the row, <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> opens its files, and <a class="id-ref" href="#IMPL-CR">IMPL-CR</a> draws the left column as a tree. <a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is in another repository and can proceed in parallel.</p>
 <h3 id="IMPL-CA"><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> — The home page and the way back</h3>
 <p>The page at <code>/</code>, the dashboard at <code>/dashboard/</code>, the links the server adds to spec pages (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>.</p>
@@ -120,9 +120,24 @@
 <p>Status: done 2026-12-13 (PR #83)</p>
 <h3 id="IMPL-CO"><a class="id-ref" href="#IMPL-CO">IMPL-CO</a> — What the review and the browser tests of 2026-12-13 found in the code</h3>
 <p>Give spec pages an origin of their own (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CK">DSGN-CK</a>), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CJ">DSGN-CJ</a>), leave the question part of web addresses out (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CF">DSGN-CF</a>), tell questions about code from questions about the last step (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>), keep a hook&#x27;s newer event (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>), and raise the contrast of the spec panel (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>. Blocks: nothing.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>. Blocks: <a class="id-ref" href="#IMPL-CP">IMPL-CP</a>.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DA">TST-DA</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DD">TST-DD</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DK">TST-DK</a> pass.</p>
 <p>Status: done 2026-12-13 (PR #83)</p>
+<h3 id="IMPL-CP"><a class="id-ref" href="#IMPL-CP">IMPL-CP</a> — Tiles for the files and bars for the progress</h3>
+<p>Draw each file of a row as a tile with the color and the sign of its kind, show a missing file and an outdated page by the tile&#x27;s edge, put the rule files first and the progress last, split each bar by state, and say the tmux place in words (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CQ">DSGN-CQ</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>. Blocks: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CZ">TST-CZ</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DA">TST-DA</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DD">TST-DD</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DM">TST-DM</a> to <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DO">TST-DO</a> pass, and both views are looked at with real sessions.</p>
+<p>Status: done 2026-12-14 (PR #84)</p>
+<h3 id="IMPL-CQ"><a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> — The tiles open the files on the disk</h3>
+<p>Add the address <code>/local/&lt;name&gt;/</code>, which shows a rule file or a Markdown file below <code>docs</code> as a page, and link every tile to it (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CP">IMPL-CP</a>. Blocks: <a class="id-ref" href="#IMPL-CR">IMPL-CR</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CZ">TST-CZ</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DP">TST-DP</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DQ">TST-DQ</a> pass, and the files of real sessions are opened from the board.</p>
+<p>Status: done 2026-12-14 (PR #85)</p>
+<h3 id="IMPL-CR"><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> — The left column as a tree</h3>
+<p>Draw the groups as folders with a band and the pages below them on a line, smaller and moved in (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DR">TST-DR</a> pass, and the column is looked at in a wide and a narrow window.</p>
+<p>Status: done 2026-12-14 (PR #87)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -138,6 +153,21 @@
 <td>0.2</td>
 <td>2026-12-13</td>
 <td><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> done; <a class="id-ref" href="#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="#IMPL-CO">IMPL-CO</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CI">ARD-CI</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CP">IMPL-CP</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CJ">ARD-CJ</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CK">ARD-CK</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CL">ARD-CL</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

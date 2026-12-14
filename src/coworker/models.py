@@ -127,6 +127,12 @@ class ReferenceDoc(BaseModel):
     title: str
 
 
+class Named(BaseModel):
+    """A person with a role, or something the work depends on and what for."""
+    name: str
+    note: str = ""
+
+
 class FeatureConfig(BaseModel):
     # User-editable YAML lives on disk and may carry keys this model does not
     # know (e.g. llm_effort). Pydantic's default is extra="ignore", and because
@@ -142,7 +148,12 @@ class FeatureConfig(BaseModel):
     recommended_skills: list[str] = Field(default_factory=list)
     status: str = "active"
     created: str = ""
+    # The feature's one main issue, <owner>/<repo>#<number> (SDD ARD-DC).
+    tracker_issue: str = ""
     projects: list[FeatureProjectRef] = Field(default_factory=list)
+    # Given to every new session (SDD ARD-DD).
+    people: list[Named] = Field(default_factory=list)
+    dependencies: list[Named] = Field(default_factory=list)
     links: list[LinkRef] = Field(default_factory=list)
     decisions: list[Decision] = Field(default_factory=list)
     reference_docs: list[ReferenceDoc] = Field(default_factory=list)

@@ -340,7 +340,7 @@ class TestPageFiles:
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
-        assert main.index('href: site.specs }, "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
+        assert main.index('href: site.specs }, sign(SHEET), "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
 
     def test_a_figure_keeps_its_distance_from_the_next_column(self):
         # 16 sessions, last used "5 mo ago", read as "165 mo ago" when the two touched.
@@ -705,7 +705,7 @@ def test_a_live_session_names_its_feature(db, tmp_path, monkeypatch):
 
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     assert (by_id["a"]["spec"]["feature"], by_id["a"]["spec"]["stage"]) == ("old", "design")
-    assert by_id["a"]["rules"] == {"claude": 2, "local": None}
+    assert by_id["a"]["rules"] == {"claude": 2, "local": None, "folder": f"{tmp_path}/repo", "url": "/local/repo/"}
     assert by_id["c"]["spec"] is None
     _live_record(folder, "a", state="working", since=now - 9, last=now - 9, cwd="/p/alpha", spec=f"{base}/new")
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}

@@ -1,4 +1,4 @@
-"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DK).
+"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DR).
 
 A test looks at what the page shows and at what a click changes, not at the
 page's source. The figures expected here are counted by hand from the data in
@@ -10,7 +10,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import sqlite3
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -79,6 +81,31 @@ def test_the_left_column_leads_to_every_page(page, board):
         expect(page.locator("#nav [aria-current=page]")).to_have_text(label)
         expect(page).to_have_title(f"{label} · Coworker")
         expect(page.locator("#main h1")).to_be_visible()
+
+
+def test_the_left_column_is_drawn_as_a_tree(page, board):
+    """A group looks like a folder: larger, with a band; its pages are moved in below it and hang on a line (DSGN-CN)."""
+    go(page, board, "files", "Files")
+    page.wait_for_load_state("networkidle")  # the column is drawn again when the server has said what it offers
+    expect(page.locator("#nav h2")).to_have_text(["Session", "Analysis", "Insight"])
+    css = "(e, [part, name]) => getComputedStyle(e, part)[name]"
+
+    def size(at):
+        return float(at.evaluate(css, [None, "fontSize"]).removesuffix("px"))
+
+    def start(at):  # where its sign or its words begin
+        return at.evaluate("e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left }")
+
+    folder, pages = page.locator("#nav h2").nth(1), page.locator("#nav .nav-group").nth(2).locator("li")
+    overview = page.locator("#nav").get_by_role("link", name="Overview", exact=True)
+    assert size(folder) == size(overview) > size(pages.first.locator("a"))
+    assert start(folder) == start(overview) < start(pages.first.locator("a")) - 10  # one step to the right
+    assert folder.evaluate(css, [None, "backgroundColor"]) != "rgba(0, 0, 0, 0)"
+    assert pages.first.evaluate(css, ["::before", "borderLeftStyle"]) == "solid"
+    assert pages.first.evaluate(css, ["::after", "borderLeftStyle"]) == "solid"
+    assert pages.last.evaluate(css, ["::after", "content"]) == "none"  # the line ends at the last page
+    page.set_viewport_size({"width": 700, "height": 800})  # in one row there is no tree
+    assert {pages.first.evaluate(css, [part, "content"]) for part in ("::before", "::after")} == {"none"}
 
 
 def test_a_page_whose_data_fails_says_so(page, board):
@@ -155,14 +182,15 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     expect(live.locator("[data-live=prompts]")).to_have_text("4")  # 3 in the database and 1 since
     expect(live.locator("[data-live=tool_count]")).to_have_text("37")  # 35 and 2
     spec = live.locator(".live-spec")
-    for text in ("search", "building", "1 decisions", "0 confirmed, 1 not confirmed, 1 blocking", "tasks 1/3 done · 1 in progress",
-                 "tests 1/2 passed · 1 failed", "CLAUDE.md 3 · CLAUDE.local.md – lines"):
+    for text in ("search", "building", "1 decisions", "1 not confirmed", "1 blocking", "tasks 1/3 1 done 1 in progress 1 to do",
+                 "tests 1/2 1 passed 1 failed"):
         expect(spec).to_contain_text(text)
     spec.get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    item(page, "build search").get_by_role("link", name="tests", exact=True).click()
-    expect(page.locator("h1")).to_have_text("search test-plan")
+    with page.expect_popup() as opened:
+        item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
+    expect(opened.value.locator("h1")).to_have_text("Tests")
 
 
 def test_what_has_no_mark_is_not_shown_as_undone(page, board):
@@ -173,9 +201,72 @@ def test_what_has_no_mark_is_not_shown_as_undone(page, board):
     (spec / "decision-history" / "search-decision-history.md").unlink()
     board.live.put("alpha-1", name="first", spec=spec)
     go(page, board, "live")
-    for text in ("3 tasks, without a mark", "2 tests, without a result", "– decisions"):
-        expect(item(page, "first").locator(".live-spec")).to_contain_text(text)
-    expect(item(page, "first").locator(".spec-bar")).to_have_count(0)
+    spec = item(page, "first").locator(".live-spec")
+    for text in ("tasks – 3 without a mark", "tests – 2 without a result", "decision log none"):
+        expect(spec).to_contain_text(text)
+    expect(spec.locator(".chip", has_text="decisions")).to_have_count(0)
+    expect(spec.locator(".quest-bar .is-todo, .quest-bar .is-done")).to_have_count(0)
+
+
+def test_each_file_is_a_tile_of_its_own_look(page, board):
+    """The rule files come first, then the spec's files, then the two bars; no two kinds look alike (DSGN-CQ)."""
+    (board.repo / "docs/features/search/test-plan/search-test-plan.md").unlink()
+    page_of_plan = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
+    os.utime(page_of_plan, (1, page_of_plan.stat().st_mtime - 3600))
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    spec = item(page, "first").locator(".live-spec")
+    expect(spec.locator(".tile")).to_have_text(
+        ["CLAUDE.md 3", "CLAUDE.local.md none", "PRD 1", "design 7", "plan 13", "tests none", "decision log 5"])
+    expect(spec.locator(".tile.is-missing")).to_have_count(2)
+    expect(spec.locator(".tile.is-missing").first).to_have_css("border-top-style", "dashed")
+    expect(spec.locator(".tile.is-stale")).to_have_text(["plan 13"])
+    looks = spec.locator(".tile:not(.is-missing)").evaluate_all(
+        "els => els.map(e => getComputedStyle(e.querySelector('.tile-name')).color + e.querySelector('path').getAttribute('d'))")
+    colors = spec.locator(".tile:not(.is-missing) .tile-name").evaluate_all("els => els.map(e => getComputedStyle(e).color)")
+    assert len(set(looks)) == len(set(colors)) == 5
+    tops = [spec.locator(s).first.bounding_box()["y"] for s in (".tiles-rules", ".tiles-five", ".chips", ".quest")]
+    assert tops == sorted(tops)
+
+
+def test_each_tile_opens_the_file_on_the_disk(page, board):
+    """The Markdown file itself, also for the rule files and before any page is built (DSGN-CR)."""
+    for n in range(12):  # many parts, and a wide table, do not make the page wider than the window
+        (board.repo / f"docs/features/search/prd/search-prd-part-{n}.md").write_text("# Part\n")
+    prd = board.repo / "docs/features/search/prd/search-prd.md"
+    prd.write_text("# PRD\n\n" + "| a-long-column-name " * 40 + "|\n" + "|---" * 40 + "|\n")
+    shutil.rmtree(board.repo / "docs/book")
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    tiles = item(page, "first").locator("a.tile")
+    expect(tiles).to_have_count(6)  # all but CLAUDE.local.md, which does not exist
+    for tile in tiles.all():
+        path = tile.get_attribute("title").split("\n")[0]
+        with page.expect_popup() as opened:
+            tile.click()
+        expect(opened.value.locator("header code")).to_have_text(path)
+        first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
+        expect(opened.value.locator("h1")).to_have_text(first.lstrip("# "))
+        assert opened.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        opened.value.close()
+
+
+def test_the_bar_has_a_stretch_for_each_state(page, board):
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    tasks, tests = [item(page, "first").locator(".quest-bar").nth(i).locator("i") for i in (0, 1)]
+    expect(tasks).to_have_class(["is-done", "is-doing", "is-todo"])
+    expect(tests).to_have_class(["is-done", "is-failed"])
+    widths = [tasks.nth(i).bounding_box()["width"] for i in range(3)]
+    assert max(widths) - min(widths) < 1  # one task each
+
+
+def test_the_tmux_place_is_said_in_words(page, board):
+    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0")):
+        board.live.put(sid, name=f"in {sid}", tmux=at)
+    go(page, board, "live")
+    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · screen 2"), ("c", "tmux lab · window 3 screen 1")):
+        expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
 
 
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
@@ -246,13 +337,13 @@ def test_the_live_page_follows_the_sessions_without_a_reload(page, board):
 def test_the_spec_counts_follow_the_documents(page, board):
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
-    expect(item(page, "first")).to_contain_text("tasks 1/3 done")
+    expect(item(page, "first")).to_contain_text("tasks 1/3 1 done")
     expect(item(page, "first")).not_to_contain_text("pages out of date")
     built = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
     os.utime(built, (built.stat().st_atime, built.stat().st_mtime - 3600))
     plan = board.repo / "docs/features/search/impl-plan/search-impl-plan.md"
     plan.write_text(plan.read_text().replace("Status: todo", "Status: done 2026-12-02 (PR #2)"))
-    expect(item(page, "first")).to_contain_text("tasks 2/3 done")
+    expect(item(page, "first")).to_contain_text("tasks 2/3 2 done")
     expect(item(page, "first")).to_contain_text("pages out of date")
 
 
@@ -312,6 +403,46 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     first.click()
     page.get_by_role("button", name=re.compile("Full timeline")).click()
     expect(page.locator(".detail").first).to_contain_text("Edit")
+
+
+def test_a_session_gives_the_command_that_resumes_it(page, board):
+    """alpha-1 has a transcript, alpha-2 has none, and beta-1 is another agent's."""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    (place / "old-1.jsonl").write_text("{}\n")
+    command = f"cd {board.repo} && claude --resume alpha-1"
+    board.live.put("old-1", "idle")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    go(page, board, "sessions", "Session history")
+    table = page.locator("#main table").first
+    line = row(table, "Fix the login bug")
+    line.get_by_role("button", name="Copy resume").click()
+    expect(line.get_by_role("button", name="Copied")).to_be_visible()
+    assert page.evaluate("navigator.clipboard.readText()") == command
+    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(1)  # old-1 still runs
+    line.click()
+    expect(page.locator(".detail .resume code")).to_have_text(command)
+    line.click()
+    page.locator("#main tbody tr:not(.detail)").first.click()  # alpha-2, the newest
+    expect(page.locator(".detail .resume").first).to_contain_text("cannot be resumed")
+    beta = table.locator("tbody > tr:not(.detail)").filter(has_text="opencode")
+    beta.click()
+    expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
+    expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+
+
+def test_the_command_is_copied_without_a_clipboard_object(page, board):
+    """Over plain HTTP from another machine the browser gives the page no clipboard."""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    page.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: undefined });"
+                         "document.addEventListener('copy', () => { window.copied = String(document.activeElement.value); });")
+    go(page, board, "sessions", "Session history")
+    page.get_by_role("button", name="Copy resume").click()
+    expect(page.get_by_role("button", name="Copied")).to_be_visible()
+    assert page.evaluate("window.copied") == f"cd {board.repo} && claude --resume alpha-1"
 
 
 def test_a_column_keeps_the_width_it_is_dragged_to(page, board):

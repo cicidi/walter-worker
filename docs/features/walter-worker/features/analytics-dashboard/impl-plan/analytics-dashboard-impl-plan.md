@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-CO are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
+IMPL-CA to IMPL-CR are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
 
 ## Global Constraints
 
@@ -33,17 +33,17 @@ Depends on: the analytics listener's database. Blocks: IMPL-B, IMPL-C, IMPL-D.
 
 Verify: `tests/python/test_cli.py` `test_the_default_host_is_loopback` and `test_an_explicit_host_is_honoured_and_warned_about` pass.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-B — Read interface
 
 The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C).
 
-Depends on: IMPL-A. Blocks: IMPL-D.
+Depends on: IMPL-A. Blocks: IMPL-D, IMPL-E.
 
 Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-C — Write interface
 
@@ -53,17 +53,27 @@ Depends on: IMPL-A. Blocks: IMPL-D.
 
 Verify: `tests/python/test_dashboard.py` `test_a_bare_post_is_refused` passes.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-D — Front end
 
 The static pages with their filters, session view, and error panels (DSGN-B). The first front end was replaced later; its pages are those of DSGN-CN.
 
-Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: IMPL-E.
 
 Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it checks that every POST in the page's script carries the header. `tests/browser/` passes (IMPL-CN).
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
+
+## IMPL-E — Resume command
+
+The command that continues a past session, on its opened row and as a button in the Session history (DSGN-I). The code is `src/coworker/dashboard/resume.py`, read by `/api/v2/sessions` and `/api/v2/sessions/{id}/resume`.
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_the_command_that_resumes_it` and `test_the_command_is_copied_without_a_clipboard_object` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14 (PR #86)
 
 ## Change Log
 
@@ -74,3 +84,4 @@ Status: done 2026-11-24
 | 0.3 | 2026-11-24 | Review fixes: IMPL-C blocks IMPL-D; the JavaScript header test moved to IMPL-D; session detail tests added to IMPL-B; blocking QUES-G and QUES-H named in Acceptance Criteria (ARD-E) |
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
+| 0.6 | 2026-12-14 | IMPL-E added |

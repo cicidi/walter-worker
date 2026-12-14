@@ -16,7 +16,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import live, queries, queries_memory_roi, queries_v2
+from . import live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
@@ -649,6 +649,11 @@ def api_v2_sessions_live():
     return live.live_sessions()
 
 
+@app.get("/api/v2/sessions/{session_id}/resume")
+def api_v2_session_resume(session_id: str):
+    return queries_v2.session_resume(session_id)
+
+
 @app.get("/api/v2/tools")
 def api_v2_tools(f: queries_v2.Filters = V2Filters):
     return queries_v2.tools(f)
@@ -828,6 +833,18 @@ async def checkout_page(name: str, path: str, request: Request):
         page = Path(response.path).read_text(encoding="utf-8", errors="replace")
         return HTMLResponse(with_site_bar(page, name), headers=SPEC_HEADERS)
     return response
+
+
+@app.get("/local/{name}/{path:path}", include_in_schema=False)
+def local_file(name: str, path: str):
+    """A rule file or a document of the checkout a session works in, as it is on the disk now (DSGN-CR)."""
+    if name not in live.checkouts:
+        live.live_sessions()
+    checkout = live.checkouts.get(name)
+    file = local_files.find(checkout, path) if checkout else None
+    if not file:
+        raise HTTPException(status_code=404)
+    return HTMLResponse(local_files.page(file), headers=local_files.HEADERS)
 
 
 mount_specs(app, web_dir())

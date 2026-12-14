@@ -244,13 +244,16 @@ def _work(edited: str | None, cwd: str | None) -> dict:
         spec, rules, checkout = spec_progress.of_session(edited, cwd)
     except OSError:
         return {"spec": None, "rules": {}}  # a document was removed while it was being read
+    name = _checkout_name(checkout) if checkout else ""
+    # A tile leads to the file on the disk, and the feature's name to its built pages, when there are any.
+    local = f"/local/{quote(name)}/" if name else None
     if spec and spec.get("documents"):
-        name = _checkout_name(checkout)
-        documents = [{"type": d["type"], "lines": d["lines"],
-                      "url": f"/checkouts/{quote(name)}/{quote(d['page'])}" if name and d["page"] else None}
-                     for d in spec["documents"]]
-        spec = {**spec, "documents": documents, "url": next((d["url"] for d in documents if d["url"]), None)}
-    return {"spec": spec, "rules": rules}
+        documents = [{"type": d["type"], "lines": d["lines"], "stale": d["stale"], "path": str(checkout / d["file"]),
+                      "url": local + quote(d["file"]) if local else None} for d in spec["documents"]]
+        built = next((d["page"] for d in spec["documents"] if d["page"]), None)
+        spec = {**spec, "documents": documents,
+                "url": f"/checkouts/{quote(name)}/{quote(built)}" if name and built else documents[0]["url"]}
+    return {"spec": spec, "rules": {**rules, "folder": str(checkout) if checkout else None, "url": local}}
 
 
 def live_sessions(now: float | None = None) -> dict:

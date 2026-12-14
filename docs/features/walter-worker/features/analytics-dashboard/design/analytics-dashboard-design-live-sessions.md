@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CT in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CV in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
@@ -89,7 +89,8 @@ The board has two views, chosen with two buttons above it and remembered in the 
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
-| tmux window | brown |
+| tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
+| Feature, files, and progress | DSGN-CQ |
 | What Claude said last | clay |
 | What the user said last | white |
 | Context, turn, and tool calls | dimmed |
@@ -144,7 +145,7 @@ The server reads the documents of the spec folder each time it is asked and some
 | Tests | `test-plan` | Rows or headings with a `TST-` identifier, without those whose result says not applicable |
 | Passed and failed | the same rows | Rows whose Result says pass or fail (DSGN-CL) |
 
-A task or a test without a mark is counted as having none, and the row says so: "12 tasks, none marked" is not the same as "0 of 12 done". The row then has no bar, and a feature without a decision history has a dash in place of the number. This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
+A task or a test without a mark is counted as having none, and the row says so: "12 without a mark" is not the same as "0 of 12 done". The row then gives no score and its bar is striped, and a feature without a decision history gives no number of decisions. This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
 
 The stage is the first row of this table that applies.
 
@@ -162,11 +163,11 @@ A research feature has no such tasks or tests; its stage is "research". This imp
 
 ## DSGN-CK — The link to the spec pages
 
-The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The document counts on the row link to that document's page. The pages at `/specs/` stay as they are: they show each project's main checkout.
+The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
 
 A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
-When a document was changed after its page was built, the row says "pages out of date". A checkout with no built pages gives the name without a link. This implements PRD-CO and the last part of PRD-CP.
+When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
 
 ## DSGN-CL — What the SDD skills write
 
@@ -217,6 +218,8 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
+The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. The open page has a lighter ground and an orange edge. A group cannot be folded, because all eleven pages fit into the window. In a narrow window the column becomes one row, without the lines.
+
 Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements PRD-CQ and PRD-CR.
 
 ## DSGN-CO — The Tools and skills page
@@ -239,9 +242,37 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
+## DSGN-CQ — Files as tiles, progress as bars
+
+A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
+
+| Kind of file | Color | Sign |
+|---|---|---|
+| `CLAUDE.md`, `CLAUDE.local.md` | yellow | shield; the local one with a mark in it |
+| PRD, proposal | blue | target |
+| design, synthesis | lilac | pen |
+| implementation plan, monitoring plan | mint | checklist |
+| test plan, verification | green | flask |
+| decision log, judgment log | orange | signpost |
+
+How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.
+
+Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
+
+## DSGN-CR — The tiles open the files on the disk
+
+A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.md`, `CLAUDE.local.md`, and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+
+A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
+
+The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with DSGN-CA to DSGN-CO |
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
+| 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
+| 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CN: the left column is a tree (ARD-CL) |

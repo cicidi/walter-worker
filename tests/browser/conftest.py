@@ -158,7 +158,7 @@ def _fill_checkout(repo: Path) -> None:
         page = repo / "docs/book/html/search" / kind / f"search-{kind}.html"
         page.parent.mkdir(parents=True)
         page.write_text(f"<html><body><h1>search {kind}</h1></body></html>")
-    (repo / "CLAUDE.md").write_text("one\ntwo\nthree\n")
+    (repo / "CLAUDE.md").write_text("# Rules\ntwo\nthree\n")
     (repo / ".git").mkdir()
 
 
@@ -174,7 +174,7 @@ class Live:
         record = {"state": {"busy": "working"}.get(status, status), "since": now - 60, "last": now - 10, "turn": now - 60,
                   "prompts": 1, "tools": 2, "cwd": str(self.repo), "ready": "", "reply": "", **fields}
         (self.folder / sid).write_text("".join(f"{k}={v}\n" for k, v in record.items()), encoding="utf-8")
-        self.alive[sid] = {"status": status, "pid": 1, "name": name or sid, "tmux": "main", "cwd": record["cwd"]}
+        self.alive[sid] = {"status": status, "pid": 1, "name": name or sid, "tmux": fields.get("tmux", "main"), "cwd": record["cwd"]}
 
     def close(self, sid: str) -> None:
         del self.alive[sid]

@@ -43,13 +43,85 @@
 <p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin; the server checks neither the <code>Host</code> header nor the WebSocket <code>Origin</code> header (<a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <h3 id="design">Design</h3>
 <h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
-<p><code>coworker analytics dashboard [--port 8080] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
+<p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
-<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, a time range, a project, a feature, and an AI tool, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview loads once and does not refresh itself, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not met there (<a class="id-ref" href="#QUES-CJ">QUES-CJ</a>). The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>). The page never opens the WebSocket at <code>/ws</code>.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
 <h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The main ones are listed here. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Page</th>
+<th>Returns</th>
+</tr></thead><tbody>
+<tr>
+<td><code>/api/v2/filters</code></td>
+<td>the filter bar</td>
+<td>The agents, models, and projects there are, with their number of sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/pulse</code> (filters)</td>
+<td>Overview</td>
+<td>Totals, sessions, prompts and tool calls per day, the hours of the week, and the latest sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/friction</code> (filters), <code>/api/v2/friction/tool?tool=</code> (filters)</td>
+<td>Overview, Insights, Tools and skills</td>
+<td>Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls</td>
+</tr>
+<tr>
+<td><code>/api/v2/adoption</code> (filters), <code>/api/v2/adoption/sessions?key=</code> (filters)</td>
+<td>Overview, Insights</td>
+<td>How often each feature of the agent is used, and the sessions that used one</td>
+</tr>
+<tr>
+<td><code>/api/v2/prompts</code>, <code>/api/v2/shape</code>, <code>/api/v2/cost</code> (filters)</td>
+<td>Insights</td>
+<td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
+<td>Session history</td>
+<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/live</code></td>
+<td>Live, Session history</td>
+<td>The running sessions and their states (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/{id}/resume</code></td>
+<td>an opened session</td>
+<td>The command that resumes it, or the reason there is none (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/tools</code>, <code>/api/v2/files</code>, <code>/api/v2/projects</code> (filters)</td>
+<td>Tools and skills, Files, Projects</td>
+<td>Use of each tool and skill; reads and writes of each file; totals of each project</td>
+</tr>
+<tr>
+<td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
+<td>Memory</td>
+<td>What the memory work stores and whether it is used; the stored lessons</td>
+</tr>
+<tr>
+<td><code>/api/v2/rules</code></td>
+<td>Rules</td>
+<td>The standing rules and the path of their file</td>
+</tr>
+<tr>
+<td><code>/api/v2/health</code></td>
+<td>Data health</td>
+<td>For how many sessions each field is recorded</td>
+</tr>
+<tr>
+<td><code>/api/v2/site</code></td>
+<td>the left column</td>
+<td>Whether there are spec pages to link to</td>
+</tr>
+</tbody></table></div>
+<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Returns</th>
@@ -71,11 +143,15 @@
 <td>Messages, tool calls, and file operations merged in time order</td>
 </tr>
 <tr>
+<td><code>/api/sessions/{id}/messages</code>, <code>/api/activity</code>, <code>/api/tool-sessions</code>, <code>/api/skill-sessions</code></td>
+<td>One session&#x27;s messages; activity per day; the sessions that used a tool or a skill</td>
+</tr>
+<tr>
 <td><code>/api/tools</code>, <code>/api/tool-detail</code></td>
 <td>Calls, average duration, and longest duration per tool; <code>/api/tool-detail</code> also gives each tool&#x27;s type, server name, and session count</td>
 </tr>
 <tr>
-<td><code>/api/files</code>, <code>/api/top-files</code>, <code>/api/file-stats</code>, <code>/api/file-detail</code></td>
+<td><code>/api/files</code>, <code>/api/top-files</code>, <code>/api/file-stats</code>, <code>/api/file-summary</code>, <code>/api/file-detail</code></td>
 <td>File activity</td>
 </tr>
 <tr>
@@ -128,13 +204,18 @@
 <td><code>POST /api/memory/reset-circuit</code></td>
 <td>Resets the memory circuit breaker</td>
 </tr>
+<tr>
+<td>`POST /api/v2/rules/{id}?enabled=true\</td>
+<td>false`</td>
+<td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
+</tr>
 </tbody></table></div>
-<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403. <code>POST /api/v2/rules/{id}</code> switches a standing rule on or off and needs the header too. From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two and for the DNS rebinding attack, which the header does not stop (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
+<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two and for the DNS rebinding attack, which the header does not stop (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
 <h4 id="DSGN-E"><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Token and cost columns exist in the database, but no importer fills them at <code>a0f4ce0</code>. Session duration is filled only for sessions imported from hook directories. The page shows these missing figures as zero, not as missing: the columns default to 0 (<code>db.py:86-92</code>), the queries wrap sums in <code>COALESCE(..., 0)</code> (<code>queries_analytics.py</code> <code>query_cost_analytics</code> and <code>query_models</code>, <code>queries.py</code> <code>query_projects</code>), and the Health page then shows &quot;Total Cost $0.0000&quot; and &quot;Total Tokens 0&quot; (<code>dashboard.js:600-601</code>). <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> is therefore not met (<a class="id-ref" href="#QUES-C">QUES-C</a>). The <code>cost</code> column is an integer column, so a fractional dollar amount would be cut to a whole number once an importer fills it (<a class="id-ref" href="#QUES-C">QUES-C</a>).</p>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. The Session history shows such a cost as &quot;–&quot;, and Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>). Whether every page of today keeps missing apart from zero has not been checked, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> stays open (<a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a>). The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <h4 id="session-page">Session page</h4>
 <p><a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a> implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>. They are in the part <a href="analytics-dashboard-design-session-page.html">Session page</a>.</p>
-<p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CP">DSGN-CP</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>.</p>
+<p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -247,7 +328,7 @@
 <tr>
 <td id="QUES-C"><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3).</td>
+<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Open: every page has to keep missing apart from zero.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -517,6 +598,11 @@
 <td>0.6</td>
 <td>2026-12-13</td>
 <td>Review fixes: pages, write actions, and login described as they are now; <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-P">QUES-P</a>, and <a class="id-ref" href="#QUES-R">QUES-R</a> closed; <a class="id-ref" href="#QUES-CH">QUES-CH</a> to <a class="id-ref" href="#QUES-CJ">QUES-CJ</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
 </tr>
 </tbody></table></div>
       </div>

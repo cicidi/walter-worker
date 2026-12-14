@@ -31,11 +31,11 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-A — Starting the server
 
-`coworker analytics dashboard [--port 8080] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (ARD-N). This implements PRD-A.
+`coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (ARD-N). This implements PRD-A.
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn--the-look-and-the-left-column). Four filters, a time range, a project, a feature, and an AI tool, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements PRD-B.
+The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn--the-look-and-the-left-column). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements PRD-B.
 
 The Overview loads once and does not refresh itself, so PRD-F is not met there (QUES-CJ). The Live page follows the sessions (DSGN-CB). The page never opens the WebSocket at `/ws`.
 
@@ -43,7 +43,25 @@ Clicking a row of the Session history opens that session's figures, prompts, and
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The main ones are listed here. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+
+| Endpoint | Page | Returns |
+|---|---|---|
+| `/api/v2/filters` | the filter bar | The agents, models, and projects there are, with their number of sessions |
+| `/api/v2/pulse` (filters) | Overview | Totals, sessions, prompts and tool calls per day, the hours of the week, and the latest sessions |
+| `/api/v2/friction` (filters), `/api/v2/friction/tool?tool=` (filters) | Overview, Insights, Tools and skills | Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls |
+| `/api/v2/adoption` (filters), `/api/v2/adoption/sessions?key=` (filters) | Overview, Insights | How often each feature of the agent is used, and the sessions that used one |
+| `/api/v2/prompts`, `/api/v2/shape`, `/api/v2/cost` (filters) | Insights | The user's prompts and corrections; the length of sessions; tokens and cost per model and day |
+| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, opening prompt, and resume command; at most 200 at once |
+| `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
+| `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
+| `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
+| `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/rules` | Rules | The standing rules and the path of their file |
+| `/api/v2/health` | Data health | For how many sessions each field is recorded |
+| `/api/v2/site` | the left column | Whether there are spec pages to link to |
+
+The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
 |---|---|
@@ -51,8 +69,9 @@ All read endpoints are `GET` under `/api/`. The main ones are listed here. The f
 | `/api/sessions?limit=50` | Sessions with their statistics |
 | `/api/sessions/{id}` | One session's messages, tool calls, file operations, summary, and statistics |
 | `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order |
+| `/api/sessions/{id}/messages`, `/api/activity`, `/api/tool-sessions`, `/api/skill-sessions` | One session's messages; activity per day; the sessions that used a tool or a skill |
 | `/api/tools`, `/api/tool-detail` | Calls, average duration, and longest duration per tool; `/api/tool-detail` also gives each tool's type, server name, and session count |
-| `/api/files`, `/api/top-files`, `/api/file-stats`, `/api/file-detail` | File activity |
+| `/api/files`, `/api/top-files`, `/api/file-stats`, `/api/file-summary`, `/api/file-detail` | File activity |
 | `/api/skills`, `/api/skill-detail`, `/api/skill-timeline`, `/api/skill-session-ids`, `/api/skill-mentions` | Skill usage |
 | `/api/knowledge`, `/api/knowledge/{id}/sessions`, `/api/features`, `/api/projects`, `/api/hotspots`, `/api/daily-sessions` | Knowledge cards, features, projects, the most frequently modified files, and daily session counts |
 | `/api/cost-analytics`, `/api/models`, `/api/model-usage`, `/api/efficiency` | Cost and model figures |
@@ -72,18 +91,19 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/memory/refresh-snapshot` | Rewrites the memory snapshot in `~/CLAUDE.local.md`; 500 on failure |
 | `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
+| `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
 
-Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403. `POST /api/v2/rules/{id}` switches a standing rule on or off and needs the header too. From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (QUES-F). This implements PRD-D, except for those two and for the DNS rebinding attack, which the header does not stop (QUES-G).
+Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (QUES-F). This implements PRD-D, except for those two and for the DNS rebinding attack, which the header does not stop (QUES-G).
 
 ### DSGN-E — Figures without data
 
-Token and cost columns exist in the database, but no importer fills them at `a0f4ce0`. Session duration is filled only for sessions imported from hook directories. The page shows these missing figures as zero, not as missing: the columns default to 0 (`db.py:86-92`), the queries wrap sums in `COALESCE(..., 0)` (`queries_analytics.py` `query_cost_analytics` and `query_models`, `queries.py` `query_projects`), and the Health page then shows "Total Cost $0.0000" and "Total Tokens 0" (`dashboard.js:600-601`). PRD-E is therefore not met (QUES-C). The `cost` column is an integer column, so a fractional dollar amount would be cut to a whole number once an importer fills it (QUES-C).
+Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. The columns in the database default to 0, so a 0 there can mean "not recorded". The Session history shows such a cost as "–", and Data health gives the share of sessions that have each figure (`/api/v2/health`). The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`). Whether every page of today keeps missing apart from zero has not been checked, so PRD-E stays open (QUES-C, TST-E). The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
 
 ### Session page
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CP are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
+DSGN-CA to DSGN-CR are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -135,7 +155,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 |---|---|---|---|---|
 | QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
 | QUES-B | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
-| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). | cicidi | no |
+| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (DSGN-E). Open: every page has to keep missing apart from zero. | cicidi | no |
 | QUES-D | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Found in the code at `a0f4ce0`. | cicidi | no |
 | QUES-E | The `dashboard` skill documents options the command does not have. Update the skill? | Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
 | QUES-F | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Approve and reject are on the Evolution page since the page was rebuilt. The other two still have no control (read at `ac18924`). | cicidi | no |
@@ -192,3 +212,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.4 | 2026-12-12 | Session page part linked (DSGN-F to DSGN-L); QUES-K to QUES-S added, QUES-K blocking (ARD-G to ARD-M) |
 | 0.5 | 2026-12-13 | Linked the part on live sessions; QUES-O answered; QUES-CA to QUES-CG added |
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
+| 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |

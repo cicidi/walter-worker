@@ -63,44 +63,60 @@
 <th>Requirement</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="PRD-A"><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
 <td>A feature has a kebab-case name (lowercase letters and digits joined by single hyphens). Every command rejects any other name with a clear error and a non-zero exit status.</td>
 </tr>
 <tr>
-<td><strong id="PRD-B"><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
 <td>A feature&#x27;s record is stored once per machine and shared by every project. It holds a description, the projects in scope with a role and branches each, links, decisions, and reference documents.</td>
 </tr>
 <tr>
-<td><strong id="PRD-C"><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
 <td><code>create</code> records a new feature and scaffolds its documentation folders in the current project. Creating a name that exists reports it and changes nothing.</td>
 </tr>
 <tr>
-<td><strong id="PRD-D"><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
 <td><code>start</code> creates the feature if needed, adds the current project to its scope, and activates it, in one command.</td>
 </tr>
 <tr>
-<td><strong id="PRD-E"><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
 <td><code>activate</code> makes a feature the only active feature of one project, by writing its context block into that project&#x27;s <code>CLAUDE.local.md</code>. <code>deactivate</code> removes the block. Text outside the block is never changed.</td>
 </tr>
 <tr>
-<td><strong id="PRD-F"><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
 <td><code>edit</code> adds projects, links, decisions, and reference documents, changes the description, or archives the feature. Every option given in one command takes effect, or none does.</td>
 </tr>
 <tr>
-<td><strong id="PRD-G"><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
+<td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
 <td><code>list</code> and <code>show</code> display features without changing anything.</td>
 </tr>
 <tr>
-<td><strong id="PRD-H"><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
+<td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
 <td><code>remove</code> asks for confirmation, deletes the record, removes the feature&#x27;s block from every project in the project catalog (the list kept by <code>coworker project</code>) that has it, and keeps the documentation folders.</td>
 </tr>
 <tr>
-<td><strong id="PRD-I"><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
 <td>Records, markers, and commands from the old &quot;initiative&quot; name keep working until they are removed after 0.2.0; <code>coworker upgrade</code> migrates old markers in the known instruction files.</td>
 </tr>
 <tr>
-<td><strong id="PRD-J"><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
+<td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
 <td>A command that changes <code>CLAUDE.local.md</code> in a project other than the current one takes a backup first.</td>
+</tr>
+<tr>
+<td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
+<td>Claude cannot change files or commit in a checkout that has no feature. The refusal says how to give it one.</td>
+</tr>
+<tr>
+<td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
+<td>A new session is given its feature&#x27;s latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes.</td>
+</tr>
+<tr>
+<td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
+<td>An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first.</td>
+</tr>
+<tr>
+<td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
+<td>A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions.</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -133,13 +149,23 @@
 <td>2026-12-07</td>
 <td><a class="id-ref" href="#PRD-I">PRD-I</a>: marker migration and removal point (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>)</td>
 </tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-K">PRD-K</a> to <a class="id-ref" href="#PRD-M">PRD-M</a>: the feature gate and the handoff (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-G">ARD-G</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-N">PRD-N</a>: the fixed facts (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-H">ARD-H</a>)</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../../core-cli/decision-history/core-cli-decision-history.html"><span class="label">Previous</span>Core CLI — Decision History</a><a class="next" href="../design/feature-system-design.html"><span class="label">Next</span>Feature System — Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>
