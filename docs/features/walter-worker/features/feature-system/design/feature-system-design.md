@@ -92,6 +92,8 @@ Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.
 
 The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
 
+The session start hook saves the process id and start time of Claude in the session's `process` file. `sweep` takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.
+
 The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
 `redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`.
@@ -174,3 +176,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.6 | 2026-12-14 | DSGN-I: the fixed facts, one name for notes (ARD-H) |
 | 0.7 | 2026-12-14 | DSGN-H: the first handoff opens the main issue; DSGN-I: other checkouts (ARD-H) |
 | 0.8 | 2026-12-14 | DSGN-I: the folder of the worktrees and a removed worktree keep the name of the repository |
+| 0.9 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |

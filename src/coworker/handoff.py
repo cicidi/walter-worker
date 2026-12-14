@@ -19,7 +19,7 @@ import re
 import subprocess
 import time
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
 
 from .config import FEATURE_NAME_RE, load_feature, save_feature
@@ -182,6 +182,16 @@ def show(feature: str, root: str, session: str = "", budget: float = 5) -> str:
     """The text a session is given about the feature's last handoff. "" when there is none."""
     if not FEATURE_NAME_RE.match(feature):
         return ""
+    late = [s for s, rows in owed() if any(r["feature"] == feature for r in rows)]
+    text = _last(feature, root, session, budget)
+    if late:
+        text = (f"Session {', '.join(late)} worked on {feature} and ended without a handoff. One is being written now "
+                f"and is not below. Before you continue that work, wait a minute and run: coworker handoff show {feature}"
+                f" -p {root}\n{text}")
+    return text
+
+
+def _last(feature: str, root: str, session: str, budget: float) -> str:
     end = time.monotonic() + budget
     cache = _home("handoff", f"{feature}.json")
     saved_on = ""
@@ -387,12 +397,29 @@ def _auto_one(feature: str, rows: list[dict], session: str, transcript: str, llm
                stdin=compose(feature, rows, session, data)).strip()
 
 
-def sweep(limit: int = 3, now: float | None = None) -> list[str]:
-    """Write the handoffs of sessions that were killed: changed something, and silent for a day."""
-    now = now or datetime.now(timezone.utc).timestamp()
-    done = []
+def _running(folder: Path) -> bool | None:
+    """Whether the session's Claude process is still there. None when the session has no record of it."""
+    try:
+        pid, started = (folder / "process").read_text(encoding="utf-8").split(maxsplit=1)
+        r = subprocess.run(["ps", "-o", "stat=,lstart=", "-p", str(int(pid))], capture_output=True, text=True,
+                           timeout=5, env={**os.environ, "LC_ALL": "C"})
+        if not r.stdout.strip():
+            return False
+        stat, now = r.stdout.split(maxsplit=1)
+        # The number can belong to a new process by now. ps works the start time out from
+        # the clock, so it moves a little when the clock is corrected.
+        apart = time.mktime(time.strptime(now.strip())) - time.mktime(time.strptime(started.strip()))
+        return not stat.startswith("Z") and abs(apart) <= 60
+    except (OSError, ValueError, subprocess.TimeoutExpired):
+        return None
+
+
+def owed(limit: int = 3, now: float | None = None) -> list[tuple[str, list[dict]]]:
+    """Sessions that changed something, ended without a handoff and have none yet, latest first."""
+    now = now or time.time()
+    found = []
     for log in sorted(_home("analytics", "sessions").glob("*/edits.jsonl"), key=os.path.getmtime, reverse=True):
-        if len(done) >= limit or now - log.stat().st_mtime > FORGET_AFTER:
+        if len(found) >= limit or now - log.stat().st_mtime > FORGET_AFTER:
             break
         rows = read_edits(log.parent)
         if not rows:
@@ -403,7 +430,15 @@ def sweep(limit: int = 3, now: float | None = None) -> list[str]:
         except (OSError, ValueError):
             pass
         transcript = rows[-1]["transcript"]
-        if not os.path.isfile(transcript) or now - os.path.getmtime(transcript) < KILLED_AFTER:
+        if not os.path.isfile(transcript):
             continue
-        done.append(f"{log.parent.name}: " + "; ".join(auto(log.parent.name, transcript)))
-    return done
+        running = _running(log.parent)
+        if running or (running is None and now - os.path.getmtime(transcript) < KILLED_AFTER):
+            continue
+        found.append((log.parent.name, rows))
+    return found
+
+
+def sweep(limit: int = 3, now: float | None = None) -> list[str]:
+    """Write the handoffs of sessions that were killed."""
+    return [f"{session}: " + "; ".join(auto(session, rows[-1]["transcript"])) for session, rows in owed(limit, now)]

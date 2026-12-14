@@ -110,6 +110,7 @@
 <p><code>COWORKER_FEATURE_GATE=off</code> turns the gate off for one session. The auto-worker and <code>coworker memory validate</code> set it, because nobody is there to answer.</p>
 <h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — The handoff</h4>
 <p>The rules are PIPE-H-L in the same part. <code>coworker handoff show</code> prints what a new session reads, <code>auto</code> writes the handoff a closed session owes, and <code>sweep</code> does so for killed sessions. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a>.</p>
+<p>The session start hook saves the process id and start time of Claude in the session&#x27;s <code>process</code> file. <code>sweep</code> takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.</p>
 <p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With two or more matches nothing is written. With none, <code>auto</code> opens <code>[&lt;name&gt;] feature</code> and stores its number in the record.</p>
 <p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>.</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
@@ -309,6 +310,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the folder of the worktrees and a removed worktree keep the name of the repository</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a killed session is known by its process, not by a day of silence</td>
 </tr>
 </tbody></table></div>
       </div>

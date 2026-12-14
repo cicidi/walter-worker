@@ -32,6 +32,14 @@ _context() {
   [ -f "$HOME/.coworker/analytics/sessions/sess1/session.yaml" ]
 }
 
+@test "keeps the process that started it, and not a shell" {
+  _run_hook "$PROJ"
+  read -r pid started < "$HOME/.coworker/analytics/sessions/sess1/process"
+  [[ "$pid" =~ ^[0-9]+$ ]]
+  [ -n "$started" ]
+  [[ ! "$(ps -o comm= -p "$pid")" =~ ^-?(ba|z|da|k|fi)?sh$ ]]
+}
+
 @test "asks for a feature when the folder has no CLAUDE.local.md" {
   _run_hook "$PROJ"
   ctx="$(_context)"
