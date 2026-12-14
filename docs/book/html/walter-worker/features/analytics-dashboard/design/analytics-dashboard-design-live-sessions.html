@@ -601,7 +601,7 @@
 <td>Those without a decision: 135. The 67 that expired after 30 days are folded below them</td>
 </tr>
 </tbody></table></div>
-<p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps (<a href="../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
+<p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds (<a href="../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
 <p>The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
 <p><code>graph.html</code> draws <code>GET /api/graph</code> on a canvas, without a library. The Evolution page opens it in a frame.</p>
@@ -898,6 +898,11 @@
 <td>0.27</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a>: a resumed session keeps the cost of its earlier runs</td>
+</tr>
+<tr>
+<td>0.29</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CU">DSGN-CU</a>: what an approved draft says</td>
 </tr>
 </tbody></table></div>
       </div>
