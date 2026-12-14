@@ -25,6 +25,7 @@ Each case names the requirement from the [PRD](../prd/analytics-listener-prd.md)
 | **TST-H** | PRD-H | A directory whose session id is in the database and that is older than 30 days is pruned; a recent one and one the database never saw are kept. No test checks that the directory itself was imported (QUES-K) | `tests/python/test_curator.py` `test_an_imported_old_session_is_pruned`, `test_an_imported_recent_session_is_kept`, `test_a_session_the_database_never_saw_is_kept` |
 | **TST-I** | PRD-D | A transcript whose typed prompt is a plain string stores that prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_typed_prompt_string`, `test_import_claude_jsonl_typed_prompt_without_prompt_source` |
 | **TST-J** | PRD-A | A newline in a payload field and parallel tool calls give valid lines with unique numbers; no test sends a non-JSON payload or a null duration | `tests/analytics/test_hooks.py` `test_tool_id_with_newline_keeps_fields_in_place`, `test_parallel_tool_calls_get_valid_unique_seqs` |
+| **TST-K** | PRD-D | The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored | `tests/python/test_auto_import.py` `test_the_end_of_a_session_catches_up_on_interrupted_turns`, `test_a_session_in_which_nothing_happened_is_not_stored`, `test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing`; `tests/hooks/on-session-end.bats` |
 
 The following behavior is not covered by any test today:
 
@@ -52,7 +53,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I |
+| PRD-D | TST-D, TST-I, TST-K |
 | PRD-E | TST-E |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -66,3 +67,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: TST-B, TST-C, and TST-D state what their tests check; TST-H cites the curator tests; TST-I and TST-J added for QUES-I and QUES-J (ARD-E) |
 | 0.4 | 2026-11-24 | Tests from walter-worker PRs #22 and #23 cited in TST-D, TST-I, and TST-J; commit `634adf1` |
+| 0.5 | 2026-12-14 | TST-K added |

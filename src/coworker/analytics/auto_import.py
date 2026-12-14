@@ -139,6 +139,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
+    answered = False
     # tool_use_id -> (is_error, error text) from the tool_result blocks.
     results: dict[str, tuple[int, str | None]] = {}
 
@@ -160,6 +161,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             request_model = obj["params"].get("model") or request_model
         if etype not in ("user", "assistant"):
             continue
+        answered = answered or etype == "assistant"
         if ts:
             created = created or ts
             last_ts = ts
@@ -234,6 +236,11 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                     (sid, call_id, tname.lower(), fpath, Path(fpath).suffix.lstrip(".") or None,
                      project, active_skill, seq, ts)
                 )
+
+    # Opened and left, or only a setting changed: nothing to find again later.
+    if not answered and all(text.startswith("<") for _, _, _, text, _ in message_rows) \
+            and not conn.execute("SELECT 1 FROM sessions WHERE id = ?", (sid,)).fetchone():
+        return
 
     model = model or request_model
     created_u, closed_u = utc_iso(created), utc_iso(last_ts)
@@ -520,6 +527,32 @@ def _hook_ide(session_dir: Path) -> str:
     return ""
 
 
+def _newer(jsonl_file: Path, imported_at: str | None) -> bool:
+    """Whether a transcript changed after its last import."""
+    return datetime.fromtimestamp(jsonl_file.stat().st_mtime).isoformat() > (imported_at or "")
+
+
+def catch_up(conn) -> int:
+    """Import what the sessions in the database wrote after their last import.
+
+    The Stop hook imports after a finished reply only. A turn the user
+    interrupted is missing until the session ends, and a closed terminal may
+    end a session without any hook, so the end of one session catches up on
+    all. Sessions the database does not know stay out: hooks were off for them.
+    """
+    count = 0
+    imported_at = dict(conn.execute("SELECT s.id, ss.updated_at FROM sessions s "
+                                    "LEFT JOIN session_stats ss ON ss.session_id = s.id").fetchall())
+    for jsonl_file in sorted(CLAUDE_PROJECTS.glob("*/*.jsonl")):
+        try:
+            if jsonl_file.stem in imported_at and _newer(jsonl_file, imported_at[jsonl_file.stem]):
+                import_claude_jsonl(jsonl_file, conn)
+                count += 1
+        except Exception:  # one unreadable transcript must not stop the others
+            continue
+    return count
+
+
 def run_once(verbose: bool = False, force: bool = False) -> dict:
     """Import every session source. A Claude transcript is re-imported when the
     file changed after its last import, so a live session's counts keep up
@@ -539,8 +572,7 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
             for jsonl_file in sorted(project_dir.glob("*.jsonl")):
                 sid = jsonl_file.stem
                 jsonl_ids.add(sid)
-                mtime = datetime.fromtimestamp(jsonl_file.stat().st_mtime).isoformat()
-                if not force and sid in existing and (imported_at.get(sid) or "") >= mtime:
+                if not force and sid in existing and not _newer(jsonl_file, imported_at.get(sid)):
                     stats["skipped"] += 1
                     continue
                 try:
@@ -565,7 +597,9 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
             if _hook_ide(session_dir) == "opencode":
                 continue
             sid = _parse_session_id(session_dir)
-            if sid in existing or sid in jsonl_ids:
+            # A folder without a prompt or a tool call belongs to a session that did nothing.
+            if sid in existing or sid in jsonl_ids or not any(
+                    _count_jsonl_lines(session_dir / name) for name in ("messages.jsonl", "tools.jsonl")):
                 stats["skipped"] += 1
                 continue
             try:

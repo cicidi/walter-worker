@@ -63,7 +63,9 @@ def register_analytics(main_group: click.Group) -> None:
         """Import one Claude Code session from a hook payload on stdin.
 
         The Stop hook runs this after every reply, so the database follows the
-        chat as it happens instead of waiting for a daemon nobody started. A
+        chat as it happens instead of waiting for a daemon nobody started. The
+        SessionEnd hook runs it for a turn that had no reply, and for what
+        other sessions left behind. A
         re-import adds only new lines. Quiet and exit 0 on a payload without a
         transcript, so a hook never nags.
         """
@@ -73,7 +75,8 @@ def register_analytics(main_group: click.Group) -> None:
         from .analytics import auto_import
 
         try:
-            path = Path(json.loads(sys.stdin.read() or "{}").get("transcript_path") or "")
+            payload = json.loads(sys.stdin.read() or "{}")
+            path = Path(payload.get("transcript_path") or "")
         except (ValueError, AttributeError):
             return
         if not path.name or not path.is_file():
@@ -81,6 +84,8 @@ def register_analytics(main_group: click.Group) -> None:
         conn = auto_import.get_db()
         try:
             auto_import.import_claude_jsonl(path, conn)
+            if payload.get("hook_event_name") == "SessionEnd":
+                auto_import.catch_up(conn)
         finally:
             conn.close()
 

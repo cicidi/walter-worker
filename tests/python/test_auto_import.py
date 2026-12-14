@@ -2,7 +2,9 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import time
 from pathlib import Path
 
 import pytest
@@ -969,6 +971,21 @@ def test_run_once_with_claude_jsonl(monkeypatch, tmp_path):
     # run_once closes the DB connection, so we only check stats here
 
 
+def test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing(monkeypatch, tmp_path):
+    from coworker.analytics import auto_import as ai_mod
+    from coworker.analytics.db import get_db
+
+    opened = tmp_path / "sessions" / "s1"
+    opened.mkdir(parents=True)
+    (opened / "session.yaml").write_text("session_id: s1\n")
+    db = tmp_path / "a.db"
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
+    monkeypatch.setattr(ai_mod, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", tmp_path / "none.db")
+    monkeypatch.setattr(ai_mod, "SESSIONS", opened.parent)
+    assert ai_mod.run_once()["claude_hooks"] == 0
+
+
 def test_run_once_with_claude_hooks(monkeypatch, tmp_path):
     from coworker.analytics import auto_import as ai_mod
     from coworker.analytics.db import SCHEMA
@@ -984,7 +1001,7 @@ def test_run_once_with_claude_hooks(monkeypatch, tmp_path):
     (sd / "session.yaml").write_text(
         "session_id: hooks-abc\nproject: p\ncwd: /tmp\nmodel: c\ncreated: 2025-01-01\n"
     )
-    (sd / "messages.jsonl").write_text("")
+    (sd / "messages.jsonl").write_text('{"type": "user", "content": "hi"}\n')
     (sd / "tools.jsonl").write_text("")
 
     monkeypatch.setattr(ai_mod, "get_db", lambda: conn)
@@ -1114,7 +1131,7 @@ def test_run_once_hooks_uses_parse_session_id_for_dedup(monkeypatch, tmp_path):
     sd = sessions_dir / "some-dir-name"
     sd.mkdir()
     (sd / "session.yaml").write_text('session_id: "real-session-id"\n')
-    (sd / "messages.jsonl").write_text("")
+    (sd / "messages.jsonl").write_text('{"type": "user", "content": "hi"}\n')
     (sd / "tools.jsonl").write_text("")
 
     monkeypatch.setattr(ai_mod, "get_db", lambda: conn)
@@ -1336,6 +1353,50 @@ def test_cli_import_session_reads_hook_payload(tmp_path, monkeypatch):
     assert r.exit_code == 0, r.output
     rows = get_db(db).execute("SELECT content FROM messages ORDER BY seq").fetchall()
     assert [x[0] for x in rows] == ["hello", "again"]
+
+
+def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypatch):
+    """The Stop hook imports after a finished reply. A turn the user stopped, and the last turn of a
+    closed terminal, never came into the database. A session unknown to it had its hooks off."""
+    from click.testing import CliRunner
+    from coworker.analytics import auto_import as ai_mod
+    from coworker.analytics.db import get_db
+    from coworker.cli import main
+
+    db = tmp_path / "a.db"
+    monkeypatch.setattr(ai_mod, "get_db", lambda: get_db(db))
+    folder = tmp_path / "projects" / "p"
+    folder.mkdir(parents=True)
+    monkeypatch.setattr(ai_mod, "CLAUDE_PROJECTS", folder.parent)
+    ended, closed, unknown = (folder / f"{n}.jsonl" for n in ("ended", "closed", "unknown"))
+
+    def run(event):
+        payload = json.dumps({"session_id": "ended", "transcript_path": str(ended), "hook_event_name": event})
+        assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
+        return [tuple(r) for r in get_db(db).execute("SELECT session_id, content FROM messages ORDER BY session_id, seq")]
+
+    for f in (ended, closed):
+        ai_mod.import_claude_jsonl(_make_jsonl(f, [_typed("first")]), get_db(db))
+        _make_jsonl(f, [_typed("first"), _typed("stopped", ts="t9")])
+        later = time.time() + 5
+        os.utime(f, (later, later))
+    _make_jsonl(unknown, [_typed("a trial")])
+
+    assert run("Stop") == [("closed", "first"), ("ended", "first"), ("ended", "stopped")]
+    assert run("SessionEnd") == [("closed", "first"), ("closed", "stopped"), ("ended", "first"), ("ended", "stopped")]
+
+
+def test_a_session_in_which_nothing_happened_is_not_stored(auto_db, tmp_path):
+    from coworker.analytics.auto_import import import_claude_jsonl
+
+    d = tmp_path / "p"
+    d.mkdir()
+    opened = [_typed("<command-name>/clear</command-name>"), _typed("<local-command-stdout></local-command-stdout>")]
+    f = _make_jsonl(d / "s1.jsonl", opened)
+    import_claude_jsonl(f, auto_db)
+    assert auto_db.execute("SELECT COUNT(*) FROM sessions").fetchone()[0] == 0
+    import_claude_jsonl(_make_jsonl(f, [*opened, _typed("hello")]), auto_db)  # the user stopped the only reply
+    assert auto_db.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 3
 
 
 def test_cli_import_session_quiet_without_transcript(auto_db):
