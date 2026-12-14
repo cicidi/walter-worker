@@ -78,13 +78,14 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 
 In an opened session's timeline the messages that are no prompts carry the mark "system", the user's words "you", and Claude's "agent".
 
-The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
+The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/sessions/{id}/summary`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
 |---|---|
 | `/api/overview` | Totals, active sessions, ten recent sessions, the ten most used tools, and daily session counts for the 14 most recent days that have any sessions (days without sessions are left out, so the window can span months; `queries.py:139-142` at `a0f4ce0`, QUES-I) |
 | `/api/sessions?limit=50` | Sessions with their statistics |
 | `/api/sessions/{id}` | One session's messages, tool calls, file operations, summary, and statistics |
+| `/api/sessions/{id}/summary` | What the session did, with any offers, the time, and the model; `POST` writes it again (DSGN-H) |
 | `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order; `prompt` holds the user's own words and is null for every other event |
 | `/api/sessions/{id}/messages`, `/api/activity`, `/api/tool-sessions`, `/api/skill-sessions` | One session's messages; activity per day; the sessions that used a tool or a skill |
 | `/api/tools`, `/api/tool-detail` | Calls, average duration, and longest duration per tool; `/api/tool-detail` also gives each tool's type, server name, and session count |
@@ -182,8 +183,8 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Closed 2026-12-14: 409 with the reasons. Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
 | QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | A proposal is in the session-page part, DSGN-F. | cicidi | yes |
 | QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Only on request until decided (DSGN-G). | cicidi | no |
-| QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | Found in `knowledge.py` at `a9ea197` (DSGN-H). | cicidi | no |
-| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L). The language is open. | cicidi | no |
+| QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | Found in `knowledge.py` at `a9ea197`. Proposed and built: no (DSGN-H). | cicidi | no |
+| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L). The language is open; proposed and built: that of the prompts (DSGN-G). | cicidi | no |
 | QUES-O | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
 | QUES-P | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | Answered: DSGN-A, DSGN-B, DSGN-D, and the login were read again at `ac18924`. | cicidi | no |
 | QUES-Q | The status line and the database can give different costs for one session. Which does the page show? | Found on 2026-12-12 (DSGN-F). | cicidi | no |
@@ -235,3 +236,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.10 | 2026-12-14 | DSGN-C: a model's name sent by a launcher is no prompt |
 | 0.11 | 2026-12-14 | DSGN-B: lists of sessions show the session's name |
 | 0.12 | 2026-12-14 | DSGN-B and DSGN-C: the Session history reaches every session |
+| 0.13 | 2026-12-14 | The summary endpoint added; QUES-M and QUES-N carry a proposal |

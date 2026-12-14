@@ -139,6 +139,10 @@ CREATE TABLE IF NOT EXISTS session_summaries (
     bottlenecks            TEXT,
     efficiency_tip         TEXT,
     last_guide_attempt     TEXT,
+    outcome                TEXT,
+    offers                 TEXT,
+    outcome_model          TEXT,
+    outcome_at             TEXT,
     efficiency_score       REAL,
     think_action_ratio     REAL,
     edit_redundancy        REAL,
@@ -196,6 +200,11 @@ def _migrate_add_tool_call_is_error(conn: sqlite3.Connection) -> None:
 # session_summaries columns added after the table first shipped.
 _SESSION_SUMMARY_COLUMNS = (
     ("last_guide_attempt", "TEXT"),
+    # What the session was for and did, written by analytics/outcome.py.
+    ("outcome", "TEXT"),
+    ("offers", "TEXT"),  # JSON: [{"name", "question"}]
+    ("outcome_model", "TEXT"),
+    ("outcome_at", "TEXT"),
 )
 
 

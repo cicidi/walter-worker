@@ -115,6 +115,16 @@ Verify: `test_the_history_reaches_the_oldest_of_many_sessions` in `tests/browser
 
 Status: done 2026-12-14
 
+## IMPL-F — Outcome summary
+
+What a session did, with a button that writes it again and the methods worth keeping (DSGN-G, DSGN-H, DSGN-L). The code is `src/coworker/analytics/outcome.py`, behind `/api/sessions/{id}/summary`.
+
+Depends on: IMPL-B, IMPL-C, IMPL-D. Blocks: nothing.
+
+Verify: `tests/python/test_outcome.py` passes, and so does `test_a_session_gets_a_summary_of_what_it_did` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -129,3 +139,4 @@ Status: done 2026-12-14
 | 0.8 | 2026-12-14 | IMPL-J added |
 | 0.9 | 2026-12-14 | IMPL-K added |
 | 0.10 | 2026-12-14 | IMPL-L added |
+| 0.11 | 2026-12-14 | IMPL-F added |

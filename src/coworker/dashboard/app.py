@@ -17,6 +17,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from ..analytics import outcome
 from . import live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 
@@ -227,6 +228,27 @@ def api_features():
 @app.get("/api/sessions/{session_id}/timeline")
 def api_session_timeline(session_id: str):
     return queries.query_session_timeline(session_id)
+
+
+@app.get("/api/sessions/{session_id}/summary")
+def api_session_summary(session_id: str):
+    """What the session did, as last written; null when nothing is."""
+    return outcome.read(session_id)
+
+
+@app.post("/api/sessions/{session_id}/summary", dependencies=[RequireDashboard])
+def api_session_summary_write(session_id: str):
+    """Ask DeepSeek for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
+    try:
+        return outcome.generate(session_id)
+    except outcome.Unknown:
+        raise HTTPException(status_code=404, detail="No such session, or it holds no prompt to summarise.")
+    except outcome.Busy:
+        raise HTTPException(status_code=409, detail="A summary of this session is already being written.")
+    except outcome.NoKey:
+        raise HTTPException(status_code=503, detail="The server has no DEEPSEEK_API_KEY, so it cannot ask for a summary.")
+    except outcome.Failed as e:
+        raise HTTPException(status_code=502, detail=f"DeepSeek gave no usable summary ({e}). The stored one is unchanged.")
 
 
 @app.get("/api/skill-sessions")
