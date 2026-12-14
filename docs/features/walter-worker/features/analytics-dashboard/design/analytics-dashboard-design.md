@@ -70,8 +70,9 @@ A prompt, on every page, is a message in the user's own words. A transcript file
 | Text the user pasted, shown without the marks Claude Code puts around it | yes |
 | A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
 | The summary after a compaction, notices of finished tasks, output of local commands | no |
+| A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
 
-In an opened session's timeline these last messages carry the mark "system", the user's words "you", and Claude's "agent".
+In an opened session's timeline the messages that are no prompts carry the mark "system", the user's words "you", and Claude's "agent".
 
 The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
@@ -226,3 +227,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
 | 0.8 | 2026-12-14 | DSGN-C says which messages are prompts |
+| 0.9 | 2026-12-14 | DSGN-C: a model's name sent by a launcher is no prompt |

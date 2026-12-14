@@ -146,8 +146,12 @@
 <td>The summary after a compaction, notices of finished tasks, output of local commands</td>
 <td>no</td>
 </tr>
+<tr>
+<td>A model&#x27;s name as the very first message, such as <code>deepseek</code></td>
+<td>no; the owner&#x27;s launcher <code>claude-proxy</code> hands its own argument on to <code>claude</code>. On 2026-12-14 this was the opening of 67 sessions</td>
+</tr>
 </tbody></table></div>
-<p>In an opened session&#x27;s timeline these last messages carry the mark &quot;system&quot;, the user&#x27;s words &quot;you&quot;, and Claude&#x27;s &quot;agent&quot;.</p>
+<p>In an opened session&#x27;s timeline the messages that are no prompts carry the mark &quot;system&quot;, the user&#x27;s words &quot;you&quot;, and Claude&#x27;s &quot;agent&quot;.</p>
 <p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
@@ -635,6 +639,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> says which messages are prompts</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a model&#x27;s name sent by a launcher is no prompt</td>
 </tr>
 </tbody></table></div>
       </div>

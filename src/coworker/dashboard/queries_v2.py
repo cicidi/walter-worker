@@ -22,8 +22,9 @@ from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 from .resume import commands
 from .spec_progress import spec_folder
 
-MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
-                                    ELSE s.model END, ''), 'unknown')"""
+# "<synthetic>" is what Claude Code writes on a message of its own, such as an API error; no model answered.
+MODEL_SQL = """COALESCE(NULLIF(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
+                                           ELSE s.model END, ''), '<synthetic>'), 'unknown')"""
 
 
 @dataclass(frozen=True)
@@ -630,7 +631,7 @@ def health() -> dict:
             return conn.execute(sql).fetchone()[0] or 0
 
         checks = [
-            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') != ''"), n,
+            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') NOT IN ('', '<synthetic>')"), n,
              "Per-model comparisons skip sessions without it"),
             ("Start time recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(created_at, '') != ''"), n,
              "Sessions without it fall out of any time-range filter"),

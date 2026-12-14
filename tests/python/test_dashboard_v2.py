@@ -179,6 +179,25 @@ class TestWhatTheUserSaid:
         assert row["prompts"] == 2 and row["first_prompt"] == "/loop 15 min check the dashboard"
         assert v2.session_totals(["c"])["c"]["last_prompt"] == "the log\n\nwhy does it fail?"
 
+    def test_a_model_name_a_launcher_sent_first_is_not_a_prompt(self, db):
+        """"claude-proxy deepseek" handed "deepseek" on to claude: the opening prompt of 67 sessions."""
+        conn = v2.get_db()
+        conn.execute("DELETE FROM messages WHERE session_id = 'c'")
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
+                         [(1, "DeepSeek\n", _ago(1)), (2, "fix the login", _ago(1)), (3, "deepseek", _ago(1))])
+        conn.commit()
+        conn.close()
+        row = next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")
+        assert (row["prompts"], row["first_prompt"]) == (2, "fix the login")  # asked which model, "deepseek" is an answer
+
+    def test_the_name_on_claude_codes_own_messages_is_no_model(self, db):
+        conn = v2.get_db()
+        conn.execute("UPDATE sessions SET model = '<synthetic>' WHERE id = 'c'")
+        conn.commit()
+        conn.close()
+        assert next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")["model"] == "unknown"
+        assert "<synthetic>" not in [o["value"] for o in v2.filter_options()["models"]]
+
     def test_timeline_marks_the_users_words(self, told):
         said = [e["prompt"] for e in told.query_session_timeline("c") if e["prompt"]]
         assert said == ["/loop 15 min check the dashboard", "the log\n\nwhy does it fail?"]

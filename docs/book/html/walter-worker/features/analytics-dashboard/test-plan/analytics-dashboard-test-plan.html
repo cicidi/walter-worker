@@ -115,7 +115,7 @@
 <tr>
 <td><strong id="TST-P"><a id="tst-p"></a><a class="id-ref" href="#TST-P">TST-P</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
-<td>A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, and local output do not</td>
+<td>A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, and a model&#x27;s name sent by a launcher do not</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestWhatTheUserSaid</code>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -203,6 +203,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-P">TST-P</a> added for the user&#x27;s own words</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-P">TST-P</a>: a model&#x27;s name sent by a launcher</td>
 </tr>
 </tbody></table></div>
       </div>

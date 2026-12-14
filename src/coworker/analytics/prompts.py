@@ -15,8 +15,14 @@ import re
 
 _TEXT = "LTRIM(m.content, ' \n\t\r')"
 
+#: A launcher that picks the model by name ("claude-proxy deepseek") and hands all its arguments on to
+#: claude sends that name as the first prompt of the session. Nobody typed it there.
+_MODEL_NAMES = ("anthropic", "deepseek", "deepseek-flash", "deepseek-v4-flash", "deepseek-v4-pro", "gemini",
+                "gemini-2.5-pro", "glm", "glm-5.2", "kimi", "kimi-k3", "opus", "sonnet")
+
 #: True for a message the user wrote.
 PROMPT_SQL = f"""(m.type = 'user' AND {_TEXT} != ''
+    AND NOT (m.seq <= 1 AND LOWER(TRIM(m.content, ' \n\t\r')) IN {_MODEL_NAMES})
     AND {_TEXT} NOT LIKE 'This session is being continued from a previous conversation%'
     AND ({_TEXT} NOT LIKE '<%' OR {_TEXT} LIKE '<pasted_content%'
          OR ({_TEXT} LIKE '<command-message>%' AND m.content LIKE '%<command-args>_%'
