@@ -1,13 +1,14 @@
 """Print how a session's last reply ends: two lines, each of which can be empty.
 
 Usage: question.py, with the Stop hook's payload on stdin. The first line is
-the question the reply ends with; the second is the paragraph it ends with
-when that is no question.
+the question the reply ends with, if it ends with one; the second is that
+question, or else the paragraph the reply ends with. A list of answers that
+follows the question is part of it.
 
 Claude Code calls a session idle once its reply is finished, whether the reply
 reports a result or asks the user something. The Sessions page shows the second
-kind as waiting for the user, with the question, and the first with what
-Claude said last (common.sh, record_state).
+kind as waiting for the user, and for both what Claude said last (common.sh,
+record_state).
 """
 import json
 import re
@@ -15,6 +16,7 @@ import sys
 
 LIMIT = 300  # characters kept; a longer paragraph keeps its end, where the question is
 LIST_ITEM = re.compile(r"\s*(?:[-*•]|\d+[.)])\s")
+BULLET = re.compile(r"\s*[-*•]\s+")  # a number is kept: the user can answer with it
 CLOSING = "*_`\"'”’)）」】 \t"  # what may follow the question mark: emphasis, a quote, a bracket
 
 
@@ -33,24 +35,29 @@ def last_block(lines: list[str]) -> list[str]:
     return block
 
 
-def one_line(block: list[str]) -> str:
+def one_line(block: list[str], end: bool = True) -> str:
     text = " ".join(" ".join(block).split())
-    return text if len(text) <= LIMIT else "…" + text[1 - LIMIT:]
+    if len(text) <= LIMIT:
+        return text
+    return "…" + text[1 - LIMIT:] if end else text[:LIMIT - 1] + "…"
 
 
 def ending(reply) -> tuple[str, str]:
-    """The question a reply ends with, and the paragraph it ends with when that asks nothing."""
+    """The question a reply ends with, if any, and what it ends with: that question or its last paragraph."""
     if not isinstance(reply, str):
         return "", ""
     lines = reply.splitlines()
     last = block = last_block(lines)
     if not asks(" ".join(block)):
         # A question can be followed by the answers to choose from, as a list.
-        block = list(block)
+        block, offered = list(block), []
         while block and LIST_ITEM.match(block[-1]):
-            block.pop()
+            offered.insert(0, BULLET.sub("", block.pop()).strip())
         block = block or last_block(lines)
-    return (one_line(block), "") if asks(" ".join(block)) else ("", one_line(last))
+        if offered and asks(" ".join(block)):
+            text = one_line(block) + " — " + one_line([" / ".join(offered)], end=False)
+            return text, text
+    return (one_line(block),) * 2 if asks(" ".join(block)) else ("", one_line(last))
 
 
 def question(reply) -> str:

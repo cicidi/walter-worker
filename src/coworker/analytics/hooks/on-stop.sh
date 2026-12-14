@@ -3,7 +3,7 @@ source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
 # A reply that ends with a question leaves the session waiting for the user,
-# though Claude Code calls it idle. The Sessions page shows the question, and
+# though Claude Code calls it idle. The Sessions page shows the question, or
 # for any other reply the paragraph it ends with.
 asked="" said=""
 { IFS= read -r asked; IFS= read -r said; } < <(printf '%s' "$raw" | python3 "${0%/*}/question.py" 2>/dev/null) || true

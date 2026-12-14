@@ -61,15 +61,16 @@ escape_yaml() {
 # $1 is the event: start, prompt, wake, tool-start, tool-end, notify, stop or end.
 # wake is a turn Claude Code started itself, with a message of its own.
 # With prompt, $2 is the prompt on one line; it is kept until the next one.
-# With tool-start, $2 is the tool's name, $3 what the call is for and $4 the
-# answers of a choice the page can give; they go when the call ends.
-# With stop, $2 is the question the reply ends with, if it ends with one, and
-# $3 the paragraph it ends with otherwise; both go at the next prompt.
+# With tool-start, $2 is the tool's name and $3 what the call is for.
+# With tool-end, $2 is what the user answered in a choice dialog. The dialog's
+# question is then what Claude said last, and the answer what the user said last.
+# With stop, $2 is the question the reply ends with, if it ends with one; it
+# goes at the next prompt. $3 is how the reply ends, and is kept until the next.
 # Like every hook it never fails and never prints.
 record_state() {
   [[ "$SESSION_ID" == "_unattributed" ]] && return 0
   local event="$1" dir="$BASE/live" now key value
-  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" choices="" reply=""
+  local state="" old="" since="" turn="" prompts=0 tools=0 tmux_name="" found="" tool="" detail="" question="" said="" reply=""
   local file="$dir/$SESSION_ID"
   now=$(date +%s 2>/dev/null) || return 0
   if [[ -f "$file" ]]; then
@@ -85,7 +86,6 @@ record_state() {
         detail) detail="$value" ;;
         question) question="$value" ;;
         prompt) said="$value" ;;
-        choices) choices="$value" ;;
         reply) reply="$value" ;;
       esac
     done < "$file" 2>/dev/null
@@ -93,15 +93,13 @@ record_state() {
   [[ "$prompts" =~ ^[0-9]+$ ]] || prompts=0
   [[ "$tools" =~ ^[0-9]+$ ]] || tools=0
   case "$event" in
-    notify) ;;  # a choice still stands when Claude Code reminds the user of it
-    *) choices="" ;;
-  esac
-  case "$event" in
     start) state=idle; tool=""; detail=""; question="" ;;
-    prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail=""; question=""; reply=""; said="${2:-}" ;;
-    wake) state=working; turn=$now; tool=""; detail=""; question=""; reply="" ;;
-    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question=""; choices="${4:-}" ;;
-    tool-end) state=working ;;
+    prompt) state=working; turn=$now; prompts=$((prompts + 1)); tool=""; detail=""; question=""; said="${2:-}" ;;
+    wake) state=working; turn=$now; tool=""; detail=""; question="" ;;
+    tool-start) state=working; tools=$((tools + 1)); tool="${2:-}"; detail="${3:-}"; question="" ;;
+    tool-end)
+      state=working
+      if [[ -n "${2:-}" ]]; then reply="$detail"; said="$2"; fi ;;
     notify)
       # While Claude works, a notification means it needs the user. At the
       # prompt it is only a reminder, and the state stays as it was.
@@ -122,9 +120,9 @@ record_state() {
     fi
   fi
   mkdir -p "$dir" 2>/dev/null || return 0
-  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nchoices=%s\nreply=%s\n' \
+  printf 'state=%s\nsince=%s\nlast=%s\nturn=%s\nprompts=%s\ntools=%s\ntmux=%s\ncwd=%s\ntool=%s\ndetail=%s\nquestion=%s\nprompt=%s\nreply=%s\n' \
     "$state" "$since" "$now" "$turn" "$prompts" "$tools" "${tmux_name//$'\n'/ }" "${PWD//$'\n'/ }" \
-    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${choices//$'\n'/ }" "${reply//$'\n'/ }" \
+    "${tool//$'\n'/ }" "${detail//$'\n'/ }" "${question//$'\n'/ }" "${said//$'\n'/ }" "${reply//$'\n'/ }" \
     > "$dir/.$SESSION_ID.$$" 2>/dev/null && mv -f "$dir/.$SESSION_ID.$$" "$file" 2>/dev/null
   return 0
 }

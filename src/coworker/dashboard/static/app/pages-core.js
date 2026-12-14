@@ -1,5 +1,5 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
-import { api, href, post, state } from "./main.js";
+import { api, href, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
@@ -158,7 +158,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, tmux, doing, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, tmux, prompt, reply, doing, prompts, tool_count or active_min.
 const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -194,25 +194,11 @@ function sync(parent, kids, keys, make, quiet) {
   }
 }
 
-// The answers of a choice a session waits on, one button each. A click presses
-// that answer's key in the session's terminal and nothing else; the server
-// gives the answers, and takes the click, only for a browser on its own machine.
-const liveChoices = (s) => h("span", { class: "live-choices" }, s.choices.map((label, i) =>
-  h("button", { type: "button", onclick: async (event) => {
-    const row = event.currentTarget.parentNode, said = h("span", { class: "live-sent" });
-    for (const button of row.querySelectorAll("button")) button.disabled = true;
-    row.append(said);
-    try {
-      await post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question });
-      said.textContent = "sent: " + label;
-    } catch (err) {
-      said.textContent = "Not sent: " + err.message;
-    }
-  } }, `${i + 1}. ${label}`)));
-
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("tmux", id)),
-  h("div", { class: "live-said" }, liveSlot("prompt", id)),
+  h("div", { class: "live-talk" },
+    h("div", { class: "live-you" }, liveSlot("prompt", id)),
+    h("div", { class: "live-claude" }, liveSlot("reply", id))),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
     h("span", { class: "live-nums" }, "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
@@ -246,22 +232,24 @@ function watchLive(root) {
     } else if (field === "tmux") {
       el.textContent = s.tmux ? "tmux " + s.tmux : "";
     } else if (field === "prompt") {
-      // The user's last prompt, on one line; the whole of what is kept shows on hover.
       el.textContent = s.prompt ? "you: " + s.prompt : "";
-      el.title = s.prompt || "";
+      el.title = s.prompt || ""; // the whole of what is kept shows on hover
+    } else if (field === "reply") {
+      el.textContent = s.reply ? "claude: " + s.reply : "";
+      el.title = s.reply || "";
+      // A question is read whole, with its answers; another reply keeps to a few lines.
+      el.parentNode.classList.toggle("is-question", !!s.question);
+      // Who spoke last stands last: the user while Claude works, else Claude.
+      el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";
-      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question, ...(s.choices || [])].join("\n") : s.reply || "";
+      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       // A running session no hook has recorded has no last event, and nothing is known of its turn.
-      // A question is read whole, so it may take several lines; the rest keeps to one.
-      el.classList.toggle("is-question", open && !!s.question);
-      el.classList.toggle("is-reply", !open && !!s.reply);
-      el.replaceChildren(...(!open ? (s.reply ? ["claude: " + s.reply] : [])
-        : s.question ? [s.question, s.choices ? liveChoices(s) : ""]
-        : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
+      // A question stands above, as what Claude said last.
+      el.replaceChildren(...(!open || s.question ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
     } else if (field === "active_min") {
@@ -287,8 +275,9 @@ function watchLive(root) {
     sync(board, groups, [...byProject.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
     for (const project of items.keys()) if (!byProject.has(project)) items.delete(project);
     for (const [project, sessions] of byProject) {
-      // Closed sessions go last; the rest keep one order, so a row does not jump when its state changes.
-      sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || a.id.localeCompare(b.id));
+      // Closed sessions go last; the rest go by name, so a row does not jump when its state changes.
+      const called = (s) => s.name || names.get(s.id) || "";
+      sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || called(a).localeCompare(called(b)) || a.id.localeCompare(b.id));
       if (!items.has(project)) items.set(project, new Map());
       const group = groups.get(project);
       sync(group.lastChild, items.get(project), sessions.map((s) => s.id), liveItem, quiet);
