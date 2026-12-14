@@ -199,37 +199,84 @@ function sync(parent, kids, keys, make, quiet) {
   }
 }
 
-// What the board says of a session's feature: where its spec is, how long each
-// document is, and what is decided, done and passed (analytics-dashboard DSGN-CJ).
-const DOC_LABEL = { prd: "PRD", "impl-plan": "plan", "test-plan": "tests", "decision-history": "decision log", "judgment-log": "judgment log", "monitoring-plan": "monitoring" };
-const lines = (n) => (n == null ? "–" : fmt.n(n));
+// What the board says of a session's feature (analytics-dashboard DSGN-CJ, DSGN-CQ).
+// Every file is a tile with the sign and the color of its kind, so a kind is found by its looks.
+// kind: [label, the paths of its sign in a 16 by 16 box]
+const TILE = {
+  claude: ["CLAUDE.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5z"],
+  local: ["CLAUDE.local.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5zM8 5v3.5M8 10.5v.2"],
+  prd: ["PRD", "M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6"],
+  design: ["design", "M2.5 13.5l.8-3.3 7.7-7.7 2.5 2.5-7.7 7.7zM9.3 4.2l2.5 2.5"],
+  "impl-plan": ["plan", "M2 4l1.2 1.2L5.5 2.8M2 11l1.2 1.2 2.3-2.4M8 4h6M8 11h6"],
+  "test-plan": ["tests", "M6 1.8h4M6.8 1.8v4.4L3 12.5c-.5 1 .1 1.7 1 1.7h8c.9 0 1.5-.7 1-1.7L9.2 6.2V1.8M5 10h6"],
+  "decision-history": ["decision log", "M8 14.5v-13M8 3h4.5L14 4.7l-1.5 1.7H8M8 7.5H3.5L2 9.2l1.5 1.7H8"],
+};
+// The kinds of a research feature look like the kind that does the same work for software.
+const ALIAS = { proposal: ["proposal", "prd"], synthesis: ["synthesis", "design"], "monitoring-plan": ["monitoring", "impl-plan"],
+  verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"] };
+const SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"];
 
-// A count with its bar. What carries no mark is named, not taken as undone.
-const progressBar = (label, done, total, unmarked, word, none, ...rest) => !total ? null
-  : unmarked === total ? h("div", { class: "spec-line" }, h("b", null, fmt.n(total)), ` ${label}, ${none}`)
-  : h("div", { class: "spec-bar" },
-  h("span", null, `${label} `, h("b", null, `${done}/${total}`), ` ${word}`, [...rest, unmarked && `${unmarked} ${none}`].filter(Boolean).map((r) => " · " + r)),
-  h("span", { class: "spec-track" }, h("i", { style: `width:${(100 * done) / total}%` })));
+function sign(path) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), line = document.createElementNS(svg.namespaceURI, "path");
+  svg.setAttribute("viewBox", "0 0 16 16");
+  svg.setAttribute("aria-hidden", "true");
+  line.setAttribute("d", path);
+  svg.append(line);
+  return svg;
+}
+
+// A file and its length. One that does not exist keeps its place, empty.
+function tile(kind, count, { url, stale } = {}) {
+  const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
+  const missing = count == null, name = label || own;
+  return h(url ? "a" : "div", { href: url, "data-kind": looks, class: "tile" + (missing ? " is-missing" : "") + (stale ? " is-stale" : ""),
+    title: missing ? `${name}: there is no such file` : `${name}: ${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}` },
+    h("span", { class: "tile-name" }, sign(path), name), " ", h("b", null, missing ? "none" : fmt.n(count)));
+}
+
+// How far the tasks or the tests are: one stretch of the bar for each state, in the color of that state.
+function stretches(label, total, parts) {
+  if (!total) return null;
+  const there = parts.filter(([, n]) => n), unmarked = parts.at(-1)[1] === total; // no mark at all: no score either
+  return h("div", { class: "quest" },
+    h("div", { class: "quest-text" }, h("strong", null, label), " ", h("b", null, unmarked ? "–" : `${parts[0][1]}/${total}`),
+      there.map(([key, n, word]) => [" ", h("span", { class: "is-" + key }, `${n} ${word}`)])),
+    h("div", { class: "quest-bar", "aria-hidden": "true" }, there.map(([key, n]) => h("i", { class: "is-" + key, style: `flex-grow:${n}` }))));
+}
 
 function specParts(s) {
   const p = s.spec, rules = s.rules || {};
-  const ruled = h("div", { class: "spec-line" }, "CLAUDE.md ", h("b", null, lines(rules.claude)), " · CLAUDE.local.md ", h("b", null, lines(rules.local)), " lines");
+  const ruled = h("div", { class: "tiles tiles-rules" }, tile("claude", rules.claude), tile("local", rules.local));
   if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
   if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
   const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
+  const documents = new Map(p.documents.map((d) => [d.type, d]));
+  const kinds = research ? [...documents.keys()] : [...SPEC_KINDS, ...[...documents.keys()].filter((k) => !SPEC_KINDS.includes(k))];
   return [
     h("div", { class: "spec-head" },
       p.url ? h("a", { href: p.url, title: p.path }, p.feature) : h("strong", { title: p.path }, p.feature),
-      h("span", { class: "spec-stage" }, p.stage),
+      h("span", { class: "spec-stage", "data-stage": p.stage }, p.stage),
       p.stale ? h("span", { class: "spec-stale", title: "A document was changed after its page was built" }, "pages out of date") : null),
-    h("div", { class: "spec-line" }, p.documents.map((d, i) => [i ? " · " : "",
-      d.url ? h("a", { href: d.url }, DOC_LABEL[d.type] || d.type) : DOC_LABEL[d.type] || d.type, " ", h("b", null, lines(d.lines))]), " lines"),
-    h("div", { class: "spec-line" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions",
-      q.total ? [" · questions: ", h("b", null, fmt.n(q.answered)), " confirmed, ", h("b", null, fmt.n(q.total - q.answered)), " not confirmed",
-        q.blocking ? [", ", h("b", { class: "spec-blocking" }, `${q.blocking} blocking`)] : null] : " · no open questions listed"),
-    progressBar("tasks", t.done, t.total, t.unmarked, "done", "without a mark", t.doing && `${t.doing} in progress`),
-    progressBar("tests", c.passed, c.total, c.unmarked, "passed", "without a result", c.failed && `${c.failed} failed`),
-    ruled].filter(Boolean);
+    ruled,
+    h("div", { class: "tiles" + (kinds.length === 5 ? " tiles-five" : "") }, kinds.map((k) => tile(k, documents.get(k)?.lines, documents.get(k)))),
+    h("div", { class: "chips" },
+      p.decisions == null ? null : h("span", { class: "chip" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions"),
+      q.answered ? h("span", { class: "chip is-done" }, h("b", null, fmt.n(q.answered)), " questions confirmed") : null,
+      q.total - q.answered ? h("span", { class: "chip is-open" }, h("b", null, fmt.n(q.total - q.answered)), " not confirmed") : null,
+      q.blocking ? h("span", { class: "chip is-failed" }, h("b", null, fmt.n(q.blocking)), " blocking") : null),
+    stretches("tasks", t.total, [["done", t.done, "done"], ["doing", t.doing, "in progress"],
+      ["todo", t.total - t.done - t.doing - t.unmarked, "to do"], ["unmarked", t.unmarked, "without a mark"]]),
+    stretches("tests", c.total, [["done", c.passed, "passed"], ["failed", c.failed, "failed"],
+      ["todo", c.total - c.passed - c.failed - c.unmarked, "not run"], ["unmarked", c.unmarked, "without a result"]]),
+  ].filter(Boolean);
+}
+
+// tmux writes a place as name:window.pane and counts both from 0. The window is named only when it is not the first.
+function tmuxPlace(at) {
+  const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
+  if (pane === undefined) return { text: "tmux " + name, title: `The tmux session "${name}"` };
+  return { text: `tmux ${name} · ${window === "0" ? "" : `window ${window} `}pane ${pane}`,
+    title: `The tmux session "${name}", window ${window}, pane ${pane} (${at}). tmux counts from 0; Ctrl-b q shows the numbers.` };
 }
 
 const liveItem = (id) => h("li", { class: "live-item" },
@@ -285,7 +332,9 @@ function watchLive(root) {
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
-      el.textContent = s.tmux ? "tmux " + s.tmux : "";
+      const place = s.tmux ? tmuxPlace(s.tmux) : { text: "", title: "" };
+      el.textContent = place.text;
+      el.title = place.title;
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover

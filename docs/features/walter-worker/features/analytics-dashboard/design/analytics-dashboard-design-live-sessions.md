@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CT in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CU in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
@@ -89,7 +89,8 @@ The board has two views, chosen with two buttons above it and remembered in the 
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
-| tmux window | brown |
+| tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row says "lab · pane 1", and names the window only when it is not window 0 |
+| Feature, files, and progress | DSGN-CQ |
 | What Claude said last | clay |
 | What the user said last | white |
 | Context, turn, and tool calls | dimmed |
@@ -144,7 +145,7 @@ The server reads the documents of the spec folder each time it is asked and some
 | Tests | `test-plan` | Rows or headings with a `TST-` identifier, without those whose result says not applicable |
 | Passed and failed | the same rows | Rows whose Result says pass or fail (DSGN-CL) |
 
-A task or a test without a mark is counted as having none, and the row says so: "12 tasks, none marked" is not the same as "0 of 12 done". The row then has no bar, and a feature without a decision history has a dash in place of the number. This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
+A task or a test without a mark is counted as having none, and the row says so: "12 without a mark" is not the same as "0 of 12 done". The row then gives no score and its bar is striped, and a feature without a decision history gives no number of decisions. This follows PRD-E of the entry PRD: what is not recorded is shown as missing, not as zero.
 
 The stage is the first row of this table that applies.
 
@@ -239,9 +240,27 @@ Until 2026-12-13 no test opened a page. The server's answers were tested and the
 
 A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
 
+## DSGN-CQ — Files as tiles, progress as bars
+
+A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and links to the document's page.
+
+| Kind of file | Color | Sign |
+|---|---|---|
+| `CLAUDE.md`, `CLAUDE.local.md` | yellow | shield; the local one with a mark in it |
+| PRD, proposal | blue | target |
+| design, synthesis | lilac | pen |
+| implementation plan, monitoring plan | mint | checklist |
+| test plan, verification | green | flask |
+| decision log, judgment log | orange | signpost |
+
+How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.
+
+Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with DSGN-CA to DSGN-CO |
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
+| 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |

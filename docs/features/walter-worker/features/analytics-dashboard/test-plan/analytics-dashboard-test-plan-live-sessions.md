@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Test Plan: live sessions
 
-This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CT of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CU of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as TST-G, refers to the entry file.
 
@@ -45,7 +45,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-CX** | PRD-CB | A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; no running session is said | `tests/browser/test_pages.py` `test_the_live_page_follows_the_sessions_without_a_reload`, `test_the_live_page_keeps_the_last_states_when_the_server_fails`, `test_no_running_session_is_said` | pass 2026-12-13 |
 | **TST-CY** | PRD-CE | The four columns hold the sessions of their state, the view survives a reload, and a closed session leaves the columns and stays in the view by project | `tests/browser/test_pages.py` `test_the_view_by_state_holds_the_same_sessions_and_is_kept` | pass 2026-12-13 |
 | **TST-CZ** | PRD-CF, PRD-CG, PRD-CI, PRD-CJ, PRD-CK, PRD-CL, PRD-CM, PRD-CN | A row shows the session's figures, both sides' last words, its feature with the link to its pages, and the counts of its spec | `tests/browser/test_pages.py` `test_a_running_session_shows_its_figures_and_its_feature` | pass 2026-12-13 |
-| **TST-DA** | PRD-CL, PRD-CM | Tasks and tests without a mark are shown as unmarked, without a bar, and a missing decision history as a dash | `tests/browser/test_pages.py` `test_what_has_no_mark_is_not_shown_as_undone` | pass 2026-12-13 |
+| **TST-DA** | PRD-CL, PRD-CM | Tasks and tests without a mark are shown as unmarked, without a score, and a missing decision history as an empty tile | `tests/browser/test_pages.py` `test_what_has_no_mark_is_not_shown_as_undone` | pass 2026-12-13 |
 | **TST-DB** | PRD-CO | A changed document changes the counts on the open page, and the pages are then called out of date | `tests/browser/test_pages.py` `test_the_spec_counts_follow_the_documents` | pass 2026-12-13 |
 | **TST-DC** | PRD-CO, PRD-D | A script in a spec page of a branch runs, but gets no data and changes nothing; the page's own style and the way back work | `tests/browser/test_pages.py` `test_a_spec_page_cannot_reach_the_dashboard` | pass 2026-12-13 |
 | **TST-DD** | PRD-CQ | Every text on the board has a contrast of at least 4.5 to 1 | `tests/browser/test_pages.py` `test_the_row_of_a_session_can_be_read_on_its_ground` | pass 2026-12-13 |
@@ -57,6 +57,9 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DJ** | PRD-CT | On a copy of the real database every page opens, and the totals at its head equal a plain count | `tests/browser/test_pages.py` `test_the_pages_hold_on_a_copy_of_the_real_data` | pass 2026-12-13 |
 | **TST-DK** | PRD-CB, PRD-CD, PRD-CF, PRD-CM | Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without its question part; marks are read in every form of the standard | `tests/python/test_dashboard_v2.py` `test_closing_a_session_does_not_undo_a_newer_event`; `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`, `test_the_live_state_says_what_the_session_is_doing`; `tests/python/test_spec_progress.py` `test_the_other_forms_of_a_mark` | pass 2026-12-13 |
 | **TST-DL** | PRD-CO | The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused | `tests/python/test_spec_progress.py` `test_a_checkout_named_by_the_board_has_its_pages` | pass 2026-12-13 |
+| **TST-DM** | PRD-CU | The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot | `tests/browser/test_pages.py` `test_each_file_is_a_tile_of_its_own_look` | pass 2026-12-14 |
+| **TST-DN** | PRD-CM, PRD-CU | Each bar has a stretch for each state, as long as its share | `tests/browser/test_pages.py` `test_the_bar_has_a_stretch_for_each_state` | pass 2026-12-14 |
+| **TST-DO** | PRD-CF | The tmux place is said in words, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -77,14 +80,14 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CC | TST-CC |
 | PRD-CD | TST-CD, TST-DK |
 | PRD-CE | TST-CE, TST-CY |
-| PRD-CF | TST-CF, TST-CZ, TST-DK |
+| PRD-CF | TST-CF, TST-CZ, TST-DK, TST-DO |
 | PRD-CG | TST-CG, TST-CZ |
 | PRD-CH | TST-CH |
 | PRD-CI | TST-CI, TST-CZ |
 | PRD-CJ | TST-CJ, TST-CZ |
 | PRD-CK | TST-CK, TST-CZ |
 | PRD-CL | TST-CL, TST-CZ, TST-DA |
-| PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK |
+| PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK, TST-DN |
 | PRD-CN | TST-CN, TST-CZ |
 | PRD-CO | TST-CO, TST-DB, TST-DC, TST-DL |
 | PRD-CP | TST-CP |
@@ -92,6 +95,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CR | TST-CR, TST-CT |
 | PRD-CS | TST-CS, TST-DF |
 | PRD-CT | TST-CT to TST-DJ |
+| PRD-CU | TST-DM, TST-DN |
 
 ## Change Log
 
@@ -99,3 +103,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with TST-CA to TST-CS |
 | 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |
+| 0.3 | 2026-12-14 | TST-DM to TST-DO added; TST-DA reworded (ARD-CJ) |

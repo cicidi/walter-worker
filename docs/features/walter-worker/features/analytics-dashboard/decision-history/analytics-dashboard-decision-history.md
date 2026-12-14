@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CI are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+ARD-CA to ARD-CJ are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
 
 ## Decision Log
 

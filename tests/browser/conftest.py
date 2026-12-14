@@ -174,7 +174,7 @@ class Live:
         record = {"state": {"busy": "working"}.get(status, status), "since": now - 60, "last": now - 10, "turn": now - 60,
                   "prompts": 1, "tools": 2, "cwd": str(self.repo), "ready": "", "reply": "", **fields}
         (self.folder / sid).write_text("".join(f"{k}={v}\n" for k, v in record.items()), encoding="utf-8")
-        self.alive[sid] = {"status": status, "pid": 1, "name": name or sid, "tmux": "main", "cwd": record["cwd"]}
+        self.alive[sid] = {"status": status, "pid": 1, "name": name or sid, "tmux": fields.get("tmux", "main"), "cwd": record["cwd"]}
 
     def close(self, sid: str) -> None:
         del self.alive[sid]

@@ -23,6 +23,9 @@
   --forest: #86b573;
   --brick: #d9725f;
   --sky: #8cc0ee;
+  --rose: #ee8f7d; /* brick red, light enough to read as small text */
+  --mint: #6fc7b8; /* with lilac, to tell five kinds of documents apart */
+  --lilac: #b9a8ea;
   --bark: #b98d63; /* tmux names */
   --claude: #d97757; /* what Claude says */
   --you: #ffffff; /* what the user says */
@@ -217,15 +220,52 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .live-spec b { font-weight: 500; font-family: var(--mono); font-size: 0.94em; color: var(--ink); }
 .spec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; font-size: 0.95rem; }
 .spec-head a { font-weight: 600; }
-.spec-line a { color: inherit; text-decoration-color: var(--line-strong); }
-.spec-line a:hover { color: var(--clay); }
-.spec-stage { padding: 0 0.5rem; border-radius: 1rem; background: rgba(217, 138, 58, 0.18); color: #eba75f; font-size: 0.8rem; font-weight: 600; }
+.spec-stage { --hue: #eba75f; padding: 0 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--hue) 16%, transparent); color: var(--hue); font-size: 0.8rem; font-weight: 600; }
+.spec-stage[data-stage="requirements"], .spec-stage[data-stage="design"], .spec-stage[data-stage="research"] { --hue: var(--lilac); }
+.spec-stage[data-stage="planned"] { --hue: var(--mint); }
+.spec-stage[data-stage="building"] { --hue: var(--sky); }
+.spec-stage[data-stage="testing"] { --hue: var(--crayon); }
+.spec-stage[data-stage="done"] { --hue: var(--forest); }
 .spec-stale { color: var(--crayon); font-size: 0.8rem; }
 .spec-none { color: var(--ink-2); }
-.live-spec .spec-blocking { color: #ee8f7d; } /* brick red, light enough to read on the panel */
-.spec-bar { margin: 0.2rem 0; }
-.spec-track { display: block; height: 0.3rem; margin-top: 0.1rem; border-radius: 1rem; background: var(--ocean-500); overflow: hidden; }
-.spec-track > i { display: block; height: 100%; border-radius: 1rem; background: var(--clay); }
+/* A tile per file. The color and the sign say which kind it is; the look of the edge says how the file stands. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(5.6rem, 1fr)); gap: 0.35rem; margin: 0.4rem 0; }
+.tiles-rules { grid-template-columns: repeat(auto-fit, minmax(8.8rem, 1fr)); }
+.tiles-five { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.tiles-five > .tile { grid-column: span 2; }
+.tiles-five > .tile:nth-child(n + 4) { grid-column: span 3; }
+.tile { --hue: var(--ink-2); position: relative; min-width: 0; padding: 0.25rem 0.45rem 0.3rem; border: 1px solid color-mix(in srgb, var(--hue) 45%, transparent); border-radius: 7px; background: color-mix(in srgb, var(--hue) 10%, transparent); text-decoration: none; }
+.tile-name { display: flex; align-items: center; gap: 0.3rem; color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
+.tile svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.live-spec .tile b { font-size: 1.1rem; line-height: 1.25; }
+a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 22%, transparent); }
+.tile[data-kind="claude"], .tile[data-kind="local"] { --hue: var(--crayon); }
+.tile[data-kind="prd"] { --hue: var(--sky); }
+.tile[data-kind="design"] { --hue: var(--lilac); }
+.tile[data-kind="impl-plan"] { --hue: var(--mint); }
+.tile[data-kind="test-plan"] { --hue: var(--forest); }
+.tile[data-kind="decision-history"] { --hue: #eba75f; }
+.tile.is-missing { --hue: var(--ink-2); border-style: dashed; background: none; }
+.live-spec .tile.is-missing b { color: var(--ink-3); font-size: 0.9rem; }
+.tile.is-stale::after { content: ""; position: absolute; top: 0.3rem; right: 0.3rem; width: 0.45rem; height: 0.45rem; border-radius: 50%; background: var(--crayon); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0.4rem 0; }
+.chip { --hue: #eba75f; padding: 0 0.5rem; border-radius: 1rem; background: color-mix(in srgb, var(--hue) 14%, transparent); color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
+.live-spec .chip b { color: inherit; font-weight: 600; }
+.chip.is-done { --hue: var(--forest); }
+.chip.is-open { --hue: var(--crayon); }
+.chip.is-failed { --hue: var(--rose); }
+/* Tasks and tests: one stretch of the bar for each state, and the words in the same color. */
+.quest { margin-top: 0.4rem; }
+.quest-text { display: flex; flex-wrap: wrap; gap: 0 0.6rem; font-size: 0.82rem; }
+.quest-text .is-done { color: var(--forest); }
+.quest-text .is-doing { color: var(--sky); }
+.quest-text .is-failed { color: var(--rose); }
+.quest-bar { display: flex; gap: 2px; height: 0.5rem; margin-top: 0.15rem; border-radius: 1rem; overflow: hidden; }
+.quest-bar > i { flex: 1 1 0; min-width: 3px; background: var(--ocean-500); }
+.quest-bar > .is-done { background: var(--forest); }
+.quest-bar > .is-doing { background: var(--sky); }
+.quest-bar > .is-failed { background: var(--brick); }
+.quest-bar > .is-unmarked { background: repeating-linear-gradient(135deg, var(--ocean-500) 0 4px, var(--ocean-700) 4px 8px); }
 .live-sub { display: flex; justify-content: space-between; gap: 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
 .live-nums { white-space: nowrap; }

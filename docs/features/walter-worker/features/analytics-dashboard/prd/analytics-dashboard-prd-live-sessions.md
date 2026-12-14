@@ -66,6 +66,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. |
 | **PRD-CS** | The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name. |
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
+| **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
 
 ## Out of Scope
 
@@ -85,3 +86,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with PRD-CA to PRD-CS |
 | 0.2 | 2026-12-13 | PRD-CT added; PRD-CC, PRD-CD, PRD-CG, and PRD-CK worded as built (ARD-CH, ARD-CI) |
+| 0.3 | 2026-12-14 | PRD-CU added (ARD-CJ) |

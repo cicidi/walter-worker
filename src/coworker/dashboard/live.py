@@ -246,7 +246,7 @@ def _work(edited: str | None, cwd: str | None) -> dict:
         return {"spec": None, "rules": {}}  # a document was removed while it was being read
     if spec and spec.get("documents"):
         name = _checkout_name(checkout)
-        documents = [{"type": d["type"], "lines": d["lines"],
+        documents = [{"type": d["type"], "lines": d["lines"], "stale": d["stale"],
                       "url": f"/checkouts/{quote(name)}/{quote(d['page'])}" if name and d["page"] else None}
                      for d in spec["documents"]]
         spec = {**spec, "documents": documents, "url": next((d["url"] for d in documents if d["url"]), None)}

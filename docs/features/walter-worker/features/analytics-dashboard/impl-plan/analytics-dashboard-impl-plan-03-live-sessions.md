@@ -30,7 +30,7 @@ The part is done when every task is marked done, every test of the [test plan pa
 
 ## Execution order
 
-IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CN and IMPL-CO follow the review of 2026-12-13. IMPL-CJ is in another repository and can proceed in parallel.
+IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CN and IMPL-CO follow the review of 2026-12-13. IMPL-CP changes the look of the row. IMPL-CJ is in another repository and can proceed in parallel.
 
 ## IMPL-CA — The home page and the way back
 
@@ -176,11 +176,21 @@ Status: done 2026-12-13 (PR #83)
 
 Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook's newer event (DSGN-CB), and raise the contrast of the spec panel (DSGN-CN). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.
 
-Depends on: IMPL-CN. Blocks: nothing.
+Depends on: IMPL-CN. Blocks: IMPL-CP.
 
 Verify: the tests of TST-CT, TST-DA, TST-DC, TST-DD, and TST-DK pass.
 
 Status: done 2026-12-13 (PR #83)
+
+## IMPL-CP — Tiles for the files and bars for the progress
+
+Draw each file of a row as a tile with the color and the sign of its kind, show a missing file and an outdated page by the tile's edge, put the rule files first and the progress last, split each bar by state, and say the tmux place in words (DSGN-CQ, DSGN-CE).
+
+Depends on: IMPL-CO. Blocks: nothing.
+
+Verify: the tests of TST-CZ, TST-DA, TST-DD, and TST-DM to TST-DO pass, and both views are looked at with real sessions.
+
+Status: done 2026-12-14 (PR #84)
 
 ## Change Log
 
@@ -188,3 +198,4 @@ Status: done 2026-12-13 (PR #83)
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with IMPL-CA to IMPL-CM; IMPL-CA to IMPL-CF record finished work |
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
+| 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
