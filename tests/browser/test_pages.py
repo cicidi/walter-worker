@@ -112,6 +112,52 @@ def test_the_home_page_leads_to_both_parts(page, board):
 
 # ── Overview and the filters ─────────────────────────────────────────────────
 
+def test_the_overview_follows_the_work_while_it_is_open(page, board):
+    def prompt(n):
+        with sqlite3.connect(board.database) as conn:
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('alpha-1', ?, 'user', 'more', '2026-12-01T00:00:00.000Z')", (n,))
+
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if "/v2/pulse" in r.url else None)
+    page.clock.install()
+    go(page, board)
+    title = page.locator("#main h1")
+    count = int(re.search(r"(\d+) prompts", title.inner_text())[1])
+    page.evaluate("document.querySelector('#main h1').kept = true")
+    with page.expect_response("**/api/v2/pulse*"):
+        page.clock.run_for(61_000)
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate("document.querySelector('#main h1').kept")  # nothing new: nothing is drawn again
+
+    prompt(900)
+    page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 1} prompts")
+
+    page.locator("#main tbody tr:not(.detail)").first.click()  # reading a row: the page holds still
+    expect(page.locator("#main tr.detail").first).to_be_visible()
+    prompt(901)
+    page.clock.run_for(60_000)
+    expect(page.locator("#main tr.detail").first).to_be_visible()
+    expect(title).to_contain_text(f"{count + 1} prompts")
+    page.locator("#main tbody tr:not(.detail)").first.click()
+    page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 2} prompts")
+
+    page.route("**/api/v2/pulse*", lambda r: r.abort())  # the server is away: the last figures stay
+    with page.expect_event("requestfailed"):
+        page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 2} prompts")
+
+    page.unroute("**/api/v2/pulse*")
+    page.locator("#nav").get_by_role("link", name="Files", exact=True).click()
+    expect(page.locator("#main h1")).to_have_text("Files")
+    before = len(asked)
+    page.clock.run_for(180_000)
+    assert len(asked) == before  # another page is open: it asks no more
+    assert all("ERR_FAILED" in e for e in page.errors), page.errors
+    page.errors.clear()
+
+
 def test_the_overview_shows_the_recorded_figures(page, board):
     go(page, board, title="19 sessions, 6 prompts, 55 tool calls")
     assert figure(page, "Sessions").inner_text().strip() == "19"

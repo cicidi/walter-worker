@@ -218,7 +218,7 @@ def board(tmp_path, monkeypatch):
     monkeypatch.setattr(live, "running", lambda now: (dict(sessions.alive), True))
     monkeypatch.setattr(live, "checkouts", {})
     with serve(dashboard.app) as url:
-        yield SimpleNamespace(url=url, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
+        yield SimpleNamespace(url=url, database=database, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
 
 
 class serve:

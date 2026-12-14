@@ -125,6 +125,16 @@ Verify: `tests/python/test_outcome.py` passes, and so does `test_a_session_gets_
 
 Status: done 2026-12-14
 
+## IMPL-G — The Overview refreshes itself
+
+The Overview follows the recorded figures while it is open, without disturbing the user (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_the_overview_follows_the_work_while_it_is_open` in `tests/browser/test_pages.py` passes.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -140,3 +150,4 @@ Status: done 2026-12-14
 | 0.9 | 2026-12-14 | IMPL-K added |
 | 0.10 | 2026-12-14 | IMPL-L added |
 | 0.11 | 2026-12-14 | IMPL-F added |
+| 0.12 | 2026-12-14 | IMPL-G added |

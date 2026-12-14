@@ -139,8 +139,41 @@ function standouts(fr, ad) {
   return out;
 }
 
+const REFRESH_MS = 60000;
+
+// The Overview follows the work while it is open: it is drawn again when its figures have changed.
 export async function overview() {
-  const [p, fr, ad] = await Promise.all([api("v2/pulse", {}, { filtered: true }), api("v2/friction", {}, { filtered: true }), api("v2/adoption", {}, { filtered: true })]);
+  const memory = api("v2/memory-roi"); // takes about a second, so it is asked once and kept
+  memory.catch(() => {});
+  const load = () => Promise.all(["pulse", "friction", "adoption"].map((part) => api("v2/" + part, {}, { filtered: true })));
+  const first = await load();
+  const root = h("div", null, overviewParts(...first, memory));
+  let shown = JSON.stringify(first), busy = false;
+  // Not while the user reads an opened row, has text selected, or moves through the page with the keyboard.
+  const inUse = () => root.querySelector("tr.detail:not([hidden]), :focus-visible") || (!getSelection().isCollapsed && root.contains(getSelection().anchorNode));
+  const refresh = async () => {
+    if (!root.isConnected) {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      return;
+    }
+    if (busy || document.hidden || inUse()) return;
+    busy = true;
+    try {
+      const next = await load(), now = JSON.stringify(next);
+      if (now !== shown && !inUse()) { // the user may have opened a row meanwhile
+        root.replaceChildren(overviewParts(...next, memory));
+        shown = now;
+      }
+    } catch { /* keep what is shown; the next try may get through */ }
+    busy = false;
+  };
+  const timer = setInterval(refresh, REFRESH_MS);
+  document.addEventListener("visibilitychange", refresh);
+  return root;
+}
+
+function overviewParts(p, fr, ad, memory) {
   const k = p.kpis;
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."));
   const win = busiestWindow(p.heatmap);
@@ -148,8 +181,8 @@ export async function overview() {
   const series = (key) => p.daily.map((d) => d[key]);
 
   const stand = h("div", { class: "findings" }, standouts(fr, ad));
-  // Memory evidence comes from another store and takes about a second; add it when it arrives.
-  api("v2/memory-roi").then((m) => {
+  // Memory evidence comes from another store; add it when it arrives.
+  memory.then((m) => {
     for (const v of m.verdicts.filter((x) => x.tone === "bad").slice(0, 2)) stand.append(finding("bad", v.text + " ", link("Open Memory", href("memory"))));
   }).catch(() => {});
 
