@@ -127,7 +127,16 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
             logger.warning("Failed to install skill %s to %s: %s", skill_id, target, e)
 
 
-def stage_skill(name: str, description: str, tool_call_count: int, session_id: str) -> str:
+def find(name: str) -> dict | None:
+    """The draft of that name, whatever was decided on it."""
+    path = _pending_dir() / f"{name.replace(' ', '-').lower()}.json"
+    try:
+        return json.loads(path.read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def stage_skill(name: str, description: str, tool_call_count: int, session_id: str, by_user: bool = False) -> str:
     """Stage a new skill candidate to the pending queue.
 
     Returns the skill ID (filename without .json). Raises RuntimeError when the
@@ -136,7 +145,8 @@ def stage_skill(name: str, description: str, tool_call_count: int, session_id: s
     The breaker caps auto-evolution at 3 skills per 24h (spec §6/§9). It was
     implemented and tested in memory/safety.py but nothing consulted it: this
     function staged unconditionally, and capture.py wrote the pending file
-    itself without even calling here.
+    itself without even calling here. It does not apply to what the user asks
+    for (`by_user`).
     """
     from coworker.memory.safety import (
         CIRCUIT_BREAKER_LIMIT,
@@ -144,7 +154,7 @@ def stage_skill(name: str, description: str, tool_call_count: int, session_id: s
         record_auto_evolution,
     )
 
-    if not record_auto_evolution("create", name, description):
+    if not by_user and not record_auto_evolution("create", name, description):
         raise RuntimeError(
             f"Circuit breaker tripped - refusing to stage skill {name!r} "
             f"(limit {CIRCUIT_BREAKER_LIMIT} per {CIRCUIT_BREAKER_WINDOW_HOURS}h)"

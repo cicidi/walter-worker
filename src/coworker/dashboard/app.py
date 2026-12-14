@@ -251,6 +251,17 @@ def api_session_summary_write(session_id: str):
         raise HTTPException(status_code=502, detail=f"DeepSeek gave no usable summary ({e}). The stored one is unchanged.")
 
 
+@app.post("/api/sessions/{session_id}/offers", dependencies=[RequireDashboard])
+def api_session_offer_accept(session_id: str, name: str):
+    """Put an offered method with the skills that wait for approval (DSGN-L)."""
+    try:
+        return outcome.accept(session_id, name)
+    except outcome.Unknown:
+        raise HTTPException(status_code=404, detail="The summary of this session holds no such offer.")
+    except outcome.Taken:
+        raise HTTPException(status_code=409, detail="There is a draft of this name from another session. See the Evolution page.")
+
+
 @app.get("/api/skill-sessions")
 def api_skill_sessions():
     return queries.query_skill_sessions()

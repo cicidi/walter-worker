@@ -54,15 +54,16 @@ _wait_calls() {
   export TMPDIR="$TEST_TMP/tmp"
   mkdir -p "$TMPDIR"
   run bash -c "echo '{}' | bash '$HOOK'"
-  _wait_calls 4
+  _wait_calls 5
   sleep 0.2
   [ -z "$(ls "$TMPDIR")" ]
 }
 
-@test "writes the owed handoff after the summary, with the same payload" {
+@test "writes the summary of the dashboard and then the owed handoff, with the same payload" {
   run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
   _wait_calls 2
-  for _ in $(seq 50); do [[ -s "$HOME/.coworker/logs/handoff.log" || $(wc -l < "$TEST_TMP/calls") -ge 4 ]] && break; sleep 0.1; done
+  for _ in $(seq 50); do [[ -s "$HOME/.coworker/logs/handoff.log" || $(wc -l < "$TEST_TMP/calls") -ge 5 ]] && break; sleep 0.1; done
   run cat "$TEST_TMP/calls"
-  [ "${lines[3]}" = 'handoff auto {"session_id":"s1"}' ]
+  [ "${lines[3]}" = 'analytics summarize-session {"session_id":"s1"}' ]
+  [ "${lines[4]}" = 'handoff auto {"session_id":"s1"}' ]
 }

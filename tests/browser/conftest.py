@@ -161,6 +161,7 @@ def _fill_checkout(repo: Path) -> None:
         page.parent.mkdir(parents=True)
         page.write_text(f"<html><body><h1>search {kind}</h1></body></html>")
     (repo / "CLAUDE.md").write_text("# Rules\ntwo\nthree\n")
+    (repo / "CLAUDE.local.md").write_text("# Own rules\ntwo\n")
     (repo / ".git").mkdir()
 
 

@@ -281,5 +281,5 @@ def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | No
     found = progress(spec) if spec else None
     if not found and name:
         found = {"feature": name, "stage": None}
-    rules = {"claude": _lines(checkout / "CLAUDE.md"), "local": _lines(checkout / "CLAUDE.local.md")} if checkout else {}
+    rules = {"local": _lines(checkout / "CLAUDE.local.md")} if checkout else {}
     return found, rules, checkout

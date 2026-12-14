@@ -51,7 +51,26 @@ function resumeLine(resume) {
   return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
 }
 
-// What the session did. The button sends the prompts and the first sentence of each reply to DeepSeek.
+// A method worth keeping. Accepted, it waits on the Evolution page, where it is approved or rejected.
+function offer(at, o) {
+  const line = h("p", { class: "offer" });
+  const draw = (o) => {
+    const msg = h("span", { class: "note", role: "status" });
+    const waits = { pending: ["Waits for your approval on the ", link("Evolution page", href("evolution")), "."] };
+    const button = h("button", { type: "button", class: "copy", title: "Puts it with the skills that wait for your approval", onclick: async () => {
+      button.disabled = true;
+      try { draw(await post(`sessions/${at}/offers`, { name: o.name })); }
+      catch (err) { msg.textContent = err.message; button.disabled = false; }
+    } }, "Keep as a skill");
+    line.replaceChildren(strong(o.name), " ", o.question, " ",
+      ...(o.state ? [h("span", { class: "note" }, waits[o.state] || `This draft was ${o.state}.`)] : [button, " ", msg]));
+  };
+  draw(o);
+  return line;
+}
+
+// What the session did. It is written when the session ends; the button writes it at once.
+// Either way the prompts and the first sentence of each reply go to DeepSeek.
 function summaryBlock(at, summary) {
   const box = h("div", { class: "outcome" });
   const draw = (s) => {
@@ -66,7 +85,7 @@ function summaryBlock(at, summary) {
     } }, label);
     box.replaceChildren(
       h("p", null, s ? s.outcome : "No summary yet."),
-      ...(s?.offers || []).map((o) => h("p", { class: "offer" }, strong(o.name), " ", o.question)),
+      ...(s?.offers || []).map((o) => offer(at, o)),
       h("p", { class: "actions" }, button, s ? h("span", { class: "note" }, `${fmt.date(s.at)}, ${s.model}`) : null, msg));
   };
   draw(summary);
@@ -206,7 +225,7 @@ function overviewParts(p, fr, ad, memory) {
       { label: "Active time", value: fmt.mins(k.active_minutes), sub: "idle gaps over 30 min left out" },
       { label: "Output tokens", value: fmt.compact(k.tokens_output) },
       { label: "Served from cache", value: fmt.pct(cacheShare, 1), sub: "of input tokens" },
-      { label: "Cost", value: fmt.money(k.cost), sub: "OpenCode sessions only" },
+      { label: "Cost", value: fmt.money(k.cost), sub: "of the sessions that recorded one" },
       { label: "Tool failures", value: fmt.pct(k.error_rate), sub: `${fmt.n(k.errors)} of ${fmt.n(k.calls_known)} with a known outcome` },
     ]),
     section("What stands out", null, stand),
@@ -297,7 +316,6 @@ function sync(parent, kids, keys, make, quiet) {
 // Every file is a tile with the sign and the color of its kind, so a kind is found by its looks.
 // kind: [label, the paths of its sign in a 16 by 16 box]
 const TILE = {
-  claude: ["CLAUDE.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5z"],
   local: ["CLAUDE.local.md", "M8 1.5l5.5 2v4.2c0 3.4-2.3 5.7-5.5 6.8-3.2-1.1-5.5-3.4-5.5-6.8V3.5zM8 5v3.5M8 10.5v.2"],
   prd: ["PRD", "M8 1.8a6.2 6.2 0 1 0 0 12.4A6.2 6.2 0 1 0 8 1.8M8 5.2a2.8 2.8 0 1 0 0 5.6 2.8 2.8 0 1 0 0-5.6"],
   design: ["design", "M2.5 13.5l.8-3.3 7.7-7.7 2.5 2.5-7.7 7.7zM9.3 4.2l2.5 2.5"],
@@ -341,8 +359,8 @@ function stretches(label, total, parts) {
 
 function specParts(s) {
   const p = s.spec, rules = s.rules || {};
-  const ruled = h("div", { class: "tiles tiles-rules" }, [["claude", "CLAUDE.md"], ["local", "CLAUDE.local.md"]]
-    .map(([kind, file]) => tile(kind, rules[kind], { url: rules.url && rules.url + file, path: `${rules.folder}/${file}` })));
+  const ruled = h("div", { class: "tiles tiles-rules" },
+    tile("local", rules.local, { url: rules.url && rules.url + "CLAUDE.local.md", path: `${rules.folder}/CLAUDE.local.md` }));
   if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
   if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
   const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
@@ -380,13 +398,13 @@ function tmuxPlace(at) {
 const plain = (text) => text.replace(/(^|\s)#{1,6}\s+/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*|`/g, "");
 
 const liveItem = (id) => h("li", { class: "live-item" },
-  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
+  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id), " ", liveSlot("model", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
   h("div", { class: "live-spec", "data-live": "spec", "data-sid": id }),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
-    h("span", { class: "live-nums" }, liveSlot("context", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
+    h("span", { class: "live-nums" }, liveSlot("context", id), liveSlot("cost", id), liveSlot("changed", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
 const liveGroup = (key) => h("section", { class: "live-project" },
   h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
@@ -432,6 +450,18 @@ function watchLive(root) {
       }
       el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
       el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
+    } else if (field === "cost") {
+      // The status line's figure: it is newer than the one in the database, which stays where there is none.
+      if (s.status?.cost == null) return;
+      el.textContent = fmt.money(s.status.cost) + (board ? " · " : "");
+      el.title = "As the status line showed it " + fmt.ago(new Date(s.status.at * 1000).toISOString());
+    } else if (field === "changed") {
+      const { added, removed } = s.status || {};
+      el.textContent = added || removed ? `+${fmt.n(added || 0)} −${fmt.n(removed || 0)} lines · ` : "";
+      el.title = "Lines Claude added and removed";
+    } else if (field === "model") {
+      el.textContent = [s.status?.model, s.status?.effort].filter(Boolean).join(" · ");
+      el.title = "The model and its effort";
     } else if (field === "spec") {
       // Rebuilt only when something in it changes, so a link is not pulled away under the pointer.
       const sign = JSON.stringify([s.spec, s.rules]);
@@ -588,7 +618,7 @@ export async function sessionsPage(extra) {
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
         { key: "errors", label: "Failures", num: true, render: (r) => fmt.n(r.errors) },
         { key: "duration_min", label: "Active", num: true, render: (r) => liveSlot("active_min", r.id, fmt.mins(r.duration_min)) },
-        { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
+        { key: "cost", label: "Cost", num: true, render: (r) => liveSlot("cost", r.id, fmt.money(r.cost)) },
       ])],
       rows: data.rows, expand: sessionDetail,
     }));

@@ -163,7 +163,7 @@ function costSection(co) {
       ],
       rows: withTokens, emptyText: "No token counts are recorded for this filter.",
     }),
-    note(`A session that used two models counts for both. ${fmt.n(co.without_tokens)} sessions carry no token counts and are left out. Cost is recorded only where the agent reports a price; Claude Code transcripts do not.`),
+    note(`A session that used two models counts for both. ${fmt.n(co.without_tokens)} sessions carry no token counts and are left out. The cost of a Claude Code session is known only as a whole, from its status line, so it stands on the Overview and in the Session history and not here.`),
     co.daily.length ? [h("h3", null, "Output tokens, by the day the session started"), columns(co.daily.map((d) => ({ x: d.day, parts: [{ value: d.output }] })), { format: fmt.compact, height: 90 })] : null);
 }
 

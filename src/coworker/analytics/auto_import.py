@@ -4,6 +4,7 @@ import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
+from . import status_line
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
@@ -381,7 +382,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         COALESCE(SUM(tool = 'Bash'), 0) FROM tool_calls WHERE session_id = ?""", (sid,)).fetchone()
     tokens = conn.execute("""SELECT COALESCE(SUM(tokens_input), 0), COALESCE(SUM(tokens_output), 0), COALESCE(SUM(tokens_reasoning), 0),
         COALESCE(SUM(tokens_cache_read), 0), COALESCE(SUM(tokens_cache_write), 0) FROM replies WHERE session_id = ?""", (sid,)).fetchone()
-    _write_stats(conn, sid, *counts, minutes_between(created_u, closed_u), tokens=tuple(tokens), cost=0)
+    _write_stats(conn, sid, *counts, minutes_between(created_u, closed_u), tokens=tuple(tokens),
+                 cost=(status_line.read(sid) or {}).get("cost") or 0)  # a transcript carries no price
     conn.commit()
 
 

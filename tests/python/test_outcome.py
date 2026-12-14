@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import threading
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -14,7 +16,7 @@ from coworker.analytics.db import get_db
 from coworker.dashboard.app import app
 
 HEADER = {"X-Coworker-Dashboard": "1"}
-GOOD = {"outcome": "Fixed the cart.", "offers": [{"name": "Cart check", "question": "Keep it as a skill?"}]}
+GOOD = {"outcome": "Fixed the cart.", "offers": [{"name": "Cart check", "question": "Keep it as a skill?", "method": "Adds up the cart twice."}]}
 
 
 class Model:
@@ -81,7 +83,7 @@ def test_the_outcome_and_the_older_summary_live_in_one_row(db):
     knowledge.write_summary("s1", {"efficiency_tip": "tip"})
     made = outcome.generate("s1", Model(GOOD))
     assert made["outcome"] == "Fixed the cart." and made["model"] == "deepseek-test" and made["at"]
-    assert made["offers"] == GOOD["offers"]
+    assert made["offers"] == [{**GOOD["offers"][0], "state": None}]
     knowledge.write_summary("s1", {"efficiency_tip": "newer"})
     assert outcome.read("s1") == made
     conn = get_db()
@@ -139,3 +141,117 @@ def test_only_deepseek_is_asked(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     names = [p["provider"] for p in LLMClient(fallback=False)._build_provider_list()]
     assert names == ["deepseek"] and len(LLMClient()._build_provider_list()) == 2
+
+
+# ── Written when a session ends (DSGN-CY) ────────────────────────────────────
+
+@pytest.fixture
+def ended(db, tmp_path, monkeypatch):
+    """The home folder with a transcript for s1, the session that ends."""
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setattr("coworker.analytics.scripted.TEMPORARY", {"/trials"})
+    return lambda sid="s1", entry="cli": _transcript(tmp_path, sid, entry)
+
+
+def _transcript(home, sid, entry):
+    path = home / ".claude/projects/p" / f"{sid}.jsonl"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"entrypoint": entry}, separators=(",", ":")) + "\n")
+    return path
+
+
+def test_a_session_that_ends_gets_its_summary_once(ended):
+    path = ended()
+    assert outcome.after_end("s1", path, Model(GOOD)) == ["s1: summarised by deepseek-test"]
+    assert outcome.after_end("s1", path, Model(GOOD)) == ["s1: nothing to summarise"]
+    conn = get_db()  # it is resumed, and ends again
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('s1', 9, 'user', 'more', '2099-01-01')")
+    conn.commit()
+    conn.close()
+    assert outcome.after_end("s1", path, Model({"outcome": "More."})) == ["s1: summarised by deepseek-test"]
+
+
+def test_no_summary_for_what_a_script_ran_or_nobody_wrote_in(ended):
+    asked = Model(GOOD)
+    assert outcome.after_end("s1", ended(entry="sdk-cli"), asked) == ["s1: nothing to summarise"]
+    assert outcome.after_end("empty", ended("empty"), asked) == ["empty: nothing to summarise"]
+    assert asked.asked is None
+
+
+def test_without_a_key_the_end_of_a_session_only_says_so(ended):
+    assert outcome.after_end("s1", ended()) == ["s1: no summary, NoKey"]
+    assert outcome.read("s1") is None
+
+
+def test_the_chosen_model_is_asked(db, monkeypatch):
+    made = {}
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **kw: made.update(kw) or Model(GOOD))
+    outcome.generate("s1")
+    assert (made["model"], made["fallback"]) == ("deepseek-flash", False)
+
+
+def test_a_killed_session_gets_its_summary_when_another_ends(ended, tmp_path):
+    now = time.strftime("%Y-%m-%dT%H:%M:%S", time.gmtime())
+    conn = get_db()
+    for sid, closed in (("killed", now), ("open", now), ("unknown", now), ("long-ago", "2020-01-01T00:00:00")):
+        conn.execute("INSERT INTO sessions (id, ide, created_at, closed_at) VALUES (?, 'claude-code', ?, ?)", (sid, closed, closed))
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?, 1, 'user', 'Do it', ?)", (sid, closed))
+        ended(sid)
+    conn.commit()
+    conn.close()
+    with subprocess.Popen(["sleep", "30"]) as alive:
+        started = subprocess.run(["ps", "-o", "lstart=", "-p", str(alive.pid)], capture_output=True, text=True,
+                                 env={"LC_ALL": "C", "PATH": "/usr/bin:/bin"}).stdout.strip()
+        gone = f"999999999 {started}"
+        for sid, process in (("killed", gone), ("open", f"{alive.pid} {started}"), ("long-ago", gone)):
+            folder = tmp_path / ".coworker/analytics/sessions" / sid
+            folder.mkdir(parents=True)
+            (folder / "process").write_text(process)
+        lines = outcome.after_end("s1", ended(), Model(GOOD))
+        alive.kill()
+    assert lines == ["s1: summarised by deepseek-test", "killed: summarised by deepseek-test"]
+
+
+# ── An offer is accepted (DSGN-L) ────────────────────────────────────────────
+
+@pytest.fixture
+def drafts(db, tmp_path, monkeypatch):
+    from coworker.memory import pending
+
+    monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "pending"))
+    return pending
+
+
+def test_an_accepted_offer_waits_for_approval(drafts):
+    outcome.generate("s1", Model(GOOD))
+    web = TestClient(app)
+    at = "/api/sessions/s1/offers?name=Cart%20check"
+    assert web.post(at).status_code == 403
+    assert web.post("/api/sessions/s1/offers?name=other", headers=HEADER).status_code == 404
+    for _ in range(2):  # a second press changes nothing
+        assert web.post(at, headers=HEADER).json()["state"] == "pending"
+    (draft,) = drafts.list_pending()
+    assert (draft["name"], draft["description"], draft["source_session"]) == ("Cart check", "Adds up the cart twice.", "s1")
+    drafts.reject("cart-check")
+    assert outcome.read("s1")["offers"][0]["state"] == "rejected"
+
+
+def test_an_offer_does_not_replace_the_draft_of_another_session(drafts):
+    drafts.stage_skill("Cart check", "older", 1, "other")
+    outcome.generate("s1", Model(GOOD))
+    assert outcome.read("s1")["offers"][0]["state"] is None
+    assert TestClient(app).post("/api/sessions/s1/offers?name=Cart%20check", headers=HEADER).status_code == 409
+    assert drafts.list_pending()[0]["description"] == "older"
+
+
+def test_the_name_of_an_offer_stays_in_the_folder_of_drafts(drafts, tmp_path):
+    outcome.generate("s1", Model({"outcome": "x", "offers": [{"name": "../../evil; rm", "question": "Keep?"}]}))
+    outcome.accept("s1", "../../evil; rm")
+    assert [p.name for p in (tmp_path / "pending").iterdir()] == ["evil-rm.json"]
+
+
+def test_the_limit_on_automatic_drafts_does_not_bind_the_user(drafts):
+    for n in range(5):
+        drafts.stage_skill(f"draft {n}", "x", 1, "s1", by_user=True)
+    assert len(drafts.list_pending()) == 5

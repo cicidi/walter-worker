@@ -927,7 +927,7 @@ def test_a_live_session_names_its_feature(db, tmp_path, monkeypatch):
 
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     assert (by_id["a"]["spec"]["feature"], by_id["a"]["spec"]["stage"]) == ("old", "design")
-    assert by_id["a"]["rules"] == {"claude": 2, "local": None, "folder": f"{tmp_path}/repo", "url": "/local/repo/"}
+    assert by_id["a"]["rules"] == {"local": None, "folder": f"{tmp_path}/repo", "url": "/local/repo/"}
     assert by_id["c"]["spec"] is None
     _live_record(folder, "a", state="working", since=now - 9, last=now - 9, cwd="/p/alpha", spec=f"{base}/new")
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}

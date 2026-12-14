@@ -204,7 +204,6 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .by-state [data-column="working"] { border-top-color: var(--sky); }
 .by-state [data-column="waiting"] { border-top-color: var(--crayon); }
 .by-state [data-column="ready"] { border-top-color: var(--forest); }
-.by-state .live-sub { flex-wrap: wrap; row-gap: 0.1rem; }
 .live-board:empty { display: none; }
 .live-project { min-width: 0; padding-top: 0.55rem; border-top: 1px solid var(--line-strong); }
 .live-project > h3 { margin: 0 0 0.25rem; font-family: var(--sans); font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
@@ -212,7 +211,7 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .live-project > ul { list-style: none; margin: 0; padding: 0; }
 .live-item { margin: 0 0 0.6rem; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--ocean-700); color: var(--ink-2); }
 .live-item strong { color: var(--ink); font-weight: 600; }
-.live-item [data-live="tmux"], .live-sub, .live-talk, .live-where { font-size: 0.9rem; color: var(--ink-3); }
+.live-item [data-live="tmux"], .live-item [data-live="model"], .live-sub, .live-talk, .live-where { font-size: 0.9rem; color: var(--ink-3); }
 /* The tmux place is read as one word: it wraps whole, never in the middle. */
 .live-where, .live-item [data-live="tmux"] { white-space: nowrap; color: var(--bark); }
 /* The last words of each side, each in its own color. Who spoke last stands last. */
@@ -246,7 +245,7 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .tile svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .live-spec .tile b { font-size: 1.1rem; line-height: 1.25; }
 a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 22%, transparent); }
-.tile[data-kind="claude"], .tile[data-kind="local"] { --hue: var(--crayon); }
+.tile[data-kind="local"] { --hue: var(--crayon); }
 .tile[data-kind="prd"] { --hue: var(--sky); }
 .tile[data-kind="design"] { --hue: var(--lilac); }
 .tile[data-kind="impl-plan"] { --hue: var(--mint); }
@@ -273,9 +272,9 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color
 .quest-bar > .is-doing { background: var(--sky); }
 .quest-bar > .is-failed { background: var(--brick); }
 .quest-bar > .is-unmarked { background: repeating-linear-gradient(135deg, var(--ocean-500) 0 4px, var(--ocean-700) 4px 8px); }
-.live-sub { display: flex; justify-content: space-between; gap: 1rem; }
+.live-sub { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.1rem 1rem; }
 .live-sub [data-live="doing"] { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
-.live-nums { white-space: nowrap; }
+.live-item [data-live="model"] { white-space: nowrap; }
 .live-item.is-closed, .live-item.is-closed strong { color: var(--ink-3); }
 [data-live="prompts"], [data-live="tool_count"] { display: inline-block; }
 /* Movements: a session or a project comes in, a state changes, a new tool call, a count goes up, a closed session leaves. */

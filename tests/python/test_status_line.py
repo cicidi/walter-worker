@@ -1,0 +1,79 @@
+"""What the status line showed, kept for the dashboard (analytics-dashboard DSGN-CX)."""
+
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from coworker.analytics import auto_import, status_line
+from coworker.analytics.db import get_db
+from coworker.dashboard import live
+
+HOOK = Path(auto_import.__file__).parent / "hooks" / "status_line.py"
+GIVEN = {"session_id": "s1", "model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"},
+         "cost": {"total_cost_usd": 99.0, "total_lines_added": 12, "total_lines_removed": 3},
+         "context_window": {"total_input_tokens": 50_000, "context_window_size": 200_000}}
+
+
+@pytest.fixture
+def show(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+    def run(given, *args):
+        text = given if isinstance(given, str) else json.dumps(given)
+        done = subprocess.run([sys.executable, str(HOOK), *args], input=text, capture_output=True, text=True,
+                              env={**os.environ, "HOME": str(tmp_path)})
+        assert (done.returncode, done.stdout, done.stderr) == (0, "", "")  # what it prints would stand in the status line
+        return status_line.read("s1")
+
+    return run
+
+
+def test_the_figures_of_the_script_come_before_those_of_claude_code(show):
+    kept = show(GIVEN, "cost=2.5", "window=1000000")
+    assert kept.pop("at") > 0
+    assert kept == {"model": "Opus 5.5", "effort": "high", "cost": 2.5, "tokens": 50_000, "window": 1_000_000, "added": 12, "removed": 3}
+    assert show(GIVEN, "cost=", "window=?")["cost"] == 99.0
+
+
+def test_what_is_not_known_is_not_a_zero(show):
+    kept = show({"session_id": "s1"})
+    assert {key for key, value in kept.items() if value is not None} == {"at"}
+
+
+@pytest.mark.parametrize("given", ["", "no json", "[]", {}, {"session_id": "../s1"}, {"session_id": "?"}])
+def test_it_never_fails_and_never_leaves_its_folder(show, tmp_path, given):
+    assert show(given) is None
+    assert not [p for p in tmp_path.rglob("*") if p.is_file()]
+
+
+def test_the_cost_of_a_session_comes_from_the_status_line(show, tmp_path, monkeypatch):
+    monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "a.db"))
+    path = tmp_path / "s1.jsonl"
+    path.write_text(json.dumps({"type": "user", "timestamp": "2026-12-01T00:00:00Z", "cwd": "/p/a",
+                                "message": {"role": "user", "content": "Do it"}}) + "\n")
+
+    def stored():
+        conn = get_db()
+        auto_import.import_claude_jsonl(path, conn)
+        cost = conn.execute("SELECT cost FROM session_stats WHERE session_id = 's1'").fetchone()[0]
+        conn.close()
+        return cost
+
+    assert stored() == 0
+    show(GIVEN, "cost=2.5")
+    assert stored() == 2.5
+
+
+def test_the_board_takes_the_window_of_the_status_line(show):
+    assert live._shown("s1", {"tokens": 10, "percent": 7}) == (None, {"tokens": 10, "percent": 7})
+    show(GIVEN, "cost=2.5", "window=500000")
+    status, context = live._shown("s1", {"tokens": 100_000, "percent": None})
+    assert context == {"tokens": 100_000, "percent": 20} and status["cost"] == 2.5
+    assert live._shown("s1", None)[1] == {"tokens": 50_000, "percent": 10}  # the transcript tells nothing yet
+    assert live._shown("s1", {"tokens": None, "compacted": 9})[1] == {"tokens": None, "compacted": 9}
