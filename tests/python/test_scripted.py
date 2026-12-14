@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from coworker.dashboard import scripted
+from coworker.analytics import scripted
 
 
 @pytest.fixture
@@ -49,6 +49,19 @@ def test_one_whose_end_cannot_be_told_is_not_hidden(wrote, tmp_path):
 def test_a_conversation_through_another_program_is_a_persons(wrote):
     wrote("s", "sdk-cli")
     assert ran("s", prompts=0) and ran("s", prompts=1) and not ran("s", prompts=2)
+
+
+def test_a_transcript_alone_tells_it_too(tmp_path):
+    """Capture asks before the session is in the database, so the prompts are counted in the transcript."""
+    def transcript(entry, prompts):
+        path = tmp_path / f"{entry}-{prompts}.jsonl"
+        path.write_text("torn\n" + "".join(json.dumps({"type": "user", "entrypoint": entry, "message": {"content": "do it"}},
+                                                      separators=(",", ":")) + "\n" for _ in range(prompts)))
+        return path
+    assert scripted.ran_by_script(transcript("sdk-cli", 1), "/p/shop")
+    assert not scripted.ran_by_script(transcript("sdk-cli", 2), "/p/shop")
+    assert not scripted.ran_by_script(transcript("cli", 1), "/p/shop")
+    assert scripted.ran_by_script(transcript("cli", 3), "/tmp/smoke")
 
 
 def test_a_session_that_grew_is_read_again(wrote):

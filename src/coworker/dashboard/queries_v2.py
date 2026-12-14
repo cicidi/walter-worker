@@ -19,8 +19,8 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..analytics.db import get_db
+from ..analytics.scripted import by_script
 from .resume import commands
-from .scripted import by_script
 from .spec_progress import spec_folder
 
 MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')

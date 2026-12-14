@@ -31,8 +31,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from ..analytics.scripted import by_script
 from . import queries_v2, spec_progress
-from .scripted import by_script
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown

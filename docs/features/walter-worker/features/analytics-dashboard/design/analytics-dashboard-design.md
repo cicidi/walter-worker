@@ -180,7 +180,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Proposed: yes. It needs a change in `the-super-lab`. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Not decided. The row counts the checkout's two files only (DSGN-CI). | cicidi | no |
-| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (DSGN-CS). | cicidi | no |
+| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Not decided. It loads once; only Live follows the sessions. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Not decided. It raises every count of tool calls. | cicidi | no |
 
@@ -216,3 +216,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
 | 0.8 | 2026-12-14 | `scripted` added to the session list; QUES-CI points to what was built |
 | 0.9 | 2026-12-14 | DSGN-C: `/api/v2/tools/sessions`; the filters leave out what a script ran |
+| 0.10 | 2026-12-14 | QUES-CI: capture leaves such sessions out too |

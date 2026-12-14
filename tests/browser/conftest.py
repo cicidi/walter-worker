@@ -185,7 +185,8 @@ def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
     from coworker.analytics import db as analytics
     from coworker.dashboard import app as dashboard
-    from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2, scripted
+    from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+    from coworker.analytics import scripted
     from coworker.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"

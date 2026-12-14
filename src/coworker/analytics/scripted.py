@@ -12,9 +12,12 @@ folder is a trial, however it was started.
 
 from __future__ import annotations
 
+import json
 import re
 import tempfile
 from pathlib import Path
+
+from .auto_import import _typed_prompt
 
 TEMPORARY = {"/tmp", tempfile.gettempdir().rstrip("/")}
 ENDS_BYTES = 64 * 1024  # read from the start and from the end of a transcript
@@ -48,3 +51,21 @@ def by_script(sessions: list[dict]) -> set[str]:
     asked = {s["id"] for s in sessions if s["prompts"] <= 1} - trials
     return trials | {path.stem for path in (Path.home() / ".claude" / "projects").glob("*/*.jsonl")
                      if path.stem in asked and _by_script(path)}
+
+
+def ran_by_script(transcript: Path, cwd: str) -> bool:
+    """The same question for one session, answered from its transcript alone: capture asks it before the import is done."""
+    if _temporary(cwd):
+        return True
+    if not _by_script(transcript):
+        return False
+    prompts = 0
+    with transcript.open(encoding="utf-8", errors="replace") as file:
+        for line in file:
+            if '"user"' in line:
+                try:
+                    entry = json.loads(line)
+                    prompts += bool(_typed_prompt(entry, entry.get("message") or {}))
+                except (ValueError, AttributeError):
+                    continue
+    return prompts <= 1
