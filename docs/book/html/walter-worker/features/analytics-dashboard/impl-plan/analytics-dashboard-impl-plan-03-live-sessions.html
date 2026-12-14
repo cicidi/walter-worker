@@ -107,7 +107,7 @@
 <p>The order of the Tools and skills page, the count of typed skills, and the space between a figure and the column after it (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CO">DSGN-CO</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code> passes, and the counts of the skills typed most equal a count in the transcripts.</p>
-<p>Status: done 2026-12-13 (PR #82)</p>
+<p>Status: done 2026-12-13 (PR #82); the skills never used, the average time, and the folders of the Files page done 2026-12-14</p>
 <h3 id="IMPL-CK"><a id="impl-ck"></a><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> — See this feature&#x27;s own progress</h3>
 <p>Build this feature&#x27;s pages, deploy, and look at the row of the session that did the work (the acceptance criterion above).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="#IMPL-CL">IMPL-CL</a>, <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>. Blocks: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>.</p>
@@ -137,6 +137,36 @@
 <p>After a compaction the row says so, in place of an empty context share (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CI">TST-CI</a> pass.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CS"><a id="impl-cs"></a><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> — A reply is read by sentence, and a statement can wait</h3>
+<p>Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user&#x27;s word. Read the last step only from the sentences that ask (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>). The code is <a href="../../../../../../../src/coworker/analytics/hooks/question.py"><code>src/coworker/analytics/hooks/question.py</code></a>; a machine gets it with the walter-worker upgrade, which installs the hooks.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CD">TST-CD</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DS">TST-DS</a> pass.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CW"><a id="impl-cw"></a><a class="id-ref" href="#IMPL-CW">IMPL-CW</a> — The board names the work</h3>
+<p>Name a session&#x27;s feature by its last change, show a <code>spec</code> document, and leave the Markdown marks out of a reply (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CJ">DSGN-CJ</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CQ">DSGN-CQ</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DW">TST-DW</a> pass, and on the real data a session is shown with the feature it changed last.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CT"><a id="impl-ct"></a><a class="id-ref" href="#IMPL-CT">IMPL-CT</a> — One project per repository</h3>
+<p>Name a session&#x27;s project by its repository also when it runs in <code>&lt;repo&gt;-worktrees</code>, rename the sessions and files recorded under that folder&#x27;s name, and keep each checkout&#x27;s folder in the file tree (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DT">TST-DT</a> pass, and no project on the pages of the real data ends in <code>-worktrees</code>.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CU"><a id="impl-cu"></a><a class="id-ref" href="#IMPL-CU">IMPL-CU</a> — Sessions of scripts stand apart</h3>
+<p>Tell the sessions a script ran and the trials in a temporary folder from the user&#x27;s, and leave them out of the board, the Session history, and every figure under the filters until asked for (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DU">TST-DU</a> pass.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CX"><a id="impl-cx"></a><a class="id-ref" href="#IMPL-CX">IMPL-CX</a> — The Memory page judges what is true now</h3>
+<p>Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CT">DSGN-CT</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DX">TST-DX</a> pass.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="IMPL-CY"><a id="impl-cy"></a><a class="id-ref" href="#IMPL-CY">IMPL-CY</a> — The Evolution page counts real use</h3>
+<p>Read the uses of agent-written skills from the sessions, count only undecided drafts, say which skills are not installed, and give the bars their colors back (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CU">DSGN-CU</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DY">TST-DY</a> pass.</p>
 <p>Status: done 2026-12-14</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -168,6 +198,46 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-CV">IMPL-CV</a> added</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CW">IMPL-CW</a> added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CT">IMPL-CT</a> added</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CU">IMPL-CU</a> added</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CU">IMPL-CU</a>: the figures too</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CX">IMPL-CX</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CM">IMPL-CM</a>: the later parts of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CO">DSGN-CO</a></td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CY">IMPL-CY</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

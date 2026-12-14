@@ -46,10 +46,12 @@
 <p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
 <p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
-<p>The Overview loads once and does not refresh itself, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not met there (<a class="id-ref" href="#QUES-CJ">QUES-CJ</a>). The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>).</p>
+<p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>).</p>
+<p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
+<p>The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column&#x27;s head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cs--what-a-script-ran-stands-apart">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Page</th>
@@ -81,9 +83,9 @@
 <td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
 </tr>
 <tr>
-<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;scripted=</code> (filters)</td>
 <td>Session history</td>
-<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once</td>
+<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; <code>scripted=false</code> leaves out what a script ran (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>)</td>
 </tr>
 <tr>
 <td><code>/api/v2/sessions/live</code></td>
@@ -99,6 +101,11 @@
 <td><code>/api/v2/tools</code>, <code>/api/v2/files</code>, <code>/api/v2/projects</code> (filters)</td>
 <td>Tools and skills, Files, Projects</td>
 <td>Use of each tool and skill; reads and writes of each file; totals of each project</td>
+</tr>
+<tr>
+<td><code>/api/v2/tools/sessions?tool=</code> (filters)</td>
+<td>Tools and skills</td>
+<td>The latest sessions that used one tool</td>
 </tr>
 <tr>
 <td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
@@ -121,7 +128,38 @@
 <td>Whether there are spec pages to link to</td>
 </tr>
 </tbody></table></div>
-<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<p>A prompt, on every page, is a message in the user&#x27;s own words. A transcript files more than that under <code>user</code>, so one rule in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a> decides, and every count, opening prompt, and list of prompts uses it:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Message</th>
+<th>Prompt?</th>
+</tr></thead><tbody>
+<tr>
+<td>Typed text, also when it was sent while Claude was working</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill started with a request, shown as it was typed: <code>/loop 15 min check the dashboard</code></td>
+<td>yes</td>
+</tr>
+<tr>
+<td>Text the user pasted, shown without the marks Claude Code puts around it</td>
+<td>yes</td>
+</tr>
+<tr>
+<td>A skill without a request, or a setting such as <code>/model</code></td>
+<td>no; Insights counts commands on their own</td>
+</tr>
+<tr>
+<td>The summary after a compaction, notices of finished tasks, output of local commands</td>
+<td>no</td>
+</tr>
+<tr>
+<td>A model&#x27;s name as the very first message, such as <code>deepseek</code></td>
+<td>no; the owner&#x27;s launcher <code>claude-proxy</code> hands its own argument on to <code>claude</code>. On 2026-12-14 this was the opening of 67 sessions</td>
+</tr>
+</tbody></table></div>
+<p>In an opened session&#x27;s timeline the messages that are no prompts carry the mark &quot;system&quot;, the user&#x27;s words &quot;you&quot;, and Claude&#x27;s &quot;agent&quot;.</p>
+<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/sessions/{id}/summary</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Returns</th>
@@ -139,8 +177,12 @@
 <td>One session&#x27;s messages, tool calls, file operations, summary, and statistics</td>
 </tr>
 <tr>
+<td><code>/api/sessions/{id}/summary</code></td>
+<td>What the session did, with any offers, the time, and the model; <code>POST</code> writes it again (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>)</td>
+</tr>
+<tr>
 <td><code>/api/sessions/{id}/timeline</code></td>
-<td>Messages, tool calls, and file operations merged in time order</td>
+<td>Messages, tool calls, and file operations merged in time order; <code>prompt</code> holds the user&#x27;s own words and is null for every other event</td>
 </tr>
 <tr>
 <td><code>/api/sessions/{id}/messages</code>, <code>/api/activity</code>, <code>/api/tool-sessions</code>, <code>/api/skill-sessions</code></td>
@@ -212,7 +254,34 @@
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two.</p>
 <h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. The Session history shows such a cost as &quot;–&quot;, and Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>). Whether every page of today keeps missing apart from zero has not been checked, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> stays open (<a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a>). The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>&quot;–&quot; means</th>
+<th>A number means</th>
+</tr></thead><tbody>
+<tr>
+<td>Tokens, cost</td>
+<td>No session in the total has the figure; a total of 0 is given as null</td>
+<td>The sum of those that have it. The Projects page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+</tr>
+<tr>
+<td>Failures of a session</td>
+<td>It made no tool call, or the outcome of none is known</td>
+<td>The failures among the calls whose outcome is known; 0 is a real 0</td>
+</tr>
+<tr>
+<td>Active time</td>
+<td>No time is recorded</td>
+<td>The time; a session of less than a minute shows &quot;&lt; 1 min&quot; and counts in the averages and in &quot;under 5 min&quot;</td>
+</tr>
+<tr>
+<td>Prompts and tool calls on the board</td>
+<td>The session runs, but no hook and no import has seen it</td>
+<td>What was counted</td>
+</tr>
+</tbody></table></div>
+<p>The average number of tool calls per model is over the sessions that made one. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <h4 id="session-page">Session page</h4>
 <p><a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a> implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>. They are in the part <a href="analytics-dashboard-design-session-page.html">Session page</a>.</p>
 <p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>.</p>
@@ -328,7 +397,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Open: every page has to keep missing apart from zero.</td>
+<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Settled on 2026-12-14: the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -398,14 +467,14 @@
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>Does Regenerate also store knowledge cards, as <code>summarize_session</code> does today?</td>
-<td>Found in <code>knowledge.py</code> at <code>a9ea197</code> (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
+<td>Found in <code>knowledge.py</code> at <code>a9ea197</code>. Proposed and built: no (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
-<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open.</td>
+<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open; proposed and built: that of the prompts (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -496,14 +565,14 @@
 <tr>
 <td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
-<td>Proposed: yes, folded on the board.</td>
+<td>Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CJ"><a id="ques-cj"></a><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
 <td>Should the Overview refresh itself, as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks?</td>
-<td>Not decided. It loads once; only Live follows the sessions.</td>
+<td>Built on 2026-12-14 as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks: once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -608,6 +677,56 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td>Read against the code at <code>422f3af</code>: <a class="id-ref" href="#QUES-B">QUES-B</a>, D, E, G, H, and J settled; no WebSocket, local names only without a password</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> says which messages are prompts</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a model&#x27;s name sent by a launcher is no prompt</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: lists of sessions show the session&#x27;s name</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a> and <a class="id-ref" href="#DSGN-C">DSGN-C</a>: the Session history reaches every session</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td>The summary endpoint added; <a class="id-ref" href="#QUES-M">QUES-M</a> and <a class="id-ref" href="#QUES-N">QUES-N</a> carry a proposal</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the Overview refreshes itself, which closes the gap of <a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: what a dash and a 0 mean on each page; <a class="id-ref" href="#QUES-C">QUES-C</a> closed</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-14</td>
+<td><code>scripted</code> added to the session list; <a class="id-ref" href="#QUES-CI">QUES-CI</a> points to what was built</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>/api/v2/tools/sessions</code>; the filters leave out what a script ran</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#QUES-CI">QUES-CI</a>: capture leaves such sessions out too</td>
 </tr>
 </tbody></table></div>
       </div>
