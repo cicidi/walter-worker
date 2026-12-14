@@ -742,6 +742,15 @@ SITE_BAR = (
 BODY_TAG = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
 
 
+# A spec page can come from any branch of any project, and it may run scripts.
+# The sandbox gives it an origin of its own, so a script in it can neither read
+# the dashboard's data nor send a request the dashboard would take for its own.
+SPEC_HEADERS = {
+    "Cache-Control": "no-cache",
+    "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads",
+}
+
+
 def with_site_bar(page: str, project: str) -> str:
     """A project's spec page with the way up put in it."""
     bar = SITE_BAR.format(specs=SPECS_URL, dashboard=DASHBOARD_URL, project=html.escape(project))
@@ -781,7 +790,7 @@ class SpecPages(StaticFiles):
         if not inside:
             return response
         page = Path(response.path).read_text(encoding="utf-8", errors="replace")
-        return HTMLResponse(with_site_bar(page, project), headers={"Cache-Control": "no-cache"})
+        return HTMLResponse(with_site_bar(page, project), headers=SPEC_HEADERS)
 
 
 def mount_specs(target: FastAPI, folder: Path) -> None:
@@ -817,7 +826,7 @@ async def checkout_page(name: str, path: str, request: Request):
     response = await StaticFiles(directory=str(folder), html=True).get_response(path or ".", request.scope)
     if isinstance(response, FileResponse) and response.status_code == 200 and response.media_type == "text/html":
         page = Path(response.path).read_text(encoding="utf-8", errors="replace")
-        return HTMLResponse(with_site_bar(page, name), headers={"Cache-Control": "no-cache"})
+        return HTMLResponse(with_site_bar(page, name), headers=SPEC_HEADERS)
     return response
 
 

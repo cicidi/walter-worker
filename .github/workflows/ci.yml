@@ -16,6 +16,21 @@ jobs:
       - run: pip install -e ".[test]"
       - run: python -m pytest tests/ -q
 
+  # Every function of every dashboard page, used in a real browser. Without
+  # Chromium these tests skip, as in the job above; here that is a failure.
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -e ".[test,browser-test]"
+      - run: playwright install --with-deps chromium
+      - run: python -m pytest tests/browser -q
+        env:
+          COWORKER_BROWSER_TESTS: required
+
   # Unused imports and unused results in tests: 73 had piled up, two of them
   # results a test assigned and never checked. Pinned so that a new ruff
   # release cannot turn master red.

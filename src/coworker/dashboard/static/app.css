@@ -213,16 +213,16 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .live-claude.is-question { -webkit-line-clamp: none; }
 .live-talk.is-answered .live-you { order: 1; }
 /* The session's feature and how far its spec has got. */
-.live-spec { margin: 0.45rem 0; padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--ocean-600); font-size: 0.86rem; color: var(--ink-3); overflow-wrap: anywhere; }
+.live-spec { margin: 0.45rem 0; padding: 0.45rem 0.6rem; border-radius: 8px; background: var(--ocean-800); font-size: 0.86rem; color: var(--ink-2); overflow-wrap: anywhere; }
 .live-spec b { font-weight: 500; font-family: var(--mono); font-size: 0.94em; color: var(--ink); }
 .spec-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 0.5rem; font-size: 0.95rem; }
 .spec-head a { font-weight: 600; }
 .spec-line a { color: inherit; text-decoration-color: var(--line-strong); }
 .spec-line a:hover { color: var(--clay); }
-.spec-stage { padding: 0 0.5rem; border-radius: 1rem; background: rgba(217, 138, 58, 0.18); color: var(--clay); font-size: 0.8rem; font-weight: 600; }
+.spec-stage { padding: 0 0.5rem; border-radius: 1rem; background: rgba(217, 138, 58, 0.18); color: #eba75f; font-size: 0.8rem; font-weight: 600; }
 .spec-stale { color: var(--crayon); font-size: 0.8rem; }
-.spec-none { color: var(--ink-3); }
-.live-spec .spec-blocking { color: var(--brick); }
+.spec-none { color: var(--ink-2); }
+.live-spec .spec-blocking { color: #ee8f7d; } /* brick red, light enough to read on the panel */
 .spec-bar { margin: 0.2rem 0; }
 .spec-track { display: block; height: 0.3rem; margin-top: 0.1rem; border-radius: 1rem; background: var(--ocean-500); overflow: hidden; }
 .spec-track > i { display: block; height: 100%; border-radius: 1rem; background: var(--clay); }

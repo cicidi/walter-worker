@@ -44,6 +44,8 @@ def purpose(args) -> str:
         if isinstance(value, str) and value.strip():
             if key == "file_path":
                 value = os.path.basename(value)
+            elif key == "url":
+                value = value.split("?")[0]  # what follows can hold a key or a token
             return " ".join(value.split())[:80]
     return ""
 

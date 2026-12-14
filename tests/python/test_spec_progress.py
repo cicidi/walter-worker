@@ -194,3 +194,17 @@ def test_a_checkout_named_by_the_board_has_its_pages(tmp_path, monkeypatch):
         assert answer.status_code == 404 and "secret" not in answer.text
     # A second checkout whose folder has the same name gets the folder above into its name.
     assert live._checkout_name(tmp_path / "x" / "repo") == "x-repo"
+
+
+def test_the_other_forms_of_a_mark(tmp_path):
+    """A status line comes before the older 现状; an example, a dropped task and a case that does not apply are left out."""
+    plan = ("## IMPL-A — x\n\n**状态：** 已完成 2026-12-13（PR #1）\n\n现状：未开始的部分见下。\n\n## IMPL-B — x\n\n现状：已完成\n\n"
+            "## IMPL-C — x\n\nStatus: dropped 2026-12-13 (ARD-B)\n\n## IMPL-D — x\n\n进行中的事很多。\n\n"
+            "```\n## IMPL-Z — example\nStatus: todo\n```\n")
+    tests = ("| ID | Case |\n|---|---|\n| TST-A | listed first without a result |\n\n| ID | **Result** |\n|---|---|\n"
+             "| TST-A | pass 2026-12-13 |\n| TST-B | n/a: no such system |\n\n### TST-C-A — x\n\nResult: pass 2026-12-13\n\n"
+             "### TST-C-B — x\n\nResult: fail 2026-12-13: wrong\n")
+    found = spec_progress.progress(_spec(tmp_path, **{"impl-plan": plan, "test-plan": tests}))
+    assert found["tasks"] == {"total": 3, "done": 2, "doing": 0, "unmarked": 1}
+    assert found["tests"] == {"total": 3, "passed": 2, "failed": 1, "unmarked": 0}
+    assert found["decisions"] is None  # there is no decision history: not recorded, so not 0

@@ -457,6 +457,19 @@ def test_a_session_that_left_the_running_list_is_closed(db, tmp_path, monkeypatc
     assert not list(folder.glob(".*")), "a half-written record was left"
 
 
+def test_closing_a_session_does_not_undo_a_newer_event(tmp_path):
+    """A hook can write the record between the moment it is read and the moment it is closed."""
+    from coworker.dashboard import live
+
+    _live_record(tmp_path, "a", state="working", last=1)
+    read = live._read(tmp_path / "a")
+    _live_record(tmp_path, "a", state="idle", last=2)
+    live._close(tmp_path / "a", read, 5)
+    assert live._read(tmp_path / "a")["state"] == "idle"
+    live._close(tmp_path / "a", live._read(tmp_path / "a"), 5)
+    assert live._read(tmp_path / "a")["state"] == "ended"
+
+
 def test_a_session_found_closed_later_keeps_the_time_of_its_last_event(db, tmp_path, monkeypatch):
     now = 2_000_000_000
     live, folder = _live_folder(tmp_path, monkeypatch, alive={}, watched=False)  # nobody was looking

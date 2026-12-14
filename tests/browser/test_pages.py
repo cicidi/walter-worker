@@ -1,0 +1,517 @@
+"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DK).
+
+A test looks at what the page shows and at what a click changes, not at the
+page's source. The figures expected here are counted by hand from the data in
+conftest.py.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+
+import pytest
+from playwright.sync_api import expect
+
+PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
+         "files": "Files", "projects": "Projects", "rules": "Rules", "health": "Data health", "insights": "Insights",
+         "evolution": "Evolution"}
+
+
+def go(page, board, path="", title=None):
+    page.goto(f"{board.url}/dashboard/#/{path}")
+    expect(page.locator("#main h1")).to_be_visible()
+    if title:
+        expect(page.locator("#main h1")).to_have_text(title)
+
+
+def row(scope, text):
+    """The table row that holds this text."""
+    return scope.locator("tbody tr:not(.detail)").filter(has_text=text).first
+
+
+def cells(line):
+    return [c.strip().lstrip("▸").strip() for c in line.locator("td").all_inner_texts()]
+
+
+def section(page, name):
+    return page.locator(f"#sec-{name}")
+
+
+def figure(page, label):
+    """The figure under this label in a row of figures."""
+    return page.locator(".ledger > div").filter(has=page.locator("dt", has_text=re.compile(f"^{re.escape(label)}$"))).locator("dd")
+
+
+# ── All pages ────────────────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("width", [1600, 1000])
+@pytest.mark.parametrize("path", PAGES)
+def test_every_page_opens(page, board, path, width):
+    """No error in the console, no failed request, no "could not load", and nothing wider than the window."""
+    board.live.put("alpha-1", spec=f"{board.repo}/docs/features/search")
+    page.set_viewport_size({"width": width, "height": 1000})
+    go(page, board, path)
+    page.wait_for_load_state("networkidle")
+    expect(page.locator("#nav [aria-current=page]")).to_have_text(PAGES[path])
+    assert "ould not" not in page.locator("#main").inner_text()
+    assert page.evaluate("document.documentElement.scrollWidth - innerWidth") <= 0
+
+
+def test_a_page_is_drawn_once(page, board):
+    """The main script stood in the page under two addresses, so every page was loaded and drawn twice."""
+    asked = []
+    page.on("request", lambda r: asked.append(r.url.removeprefix(board.url)))
+    go(page, board, "sessions", "Session history")
+    expect(page.locator("#main tbody tr").first).to_be_visible()
+    page.wait_for_load_state("networkidle")
+    assert len([a for a in asked if a.startswith("/app/main.js")]) == 1
+    assert sorted(a for a in asked if a.startswith("/api/")) == [
+        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=200&sort=recent", "/api/v2/site"]
+
+
+def test_the_left_column_leads_to_every_page(page, board):
+    go(page, board)
+    for label in PAGES.values():
+        page.locator("#nav").get_by_role("link", name=label, exact=True).click()
+        expect(page.locator("#nav [aria-current=page]")).to_have_text(label)
+        expect(page).to_have_title(f"{label} · Coworker")
+        expect(page.locator("#main h1")).to_be_visible()
+
+
+def test_a_page_whose_data_fails_says_so(page, board):
+    page.route("**/api/v2/tools*", lambda r: r.fulfill(status=500, json={"detail": "database is locked"}))
+    page.goto(f"{board.url}/dashboard/#/tools")
+    expect(page.locator("#main")).to_contain_text("This page could not load.")
+    expect(page.locator("#main")).to_contain_text("500 database is locked")
+    page.errors.clear()
+
+
+def test_the_home_page_leads_to_both_parts(page, board):
+    page.goto(board.url + "/")
+    expect(page.locator("#specs")).to_have_attribute("aria-disabled", "true")  # no spec pages are linked yet
+    specs = board.web / "specs"
+    (specs / "shop").mkdir(parents=True)
+    (specs / "index.html").write_text("<h1>All specs</h1>")
+    (specs / "shop" / "index.html").write_text("<html><body><h1>Shop specs</h1></body></html>")
+    page.goto(board.url + "/specs/shop/")
+    page.get_by_role("link", name="Dashboard").click()
+    page.locator("#nav").get_by_role("link", name="Spec", exact=True).click()
+    expect(page.locator("h1")).to_have_text("All specs")
+    page.goto(board.url + "/#/tools")  # the address from before the home page
+    expect(page).to_have_url(re.compile("/dashboard/#/tools"))
+
+
+# ── Overview and the filters ─────────────────────────────────────────────────
+
+def test_the_overview_shows_the_recorded_figures(page, board):
+    go(page, board, title="19 sessions, 6 prompts, 55 tool calls")
+    assert figure(page, "Sessions").inner_text().strip() == "19"
+    assert figure(page, "Cost").inner_text().strip() == "$1.50"
+    assert figure(page, "Tool failures").inner_text().strip() == "12%"  # 6 of the 52 with a known outcome
+    expect(section(page, "what-stands-out")).to_contain_text("Edit fails more than any other tool: 5 of 25 calls (20%)")
+    latest = section(page, "latest-sessions")
+    line = row(latest, "claude-x")
+    line.click()
+    expect(latest).to_contain_text("3 prompts you wrote")
+    expect(latest).to_contain_text("Fix the login bug in the auth module please")
+    expect(latest).to_contain_text('<img src=x onerror="window.broken=1">')  # shown as text
+    assert page.evaluate("window.broken") is None
+
+
+def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):
+    go(page, board)
+    page.get_by_label("Agent", exact=True).select_option("opencode")
+    expect(page.locator("#main h1")).to_have_text("1 sessions, 3 prompts, 2 tool calls")
+    page.locator("#nav").get_by_role("link", name="Projects", exact=True).click()
+    expect(page.locator("#main tbody tr:not(.detail)")).to_have_count(1)  # the filter came along
+    page.get_by_role("button", name="Clear filters").click()
+    expect(page.locator("#main tbody tr:not(.detail)")).to_have_count(3)
+    page.get_by_role("button", name="7 days", exact=True).click()
+    expect(page.locator("#main tbody tr:not(.detail)")).to_have_count(1)
+    page.get_by_label("Project", exact=True).select_option("beta")
+    page.locator("#nav").get_by_role("link", name="Overview", exact=True).click()
+    expect(page.locator("#main h1")).to_have_text("Nothing matches these filters")
+
+
+# ── Live ─────────────────────────────────────────────────────────────────────
+
+def item(page, name):
+    return page.locator(".live-item").filter(has=page.locator("[data-live=name]", has_text=name))
+
+
+def test_a_running_session_shows_its_figures_and_its_feature(page, board):
+    board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.",
+                   tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live", "Live")
+    live = item(page, "build search")
+    expect(live.locator("[data-live=state]")).to_contain_text("working")
+    expect(live).to_contain_text("tmux main")
+    expect(live).to_contain_text("you: add the index")
+    expect(live).to_contain_text("claude: I am adding it.")
+    expect(live.locator("[data-live=doing]")).to_contain_text("Edit index.py")
+    expect(live.locator("[data-live=prompts]")).to_have_text("4")  # 3 in the database and 1 since
+    expect(live.locator("[data-live=tool_count]")).to_have_text("37")  # 35 and 2
+    spec = live.locator(".live-spec")
+    for text in ("search", "building", "1 decisions", "0 confirmed, 1 not confirmed, 1 blocking", "tasks 1/3 done · 1 in progress",
+                 "tests 1/2 passed · 1 failed", "CLAUDE.md 3 · CLAUDE.local.md – lines"):
+        expect(spec).to_contain_text(text)
+    spec.get_by_role("link", name="search", exact=True).click()
+    expect(page.locator("h1")).to_have_text(re.compile("^search "))
+    page.go_back()
+    item(page, "build search").get_by_role("link", name="tests", exact=True).click()
+    expect(page.locator("h1")).to_have_text("search test-plan")
+
+
+def test_what_has_no_mark_is_not_shown_as_undone(page, board):
+    spec = board.repo / "docs/features/search"
+    for kind in ("impl-plan", "test-plan"):
+        path = spec / kind / f"search-{kind}.md"
+        path.write_text(re.sub(r"Status: .*|\| (Result|pass .*|fail .*) \|", "|", path.read_text()))
+    (spec / "decision-history" / "search-decision-history.md").unlink()
+    board.live.put("alpha-1", name="first", spec=spec)
+    go(page, board, "live")
+    for text in ("3 tasks, without a mark", "2 tests, without a result", "– decisions"):
+        expect(item(page, "first").locator(".live-spec")).to_contain_text(text)
+    expect(item(page, "first").locator(".spec-bar")).to_have_count(0)
+
+
+def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
+    """A page of a branch keeps its own script and style, and gets no data and no write (DSGN-CK)."""
+    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "only-for-this-test")
+    page.context.close()
+    context = page.context.browser.new_context(http_credentials={"username": "coworker", "password": "only-for-this-test"})
+    page = context.new_page()
+    pages = board.repo / "docs/book/html/search/prd"
+    (pages / "page.css").write_text("h1 { color: rgb(1, 2, 3); }")
+    (pages / "page.js").write_text("""
+      document.title = "script ran";
+      fetch("/api/v2/sessions/live").then((r) => r.text()).then((t) => { window.got = t; }, () => { window.got = "refused"; });
+      fetch("/api/v2/rules/short-names?enabled=true", { method: "POST", headers: { "X-Coworker-Dashboard": "1" } }).catch(() => {});""")
+    (pages / "search-prd.html").write_text('<html><head><link rel="stylesheet" href="page.css"></head><body><h1>search prd</h1>'
+                                           '<script src="page.js"></script></body></html>')
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    page.goto(f"{board.url}/checkouts/shop/search/prd/search-prd.html")
+    expect(page).to_have_title("script ran")
+    expect(page.locator("h1")).to_have_css("color", "rgb(1, 2, 3)")
+    page.wait_for_function("window.got")
+    assert page.evaluate("window.got") == "refused"
+    assert "enabled: false" in (board.home / ".coworker" / "rules.yaml").read_text()
+    page.get_by_role("link", name="Dashboard").click()  # the way back works
+    expect(page.locator("#main h1")).to_contain_text("sessions")
+    context.close()
+
+
+def test_the_row_of_a_session_can_be_read_on_its_ground(page, board):
+    """Every text of the board has a contrast of at least 4.5 to 1 with what is behind it."""
+    board.live.put("alpha-1", name="first", prompt="add the index", reply="I am adding it.", spec=f"{board.repo}/docs/features/search")
+    board.live.put("b", "idle", name="second", cwd="/nowhere")
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(2)
+    weak = page.evaluate("""() => {
+      const rgb = (c) => (c.match(/[\\d.]+/g) || []).map(Number);
+      const over = (top, under) => { const a = top[3] ?? 1; return [0, 1, 2].map((i) => top[i] * a + under[i] * (1 - a)); };
+      const ground = (el) => { const c = rgb(getComputedStyle(el).backgroundColor);
+        return (c[3] ?? 1) === 1 || !el.parentElement ? c : over(c, ground(el.parentElement)); };
+      const lum = (c) => { const [r, g, b] = c.map((v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+      const out = [];
+      for (const el of document.querySelectorAll(".live-item *")) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.data.trim())) continue;
+        const under = ground(el), text = over(rgb(getComputedStyle(el).color), under), [a, b] = [lum(text), lum(under)];
+        const ratio = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        if (ratio < 4.5) out.push(`${el.className || el.dataset.live || el.tagName} "${el.textContent.slice(0, 30)}" ${ratio.toFixed(2)}`);
+      }
+      return out;
+    }""")
+    assert weak == []
+
+
+def test_the_live_page_follows_the_sessions_without_a_reload(page, board):
+    board.live.put("alpha-1", name="first")
+    go(page, board, "live")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("working")
+    board.live.put("alpha-1", "idle", name="first", reply="All tests pass. Shall I merge?", question="Shall I merge?")
+    board.live.put("new-1", name="second")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("waiting for you")
+    expect(item(page, "second").locator("[data-live=state]")).to_contain_text("working")
+    board.live.put("alpha-1", "idle", name="first", ready="merge", reply="PR #1 is ready to merge.")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("ready to merge")
+    board.live.close("new-1")
+    expect(item(page, "second").locator("[data-live=state]")).to_contain_text("closed")
+
+
+def test_the_spec_counts_follow_the_documents(page, board):
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    expect(item(page, "first")).to_contain_text("tasks 1/3 done")
+    expect(item(page, "first")).not_to_contain_text("pages out of date")
+    built = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
+    os.utime(built, (built.stat().st_atime, built.stat().st_mtime - 3600))
+    plan = board.repo / "docs/features/search/impl-plan/search-impl-plan.md"
+    plan.write_text(plan.read_text().replace("Status: todo", "Status: done 2026-12-02 (PR #2)"))
+    expect(item(page, "first")).to_contain_text("tasks 2/3 done")
+    expect(item(page, "first")).to_contain_text("pages out of date")
+
+
+def test_the_live_page_keeps_the_last_states_when_the_server_fails(page, board):
+    board.live.put("alpha-1", name="first")
+    go(page, board, "live")
+    page.route("**/api/v2/sessions/live", lambda r: r.fulfill(status=500, json={}))
+    with page.expect_response("**/api/v2/sessions/live"):
+        pass
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("working")
+    page.unroute("**/api/v2/sessions/live")
+    board.live.put("alpha-1", "idle", name="first")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("idle")
+    page.errors.clear()
+
+
+def test_the_view_by_state_holds_the_same_sessions_and_is_kept(page, board):
+    board.live.put("a", name="works")
+    board.live.put("b", "idle", name="rests")
+    board.live.put("c", "waiting", name="waits")
+    board.live.put("d", "idle", name="done", ready="pr")
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(4)
+    page.get_by_role("button", name="By state").click()
+    for _ in range(2):
+        for column, name in (("idle", "rests"), ("working", "works"), ("waiting", "waits"), ("ready", "done")):
+            expect(page.locator(f"[data-column={column}] .live-item")).to_contain_text(name)
+        expect(page.locator(".live-item")).to_have_count(4)
+        page.reload()
+    expect(page.locator(".live-item")).to_have_count(4)
+    board.live.close("b")  # a closed session has no column, and stays ten minutes in the view by project
+    expect(page.locator(".live-item")).to_have_count(3)
+    page.get_by_role("button", name="By project").click()
+    expect(page.locator(".live-project")).to_have_count(1)
+    expect(item(page, "rests").locator("[data-live=state]")).to_contain_text("closed")
+
+
+def test_no_running_session_is_said(page, board):
+    go(page, board, "live")
+    expect(page.get_by_text("No session is running.")).to_be_visible()
+
+
+# ── Session history ──────────────────────────────────────────────────────────
+
+def test_the_history_lists_sorts_and_opens_sessions(page, board):
+    board.live.put("alpha-1", "idle", name="first")
+    go(page, board, "sessions", "Session history")
+    expect(page.locator(".lead")).to_contain_text("19 sessions match.")
+    table = page.locator("#main table").first
+    expect(table.locator("tbody > tr:not(.detail)")).to_have_count(19)
+    expect(row(table, "Fix the login bug").locator("[data-live=state]")).to_contain_text("idle")
+    page.get_by_role("button", name="Highest cost").click()
+    expect(page.locator("#main tbody tr").first).to_contain_text("$1.50")
+    page.get_by_role("button", name="Most failures").click()
+    first = page.locator("#main tbody tr").first
+    expect(first).to_contain_text("Fix the login bug")
+    first.click()
+    page.get_by_role("button", name=re.compile("Full timeline")).click()
+    expect(page.locator(".detail").first).to_contain_text("Edit")
+
+
+def test_a_column_keeps_the_width_it_is_dragged_to(page, board):
+    go(page, board, "sessions")
+    head = page.locator("#main th").filter(has_text="Project")
+    expect(page.get_by_label("Project")).to_be_visible()  # the filters come last and move the table down
+    before, grip = head.bounding_box()["width"], head.locator(".col-grip")
+    box = grip.bounding_box()
+    page.mouse.move(box["x"] + 2, box["y"] + 5)
+    page.mouse.down()
+    page.mouse.move(box["x"] + 82, box["y"] + 5, steps=4)
+    page.mouse.up()
+    assert head.bounding_box()["width"] == pytest.approx(before + 80, abs=4)
+    page.reload()
+    expect(head).to_be_visible()
+    assert head.bounding_box()["width"] == pytest.approx(before + 80, abs=4)
+    grip.dblclick()
+    assert head.bounding_box()["width"] == pytest.approx(before, abs=4)
+
+
+# ── Tools and skills ─────────────────────────────────────────────────────────
+
+def test_skills_come_first_then_mcp_then_tools(page, board):
+    go(page, board, "tools", "Tools and skills")
+    assert page.locator("#main h2").all_inner_texts() == ["Skills", "MCP", "Tools"]
+    skills = section(page, "skills")
+    assert cells(row(skills, "brainstorming"))[1:5] == ["16", "0", "16", "16"]
+    assert cells(row(skills, "feature"))[1:5] == ["3", "1", "2", "1"]  # typed once and loaded twice, in one session
+    servers = section(page, "mcp").locator(".disc-btn")
+    assert "github" in servers.nth(0).inner_text() and "4 calls" in servers.nth(0).inner_text()
+    servers.nth(0).click()
+    expect(section(page, "mcp").locator("tbody")).to_contain_text("get_issue")
+    edit = row(section(page, "tools"), "Edit")
+    assert cells(edit)[1:4] == ["25", "1", "20%"]
+    edit.click()
+    expect(section(page, "tools")).to_contain_text("Why it fails")
+    expect(section(page, "tools")).to_contain_text("Could not find oldString")
+
+
+def test_a_figure_and_the_next_column_never_read_as_one(page, board):
+    """16 sessions, last used 5 months ago, was read as "165 mo ago": nothing stood between the two."""
+    go(page, board, "tools")
+    gap = row(section(page, "skills"), "brainstorming").evaluate("""(tr) => {
+      const box = (td) => { const r = document.createRange(); r.selectNodeContents(td); return r.getBoundingClientRect(); };
+      return box(tr.cells[5]).left - box(tr.cells[4]).right;
+    }""")
+    expect(row(section(page, "skills"), "brainstorming").locator("td").last).to_have_text("5 mo ago")
+    assert gap >= 12
+
+
+@pytest.mark.parametrize("path", ["", "sessions", "memory", "tools", "projects", "health", "insights", "evolution"])
+def test_no_two_columns_touch(page, board, path):
+    go(page, board, path)
+    page.wait_for_load_state("networkidle")
+    touching = page.evaluate("""() => [...document.querySelectorAll("#main tbody tr:not(.detail)")].flatMap((tr) => {
+      const box = (td) => { const r = document.createRange(); r.selectNodeContents(td); return r.getBoundingClientRect(); };
+      return [...tr.cells].slice(1).filter((td, i) => td.innerText.trim() && tr.cells[i].innerText.trim()
+        && box(td).left - box(tr.cells[i]).right < 6).map((td) => tr.innerText.replace(/\\s+/g, " "));
+    })""")
+    assert touching == []
+
+
+# ── Files, projects, data health ─────────────────────────────────────────────
+
+def test_the_file_tree_opens_down_to_a_file(page, board):
+    go(page, board, "files", "Files")
+    expect(page.locator(".lead")).to_have_text("3 files touched: 2 reads and 2 edits.")
+    page.locator(".tree .disc-btn").filter(has_text="alpha").click()
+    page.locator(".tree .disc-btn").filter(has_text="src/").click()
+    expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
+
+
+def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
+    go(page, board, "projects", "Projects")
+    line = row(page.locator("#main"), "oldies")
+    assert cells(line)[1] == "16"
+    row(page.locator("#main"), "alpha").click()
+    page.get_by_role("link", name="Filter every page to alpha").click()
+    expect(page.locator("#main h1")).to_have_text("2 sessions, 3 prompts, 37 tool calls")
+
+
+def test_data_health_gives_the_share_of_each_field(page, board):
+    go(page, board, "health", "Data health")
+    expect(page.locator("#main tbody")).to_contain_text("52 of 55")  # calls with a known outcome
+
+
+# ── Rules ────────────────────────────────────────────────────────────────────
+
+def test_a_rule_is_switched_and_the_file_follows(page, board):
+    go(page, board, "rules", "Rules")
+    expect(figure(page, "Rules switched on")).to_have_text("1 of 2")
+    page.get_by_role("switch", name="Enable: Keep names short").click()
+    expect(page.get_by_role("switch", name="Disable: Keep names short")).to_have_attribute("aria-checked", "true")
+    expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
+    assert "enabled: false" not in (board.home / ".coworker" / "rules.yaml").read_text()
+    page.reload()
+    expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
+
+
+# ── Insights ─────────────────────────────────────────────────────────────────
+
+def test_the_insights_show_the_recorded_figures(page, board):
+    go(page, board, "insights", "Insights")
+    fails = section(page, "where-tools-fail")
+    expect(fails).to_contain_text("Edit fails most: 5 of 25 calls (20%)")
+    row(fails, "Edit").click()
+    expect(fails).to_contain_text("Reasons, grouped")
+    uses = section(page, "features-you-use")
+    plan = row(uses, "Plan mode")
+    assert cells(plan)[2:4] == ["1", "1"]
+    assert cells(row(uses, "Skills"))[2:4] == ["17", "18"]
+    plan.click()
+    expect(uses.locator(".detail:not([hidden])")).to_contain_text("alpha")
+    prompts = section(page, "how-you-prompt")
+    expect(prompts).to_contain_text("6 prompts")
+    assert cells(row(prompts, "ok"))[1] == "3"
+    expect(prompts).to_contain_text("不对，还是失败")
+    expect(section(page, "shape-of-a-session")).to_contain_text("1 h 30 m")
+    cost = cells(row(section(page, "tokens-cache-and-cost"), "claude-x"))
+    assert (cost[2], cost[5]) == ("50k", "90%")  # 900 of 1,000 input tokens came from the cache
+    page.locator(".toc").get_by_role("link", name="Shape of a session").click()
+    expect(section(page, "shape-of-a-session").locator("h2")).to_be_in_viewport()
+
+
+# ── Memory ───────────────────────────────────────────────────────────────────
+
+def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
+    go(page, board, "memory", "Is the memory work paying off?")
+    assert figure(page, "Attempts").inner_text() == "2" and figure(page, "Lessons written").inner_text() == "4"
+    expect(section(page, "what-is-stored")).to_contain_text("3 lessons from 1 sessions.")
+    expect(section(page, "recall")).to_contain_text("1 lookups in 1 sessions.")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    browse.get_by_role("searchbox").fill("branch")
+    expect(browse).to_contain_text("1 lessons match")
+    row(browse, "name a branch").click()
+    expect(browse.locator(".lesson")).to_have_text("name a branch after its ticket")
+    browse.get_by_role("searchbox").fill("")
+    browse.get_by_label("Project").select_option("beta")
+    expect(browse.locator("tbody tr:not(.detail)")).to_have_count(1)
+    expect(browse).to_contain_text("close the file after a read")
+
+
+def test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero(page, board):
+    board.lessons.broken = True
+    go(page, board, "memory")
+    expect(section(page, "what-is-stored")).to_contain_text("The lesson store could not be read.")
+    expect(section(page, "what-is-stored")).to_contain_text("the store is locked")
+
+
+# ── Evolution ────────────────────────────────────────────────────────────────
+
+def test_a_skill_changes_state_and_a_draft_is_decided(page, board):
+    own = board.home / ".coworker"
+    go(page, board, "evolution", "Evolution")
+    assert figure(page, "Drafts awaiting review").inner_text() == "2"
+    row(section(page, "skills"), "tidy-imports").click()
+    page.get_by_role("button", name="Set inactive").click()
+    expect(section(page, "skills")).to_contain_text("Set to inactive.")
+    assert json.loads((own / "skills/tidy-imports/usage.json").read_text())["state"] == "inactive"
+    drafts = section(page, "drafts-awaiting-review")
+    row(drafts, "draft-keep").click()
+    drafts.locator(".detail:not([hidden])").get_by_role("button", name="Approve").click()
+    expect(drafts).to_contain_text("Approved: approved.")
+    assert (own / "skills/draft-keep/SKILL.md").is_file()
+    row(drafts, "draft-keep").click()
+    row(drafts, "draft-drop").click()
+    drafts.locator(".detail:not([hidden])").get_by_role("button", name="Reject").click()
+    expect(drafts).to_contain_text("Rejected: rejected.")
+    assert not (own / "skills/draft-drop").exists()
+
+
+# ── The real data of this machine ────────────────────────────────────────────
+
+@pytest.mark.skipif(not os.environ.get("COWORKER_CHECK_DB"), reason="set COWORKER_CHECK_DB to a copy of analytics.db")
+def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
+    """Before a release: every page opens on the real data, and the head figures equal a plain count."""
+    from coworker.analytics import db as analytics
+    from coworker.dashboard import app as dashboard
+    from coworker.dashboard import queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+
+    def connect(*_args, **_kw):
+        conn = sqlite3.connect(f"file:{os.environ['COWORKER_CHECK_DB']}?mode=ro", uri=True)
+        conn.row_factory = sqlite3.Row
+        return conn
+
+    for module in (analytics, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2):
+        if hasattr(module, "get_db"):
+            monkeypatch.setattr(module, "get_db", connect)
+    count = lambda sql: f"{connect().execute(sql).fetchone()[0]:,}"  # noqa: E731
+    page.context.set_default_timeout(60_000)
+    with server(dashboard.app) as url:
+        for path in PAGES:
+            page.goto(f"{url}/dashboard/#/{path}")
+            expect(page.locator("#main h1")).to_be_visible(timeout=60_000)
+            page.wait_for_load_state("networkidle")
+            assert "This page could not load" not in page.locator("#main").inner_text(), path
+            if path == "":
+                head = page.locator("#main h1").inner_text()
+                assert head.startswith(count("SELECT COUNT(*) FROM sessions") + " sessions,"), head
+                assert head.endswith(f", {count('SELECT COUNT(*) FROM tool_calls')} tool calls"), head
+            if path == "sessions":
+                expect(page.locator(".lead")).to_contain_text(count("SELECT COUNT(*) FROM sessions") + " sessions match")
