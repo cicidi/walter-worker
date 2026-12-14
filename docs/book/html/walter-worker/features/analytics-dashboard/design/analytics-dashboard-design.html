@@ -186,6 +186,10 @@
 <td>What the session did, with any offers, the time, and the model; <code>POST</code> writes it again (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>)</td>
 </tr>
 <tr>
+<td><code>POST /api/sessions/{id}/offers?name=</code></td>
+<td>Puts an offered method with the skills that wait for approval (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>)</td>
+</tr>
+<tr>
 <td><code>/api/sessions/{id}/timeline</code></td>
 <td>Messages, tool calls, and file operations merged in time order; <code>prompt</code> holds the user&#x27;s own words and is null for every other event</td>
 </tr>
@@ -257,9 +261,9 @@
 <td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
 </tr>
 </tbody></table></div>
-<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two.</p>
+<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CR">ARD-CR</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>.</p>
 <h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Figure</th>
 <th>&quot;–&quot; means</th>
@@ -314,12 +318,12 @@
 <tr>
 <td>Whether the page should offer approve, reject, snapshot, and circuit actions</td>
 <td>人决定</td>
-<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td><a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CR">ARD-CR</a></td>
 </tr>
 <tr>
 <td>Who writes the status line snapshot, since the status line script is outside walter-worker</td>
 <td>人决定</td>
-<td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
+<td><a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a></td>
 </tr>
 <tr>
 <td>How a session longer than the summary prompt&#x27;s limit is summarised</td>
@@ -329,7 +333,7 @@
 <tr>
 <td>What accepting an offered method does, given that skill proposals already have a review path</td>
 <td>人决定</td>
-<td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
+<td><a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a></td>
 </tr>
 <tr>
 <td>When a live state is too old to trust, since no event fires when a terminal is killed</td>
@@ -421,9 +425,9 @@
 <td>no</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
 <td>The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a> and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements?</td>
-<td>Approve and reject are on the Evolution page since the page was rebuilt. The other two still have no control (read at <code>ac18924</code>).</td>
+<td>Answered by the owner on 2026-12-14: approve and reject stay on the Evolution page; the other two get no control and leave <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a> (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CR">ARD-CR</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -456,30 +460,30 @@
 <td>no</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#QUES-K">QUES-K</a></td>
+<td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
 <td>The status line script is outside walter-worker. Who writes the snapshot of its fields?</td>
-<td>A proposal is in the session-page part, <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a>.</td>
+<td>Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>). The owner&#x27;s script hands them to <code>status_line.py</code> (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>).</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
 <td>Is an outcome summary generated automatically when a session ends, or only on request?</td>
-<td>Only on request until decided (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>).</td>
+<td>Answered by the owner on 2026-12-14: automatically, by DeepSeek (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CY">DSGN-CY</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>Does Regenerate also store knowledge cards, as <code>summarize_session</code> does today?</td>
-<td>Found in <code>knowledge.py</code> at <code>a9ea197</code>. Proposed and built: no (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
+<td>No (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
-<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open; proposed and built: that of the prompts (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>).</td>
+<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -500,7 +504,7 @@
 <tr>
 <td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
 <td>The status line and the database can give different costs for one session. Which does the page show?</td>
-<td>Found on 2026-12-12 (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a>).</td>
+<td>Answered by the owner on 2026-12-14: the status line&#x27;s; the database&#x27;s is the older one (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -512,37 +516,37 @@
 <td>no</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#QUES-S">QUES-S</a></td>
+<td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>When the user accepts an offered method, what does the page do?</td>
-<td>Proposal: stage it as a proposed skill (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>).</td>
+<td>Answered by the owner on 2026-12-14: it goes to the proposed skills that wait for approval (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CA"><a id="ques-ca"></a><a class="id-ref" href="#QUES-CA">QUES-CA</a></td>
 <td>Does the spec a session edited last name its feature, before the folder&#x27;s marker?</td>
-<td>Proposed: yes (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a>).</td>
+<td>Yes (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CB"><a id="ques-cb"></a><a class="id-ref" href="#QUES-CB">QUES-CB</a></td>
 <td>Are the words that make a session ready the right ones?</td>
-<td>Proposed from 110 real replies (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>).</td>
+<td>Yes, until a wrong one is seen (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CC"><a id="ques-cc"></a><a class="id-ref" href="#QUES-CC">QUES-CC</a></td>
 <td>Should the context share count to the point of compaction, not to the full window?</td>
-<td>Proposed: no, as in the status line (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
+<td>No, as in the status line (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CD"><a id="ques-cd"></a><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
 <td>How large is the context window of models other than Opus 5 and Fable 5?</td>
-<td>UNKNOWN; tokens are shown (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
+<td>The status line gives the window of every model (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -563,14 +567,14 @@
 <tr>
 <td id="QUES-CH"><a id="ques-ch"></a><a class="id-ref" href="#QUES-CH">QUES-CH</a></td>
 <td>Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads?</td>
-<td>Not decided. The row counts the checkout&#x27;s two files only (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CI">DSGN-CI</a>).</td>
+<td>Answered by the owner on 2026-12-14: only the <code>CLAUDE.local.md</code> of the checkout counts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
-<td>Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>).</td>
+<td>Yes: left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -584,7 +588,7 @@
 <tr>
 <td id="QUES-CG"><a id="ques-cg"></a><a class="id-ref" href="#QUES-CG">QUES-CG</a></td>
 <td>Should the import read the transcripts of subagents, so that their tool calls and skills count?</td>
-<td>Proposed and built on 2026-12-14: yes (analytics listener, <a class="id-ref" href="#DSGN-C">DSGN-C</a>). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model of its session, also when it ran on another one.</td>
+<td>Answered by the owner on 2026-12-14: yes (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CS">ARD-CS</a>; analytics listener, <a class="id-ref" href="#DSGN-C">DSGN-C</a>). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model of its session, also when it ran on another one.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -752,6 +756,11 @@
 <td>0.22</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#QUES-CG">QUES-CG</a> carries a proposal</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-14</td>
+<td>The owner&#x27;s answers to <a class="id-ref" href="#QUES-F">QUES-F</a>, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer</td>
 </tr>
 </tbody></table></div>
       </div>

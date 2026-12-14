@@ -31,6 +31,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from ..analytics import status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
 from . import queries_v2, spec_progress
@@ -234,6 +235,22 @@ def _context(sid: str) -> dict | None:
     return found
 
 
+def _shown(sid: str, context: dict | None) -> tuple[dict | None, dict | None]:
+    """The figures of the status line, and the context with the share it gives.
+
+    The status line knows the window of every model. The tokens come from the
+    transcript, which also tells of a compaction; where it has none, the status
+    line's stand in.
+    """
+    status = status_line.read(sid)
+    tokens, window = (_int(status.get(key)) for key in ("tokens", "window")) if status else (0, 0)
+    if not context and tokens:
+        context = {"tokens": tokens, "percent": None}
+    if context and context["tokens"] and window:
+        context = {**context, "percent": min(100, context["tokens"] * 100 // window)}
+    return status and {key: status.get(key) for key in ("at", "model", "effort", "cost", "added", "removed")}, context
+
+
 def _checkout_name(checkout: Path) -> str:
     """The name a checkout has in the address of its spec pages: its folder's, with the one above it when two share it."""
     for name in (checkout.name, f"{checkout.parent.name}-{checkout.name}"):
@@ -346,6 +363,7 @@ def live_sessions(now: float | None = None) -> dict:
         turn = _int(record.get("turn"))
         if state == "working" and turn:
             active = (active or 0) + (now - turn) / 60
+        status, context = _shown(sid, _context(sid) if state != "ended" else None)
         sessions.append({
             "id": sid,
             "state": state,
@@ -357,7 +375,8 @@ def live_sessions(now: float | None = None) -> dict:
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state in ("waiting", "ready") else None,
             "ready_for": ready,  # merge, pr, commit, review or done
-            "context": _context(sid) if state != "ended" else None,
+            "context": context if state != "ended" else None,
+            "status": status,
             # What Claude said last: what it asks now, else how its last reply ended.
             "reply": (question if state == "waiting" else None) or record.get("reply") or None,
             # The record has the prompt of the turn that runs; the database, the one before the last Stop.

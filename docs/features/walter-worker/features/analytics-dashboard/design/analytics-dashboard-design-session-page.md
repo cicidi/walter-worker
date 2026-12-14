@@ -9,9 +9,9 @@ last_verified: 2026-12-12
 
 # Analytics Dashboard — Design: Session Page
 
-This is a part of the [design](analytics-dashboard-design.md). It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are PRD-H to PRD-M in the [PRD](../prd/analytics-dashboard-prd.md). The decisions are ARD-G to ARD-M in the [decision history](../decision-history/analytics-dashboard-decision-history.md). The open questions are QUES-K to QUES-S in the entry design's [Open Questions](analytics-dashboard-design.md#open-questions); this part explains each one where it arises and gives a proposal, but the tracker row is the authority on its status.
+This is a part of the [design](analytics-dashboard-design.md). It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are PRD-H to PRD-M in the [PRD](../prd/analytics-dashboard-prd.md). The decisions are ARD-G to ARD-M in the [decision history](../decision-history/analytics-dashboard-decision-history.md). The questions it raised are QUES-K to QUES-S in the entry design's [Open Questions](analytics-dashboard-design.md#open-questions), whose rows give the answers.
 
-All are built except the status line fields (DSGN-F). Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
+All are built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
 
 ## What exists today
 
@@ -28,7 +28,7 @@ All are built except the status line fields (DSGN-F). Every clause below first s
 
 The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner's script `~/.claude/statusline-command.sh`, which prints four lines. That script is not part of walter-worker: no file under `setup/` or `src/` refers to it at `a9ea197`.
 
-The page must show the fields in the table below for each session (PRD-H). The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
+The owner first asked for all fields in the table below. What is built since is in the live part, [DSGN-CX](analytics-dashboard-design-live-sessions.md#dsgn-cx--what-the-status-line-shows); where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
 
 | Field | Where the status line gets it | In the database today |
 |---|---|---|
@@ -52,13 +52,13 @@ The fields in the lower half exist only while the status line script runs. To sh
 
 Three rules bound the snapshot. Writing it must not slow the status line or print anything, because Claude Code shows whatever the command prints. A field with no snapshot and no database value is shown as missing, not as zero (PRD-E). An OpenCode session has no status line, so it shows only the fields the database has.
 
-Who writes the snapshot is open (QUES-K), because the script that has the data is outside walter-worker. The proposal is that walter-worker ships a command that reads the status line's JSON document on standard input and stores the snapshot, and that the owner's script calls it. Which cost figure the page shows is also open (QUES-Q): the status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database's.
+The script that has the data is outside walter-worker, so walter-worker ships the program that stores the snapshot, and the owner's script calls it. The status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database's. The page shows the status line's (ARD-CN).
 
 ### DSGN-G — Outcome summary
 
-The outcome is written by `analytics/outcome.py` when the button of DSGN-H is pressed. The older command is separate and unchanged: `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
+The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](analytics-dashboard-design-live-sessions.md#dsgn-cy--the-summary-is-written-when-a-session-ends)) or when the button of DSGN-H is pressed. The older command is separate and unchanged: `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
 
-The summary has an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in, which is a proposal until QUES-N is answered; the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.
+The summary has an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (ARD-CP); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.
 
 The outcome is made from every prompt the user sent and the first sentence of every reply Claude gave, from the start of the session to its end (ARD-K). The owner's reasoning is that a prompt says what was asked and the first sentence of a reply says what was answered, while the rest of a reply explains and supports it. Tool calls and tool results are not sent. This answers QUES-R, the question of how long sessions are summarised.
 
@@ -78,7 +78,7 @@ One property of the owner's sessions matters here. The owner's global instructio
 
 The outcome is stored with the session's existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other. A session with no outcome shows "No summary yet" and the Regenerate button (DSGN-H); it never shows an empty outcome as if the session did nothing.
 
-Two more points are open. Whether a summary is generated automatically when a session ends, or only on request, is not decided (QUES-L); until it is, a summary exists only after the button or the command is used. The code names the model `deepseek-v4-flash`, which the pricing page calls a legacy name that is still accepted and is now served by a newer Flash model; the page says to use `deepseek-flash`. That setting belongs to the memory platform's model client, not to the dashboard, so this design only notes it.
+The model is `deepseek-flash`, which is the name DeepSeek gives its newest Flash model, V4.1 on 2026-12-14. The owner chose it (ARD-CP). The memory platform's own calls still use `deepseek-v4-flash`. Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.
 
 ### DSGN-H — Regenerate
 
@@ -96,7 +96,7 @@ The old summary is not kept; the owner chose overwrite (ARD-H). While a request 
 
 Each press sends the session's text to DeepSeek, a service outside the machine, and costs one model call. Only DeepSeek is asked. The command-line path goes on to Gemini when DeepSeek fails; this one does not, because the owner named DeepSeek (PRD-J). DeepSeek's pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (DSGN-G), so even at one token per character one press costs at most about $0.06 of input. The page's table was read by column order, so the assignment of those figures to the Flash model is an inference.
 
-The function behind the command, `summarize_session`, also stores any knowledge cards the model returns. Regenerate does not, which is a proposal until QUES-M is answered.
+The function behind the command, `summarize_session`, also stores any knowledge cards the model returns. Regenerate does not (QUES-M).
 
 ### DSGN-I — Resume command
 
@@ -145,8 +145,8 @@ Writing the state record follows the rule the existing hook scripts state for th
 | Place | What is added |
 |---|---|
 | A row of the session list | The live state, the tmux session name, the outcome under the opening prompt, and the Copy button for the resume command |
-| The top of one session's page | The status line fields, laid out in the same four groups the status line uses |
-| Below that | The outcome summary with its generation time, model, and the Regenerate button, then any offers (DSGN-L), then the resume command as text |
+| A row of the Live page | The figures of the status line (DSGN-CX) |
+| The top of an opened session | The outcome summary with its generation time, model, and the Regenerate button, then any offers (DSGN-L), then the resume command as text |
 | Below that | The existing timeline, unchanged |
 
 ### DSGN-L — Offers of reusable methods
@@ -155,7 +155,9 @@ A session often contains a method worth using again, such as a sequence of steps
 
 Three rules apply. A session with nothing worth keeping shows no offer, and the model is told that no offer is a valid answer, so that it does not invent one. Offers are made from the same input as the outcome (DSGN-G). That input leaves out tool calls and the body of each reply, where the steps of a method usually are, so an offer can name a method that the prompts and first sentences mention but may miss one that they do not. Offers are stored with the summary and are replaced when it is regenerated (DSGN-H).
 
-Two related things exist today, and an offer is neither of them yet. `summarize_session` already asks the model for knowledge cards and stores them in the analytics database (`analytics/knowledge.py`). The memory loop separately stages candidate skills in `~/.coworker/pending/skills/` for approval, as the entry design's Terms describe. What the page does when the user accepts an offer is open (QUES-S). The proposal is that accepting stages the method as a proposed skill on that existing path, so it is reviewed like any other proposed skill, and that ignoring an offer does nothing. Until QUES-S is decided, the page shows offers as text only.
+Each offer has a button, "Keep as a skill". It sends `POST /api/sessions/{id}/offers?name=<name>`, which puts the method with the candidate skills in `~/.coworker/pending/skills/`, where those of the memory loop wait too (ARD-CP). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.
+
+The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but letters, digits, spaces, `_`, and `-` is taken out of it.
 
 ## Differences from the entry design
 
@@ -183,3 +185,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.3 | 2026-12-14 | DSGN-I described as built; the folder comes from the transcript, not from the database |
 | 0.4 | 2026-12-14 | DSGN-G, DSGN-H, and DSGN-L described as built; DSGN-K shows the outcome in the row, since ARD-L leaves no headline |
 | 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
+| 0.6 | 2026-12-14 | DSGN-F to DSGN-H, DSGN-K, and DSGN-L follow the owner's answers (ARD-CN, ARD-CP) |

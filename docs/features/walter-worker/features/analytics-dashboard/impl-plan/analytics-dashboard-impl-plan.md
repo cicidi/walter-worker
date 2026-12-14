@@ -19,7 +19,7 @@ Bind to the loopback address unless told otherwise. Every write endpoint require
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. One of them is blocking: QUES-K (who writes the status line snapshot).
+The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None of them is blocking.
 
 ## Execution order
 
@@ -29,7 +29,7 @@ IMPL-A first, because the server needs the database the [analytics listener](../
 
 The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (DSGN-A).
 
-Depends on: the analytics listener's database. Blocks: IMPL-B, IMPL-C, IMPL-D.
+Depends on: the analytics listener's database. Blocks: IMPL-B, IMPL-C, IMPL-D, IMPL-I.
 
 Verify: `tests/python/test_cli.py` `test_the_default_host_is_loopback` and `test_an_explicit_host_is_honoured_and_warned_about` pass.
 
@@ -39,7 +39,7 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 The read endpoints, including one session's detail and timeline (DSGN-C).
 
-Depends on: IMPL-A. Blocks: IMPL-D, IMPL-E.
+Depends on: IMPL-A. Blocks: IMPL-D, IMPL-E, IMPL-F, IMPL-G, IMPL-H, IMPL-I, IMPL-J, IMPL-K, IMPL-L.
 
 Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, and `test_returns_200_with_interleaved_timeline` pass.
 
@@ -49,7 +49,7 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 The write endpoints behind the dashboard header (DSGN-D).
 
-Depends on: IMPL-A. Blocks: IMPL-D.
+Depends on: IMPL-A. Blocks: IMPL-D, IMPL-F, IMPL-I.
 
 Verify: `tests/python/test_dashboard.py` `test_a_bare_post_is_refused` passes.
 
@@ -59,7 +59,7 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 The static pages with their filters, session view, and error panels (DSGN-B). The first front end was replaced later; its pages are those of DSGN-CN.
 
-Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: IMPL-E.
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: IMPL-E, IMPL-F, IMPL-G, IMPL-H, IMPL-J, IMPL-K, IMPL-L.
 
 Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it checks that every POST in the page's script carries the header. `tests/browser/` passes (IMPL-CN).
 
@@ -83,7 +83,7 @@ Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
 
 Verify: the tests of TST-N, TST-O, and TST-DV pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (097974a)
 
 ## IMPL-J — The user's own words
 
@@ -93,7 +93,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: `TestWhatTheUserSaid` in `tests/python/test_dashboard_v2.py` and `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` in `tests/python/test_auto_import.py` pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (0804dab)
 
 ## IMPL-K — The session's name
 
@@ -103,7 +103,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: `test_import_claude_jsonl_stores_the_session_name` and `test_import_opencode_stores_the_session_name` in `tests/python/test_auto_import.py` pass, and so do `test_the_overview_shows_the_recorded_figures` and `test_the_history_lists_sorts_and_opens_sessions` in `tests/browser/test_pages.py`.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (35af880)
 
 ## IMPL-L — Every session in the history
 
@@ -113,7 +113,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: `test_the_history_reaches_the_oldest_of_many_sessions` in `tests/browser/test_pages.py` passes.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (55dcd00)
 
 ## IMPL-F — Outcome summary
 
@@ -123,7 +123,7 @@ Depends on: IMPL-B, IMPL-C, IMPL-D. Blocks: nothing.
 
 Verify: `tests/python/test_outcome.py` passes, and so does `test_a_session_gets_a_summary_of_what_it_did` in `tests/browser/test_pages.py`.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (ca3db8e)
 
 ## IMPL-G — The Overview refreshes itself
 
@@ -133,7 +133,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: `test_the_overview_follows_the_work_while_it_is_open` in `tests/browser/test_pages.py` passes.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (ccc55bd)
 
 ## IMPL-H — Missing figures stay apart from zero
 
@@ -143,7 +143,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: the tests of TST-E pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (0ca8d73)
 
 ## Change Log
 
@@ -162,3 +162,4 @@ Status: done 2026-12-14
 | 0.11 | 2026-12-14 | IMPL-F added |
 | 0.12 | 2026-12-14 | IMPL-G added |
 | 0.13 | 2026-12-14 | IMPL-H added |
+| 0.14 | 2026-12-14 | QUES-K is answered |

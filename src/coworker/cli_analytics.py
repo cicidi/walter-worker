@@ -89,6 +89,29 @@ def register_analytics(main_group: click.Group) -> None:
         finally:
             conn.close()
 
+    @analytics.command("summarize-session")
+    def analytics_summarize_session():
+        """Write the summary of a session that ended, from a hook payload on stdin.
+
+        The SessionEnd hook runs this in the background. It asks DeepSeek, and
+        says in one line what came of it. Sessions that were killed before
+        they could run the hook get theirs here too, a few at a time.
+        """
+        import json
+        import sys
+        import time
+        from pathlib import Path
+        from .analytics import outcome
+
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+            session, transcript = payload.get("session_id"), payload.get("transcript_path")
+        except (ValueError, AttributeError):
+            return
+        if session and transcript:
+            for line in outcome.after_end(session, Path(transcript)):
+                click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} {line}")
+
     @analytics.command("dashboard")
     @click.option("--port", default=8099, show_default=True, help="Port to listen on")
     @click.option(

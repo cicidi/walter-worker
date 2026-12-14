@@ -43,16 +43,16 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-A** | `coworker analytics dashboard` starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database. |
 | **PRD-B** | The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of PRD-CR. |
 | **PRD-C** | Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new. |
-| **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, refreshing the memory snapshot (the block of remembered facts written into `~/CLAUDE.local.md`), and resetting the memory circuit breaker (the counter that limits how many skills are proposed per day). |
+| **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, switching a rule, writing a session's summary, and accepting an offered method. Refreshing the memory snapshot and resetting the memory circuit breaker are left to the command line (ARD-CR). |
 | **PRD-E** | Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero. |
 | **PRD-F** | The summary refreshes itself while the page is open. |
 | **PRD-G** | The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order. |
-| **PRD-H** | For each session the page shows the fields of the Claude Code status line (the text under its prompt), such as model, cost, context use, and branch. |
-| **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. |
+| **PRD-H** | While a Claude Code session runs, its row on the Live page shows what its status line (the text under the prompt) shows: model, effort, cost, context use, and lines changed. They follow the status line without a reload. Where the database has another cost, the status line's is shown (ARD-CN). |
+| **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. It is written when the session ends, without being asked for, in the language of its prompts (ARD-CP). |
 | **PRD-J** | A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
 | **PRD-K** | Each Claude Code session offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
 | **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. PRD-CD adds a state, ready. |
-| **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. |
+| **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. An accepted one waits with the proposed skills, and is active only after the user approves it there (ARD-CP). |
 
 ## Out of Scope
 
@@ -72,3 +72,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.4 | 2026-12-12 | Sessions page additions: PRD-H to PRD-M, one goal, and one user story (ARD-G to ARD-M) |
 | 0.5 | 2026-12-13 | Linked the part on live sessions |
 | 0.6 | 2026-12-13 | PRD-B names the pages of today; the login is in scope (ARD-N) |
+| 0.7 | 2026-12-14 | PRD-D, PRD-H, PRD-I, and PRD-M follow the owner's answers (ARD-CN to ARD-CR) |

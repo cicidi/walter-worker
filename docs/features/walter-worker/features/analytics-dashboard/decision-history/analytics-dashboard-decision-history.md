@@ -38,7 +38,9 @@ ARD-CA to ARD-CL are in the part [live sessions](analytics-dashboard-decision-hi
 
 A short overview leaves out reusable methods. The owner wants the summary to point them out and ask whether to keep each one, so that nothing of value is lost.
 
-Rejected: turning every such method into a skill without asking. What accepting an offer does is still open (QUES-S). Evidence: the owner's instruction in session `b433a4a3`; DSGN-L.
+Rejected: turning every such method into a skill without asking. Evidence: the owner's instruction in session `b433a4a3`; DSGN-L.
+
+**后来的修改。** ARD-CP says what accepting an offer does, which was still open then.
 
 ### ARD-L
 
@@ -119,3 +121,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.3 | 2026-12-12 | Added ARD-G to ARD-M for the Sessions page additions |
 | 0.4 | 2026-12-13 | Linked the part on live sessions |
 | 0.5 | 2026-12-13 | Added ARD-N, a decision of 2026-11-26 that had no record |
+| 0.6 | 2026-12-14 | ARD-M points to ARD-CP |

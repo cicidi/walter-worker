@@ -288,7 +288,7 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
         n = notes["with_notes"]
         v.append({"tone": "good" if n else "bad", "text": f"New sessions of {n} of {len(notes['features'])} active features "
                                                           "are handed notes from earlier sessions."})
-    if summ["count"]:  # one is written only on request, so few of them are no fault
+    if summ["count"]:  # sessions from before 2026-12-14 have one only when it was asked for
         v.append({"tone": "good", "text": f"{summ['count']} of {recall['of']} sessions have a summary; "
                                           f"the newest is from {summ['last'][:10]}."})
     return v

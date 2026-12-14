@@ -46,7 +46,7 @@ Status: done 2026-12-12 (PR #75)
 
 Record each session's state in a file, compare it with Claude Code's list of running sessions, and show the sessions grouped by project (DSGN-CB, DSGN-CE).
 
-Depends on: nothing. Blocks: IMPL-CC, IMPL-CD, IMPL-CG.
+Depends on: nothing. Blocks: IMPL-CC, IMPL-CD, IMPL-CG, IMPL-CV.
 
 Verify: `tests/python/test_dashboard_v2.py` `test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded` and `test_a_session_that_left_the_running_list_is_closed` pass.
 
@@ -96,7 +96,7 @@ Status: done 2026-12-13 (PR #81)
 
 Find the spec folder a session works on, count its documents, and count the lines of the rule files (DSGN-CH, DSGN-CI, DSGN-CJ).
 
-Depends on: IMPL-CB. Blocks: IMPL-CH, IMPL-CI, IMPL-CK.
+Depends on: IMPL-CB. Blocks: IMPL-CH, IMPL-CI, IMPL-CK, IMPL-CW, IMPL-DB.
 
 Verify: `tests/python/test_spec_progress.py` passes, and the counts for this feature equal a count by hand.
 
@@ -106,7 +106,7 @@ Status: done 2026-12-13 (PR #82)
 
 The feature's name, stage, and counts on each row, in both views (DSGN-CE, DSGN-CJ, DSGN-CM).
 
-Depends on: IMPL-CG. Blocks: IMPL-CK.
+Depends on: IMPL-CG. Blocks: IMPL-CK, IMPL-CW.
 
 Verify: the page is opened in a browser in both views, and the row of a session that edits a spec shows the counts the server gives.
 
@@ -176,7 +176,7 @@ Status: done 2026-12-13 (PR #83)
 
 Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook's newer event (DSGN-CB), and raise the contrast of the spec panel (DSGN-CN). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.
 
-Depends on: IMPL-CN. Blocks: IMPL-CP.
+Depends on: IMPL-CN. Blocks: IMPL-CP, IMPL-CS.
 
 Verify: the tests of TST-CT, TST-DA, TST-DC, TST-DD, and TST-DK pass.
 
@@ -196,7 +196,7 @@ Status: done 2026-12-14 (PR #84)
 
 Add the address `/local/<name>/`, which shows a rule file or a Markdown file below `docs` as a page, and link every tile to it (DSGN-CR).
 
-Depends on: IMPL-CP. Blocks: IMPL-CR.
+Depends on: IMPL-CP. Blocks: IMPL-CR, IMPL-CT, IMPL-CU, IMPL-CX, IMPL-CY, IMPL-CZ, IMPL-DD.
 
 Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sessions are opened from the board.
 
@@ -216,11 +216,11 @@ Status: done 2026-12-14 (PR #87)
 
 After a compaction the row says so, in place of an empty context share (DSGN-CG).
 
-Depends on: IMPL-CB. Blocks: nothing.
+Depends on: IMPL-CB. Blocks: IMPL-DC.
 
 Verify: the tests of TST-CI pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (55b97ad)
 
 ## IMPL-CS — A reply is read by sentence, and a statement can wait
 
@@ -230,7 +230,7 @@ Depends on: IMPL-CO. Blocks: nothing.
 
 Verify: the tests of TST-CD and TST-DS pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (6f8c6c8)
 
 ## IMPL-CW — The board names the work
 
@@ -240,7 +240,7 @@ Depends on: IMPL-CG, IMPL-CH. Blocks: nothing.
 
 Verify: the tests of TST-DW pass, and on the real data a session is shown with the feature it changed last.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (ab7d8b9)
 
 ## IMPL-CT — One project per repository
 
@@ -250,7 +250,7 @@ Depends on: IMPL-CQ. Blocks: nothing.
 
 Verify: the tests of TST-DT pass, and no project on the pages of the real data ends in `-worktrees`.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (43e1801)
 
 ## IMPL-CU — Sessions of scripts stand apart
 
@@ -260,17 +260,17 @@ Depends on: IMPL-CQ. Blocks: nothing.
 
 Verify: the tests of TST-DU pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (45ac979)
 
 ## IMPL-CX — The Memory page judges what is true now
 
 Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (DSGN-CT).
 
-Depends on: IMPL-CQ. Blocks: nothing.
+Depends on: IMPL-CQ. Blocks: IMPL-DA.
 
 Verify: the tests of TST-DX pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (81c90e8)
 
 ## IMPL-CY — The Evolution page counts real use
 
@@ -280,7 +280,7 @@ Depends on: IMPL-CQ. Blocks: nothing.
 
 Verify: the tests of TST-DY pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (899906a)
 
 ## IMPL-CZ — The knowledge graph turns
 
@@ -290,7 +290,7 @@ Depends on: IMPL-CQ. Blocks: nothing.
 
 Verify: the tests of TST-DZ and TST-EA pass.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (9dd12ad)
 
 ## IMPL-DA — Whether asking memory helps
 
@@ -300,7 +300,37 @@ Depends on: IMPL-CX. Blocks: nothing.
 
 Verify: the tests of TST-EB pass. `coworker analytics repair` fills in the answers of earlier lookups whose transcript is still there.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (f2d8456)
+
+## IMPL-DB — The figures of the status line
+
+Store what the status line shows, show it on the Live page, work out the context share with its window, and take its cost into the database (DSGN-CX).
+
+Depends on: IMPL-CG. Blocks: nothing.
+
+Verify: the tests of TST-EC pass, and the owner's script prints the same with and without the added line.
+
+Status: done 2026-12-14 (240c8fa)
+
+## IMPL-DC — Summaries by themselves, and offers that can be accepted
+
+Write the summary at the end of a session and for killed ones, and put an accepted offer with the proposed skills (DSGN-CY, DSGN-L).
+
+Depends on: IMPL-CV. Blocks: nothing.
+
+Verify: the tests of TST-ED pass, and those of TST-M in the entry file.
+
+Status: done 2026-12-14 (240c8fa)
+
+## IMPL-DD — Only CLAUDE.local.md
+
+Count and show only that rule file (DSGN-CI).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-CK, TST-DM, and TST-DP pass.
+
+Status: done 2026-12-14 (240c8fa)
 
 ## Change Log
 
@@ -322,3 +352,4 @@ Status: done 2026-12-14
 | 0.14 | 2026-12-14 | IMPL-CY added |
 | 0.15 | 2026-12-14 | IMPL-CZ added |
 | 0.16 | 2026-12-14 | IMPL-DA added |
+| 0.17 | 2026-12-14 | IMPL-DB, IMPL-DC, and IMPL-DD added |

@@ -47,7 +47,7 @@ The after-record's result is Python's `str()` of the tool response, cut to 10,00
 
 Claude Code fires `Stop` each time the assistant finishes a turn, not only when the session ends ([Claude Code hooks reference](https://docs.claude.com/en/docs/claude-code/hooks)); the hook's own comment says so (`on-stop.sh:24`). Two things follow. The `closed` time is the time of the last finished turn, not a session end. The `index.jsonl` line is written once, after the first turn, so its message and tool counts describe the first turn and never change (`on-stop.sh:30-49`).
 
-The same installer step registers `on-session-end.sh` on `SessionEnd`, which imports the chat once more (DSGN-C), then runs memory capture and close, once per session (`setup/install.sh:700` at `634adf1`). Apart from the import it belongs to the [memory platform](../../../../memory-platform/design/memory-platform-design.md) feature (its DSGN-A and ARD-H), not to this one.
+The same installer step registers `on-session-end.sh` on `SessionEnd`, which imports the chat once more (DSGN-C), then runs memory capture and close and has the dashboard's summary written (analytics dashboard, DSGN-CY), once per session (`setup/install.sh:700` at `634adf1`). Apart from the import it belongs to the [memory platform](../../../../memory-platform/design/memory-platform-design.md) feature (its DSGN-A and ARD-H), not to this one.
 
 ### DSGN-B — Failure behavior
 
@@ -65,7 +65,7 @@ A prompt or tool record whose payload has no session id goes to `sessions/_unatt
 
 ### DSGN-C — Import into the database
 
-The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. This implements PRD-E. The main tables are `sessions`, `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one), `skills`, `knowledge`, and `session_summaries`.
+The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. This implements PRD-E. The main tables are `sessions`, `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
 
 The `coworker analytics` commands run the importers; none takes options.
 
@@ -209,3 +209,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.12 | 2026-12-14 | The transcript importer stores the duration of a tool call |
 | 0.13 | 2026-12-14 | DSGN-C: the model and the cost of a reply |
 | 0.14 | 2026-12-14 | DSGN-C: the sub-agents of Claude Code count in the session that started them |
+| 0.15 | 2026-12-14 | Where the cost of a Claude Code session comes from; the summary at the end of a session |

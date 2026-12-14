@@ -688,10 +688,10 @@ _FIELDS = (  # name, table, when it is recorded, what it affects
     ("Model recorded", "sessions", f"{MODEL_SQL} != 'unknown'", "Per-model comparisons skip sessions without it"),
     ("Start time recorded", "sessions", "COALESCE(s.created_at, '') != ''", "Sessions without it fall out of any time-range filter"),
     ("Token counts", "sessions", "ss.tokens_input > 0 OR ss.tokens_output > 0", "Token totals cover only these sessions"),
-    ("Cost", "sessions", "ss.cost > 0", "OpenCode reports cost; Claude Code transcripts carry no price"),
+    ("Cost", "sessions", "ss.cost > 0", "OpenCode records it; for Claude Code it comes from the status line, since 2026-12-14"),
     ("Project name normalized", "sessions", "COALESCE(s.project, '') != '' AND s.project NOT LIKE '-%'",
      "Names starting with '-' are raw folder slugs, so one project can appear twice"),
-    ("Session summary", "sessions", "COALESCE(x.outcome, '') != ''", "Written on request, by the button on a session's row"),
+    ("Session summary", "sessions", "COALESCE(x.outcome, '') != ''", "Written when a session ends, since 2026-12-14, or by the button on its row"),
     ("Tool call outcome known", "calls", "tc.is_error IS NOT NULL", "Error rates are computed over these calls only"),
     ("Tool call duration", "calls", "tc.duration_ms > 0", "The median time of a tool uses these calls only"),
 )
