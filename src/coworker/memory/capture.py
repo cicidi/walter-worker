@@ -30,12 +30,14 @@ def project_cwd(transcript_text: str) -> str:
 
 
 def resolve_project(cwd: str = "") -> str:
-    """Project name for a session, from its cwd.
+    """Project name for a session, from its cwd. Every worktree of a repo has the name of the original.
 
     The fallback keeps the snapshot filter working when nothing names a
     project, rather than silently matching nothing.
     """
-    return Path(cwd).name if cwd else "walter-worker"
+    from ..facts import memory_project
+
+    return memory_project(cwd) if cwd else "walter-worker"
 
 
 def _get_skill_threshold() -> int:

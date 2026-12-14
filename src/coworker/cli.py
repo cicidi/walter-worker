@@ -15,7 +15,7 @@ from .config import (
     load_feature, save_feature,
 )
 from .models import (
-    ProjectEntry, ProjectRef, FeatureProjectRef, LinkRef, Decision, ReferenceDoc,
+    ProjectEntry, ProjectRef, FeatureProjectRef, LinkRef, Decision, Named, ReferenceDoc,
     KnowledgePoolEntry,
 )
 from .adapters import ADAPTERS
@@ -1266,9 +1266,11 @@ def feature_create(name, description, proj_dir):
 @click.option("--add-decision", "add_decision_spec", default=None, help="Add decision (date|decision|rationale|by)")
 @click.option("--add-doc", "add_doc_spec", default=None, help="Add reference doc (Title|path)")
 @click.option("--tracker-issue", default=None, help="The feature's main issue (owner/repo#number)")
+@click.option("--add-person", "people", multiple=True, help="Add or update a person (name|role)")
+@click.option("--add-dependency", "dependencies", multiple=True, help="Add or update a dependency (name|what for)")
 @click.option("--archive", "do_archive", is_flag=True, default=False, help="Archive the feature")
 def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decision_spec, add_doc_spec,
-                 tracker_issue, do_archive):
+                 tracker_issue, people, dependencies, do_archive):
     """Edit an existing feature."""
     # Feature config is global (~/.coworker/features/), so --project is not used
     # here; the option is still accepted because the other feature subcommands
@@ -1285,6 +1287,12 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
         if tracker_issue and not ISSUE.match(tracker_issue):
             raise click.ClickException("--tracker-issue takes owner/repo#number")
         config.tracker_issue = tracker_issue
+    for given, kept in ((people, config.people), (dependencies, config.dependencies)):
+        for spec in given:
+            entry, _, note = (part.strip() for part in spec.partition("|"))
+            if not entry:
+                raise click.ClickException("--add-person and --add-dependency need a name before the |")
+            kept[:] = [e for e in kept if e.name != entry] + [Named(name=entry, note=note)]
     if do_archive:
         config.status = "archived"
 
@@ -1337,6 +1345,15 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
 
     save_feature(config)
     console.print(f"[green]Updated feature '{name}'.[/green]")
+
+
+@feature.command("facts")
+@click.argument("name")
+@click.option("--project", "-p", "proj_dir", default=".", type=click.Path(), help="The checkout")
+def feature_facts(name, proj_dir):
+    """Print the fixed facts a new session is given: places, people, dependencies, documents, decisions."""
+    from .facts import facts
+    click.echo(facts(name, str(Path(proj_dir).resolve())))
 
 
 @feature.command("list")

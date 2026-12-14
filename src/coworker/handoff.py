@@ -32,7 +32,7 @@ ISSUE = re.compile(r"^([\w.-]+/[\w.-]+)#(\d+)$")
 TRACKER = re.compile(r"(?m)^tracker:\s*github:([\w.-]+/[\w.-]+)\s*$")
 PR = re.compile(r"https://github\.com/[\w.-]+/[\w.-]+/pull/\d+")
 OPEN_WORK = re.compile(r"(?m)^- 没提交[^:：\n]*[:：].*(?:\n(?!- |<!--|## ).*)*")
-SHOW_LIMIT = 5000        # characters of one handoff given to a session
+SHOW_LIMIT = 4800        # characters of handoffs given to a session
 DIGEST_LIMIT = 60_000    # characters of a transcript given to the model
 KILLED_AFTER = 24 * 3600
 FORGET_AFTER = 14 * 24 * 3600
@@ -200,7 +200,10 @@ def show(feature: str, root: str, session: str = "", budget: float = 5) -> str:
             lines.append("It is OUT OF DATE: merged or closed since it was written: " + ", ".join(ended) +
                          ". Check the real state and write a new one with spec-ticket handoff before other work.")
     for h in full:
-        lines.append(f"<handoff written=\"{h['at']}\">\n{h['body'][:SHOW_LIMIT // len(full)]}\n</handoff>")
+        body, limit = h["body"], SHOW_LIMIT // len(full)
+        if len(body) > limit:
+            body = body[:limit] + f"… (cut; the rest is at {h['url']})"
+        lines.append(f"<handoff written=\"{h['at']}\">\n{body}\n</handoff>")
     if newer:
         lines.append("Newer handoffs of other branches: " +
                      "; ".join(HEAD.match(h["body"])[0][3:120] + " " + h["url"] for h in newer))
