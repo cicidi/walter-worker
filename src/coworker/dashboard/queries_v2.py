@@ -696,7 +696,7 @@ def health() -> dict:
                                             "AND project NOT LIKE '-%'"), n,
              "Names starting with '-' are raw folder slugs, so one project can appear twice"),
             ("Session summary", one("SELECT COUNT(*) FROM session_summaries"), n,
-             "Written by `coworker memory train`"),
+             "Written by the button on a session's row, or by `coworker knowledge summarize`"),
             ("Tool call outcome known", one("SELECT COUNT(*) FROM tool_calls WHERE is_error IS NOT NULL"), calls,
              "Error rates are computed over these calls only"),
             ("Tool call duration", one("SELECT COUNT(*) FROM tool_calls WHERE duration_ms > 0"), calls,

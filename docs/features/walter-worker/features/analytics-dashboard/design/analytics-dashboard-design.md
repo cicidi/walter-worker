@@ -62,6 +62,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
 | `/api/v2/tools/sessions?tool=` (filters) | Tools and skills | The latest sessions that used one tool |
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/health` | Data health | For how many sessions each field is recorded |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
@@ -252,3 +253,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.16 | 2026-12-14 | `scripted` added to the session list; QUES-CI points to what was built |
 | 0.17 | 2026-12-14 | DSGN-C: `/api/v2/tools/sessions`; the filters leave out what a script ran |
 | 0.18 | 2026-12-14 | QUES-CI: capture leaves such sessions out too |
+| 0.19 | 2026-12-14 | The endpoint for what the graph holds on a question |

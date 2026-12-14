@@ -343,7 +343,7 @@ The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by
 | A lookup | A call of a memory tool, or a command line that runs `coworker memory search` or `query`. A script or a help text that only mentions the command is none: 27 of 177 were none on 2026-12-14. The rules are in `analytics/lookups.py`, and the Tools page uses them too |
 | Found, nothing | Read from the answer. The importer keeps the result of a lookup, up to 30,000 characters, and of no other call that worked. Found means that something came back; nobody judges whether it fitted the question, and the page says so. Where the transcript is gone, the answer is "not recorded" and counts for neither |
 | Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
-| No answer | The questions memory had nothing for, with the number of files opened after each. A row opens its session |
+| No answer | The questions memory had nothing for, with the number of files opened after each and the project searched. A project name without any note is marked: the question was never really asked. All six on 2026-12-14 were of this kind. A row opens its session, over what the knowledge graph holds on the question today (`GET /api/v2/memory/graph-answer?q=`) |
 | A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
 | Tokens of a turn | The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. A sub-agent of Claude Code has a transcript of its own, and its tokens are in no figure |
 | With and without a lookup | The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
@@ -352,7 +352,7 @@ Sessions a script ran stay out (DSGN-CS). In a session, each prompt shows how lo
 
 The importer stores one row for each reply in the table `replies`; added up, they give the totals in `session_stats` ([analytics listener](../../analytics-listener/design/analytics-listener-design.md), DSGN-C). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.
 
-Not built: a check whether the graph could have answered what the agent then looked up in files. This implements PRD-CX.
+Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements PRD-CX.
 
 ## Change Log
 
@@ -376,3 +376,4 @@ Not built: a check whether the graph could have answered what the agent then loo
 | 0.16 | 2026-12-14 | DSGN-CV: the date of the code |
 | 0.17 | 2026-12-14 | DSGN-CW added: whether asking memory helps; the time of a prompt |
 | 0.18 | 2026-12-14 | DSGN-CW: the tokens of a turn |
+| 0.19 | 2026-12-14 | DSGN-CW: why a question got no answer |

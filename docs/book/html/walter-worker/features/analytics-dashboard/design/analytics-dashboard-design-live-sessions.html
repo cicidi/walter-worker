@@ -643,7 +643,7 @@
 </tr>
 <tr>
 <td>No answer</td>
-<td>The questions memory had nothing for, with the number of files opened after each. A row opens its session</td>
+<td>The questions memory had nothing for, with the number of files opened after each and the project searched. A project name without any note is marked: the question was never really asked. All six on 2026-12-14 were of this kind. A row opens its session, over what the knowledge graph holds on the question today (<code>GET /api/v2/memory/graph-answer?q=</code>)</td>
 </tr>
 <tr>
 <td>A turn</td>
@@ -660,7 +660,7 @@
 </tbody></table></div>
 <p>Sessions a script ran stay out (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>). In a session, each prompt shows how long it was worked on, by the same rule. <code>GET /api/v2/memory-roi</code> gives this under <code>recall</code>, and <code>/api/sessions/{id}/timeline</code> gives <code>seconds</code> with each prompt.</p>
 <p>The importer stores one row for each reply in the table <code>replies</code>; added up, they give the totals in <code>session_stats</code> (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>, <a class="id-ref" href="analytics-dashboard-design.html#DSGN-C">DSGN-C</a>). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.</p>
-<p>Not built: a check whether the graph could have answered what the agent then looked up in files. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a>.</p>
+<p>Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -756,6 +756,11 @@
 <td>0.18</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CW">DSGN-CW</a>: the tokens of a turn</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CW">DSGN-CW</a>: why a question got no answer</td>
 </tr>
 </tbody></table></div>
       </div>

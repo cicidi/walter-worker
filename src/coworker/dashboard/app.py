@@ -726,6 +726,11 @@ def api_v2_memory_roi():
     return queries_memory_roi.memory_roi(ran=queries_v2.ran_by_script())
 
 
+@app.get("/api/v2/memory/graph-answer")
+def api_v2_graph_answer(q: str):
+    return queries_memory_roi.graph_answer(q)
+
+
 @app.get("/api/v2/memories")
 def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200):
     return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit)

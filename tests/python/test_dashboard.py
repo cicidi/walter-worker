@@ -695,7 +695,7 @@ def test_every_route_answers_on_a_new_database(monkeypatch, tmp_path):
     monkeypatch.setenv("COWORKER_ANALYTICS_DB", str(tmp_path / "new.db"))
     required = {"/api/skill-timeline": "?name=x", "/api/tool-sessions": "?tool=x", "/api/skill-session-ids": "?name=x",
                 "/api/skill-mentions": "?name=x", "/api/v2/adoption/sessions": "?key=plan", "/api/v2/friction/tool": "?tool=x",
-                "/api/v2/tools/sessions": "?tool=x"}
+                "/api/v2/tools/sessions": "?tool=x", "/api/v2/memory/graph-answer": "?q=x"}
     asked = {}
     with TestClient(app, raise_server_exceptions=False) as web:
         for route in app.routes:

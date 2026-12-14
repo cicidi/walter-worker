@@ -56,7 +56,20 @@ const LOOKUP_COLS = [
   { key: "opened", label: "Files opened after", num: true, render: (x) => fmt.n(x.opened) },
 ];
 
+const WHERE_COL = { key: "searched_in", label: "Searched in", render: (x) => x.no_notes?.length
+  ? pill(`${x.no_notes.join(", ")}: no notes`, "accent") : x.searched_in.join(", ") || "all projects" };
+
+// A question without an answer: what the graph would say today, and the session that asked.
+async function missedDetail(x) {
+  const [found, session] = await Promise.all([api("v2/memory/graph-answer", { q: x.args }), sessionDetail({ id: x.session_id })]);
+  return h("div", null,
+    h("p", null, found.length ? "The closest the knowledge graph holds today, whether it fits or not:" : "The knowledge graph holds nothing on it either."),
+    found.length ? h("ul", null, found.map((n) => h("li", null, n.label, n.source_file ? h("span", { class: "note" }, ` ${n.source_file}`) : null))) : null,
+    session);
+}
+
 function recallSection(r) {
+  const astray = r.missed.filter((x) => x.no_notes?.length).length;
   const open = { expand: (x) => sessionDetail({ id: x.session_id }) };
   return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or on the command line. Found means that something came back, not that it fitted the question. Sessions a script ran are left out.",
     finding(r.sessions > r.of / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} of ${fmt.n(r.of)} sessions. The most recent was ${fmt.ago(r.last)}.`),
@@ -67,7 +80,9 @@ function recallSection(r) {
       { label: "Answer not recorded", value: fmt.n(r.unknown) },
     ]) : null,
     r.monthly.length ? [h("h3", null, "Lookups per month"), columns(r.monthly.map((m) => ({ x: m.month, parts: [{ value: m.calls, tone: "blue" }] })), { every: 1, height: 80 })] : null,
-    r.missed.length ? [h("h3", null, "What memory had no answer for"), table({ limit: 6, cols: LOOKUP_COLS.filter((c) => c.key !== "answer"), rows: r.missed, ...open })] : null,
+    r.missed.length ? [h("h3", null, "What memory had no answer for"),
+      astray ? finding("bad", `${fmt.n(astray)} of these ${fmt.n(r.missed.length)} searched under a project name that has no notes, so the question was never really asked.`) : null,
+      table({ limit: 6, cols: [...LOOKUP_COLS.filter((c) => c.key !== "answer"), WHERE_COL], rows: r.missed, expand: missedDetail })] : null,
     r.turns.length ? [h("h3", null, "Turns with and without a lookup"),
       note("A turn is one prompt and the work that follows it. Turns without a tool call are left out, and so are models with fewer than five turns that asked memory. Tokens read are added up over every reply of the turn, and most of them come from the cache. The two kinds of turn are different tasks, so a difference is no proof that memory saves time or tokens, or costs them."),
       table({
@@ -108,7 +123,7 @@ function injectSection(i) {
 
 function summariesSection(s) {
   const max = Math.max(s.count, 1);
-  return section("Session summaries", "Written by `coworker memory train`: what to remember, what went wrong, and an efficiency score.",
+  return section("Session summaries", "Written by the button on a session's row, or by `coworker knowledge summarize`: what to remember, what went wrong, and an efficiency score.",
     finding((s.coverage || 0) < 0.2 ? "bad" : "good", `${fmt.n(s.count)} of ${fmt.n(s.sessions)} sessions have a summary (${fmt.pct(s.coverage, 0)}). `,
       s.count ? `They were written between ${fmt.day(s.first)} and ${fmt.day(s.last)}.` : null),
     s.count ? table({

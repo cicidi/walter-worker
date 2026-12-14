@@ -340,7 +340,7 @@ class TestMemoryRoi:
         for sid, seq, at, tool, args, result in (
                 ("d", 1, "10:01", "Bash", ask, "tabs (lesson, active)"), ("d", 2, "10:04", "Edit", "{}", None),
                 ("d", 11, "10:11", "Bash", ask, "tabs (lesson, active)"), ("d", 12, "10:12", "Read", "{}", None),
-                ("d", 21, "10:21", "Bash", ask, "No matching memories found."), ("d", 22, "10:58", "Grep", "{}", None),
+                ("d", 21, "10:21", "Bash", ask[:-2] + " --project alpha-worktrees\"}", "No matching memories found."), ("d", 22, "10:58", "Grep", "{}", None),
                 ("d", 31, "11:05", "Edit", "{}", None),
                 ("script", 1, "10:01", "Bash", ask, "No matching memories found.")):
             conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES (?,?,?,?,?,?,?)",
@@ -356,11 +356,13 @@ class TestMemoryRoi:
             conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES ('o',?,?,?,'[]',?,?)",
                          (f"o{seq}", tool, args, seq, f"2026-12-01T{at}:00Z"))
         conn.commit()
-        r = roi.memory_roi(mem0_client=FakeMem0([]), memory_dir=memory_home, home=memory_home, ran=("script",))
+        r = roi.memory_roi(mem0_client=FakeMem0([_lesson(1)]), memory_dir=memory_home, home=memory_home, ran=("script",))
         c = r["recall"]
         assert (c["calls"], c["sessions"], c["of"]) == (5, 3, 5)
         assert (c["found"], c["enough"], c["nothing"], c["unknown"]) == (2, 1, 2, 1)
         assert sorted((m["args"], m["opened"]) for m in c["missed"]) == [("glm", 1), ("tabs", 1)]
+        # The notes of alpha are under alpha: a search in alpha-worktrees asked nobody.
+        assert {m["args"]: m["no_notes"] for m in c["missed"]} == {"glm": [], "tabs": ["alpha-worktrees"]}
         turns = {(t["model"], t["asked"]): t for t in c["turns"]}
         assert turns["claude-x", True]["turns"] == 3 and turns["claude-x", True]["minutes"] == 2  # 4, 2, and 1: 37 idle minutes left out
         t = turns["claude-x", True]

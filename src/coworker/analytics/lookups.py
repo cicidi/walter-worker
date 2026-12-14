@@ -15,10 +15,11 @@ _HEREDOC = re.compile(r"<<-?\s*(['\"]?)(\w+)\1.*?^\s*\2\s*$", re.S | re.M)
 _START = r"(?:^|[;&|({\n]|\b(?:then|do)\s)\s*(?:time\s+)?(?:timeout\s+\S+\s+)?(?:\w+=\S+\s+)*"  # where a command begins
 _ASKED = re.compile(_START + r"coworker memory (?:search|query)\s+(?!-h\b|--help)(?:-\S+\s+\S+\s+)*"
                              r"(\"[^\"]+\"|'[^']+'|[^\s;|&-]\S*)")
+_PROJECT = re.compile(r"coworker memory search\b[^;|&\n]*?\s--project[ =]+(\"[^\"]+\"|'[^']+'|[^\s;|&)]+)")
 _OPENED = re.compile(r"(?:^|[;&({\n])\s*(?:grep|rg|find|cat|sed -n|head|tail|git (?:grep|show))\s")  # not after a pipe
 _FOUND = re.compile(r"Shown: (?:[1-9]\d* \+|\d+ \+ [1-9])|\(\w+, (?:active|stale)\)"
                     r"|Knowledge Graph \(|Session Memory \(|\"(?:node_id|memory)\":")
-_NOTHING = re.compile(r"No matching memories|Shown: 0 \+ 0|\A\s*\[\]\s*\Z")
+_NOTHING = re.compile(r"No matching memories|No notes are kept under|Shown: 0 \+ 0|\A\s*\[\]\s*\Z")
 
 #: A quick test first: the second one runs Python on every row that passes it. Needs `register(conn)`.
 LOOKUP_SQL = """(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR
@@ -42,6 +43,14 @@ def questions(tool: str, args: str | dict | None) -> list[str]:
     if tool != "Bash":
         return []
     return [q.strip("\"'") for q in _ASKED.findall(_HEREDOC.sub("", str(a.get("command") or "")))]
+
+
+def searched_in(tool: str, args: str | dict | None) -> list[str]:
+    """The projects the lookup was limited to; empty when it went through all of them."""
+    if tool != "Bash":
+        return []
+    command = _HEREDOC.sub("", str(_command(args).get("command") or ""))
+    return list(dict.fromkeys(p.strip("\"'") for p in _PROJECT.findall(command)))
 
 
 def answer(result: str | None) -> str:

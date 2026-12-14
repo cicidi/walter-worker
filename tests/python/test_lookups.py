@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from coworker.analytics.lookups import answer, opens_file, questions
+from coworker.analytics.lookups import answer, opens_file, questions, searched_in
 
 
 def bash(command):
@@ -24,6 +24,16 @@ def test_a_mention_of_the_command_is_no_lookup(command, asked):
     assert questions("Bash", bash(command)) == asked
 
 
+@pytest.mark.parametrize("command,projects", [
+    ('coworker memory search "a" --project stock --limit 10 2>&1 | head', ["stock"]),
+    ("coworker memory search --project='x y' b; coworker memory search c --project z", ["x y", "z"]),
+    ("coworker memory search a; ls --project no", []),
+    ("coworker memory query a", []),
+])
+def test_the_project_a_search_was_limited_to(command, projects):
+    assert searched_in("Bash", bash(command)) == projects
+
+
 def test_the_memory_tools_are_lookups_and_other_calls_are_not():
     assert questions("mcp__memory-graph__search_memory", '{"query": "tabs"}') == ["tabs"]
     assert questions("Read", '{"file_path": "coworker memory search x"}') == []
@@ -35,6 +45,7 @@ def test_the_memory_tools_are_lookups_and_other_calls_are_not():
     ("Graph: 3 | Vector: 0 | Shown: 3 + 0 (budget: 2000T)", "found"),
     ('[{"memory": "x", "score": 0.7}]', "found"),
     ("No matching memories found.", "nothing"),
+    ('No notes are kept under the project "x", so this says nothing about the question.', "nothing"),
     ("Graph: 0 | Vector: 0 | Shown: 0 + 0 (budget: 2000T)", "nothing"),
     ("[]", "nothing"),
     ("No matching memories found.\n---\nGraph: 9 | Shown: 5 + 0", "found"),  # two lookups in one command

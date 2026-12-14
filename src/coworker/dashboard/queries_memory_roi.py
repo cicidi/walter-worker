@@ -27,7 +27,7 @@ from statistics import median
 import yaml
 
 from ..analytics.db import get_db
-from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register
+from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register, searched_in
 from ..analytics.prompts import PROMPT_SQL
 from .queries_v2 import MODEL_SQL
 
@@ -118,7 +118,8 @@ def _recall(conn, ran: tuple[str, ...] = ()) -> dict:
         WHERE {LOOKUP_SQL} AND {out} ORDER BY tc.ts DESC""", (json.dumps(ran),))]
     months: dict[str, list] = {}
     for r in rows:
-        asked = questions(r["tool"], r.pop("args"))
+        args = r.pop("args")
+        asked, r["searched_in"] = questions(r["tool"], args), searched_in(r["tool"], args)
         r["args"], r["answer"] = "; ".join(asked)[:240], answer(r.pop("result"))
         if r["ts"]:
             day = datetime.fromisoformat(r["ts"].replace("Z", "+00:00")).astimezone()
@@ -318,7 +319,11 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         if mem0_client is None:
             from coworker.memory.mem0_client import Mem0Client
             mem0_client = Mem0Client.from_config()
-        store = _store(mem0_client.list_entries(top_k=100_000))
+        entries = mem0_client.list_entries(top_k=100_000)
+        store = _store(entries)
+        named = {(e.get("metadata") or {}).get("project") for e in entries}
+        for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
+            r["no_notes"] = [name for name in r["searched_in"] if name not in named]
     except Exception as exc:  # mem0 missing, no API key, or the store is locked
         store_error = str(exc)[:200]
 
@@ -331,6 +336,15 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
     return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ, sessions),
             "capture": cap, "store": store, "store_error": store_error, "recall": recall,
             "inject": inject, "summaries": summ}
+
+
+def graph_answer(q: str, limit: int = 8) -> list[dict]:
+    """What the knowledge graph holds on a question today; for a question the lessons had no answer to."""
+    from coworker.memory.query import query
+    from coworker.memory.storage import load_graph
+
+    return [{k: r.get(k) for k in ("label", "type", "source_file")}
+            for r in query(load_graph(), q[:500], mode="graph", top_k=limit)["results"]]
 
 
 def memories(q: str = "", project: str = "", type_: str = "", state: str = "", limit: int = 200,
