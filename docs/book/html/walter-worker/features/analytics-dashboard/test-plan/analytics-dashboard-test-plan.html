@@ -80,9 +80,9 @@
 <tr>
 <td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a></td>
-<td>The Overview refreshes itself while it is open</td>
-<td>No test: the page of today does not do it (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CJ">QUES-CJ</a>)</td>
-<td>not run</td>
+<td>The Overview refreshes itself while it is open, holds still while a row is open, keeps its figures when the server is away, and stops when the page is left</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_overview_follows_the_work_while_it_is_open</code></td>
+<td>pass 2026-12-14</td>
 </tr>
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
@@ -113,11 +113,11 @@
 <td>pass 2026-12-14</td>
 </tr>
 </tbody></table></div>
-<p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
+<p>Not covered today: read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_dashboard.py</code> first, then the launch tests in <code>test_cli.py</code>, then <code>test_e2e_setup.py</code>, which depends on the whole analytics pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-E">TST-E</a> and <a class="id-ref" href="#TST-F">TST-F</a> have no test, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> are not verified. <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> is also known to be violated (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-C">QUES-C</a>).</p>
+<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-E">TST-E</a> has no test, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> is not verified. It is also known to be violated (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-C">QUES-C</a>).</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -191,6 +191,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> and <a class="id-ref" href="#TST-I">TST-I</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, and <a class="id-ref" href="#TST-J">TST-J</a> for the endpoints</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-F">TST-F</a> has a test</td>
 </tr>
 </tbody></table></div>
       </div>
