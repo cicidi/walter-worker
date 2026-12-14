@@ -22,7 +22,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-CA** | PRD-CA | The home page leads to both parts, old addresses lead on, and a spec page gets the way back | `tests/python/test_web_site.py` | pass 2026-12-13 |
 | **TST-CB** | PRD-CB | The running list decides who is open; a session that left it is closed with the time it closed | `tests/python/test_dashboard_v2.py` `test_a_session_that_left_the_running_list_is_closed` | pass 2026-12-13 |
 | **TST-CC** | PRD-CC | A session without an event for 48 hours is left out, whether it runs or not | `tests/python/test_dashboard_v2.py` `test_a_session_silent_for_two_days_is_taken_as_closed` | pass 2026-12-13 |
-| **TST-CD** | PRD-CD | Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said | `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`; `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` | pass 2026-12-13 |
+| **TST-CD** | PRD-CD | Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said, TST-DR | `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`; `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` | pass 2026-12-13 |
 | **TST-CE** | PRD-CE | By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. TST-CY is the automated case | By hand on a local port with real sessions | pass 2026-12-13 |
 | **TST-CF** | PRD-CF | The window, the turn, and the counts of a running session are right | `tests/python/test_dashboard_v2.py` `test_a_running_session_says_which_tmux_pane_it_is_in`, `test_live_sessions_add_what_happened_since_the_last_stop` | pass 2026-12-13 |
 | **TST-CG** | PRD-CG | The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code's own does not replace the prompt | `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_last_prompt`, `test_a_choice_dialog_records_its_question_and_answers` | pass 2026-12-13 |
@@ -62,6 +62,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
 | **TST-DP** | PRD-CV | Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing | `tests/browser/test_pages.py` `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-14 |
 | **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
+| **TST-DR** | PRD-CD | A statement that waits for the user's word is a question, an offer is not; a thing merged already, or a question beside another one, does not make the work ready | `tests/analytics/test_hooks.py` `test_a_statement_that_waits_for_the_user_is_a_question`, `test_only_a_question_for_the_last_step_makes_the_work_ready` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -108,3 +109,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |
 | 0.3 | 2026-12-14 | TST-DM to TST-DO added; TST-DA reworded (ARD-CJ) |
 | 0.4 | 2026-12-14 | TST-DP and TST-DQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | TST-DR added |

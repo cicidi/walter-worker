@@ -44,304 +44,311 @@
 <th>Result</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="TST-CA"><a class="id-ref" href="#TST-CA">TST-CA</a></strong></td>
+<td><strong id="TST-CA"><a id="tst-ca"></a><a class="id-ref" href="#TST-CA">TST-CA</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
 <td>The home page leads to both parts, old addresses lead on, and a spec page gets the way back</td>
 <td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CB"><a class="id-ref" href="#TST-CB">TST-CB</a></strong></td>
+<td><strong id="TST-CB"><a id="tst-cb"></a><a class="id-ref" href="#TST-CB">TST-CB</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
 <td>The running list decides who is open; a session that left it is closed with the time it closed</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_that_left_the_running_list_is_closed</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CC"><a class="id-ref" href="#TST-CC">TST-CC</a></strong></td>
+<td><strong id="TST-CC"><a id="tst-cc"></a><a class="id-ref" href="#TST-CC">TST-CC</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CC">PRD-CC</a></td>
 <td>A session without an event for 48 hours is left out, whether it runs or not</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_silent_for_two_days_is_taken_as_closed</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CD"><a class="id-ref" href="#TST-CD">TST-CD</a></strong></td>
+<td><strong id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
-<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said</td>
+<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said, <a class="id-ref" href="#TST-DR">TST-DR</a></td>
 <td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CE"><a class="id-ref" href="#TST-CE">TST-CE</a></strong></td>
+<td><strong id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
 <td>By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. <a class="id-ref" href="#TST-CY">TST-CY</a> is the automated case</td>
 <td>By hand on a local port with real sessions</td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CF"><a class="id-ref" href="#TST-CF">TST-CF</a></strong></td>
+<td><strong id="TST-CF"><a id="tst-cf"></a><a class="id-ref" href="#TST-CF">TST-CF</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
 <td>The window, the turn, and the counts of a running session are right</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_running_session_says_which_tmux_pane_it_is_in</code>, <code>test_live_sessions_add_what_happened_since_the_last_stop</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CG"><a class="id-ref" href="#TST-CG">TST-CG</a></strong></td>
+<td><strong id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a></td>
 <td>The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code&#x27;s own does not replace the prompt</td>
 <td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_last_prompt</code>, <code>test_a_choice_dialog_records_its_question_and_answers</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CH"><a class="id-ref" href="#TST-CH">TST-CH</a></strong></td>
+<td><strong id="TST-CH"><a id="tst-ch"></a><a class="id-ref" href="#TST-CH">TST-CH</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a></td>
 <td>The part of the page that draws the sessions holds no call that changes anything (the test reads the source text)</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_sessions_page_watches_the_live_states</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CI"><a class="id-ref" href="#TST-CI">TST-CI</a></strong></td>
+<td><strong id="TST-CI"><a id="tst-ci"></a><a class="id-ref" href="#TST-CI">TST-CI</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
 <td>The context share follows the last reply, leaves subagents out, and is empty after a compaction</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_context_of_a_session_is_read_from_the_end_of_its_transcript</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CJ"><a class="id-ref" href="#TST-CJ">TST-CJ</a></strong></td>
+<td><strong id="TST-CJ"><a id="tst-cj"></a><a class="id-ref" href="#TST-CJ">TST-CJ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a></td>
 <td>The spec edited last wins over the folder&#x27;s marker; with neither there is no feature</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_spec_edited_last_names_the_feature</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_spec_written_last</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CK"><a class="id-ref" href="#TST-CK">TST-CK</a></strong></td>
+<td><strong id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a></td>
 <td>The lines of both rule files are those of the checkout the session works in; a missing file is missing, not 0</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_rule_files_are_those_of_the_checkout</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CL"><a class="id-ref" href="#TST-CL">TST-CL</a></strong></td>
+<td><strong id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a></td>
 <td>Documents, decisions, and questions are counted with struck rows, parts, and both languages</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_documents_decisions_and_questions_are_counted</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CM"><a class="id-ref" href="#TST-CM">TST-CM</a></strong></td>
+<td><strong id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
 <td>Tasks and tests are counted by their marks, and unmarked ones are told apart from undone ones</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_tasks_and_tests_are_counted_by_their_marks</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CN"><a class="id-ref" href="#TST-CN">TST-CN</a></strong></td>
+<td><strong id="TST-CN"><a id="tst-cn"></a><a class="id-ref" href="#TST-CN">TST-CN</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a></td>
 <td>Each stage follows from the counts</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_stage_follows_from_the_counts</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CO"><a class="id-ref" href="#TST-CO">TST-CO</a></strong></td>
+<td><strong id="TST-CO"><a id="tst-co"></a><a class="id-ref" href="#TST-CO">TST-CO</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
 <td>An uncommitted change of a document changes the counts at the next request, and the pages are then out of date</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_change_shows_at_the_next_request</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CP"><a class="id-ref" href="#TST-CP">TST-CP</a></strong></td>
+<td><strong id="TST-CP"><a id="tst-cp"></a><a class="id-ref" href="#TST-CP">TST-CP</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a></td>
 <td>In a trial run the implement skill marks a finished task done</td>
 <td>By hand, after <a class="id-ref" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-CJ">IMPL-CJ</a></td>
 <td>not run</td>
 </tr>
 <tr>
-<td><strong id="TST-CQ"><a class="id-ref" href="#TST-CQ">TST-CQ</a></strong></td>
+<td><strong id="TST-CQ"><a id="tst-cq"></a><a class="id-ref" href="#TST-CQ">TST-CQ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a></td>
 <td>By hand in a browser: every page has the colors of the theme. <a class="id-ref" href="#TST-DD">TST-DD</a> measures the contrast</td>
 <td>By hand on a local port</td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CR"><a class="id-ref" href="#TST-CR">TST-CR</a></strong></td>
+<td><strong id="TST-CR"><a id="tst-cr"></a><a class="id-ref" href="#TST-CR">TST-CR</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a></td>
 <td>The groups and their order are those of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a> (the test reads the source text; <a class="id-ref" href="#TST-CT">TST-CT</a> uses the column)</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_navigation_groups_the_pages</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CS"><a class="id-ref" href="#TST-CS">TST-CS</a></strong></td>
+<td><strong id="TST-CS"><a id="tst-cs"></a><a class="id-ref" href="#TST-CS">TST-CS</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a></td>
 <td>A typed skill and a loaded one are added, a command that is no skill is left out, and a resumed session&#x27;s copy counts once</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CT"><a class="id-ref" href="#TST-CT">TST-CT</a></strong></td>
+<td><strong id="TST-CT"><a id="tst-ct"></a><a class="id-ref" href="#TST-CT">TST-CT</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a></td>
 <td>Each of the eleven pages opens at two window widths without an error and is loaded and drawn once, and the left column leads to every one</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_every_page_opens</code>, <code>test_a_page_is_drawn_once</code>, <code>test_the_left_column_leads_to_every_page</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CU"><a class="id-ref" href="#TST-CU">TST-CU</a></strong></td>
+<td><strong id="TST-CU"><a id="tst-cu"></a><a class="id-ref" href="#TST-CU">TST-CU</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
 <td>A page whose data cannot be loaded says so and can be tried again; a memory store that cannot be read is named and not shown as zero</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_page_whose_data_fails_says_so</code>, <code>test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CV"><a class="id-ref" href="#TST-CV">TST-CV</a></strong></td>
+<td><strong id="TST-CV"><a id="tst-cv"></a><a class="id-ref" href="#TST-CV">TST-CV</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
 <td>The home page leads to the dashboard and the specs, and an address from before leads on</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_home_page_leads_to_both_parts</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CW"><a class="id-ref" href="#TST-CW">TST-CW</a></strong></td>
+<td><strong id="TST-CW"><a id="tst-cw"></a><a class="id-ref" href="#TST-CW">TST-CW</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a></td>
 <td>The Overview shows the figures of the known data; a filter narrows every page and can be cleared</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_overview_shows_the_recorded_figures</code>, <code>test_a_filter_narrows_every_page_and_can_be_cleared</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CX"><a class="id-ref" href="#TST-CX">TST-CX</a></strong></td>
+<td><strong id="TST-CX"><a id="tst-cx"></a><a class="id-ref" href="#TST-CX">TST-CX</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a></td>
 <td>A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; no running session is said</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_live_page_follows_the_sessions_without_a_reload</code>, <code>test_the_live_page_keeps_the_last_states_when_the_server_fails</code>, <code>test_no_running_session_is_said</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CY"><a class="id-ref" href="#TST-CY">TST-CY</a></strong></td>
+<td><strong id="TST-CY"><a id="tst-cy"></a><a class="id-ref" href="#TST-CY">TST-CY</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
 <td>The four columns hold the sessions of their state, the view survives a reload, and a closed session leaves the columns and stays in the view by project</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_view_by_state_holds_the_same_sessions_and_is_kept</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-CZ"><a class="id-ref" href="#TST-CZ">TST-CZ</a></strong></td>
+<td><strong id="TST-CZ"><a id="tst-cz"></a><a class="id-ref" href="#TST-CZ">TST-CZ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a></td>
 <td>A row shows the session&#x27;s figures, both sides&#x27; last words, its feature with the link to its pages, and the counts of its spec</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_running_session_shows_its_figures_and_its_feature</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DA"><a class="id-ref" href="#TST-DA">TST-DA</a></strong></td>
+<td><strong id="TST-DA"><a id="tst-da"></a><a class="id-ref" href="#TST-DA">TST-DA</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
 <td>Tasks and tests without a mark are shown as unmarked, without a score, and a missing decision history as an empty tile</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_what_has_no_mark_is_not_shown_as_undone</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DB"><a class="id-ref" href="#TST-DB">TST-DB</a></strong></td>
+<td><strong id="TST-DB"><a id="tst-db"></a><a class="id-ref" href="#TST-DB">TST-DB</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
 <td>A changed document changes the counts on the open page, and the pages are then called out of date</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_spec_counts_follow_the_documents</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DC"><a class="id-ref" href="#TST-DC">TST-DC</a></strong></td>
+<td><strong id="TST-DC"><a id="tst-dc"></a><a class="id-ref" href="#TST-DC">TST-DC</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
 <td>A script in a spec page of a branch runs, but gets no data and changes nothing; the page&#x27;s own style and the way back work</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_spec_page_cannot_reach_the_dashboard</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DD"><a class="id-ref" href="#TST-DD">TST-DD</a></strong></td>
+<td><strong id="TST-DD"><a id="tst-dd"></a><a class="id-ref" href="#TST-DD">TST-DD</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CQ">PRD-CQ</a></td>
 <td>Every text on the board has a contrast of at least 4.5 to 1</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_row_of_a_session_can_be_read_on_its_ground</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DE"><a class="id-ref" href="#TST-DE">TST-DE</a></strong></td>
+<td><strong id="TST-DE"><a id="tst-de"></a><a class="id-ref" href="#TST-DE">TST-DE</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
 <td>The history lists, sorts, and opens sessions, and a column keeps the width it is dragged to</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code>, <code>test_a_column_keeps_the_width_it_is_dragged_to</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DF"><a class="id-ref" href="#TST-DF">TST-DF</a></strong></td>
+<td><strong id="TST-DF"><a id="tst-df"></a><a class="id-ref" href="#TST-DF">TST-DF</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a></td>
 <td>Skills come first, then MCP servers, then the built-in tools, each with its counts</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_skills_come_first_then_mcp_then_tools</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DG"><a class="id-ref" href="#TST-DG">TST-DG</a></strong></td>
+<td><strong id="TST-DG"><a id="tst-dg"></a><a class="id-ref" href="#TST-DG">TST-DG</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
 <td>A figure and the text beside it have a gap, so that 16 sessions, last used 5 months ago, cannot be read as 165 months</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_figure_and_the_next_column_never_read_as_one</code>, <code>test_no_two_columns_touch</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DH"><a class="id-ref" href="#TST-DH">TST-DH</a></strong></td>
+<td><strong id="TST-DH"><a id="tst-dh"></a><a class="id-ref" href="#TST-DH">TST-DH</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
 <td>The file tree opens down to a file, a project opens its sessions, the health page gives each share, and a switched rule is written to the file</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_file_tree_opens_down_to_a_file</code>, <code>test_a_project_opens_its_sessions_and_filters_every_page</code>, <code>test_data_health_gives_the_share_of_each_field</code>, <code>test_a_rule_is_switched_and_the_file_follows</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DI"><a class="id-ref" href="#TST-DI">TST-DI</a></strong></td>
+<td><strong id="TST-DI"><a id="tst-di"></a><a class="id-ref" href="#TST-DI">TST-DI</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
 <td>Insights and Memory show the recorded figures, a lesson is found, a skill changes its state, and a draft is approved or rejected</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_insights_show_the_recorded_figures</code>, <code>test_memory_shows_its_stages_and_finds_a_lesson</code>, <code>test_a_skill_changes_state_and_a_draft_is_decided</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DJ"><a class="id-ref" href="#TST-DJ">TST-DJ</a></strong></td>
+<td><strong id="TST-DJ"><a id="tst-dj"></a><a class="id-ref" href="#TST-DJ">TST-DJ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a></td>
 <td>On a copy of the real database every page opens, and the totals at its head equal a plain count</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_pages_hold_on_a_copy_of_the_real_data</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DK"><a class="id-ref" href="#TST-DK">TST-DK</a></strong></td>
+<td><strong id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
 <td>Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without its question part; marks are read in every form of the standard</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_closing_a_session_does_not_undo_a_newer_event</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>, <code>test_the_live_state_says_what_the_session_is_doing</code>; <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_other_forms_of_a_mark</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DL"><a class="id-ref" href="#TST-DL">TST-DL</a></strong></td>
+<td><strong id="TST-DL"><a id="tst-dl"></a><a class="id-ref" href="#TST-DL">TST-DL</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a></td>
 <td>The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused</td>
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_checkout_named_by_the_board_has_its_pages</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-DM"><a class="id-ref" href="#TST-DM">TST-DM</a></strong></td>
+<td><strong id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
 <td>The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_file_is_a_tile_of_its_own_look</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-DN"><a class="id-ref" href="#TST-DN">TST-DN</a></strong></td>
+<td><strong id="TST-DN"><a id="tst-dn"></a><a class="id-ref" href="#TST-DN">TST-DN</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
 <td>Each bar has a stretch for each state, as long as its share</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_bar_has_a_stretch_for_each_state</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-DO"><a class="id-ref" href="#TST-DO">TST-DO</a></strong></td>
+<td><strong id="TST-DO"><a id="tst-do"></a><a class="id-ref" href="#TST-DO">TST-DO</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
 <td>The tmux place is said as a screen counted from 1, with the window only when it is not the first</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-DP"><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
+<td><strong id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
 <td>Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_tile_opens_the_file_on_the_disk</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-DQ"><a class="id-ref" href="#TST-DQ">TST-DQ</a></strong></td>
+<td><strong id="TST-DQ"><a id="tst-dq"></a><a class="id-ref" href="#TST-DQ">TST-DQ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
 <td>The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link</td>
 <td><a href="../../../../../../../tests/python/test_local_files.py"><code>tests/python/test_local_files.py</code></a></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DR"><a id="tst-dr"></a><a class="id-ref" href="#TST-DR">TST-DR</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
+<td>A statement that waits for the user&#x27;s word is a question, an offer is not; a thing merged already, or a question beside another one, does not make the work ready</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_statement_that_waits_for_the_user_is_a_question</code>, <code>test_only_a_question_for_the_last_step_makes_the_work_ready</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 </tbody></table></div>
@@ -470,13 +477,18 @@
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DP">TST-DP</a> and <a class="id-ref" href="#TST-DQ">TST-DQ</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CK">ARD-CK</a>)</td>
 </tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DR">TST-DR</a> added</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/analytics-dashboard-impl-plan.html"><span class="label">Previous</span>Analytics Dashboard — Implementation Plan</a><a class="next" href="analytics-dashboard-test-plan.html"><span class="label">Next</span>Analytics Dashboard — Test Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

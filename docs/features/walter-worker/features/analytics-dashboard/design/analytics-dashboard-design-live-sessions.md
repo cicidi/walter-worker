@@ -61,7 +61,7 @@ The state follows from the events, then is corrected by the running list, then b
 | working | Claude Code says the session is busy, or the running list cannot be asked and the record says so |
 | waiting | Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so |
 | ready | The turn has ended, and the reply says that the work is finished or asks for the last step (DSGN-CD) |
-| waiting | The turn has ended, and the reply ends with any other question |
+| waiting | The turn has ended, and the reply ends with any other question, or with a statement that the work goes on only after the user's word |
 | idle | The turn has ended, and neither of the above holds |
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
@@ -77,9 +77,15 @@ The hook that runs at the end of a turn receives the last reply. It reads only h
 | A question that asks to commit or push | ready to commit |
 | A question that asks to review, or a statement that it is the user's turn to review | ready for review |
 | No question, and the reply holds 🎉, or its first line is marked 🟢 and says the work is done | ready |
+| Several questions, of which one is not for a last step | not ready: waiting |
 | Any other question | not ready: waiting |
+| A statement that waits for the user's word, such as 「你确认后我就开始」, 「回复「可以」」, 「还等你决定」, "tell me which variant you want" | not ready: waiting |
 
-A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
+A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. Only the sentences that ask are read; the rest of the paragraph tells what was done. A word for something merged already, such as 「合并后的版本」 or 「已合并的分支」, describes a thing and is ignored.
+
+A statement waits when it names an answer to give (「回复「…」」) or says that the user has to decide, confirm, or answer. One that only offers something, with 「如果」, 「的话」, 「随时」, or "if", does not, unless it names the answer to give. Before 2026-12-14 a statement never waited, and a session that had stopped for the user's word stood as idle.
+
+The rules were set against 110 real replies on 2026-12-13, and the reading by sentence and the statements against 1,220 on 2026-12-14: 70 of them went from idle to waiting. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
 
 ## DSGN-CE — The board
 
@@ -273,3 +279,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CC and DSGN-CD: a statement can wait for the user, and only the sentences that ask are read |
