@@ -212,6 +212,16 @@ Verify: the tests of TST-CI pass.
 
 Status: done 2026-12-14
 
+## IMPL-CS — A reply is read by sentence, and a statement can wait
+
+Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user's word. Read the last step only from the sentences that ask (DSGN-CC, DSGN-CD). The code is `src/coworker/analytics/hooks/question.py`; a machine gets it with the walter-worker upgrade, which installs the hooks.
+
+Depends on: IMPL-CO. Blocks: nothing.
+
+Verify: the tests of TST-CD and TST-DS pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -221,3 +231,4 @@ Status: done 2026-12-14
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
 | 0.5 | 2026-12-14 | IMPL-CV added |
+| 0.6 | 2026-12-14 | IMPL-CS added |
