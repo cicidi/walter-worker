@@ -184,7 +184,7 @@ When a document was changed after its page was built, the row says "pages out of
 
 ## DSGN-CL — What the SDD skills write
 
-The counts of DSGN-CJ need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.
+The counts of DSGN-CJ need two marks. The spec standard has had them since 2026-12-14 (QUES-CE). Both are plain text that a person can read and write.
 
 | Mark | Where | Form |
 |---|---|---|
@@ -200,7 +200,7 @@ The Chinese forms `状态：` with 未开始, 进行中, 已完成 and 结果 wi
 | auto-tdd, implement | Write each test's result after it has run |
 | spec-publish | Rebuild the pages of the checkout it is run in, so that the row's link shows the current documents |
 
-No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository `the-super-lab`, whose document standard has to name the two marks first (QUES-CE). This implements PRD-CP.
+No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository `the-super-lab`, whose document standard names the two marks (QUES-CE). A task given up (`dropped`, `不做`) and a test that does not apply (`n/a`, `不适用`) are left out of the counts. This implements PRD-CP.
 
 ## DSGN-CM — The interface
 
@@ -443,3 +443,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
+| 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |

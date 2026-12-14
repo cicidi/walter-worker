@@ -206,7 +206,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CB | Are the words that make a session ready the right ones? | Yes, until a wrong one is seen (DSGN-CD). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CC | Should the context share count to the point of compaction, not to the full window? | No, as in the status line (DSGN-CG). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | The status line gives the window of every model (DSGN-CX). UNKNOWN only for a session without its figures; tokens are shown there (DSGN-CG). | cicidi | no |
-| QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Proposed: yes. It needs a change in `the-super-lab`. | cicidi | no |
+| QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Closed 2026-12-14: the standard has both (`skills/spec-organize/SPEC-STANDARD.md` in `the-super-lab`, its ARD-CY), and `spec-write`, `implement`, and `auto-tdd` follow it. Every form it names was read right by the dashboard. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
@@ -259,4 +259,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.21 | 2026-12-14 | Tokens and cost stand under the model that gave the reply |
 | 0.22 | 2026-12-14 | QUES-CG carries a proposal |
 | 0.23 | 2026-12-14 | The owner's answers to QUES-F, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer |
-| 0.24 | 2026-12-14 | QUES-CG: the tokens of a sub-agent stand under its own model |
+| 0.24 | 2026-12-14 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |

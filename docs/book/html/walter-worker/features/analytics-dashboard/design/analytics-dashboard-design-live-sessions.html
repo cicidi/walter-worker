@@ -355,7 +355,7 @@
 <p>A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under <code>/checkouts/</code> and <code>/specs/</code>, pictures included because an SVG can hold a script, with the header <code>Content-Security-Policy: sandbox</code> with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard&#x27;s data nor send a write.</p>
 <p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. In a checkout with no built pages the name links to the first document&#x27;s file. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CL"><a id="dsgn-cl"></a><a class="id-ref" href="#DSGN-CL">DSGN-CL</a> — What the SDD skills write</h3>
-<p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.</p>
+<p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks. The spec standard has had them since 2026-12-14 (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). Both are plain text that a person can read and write.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Mark</th>
 <th>Where</th>
@@ -394,7 +394,7 @@
 <td>Rebuild the pages of the checkout it is run in, so that the row&#x27;s link shows the current documents</td>
 </tr>
 </tbody></table></div>
-<p>No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository <code>the-super-lab</code>, whose document standard has to name the two marks first (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
+<p>No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository <code>the-super-lab</code>, whose document standard names the two marks (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). A task given up (<code>dropped</code>, <code>不做</code>) and a test that does not apply (<code>n/a</code>, <code>不适用</code>) are left out of the counts. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CM"><a id="dsgn-cm"></a><a class="id-ref" href="#DSGN-CM">DSGN-CM</a> — The interface</h3>
 <p><code>GET /api/v2/sessions/live</code> answers with the server&#x27;s time and a list of sessions. Besides the totals, each session has these fields.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -898,6 +898,11 @@
 <td>0.27</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a>: a resumed session keeps the cost of its earlier runs</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CL">DSGN-CL</a>: the spec standard has the two marks</td>
 </tr>
 </tbody></table></div>
       </div>
