@@ -142,6 +142,8 @@ class FeatureConfig(BaseModel):
     recommended_skills: list[str] = Field(default_factory=list)
     status: str = "active"
     created: str = ""
+    # The feature's one main issue, <owner>/<repo>#<number> (SDD ARD-DC).
+    tracker_issue: str = ""
     projects: list[FeatureProjectRef] = Field(default_factory=list)
     links: list[LinkRef] = Field(default_factory=list)
     decisions: list[Decision] = Field(default_factory=list)

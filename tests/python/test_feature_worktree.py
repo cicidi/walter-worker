@@ -215,3 +215,38 @@ def test_feature_start_given_branch_wins(master_repo, temp_features_dir):
     )
     assert result.exit_code == 0, result.output
     assert _recorded_branches("demo") == ["release", "hotfix"]
+
+
+def test_a_worktree_takes_the_notes_of_the_original_but_not_its_feature(repo):
+    (repo / "CLAUDE.local.md").write_text(
+        "# notes\n<!-- FEATURE:old START -->\n## Active Feature: old\n<!-- FEATURE:old END -->\n")
+    path, _ = ensure_worktree(repo, "demo")
+    assert (path / "CLAUDE.local.md").read_text() == "# notes\n"
+
+
+def test_activate_create_registers_a_new_name_and_copies_the_notes(repo, monkeypatch, tmp_path):
+    from coworker import config
+    monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
+    (repo / "CLAUDE.local.md").write_text("# notes\n")
+    tree = tmp_path / "by-hand"
+    git(repo, "worktree", "add", "-q", str(tree))
+    run = CliRunner().invoke
+    assert run(main, ["feature", "activate", "brand-new", "-p", str(tree)]).exit_code != 0
+    done = run(main, ["feature", "activate", "brand-new", "-p", str(tree), "--create"])
+    assert done.exit_code == 0, done.output
+    text = (tree / "CLAUDE.local.md").read_text()
+    assert "# notes" in text and "<!-- FEATURE:brand-new START -->" in text
+    assert not (tree / "docs").exists(), "the folder waits until the split is confirmed"
+
+
+def test_the_main_issue_is_in_the_block_and_goes_with_the_feature(repo, monkeypatch, tmp_path):
+    from coworker import config
+    monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")
+    run, at = CliRunner().invoke, ["-p", str(repo)]
+    run(main, ["feature", "activate", "one", "--create", *at])
+    assert run(main, ["feature", "edit", "one", "--tracker-issue", "nonsense"]).exit_code != 0
+    assert run(main, ["feature", "edit", "one", "--tracker-issue", "me/tracker#7"]).exit_code == 0
+    run(main, ["feature", "activate", "one", *at])
+    assert "Tracker issue: me/tracker#7" in (repo / "CLAUDE.local.md").read_text()
+    run(main, ["feature", "activate", "two", "--create", *at])
+    assert "me/tracker#7" not in (repo / "CLAUDE.local.md").read_text()

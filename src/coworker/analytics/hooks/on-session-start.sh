@@ -27,6 +27,9 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
+# With a feature, it gives the latest handoff from the tracker. In the background it
+# writes the handoffs of sessions that were killed before they could.
+#
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
@@ -38,6 +41,11 @@ ensure_session "$raw"
 # working; every other start leaves it at the prompt.
 compact='"source"[[:space:]]*:[[:space:]]*"compact"'
 [[ "$raw" =~ $compact ]] || record_state start
+
+if command -v coworker >/dev/null 2>&1; then
+  mkdir -p "$HOME/.coworker/logs"
+  nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
@@ -103,6 +111,19 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
+
+# The handoff in the tracker (coworker handoff show, SDD PIPE-H-L). It waits five
+# seconds for the network at most, and falls back to the copy saved last time.
+if name:
+    try:
+        shown = subprocess.run(["coworker", "handoff", "show", name, "-p", project, "--session", sid],
+                               capture_output=True, text=True, timeout=8).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        shown = ""
+    if shown:
+        msg += f"\n{shown[:7000]}\n"
+    msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
+            "files and wrote none gets an automatic one when it closes.")
 
 # Where the last session stopped. Three records, each optional: the wayfinder
 # map (spec work), the local tickets (implementation), and todo.md (the rest).

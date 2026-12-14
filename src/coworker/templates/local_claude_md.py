@@ -56,6 +56,10 @@ _FEATURE_ANY_RE = re.compile(
 )
 
 
+def drop_feature_blocks(content: str) -> str:
+    return _FEATURE_ANY_RE.sub("", content)
+
+
 def generate_local_claude_md() -> str:
     return LOCAL_CLAUDE_MD_TEMPLATE.strip()
 

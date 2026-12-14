@@ -1,6 +1,7 @@
 from __future__ import annotations
 import json
 import sys
+import time
 from pathlib import Path
 
 import yaml
@@ -1264,8 +1265,10 @@ def feature_create(name, description, proj_dir):
 @click.option("--add-link", "add_link_spec", default=None, help="Add link (Title|URL)")
 @click.option("--add-decision", "add_decision_spec", default=None, help="Add decision (date|decision|rationale|by)")
 @click.option("--add-doc", "add_doc_spec", default=None, help="Add reference doc (Title|path)")
+@click.option("--tracker-issue", default=None, help="The feature's main issue (owner/repo#number)")
 @click.option("--archive", "do_archive", is_flag=True, default=False, help="Archive the feature")
-def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decision_spec, add_doc_spec, do_archive):
+def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decision_spec, add_doc_spec,
+                 tracker_issue, do_archive):
     """Edit an existing feature."""
     # Feature config is global (~/.coworker/features/), so --project is not used
     # here; the option is still accepted because the other feature subcommands
@@ -1277,6 +1280,11 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
 
     if description is not None:
         config.description = description
+    if tracker_issue is not None:
+        from .handoff import ISSUE
+        if tracker_issue and not ISSUE.match(tracker_issue):
+            raise click.ClickException("--tracker-issue takes owner/repo#number")
+        config.tracker_issue = tracker_issue
     if do_archive:
         config.status = "archived"
 
@@ -1379,10 +1387,18 @@ def feature_show(name, proj_dir):
 @feature.command("activate")
 @click.argument("name")
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
-def feature_activate(name, proj_dir):
+@click.option("--create", "register", is_flag=True, default=False,
+              help="Register the name first when it is new. Makes no docs/features/ folder")
+@click.option("--description", "-d", default="", help="With --create: what the feature is")
+def feature_activate(name, proj_dir, register, description):
     """Activate a feature (inject context into IDE configs)."""
     pd = Path(proj_dir) if proj_dir else Path.cwd()
     mgr = FeatureManager(project_dir=pd)
+    if register and mgr.show(name) is None:
+        try:
+            mgr.create(name, description, docs=False)
+        except ValueError as e:
+            raise click.ClickException(str(e))
     try:
         actions = mgr.activate(name)
         for action in actions:
@@ -1559,6 +1575,42 @@ def restore(backup, yes):
 # `initiative` was the pre-rename name for this concept. The group stays as a
 # hidden alias so existing scripts keep working, and warns on every use.
 # Deprecated, remove after 0.2.0.
+
+
+@main.group()
+def handoff():
+    """The feature's handoff in the tracker. The hooks call these."""
+
+
+@handoff.command("show")
+@click.argument("feature_name")
+@click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
+@click.option("--session", default="", help="The session it is shown to")
+def handoff_show(feature_name, proj_dir, session):
+    """Print the handoff a new session should read."""
+    from .handoff import show
+    click.echo(show(feature_name, str(Path(proj_dir).resolve()), session))
+
+
+@handoff.command("auto")
+def handoff_auto():
+    """Write the handoffs a closed session still owes. Reads the hook payload on stdin."""
+    from .handoff import auto
+    try:
+        payload = json.load(sys.stdin)
+    except ValueError as exc:
+        raise click.ClickException(f"Invalid JSON on stdin: {exc}")
+    session = payload.get("session_id") or ""
+    for line in auto(session, payload.get("transcript_path") or ""):
+        click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} {session} {line}")
+
+
+@handoff.command("sweep")
+def handoff_sweep():
+    """Write the handoffs of sessions that were killed."""
+    from .handoff import sweep
+    for line in sweep():
+        click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} sweep {line}")
 
 
 @main.group("initiative", hidden=True)
