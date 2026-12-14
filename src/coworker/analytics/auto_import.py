@@ -139,6 +139,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
+    names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     # tool_use_id -> (is_error, error text) from the tool_result blocks.
     results: dict[str, tuple[int, str | None]] = {}
 
@@ -158,6 +159,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
             request_model = obj["params"].get("model") or request_model
+        if etype in ("custom-title", "ai-title"):
+            names[etype] = str(obj.get("customTitle") or obj.get("aiTitle") or "").strip()
         if etype not in ("user", "assistant"):
             continue
         if ts:
@@ -240,12 +243,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     # An upsert, not INSERT OR REPLACE: REPLACE deletes the old row first, and
     # the foreign keys from messages and tool_calls refuse that.
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at)
-           VALUES (?, 'claude-code', ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
+           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='claude-code', project=excluded.project,
                cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-               closed_at=excluded.closed_at""",
-        (sid, project, cwd, model, created_u, closed_u),
+               closed_at=excluded.closed_at, name=excluded.name""",
+        (sid, project, cwd, model, created_u, closed_u,
+         names.get("custom-title") or names.get("ai-title") or None),
     )
     conn.executemany(
         "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
@@ -383,7 +387,7 @@ def import_opencode(conn, force: bool = False) -> int:
         oc = sqlite3.connect(f"file:{OPCODE_DB}?mode=ro", uri=True)
         oc.row_factory = sqlite3.Row
         sessions = oc.execute(
-            "SELECT id, parent_id, directory, model, cost, tokens_input, tokens_output, "
+            "SELECT id, parent_id, title, directory, model, cost, tokens_input, tokens_output, "
             "tokens_reasoning, tokens_cache_read, tokens_cache_write, time_created, time_updated "
             "FROM session").fetchall()
     except sqlite3.Error:
@@ -435,12 +439,14 @@ def import_opencode(conn, force: bool = False) -> int:
                       if m["session_id"] == root_id and m["role"] == "assistant" and m["model"]),
                      "") or _oc_model(root["model"])
         conn.execute(
-            """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at)
-               VALUES (?, 'opencode', ?, ?, ?, ?, ?)
+            """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
+               VALUES (?, 'opencode', ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET ide='opencode', project=excluded.project,
                    cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-                   closed_at=excluded.closed_at""",
-            (root_id, project_from_cwd(cwd), cwd, model, created, last_update),
+                   closed_at=excluded.closed_at, name=excluded.name""",
+            (root_id, project_from_cwd(cwd), cwd, model, created, last_update,
+             # "New session - <time>" stands until OpenCode finds a name.
+             None if (root["title"] or "").startswith("New session - ") else root["title"] or None),
         )
 
         # Text of the root conversation only: a sub-agent's prompts are tool

@@ -74,6 +74,10 @@ export async function sessionDetail(row) {
     })));
 }
 
+// What a session is about: its name, as on the Live page, over its opening prompt.
+const WHAT_COL = { key: "first_prompt", label: "Name and opening prompt", render: (r) => [
+  r.name ? h("div", { class: "session-name" }, r.name) : null, h("span", { class: "clip" }, r.first_prompt)] };
+
 export function sessionCols(extra = []) {
   return [
     { key: "created_at", label: "Started", render: (r) => fmt.date(r.created_at), width: "9.5rem" },
@@ -156,6 +160,7 @@ export async function overview() {
     section("Latest sessions", null,
       table({
         cols: sessionCols([
+          WHAT_COL,
           { key: "prompts", label: "Prompts", num: true, render: (r) => fmt.n(r.prompts) },
           { key: "tool_count", label: "Tool calls", num: true, render: (r) => fmt.n(r.tool_count) },
           { key: "duration_min", label: "Active", num: true, render: (r) => fmt.mins(r.duration_min) },
@@ -489,7 +494,7 @@ export async function livePage() {
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
   const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
-  const root = h("div", null,
+  const root = h("div", { class: "history-page" },
     pageHead("Session history", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
@@ -499,7 +504,7 @@ export async function sessionsPage(extra) {
       // Under the state, the tmux pane the session runs in: where to go to carry on with it.
       cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id)),
         r.resume?.command ? copyButton("Copy resume", r.resume.command) : null] }, ...sessionCols([
-        { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
+        WHAT_COL,
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
         { key: "errors", label: "Failures", num: true, render: (r) => (r.errors ? fmt.n(r.errors) : null) },
@@ -672,7 +677,7 @@ export async function projectsPage() {
         const s = await api("v2/sessions", { project: r.project, limit: 15 }, { filtered: true });
         return h("div", { class: "detail-body" },
           h("p", null, link(`Filter every page to ${r.project}`, "#/" + "?project=" + encodeURIComponent(r.project))),
-          table({ cols: sessionCols([{ key: "first_prompt", label: "Opening prompt", render: (x) => h("span", { class: "clip" }, x.first_prompt) }, { key: "tool_count", label: "Tool calls", num: true, render: (x) => fmt.n(x.tool_count) }]), rows: s.rows, expand: sessionDetail }));
+          table({ cols: sessionCols([WHAT_COL, { key: "tool_count", label: "Tool calls", num: true, render: (x) => fmt.n(x.tool_count) }]), rows: s.rows, expand: sessionDetail }));
       },
     }));
 }

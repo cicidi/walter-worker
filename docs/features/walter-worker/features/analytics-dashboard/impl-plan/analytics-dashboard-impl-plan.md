@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-K — The session's name
+
+The name in the database (`sessions.name`, with a migration), read by both importers, and shown over the opening prompt in the Session history, the latest sessions of the Overview, and an opened project (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_import_claude_jsonl_stores_the_session_name` and `test_import_opencode_stores_the_session_name` in `tests/python/test_auto_import.py` pass, and so do `test_the_overview_shows_the_recorded_figures` and `test_the_history_lists_sorts_and_opens_sessions` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-K added |

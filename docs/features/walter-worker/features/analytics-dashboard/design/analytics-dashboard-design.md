@@ -39,6 +39,8 @@ The groups and pages of the left column are in the live part, [DSGN-CN](analytic
 
 The Overview loads once and does not refresh itself, so PRD-F is not met there (QUES-CJ). The Live page follows the sessions (DSGN-CB). The page never opens the WebSocket at `/ws`.
 
+A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (`sessions.name`): Claude Code writes it into the transcript as `custom-title` or `ai-title`, OpenCode into `session.title`. Keeping the name was the owner's decision for the Live page (session `7e0f5b0a`, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.
+
 Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
 
 ### DSGN-C — Read interface
@@ -52,7 +54,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/friction` (filters), `/api/v2/friction/tool?tool=` (filters) | Overview, Insights, Tools and skills | Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls |
 | `/api/v2/adoption` (filters), `/api/v2/adoption/sessions?key=` (filters) | Overview, Insights | How often each feature of the agent is used, and the sessions that used one |
 | `/api/v2/prompts`, `/api/v2/shape`, `/api/v2/cost` (filters) | Insights | The user's prompts and corrections; the length of sessions; tokens and cost per model and day |
-| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, opening prompt, and resume command; at most 200 at once |
+| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, name, opening prompt, and resume command; at most 200 at once |
 | `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
@@ -213,3 +215,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.5 | 2026-12-13 | Linked the part on live sessions; QUES-O answered; QUES-CA to QUES-CG added |
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
+| 0.8 | 2026-12-14 | DSGN-B: lists of sessions show the session's name |

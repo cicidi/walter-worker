@@ -427,7 +427,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     try:
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
-            SELECT s.id, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
+            SELECT s.id, s.name, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
                    ss.duration_min, ss.tool_count, ss.cost, ss.tokens_input, ss.tokens_output,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,

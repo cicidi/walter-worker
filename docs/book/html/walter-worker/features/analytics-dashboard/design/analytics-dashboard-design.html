@@ -47,6 +47,7 @@
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
 <p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview loads once and does not refresh itself, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not met there (<a class="id-ref" href="#QUES-CJ">QUES-CJ</a>). The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>). The page never opens the WebSocket at <code>/ws</code>.</p>
+<p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
 <p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
@@ -83,7 +84,7 @@
 <tr>
 <td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
 <td>Session history</td>
-<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once</td>
+<td>Sessions with their figures, name, opening prompt, and resume command; at most 200 at once</td>
 </tr>
 <tr>
 <td><code>/api/v2/sessions/live</code></td>
@@ -603,6 +604,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: lists of sessions show the session&#x27;s name</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -65,6 +65,11 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> passes, and so do <code>test_a_session_gives_the_command_that_resumes_it</code> and <code>test_the_command_is_copied_without_a_clipboard_object</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
 <p>Status: done 2026-12-14</p>
+<h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> — The session&#x27;s name</h3>
+<p>The name in the database (<code>sessions.name</code>, with a migration), read by both importers, and shown over the opening prompt in the Session history, the latest sessions of the Overview, and an opened project (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Verify: <code>test_import_claude_jsonl_stores_the_session_name</code> and <code>test_import_opencode_stores_the_session_name</code> in <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> pass, and so do <code>test_the_overview_shows_the_recorded_figures</code> and <code>test_the_history_lists_sorts_and_opens_sessions</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
+<p>Status: done 2026-12-14</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -100,6 +105,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-E">IMPL-E</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-K">IMPL-K</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

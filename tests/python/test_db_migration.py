@@ -62,7 +62,7 @@ def test_rename_migrates_column_and_preserves_rows(tmp_path):
     get_db(db).close()
 
     columns = _columns(db)
-    assert "feature" in columns
+    assert "feature" in columns and "name" in columns
     assert "initiative" not in columns
     assert _feature_values(db) == ["alpha", "beta", None], "row data must be preserved"
 

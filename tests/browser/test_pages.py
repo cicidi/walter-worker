@@ -116,6 +116,7 @@ def test_the_overview_shows_the_recorded_figures(page, board):
     expect(section(page, "what-stands-out")).to_contain_text("Edit fails more than any other tool: 5 of 25 calls (20%)")
     latest = section(page, "latest-sessions")
     line = row(latest, "claude-x")
+    expect(line.locator(".session-name")).to_have_text("Login <b>repair</b>")  # shown as text
     line.click()
     expect(latest).to_contain_text("3 prompts you wrote")
     expect(latest).to_contain_text("Fix the login bug in the auth module please")
@@ -370,6 +371,8 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     table = page.locator("#main table").first
     expect(table.locator("tbody > tr:not(.detail)")).to_have_count(19)
     expect(row(table, "Fix the login bug").locator("[data-live=state]")).to_contain_text("idle")
+    expect(row(table, "Fix the login bug").locator(".session-name")).to_have_text("Login <b>repair</b>")
+    expect(table.locator(".session-name")).to_have_count(1)  # nobody named the others
     page.get_by_role("button", name="Highest cost").click()
     expect(page.locator("#main tbody tr").first).to_contain_text("$1.50")
     page.get_by_role("button", name="Most failures").click()
