@@ -1,6 +1,6 @@
 // Shell: navigation, the global filter bar, routing and data access.
 import { h, empty } from "./ui.js";
-import { overview, livePage, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
+import { sign, overview, livePage, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
@@ -112,6 +112,9 @@ async function render() {
 // once; the link to them appears when the answer arrives.
 let site = null, navPage = null;
 
+// The left column is a tree: a group is a folder, and its pages hang below it. Overview and Spec stand beside the folders.
+const FOLDER = "M1.5 12.5v-9H6l1.5 2h7v7z", SHEET = "M3.5 1.5h6l3 3v10h-9zM9.5 1.5v3h3";
+
 function drawNav(current) {
   navPage = current;
   const nav = document.getElementById("nav");
@@ -119,10 +122,10 @@ function drawNav(current) {
     h("a", { class: "up", href: "/" }, "← Home"),
     h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
     ...[...new Set(PAGES.map((p) => p.group))].map((group) => h("div", { class: "nav-group" },
-      group ? h("h2", null, group) : null,
+      group ? h("h2", null, sign(FOLDER), group) : null,
       h("ul", null, PAGES.filter((p) => p.group === group).map((p) =>
-        h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label)))))),
-    site?.specs ? h("div", { class: "nav-group nav-last" }, h("ul", null, h("li", null, h("a", { href: site.specs }, "Spec")))) : "");
+        h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, group ? null : sign(SHEET), p.label)))))),
+    site?.specs ? h("div", { class: "nav-group nav-last" }, h("ul", null, h("li", null, h("a", { href: site.specs }, sign(SHEET), "Spec")))) : "");
   if (site === null) {
     site = {};
     api("v2/site").then((s) => { site = s; drawNav(navPage); }, () => {});

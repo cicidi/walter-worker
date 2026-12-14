@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan">Analytics Dashboard — Test Plan</h2>
 <p>Each case names the requirement from the <a href="../prd/analytics-dashboard-prd.html">PRD</a> it covers and the pytest test that implements it at commit <code>a0f4ce0</code>. The server is tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the fixtures fill with sample rows.</p>
-<p><a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DQ">TST-DQ</a>, among them every browser test, are in the part <a href="analytics-dashboard-test-plan-live-sessions.html">live sessions</a>.</p>
+<p><a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DR">TST-DR</a>, among them every browser test, are in the part <a href="analytics-dashboard-test-plan-live-sessions.html">live sessions</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -43,70 +43,70 @@
 <th>Result</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
+<td><strong id="TST-A"><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a></td>
 <td>The default host is loopback, an explicit host is honoured with a warning, and <code>--db</code> points the run at another database and restores the old setting afterwards</td>
 <td><a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code>, <code>test_an_explicit_host_is_honoured_and_warned_about</code>, <code>test_analytics_dashboard_with_db</code>, <code>test_analytics_dashboard_restores_previous_db</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
+<td><strong id="TST-B"><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
 <td>Endpoints answer through the full pipeline. The pages themselves are covered by <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a> to <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DI">TST-DI</a></td>
 <td><a href="../../../../../../../tests/analytics/test_e2e_setup.py"><code>tests/analytics/test_e2e_setup.py</code></a> <code>test_dashboard_api</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
+<td><strong id="TST-C"><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
 <td>Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. The empty or new database case has no test.</td>
 <td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
+<td><strong id="TST-D"><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
 <td>A write request without the header is refused, and the page&#x27;s own script sends it</td>
 <td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_a_bare_post_is_refused</code>, <code>test_the_dashboards_own_js_sends_the_header</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><strong id="TST-E"><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a></td>
 <td>A figure with no data behind it is shown as missing</td>
 <td>No test yet (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-C">QUES-C</a>)</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
+<td><strong id="TST-F"><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a></td>
 <td>The Overview refreshes itself while it is open</td>
 <td>No test: the page of today does not do it (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CJ">QUES-CJ</a>)</td>
 <td>not run</td>
 </tr>
 <tr>
-<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><strong id="TST-G"><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
 <td>One session&#x27;s detail and its merged timeline are returned in time order</td>
 <td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_returns_200_with_full_detail</code>, <code>test_returns_200_with_interleaved_timeline</code>, <code>test_returns_interleaved_timeline</code>, <code>test_ordered_by_ts_and_seq</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
-<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><strong id="TST-H"><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a></td>
 <td>The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent&#x27;s session has none</td>
 <td><a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><strong id="TST-I"><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a></td>
 <td>The button of a row copies the command, with and without the browser&#x27;s clipboard object; a running session has no button; the opened row shows the command or the reason</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_session_gives_the_command_that_resumes_it</code>, <code>test_the_command_is_copied_without_a_clipboard_object</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
-<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
+<td><strong id="TST-J"><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a></td>
 <td>The design names every endpoint of the code, and none that the code lacks, except those marked as planned</td>
 <td><a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a></td>
@@ -198,7 +198,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-test-plan-live-sessions.html"><span class="label">Previous</span>Analytics Dashboard — Test Plan: live sessions</a><a class="next" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="label">Next</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

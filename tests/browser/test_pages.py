@@ -1,4 +1,4 @@
-"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DP).
+"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DR).
 
 A test looks at what the page shows and at what a click changes, not at the
 page's source. The figures expected here are counted by hand from the data in
@@ -81,6 +81,31 @@ def test_the_left_column_leads_to_every_page(page, board):
         expect(page.locator("#nav [aria-current=page]")).to_have_text(label)
         expect(page).to_have_title(f"{label} · Coworker")
         expect(page.locator("#main h1")).to_be_visible()
+
+
+def test_the_left_column_is_drawn_as_a_tree(page, board):
+    """A group looks like a folder: larger, with a band; its pages are moved in below it and hang on a line (DSGN-CN)."""
+    go(page, board, "files", "Files")
+    page.wait_for_load_state("networkidle")  # the column is drawn again when the server has said what it offers
+    expect(page.locator("#nav h2")).to_have_text(["Session", "Analysis", "Insight"])
+    css = "(e, [part, name]) => getComputedStyle(e, part)[name]"
+
+    def size(at):
+        return float(at.evaluate(css, [None, "fontSize"]).removesuffix("px"))
+
+    def start(at):  # where its sign or its words begin
+        return at.evaluate("e => { const r = document.createRange(); r.selectNodeContents(e); return r.getBoundingClientRect().left }")
+
+    folder, pages = page.locator("#nav h2").nth(1), page.locator("#nav .nav-group").nth(2).locator("li")
+    overview = page.locator("#nav").get_by_role("link", name="Overview", exact=True)
+    assert size(folder) == size(overview) > size(pages.first.locator("a"))
+    assert start(folder) == start(overview) < start(pages.first.locator("a")) - 10  # one step to the right
+    assert folder.evaluate(css, [None, "backgroundColor"]) != "rgba(0, 0, 0, 0)"
+    assert pages.first.evaluate(css, ["::before", "borderLeftStyle"]) == "solid"
+    assert pages.first.evaluate(css, ["::after", "borderLeftStyle"]) == "solid"
+    assert pages.last.evaluate(css, ["::after", "content"]) == "none"  # the line ends at the last page
+    page.set_viewport_size({"width": 700, "height": 800})  # in one row there is no tree
+    assert {pages.first.evaluate(css, [part, "content"]) for part in ("::before", "::after")} == {"none"}
 
 
 def test_a_page_whose_data_fails_says_so(page, board):
