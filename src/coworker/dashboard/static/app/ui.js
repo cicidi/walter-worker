@@ -345,7 +345,7 @@ export function funnel(stages) {
   return h("ol", { class: "funnel" }, stages.map((s) =>
     h("li", null,
       h("span", { class: "funnel-num" }, s.value == null ? DASH : fmt.n(s.value)),
-      h("span", { class: "funnel-bar", style: { width: (s.value == null ? 0 : Math.max(1.5, Math.sqrt(s.value / top) * 100)) + "%" } }),
+      h("span", { class: "funnel-bar", style: { width: (s.value == null ? 0 : s.value / top * 100) + "%" } }),
       h("span", { class: "funnel-label" }, s.stage))));
 }
 

@@ -25,7 +25,7 @@ from .db import _default_db_path, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
 _CHILD_TABLES = ("messages", "tool_calls", "file_ops", "session_stats",
-                 "session_summaries", "knowledge_sessions", "graph_queries")
+                 "session_summaries", "knowledge_sessions", "graph_queries", "replies")
 
 
 def _delete_sessions(conn, ids: list[str]) -> None:

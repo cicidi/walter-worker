@@ -803,6 +803,9 @@ def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
 def test_data_health_gives_the_share_of_each_field(page, board):
     go(page, board, "health", "Data health")
     expect(page.locator("#main tbody")).to_contain_text("52 of 55")  # calls with a known outcome
+    assert page.locator("#main thead th").all_inner_texts()[1:3] == ["Last 30 days", "All time"]
+    expect(page.locator(".finding")).to_contain_text("In the last 30 days")
+    assert row(page.locator("#main"), "Start time recorded").locator("td").nth(1).inner_text() == "–"
 
 
 # ── Rules ────────────────────────────────────────────────────────────────────
@@ -848,8 +851,18 @@ def test_the_insights_show_the_recorded_figures(page, board):
 def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     go(page, board, "memory", "Is the memory work paying off?")
     assert figure(page, "Attempts").inner_text() == "2" and figure(page, "Lessons written").inner_text() == "4"
-    expect(section(page, "what-is-stored")).to_contain_text("3 lessons from 1 sessions.")
-    expect(section(page, "recall")).to_contain_text("1 lookups in 1 sessions.")
+    expect(section(page, "what-is-stored")).to_contain_text("3 lessons.")
+    expect(page.locator(".funnel-label")).to_have_text(["Sessions recorded", "Sessions that produced lessons", "Sessions that looked memory up"])
+    expect(section(page, "recall")).to_contain_text("1 lookups in 1 of 19 sessions.")
+    assert figure(page, "Found nothing").inner_text() == "1" and figure(page, "Found something").inner_text() == "0"
+    expect(section(page, "session-summaries")).to_contain_text("No session has a summary yet.")
+    expect(section(page, "session-summaries")).to_contain_text("1 session holds older notes")
+    recall = section(page, "recall")
+    expect(recall).to_contain_text("1 of these 1 searched under a project name that has no notes")
+    expect(row(recall, "retries")).to_contain_text("gamma: no notes")
+    row(recall, "retries").click()
+    expect(recall).to_contain_text("The knowledge graph holds nothing on it either.")
+    expect(recall.locator(".prompt-list")).to_be_visible()
     browse = section(page, "browse-the-lessons")
     expect(browse).to_contain_text("3 lessons match")
     browse.get_by_role("searchbox").fill("branch")

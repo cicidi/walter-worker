@@ -292,6 +292,16 @@ Verify: the tests of TST-DZ and TST-EA pass.
 
 Status: done 2026-12-14
 
+## IMPL-DA — Whether asking memory helps
+
+Tell lookups from mentions, keep their answers on import, count what was found, what was enough, and what is missing, compare turns, and show the time of each prompt (DSGN-CW).
+
+Depends on: IMPL-CX. Blocks: nothing.
+
+Verify: the tests of TST-EB pass. `coworker analytics repair` fills in the answers of earlier lookups whose transcript is still there.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -311,3 +321,4 @@ Status: done 2026-12-14
 | 0.13 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
 | 0.14 | 2026-12-14 | IMPL-CY added |
 | 0.15 | 2026-12-14 | IMPL-CZ added |
+| 0.16 | 2026-12-14 | IMPL-DA added |

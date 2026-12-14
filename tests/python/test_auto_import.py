@@ -791,7 +791,8 @@ def _oc_fixture(tmp_path, updated=1700000060000, title="Tidy the repo"):
          ("ses_child", "ses_root", f"{home}/project/repo", None, 0.5, 50, 5, 0, 500, 0,
           1700000010000, 1700000020000, "Sub-agent")],
         [("msg_u", "ses_root", 1700000000001, json.dumps({"role": "user"})),
-         ("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant", "modelID": "deepseek"})),
+         ("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant", "modelID": "deepseek", "cost": 0.25,
+                                                                  "tokens": {"input": 100, "output": 10, "cache": {"read": 1000, "write": 0}}})),
          ("msg_c", "ses_child", 1700000010001, json.dumps({"role": "assistant", "modelID": "x"}))],
         [("p1", "msg_u", "ses_root", 1700000000001, json.dumps({"type": "text", "text": "hi"})),
          ("p2", "msg_a", "ses_root", 1700000000002, json.dumps({"type": "text", "text": "hello"})),
@@ -839,6 +840,9 @@ def test_import_opencode_full_session(monkeypatch, tmp_path):
     st = conn.execute("SELECT * FROM session_stats").fetchone()
     assert (st["message_count"], st["tool_count"], st["turn_count"]) == (2, 2, 1)
     assert (st["tokens_input"], st["tokens_cache_read"], st["cost"]) == (150, 1500, 2.0)
+    # What each reply used; the sub-agent's reply here recorded nothing.
+    assert [tuple(r) for r in conn.execute("SELECT reply_id, seq, model, cost, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
+        ("msg_a", None, "deepseek", 0.25, 100, 10, 1000)]
     # Active minutes between events (all within seconds), not the span to
     # time_updated.
     assert st["duration_min"] == 0
@@ -882,6 +886,9 @@ def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
     st = auto_db.execute("SELECT * FROM session_stats").fetchone()
     # One API response written as two lines is counted once.
     assert (st["tool_count"], st["tokens_input"], st["tokens_output"], st["tokens_cache_read"]) == (1, 3, 4, 5)
+    import_claude_jsonl(f, auto_db)  # and a second import adds no reply
+    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, seq, model, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
+        ("m1", 0, "c", 3, 4, 5)]
 
 
 def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
@@ -898,7 +905,26 @@ def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
     import_claude_jsonl(f, auto_db)
     rows = dict(auto_db.execute("SELECT call_id, is_error FROM tool_calls").fetchall())
     assert rows == {"e1": 1, "r1": 0}
+    # From the call to its result. No call of Claude Code had a duration from 2026-11 on.
+    assert [r[0] for r in auto_db.execute("SELECT duration_ms FROM tool_calls")] == [1000, 1000]
     assert auto_db.execute("SELECT result FROM tool_calls WHERE call_id='e1'").fetchone()[0] == "not found"
+
+
+def test_the_answer_of_a_lookup_in_memory_is_kept(auto_db, tmp_path):
+    """The Memory page counts how often memory had an answer; the result of every other call stays out."""
+    from coworker.analytics.auto_import import import_claude_jsonl
+    long = "x" * 12_000 + "\nNo matching memories found."
+    f = _make_jsonl(tmp_path / "s3.jsonl", [
+        {"type": "assistant", "timestamp": "2025-01-01T10:00:00Z", "cwd": "/tmp/p",
+         "message": {"content": [
+             {"type": "tool_use", "name": "Bash", "id": "q1", "input": {"command": "ls; coworker memory search 'tabs'"}},
+             {"type": "tool_use", "name": "Bash", "id": "b1", "input": {"command": "ls"}}]}},
+        {"type": "user", "timestamp": "2025-01-01T10:00:01Z",
+         "message": {"content": [{"type": "tool_result", "tool_use_id": "q1", "content": [{"type": "text", "text": long}]},
+                                 {"type": "tool_result", "tool_use_id": "b1", "content": "a.py"}]}},
+    ])
+    import_claude_jsonl(f, auto_db)
+    assert dict(auto_db.execute("SELECT call_id, result FROM tool_calls").fetchall()) == {"q1": long, "b1": None}
 
 
 def test_run_once_reimports_changed_transcript(monkeypatch, tmp_path):

@@ -2,9 +2,10 @@
 import json
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 from .db import get_db
-from .normalize import canonical_tool, minutes_between, project_from_cwd, project_from_slug, utc_iso
+from .lookups import questions
+from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
 
 HOME = Path.home()
 BASE = HOME / ".coworker" / "analytics"
@@ -12,6 +13,7 @@ SESSIONS = BASE / "sessions"
 OPCODE_DB = HOME / ".local" / "share" / "opencode" / "opencode.db"
 CLAUDE_PROJECTS = HOME / ".claude" / "projects"
 POLL_INTERVAL = 1800
+LOOKUP_LIMIT = 30_000  # characters; a lookup can stand at the end of a long command, and Claude Code cuts output here
 
 
 def _parse_session_id(session_dir: Path) -> str:
@@ -127,6 +129,16 @@ def _first_cwd(lines: list[str]) -> str:
     return ""
 
 
+def _ms_between(start: str | None, end: str) -> int | None:
+    """From a call to its result. The wait for the user's approval is in it: the transcript does not tell it apart."""
+    try:
+        ms = (datetime.fromisoformat(end.replace("Z", "+00:00"))
+              - datetime.fromisoformat((start or "").replace("Z", "+00:00"))) / timedelta(milliseconds=1)
+    except (TypeError, ValueError):
+        return None
+    return round(ms) if ms >= 0 else None
+
+
 def import_claude_jsonl(jsonl_file: Path, conn):
     """Store a Claude Code session from its JSONL transcript.
 
@@ -155,10 +167,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
+    reply_at: dict[str, tuple[int, str, str]] = {}  # line, time, model
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     answered = False
-    # tool_use_id -> (is_error, error text) from the tool_result blocks.
-    results: dict[str, tuple[int, str | None]] = {}
+    # tool_use_id -> (is_error, error text, milliseconds) from the tool_result blocks.
+    results: dict[str, tuple[int, str | None, int | None]] = {}
+    called_at: dict[str, str] = {}
+    lookups: set[str] = set()
 
     # The Stop hook re-imports the same session after every reply; skill calls
     # counted by an earlier import must not be counted again.
@@ -175,7 +190,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         if etype == "api-request" and isinstance(obj.get("params"), dict):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
-            request_model = obj["params"].get("model") or request_model
+            request_model = model_name(obj["params"].get("model")) or request_model
         if etype == "attachment" and (text := _queued_prompt(obj)):
             message_rows.append((sid, seq, "user", text, ts))
         if etype in ("custom-title", "ai-title"):
@@ -191,11 +206,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         if not isinstance(msg, dict):
             continue
         if etype == "assistant":
-            m = msg.get("model", "")
+            m = model_name(msg.get("model"))
             if m and m != "<synthetic>":
                 model = m
             if isinstance(msg.get("usage"), dict):
-                usage_by_msg[msg.get("id") or f"{sid}-{seq}"] = msg["usage"]
+                reply = msg.get("id") or f"{sid}-{seq}"
+                usage_by_msg[reply] = msg["usage"]
+                reply_at.setdefault(reply, (seq, ts, m))
 
         content = msg.get("content", []) if isinstance(msg.get("content"), list) else []
 
@@ -214,7 +231,10 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                     out = b.get("content")
                     if isinstance(out, list):
                         out = "\n".join(x.get("text", "") for x in out if isinstance(x, dict))
-                    results[b["tool_use_id"]] = (err, str(out or "")[:500] if err else None)
+                    # Of a lookup in memory the answer is kept too: the Memory page counts what was found.
+                    kept = 500 if err else LOOKUP_LIMIT if b["tool_use_id"] in lookups else 0
+                    results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None,
+                                                 _ms_between(called_at.get(b["tool_use_id"]), ts))
             continue
         for block in content:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
@@ -223,8 +243,11 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             if call_id in seen_ids:
                 continue
             seen_ids.add(call_id)
+            called_at[call_id] = ts
             tname = block.get("name", "")
             args = block.get("input") or {}
+            if questions(tname, args):
+                lookups.add(call_id)
 
             if tname == "Skill":
                 active_skill = _skill_name(block) or None
@@ -287,13 +310,17 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         tool_call_rows)
     # A result arrives after its call, often in a later import.
     conn.executemany(
-        "UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result) "
+        "UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result), duration_ms = COALESCE(NULLIF(duration_ms, 0), ?) "
         "WHERE session_id = ? AND call_id = ?",
-        [(e, txt, sid, cid) for cid, (e, txt) in results.items()])
+        [(e, txt, ms, sid, cid) for cid, (e, txt, ms) in results.items()])
     conn.executemany(
         """INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, skill_name, seq, ts)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         file_ops_rows)
+
+    _write_replies(conn, sid, [
+        (reply, None, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
+        for reply, u in usage_by_msg.items()])
 
     def _u(key, sub=None):
         total = 0
@@ -309,6 +336,15 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                          _u("cache_read_input_tokens"), _u("cache_creation_input_tokens")),
                  cost=0)
     conn.commit()
+
+
+def _write_replies(conn, sid, rows) -> None:
+    """Each row: reply id, cost, seq, time, model, tokens of input, output, cache read, cache write. An answer that failed used none."""
+    conn.executemany(
+        "INSERT OR REPLACE INTO replies (session_id, reply_id, cost, seq, ts, model, tokens_input, tokens_output, "
+        "tokens_cache_read, tokens_cache_write) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(sid, reply, cost, seq, ts, model, *(n if isinstance(n, int) else 0 for n in tokens)) for reply, cost, seq, ts, model, *tokens in rows
+         if ts and any(isinstance(n, int) and n for n in tokens)])
 
 
 def _write_stats(conn, sid, read_count, write_count, bash_count, duration_min,
@@ -449,7 +485,8 @@ def import_opencode(conn, force: bool = False) -> int:
         try:
             msgs = oc.execute(
                 f"SELECT id, session_id, time_created, json_extract(data,'$.role') AS role, "
-                f"json_extract(data,'$.modelID') AS model FROM message "
+                f"json_extract(data,'$.modelID') AS model, json_extract(data,'$.tokens') AS tokens, "
+                f"json_extract(data,'$.cost') AS cost FROM message "
                 f"WHERE session_id IN ({marks}) ORDER BY time_created", ids).fetchall()
             parts = oc.execute(
                 f"SELECT id, message_id, session_id, time_created, data FROM part "
@@ -527,6 +564,12 @@ def import_opencode(conn, force: bool = False) -> int:
                 "INSERT OR REPLACE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
                 (root_id, seq, role_of.get(mid) or "assistant", "\n".join(chunks), utc_iso(msg_ts.get(mid))),
             )
+
+        used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
+        _write_replies(conn, root_id, [
+            (m["id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]), u.get("input"), u.get("output"),
+             *((u.get("cache") or {}).get(k) for k in ("read", "write")))
+            for m in msgs if (u := used.get(m["id"]))])
 
         def tot(col):
             return sum(m[col] or 0 for m in members)

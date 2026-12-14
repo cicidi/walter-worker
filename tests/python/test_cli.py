@@ -2414,6 +2414,44 @@ class TestMem0UnavailableIsConsistent:
         assert result.exit_code == 0, "the Stop hook must not fail every session"
 
 
+class TestSearchInAProject:
+    """Seven searches of December 2026 named stock-worktrees and the like, and "no matching memories" read as "not known"."""
+
+    @pytest.fixture
+    def search(self, monkeypatch, temp_coworker_dir):
+        from coworker.memory.mem0_client import Mem0Client
+
+        class Store:
+            notes = [{"memory": "tabs, not spaces", "metadata": {"project": "stock", "topic": "style"}}]
+            fits = True
+
+            def list_entries(self, filters=None, top_k=1000, user_id="default"):
+                return [n for n in self.notes if not filters or n["metadata"]["project"] == filters["project"]]
+
+            def search(self, query, filters=None, top_k=10):
+                return self.list_entries(filters) if self.fits else []
+
+        store = Store()
+        monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: store))
+        return store, lambda *args: " ".join(runner.invoke(main, ["memory", "search", "indent", *args]).output.split())
+
+    def test_the_folder_of_the_checkouts_is_its_project(self, search):
+        assert "tabs, not spaces" in search[1]("--project", "stock-worktrees")
+
+    def test_a_project_without_notes_is_said(self, search):
+        said = search[1]("--project", "stok")
+        assert 'No notes are kept under the project "stok"' in said and said.endswith("one of: stock")
+        assert "No matching memories" not in said
+
+    def test_a_project_with_notes_that_do_not_fit(self, search):
+        search[0].fits = False
+        assert search[1]("--project", "stock") == "No matching memories found."
+
+    def test_an_empty_store_does_not_blame_the_name(self, search):
+        search[0].notes = []
+        assert search[1]("--project", "stock") == "No matching memories found."
+
+
 class TestQueryVectorDoesNotNeedAGraph:
     """`--mode vector` reads mem0, not the graph.
 

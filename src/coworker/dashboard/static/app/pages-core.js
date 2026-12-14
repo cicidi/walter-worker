@@ -84,7 +84,7 @@ export async function sessionDetail(row) {
     summaryBlock(at, summary),
     resumeLine(resume),
     prompts.length ? disclosure(`${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"} you wrote`, () =>
-      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
+      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts), p.seconds ? `, worked ${fmt.mins(p.seconds / 60)}` : null), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
     disclosure(`Full timeline, ${fmt.n(rows.length)} events`, () => table({
       limit: 60,
       cols: [
@@ -630,7 +630,7 @@ export async function toolsPage() {
       { key: "calls", label: "Calls", num: true, render: (t) => meter(t.calls, maxCalls, fmt.n(t.calls)) },
       { key: "sessions", label: "Sessions", num: true, render: (t) => fmt.n(t.sessions) },
       { key: "rate", label: "Failure rate", num: true, title: "Failures divided by calls with a known outcome", render: (t) => (t.known ? fmt.pct(t.rate) : null) },
-      { key: "avg_ms", label: "Average time", num: true, render: (t) => fmt.ms(t.avg_ms) },
+      { key: "median_ms", label: "Median time", num: true, title: "From the call to its result, with any wait for your approval", render: (t) => fmt.ms(t.median_ms) },
       { key: "last_used", label: "Last used", render: (t) => h("span", { title: fmt.date(t.last_used) }, fmt.ago(t.last_used)) },
     ],
     rows, expand: toolDetail,
@@ -772,15 +772,17 @@ export async function projectsPage() {
 
 export async function healthPage() {
   const d = await api("v2/health");
-  const weak = d.checks.filter((c) => c.share != null && c.share < 0.6);
+  const weak = d.checks.filter((c) => c.recent_share != null && c.recent_share < 0.6);
+  const share = (part, all, of) => (of == null ? null : meter(of, 1, `${fmt.pct(of, 0)} (${fmt.n(part)} of ${fmt.n(all)})`, of < 0.6 ? "red" : "green"));
   return h("div", null,
-    pageHead("Data health", "How much of each field is actually recorded. A page that depends on a thin field says so instead of filling the gap."),
-    weak.length ? finding("warn", `${weak.length} of ${d.checks.length} fields cover less than 60% of their records.`) : finding("good", "Every field covers at least 60% of its records."),
+    pageHead("Data health", "How much of each field is actually recorded, over your own sessions. A low share in the last 30 days is a gap that is still open; one over all time only is old."),
+    weak.length ? finding("warn", `In the last 30 days ${weak.length} of ${d.checks.length} fields were recorded for less than 60%: ${weak.map((c) => c.name).join(", ")}.`)
+      : finding("good", "In the last 30 days every field was recorded for at least 60%."),
     table({
       cols: [
         { key: "name", label: "Field" },
-        { key: "share", label: "Recorded", num: true, render: (c) => meter(c.share, 1, fmt.pct(c.share, 0), c.share < 0.6 ? "red" : "green") },
-        { key: "covered", label: "Records", num: true, render: (c) => `${fmt.n(c.covered)} of ${fmt.n(c.total)}` },
+        { key: "recent_share", label: "Last 30 days", num: true, render: (c) => share(c.recent, c.recent_total, c.recent_share) },
+        { key: "share", label: "All time", num: true, render: (c) => share(c.covered, c.total, c.share) },
         { key: "note", label: "What it affects" },
       ],
       rows: d.checks,

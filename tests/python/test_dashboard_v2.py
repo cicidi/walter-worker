@@ -249,12 +249,55 @@ class TestOtherPages:
         models = {m["model"]: m for m in v2.cost(Filters())["models"]}
         assert models["claude-x"]["cache_share"] == 0.9
         assert models["unknown"]["sessions_with_tokens"] is None  # no stats row: not recorded, not zero
+        assert v2.cost(Filters())["without_tokens"] == 1
         assert sum(d["sessions"] for d in v2.shape(Filters())["durations"]) == 2
+
+    def test_tokens_stand_under_the_model_that_used_them(self, db):
+        """A session that changed its model gave all its tokens to the last one: 22% of them stood under the wrong model."""
+        conn = db()
+        conn.executemany("INSERT INTO replies (session_id, reply_id, ts, model, tokens_input, tokens_output, cost) VALUES ('a', ?, '', ?, ?, ?, ?)",
+                         [("r1", "claude-x", 60, 30, None), ("r2", "other", 40, 20, 0.5)])
+        conn.commit()
+        models = {m["model"]: m for m in v2.cost(Filters())["models"]}
+        assert [(models[m]["output"], models[m]["sessions"], models[m]["cost"]) for m in ("claude-x", "other")] == [(30, 1, None), (20, 1, 0.5)]
+        b = next(m for m in models.values() if m["output"] == 400)  # its replies are not stored, so its totals count
+        assert b["cost"] == 1.5 and v2.cost(Filters())["without_tokens"] == 1
 
     def test_health_reports_coverage(self, db):
         checks = {c["name"]: c for c in v2.health()["checks"]}
         assert (checks["Model recorded"]["covered"], checks["Model recorded"]["total"]) == (2, 3)
         assert (checks["Tool call outcome known"]["covered"], checks["Tool call outcome known"]["total"]) == (7, 8)
+
+    def test_health_tells_an_open_gap_from_an_old_one(self, db):
+        """Session a is of this month, b of the month before; c has no start, so it is in no period."""
+        conn = db()
+        conn.execute("UPDATE tool_calls SET duration_ms = CASE session_id WHEN 'b' THEN 5 END")
+        conn.execute("UPDATE sessions SET created_at = ? WHERE id = 'b'", (_ago(40),))
+        conn.execute("UPDATE sessions SET created_at = '' WHERE id = 'c'")
+        conn.commit()
+        took = {c["name"]: c for c in v2.health()["checks"]}["Tool call duration"]
+        assert took["covered"] == 2 and took["recent"] == 0 and took["recent_total"] == 6 and took["recent_share"] == 0
+        assert {c["name"]: c for c in v2.health()["checks"]}["Start time recorded"]["recent_share"] is None
+        own = {c["name"]: c for c in v2.health(ran=("b", "c"))["checks"]}
+        assert own["Token counts"]["total"] == 1 and own["Tool call duration"]["covered"] == 0
+
+
+def test_a_prompt_says_how_long_it_was_worked_on(db, monkeypatch):
+    """Until the last event before the next prompt; a background task that ended an hour later is no work."""
+    from coworker.dashboard import queries
+
+    monkeypatch.setattr(queries, "get_db", db)
+    conn = db()
+    conn.execute("INSERT INTO sessions (id, ide, project, created_at) VALUES ('t', 'claude-code', 'alpha', '2026-12-01T10:00:00Z')")
+    conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('t', ?, ?, ?, ?)", [
+        (1, "user", "do it", "2026-12-01T10:00:00Z"), (2, "assistant", "On it.", "2026-12-01T10:03:00Z"),
+        (4, "user", "<task-notification>done</task-notification>", "2026-12-01T11:30:00Z"),
+        (5, "user", "thanks", "2026-12-01T11:40:00Z")])
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, seq_before, ts) VALUES ('t', 't3', 'Edit', 3, '2026-12-01T10:05:00Z')")
+    conn.commit()
+    events = queries.query_session_timeline("t")
+    assert [(e["prompt"], e["seconds"]) for e in events if e["prompt"]] == [("do it", 300), ("thanks", 0)]
+    assert all("seconds" not in e for e in events if not e["prompt"])
 
 
 # ── Memory evidence ──────────────────────────────────────────────────────────
@@ -306,8 +349,61 @@ class TestMemoryRoi:
 
     def test_funnel_and_recall(self, db, memory_home):
         r = self.run(memory_home)
-        assert [s["value"] for s in r["funnel"]] == [3, 2, 2, 1]
-        assert r["recall"]["calls"] == 1 and r["recall"]["recent"][0]["args"] == "coworker memory query retries"
+        assert [s["value"] for s in r["funnel"]] == [3, 2, 1]
+        assert r["recall"]["calls"] == 1 and r["recall"]["recent"][0]["args"] == "retries"
+
+    def test_every_figure_counts_the_same_sessions(self, db, memory_home):
+        """One sentence said 82 of 598 sessions, the next 33 of 458: what a script ran was in the first only."""
+        lessons = FakeMem0([_lesson(1), _lesson(2, source_session="b"), _lesson(3, source_session="never-recorded")])
+        r = roi.memory_roi(mem0_client=lessons, memory_dir=memory_home, home=memory_home, ran=("b",))
+        assert [s["value"] for s in r["funnel"]][:2] == [2, 1] and r["recall"]["of"] == 2
+        assert r["verdicts"][0]["text"] == "3 lessons are stored. 1 of 2 sessions produced some."
+
+    def test_what_followed_a_lookup(self, db, memory_home, monkeypatch):
+        """Found and enough, found and then read anyway, found nothing; a script's lookups stay out."""
+        monkeypatch.setattr(roi, "MIN_TURNS", 1)
+        conn = db()
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('d', 'claude-code', 'alpha', 'claude-x', '2026-12-01T10:00:00Z')")
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('script', 'claude-code', 'x', 'claude-x', '2026-12-01T10:00:00Z')")
+        for seq, minute in ((0, 0), (10, 10), (20, 20), (30, 59)):
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('d', ?, 'user', 'do it', ?)",
+                         (seq, f"2026-12-01T10:{minute:02}:00Z"))
+        ask = json.dumps({"command": "coworker memory search 'tabs'"})
+        for sid, seq, at, tool, args, result in (
+                ("d", 1, "10:01", "Bash", ask, "tabs (lesson, active)"), ("d", 2, "10:04", "Edit", "{}", None),
+                ("d", 11, "10:11", "Bash", ask, "tabs (lesson, active)"), ("d", 12, "10:12", "Read", "{}", None),
+                ("d", 21, "10:21", "Bash", ask[:-2] + " --project alpha-worktrees\"}", "No matching memories found."), ("d", 22, "10:58", "Grep", "{}", None),
+                ("d", 31, "11:05", "Edit", "{}", None),
+                ("script", 1, "10:01", "Bash", ask, "No matching memories found.")):
+            conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES (?,?,?,?,?,?,?)",
+                         (sid, f"{sid}{seq}", tool, args, result, seq, f"2026-12-01T{at}:00Z"))
+        conn.executemany("INSERT INTO replies (session_id, reply_id, seq, ts, tokens_input, tokens_output, tokens_cache_read) VALUES ('d',?,?,?,?,?,?)", [
+            ("r1", 1, "2026-12-01T10:01:00Z", 5, 100, 1000), ("r2", 2, "2026-12-01T10:04:00Z", 5, 50, 2000),
+            ("r3", 12, "2026-12-01T10:12:00Z", 10, 70, 500)])  # the third turn recorded none
+        # OpenCode numbers its calls apart from its messages: the call numbered 0 belongs to the second prompt.
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('o', 'opencode', 'x', 'glm', '2026-12-01T10:00:00Z')")
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('o', ?, 'user', 'do it', ?)",
+                         [(0, "2026-12-01T10:00:00Z"), (1, "2026-12-01T10:20:00Z")])
+        for seq, at, tool, args in ((0, "10:21", "mcp__memory__search", '{"query": "glm"}'), (1, "10:22", "Read", "{}")):
+            conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES ('o',?,?,?,'[]',?,?)",
+                         (f"o{seq}", tool, args, seq, f"2026-12-01T{at}:00Z"))
+        conn.commit()
+        r = roi.memory_roi(mem0_client=FakeMem0([_lesson(1)]), memory_dir=memory_home, home=memory_home, ran=("script",))
+        c = r["recall"]
+        assert (c["calls"], c["sessions"], c["of"]) == (5, 3, 5)
+        assert (c["found"], c["enough"], c["nothing"], c["unknown"]) == (2, 1, 2, 1)
+        assert sorted((m["args"], m["opened"]) for m in c["missed"]) == [("glm", 1), ("tabs", 1)]
+        # The notes of alpha are under alpha: a search in alpha-worktrees asked nobody.
+        assert {m["args"]: m["no_notes"] for m in c["missed"]} == {"glm": [], "tabs": ["alpha-worktrees"]}
+        turns = {(t["model"], t["asked"]): t for t in c["turns"]}
+        assert turns["claude-x", True]["turns"] == 3 and turns["claude-x", True]["minutes"] == 2  # 4, 2, and 1: 37 idle minutes left out
+        t = turns["claude-x", True]
+        assert (t["written"], t["read"], t["with_tokens"]) == (110, 1760, 2)  # 150 and 70, 3,010 and 510
+        conn.execute("UPDATE replies SET model = 'claude-y' WHERE session_id = 'd'")
+        conn.commit()
+        turns = roi.memory_roi(mem0_client=FakeMem0([]), memory_dir=memory_home, home=memory_home, ran=("script",))["recall"]["turns"]
+        assert not [t for t in turns if t["model"] == "claude-x" and t["with_tokens"]]  # a turn stands under the model that answered
+        assert "Memory returned something for 2 of 4 lookups." in " ".join(v["text"] for v in r["verdicts"])
 
     def test_a_placeholder_block_counts_as_no_lessons(self, db, memory_home):
         r = self.run(memory_home)
@@ -343,11 +439,17 @@ class TestMemoryRoi:
             "<!-- MEMORY:alpha START -->\n## Memory Snapshot\n- one\n- two\n<!-- MEMORY:alpha END -->\n")
         assert self.run(memory_home)["inject"]["snapshot_lines"] == 3
 
-    def test_summaries_coverage(self, db, memory_home):
-        s = self.run(memory_home)["summaries"]
-        assert (s["count"], s["sessions"], s["coverage"]) == (1, 3, round(1 / 3, 4))
-        filled = {f["field"]: f["filled"] for f in s["fields"]}
-        assert filled["context_to_remember"] == 1 and filled["efficiency_score"] == 0
+    def test_a_summary_is_the_one_the_session_shows(self, db, memory_home):
+        """Session a holds only notes of `knowledge summarize`: its row says "No summary yet"."""
+        r = self.run(memory_home)
+        assert (r["summaries"]["count"], r["summaries"]["notes"]) == (0, 1)
+        assert not any("summary" in v["text"] for v in r["verdicts"])
+        conn = roi.get_db()
+        conn.execute("UPDATE session_summaries SET outcome = 'Fixed the retries.', outcome_at = '2026-12-14T10:00:00.000Z'")
+        conn.commit()
+        r = self.run(memory_home)
+        assert (r["summaries"]["count"], r["summaries"]["last"][:10], r["summaries"]["notes"]) == (1, "2026-12-14", 1)
+        assert any(v["text"] == "1 of 3 sessions have a summary; the newest is from 2026-12-14." for v in r["verdicts"])
 
     def test_an_unreadable_store_is_reported_not_zeroed(self, db, memory_home):
         class Broken:
@@ -356,7 +458,7 @@ class TestMemoryRoi:
 
         r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".coworker" / "memory", home=memory_home)
         assert r["store"] is None and "already accessed" in r["store_error"]
-        assert r["funnel"][2]["value"] is None
+        assert r["funnel"][1]["value"] is None
 
     def test_browse_filters_and_never_searches(self):
         client = FakeMem0([_lesson(1), _lesson(2, type="convention"), _lesson(3, project="beta")])
@@ -415,13 +517,13 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
 
 
-def test_a_time_that_was_not_recorded_does_not_lower_the_average(db):
+def test_the_time_of_a_tool_is_the_median_of_the_calls_that_have_one(db):
     conn = db()
     conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, duration_ms, ts) VALUES ('a', ?, 'Timed', '{}', ?, '')",
-                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300)])
+                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300), ("night", 9_000_000)])
     conn.commit()
     conn.close()
-    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["avg_ms"] == 200
+    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["median_ms"] == 300
 
 
 class TestPageFiles:

@@ -106,6 +106,12 @@
 <td>The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored</td>
 <td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_end_of_a_session_catches_up_on_interrupted_turns</code>, <code>test_a_session_in_which_nothing_happened_is_not_stored</code>, <code>test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 </tr>
+<tr>
+<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_records_tool_errors</code>, <code>test_import_claude_jsonl_ignores_replayed_tool_calls</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_a_model_has_its_own_name</code></td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -140,7 +146,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
@@ -194,6 +200,16 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-K">TST-K</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a> added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>: the model and cost of a reply</td>
 </tr>
 </tbody></table></div>
       </div>

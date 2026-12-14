@@ -1,4 +1,6 @@
 from __future__ import annotations
+from datetime import datetime
+
 from ..analytics.db import get_db
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 
@@ -190,7 +192,8 @@ def query_overview():
 def query_session_timeline(session_id: str):
     """Unified chronological timeline: messages + tool_calls + file_ops interleaved.
 
-    `prompt` holds the user's own words, and is None for every other event."""
+    `prompt` holds the user's own words, and is None for every other event. A
+    prompt has `seconds`: the time until the last event before the next one."""
     conn = get_db()
     rows = conn.execute(
         f"""SELECT ts, 'message' as kind, seq, type as subtype, content as detail, NULL as tool,
@@ -210,7 +213,17 @@ def query_session_timeline(session_id: str):
         (session_id, session_id, session_id),
     ).fetchall()
     conn.close()
-    return [{**dict(r), "prompt": without_paste_marks(r["prompt"])} for r in rows]
+    out = [{**dict(r), "prompt": without_paste_marks(r["prompt"])} for r in rows]
+    turn, last = None, None  # how long each prompt was worked on; gaps over 30 minutes are idle time
+    for r in out:
+        at = datetime.fromisoformat(r["ts"].replace("Z", "+00:00")) if r["ts"] else None
+        gap = (at - last).total_seconds() if at and last and (at.tzinfo is None) == (last.tzinfo is None) else 0
+        if r["prompt"]:
+            r["seconds"], turn = 0, r
+        elif turn and 0 < gap <= 1800:
+            turn["seconds"] += gap
+        last = at or last
+    return out
 
 
 def query_skill_sessions():

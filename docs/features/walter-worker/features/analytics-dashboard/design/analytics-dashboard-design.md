@@ -62,8 +62,9 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
 | `/api/v2/tools/sessions?tool=` (filters) | Tools and skills | The latest sessions that used one tool |
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
+| `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
-| `/api/v2/health` | Data health | For how many sessions each field is recorded |
+| `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
 A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/coworker/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
@@ -116,7 +117,7 @@ Every write request without the header `X-Coworker-Dashboard: 1` is refused with
 
 ### DSGN-E — Figures without data
 
-Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`). The pages keep missing apart from zero as the table says; this implements PRD-E. The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`), and no page shows those figures.
+Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements PRD-E. The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`), and no page shows those figures.
 
 | Figure | "–" means | A number means |
 |---|---|---|
@@ -252,3 +253,6 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.16 | 2026-12-14 | `scripted` added to the session list; QUES-CI points to what was built |
 | 0.17 | 2026-12-14 | DSGN-C: `/api/v2/tools/sessions`; the filters leave out what a script ran |
 | 0.18 | 2026-12-14 | QUES-CI: capture leaves such sessions out too |
+| 0.19 | 2026-12-14 | The endpoint for what the graph holds on a question |
+| 0.20 | 2026-12-14 | Data health: the last 30 days, the user's sessions; the median time of a tool |
+| 0.21 | 2026-12-14 | Tokens and cost stand under the model that gave the reply |

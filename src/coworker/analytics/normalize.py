@@ -46,6 +46,20 @@ def utc_iso(ts) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+_ALIAS = re.compile(r"^anthropic/claude-ccr-h((?:[0-9a-f]{2})+)$")
+
+
+def model_name(name: str | None) -> str:
+    """A proxy in front of Claude Code names another maker's model ``anthropic/claude-ccr-h<the name in hex>``."""
+    name = name or ""
+    if alias := _ALIAS.match(name):
+        try:
+            return bytes.fromhex(alias[1]).decode()
+        except UnicodeDecodeError:
+            return name
+    return re.sub(r"^anthropic/(?=claude-)", "", name, flags=re.IGNORECASE)
+
+
 # `coworker feature start` keeps the checkouts of one repository side by side in <repo>-worktrees.
 _CONTAINER = re.compile(r"(?<=.)-worktrees?$")
 

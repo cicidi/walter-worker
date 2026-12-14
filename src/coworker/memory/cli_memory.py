@@ -419,6 +419,8 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.option("--limit", default=10, help="Max results")
     def memory_search(query, project, limit):
         """Search cross-session memory."""
+        from collections import Counter
+
         from coworker.memory.mem0_client import Mem0Client
 
         try:
@@ -428,10 +430,21 @@ def register_memory_commands(main_group: click.Group) -> None:
             # did. This printed the reason and returned 0.
             raise click.ClickException(f"mem0 unavailable: {e}")
 
+        from coworker.analytics.normalize import without_container
+
         filters = {}
         if project:
-            filters["project"] = project
+            # app-worktrees holds the checkouts of app; its notes are kept under app.
+            project = filters["project"] = without_container(project)
         results = mem0.search(query=query, filters=filters if filters else None, top_k=limit)
+        if not results and project and not mem0.list_entries(filters={"project": project}, top_k=1):
+            # Seven searches in December 2026 named a project that has no notes, and each agent took it for "not known".
+            names = Counter((e.get("metadata") or {}).get("project") for e in mem0.list_entries(top_k=100_000))
+            known = ", ".join(name for name, _ in names.most_common(12) if name)
+            if known:  # an empty store, or one that could not be read, says nothing about the name
+                click.echo(f'No notes are kept under the project "{project}", so this says nothing about the question. '
+                           f"Search again without --project, or with one of: {known}")
+                return
         if not results:
             console.print("[dim]No matching memories found.[/dim]")
             return

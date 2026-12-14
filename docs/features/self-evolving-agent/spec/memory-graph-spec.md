@@ -602,6 +602,8 @@ def write_json_atomic(path, data):
 
 ## §9 Metrics & Validation
 
+> Built on 2026-12-14 in another way, from the tool calls and not from a report of the model: [analytics dashboard](../../walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.md), DSGN-CW.
+
 Three dimensions. All data from analytics.db. No new services, no cron.
 
 ### 9.1 Data Sources

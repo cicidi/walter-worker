@@ -149,7 +149,6 @@ function shapeSection(sh) {
 
 function costSection(co) {
   const withTokens = co.models.filter((m) => m.sessions_with_tokens);
-  const noTokens = co.models.reduce((a, m) => a + (m.sessions - (m.sessions_with_tokens || 0)), 0);
   const maxOut = Math.max(...withTokens.map((m) => m.output || 0), 1);
   return section("Tokens, cache and cost", "Cache share is the part of input tokens served from the prompt cache. Higher is cheaper and faster.",
     table({
@@ -164,7 +163,7 @@ function costSection(co) {
       ],
       rows: withTokens, emptyText: "No token counts are recorded for this filter.",
     }),
-    note(`${fmt.n(noTokens)} sessions carry no token counts and are left out. Cost is recorded only where the agent reports a price; Claude Code transcripts do not.`),
+    note(`A session that used two models counts for both. ${fmt.n(co.without_tokens)} sessions carry no token counts and are left out. Cost is recorded only where the agent reports a price; Claude Code transcripts do not.`),
     co.daily.length ? [h("h3", null, "Output tokens, by the day the session started"), columns(co.daily.map((d) => ({ x: d.day, parts: [{ value: d.output }] })), { format: fmt.compact, height: 90 })] : null);
 }
 

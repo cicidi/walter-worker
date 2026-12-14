@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -263,7 +263,7 @@
 <tr>
 <td><strong id="TST-DF"><a id="tst-df"></a><a class="id-ref" href="#TST-DF">TST-DF</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a></td>
-<td>Skills come first, then MCP servers, then the built-in tools, each with its counts; installed skills that were never used are named, and a missing time does not lower an average (<code>test_installed_skills_nobody_used_are_named</code>, <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_time_that_was_not_recorded_does_not_lower_the_average</code>)</td>
+<td>Skills come first, then MCP servers, then the built-in tools, each with its counts; installed skills that were never used are named, and the time of a tool is the median of the calls that have one (<code>test_installed_skills_nobody_used_are_named</code>, <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_time_of_a_tool_is_the_median_of_the_calls_that_have_one</code>)</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_skills_come_first_then_mcp_then_tools</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -277,15 +277,15 @@
 <tr>
 <td><strong id="TST-DH"><a id="tst-dh"></a><a class="id-ref" href="#TST-DH">TST-DH</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td>The file tree opens down to a file, a project opens its sessions, the health page gives each share, and a switched rule is written to the file; a folder an agent listed still opens (<code>test_a_folder_an_agent_listed_still_opens</code>)</td>
+<td>The file tree opens down to a file, a project opens its sessions, the health page gives each share over the last 30 days and over all time, and a switched rule is written to the file; a folder an agent listed still opens (<code>test_a_folder_an_agent_listed_still_opens</code>)</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_file_tree_opens_down_to_a_file</code>, <code>test_a_project_opens_its_sessions_and_filters_every_page</code>, <code>test_data_health_gives_the_share_of_each_field</code>, <code>test_a_rule_is_switched_and_the_file_follows</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
 <td><strong id="TST-DI"><a id="tst-di"></a><a class="id-ref" href="#TST-DI">TST-DI</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
-<td>Insights and Memory show the recorded figures, a lesson is found, a skill changes its state, and a draft is approved or rejected</td>
-<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_insights_show_the_recorded_figures</code>, <code>test_memory_shows_its_stages_and_finds_a_lesson</code>, <code>test_a_skill_changes_state_and_a_draft_is_decided</code></td>
+<td>Insights and Memory show the recorded figures, tokens and cost stand under the model that gave each reply, a lesson is found, a skill changes its state, and a draft is approved or rejected</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_tokens_stand_under_the_model_that_used_them</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_insights_show_the_recorded_figures</code>, <code>test_memory_shows_its_stages_and_finds_a_lesson</code>, <code>test_a_skill_changes_state_and_a_draft_is_decided</code></td>
 <td>pass 2026-12-13</td>
 </tr>
 <tr>
@@ -389,8 +389,8 @@
 <tr>
 <td><strong id="TST-DX"><a id="tst-dx"></a><a class="id-ref" href="#TST-DX">TST-DX</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
-<td>A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off</td>
-<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_only_a_session_that_never_got_through_is_lost</code>, <code>test_the_notes_a_new_session_is_handed</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_says_what_a_new_session_is_handed</code></td>
+<td>A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off. Only a summary that the session shows is counted. Every figure has the same total of sessions</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_only_a_session_that_never_got_through_is_lost</code>, <code>test_the_notes_a_new_session_is_handed</code>, <code>test_a_summary_is_the_one_the_session_shows</code>, <code>test_every_figure_counts_the_same_sessions</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_says_what_a_new_session_is_handed</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
@@ -412,6 +412,13 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-L">PRD-L</a></td>
 <td>The session history sorts by length and by tool calls, lessons are narrowed by state, the heat map holds every prompt at its local hour, and a closed session leaves the Live page after ten minutes</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code>, <code>test_lessons_are_narrowed_by_their_state</code>, <code>test_the_heat_map_has_every_prompt_at_its_local_hour</code>, <code>test_a_closed_session_leaves_the_live_page_after_ten_minutes</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-EB"><a id="tst-eb"></a><a class="id-ref" href="#TST-EB">TST-EB</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a></td>
+<td>A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script&#x27;s lookups and idle time stay out. The tokens of a turn are the sum of its replies, and an OpenCode call is in the turn of its time. The page shows the questions without an answer, marks a project name that has no notes, and opens their session with what the graph holds. A prompt shows how long it was worked on</td>
+<td><a href="../../../../../../../tests/python/test_lookups.py"><code>tests/python/test_lookups.py</code></a>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_answer_of_a_lookup_in_memory_is_kept</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_what_followed_a_lookup</code>, <code>test_a_prompt_says_how_long_it_was_worked_on</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_shows_its_stages_and_finds_a_lesson</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 </tbody></table></div>
@@ -517,6 +524,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a></td>
 <td><a class="id-ref" href="#TST-DZ">TST-DZ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a></td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -608,6 +619,41 @@
 <td>0.17</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DZ">TST-DZ</a>: the date of the code</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a> added</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a>: the tokens of a turn</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a>: a project name without notes</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DX">TST-DX</a>: which summaries are counted</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DX">TST-DX</a>: one total of sessions</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DF">TST-DF</a>: the median time</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DI">TST-DI</a>: tokens by the model of each reply</td>
 </tr>
 </tbody></table></div>
       </div>

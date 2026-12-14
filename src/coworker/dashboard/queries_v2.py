@@ -16,9 +16,12 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, replace
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import median
 
 from ..analytics.db import get_db
+from ..analytics.lookups import LOOKUP_SQL, register
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 from ..analytics.scripted import by_script
 from .resume import commands
@@ -168,8 +171,7 @@ def friction(f: Filters) -> dict:
     try:
         tools = _rows(conn, f"""
             SELECT tc.tool, COUNT(*) AS calls, SUM(tc.is_error IS NOT NULL) AS known,
-                   COALESCE(SUM(tc.is_error), 0) AS errors, COUNT(DISTINCT tc.session_id) AS sessions,
-                   ROUND(AVG(tc.duration_ms)) AS avg_ms
+                   COALESCE(SUM(tc.is_error), 0) AS errors, COUNT(DISTINCT tc.session_id) AS sessions
             FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE {w}
             GROUP BY tc.tool HAVING errors > 0 ORDER BY errors DESC LIMIT 40""", p)
         for t in tools:
@@ -260,8 +262,7 @@ FEATURES = [
     ("scheduling", "Background and scheduled work", "Loops, wake-ups, cron jobs, monitors",
      "tc.tool IN ('ScheduleWakeup', 'CronCreate', 'Monitor', 'Yield')"),
     ("memory", "Memory recall", "Look up lessons from past sessions",
-     "(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR (tc.tool = 'Bash' AND "
-     "(tc.args LIKE '%coworker memory query%' OR tc.args LIKE '%coworker memory search%')))"),
+     LOOKUP_SQL),
     ("worktrees", "Git worktrees", "Isolated checkouts for parallel work",
      "(tc.tool IN ('EnterWorktree', 'ExitWorktree') OR (tc.tool = 'Bash' AND tc.args LIKE '%git worktree add%'))"),
 ]
@@ -270,7 +271,7 @@ _FEATURE_SQL = {key: pred for key, _, _, pred in FEATURES}
 
 def adoption(f: Filters) -> dict:
     w, p = f.where()
-    conn = get_db()
+    conn = register(get_db())
     try:
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         out = []
@@ -297,7 +298,7 @@ def adoption_sessions(key: str, f: Filters, limit: int = 40) -> list[dict]:
     if pred is None:
         return []
     w, p = f.where()
-    conn = get_db()
+    conn = register(get_db())
     try:
         return _rows(conn, f"""
             SELECT s.id, s.project, s.ide, {MODEL_SQL} AS model, s.created_at, COUNT(*) AS calls
@@ -419,15 +420,20 @@ def cost(f: Filters) -> dict:
     w, p = f.where()
     conn = get_db()
     try:
+        # By the model that gave each reply: a session can change its model. One whose replies are not stored has only totals.
         models = _rows(conn, f"""
-            SELECT {MODEL_SQL} AS model, COUNT(*) AS sessions,
-                   SUM(ss.tokens_input > 0 OR ss.tokens_output > 0) AS sessions_with_tokens,
+            WITH used AS (
+                SELECT session_id, model, tokens_input, tokens_output, tokens_cache_read, cost FROM replies
+                UNION ALL SELECT session_id, NULL, tokens_input, tokens_output, tokens_cache_read, cost FROM session_stats
+                WHERE session_id NOT IN (SELECT session_id FROM replies))
+            SELECT COALESCE(NULLIF(NULLIF(ss.model, ''), '<synthetic>'), {MODEL_SQL}) AS model, COUNT(DISTINCT s.id) AS sessions,
+                   NULLIF(COUNT(DISTINCT CASE WHEN ss.tokens_input > 0 OR ss.tokens_output > 0 THEN s.id END), 0) AS sessions_with_tokens,
                    {_sum("tokens_input", "input")}, {_sum("tokens_output", "output")},
-                   {_sum("tokens_reasoning", "reasoning")}, {_sum("tokens_cache_read", "cache_read")},
-                   {_sum("tokens_cache_write", "cache_write")}, {_sum("cost")},
-                   SUM(ss.cost > 0) AS sessions_with_cost
-            FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
+                   {_sum("tokens_cache_read", "cache_read")}, {_sum("cost")}
+            FROM sessions s LEFT JOIN used ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY COALESCE(SUM(ss.tokens_input), 0) + COALESCE(SUM(ss.tokens_output), 0) DESC""", p)
+        without = conn.execute(f"""SELECT COUNT(*) FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
+            WHERE {w} AND NOT COALESCE(ss.tokens_input > 0 OR ss.tokens_output > 0, 0)""", p).fetchone()[0]
         for m in models:
             read, inp = m["cache_read"] or 0, m["input"] or 0
             m["cache_share"] = round(read / (read + inp), 4) if read + inp else None
@@ -436,7 +442,7 @@ def cost(f: Filters) -> dict:
                    {_sum("tokens_output", "output")}, {_sum("cost")}
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
             WHERE {w} AND s.created_at != '' GROUP BY 1 ORDER BY 1 DESC LIMIT 60""", p)
-        return {"models": models, "daily": daily[::-1]}
+        return {"models": models, "without_tokens": without, "daily": daily[::-1]}
     finally:
         conn.close()
 
@@ -602,12 +608,17 @@ def tools(f: Filters) -> dict:
     try:
         rows = _rows(conn, f"""
             SELECT tc.tool, COUNT(*) AS calls, COUNT(DISTINCT tc.session_id) AS sessions,
-                   ROUND(AVG(NULLIF(tc.duration_ms, 0))) AS avg_ms, MAX(tc.duration_ms) AS max_ms,
                    SUM(tc.is_error IS NOT NULL) AS known, COALESCE(SUM(tc.is_error), 0) AS errors,
                    MAX(tc.ts) AS last_used
             FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE {w}
             GROUP BY tc.tool ORDER BY calls DESC""", p)
+        # The median: a call that waited a night for the user's answer would carry the average.
+        took: dict[str, list] = {}
+        for tool, ms in conn.execute(f"SELECT tc.tool, tc.duration_ms FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id "
+                                     f"WHERE tc.duration_ms > 0 AND {w}", p):
+            took.setdefault(tool, []).append(ms)
         for r in rows:
+            r["median_ms"] = median(took[r["tool"]]) if r["tool"] in took else None
             r["family"] = _family(r["tool"])
             r["rate"] = _rate(r["errors"], r["known"])
         skills = _skills(conn, w, p)
@@ -673,37 +684,45 @@ def projects(f: Filters) -> list[dict]:
 
 # ── Data health ──────────────────────────────────────────────────────────────
 
-def health() -> dict:
-    """How much of each field is actually recorded. Pages cite this instead of guessing."""
+_FIELDS = (  # name, table, when it is recorded, what it affects
+    ("Model recorded", "sessions", f"{MODEL_SQL} != 'unknown'", "Per-model comparisons skip sessions without it"),
+    ("Start time recorded", "sessions", "COALESCE(s.created_at, '') != ''", "Sessions without it fall out of any time-range filter"),
+    ("Token counts", "sessions", "ss.tokens_input > 0 OR ss.tokens_output > 0", "Token totals cover only these sessions"),
+    ("Cost", "sessions", "ss.cost > 0", "OpenCode reports cost; Claude Code transcripts carry no price"),
+    ("Project name normalized", "sessions", "COALESCE(s.project, '') != '' AND s.project NOT LIKE '-%'",
+     "Names starting with '-' are raw folder slugs, so one project can appear twice"),
+    ("Session summary", "sessions", "COALESCE(x.outcome, '') != ''", "Written on request, by the button on a session's row"),
+    ("Tool call outcome known", "calls", "tc.is_error IS NOT NULL", "Error rates are computed over these calls only"),
+    ("Tool call duration", "calls", "tc.duration_ms > 0", "The median time of a tool uses these calls only"),
+)
+
+
+def health(ran: tuple[str, ...] = ()) -> dict:
+    """How much of each field is recorded, over all time and of late. Pages cite this instead of guessing.
+
+    An old gap stays for good, and a new one hides behind the old records: for two
+    months no call of Claude Code had a duration, and the field stood at 67%."""
+    since = (datetime.now(timezone.utc) - timedelta(days=30)).strftime("%Y-%m-%dT%H:%M:%S")
+    own = "s.id NOT IN (SELECT value FROM json_each(?))"
+    source = {
+        "sessions": ("sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id "
+                     "LEFT JOIN session_summaries x ON x.session_id = s.id", "s.created_at"),
+        "calls": ("tool_calls tc JOIN sessions s ON s.id = tc.session_id", "tc.ts"),
+    }
     conn = get_db()
     try:
-        n = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-        calls = conn.execute("SELECT COUNT(*) FROM tool_calls").fetchone()[0]
-
-        def one(sql):
-            return conn.execute(sql).fetchone()[0] or 0
-
-        checks = [
-            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') NOT IN ('', '<synthetic>')"), n,
-             "Per-model comparisons skip sessions without it"),
-            ("Start time recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(created_at, '') != ''"), n,
-             "Sessions without it fall out of any time-range filter"),
-            ("Token counts", one("SELECT COUNT(*) FROM session_stats WHERE tokens_input > 0 OR tokens_output > 0"), n,
-             "Token totals cover only these sessions"),
-            ("Cost", one("SELECT COUNT(*) FROM session_stats WHERE cost > 0"), n,
-             "OpenCode reports cost; Claude Code transcripts carry no price"),
-            ("Project name normalized", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(project, '') != '' "
-                                            "AND project NOT LIKE '-%'"), n,
-             "Names starting with '-' are raw folder slugs, so one project can appear twice"),
-            ("Session summary", one("SELECT COUNT(*) FROM session_summaries"), n,
-             "Written by `coworker memory train`"),
-            ("Tool call outcome known", one("SELECT COUNT(*) FROM tool_calls WHERE is_error IS NOT NULL"), calls,
-             "Error rates are computed over these calls only"),
-            ("Tool call duration", one("SELECT COUNT(*) FROM tool_calls WHERE duration_ms > 0"), calls,
-             "Latency averages use these calls only"),
-        ]
-        return {"sessions": n, "tool_calls": calls,
-                "checks": [{"name": a, "covered": b, "total": c, "share": round(b / c, 4) if c else None, "note": d}
-                           for a, b, c, d in checks]}
+        checks = []
+        for name, table, recorded, note in _FIELDS:
+            rows, at = source[table]
+            total, covered, late, late_covered = conn.execute(
+                f"SELECT COUNT(*), SUM(({recorded}) IS TRUE), SUM({at} >= ?), SUM({at} >= ? AND ({recorded}) IS TRUE) "
+                f"FROM {rows} WHERE {own}", (since, since, json.dumps(ran))).fetchone()
+            covered, late, late_covered = covered or 0, late or 0, late_covered or 0
+            if name == "Start time recorded":  # a session without it is in no period
+                late = late_covered = 0
+            checks.append({"name": name, "covered": covered, "total": total, "share": round(covered / total, 4) if total else None,
+                           "recent": late_covered, "recent_total": late,
+                           "recent_share": round(late_covered / late, 4) if late else None, "note": note})
+        return {"checks": checks}
     finally:
         conn.close()

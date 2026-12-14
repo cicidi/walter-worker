@@ -241,7 +241,7 @@ A skill is used in two ways. The agent loads it through the Skill tool, which th
 
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them. A skill used only inside a subagent would be named too, because that use is not recorded.
 
-A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the average time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
+A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
 
 A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
 
@@ -300,10 +300,12 @@ Only the first and the last 64 KB of a transcript are read, and again only after
 
 ## DSGN-CT — What the Memory page judges
 
-A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Two of them did not (found 2026-12-14):
+A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):
 
 - **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
 - **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
+- **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `coworker knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](analytics-dashboard-design-session-page.md), DSGN-G), and the notes are counted apart. Because a summary is written only on request (QUES-L), few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
+- **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
 
 This implements PRD-B.
 
@@ -336,6 +338,27 @@ The bars of every page take the color of their tone again: green, red, and yello
 
 Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
 
+## DSGN-CW — Whether asking memory helps
+
+The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §9 let the model that writes the lessons report this into the table `graph_queries`; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.
+
+| Figure | Rule |
+|---|---|
+| A lookup | A call of a memory tool, or a command line that runs `coworker memory search` or `query`. A script or a help text that only mentions the command is none: 27 of 177 were none on 2026-12-14. The rules are in `analytics/lookups.py`, and the Tools page uses them too |
+| Found, nothing | Read from the answer. The importer keeps the result of a lookup, up to 30,000 characters, and of no other call that worked. Found means that something came back; nobody judges whether it fitted the question, and the page says so. Where the transcript is gone, the answer is "not recorded" and counts for neither |
+| Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
+| No answer | The questions memory had nothing for, with the number of files opened after each and the project searched. A project name without any note is marked: the question was never really asked. All six on 2026-12-14 were of this kind. A row opens its session, over what the knowledge graph holds on the question today (`GET /api/v2/memory/graph-answer?q=`) |
+| A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
+| Tokens of a turn | The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. A sub-agent of Claude Code has a transcript of its own, and its tokens are in no figure |
+| The model of a turn | The one that gave the first reply in it, since a session can change its model; without a stored reply, that of the session |
+| With and without a lookup | The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
+
+Sessions a script ran stay out (DSGN-CS). In a session, each prompt shows how long it was worked on, by the same rule. `GET /api/v2/memory-roi` gives this under `recall`, and `/api/sessions/{id}/timeline` gives `seconds` with each prompt.
+
+The importer stores one row for each reply in the table `replies`; added up, they give the totals in `session_stats` ([analytics listener](../../analytics-listener/design/analytics-listener-design.md), DSGN-C). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.
+
+Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements PRD-CX.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -357,3 +380,10 @@ Names come from documents and sessions, which anyone can have written. They reac
 | 0.15 | 2026-12-14 | DSGN-CV added: the knowledge graph |
 | 0.16 | 2026-12-14 | DSGN-CV: a point names its sessions |
 | 0.17 | 2026-12-14 | DSGN-CV: the date of the code |
+| 0.18 | 2026-12-14 | DSGN-CW added: whether asking memory helps; the time of a prompt |
+| 0.19 | 2026-12-14 | DSGN-CW: the tokens of a turn |
+| 0.20 | 2026-12-14 | DSGN-CW: why a question got no answer |
+| 0.21 | 2026-12-14 | DSGN-CT: which summaries are counted |
+| 0.22 | 2026-12-14 | DSGN-CT: one total of sessions on the page |
+| 0.23 | 2026-12-14 | DSGN-CO: the median time of a tool |
+| 0.24 | 2026-12-14 | DSGN-CW: the model of a turn |

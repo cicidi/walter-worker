@@ -154,6 +154,21 @@ CREATE TABLE IF NOT EXISTS session_summaries (
     generated_at           TEXT NOT NULL
 );
 
+-- One answer of the model, with what it read and wrote. session_stats holds the totals.
+CREATE TABLE IF NOT EXISTS replies (
+    session_id          TEXT NOT NULL REFERENCES sessions(id),
+    reply_id            TEXT NOT NULL,
+    seq                 INTEGER,  -- as in messages; NULL for OpenCode, whose calls and messages are numbered apart
+    ts                  TEXT NOT NULL,
+    tokens_input        INTEGER DEFAULT 0,
+    tokens_output       INTEGER DEFAULT 0,
+    tokens_cache_read   INTEGER DEFAULT 0,
+    tokens_cache_write  INTEGER DEFAULT 0,
+    model               TEXT,  -- that gave it; a session can change its model
+    cost                REAL,  -- NULL where the agent reports no price
+    PRIMARY KEY (session_id, reply_id)
+);
+
 CREATE TABLE IF NOT EXISTS graph_queries (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
     session_id      TEXT REFERENCES sessions(id),

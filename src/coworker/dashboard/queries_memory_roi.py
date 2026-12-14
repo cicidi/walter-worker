@@ -6,7 +6,7 @@ Each stage leaves a different trace, so each is read from where it is recorded:
 
 - capture   ~/.coworker/memory/audit.log (one line per capture attempt)
 - store     mem0 (read with list_entries, which records no retrieval)
-- recall    tool_calls in analytics.db (memory MCP tools, `coworker memory query`)
+- recall    tool_calls in analytics.db, by the rules of analytics/lookups.py
 - inject    ~/.coworker/memory/feature-notes, which the SessionStart hook reads,
             and the older MEMORY block in ~/CLAUDE.local.md
 - summaries session_summaries in analytics.db
@@ -22,18 +22,20 @@ import re
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from statistics import median
 
 import yaml
 
 from ..analytics.db import get_db
+from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register, searched_in
+from ..analytics.prompts import PROMPT_SQL
+from .queries_v2 import MODEL_SQL
 
 _AUDIT_RE = re.compile(
     r"^(?P<ts>\S+) sync (?P<trigger>\S+) (?P<session>\S+) tool=(?P<tool>\S+) "
     r"lessons=(?P<lessons>\d+) ms=(?P<ms>\d+) (?P<status>ok|error)(?: reason=(?P<reason>.*))?$")
-_RECALL_SQL = """(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR (tc.tool = 'Bash' AND
-    (tc.args LIKE '%coworker memory query%' OR tc.args LIKE '%coworker memory search%')))"""
-_SUMMARY_FIELDS = ("context_to_remember", "memory_keywords", "sop_workflows", "effective_operations",
-                   "pitfalls_and_fixes", "wasted_actions", "bottlenecks", "efficiency_tip", "efficiency_score")
+IDLE_SECONDS = 1800
+MIN_TURNS = 5  # fewer turns with a lookup say nothing about a model
 
 
 def _capture(memory_dir: Path) -> dict:
@@ -81,7 +83,8 @@ def _capture(memory_dir: Path) -> dict:
     }
 
 
-def _store(entries: list[dict]) -> dict:
+def _store(entries: list[dict], counted: set[str]) -> dict:
+    """`counted`: the sessions the pages count, without what a script ran. A lesson can come from another one."""
     meta = [e.get("metadata") or {} for e in entries]
     uses = sorted(int(m.get("use_count") or 0) for m in meta)
     per_day = Counter((e.get("created_at") or "")[:10] for e in entries)
@@ -93,7 +96,7 @@ def _store(entries: list[dict]) -> dict:
     return {
         "total": len(entries), "by_type": top("type"), "by_state": top("state"),
         "by_project": top("project"), "top_topics": top("topic", 20),
-        "source_sessions": len({m.get("source_session") for m in meta if m.get("source_session")}),
+        "source_sessions": len({m.get("source_session") for m in meta} & counted),
         "scored": sum(1 for m in meta if m.get("scored_at")),
         "created_daily": [{"day": d, "count": c} for d, c in sorted(per_day.items())],
         "use_count": {
@@ -105,21 +108,99 @@ def _store(entries: list[dict]) -> dict:
     }
 
 
-def _recall(conn) -> dict:
-    """Explicit lookups: the agent asked memory a question during a session."""
-    row = conn.execute(f"""SELECT COUNT(*), COUNT(DISTINCT tc.session_id), MAX(tc.ts)
-                           FROM tool_calls tc WHERE {_RECALL_SQL}""").fetchone()
-    monthly = [dict(r) for r in conn.execute(f"""
-        SELECT strftime('%Y-%m', tc.ts, 'localtime') AS month, COUNT(*) AS calls,
-               COUNT(DISTINCT tc.session_id) AS sessions
-        FROM tool_calls tc WHERE {_RECALL_SQL} AND tc.ts != '' GROUP BY 1 ORDER BY 1""")]
-    recent = [dict(r) for r in conn.execute(f"""
-        SELECT tc.session_id, s.project, tc.tool, tc.ts,
-               SUBSTR(COALESCE(CASE WHEN json_valid(tc.args) THEN COALESCE(
-                   json_extract(tc.args, '$.query'), json_extract(tc.args, '$.command')) END, tc.args), 1, 240) AS args
-        FROM tool_calls tc LEFT JOIN sessions s ON s.id = tc.session_id
-        WHERE {_RECALL_SQL} ORDER BY tc.ts DESC LIMIT 15""")]
-    return {"calls": row[0], "sessions": row[1], "last": row[2], "monthly": monthly, "recent": recent}
+def _recall(conn, ran: tuple[str, ...] = ()) -> dict:
+    """Explicit lookups: the agent asked memory a question during a session. Sessions in `ran`, run by a script, stay out."""
+    out = "s.id NOT IN (SELECT value FROM json_each(?))"
+    rows = [dict(r) for r in register(conn).execute(f"""
+        SELECT tc.id, tc.session_id, s.project, {MODEL_SQL} AS model, tc.tool, tc.ts, tc.args, tc.result
+        FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
+        WHERE {LOOKUP_SQL} AND {out} ORDER BY tc.ts DESC""", (json.dumps(ran),))]
+    months: dict[str, list] = {}
+    for r in rows:
+        args = r.pop("args")
+        asked, r["searched_in"] = questions(r["tool"], args), searched_in(r["tool"], args)
+        r["args"], r["answer"] = "; ".join(asked)[:240], answer(r.pop("result"))
+        if r["ts"]:
+            day = datetime.fromisoformat(r["ts"].replace("Z", "+00:00")).astimezone()
+            months.setdefault(day.strftime("%Y-%m"), []).append(r["session_id"])
+    turns = _turns(conn, rows, ran)
+    for r in rows:
+        r.pop("id")
+    known = [r for r in rows if r["answer"] != "unknown"]
+    found = [r for r in known if r["answer"] == "found"]
+    return {
+        "calls": len(rows), "sessions": len({r["session_id"] for r in rows}), "last": rows[0]["ts"] if rows else None,
+        "of": conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {out}", (json.dumps(ran),)).fetchone()[0],
+        "monthly": [{"month": m, "calls": len(ids), "sessions": len(set(ids))} for m, ids in sorted(months.items())],
+        "found": len(found), "nothing": len(known) - len(found), "unknown": len(rows) - len(known),
+        "enough": sum(r["opened"] == 0 for r in found),
+        "missed": [r for r in known if r["answer"] == "nothing"][:40], "recent": rows[:15], "turns": turns,
+    }
+
+
+def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
+    """Turns with and without a lookup, by model. Sets `opened` on each lookup: the files read or searched after it in its turn.
+
+    A turn is a prompt the user wrote and all that follows until the next one.
+    Gaps over 30 minutes are idle time, as in the active minutes of a session.
+    A transcript is read in its own order. OpenCode numbers calls apart from messages, so there the time orders them.
+    """
+    events = conn.execute(f"""
+        SELECT s.id, {MODEL_SQL} AS model, e.prompt, e.call, unixepoch(e.ts) AS at, e.read, e.written, e.by FROM sessions s JOIN (
+            SELECT session_id, ts, seq, {PROMPT_SQL} AS prompt, NULL AS call, NULL AS read, NULL AS written, NULL AS by FROM messages m
+            UNION ALL SELECT session_id, ts, seq_before, 0, id, NULL, NULL, NULL FROM tool_calls
+            UNION ALL SELECT session_id, ts, seq, 0, NULL, tokens_input + tokens_cache_read + tokens_cache_write, tokens_output, NULLIF(model, '')
+            FROM replies) e ON e.session_id = s.id
+        WHERE s.id NOT IN (SELECT value FROM json_each(?))
+        ORDER BY s.id, CASE WHEN s.ide != 'opencode' THEN e.seq END, e.ts, e.prompt DESC, e.seq, e.call""", (json.dumps(ran),))
+    asked = {r["id"]: r for r in lookups}
+    groups: dict[str, dict[bool, list]] = {}
+    turn: dict = {}
+    in_turn_of: dict[int, list[dict]] = {}  # a call after a lookup -> the lookups before it in the turn
+
+    def close() -> None:
+        if turn.get("calls"):  # a reply without a call is talk; memory could not have saved anything
+            groups.setdefault(turn["model"], {True: [], False: []})[bool(turn["asked"])].append(turn)
+
+    session = None
+    for e in events:
+        if e["id"] != session or e["prompt"]:
+            close()
+            session = e["id"]
+            turn = {"model": e["model"], "seconds": 0, "calls": 0, "asked": [], "at": e["at"], "read": 0, "written": 0}
+        if e["at"] and turn["at"] and 0 < e["at"] - turn["at"] <= IDLE_SECONDS:
+            turn["seconds"] += e["at"] - turn["at"]
+        turn["at"] = e["at"] or turn["at"]
+        if e["by"] and "by" not in turn:  # the model that answered; a session can change it on the way
+            turn["by"] = turn["model"] = e["by"]
+        turn["read"] += e["read"] or 0
+        turn["written"] += e["written"] or 0
+        if e["call"]:
+            turn["calls"] += 1
+            if turn["asked"]:
+                in_turn_of[e["call"]] = list(turn["asked"])
+            if e["call"] in asked:
+                turn["asked"].append(asked[e["call"]])
+    close()
+
+    for r in lookups:
+        r["opened"] = 0
+    for c in conn.execute("SELECT id, tool, args FROM tool_calls WHERE id IN (SELECT value FROM json_each(?))",
+                          (json.dumps(list(in_turn_of)),)):
+        if opens_file(c["tool"], c["args"]):
+            for r in in_turn_of[c["id"]]:
+                r["opened"] += 1
+
+    def middle(turns: list[dict], key: str):
+        """The median; for tokens only of the turns whose replies are stored, and None without one."""
+        values = [t[key] for t in turns if key not in ("read", "written") or t["written"]]
+        return median(values) if values else None
+
+    return [{"model": model, "asked": asked_, "turns": len(t), "minutes": round(middle(t, "seconds") / 60, 1),
+             "calls": middle(t, "calls"), "read": middle(t, "read"), "written": middle(t, "written"),
+             "with_tokens": sum(bool(x["written"]) for x in t)}
+            for model, g in sorted(groups.items(), key=lambda x: -len(x[1][True])) if model != "unknown" and len(g[True]) >= MIN_TURNS and g[False]
+            for asked_, t in g.items()]
 
 
 def _feature_notes(memory_dir: Path, home: Path) -> dict:
@@ -166,27 +247,22 @@ def _inject(memory_dir: Path, home: Path) -> dict:
     return out
 
 
-def _summaries(conn) -> dict:
-    total_sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-    n, first, last = conn.execute(
-        "SELECT COUNT(*), MIN(generated_at), MAX(generated_at) FROM session_summaries").fetchone()
-    fields = []
-    for col in _SUMMARY_FIELDS:
-        filled = conn.execute(
-            f"SELECT COUNT(*) FROM session_summaries WHERE COALESCE({col}, '') NOT IN ('', '0', '[]')"
-        ).fetchone()[0]
-        fields.append({"field": col, "filled": filled})
-    return {"count": n, "sessions": total_sessions,
-            "coverage": round(n / total_sessions, 4) if total_sessions else None,
-            "first": first, "last": last, "fields": fields}
+def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
+    """The summaries a session's row shows (outcome.py). `coworker knowledge summarize` fills the same table with notes
+    for later sessions; a session that has only those says "No summary yet", so they are counted apart."""
+    n, first, last = conn.execute("""SELECT COUNT(*), MIN(outcome_at), MAX(outcome_at) FROM session_summaries
+        WHERE COALESCE(outcome, '') != '' AND session_id NOT IN (SELECT value FROM json_each(?))""", (json.dumps(ran),)).fetchone()
+    notes, noted = conn.execute("""SELECT COUNT(*), MAX(generated_at) FROM session_summaries
+        WHERE COALESCE(context_to_remember, '') != ''""").fetchone()
+    return {"count": n, "first": first, "last": last, "notes": notes, "notes_last": noted}
 
 
-def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: dict, sessions: int) -> list[dict]:
+def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: dict) -> list[dict]:
     """Plain statements of what the evidence shows. tone: good | warn | bad."""
     v = []
     if store:
-        v.append({"tone": "good", "text": f"{store['total']:,} lessons are stored, taken from "
-                                          f"{store['source_sessions']} of {sessions} sessions."})
+        v.append({"tone": "good", "text": f"{store['total']:,} lessons are stored. "
+                                          f"{store['source_sessions']} of {recall['of']} sessions produced some."})
     if cap.get("available") and cap["attempts"]:
         # A failed attempt is tried again, so what counts is a session that never got through.
         lost, failed = cap["lost_sessions"], cap["failed_sessions"]
@@ -196,10 +272,15 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
             text = f"All {cap['sessions']} sessions whose lessons were to be captured got through"
             text += f", {failed} of them after a failed attempt." if failed else "."
         v.append({"tone": "bad" if lost else "good", "text": text})
-    tone = "bad" if recall["sessions"] <= max(2, sessions // 20) else "good"
+    tone = "bad" if recall["sessions"] <= max(2, recall["of"] // 20) else "good"
     last = (recall["last"] or "")[:10] or "never"
-    v.append({"tone": tone, "text": f"Agents looked memory up in {recall['sessions']} of {sessions} sessions "
+    v.append({"tone": tone, "text": f"Agents looked memory up in {recall['sessions']} of {recall['of']} sessions "
                                     f"({recall['calls']} lookups; most recent {last})."})
+    known = recall["found"] + recall["nothing"]
+    if known:
+        v.append({"tone": "good" if recall["found"] >= known / 2 else "bad",
+                  "text": f"Memory returned something for {recall['found']} of {known} lookups. "
+                          f"After {recall['enough']} of these the agent opened no file in that turn."})
     notes = inject["notes"]
     if notes["off"]:
         v.append({"tone": "warn", "text": "Handing notes to new sessions is switched off."})
@@ -207,24 +288,23 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
         n = notes["with_notes"]
         v.append({"tone": "good" if n else "bad", "text": f"New sessions of {n} of {len(notes['features'])} active features "
                                                           "are handed notes from earlier sessions."})
-    if summ["sessions"]:
-        tone = "bad" if (summ["coverage"] or 0) < 0.2 else "good"
-        v.append({"tone": tone, "text": f"{summ['count']} of {summ['sessions']} sessions have a summary "
-                                        f"({(summ['coverage'] or 0):.0%}); the newest is from "
-                                        f"{(summ['last'] or 'never')[:10]}."})
+    if summ["count"]:  # one is written only on request, so few of them are no fault
+        v.append({"tone": "good", "text": f"{summ['count']} of {recall['of']} sessions have a summary; "
+                                          f"the newest is from {summ['last'][:10]}."})
     return v
 
 
-def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str | Path | None = None) -> dict:
+def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str | Path | None = None,
+               ran: tuple[str, ...] = ()) -> dict:
     memory_dir = Path(memory_dir) if memory_dir else Path.home() / ".coworker" / "memory"
     home = Path(home) if home else Path.home()
     cap = _capture(memory_dir)
     inject = _inject(memory_dir, home)
     conn = get_db()
     try:
-        recall = _recall(conn)
-        summ = _summaries(conn)
-        sessions = summ["sessions"]
+        recall = _recall(conn, ran)
+        summ = _summaries(conn, ran)
+        counted = {r[0] for r in conn.execute("SELECT id FROM sessions")} - set(ran)
     finally:
         conn.close()
 
@@ -233,19 +313,31 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         if mem0_client is None:
             from coworker.memory.mem0_client import Mem0Client
             mem0_client = Mem0Client.from_config()
-        store = _store(mem0_client.list_entries(top_k=100_000))
+        entries = mem0_client.list_entries(top_k=100_000)
+        store = _store(entries, counted)
+        named = {(e.get("metadata") or {}).get("project") for e in entries}
+        for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
+            r["no_notes"] = [name for name in r["searched_in"] if name not in named]
     except Exception as exc:  # mem0 missing, no API key, or the store is locked
         store_error = str(exc)[:200]
 
     funnel = [
-        {"stage": "Sessions recorded", "value": sessions},
+        {"stage": "Sessions recorded", "value": len(counted)},
         {"stage": "Sessions that produced lessons", "value": store["source_sessions"] if store else None},
-        {"stage": "Lessons stored", "value": store["total"] if store else None},
         {"stage": "Sessions that looked memory up", "value": recall["sessions"]},
     ]
-    return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ, sessions),
+    return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ),
             "capture": cap, "store": store, "store_error": store_error, "recall": recall,
             "inject": inject, "summaries": summ}
+
+
+def graph_answer(q: str, limit: int = 8) -> list[dict]:
+    """What the knowledge graph holds on a question today; for a question the lessons had no answer to."""
+    from coworker.memory.query import query
+    from coworker.memory.storage import load_graph
+
+    return [{k: r.get(k) for k in ("label", "type", "source_file")}
+            for r in query(load_graph(), q[:500], mode="graph", top_k=limit)["results"]]
 
 
 def memories(q: str = "", project: str = "", type_: str = "", state: str = "", limit: int = 200,
