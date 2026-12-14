@@ -43,7 +43,7 @@ WATCHED_S = 10  # the list was asked this recently: a session that left it close
 NEW_S = 5  # a record with an event this recent is believed: the list may not hold a new session yet
 
 PROMPT_CHARS = 200  # of the user's last prompt
-TAIL_BYTES = 512 * 1024  # of a transcript, read from its end to find its last reply's size
+TAIL_BYTES = 512 * 1024  # of a transcript, read from its end to find its last reply's size; more when it is not there
 # Tokens a model's context holds. Measured: the percentage Claude Code's status line shows is of this.
 WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
 OPEN = ("working", "waiting", "idle")  # the states a hook records
@@ -206,6 +206,29 @@ def _ending(reply: str | None) -> dict[str, str]:
     return {"question": asked, "reply": said, "ready": _question.ready(reply)}
 
 
+def _last_size(tail: str) -> dict | None:
+    """The size the last reply in a piece of transcript gives, or the one before a compaction that came after it."""
+    for line in reversed(tail.splitlines()):
+        if '"usage"' not in line and '"compactMetadata"' not in line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # the first line of the tail is cut, the last one may be half written
+        if entry.get("compactMetadata"):
+            return {"tokens": None, "percent": None, "compacted": _int(entry["compactMetadata"].get("preTokens"))}
+        if entry.get("type") != "assistant" or entry.get("isSidechain"):
+            continue
+        message = entry.get("message") or {}
+        usage = message.get("usage") or {}
+        tokens = sum(_int(usage.get(key)) for key in
+                     ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        if tokens:
+            window = next((w for model, w in WINDOWS.items() if str(message.get("model")).startswith(model)), None)
+            return {"tokens": tokens, "percent": min(100, tokens * 100 // window) if window else None}
+    return None
+
+
 def _context(sid: str) -> dict | None:
     """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
 
@@ -220,32 +243,16 @@ def _context(sid: str) -> dict | None:
             return None
         if _sizes.get(path, (None,))[0] == size:
             return _sizes[path][1]
+        found, length = None, TAIL_BYTES
         with path.open("rb") as file:
-            file.seek(max(0, size - TAIL_BYTES))
-            lines = file.read().decode("utf-8", errors="replace").splitlines()
+            while not found:
+                file.seek(max(0, size - length))
+                found = _last_size(file.read().decode("utf-8", errors="replace"))
+                if length >= size:
+                    break
+                length *= 4
     except OSError:
         return None
-    found = None
-    for line in reversed(lines):
-        if '"usage"' not in line and '"compactMetadata"' not in line:
-            continue
-        try:
-            entry = json.loads(line)
-        except ValueError:
-            continue  # the first line of the tail is cut, the last one may be half written
-        if entry.get("compactMetadata"):
-            found = {"tokens": None, "percent": None, "compacted": _int(entry["compactMetadata"].get("preTokens"))}
-            break
-        if entry.get("type") != "assistant" or entry.get("isSidechain"):
-            continue
-        message = entry.get("message") or {}
-        usage = message.get("usage") or {}
-        tokens = sum(_int(usage.get(key)) for key in
-                     ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
-        if tokens:
-            window = next((w for model, w in WINDOWS.items() if str(message.get("model")).startswith(model)), None)
-            found = {"tokens": tokens, "percent": min(100, tokens * 100 // window) if window else None}
-            break
     _sizes[path] = (size, found)
     return found
 
