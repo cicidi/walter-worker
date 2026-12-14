@@ -335,6 +335,7 @@ q { quotes: "“" "”"; }
 .actions button.danger:hover:not(:disabled) { border-color: var(--brick); color: var(--brick); }
 .actions button:disabled { opacity: 0.5; cursor: default; }
 .copy { background: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.1rem 0.55rem; font-size: 0.84rem; color: var(--ink-2); cursor: pointer; }
+.part { font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; }
 .copy:hover { color: var(--ink); border-color: var(--clay); }
 .copy-field { position: fixed; top: 0; opacity: 0; }
 .outcome { max-width: 46rem; margin-bottom: 0.8rem; }

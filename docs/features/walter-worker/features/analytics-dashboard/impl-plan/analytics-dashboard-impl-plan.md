@@ -135,6 +135,16 @@ Verify: `test_the_overview_follows_the_work_while_it_is_open` in `tests/browser/
 
 Status: done 2026-12-14
 
+## IMPL-H — Missing figures stay apart from zero
+
+The endpoints under `/api/v2/` give null for a figure nobody recorded, and the pages show it as a dash (DSGN-E).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: the tests of TST-E pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -151,3 +161,4 @@ Status: done 2026-12-14
 | 0.10 | 2026-12-14 | IMPL-L added |
 | 0.11 | 2026-12-14 | IMPL-F added |
 | 0.12 | 2026-12-14 | IMPL-G added |
+| 0.13 | 2026-12-14 | IMPL-H added |

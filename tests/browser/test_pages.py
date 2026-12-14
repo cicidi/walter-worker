@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import sqlite3
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -172,6 +173,40 @@ def test_the_overview_shows_the_recorded_figures(page, board):
     expect(latest).to_contain_text("Fix the login bug in the auth module please")
     expect(latest).to_contain_text('<img src=x onerror="window.broken=1">')  # shown as text
     assert page.evaluate("window.broken") is None
+
+
+def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
+    """TST-E: a dash says that nothing is known, a 0 that it was counted and is none."""
+    with sqlite3.connect(board.database) as conn:
+        conn.execute("UPDATE session_stats SET tokens_output = 0, duration_min = 0 WHERE session_id = 'alpha-1'")
+        conn.execute("UPDATE tool_calls SET is_error = NULL WHERE session_id = 'alpha-2'")
+    board.live.put("new")
+    (board.live.folder / "new").unlink()  # it runs, and no hook has seen it yet
+    board.live.alive["new"]["startedAt"] = time.time() * 1000
+
+    go(page, board, "sessions", "Session history")
+    table = page.locator("#main table").first
+    heads = table.locator("th").all_inner_texts()
+    failures, active, cost = (heads.index(name) for name in ("Failures", "Active", "Cost"))
+    two, one = (cells(table.locator("tbody > tr:not(.detail)").filter(has_text="alpha").nth(n)) for n in (0, 1))  # the newest first
+    assert (two[failures], two[active], two[cost]) == ("–", "–", "–")
+    assert (one[failures], one[active], one[cost]) == ("5", "< 1 min", "–")
+    old = cells(table.locator("tbody > tr:not(.detail)").filter(has_text="oldies").first)
+    assert old[failures] == "0"
+
+    go(page, board, "projects", "Projects")
+    heads = page.locator("#main table").first.locator("th").all_inner_texts()
+    line = cells(row(page.locator("#main"), "alpha"))
+    assert (line[heads.index("Output tokens")], line[heads.index("Cost")]) == ("–", "–")
+
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("turn – · tool calls –")
+
+
+def test_a_total_that_only_some_sessions_have_says_so(page, board):
+    go(page, board, "projects", "Projects")
+    expect(row(page.locator("#main"), "alpha")).to_contain_text("1 of 2 sessions")  # output tokens
+    expect(row(page.locator("#main"), "beta")).not_to_contain_text(" of ")
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):

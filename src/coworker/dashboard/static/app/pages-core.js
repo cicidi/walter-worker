@@ -459,6 +459,7 @@ function watchLive(root) {
     } else if (field === "active_min") {
       el.textContent = fmt.mins(s.active_min == null ? null : s.active_min + (s.state === "working" ? (now - data.now) / 60 : 0));
     } else {
+      if (s[field] == null) return void (el.textContent = fmt.n(null)); // nothing was counted yet
       const key = s.id + field, value = Math.max(most.get(key) || 0, s[field]);
       most.set(key, value);
       if (el.dataset.n !== undefined && value > Number(el.dataset.n)) replay(el, "is-bumped");
@@ -568,7 +569,7 @@ export async function sessionsPage(extra) {
         { ...WHAT_COL, render: (r) => [WHAT_COL.render(r), r.outcome ? h("div", { class: "outcome-row" }, r.outcome) : null] },
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
-        { key: "errors", label: "Failures", num: true, render: (r) => (r.errors ? fmt.n(r.errors) : null) },
+        { key: "errors", label: "Failures", num: true, render: (r) => fmt.n(r.errors) },
         { key: "duration_min", label: "Active", num: true, render: (r) => liveSlot("active_min", r.id, fmt.mins(r.duration_min)) },
         { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
       ])],
@@ -716,6 +717,9 @@ export async function filesPage() {
 
 // ── Projects ─────────────────────────────────────────────────────────────────
 
+// A total that only some of a project's sessions have says so; it is not the project's whole.
+const partly = (r, having, text) => (having && having < r.sessions ? [text, h("div", { class: "part" }, `${fmt.n(having)} of ${fmt.n(r.sessions)} sessions`)] : text);
+
 export async function projectsPage() {
   const rows = await api("v2/projects", {}, { filtered: true });
   const max = Math.max(...rows.map((r) => r.sessions), 1);
@@ -728,8 +732,8 @@ export async function projectsPage() {
         { key: "ides", label: "Agents", render: (r) => (r.ides || "").split(",").filter(Boolean).map((i) => pill(i, agentTone(i))) },
         { key: "tools", label: "Tool calls", num: true, render: (r) => fmt.n(r.tools) },
         { key: "minutes", label: "Active time", num: true, render: (r) => fmt.mins(r.minutes) },
-        { key: "tokens_output", label: "Output tokens", num: true, render: (r) => fmt.compact(r.tokens_output) },
-        { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
+        { key: "tokens_output", label: "Output tokens", num: true, render: (r) => partly(r, r.sessions_with_tokens, fmt.compact(r.tokens_output)) },
+        { key: "cost", label: "Cost", num: true, render: (r) => partly(r, r.sessions_with_cost, fmt.money(r.cost)) },
         { key: "last_active", label: "Last session", render: (r) => fmt.ago(r.last_active) },
       ],
       rows,

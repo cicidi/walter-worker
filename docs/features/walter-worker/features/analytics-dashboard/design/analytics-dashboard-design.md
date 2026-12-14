@@ -115,7 +115,16 @@ Every write request without the header `X-Coworker-Dashboard: 1` is refused with
 
 ### DSGN-E — Figures without data
 
-Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. The columns in the database default to 0, so a 0 there can mean "not recorded". The Session history shows such a cost as "–", and Data health gives the share of sessions that have each figure (`/api/v2/health`). The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`). Whether every page of today keeps missing apart from zero has not been checked, so PRD-E stays open (QUES-C, TST-E). The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
+Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`). The pages keep missing apart from zero as the table says; this implements PRD-E. The older endpoints still return 0 (`COALESCE(..., 0)` in `queries_analytics.py` and `queries.py`), and no page shows those figures.
+
+| Figure | "–" means | A number means |
+|---|---|---|
+| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page adds how many that is, when it is not all: "1 of 29 sessions" |
+| Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
+| Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
+| Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
+
+The average number of tool calls per model is over the sessions that made one. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
 
 ### Session page
 
@@ -173,7 +182,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 |---|---|---|---|---|
 | QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
 | QUES-B | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Closed 2026-12-14: both read the name from the call's arguments. Both still ignore `days`, and no page calls them. Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
-| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (DSGN-E). Open: every page has to keep missing apart from zero. | cicidi | no |
+| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (DSGN-E). Settled on 2026-12-14: the pages keep missing apart from zero (DSGN-E). | cicidi | no |
 | QUES-D | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Closed 2026-12-14: a limit below 1 gets 422. Found in the code at `a0f4ce0`. | cicidi | no |
 | QUES-E | The `dashboard` skill documents options the command does not have. Update the skill? | Closed 2026-12-14: the skill names the commands there are. Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
 | QUES-F | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Approve and reject are on the Evolution page since the page was rebuilt. The other two still have no control (read at `ac18924`). | cicidi | no |
@@ -238,3 +247,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.12 | 2026-12-14 | DSGN-B and DSGN-C: the Session history reaches every session |
 | 0.13 | 2026-12-14 | The summary endpoint added; QUES-M and QUES-N carry a proposal |
 | 0.14 | 2026-12-14 | DSGN-B: the Overview refreshes itself, which closes the gap of QUES-CJ |
+| 0.15 | 2026-12-14 | DSGN-E: what a dash and a 0 mean on each page; QUES-C closed |

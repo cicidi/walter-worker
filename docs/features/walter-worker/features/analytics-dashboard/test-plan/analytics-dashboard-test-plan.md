@@ -21,7 +21,7 @@ TST-CA to TST-DS, among them every browser test, are in the part [live sessions]
 | **TST-B** | PRD-B | Endpoints answer through the full pipeline. The pages themselves are covered by TST-CT to TST-DI | `tests/analytics/test_e2e_setup.py` `test_dashboard_api` | pass 2026-12-13 |
 | **TST-C** | PRD-C | Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. A new database is TST-O. | `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id` | pass 2026-12-13 |
 | **TST-D** | PRD-D | A write request without the header is refused, and the page's own script sends it | `tests/python/test_dashboard.py` `test_a_bare_post_is_refused`, `test_the_dashboards_own_js_sends_the_header` | pass 2026-12-13 |
-| **TST-E** | PRD-E | A figure with no data behind it is shown as missing | No test yet (QUES-C) | not run |
+| **TST-E** | PRD-E | A figure with no data behind it is shown as missing, a counted 0 as 0, and a total that only some sessions have says so | `tests/browser/test_pages.py` `test_a_figure_that_was_not_recorded_is_not_shown_as_zero`, `test_a_total_that_only_some_sessions_have_says_so` | pass 2026-12-14 |
 | **TST-F** | PRD-F | The Overview refreshes itself while it is open, holds still while a row is open, keeps its figures when the server is away, and stops when the page is left | `tests/browser/test_pages.py` `test_the_overview_follows_the_work_while_it_is_open` | pass 2026-12-14 |
 | **TST-G** | PRD-G | One session's detail and its merged timeline are returned in time order | `tests/python/test_dashboard.py` `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, `test_returns_interleaved_timeline`, `test_ordered_by_ts_and_seq` | pass 2026-12-13 |
 | **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
@@ -44,7 +44,7 @@ Run `test_dashboard.py` first, then the launch tests in `test_cli.py`, then `tes
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%. TST-E has no test, so PRD-E is not verified. It is also known to be violated (QUES-C).
+Every case with a test must pass; the threshold is 100%.
 
 ## Traceability
 
@@ -79,3 +79,4 @@ Every case with a test must pass; the threshold is 100%. TST-E has no test, so P
 | 0.11 | 2026-12-14 | TST-R added for a long history |
 | 0.12 | 2026-12-14 | TST-K, TST-L, and TST-M added for PRD-I, PRD-J, and PRD-M |
 | 0.13 | 2026-12-14 | TST-F has a test |
+| 0.14 | 2026-12-14 | TST-E has tests |

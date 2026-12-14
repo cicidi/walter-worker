@@ -326,6 +326,7 @@ def live_sessions(now: float | None = None) -> dict:
         elif record.get("tool") == "AskUserQuestion":
             question = record.get("detail") or None  # a choice the session has put before the user
         active = db.get("duration_min")
+        counted = bool(db) or sid in files  # else no hook and no import has seen it, and nothing was counted
         turn = _int(record.get("turn"))
         if state == "working" and turn:
             active = (active or 0) + (now - turn) / 60
@@ -348,8 +349,8 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "project": db.get("project") or Path(record.get("cwd") or "").name or None,
-            "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")),
-            "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")),
+            "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
+            "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
             **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
         })

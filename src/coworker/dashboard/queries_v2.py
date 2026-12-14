@@ -56,6 +56,11 @@ def _rows(conn, sql: str, params=()) -> list[dict]:
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
 
 
+def _sum(column: str, name: str = "") -> str:
+    """SQL for a total of session_stats. The column holds 0 where the agent reported nothing, so a total of 0 is a gap."""
+    return f"NULLIF(SUM(ss.{column}), 0) AS {name or column}"
+
+
 def _rate(errors, known):
     return round(errors / known, 4) if known else None
 
@@ -87,8 +92,7 @@ def pulse(f: Filters) -> dict:
             f"""SELECT COUNT(*) AS sessions,
                        COUNT(DISTINCT NULLIF(s.project, '')) AS projects,
                        SUM(s.closed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 minutes')) AS active,
-                       SUM(ss.tokens_input) AS tokens_input, SUM(ss.tokens_output) AS tokens_output,
-                       SUM(ss.tokens_cache_read) AS tokens_cache_read, SUM(ss.cost) AS cost,
+                       {_sum("tokens_input")}, {_sum("tokens_output")}, {_sum("tokens_cache_read")}, {_sum("cost")},
                        SUM(ss.duration_min) AS active_minutes
                 FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}""", p).fetchone())
         k["prompts"] = conn.execute(
@@ -365,10 +369,10 @@ def shape(f: Filters) -> dict:
         dur = {r["b"]: r for r in _rows(conn, f"""
             SELECT {case} AS b, COUNT(*) AS sessions, ROUND(AVG(ss.tool_count), 1) AS avg_tools
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
-            WHERE ss.duration_min > 0 AND {w} GROUP BY 1""", p)}
+            WHERE ss.duration_min IS NOT NULL AND {w} GROUP BY 1""", p)}
         per_model = _rows(conn, f"""
             SELECT {MODEL_SQL} AS model, s.ide, COUNT(*) AS sessions,
-                   ROUND(AVG(NULLIF(ss.duration_min, 0)), 1) AS avg_minutes,
+                   ROUND(AVG(ss.duration_min), 1) AS avg_minutes,
                    ROUND(AVG(NULLIF(ss.tool_count, 0)), 1) AS avg_tools,
                    ROUND(AVG(NULLIF(ss.turn_count, 0)), 1) AS avg_turns
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
@@ -397,9 +401,9 @@ def cost(f: Filters) -> dict:
         models = _rows(conn, f"""
             SELECT {MODEL_SQL} AS model, COUNT(*) AS sessions,
                    SUM(ss.tokens_input > 0 OR ss.tokens_output > 0) AS sessions_with_tokens,
-                   SUM(ss.tokens_input) AS input, SUM(ss.tokens_output) AS output,
-                   SUM(ss.tokens_reasoning) AS reasoning, SUM(ss.tokens_cache_read) AS cache_read,
-                   SUM(ss.tokens_cache_write) AS cache_write, SUM(ss.cost) AS cost,
+                   {_sum("tokens_input", "input")}, {_sum("tokens_output", "output")},
+                   {_sum("tokens_reasoning", "reasoning")}, {_sum("tokens_cache_read", "cache_read")},
+                   {_sum("tokens_cache_write", "cache_write")}, {_sum("cost")},
                    SUM(ss.cost > 0) AS sessions_with_cost
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY COALESCE(SUM(ss.tokens_input), 0) + COALESCE(SUM(ss.tokens_output), 0) DESC""", p)
@@ -407,8 +411,8 @@ def cost(f: Filters) -> dict:
             read, inp = m["cache_read"] or 0, m["input"] or 0
             m["cache_share"] = round(read / (read + inp), 4) if read + inp else None
         daily = _rows(conn, f"""
-            SELECT date(s.created_at, 'localtime') AS day, SUM(ss.tokens_input) AS input,
-                   SUM(ss.tokens_output) AS output, SUM(ss.cost) AS cost
+            SELECT date(s.created_at, 'localtime') AS day, {_sum("tokens_input", "input")},
+                   {_sum("tokens_output", "output")}, {_sum("cost")}
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
             WHERE {w} AND s.created_at != '' GROUP BY 1 ORDER BY 1 DESC LIMIT 60""", p)
         return {"models": models, "daily": daily[::-1]}
@@ -434,7 +438,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
             SELECT s.id, s.name, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
                    ss.duration_min, ss.tool_count, ss.cost, ss.tokens_input, ss.tokens_output,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
-                   (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
+                   (SELECT SUM(tc.is_error) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
                    (SELECT SUBSTR({PROMPT_TEXT}, 1, 240) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                      ORDER BY m.seq, m.id LIMIT 1) AS first_prompt,
                    (SELECT outcome FROM session_summaries WHERE session_id = s.id) AS outcome
@@ -614,8 +618,9 @@ def projects(f: Filters) -> list[dict]:
         return _rows(conn, f"""
             SELECT COALESCE(NULLIF(s.project, ''), '(none)') AS project, COUNT(*) AS sessions,
                    GROUP_CONCAT(DISTINCT s.ide) AS ides, MAX(s.created_at) AS last_active,
-                   SUM(ss.tool_count) AS tools, SUM(ss.duration_min) AS minutes, SUM(ss.cost) AS cost,
-                   SUM(ss.tokens_input) AS tokens_input, SUM(ss.tokens_output) AS tokens_output
+                   SUM(ss.tool_count) AS tools, SUM(ss.duration_min) AS minutes, {_sum("cost")},
+                   {_sum("tokens_input")}, {_sum("tokens_output")},
+                   SUM(ss.tokens_output > 0) AS sessions_with_tokens, SUM(ss.cost > 0) AS sessions_with_cost
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY sessions DESC""", p)
     finally:
