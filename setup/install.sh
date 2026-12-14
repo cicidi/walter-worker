@@ -541,6 +541,11 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
     local src_dir="$1" dest_root="$2" name="$3"
     local target="$dest_root/$name"
     local f dst
+    # A link whose source has moved points nowhere. mkdir fails on it, which
+    # under set -e ended the whole install there.
+    if [[ -L "$target" && ! -e "$target" ]]; then
+      rm "$target"
+    fi
     mkdir -p "$target"
     for f in "$src_dir"/*; do
       [[ -f "$f" ]] || continue
