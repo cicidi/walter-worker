@@ -83,7 +83,9 @@ A question counts when it ends the last paragraph, when it is followed by a list
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. "By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+
+"By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
@@ -273,3 +275,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CE: the checkouts of a repository are one project |

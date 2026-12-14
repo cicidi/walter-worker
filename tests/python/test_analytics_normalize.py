@@ -21,6 +21,29 @@ def test_project_from_cwd():
     assert project_from_cwd("/home/u", home) == "home"
     assert project_from_cwd("/tmp/x/scratchpad/", home) == "scratchpad"
     assert project_from_cwd("", home) == ""
+    # The folder that holds the checkouts of a repository, and any checkout in it, is that repository.
+    for cwd in ("repo-worktrees", "repo-worktrees/repo", "repo-worktrees/fix-x/src", "repo-worktree", "repo/.worktrees/x"):
+        assert project_from_cwd("/home/u/project/" + cwd, home) == "repo", cwd
+    assert project_from_cwd("/home/u/project/-worktrees", home) == "-worktrees"
+    assert project_from_cwd("/home/u/project/worktrees-demo", home) == "worktrees-demo"
+
+
+def test_sessions_recorded_under_the_folder_of_checkouts_join_their_project(tmp_path):
+    from coworker.analytics.db import get_db
+
+    conn = get_db(tmp_path / "a.db")
+    conn.executemany("INSERT INTO sessions (id, ide, project, created_at) VALUES (?, 'claude-code', ?, '2026-12-01')",
+                     [("a", "shop"), ("b", "shop-worktrees"), ("c", "vlog-worktree"), ("d", "git-worktree-notes"), ("e", None)])
+    conn.execute("INSERT INTO file_ops (session_id, call_id, op, path, project, seq, ts) "
+                 "VALUES ('b', '1', 'read', '/p/x', 'shop-worktrees', 1, '2026-12-01')")
+    conn.commit()
+    conn.close()
+    for _ in range(2):  # opening it again changes nothing
+        conn = get_db(tmp_path / "a.db")
+        assert [r[0] for r in conn.execute("SELECT project FROM sessions ORDER BY id")] == [
+            "shop", "shop", "vlog", "git-worktree-notes", None]
+        assert conn.execute("SELECT project FROM file_ops").fetchone()[0] == "shop"
+        conn.close()
 
 
 def test_canonical_tool_and_minutes():
@@ -80,6 +103,8 @@ def test_project_from_slug():
     home = Path("/home/u")
     # Claude Code names a transcript folder after the cwd with "/" turned into "-".
     assert project_from_slug("-home-u-project-the-super-lab", home) == "the-super-lab"
+    assert project_from_slug("-home-u-project-shop-worktrees-shop-fix-x", home) == "shop"
+    assert project_from_slug("-home-u-project-shop-worktrees", home) == "shop"
     assert project_from_slug("-home-u", home) == "home"
     assert project_from_slug("-tmp-scratch", home) == "tmp-scratch"  # not under home: keep it readable
     assert project_from_slug("walter-worker", home) == "walter-worker"  # already a name

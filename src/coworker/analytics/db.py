@@ -2,6 +2,8 @@ import sqlite3
 import os
 from pathlib import Path
 
+from .normalize import without_container
+
 def _default_db_path() -> Path:
     return Path(os.environ.get("COWORKER_ANALYTICS_DB",
                str(Path.home() / ".coworker" / "analytics" / "analytics.db")))
@@ -178,6 +180,7 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     _migrate_add_session_summary_columns(conn)
     _migrate_add_tool_call_is_error(conn)
     _migrate_rename_initiative_to_feature(conn)
+    _migrate_worktree_projects(conn)
     conn.commit()
     return conn
 
@@ -261,6 +264,19 @@ def _migrate_rename_initiative_to_feature(conn: sqlite3.Connection) -> None:
     if "initiative" in columns and "feature" not in columns:
         conn.execute("ALTER TABLE sessions RENAME COLUMN initiative TO feature")
         conn.commit()
+
+
+def _migrate_worktree_projects(conn: sqlite3.Connection) -> None:
+    """Give the sessions recorded under <repo>-worktrees to the project <repo>.
+
+    The name was taken from the folder below ~/project, so a repository whose
+    checkouts moved into a folder of their own became a second project. Only
+    read when there is nothing to rename: every connection passes here.
+    """
+    for table in ("sessions", "file_ops"):
+        for (name,) in conn.execute(f"SELECT DISTINCT project FROM {table} WHERE project LIKE '%-worktree%'").fetchall():
+            if (repo := without_container(name)) != name:
+                conn.execute(f"UPDATE {table} SET project = ? WHERE project = ?", (repo, name))
 
 
 def init_db(db_path: str | Path | None = None) -> sqlite3.Connection:
