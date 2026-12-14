@@ -382,8 +382,8 @@
 <tr>
 <td><strong id="TST-DX"><a id="tst-dx"></a><a class="id-ref" href="#TST-DX">TST-DX</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a></td>
-<td>A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off. Only a summary that the session shows is counted</td>
-<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_only_a_session_that_never_got_through_is_lost</code>, <code>test_the_notes_a_new_session_is_handed</code>, <code>test_a_summary_is_the_one_the_session_shows</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_says_what_a_new_session_is_handed</code></td>
+<td>A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off. Only a summary that the session shows is counted. Every figure has the same total of sessions</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_only_a_session_that_never_got_through_is_lost</code>, <code>test_the_notes_a_new_session_is_handed</code>, <code>test_a_summary_is_the_one_the_session_shows</code>, <code>test_every_figure_counts_the_same_sessions</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_says_what_a_new_session_is_handed</code></td>
 <td>pass 2026-12-14</td>
 </tr>
 <tr>
@@ -627,6 +627,11 @@
 <td>0.20</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DX">TST-DX</a>: which summaries are counted</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DX">TST-DX</a>: one total of sessions</td>
 </tr>
 </tbody></table></div>
       </div>

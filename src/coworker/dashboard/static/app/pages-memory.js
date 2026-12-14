@@ -30,7 +30,7 @@ function captureSection(c) {
 function storeSection(s, error) {
   if (!s) return section("What is stored", null, empty("The lesson store could not be read.", error));
   const u = s.use_count;
-  return section("What is stored", `${fmt.n(s.total)} lessons from ${fmt.n(s.source_sessions)} sessions.`,
+  return section("What is stored", `${fmt.n(s.total)} lessons.`,
     h("div", { class: "split" },
       h("div", null, h("h3", null, "By kind"), top(s.by_type), h("h3", null, "By state"), top(s.by_state, "green")),
       h("div", null, h("h3", null, "By project"), top(s.by_project.slice(0, 8), "blue"))),
@@ -188,8 +188,7 @@ export async function memoryPage() {
     h("div", { class: "findings" },
       m.verdicts.map((v) => finding(v.tone, v.text)),
       ratio ? finding("plain", `About ${fmt.n(ratio)} lessons have been stored for every lookup.`) : null),
-    h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel),
-      note("Bar lengths use a square-root scale so the small stages stay visible.")),
+    h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel)),
     captureSection(m.capture), storeSection(m.store, m.store_error), recallSection(m.recall),
     injectSection(m.inject), summariesSection(m.summaries, m.recall.of), browser(m.store));
 }

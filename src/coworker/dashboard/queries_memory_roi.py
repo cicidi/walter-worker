@@ -83,7 +83,8 @@ def _capture(memory_dir: Path) -> dict:
     }
 
 
-def _store(entries: list[dict]) -> dict:
+def _store(entries: list[dict], counted: set[str]) -> dict:
+    """`counted`: the sessions the pages count, without what a script ran. A lesson can come from another one."""
     meta = [e.get("metadata") or {} for e in entries]
     uses = sorted(int(m.get("use_count") or 0) for m in meta)
     per_day = Counter((e.get("created_at") or "")[:10] for e in entries)
@@ -95,7 +96,7 @@ def _store(entries: list[dict]) -> dict:
     return {
         "total": len(entries), "by_type": top("type"), "by_state": top("state"),
         "by_project": top("project"), "top_topics": top("topic", 20),
-        "source_sessions": len({m.get("source_session") for m in meta if m.get("source_session")}),
+        "source_sessions": len({m.get("source_session") for m in meta} & counted),
         "scored": sum(1 for m in meta if m.get("scored_at")),
         "created_daily": [{"day": d, "count": c} for d, c in sorted(per_day.items())],
         "use_count": {
@@ -254,12 +255,12 @@ def _summaries(conn, ran: tuple[str, ...] = ()) -> dict:
     return {"count": n, "first": first, "last": last, "notes": notes, "notes_last": noted}
 
 
-def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: dict, sessions: int) -> list[dict]:
+def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: dict) -> list[dict]:
     """Plain statements of what the evidence shows. tone: good | warn | bad."""
     v = []
     if store:
-        v.append({"tone": "good", "text": f"{store['total']:,} lessons are stored, taken from "
-                                          f"{store['source_sessions']} of {sessions} sessions."})
+        v.append({"tone": "good", "text": f"{store['total']:,} lessons are stored. "
+                                          f"{store['source_sessions']} of {recall['of']} sessions produced some."})
     if cap.get("available") and cap["attempts"]:
         # A failed attempt is tried again, so what counts is a session that never got through.
         lost, failed = cap["lost_sessions"], cap["failed_sessions"]
@@ -301,7 +302,7 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
     try:
         recall = _recall(conn, ran)
         summ = _summaries(conn, ran)
-        sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        counted = {r[0] for r in conn.execute("SELECT id FROM sessions")} - set(ran)
     finally:
         conn.close()
 
@@ -311,7 +312,7 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
             from coworker.memory.mem0_client import Mem0Client
             mem0_client = Mem0Client.from_config()
         entries = mem0_client.list_entries(top_k=100_000)
-        store = _store(entries)
+        store = _store(entries, counted)
         named = {(e.get("metadata") or {}).get("project") for e in entries}
         for r in recall["missed"]:  # the question was never really asked: there is nothing under that name
             r["no_notes"] = [name for name in r["searched_in"] if name not in named]
@@ -319,12 +320,11 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         store_error = str(exc)[:200]
 
     funnel = [
-        {"stage": "Sessions recorded", "value": sessions},
+        {"stage": "Sessions recorded", "value": len(counted)},
         {"stage": "Sessions that produced lessons", "value": store["source_sessions"] if store else None},
-        {"stage": "Lessons stored", "value": store["total"] if store else None},
         {"stage": "Sessions that looked memory up", "value": recall["sessions"]},
     ]
-    return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ, sessions),
+    return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ),
             "capture": cap, "store": store, "store_error": store_error, "recall": recall,
             "inject": inject, "summaries": summ}
 

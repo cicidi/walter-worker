@@ -324,8 +324,15 @@ class TestMemoryRoi:
 
     def test_funnel_and_recall(self, db, memory_home):
         r = self.run(memory_home)
-        assert [s["value"] for s in r["funnel"]] == [3, 2, 2, 1]
+        assert [s["value"] for s in r["funnel"]] == [3, 2, 1]
         assert r["recall"]["calls"] == 1 and r["recall"]["recent"][0]["args"] == "retries"
+
+    def test_every_figure_counts_the_same_sessions(self, db, memory_home):
+        """One sentence said 82 of 598 sessions, the next 33 of 458: what a script ran was in the first only."""
+        lessons = FakeMem0([_lesson(1), _lesson(2, source_session="b"), _lesson(3, source_session="never-recorded")])
+        r = roi.memory_roi(mem0_client=lessons, memory_dir=memory_home, home=memory_home, ran=("b",))
+        assert [s["value"] for s in r["funnel"]][:2] == [2, 1] and r["recall"]["of"] == 2
+        assert r["verdicts"][0]["text"] == "3 lessons are stored. 1 of 2 sessions produced some."
 
     def test_what_followed_a_lookup(self, db, memory_home, monkeypatch):
         """Found and enough, found and then read anyway, found nothing; a script's lookups stay out."""
@@ -422,7 +429,7 @@ class TestMemoryRoi:
 
         r = roi.memory_roi(mem0_client=Broken(), memory_dir=memory_home / ".coworker" / "memory", home=memory_home)
         assert r["store"] is None and "already accessed" in r["store_error"]
-        assert r["funnel"][2]["value"] is None
+        assert r["funnel"][1]["value"] is None
 
     def test_browse_filters_and_never_searches(self):
         client = FakeMem0([_lesson(1), _lesson(2, type="convention"), _lesson(3, project="beta")])

@@ -298,11 +298,12 @@ Only the first and the last 64 KB of a transcript are read, and again only after
 
 ## DSGN-CT — What the Memory page judges
 
-A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Three of them did not (found 2026-12-14):
+A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):
 
 - **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
 - **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
 - **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `coworker knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](analytics-dashboard-design-session-page.md), DSGN-G), and the notes are counted apart. Because a summary is written only on request (QUES-L), few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
+- **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
 
 This implements PRD-B.
 
@@ -379,3 +380,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.18 | 2026-12-14 | DSGN-CW: the tokens of a turn |
 | 0.19 | 2026-12-14 | DSGN-CW: why a question got no answer |
 | 0.20 | 2026-12-14 | DSGN-CT: which summaries are counted |
+| 0.21 | 2026-12-14 | DSGN-CT: one total of sessions on the page |

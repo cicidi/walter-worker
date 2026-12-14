@@ -823,7 +823,8 @@ def test_the_insights_show_the_recorded_figures(page, board):
 def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     go(page, board, "memory", "Is the memory work paying off?")
     assert figure(page, "Attempts").inner_text() == "2" and figure(page, "Lessons written").inner_text() == "4"
-    expect(section(page, "what-is-stored")).to_contain_text("3 lessons from 1 sessions.")
+    expect(section(page, "what-is-stored")).to_contain_text("3 lessons.")
+    expect(page.locator(".funnel-label")).to_have_text(["Sessions recorded", "Sessions that produced lessons", "Sessions that looked memory up"])
     expect(section(page, "recall")).to_contain_text("1 lookups in 1 of 19 sessions.")
     assert figure(page, "Found nothing").inner_text() == "1" and figure(page, "Found something").inner_text() == "0"
     expect(section(page, "session-summaries")).to_contain_text("No session has a summary yet.")
