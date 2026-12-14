@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 from datetime import datetime
 from .db import get_db
+from .lookups import questions
 from .normalize import canonical_tool, minutes_between, project_from_cwd, project_from_slug, utc_iso
 
 HOME = Path.home()
@@ -12,6 +13,7 @@ SESSIONS = BASE / "sessions"
 OPCODE_DB = HOME / ".local" / "share" / "opencode" / "opencode.db"
 CLAUDE_PROJECTS = HOME / ".claude" / "projects"
 POLL_INTERVAL = 1800
+LOOKUP_LIMIT = 30_000  # characters; a lookup can stand at the end of a long command, and Claude Code cuts output here
 
 
 def _parse_session_id(session_dir: Path) -> str:
@@ -159,6 +161,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     answered = False
     # tool_use_id -> (is_error, error text) from the tool_result blocks.
     results: dict[str, tuple[int, str | None]] = {}
+    lookups: set[str] = set()
 
     # The Stop hook re-imports the same session after every reply; skill calls
     # counted by an earlier import must not be counted again.
@@ -214,7 +217,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                     out = b.get("content")
                     if isinstance(out, list):
                         out = "\n".join(x.get("text", "") for x in out if isinstance(x, dict))
-                    results[b["tool_use_id"]] = (err, str(out or "")[:500] if err else None)
+                    # Of a lookup in memory the answer is kept too: the Memory page counts what was found.
+                    kept = 500 if err else LOOKUP_LIMIT if b["tool_use_id"] in lookups else 0
+                    results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None)
             continue
         for block in content:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
@@ -225,6 +230,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             seen_ids.add(call_id)
             tname = block.get("name", "")
             args = block.get("input") or {}
+            if questions(tname, args):
+                lookups.add(call_id)
 
             if tname == "Skill":
                 active_skill = _skill_name(block) or None

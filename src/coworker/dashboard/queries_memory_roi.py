@@ -6,7 +6,7 @@ Each stage leaves a different trace, so each is read from where it is recorded:
 
 - capture   ~/.coworker/memory/audit.log (one line per capture attempt)
 - store     mem0 (read with list_entries, which records no retrieval)
-- recall    tool_calls in analytics.db (memory MCP tools, `coworker memory query`)
+- recall    tool_calls in analytics.db, by the rules of analytics/lookups.py
 - inject    ~/.coworker/memory/feature-notes, which the SessionStart hook reads,
             and the older MEMORY block in ~/CLAUDE.local.md
 - summaries session_summaries in analytics.db
@@ -22,16 +22,20 @@ import re
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
+from statistics import median
 
 import yaml
 
 from ..analytics.db import get_db
+from ..analytics.lookups import LOOKUP_SQL, answer, opens_file, questions, register
+from ..analytics.prompts import PROMPT_SQL
+from .queries_v2 import MODEL_SQL
 
 _AUDIT_RE = re.compile(
     r"^(?P<ts>\S+) sync (?P<trigger>\S+) (?P<session>\S+) tool=(?P<tool>\S+) "
     r"lessons=(?P<lessons>\d+) ms=(?P<ms>\d+) (?P<status>ok|error)(?: reason=(?P<reason>.*))?$")
-_RECALL_SQL = """(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR (tc.tool = 'Bash' AND
-    (tc.args LIKE '%coworker memory query%' OR tc.args LIKE '%coworker memory search%')))"""
+IDLE_SECONDS = 1800
+MIN_TURNS = 5  # fewer turns with a lookup say nothing about a model
 _SUMMARY_FIELDS = ("context_to_remember", "memory_keywords", "sop_workflows", "effective_operations",
                    "pitfalls_and_fixes", "wasted_actions", "bottlenecks", "efficiency_tip", "efficiency_score")
 
@@ -105,21 +109,83 @@ def _store(entries: list[dict]) -> dict:
     }
 
 
-def _recall(conn) -> dict:
-    """Explicit lookups: the agent asked memory a question during a session."""
-    row = conn.execute(f"""SELECT COUNT(*), COUNT(DISTINCT tc.session_id), MAX(tc.ts)
-                           FROM tool_calls tc WHERE {_RECALL_SQL}""").fetchone()
-    monthly = [dict(r) for r in conn.execute(f"""
-        SELECT strftime('%Y-%m', tc.ts, 'localtime') AS month, COUNT(*) AS calls,
-               COUNT(DISTINCT tc.session_id) AS sessions
-        FROM tool_calls tc WHERE {_RECALL_SQL} AND tc.ts != '' GROUP BY 1 ORDER BY 1""")]
-    recent = [dict(r) for r in conn.execute(f"""
-        SELECT tc.session_id, s.project, tc.tool, tc.ts,
-               SUBSTR(COALESCE(CASE WHEN json_valid(tc.args) THEN COALESCE(
-                   json_extract(tc.args, '$.query'), json_extract(tc.args, '$.command')) END, tc.args), 1, 240) AS args
-        FROM tool_calls tc LEFT JOIN sessions s ON s.id = tc.session_id
-        WHERE {_RECALL_SQL} ORDER BY tc.ts DESC LIMIT 15""")]
-    return {"calls": row[0], "sessions": row[1], "last": row[2], "monthly": monthly, "recent": recent}
+def _recall(conn, ran: tuple[str, ...] = ()) -> dict:
+    """Explicit lookups: the agent asked memory a question during a session. Sessions in `ran`, run by a script, stay out."""
+    out = "s.id NOT IN (SELECT value FROM json_each(?))"
+    rows = [dict(r) for r in register(conn).execute(f"""
+        SELECT tc.id, tc.session_id, s.project, {MODEL_SQL} AS model, tc.tool, tc.ts, tc.args, tc.result
+        FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
+        WHERE {LOOKUP_SQL} AND {out} ORDER BY tc.ts DESC""", (json.dumps(ran),))]
+    months: dict[str, list] = {}
+    for r in rows:
+        asked = questions(r["tool"], r.pop("args"))
+        r["args"], r["answer"] = "; ".join(asked)[:240], answer(r.pop("result"))
+        if r["ts"]:
+            day = datetime.fromisoformat(r["ts"].replace("Z", "+00:00")).astimezone()
+            months.setdefault(day.strftime("%Y-%m"), []).append(r["session_id"])
+    turns = _turns(conn, rows, ran)
+    for r in rows:
+        r.pop("id")
+    known = [r for r in rows if r["answer"] != "unknown"]
+    found = [r for r in known if r["answer"] == "found"]
+    return {
+        "calls": len(rows), "sessions": len({r["session_id"] for r in rows}), "last": rows[0]["ts"] if rows else None,
+        "of": conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {out}", (json.dumps(ran),)).fetchone()[0],
+        "monthly": [{"month": m, "calls": len(ids), "sessions": len(set(ids))} for m, ids in sorted(months.items())],
+        "found": len(found), "nothing": len(known) - len(found), "unknown": len(rows) - len(known),
+        "enough": sum(r["opened"] == 0 for r in found),
+        "missed": [r for r in known if r["answer"] == "nothing"][:40], "recent": rows[:15], "turns": turns,
+    }
+
+
+def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
+    """Turns with and without a lookup, by model. Sets `opened` on each lookup: the files read or searched after it in its turn.
+
+    A turn is a prompt the user wrote and all that follows until the next one.
+    Gaps over 30 minutes are idle time, as in the active minutes of a session.
+    """
+    events = conn.execute(f"""
+        SELECT s.id, {MODEL_SQL} AS model, e.seq, e.prompt, e.call, e.at FROM sessions s JOIN (
+            SELECT session_id, seq, {PROMPT_SQL} AS prompt, NULL AS call, unixepoch(ts) AS at FROM messages m
+            UNION ALL SELECT session_id, seq_before, 0, id, unixepoch(ts) FROM tool_calls) e ON e.session_id = s.id
+        WHERE s.id NOT IN (SELECT value FROM json_each(?)) ORDER BY s.id, e.seq, e.call""", (json.dumps(ran),))
+    asked = {r["id"]: r for r in lookups}
+    groups: dict[str, dict[bool, list]] = {}
+    turn: dict = {}
+    in_turn_of: dict[int, list[dict]] = {}  # a call after a lookup -> the lookups before it in the turn
+
+    def close() -> None:
+        if turn.get("calls"):  # a reply without a call is talk; memory could not have saved anything
+            groups.setdefault(turn["model"], {True: [], False: []})[bool(turn["asked"])].append((turn["seconds"], turn["calls"]))
+
+    session = None
+    for e in events:
+        if e["id"] != session or e["prompt"]:
+            close()
+            session = e["id"]
+            turn = {"model": e["model"], "seconds": 0, "calls": 0, "asked": [], "at": e["at"]}
+        if e["at"] and turn["at"] and 0 < e["at"] - turn["at"] <= IDLE_SECONDS:
+            turn["seconds"] += e["at"] - turn["at"]
+        turn["at"] = e["at"] or turn["at"]
+        if e["call"]:
+            turn["calls"] += 1
+            if turn["asked"]:
+                in_turn_of[e["call"]] = list(turn["asked"])
+            if e["call"] in asked:
+                turn["asked"].append(asked[e["call"]])
+    close()
+
+    for r in lookups:
+        r["opened"] = 0
+    for c in conn.execute("SELECT id, tool, args FROM tool_calls WHERE id IN (SELECT value FROM json_each(?))",
+                          (json.dumps(list(in_turn_of)),)):
+        if opens_file(c["tool"], c["args"]):
+            for r in in_turn_of[c["id"]]:
+                r["opened"] += 1
+    return [{"model": model, "asked": asked_, "turns": len(t), "minutes": round(median(s for s, _ in t) / 60, 1),
+             "calls": median(c for _, c in t)}
+            for model, g in sorted(groups.items(), key=lambda x: -len(x[1][True])) if model != "unknown" and len(g[True]) >= MIN_TURNS and g[False]
+            for asked_, t in g.items()]
 
 
 def _feature_notes(memory_dir: Path, home: Path) -> dict:
@@ -196,10 +262,15 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
             text = f"All {cap['sessions']} sessions whose lessons were to be captured got through"
             text += f", {failed} of them after a failed attempt." if failed else "."
         v.append({"tone": "bad" if lost else "good", "text": text})
-    tone = "bad" if recall["sessions"] <= max(2, sessions // 20) else "good"
+    tone = "bad" if recall["sessions"] <= max(2, recall["of"] // 20) else "good"
     last = (recall["last"] or "")[:10] or "never"
-    v.append({"tone": tone, "text": f"Agents looked memory up in {recall['sessions']} of {sessions} sessions "
+    v.append({"tone": tone, "text": f"Agents looked memory up in {recall['sessions']} of {recall['of']} sessions "
                                     f"({recall['calls']} lookups; most recent {last})."})
+    known = recall["found"] + recall["nothing"]
+    if known:
+        v.append({"tone": "good" if recall["found"] >= known / 2 else "bad",
+                  "text": f"Memory returned something for {recall['found']} of {known} lookups. "
+                          f"After {recall['enough']} of these the agent opened no file in that turn."})
     notes = inject["notes"]
     if notes["off"]:
         v.append({"tone": "warn", "text": "Handing notes to new sessions is switched off."})
@@ -215,14 +286,15 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
     return v
 
 
-def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str | Path | None = None) -> dict:
+def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str | Path | None = None,
+               ran: tuple[str, ...] = ()) -> dict:
     memory_dir = Path(memory_dir) if memory_dir else Path.home() / ".coworker" / "memory"
     home = Path(home) if home else Path.home()
     cap = _capture(memory_dir)
     inject = _inject(memory_dir, home)
     conn = get_db()
     try:
-        recall = _recall(conn)
+        recall = _recall(conn, ran)
         summ = _summaries(conn)
         sessions = summ["sessions"]
     finally:

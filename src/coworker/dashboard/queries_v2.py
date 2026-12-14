@@ -19,6 +19,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..analytics.db import get_db
+from ..analytics.lookups import LOOKUP_SQL, register
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 from ..analytics.scripted import by_script
 from .resume import commands
@@ -260,8 +261,7 @@ FEATURES = [
     ("scheduling", "Background and scheduled work", "Loops, wake-ups, cron jobs, monitors",
      "tc.tool IN ('ScheduleWakeup', 'CronCreate', 'Monitor', 'Yield')"),
     ("memory", "Memory recall", "Look up lessons from past sessions",
-     "(tc.tool LIKE 'mcp__memory%' OR tc.tool LIKE 'memory-graph_%' OR (tc.tool = 'Bash' AND "
-     "(tc.args LIKE '%coworker memory query%' OR tc.args LIKE '%coworker memory search%')))"),
+     LOOKUP_SQL),
     ("worktrees", "Git worktrees", "Isolated checkouts for parallel work",
      "(tc.tool IN ('EnterWorktree', 'ExitWorktree') OR (tc.tool = 'Bash' AND tc.args LIKE '%git worktree add%'))"),
 ]
@@ -270,7 +270,7 @@ _FEATURE_SQL = {key: pred for key, _, _, pred in FEATURES}
 
 def adoption(f: Filters) -> dict:
     w, p = f.where()
-    conn = get_db()
+    conn = register(get_db())
     try:
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         out = []
@@ -297,7 +297,7 @@ def adoption_sessions(key: str, f: Filters, limit: int = 40) -> list[dict]:
     if pred is None:
         return []
     w, p = f.where()
-    conn = get_db()
+    conn = register(get_db())
     try:
         return _rows(conn, f"""
             SELECT s.id, s.project, s.ide, {MODEL_SQL} AS model, s.created_at, COUNT(*) AS calls

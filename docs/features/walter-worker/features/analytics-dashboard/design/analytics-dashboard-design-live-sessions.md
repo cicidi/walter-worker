@@ -334,6 +334,23 @@ The bars of every page take the color of their tone again: green, red, and yello
 
 Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
 
+## DSGN-CW — Whether asking memory helps
+
+The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §9 let the model that writes the lessons report this into the table `graph_queries`; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.
+
+| Figure | Rule |
+|---|---|
+| A lookup | A call of a memory tool, or a command line that runs `coworker memory search` or `query`. A script or a help text that only mentions the command is none: 27 of 177 were none on 2026-12-14. The rules are in `analytics/lookups.py`, and the Tools page uses them too |
+| Found, nothing | Read from the answer. The importer keeps the result of a lookup, up to 30,000 characters, and of no other call that worked. Found means that something came back; nobody judges whether it fitted the question, and the page says so. Where the transcript is gone, the answer is "not recorded" and counts for neither |
+| Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
+| No answer | The questions memory had nothing for, with the number of files opened after each. A row opens its session |
+| A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
+| With and without a lookup | The median time and tool calls of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
+
+Sessions a script ran stay out (DSGN-CS). In a session, each prompt shows how long it was worked on, by the same rule. `GET /api/v2/memory-roi` gives this under `recall`, and `/api/sessions/{id}/timeline` gives `seconds` with each prompt.
+
+Not built: the tokens of a turn, because the database holds tokens only for a whole session; and a check whether the graph could have answered what the agent then looked up in files. This implements PRD-CX.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -354,3 +371,4 @@ Names come from documents and sessions, which anyone can have written. They reac
 | 0.14 | 2026-12-14 | DSGN-CV added: the knowledge graph |
 | 0.15 | 2026-12-14 | DSGN-CV: a point names its sessions |
 | 0.16 | 2026-12-14 | DSGN-CV: the date of the code |
+| 0.17 | 2026-12-14 | DSGN-CW added: whether asking memory helps; the time of a prompt |

@@ -47,20 +47,40 @@ function storeSection(s, error) {
     note(u.caveat));
 }
 
-function recallSection(r, sessions) {
-  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or `coworker memory search`.",
-    finding(r.sessions > sessions / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} sessions. The most recent was ${fmt.ago(r.last)}.`),
+const ANSWER = { found: ["found", "green"], nothing: ["nothing", "accent"], unknown: ["not recorded", null] };
+const LOOKUP_COLS = [
+  { key: "ts", label: "When", render: (x) => fmt.date(x.ts), width: "9.5rem" },
+  { key: "project", label: "Project" },
+  { key: "args", label: "Asked", render: (x) => h("span", { class: "clip" }, x.args) },
+  { key: "answer", label: "Answer", render: (x) => pill(...ANSWER[x.answer]) },
+  { key: "opened", label: "Files opened after", num: true, render: (x) => fmt.n(x.opened) },
+];
+
+function recallSection(r) {
+  const open = { expand: (x) => sessionDetail({ id: x.session_id }) };
+  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or on the command line. Found means that something came back, not that it fitted the question. Sessions a script ran are left out.",
+    finding(r.sessions > r.of / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} of ${fmt.n(r.of)} sessions. The most recent was ${fmt.ago(r.last)}.`),
+    r.calls ? ledger([
+      { label: "Found something", value: fmt.n(r.found) },
+      { label: "And that was enough", value: fmt.n(r.enough), sub: "no file opened after it in that turn" },
+      { label: "Found nothing", value: fmt.n(r.nothing) },
+      { label: "Answer not recorded", value: fmt.n(r.unknown) },
+    ]) : null,
     r.monthly.length ? [h("h3", null, "Lookups per month"), columns(r.monthly.map((m) => ({ x: m.month, parts: [{ value: m.calls, tone: "blue" }] })), { every: 1, height: 80 })] : null,
-    r.recent.length ? [h("h3", null, "Most recent lookups"), table({
-      limit: 6,
-      cols: [
-        { key: "ts", label: "When", render: (x) => fmt.date(x.ts), width: "9.5rem" },
-        { key: "project", label: "Project" },
-        { key: "tool", label: "Through", render: (x) => pill(x.tool === "Bash" ? "command line" : "memory tool") },
-        { key: "args", label: "Asked", render: (x) => h("span", { class: "clip" }, x.args) },
-      ],
-      rows: r.recent, expand: (x) => sessionDetail({ id: x.session_id }),
-    })] : null);
+    r.missed.length ? [h("h3", null, "What memory had no answer for"), table({ limit: 6, cols: LOOKUP_COLS.filter((c) => c.key !== "answer"), rows: r.missed, ...open })] : null,
+    r.turns.length ? [h("h3", null, "Turns with and without a lookup"),
+      note("A turn is one prompt and the work that follows it. Turns without a tool call are left out, and so are models with fewer than five turns that asked memory. The two kinds of turn are different tasks, so a difference is not proof that memory saves time."),
+      table({
+        cols: [
+          { key: "model", label: "Model" },
+          { key: "asked", label: "Asked memory", render: (t) => t.asked ? "yes" : "no" },
+          { key: "turns", label: "Turns", num: true, render: (t) => fmt.n(t.turns) },
+          { key: "minutes", label: "Median time", num: true, render: (t) => fmt.ms(t.minutes * 60000) },
+          { key: "calls", label: "Median tool calls", num: true, render: (t) => fmt.n(t.calls) },
+        ],
+        rows: r.turns,
+      })] : null,
+    r.recent.length ? [h("h3", null, "Most recent lookups"), table({ limit: 6, cols: LOOKUP_COLS, rows: r.recent, ...open })] : null);
 }
 
 function injectSection(i) {
@@ -153,7 +173,6 @@ function graph() {
 
 export async function memoryPage() {
   const m = await api("v2/memory-roi");
-  const sessions = m.summaries.sessions;
   const ratio = m.store && m.recall.calls ? Math.round(m.store.total / m.recall.calls) : null;
   return h("div", null,
     pageHead("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in later sessions. Each stage is measured where it leaves a trace."),
@@ -162,7 +181,7 @@ export async function memoryPage() {
       ratio ? finding("plain", `About ${fmt.n(ratio)} lessons have been stored for every lookup.`) : null),
     h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel),
       note("Bar lengths use a square-root scale so the small stages stay visible.")),
-    captureSection(m.capture), storeSection(m.store, m.store_error), recallSection(m.recall, sessions),
+    captureSection(m.capture), storeSection(m.store, m.store_error), recallSection(m.recall),
     injectSection(m.inject), summariesSection(m.summaries), browser(m.store));
 }
 

@@ -84,7 +84,7 @@ export async function sessionDetail(row) {
     summaryBlock(at, summary),
     resumeLine(resume),
     prompts.length ? disclosure(`${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"} you wrote`, () =>
-      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
+      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts), p.seconds ? `, worked ${fmt.mins(p.seconds / 60)}` : null), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
     disclosure(`Full timeline, ${fmt.n(rows.length)} events`, () => table({
       limit: 60,
       cols: [

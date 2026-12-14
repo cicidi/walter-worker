@@ -257,6 +257,24 @@ class TestOtherPages:
         assert (checks["Tool call outcome known"]["covered"], checks["Tool call outcome known"]["total"]) == (7, 8)
 
 
+def test_a_prompt_says_how_long_it_was_worked_on(db, monkeypatch):
+    """Until the last event before the next prompt; a background task that ended an hour later is no work."""
+    from coworker.dashboard import queries
+
+    monkeypatch.setattr(queries, "get_db", db)
+    conn = db()
+    conn.execute("INSERT INTO sessions (id, ide, project, created_at) VALUES ('t', 'claude-code', 'alpha', '2026-12-01T10:00:00Z')")
+    conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('t', ?, ?, ?, ?)", [
+        (1, "user", "do it", "2026-12-01T10:00:00Z"), (2, "assistant", "On it.", "2026-12-01T10:03:00Z"),
+        (4, "user", "<task-notification>done</task-notification>", "2026-12-01T11:30:00Z"),
+        (5, "user", "thanks", "2026-12-01T11:40:00Z")])
+    conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, seq_before, ts) VALUES ('t', 't3', 'Edit', 3, '2026-12-01T10:05:00Z')")
+    conn.commit()
+    events = queries.query_session_timeline("t")
+    assert [(e["prompt"], e["seconds"]) for e in events if e["prompt"]] == [("do it", 300), ("thanks", 0)]
+    assert all("seconds" not in e for e in events if not e["prompt"])
+
+
 # ── Memory evidence ──────────────────────────────────────────────────────────
 
 class FakeMem0:
@@ -307,7 +325,35 @@ class TestMemoryRoi:
     def test_funnel_and_recall(self, db, memory_home):
         r = self.run(memory_home)
         assert [s["value"] for s in r["funnel"]] == [3, 2, 2, 1]
-        assert r["recall"]["calls"] == 1 and r["recall"]["recent"][0]["args"] == "coworker memory query retries"
+        assert r["recall"]["calls"] == 1 and r["recall"]["recent"][0]["args"] == "retries"
+
+    def test_what_followed_a_lookup(self, db, memory_home, monkeypatch):
+        """Found and enough, found and then read anyway, found nothing; a script's lookups stay out."""
+        monkeypatch.setattr(roi, "MIN_TURNS", 1)
+        conn = db()
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('d', 'claude-code', 'alpha', 'claude-x', '2026-12-01T10:00:00Z')")
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('script', 'claude-code', 'x', 'claude-x', '2026-12-01T10:00:00Z')")
+        for seq, minute in ((0, 0), (10, 10), (20, 20), (30, 59)):
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('d', ?, 'user', 'do it', ?)",
+                         (seq, f"2026-12-01T10:{minute:02}:00Z"))
+        ask = json.dumps({"command": "coworker memory search 'tabs'"})
+        for sid, seq, at, tool, args, result in (
+                ("d", 1, "10:01", "Bash", ask, "tabs (lesson, active)"), ("d", 2, "10:04", "Edit", "{}", None),
+                ("d", 11, "10:11", "Bash", ask, "tabs (lesson, active)"), ("d", 12, "10:12", "Read", "{}", None),
+                ("d", 21, "10:21", "Bash", ask, "No matching memories found."), ("d", 22, "10:58", "Grep", "{}", None),
+                ("d", 31, "11:05", "Edit", "{}", None),
+                ("script", 1, "10:01", "Bash", ask, "No matching memories found.")):
+            conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES (?,?,?,?,?,?,?)",
+                         (sid, f"{sid}{seq}", tool, args, result, seq, f"2026-12-01T{at}:00Z"))
+        conn.commit()
+        r = roi.memory_roi(mem0_client=FakeMem0([]), memory_dir=memory_home, home=memory_home, ran=("script",))
+        c = r["recall"]
+        assert (c["calls"], c["sessions"], c["of"]) == (4, 2, 4)
+        assert (c["found"], c["enough"], c["nothing"], c["unknown"]) == (2, 1, 1, 1)
+        assert [(m["args"], m["opened"]) for m in c["missed"]] == [("tabs", 1)]
+        turns = {(t["model"], t["asked"]): t for t in c["turns"]}
+        assert turns["claude-x", True]["turns"] == 3 and turns["claude-x", True]["minutes"] == 2  # 4, 2, and 1: 37 idle minutes left out
+        assert "Memory returned something for 2 of 3 lookups." in " ".join(v["text"] for v in r["verdicts"])
 
     def test_a_placeholder_block_counts_as_no_lessons(self, db, memory_home):
         r = self.run(memory_home)

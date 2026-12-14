@@ -723,7 +723,7 @@ def api_v2_health():
 
 @app.get("/api/v2/memory-roi")
 def api_v2_memory_roi():
-    return queries_memory_roi.memory_roi()
+    return queries_memory_roi.memory_roi(ran=queries_v2.ran_by_script())
 
 
 @app.get("/api/v2/memories")

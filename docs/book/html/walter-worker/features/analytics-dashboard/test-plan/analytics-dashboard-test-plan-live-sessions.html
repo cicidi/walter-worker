@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -407,6 +407,13 @@
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code>, <code>test_lessons_are_narrowed_by_their_state</code>, <code>test_the_heat_map_has_every_prompt_at_its_local_hour</code>, <code>test_a_closed_session_leaves_the_live_page_after_ten_minutes</code></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-EB"><a id="tst-eb"></a><a class="id-ref" href="#TST-EB">TST-EB</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a></td>
+<td>A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script&#x27;s lookups and idle time stay out. The page shows the questions without an answer and opens their session. A prompt shows how long it was worked on</td>
+<td><a href="../../../../../../../tests/python/test_lookups.py"><code>tests/python/test_lookups.py</code></a>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_answer_of_a_lookup_in_memory_is_kept</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_what_followed_a_lookup</code>, <code>test_a_prompt_says_how_long_it_was_worked_on</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_shows_its_stages_and_finds_a_lesson</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>Every function of the pages has a test (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -510,6 +517,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a></td>
 <td><a class="id-ref" href="#TST-DZ">TST-DZ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a></td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -596,6 +607,11 @@
 <td>0.16</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DZ">TST-DZ</a>: the date of the code</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EB">TST-EB</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

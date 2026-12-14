@@ -824,7 +824,10 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     go(page, board, "memory", "Is the memory work paying off?")
     assert figure(page, "Attempts").inner_text() == "2" and figure(page, "Lessons written").inner_text() == "4"
     expect(section(page, "what-is-stored")).to_contain_text("3 lessons from 1 sessions.")
-    expect(section(page, "recall")).to_contain_text("1 lookups in 1 sessions.")
+    expect(section(page, "recall")).to_contain_text("1 lookups in 1 of 19 sessions.")
+    assert figure(page, "Found nothing").inner_text() == "1" and figure(page, "Found something").inner_text() == "0"
+    row(section(page, "recall"), "retries").click()
+    expect(section(page, "recall").locator(".prompt-list")).to_be_visible()
     browse = section(page, "browse-the-lessons")
     expect(browse).to_contain_text("3 lessons match")
     browse.get_by_role("searchbox").fill("branch")

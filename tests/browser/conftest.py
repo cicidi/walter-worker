@@ -60,7 +60,7 @@ CALLS = [  # session, tool, arguments, result, failed (None: never recorded), ho
     ("alpha-1", "mcp__github__get_issue", {}, "{}", 0, 4),
     ("alpha-1", "mcp__pages__open", {}, "{}", 0, 2),
     ("alpha-2", "Skill", {"skill": "feature"}, "", 0, 2),
-    ("beta-1", "Bash", {"command": "coworker memory query retries"}, "", 0, 1),
+    ("beta-1", "Bash", {"command": "coworker memory query retries"}, "Shown: 0 + 0", 0, 1),
     ("beta-1", "WebFetch", {}, "HTTP 403", 1, 1),
     *[(f"old-{i}", "Skill", {"skill": "brainstorming"}, "", 0, 1) for i in range(16)],
 ]

@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Test Plan: live sessions
 
-This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CW of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CX of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as TST-G, refers to the entry file.
 
@@ -71,6 +71,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DY** | PRD-B | Only sessions that used a skill an agent wrote count as reuse, a skill nobody used adds nothing to the score, a decided draft does not wait, an active skill that is not installed is named, and a bar has the color of its tone | `tests/python/test_dashboard.py` `TestEvolutionCountsRealUse`; `tests/browser/test_pages.py` `test_evolution_tells_waiting_drafts_and_missing_skills`, `test_a_bar_has_the_color_of_its_tone` | pass 2026-12-14 |
 | **TST-DZ** | PRD-CW | The graph turns in space and does not take a drag for a click, counts its kinds, says of when the code is, lists what a point is linked to and the session it comes from, shows faded links on request, writes a name with a tag as text, and says when it is empty | `tests/browser/test_pages.py` `test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to`, `test_an_empty_graph_says_so` | pass 2026-12-14 |
 | **TST-EA** | PRD-B, PRD-L | The session history sorts by length and by tool calls, lessons are narrowed by state, the heat map holds every prompt at its local hour, and a closed session leaves the Live page after ten minutes | `tests/browser/test_pages.py` `test_the_history_lists_sorts_and_opens_sessions`, `test_lessons_are_narrowed_by_their_state`, `test_the_heat_map_has_every_prompt_at_its_local_hour`, `test_a_closed_session_leaves_the_live_page_after_ten_minutes` | pass 2026-12-14 |
+| **TST-EB** | PRD-CX | A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script's lookups and idle time stay out. The page shows the questions without an answer and opens their session. A prompt shows how long it was worked on | `tests/python/test_lookups.py`; `tests/python/test_auto_import.py` `test_the_answer_of_a_lookup_in_memory_is_kept`; `tests/python/test_dashboard_v2.py` `test_what_followed_a_lookup`, `test_a_prompt_says_how_long_it_was_worked_on`; `tests/browser/test_pages.py` `test_memory_shows_its_stages_and_finds_a_lesson` | pass 2026-12-14 |
 
 Every function of the pages has a test (ARD-CH).
 
@@ -109,6 +110,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CU | TST-DM, TST-DN |
 | PRD-CV | TST-DP, TST-DQ |
 | PRD-CW | TST-DZ |
+| PRD-CX | TST-EB |
 
 ## Change Log
 
@@ -130,3 +132,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.14 | 2026-12-14 | TST-DZ and TST-EA added; no function is left without a test |
 | 0.15 | 2026-12-14 | TST-DZ: the session of a point |
 | 0.16 | 2026-12-14 | TST-DZ: the date of the code |
+| 0.17 | 2026-12-14 | TST-EB added |
