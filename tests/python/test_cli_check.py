@@ -117,9 +117,13 @@ def _db(home, stored_epoch, monkeypatch):
     monkeypatch.delenv("COWORKER_ANALYTICS_DB", raising=False)
 
 
-def _transcript(home, epoch):
-    t = _write(home / ".claude" / "projects" / "p" / "s.jsonl", "{}\n")
-    os.utime(t, (epoch, epoch))
+def _transcript(home, replied, finished=True, entrypoint="cli", touched=None):
+    at = datetime.fromtimestamp(replied, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    lines = [{"type": "assistant", "timestamp": at, "entrypoint": entrypoint, "message": {"content": [{"type": "text", "text": "Done."}]}}]
+    if finished:
+        lines.append({"type": "system", "subtype": "turn_duration", "timestamp": at, "entrypoint": entrypoint})
+    t = _write(home / ".claude" / "projects" / "p" / "s.jsonl", "".join(json.dumps(line, separators=(",", ":")) + "\n" for line in lines))
+    os.utime(t, (touched or time.time(),) * 2)
 
 
 def test_session_data_is_skipped_without_transcripts(tmp_path):
@@ -134,10 +138,20 @@ def test_session_data_passes_after_days_without_a_session(tmp_path, monkeypatch)
     assert cc.check_session_data(tmp_path)[0]
 
 
-def test_session_data_fails_when_transcripts_run_ahead_of_the_database(tmp_path, monkeypatch):
+def test_session_data_passes_when_nothing_was_finished_since(tmp_path, monkeypatch):
+    """Every failure of December was false: a session opened after a break, a reply still running, a script without hooks."""
     now = time.time()
-    _transcript(tmp_path, now)
-    _db(tmp_path, now - 5 * 3600, monkeypatch)
+    _db(tmp_path, now - 9 * 3600, monkeypatch)
+    for case in ({"replied": now - 9 * 3600 - 1}, {"replied": now - 5 * 3600, "finished": False},
+                 {"replied": now - 5 * 3600, "entrypoint": "sdk-cli"}, {"replied": now - 60}):
+        _transcript(tmp_path, **case)
+        assert cc.check_session_data(tmp_path)[0], case
+
+
+def test_session_data_fails_when_a_finished_reply_is_not_stored(tmp_path, monkeypatch):
+    now = time.time()
+    _transcript(tmp_path, now - 5 * 3600)
+    _db(tmp_path, now - 9 * 3600, monkeypatch)
     ok, detail = cc.check_session_data(tmp_path)
     assert not ok and "5 hours" in detail
 

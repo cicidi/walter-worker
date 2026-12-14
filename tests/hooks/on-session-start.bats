@@ -204,8 +204,14 @@ _notes() {  # _notes <feature> <lines...>
 
 # ── the scheduled harness check ──────────────────────────────────────────────
 
+_up_for() {  # how long the machine has been on, in seconds
+  export COWORKER_UPTIME_FILE="$HOME/uptime"
+  echo "$1.00 1.00" > "$COWORKER_UPTIME_FILE"
+}
+
 _result() {  # _result <file> <age in seconds> <json body without ts/time>
   mkdir -p "$HOME/.coworker/status"
+  _up_for "${UP:-900000}"
   python3 -c "
 import json, sys, time
 body = json.loads(sys.argv[3])
@@ -248,6 +254,13 @@ _system() {
   _result harness-check.json 10800 '{"ok": true, "checks": []}'
   _run_hook "$PROJ"
   [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+  [ -z "$(_system)" ]
+}
+
+@test "a machine that was off is no harness check that stopped, and an old result is not news" {
+  UP=600 _result harness-check.json 400000 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
   [ -z "$(_system)" ]
 }
 
