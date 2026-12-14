@@ -17,6 +17,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-CK | 2026-12-14 | The tiles on a session's row open the local Markdown files, the rule files included, and not the HTML pages. |
 | ARD-CJ | 2026-12-14 | A session's row shows its files as tiles with a color and a sign for each kind: the rule files first, then the spec documents with their lines, and the progress of tasks and tests last. The tmux place is said as "screen 1", "screen 2". |
 | ARD-CI | 2026-12-13 | The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit. |
 | ARD-CH | 2026-12-13 | Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery. |
@@ -29,6 +30,12 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
 
 ## Evidence Appendix
+
+### ARD-CK
+
+Most changes are made in Markdown, and the HTML is built later or not at all, so a link to the HTML shows an old text or nothing. This changes ARD-CE only for the files; the feature's name still links to the spec pages.
+
+Rejected: a `file://` link, which a browser does not open from a page that came over `http://`. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CR.
 
 ### ARD-CJ
 
@@ -97,3 +104,4 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 | 0.1 | 2026-12-13 | Created with ARD-CA to ARD-CG |
 | 0.2 | 2026-12-13 | Added ARD-CH and ARD-CI |
 | 0.3 | 2026-12-14 | Added ARD-CJ |
+| 0.4 | 2026-12-14 | Added ARD-CK |

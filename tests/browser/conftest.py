@@ -158,7 +158,7 @@ def _fill_checkout(repo: Path) -> None:
         page = repo / "docs/book/html/search" / kind / f"search-{kind}.html"
         page.parent.mkdir(parents=True)
         page.write_text(f"<html><body><h1>search {kind}</h1></body></html>")
-    (repo / "CLAUDE.md").write_text("one\ntwo\nthree\n")
+    (repo / "CLAUDE.md").write_text("# Rules\ntwo\nthree\n")
     (repo / ".git").mkdir()
 
 

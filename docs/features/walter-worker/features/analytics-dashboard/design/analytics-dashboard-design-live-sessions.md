@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CU in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CV in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
@@ -163,11 +163,11 @@ A research feature has no such tasks or tests; its stage is "research". This imp
 
 ## DSGN-CK — The link to the spec pages
 
-The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The document counts on the row link to that document's page. The pages at `/specs/` stay as they are: they show each project's main checkout.
+The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
 
 A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
-When a document was changed after its page was built, the row says "pages out of date". A checkout with no built pages gives the name without a link. This implements PRD-CO and the last part of PRD-CP.
+When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
 
 ## DSGN-CL — What the SDD skills write
 
@@ -242,7 +242,7 @@ A browser test starts the real server on a free port with a database, a home fol
 
 ## DSGN-CQ — Files as tiles, progress as bars
 
-A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and links to the document's page.
+A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
 
 | Kind of file | Color | Sign |
 |---|---|---|
@@ -257,6 +257,14 @@ How a file stands is shown by the edge of its tile and not by its color. A full 
 
 Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
 
+## DSGN-CR — The tiles open the files on the disk
+
+A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.md`, `CLAUDE.local.md`, and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+
+A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
+
+The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -264,3 +272,4 @@ Each bar has one stretch for each state, as long as its share: green for done or
 | 0.1 | 2026-12-13 | Created with DSGN-CA to DSGN-CO |
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
+| 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |

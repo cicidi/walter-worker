@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Test Plan: live sessions
 
-This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CU of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CV of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as TST-G, refers to the entry file.
 
@@ -60,6 +60,8 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DM** | PRD-CU | The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot | `tests/browser/test_pages.py` `test_each_file_is_a_tile_of_its_own_look` | pass 2026-12-14 |
 | **TST-DN** | PRD-CM, PRD-CU | Each bar has a stretch for each state, as long as its share | `tests/browser/test_pages.py` `test_the_bar_has_a_stretch_for_each_state` | pass 2026-12-14 |
 | **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
+| **TST-DP** | PRD-CV | Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing | `tests/browser/test_pages.py` `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-14 |
+| **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -96,6 +98,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CS | TST-CS, TST-DF |
 | PRD-CT | TST-CT to TST-DJ |
 | PRD-CU | TST-DM, TST-DN |
+| PRD-CV | TST-DP, TST-DQ |
 
 ## Change Log
 
@@ -104,3 +107,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.1 | 2026-12-13 | Created with TST-CA to TST-CS |
 | 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |
 | 0.3 | 2026-12-14 | TST-DM to TST-DO added; TST-DA reworded (ARD-CJ) |
+| 0.4 | 2026-12-14 | TST-DP and TST-DQ added (ARD-CK) |

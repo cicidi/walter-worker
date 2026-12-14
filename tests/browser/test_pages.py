@@ -1,4 +1,4 @@
-"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DO).
+"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DP).
 
 A test looks at what the page shows and at what a click changes, not at the
 page's source. The figures expected here are counted by hand from the data in
@@ -10,7 +10,9 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import sqlite3
+from pathlib import Path
 
 import pytest
 from playwright.sync_api import expect
@@ -161,8 +163,9 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     spec.get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
-    expect(page.locator("h1")).to_have_text("search test-plan")
+    with page.expect_popup() as opened:
+        item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
+    expect(opened.value.locator("h1")).to_have_text("Tests")
 
 
 def test_what_has_no_mark_is_not_shown_as_undone(page, board):
@@ -199,6 +202,23 @@ def test_each_file_is_a_tile_of_its_own_look(page, board):
     assert len(set(looks)) == len(set(colors)) == 5
     tops = [spec.locator(s).first.bounding_box()["y"] for s in (".tiles-rules", ".tiles-five", ".chips", ".quest")]
     assert tops == sorted(tops)
+
+
+def test_each_tile_opens_the_file_on_the_disk(page, board):
+    """The Markdown file itself, also for the rule files and before any page is built (DSGN-CR)."""
+    shutil.rmtree(board.repo / "docs/book")
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    tiles = item(page, "first").locator("a.tile")
+    expect(tiles).to_have_count(6)  # all but CLAUDE.local.md, which does not exist
+    for tile in tiles.all():
+        path = tile.get_attribute("title").split("\n")[0]
+        with page.expect_popup() as opened:
+            tile.click()
+        expect(opened.value.locator("header code")).to_have_text(path)
+        first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
+        expect(opened.value.locator("h1")).to_have_text(first.lstrip("# "))
+        opened.value.close()
 
 
 def test_the_bar_has_a_stretch_for_each_state(page, board):
