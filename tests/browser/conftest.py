@@ -188,6 +188,7 @@ def board(tmp_path, monkeypatch):
     from coworker.dashboard import app as dashboard
     from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
     from coworker.analytics import scripted
+    from coworker.memory import storage
     from coworker.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"
@@ -207,6 +208,7 @@ def board(tmp_path, monkeypatch):
             monkeypatch.setattr(module, "get_db", connect)
     lessons = Lessons()
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: lessons))
+    monkeypatch.setattr(storage, "GRAPH_PATH", home / ".coworker" / "memory" / "graph.json")  # fixed at import
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("COWORKER_RULES_FILE", str(home / ".coworker" / "rules.yaml"))
     monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path / "web"))

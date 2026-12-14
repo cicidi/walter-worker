@@ -13,6 +13,7 @@ import re
 import shutil
 import sqlite3
 import time
+from datetime import datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -173,6 +174,18 @@ def test_the_overview_shows_the_recorded_figures(page, board):
     expect(latest).to_contain_text("Fix the login bug in the auth module please")
     expect(latest).to_contain_text('<img src=x onerror="window.broken=1">')  # shown as text
     assert page.evaluate("window.broken") is None
+
+
+def test_the_heat_map_has_every_prompt_at_its_local_hour(page, board):
+    go(page, board)
+    cells = dict(title.split(":00, ") for title in page.locator(".heat-cell").evaluate_all("(all) => all.map((c) => c.title)"))
+    assert len(cells) == 7 * 24
+    counts = {at: int(text.split()[0]) for at, text in cells.items()}
+    assert sum(counts.values()) == int(figure(page, "Prompts").inner_text().split()[0])
+    with sqlite3.connect(board.database) as conn:
+        when = conn.execute("SELECT ts FROM messages WHERE session_id = 'beta-1'").fetchone()[0]
+    local = datetime.fromisoformat(when.replace("Z", "+00:00")).astimezone()
+    assert counts[local.strftime("%a %H")] >= 3
 
 
 def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
@@ -476,6 +489,16 @@ def test_the_view_by_state_holds_the_same_sessions_and_is_kept(page, board):
     expect(item(page, "rests").locator("[data-live=state]")).to_contain_text("closed")
 
 
+def test_a_closed_session_leaves_the_live_page_after_ten_minutes(page, board):
+    now = int(time.time())
+    for name, gone in (("just-gone", 60), ("long-gone", 700)):
+        board.live.put(name, "ended", since=now - gone, last=now - gone)
+        board.live.close(name)
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(1)
+    expect(page.locator(".live-item [data-live=state]")).to_contain_text("closed")
+
+
 def test_no_running_session_is_said(page, board):
     go(page, board, "live")
     expect(page.get_by_text("No session is running.")).to_be_visible()
@@ -494,6 +517,10 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     expect(table.locator(".session-name")).to_have_count(1)  # nobody named the others
     page.get_by_role("button", name="Highest cost").click()
     expect(page.locator("#main tbody tr").first).to_contain_text("$1.50")
+    page.get_by_role("button", name="Longest").click()
+    expect(page.locator("#main tbody tr").first).to_contain_text("1 h 30 m")
+    page.get_by_role("button", name="Most tool calls").click()
+    expect(page.locator("#main tbody tr").first).to_contain_text("Fix the login bug")
     page.get_by_role("button", name="Most failures").click()
     first = page.locator("#main tbody tr").first
     expect(first).to_contain_text("Fix the login bug")
@@ -810,6 +837,17 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     expect(browse).to_contain_text("close the file after a read")
 
 
+def test_lessons_are_narrowed_by_their_state(page, board):
+    first, *rest = board.lessons.rows
+    board.lessons.rows = [{**first, "metadata": {**first["metadata"], "state": "stale"}}, *rest]
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    browse.get_by_label("State").select_option("stale")
+    expect(browse.locator("tbody tr:not(.detail)")).to_have_count(1)
+    expect(browse).to_contain_text("retry a request three times")
+
+
 def test_memory_says_what_a_new_session_is_handed(page, board):
     features = board.home / ".coworker" / "features"
     features.mkdir(exist_ok=True)
@@ -858,6 +896,58 @@ def test_evolution_tells_waiting_drafts_and_missing_skills(page, board):
     drafts.get_by_role("button", name="1 more expired after 30 days without a decision").click()
     expect(drafts).to_contain_text("What draft-drop does")
     expect(section(page, "skills")).to_contain_text("1 active skills are not installed in Claude Code")
+
+
+def put_graph(board):
+    def link(source, target, relation, weight):
+        return {"source": source, "target": target, "relation": relation, "base_weight": weight,
+                "confidence": "INFERRED", "confidence_score": weight, "provenance": "capture", "source_file": "s"}
+
+    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0", "nodes": [
+        {"id": "a", "type": "code", "provenance": "graphify", "label": "<img src=x onerror='window.broken=1'> pay.py", "source_file": "src/pay.py"},
+        {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session"},
+        {"id": "c", "type": "decision_point", "provenance": "capture", "label": "Refund twice"}],
+        "links": [link("b", "a", "modifies", 0.9), link("b", "c", "discusses", 0.1)]}))
+
+
+def test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to(page, board):
+    """It was flat, numbered its groups, and wrote labels into the page as HTML."""
+    put_graph(board)
+    go(page, board, "evolution", "Evolution")
+    page.get_by_role("button", name="Open the graph").click()
+    graph = page.locator("iframe.graph").content_frame
+    expect(graph.locator("#legend")).to_contain_text("3 points, 1 links")
+    expect(graph.locator("#legend")).to_contain_text("Decisions 1")
+    frame = next(f for f in page.frames if f.url.endswith("/graph.html"))
+    frame.wait_for_function("steps >= STEPS")
+    canvas = graph.locator("canvas")
+    canvas.scroll_into_view_if_needed()
+    page.wait_for_timeout(200)
+    flat = "nodes.map((n) => Math.hypot(n.x - W / 2, n.y - H / 2))"  # a turn in the plane would keep these
+    before, box = frame.evaluate(flat), canvas.bounding_box()
+    x, y = box["x"] + 60, box["y"] + 260
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 220, y + 30, steps=4)
+    page.mouse.up()
+    page.wait_for_timeout(200)
+    assert max(abs(a - b) for a, b in zip(before, frame.evaluate(flat))) > 5
+    expect(graph.locator("#panel h2")).to_have_count(0)  # to turn is not to click
+
+    at = frame.evaluate("(() => { const n = nodes.find((n) => n.type === 'session'); return [n.x, n.y]; })()")
+    canvas.click(position={"x": at[0], "y": at[1]})
+    expect(graph.locator("#panel h2")).to_have_text("The refund session")
+    expect(graph.locator("#panel button")).to_have_count(1)
+    graph.get_by_label("Show 1 links that faded with time").check()
+    expect(graph.locator("#panel button")).to_have_count(2)
+    graph.get_by_role("button", name="pay.py").click()
+    expect(graph.locator("#panel h2")).to_have_text("<img src=x onerror='window.broken=1'> pay.py")
+    assert frame.evaluate("window.broken") is None
+
+
+def test_an_empty_graph_says_so(page, board):
+    page.goto(f"{board.url}/graph.html")
+    expect(page.locator("#panel")).to_contain_text("The graph is empty.")
 
 
 def test_a_bar_has_the_color_of_its_tone(page, board):

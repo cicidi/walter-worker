@@ -9,7 +9,7 @@ last_verified: 2026-12-14
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CV in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CW in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
@@ -320,6 +320,20 @@ A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code sessio
 
 The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
 
+## DSGN-CV — The knowledge graph
+
+`graph.html` draws `GET /api/graph` on a canvas, without a library. The Evolution page opens it in a frame.
+
+| Part | Rule |
+|---|---|
+| Points | All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it |
+| Color | By kind: code, document, session, decision, concept, as the [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §7.2 asks. The legend counts each kind |
+| Names | The points with the most links are named. A name that would lie on another is left out; zooming in shows more |
+| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn |
+| Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
+
+Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -337,3 +351,4 @@ The bars of every page take the color of their tone again: green, red, and yello
 | 0.11 | 2026-12-14 | DSGN-CT added: the verdicts of the Memory page |
 | 0.12 | 2026-12-14 | DSGN-CO: skills never used, average time without missing values, folders on the Files page |
 | 0.13 | 2026-12-14 | DSGN-CU added: what the Evolution page counts |
+| 0.14 | 2026-12-14 | DSGN-CV added: the knowledge graph |

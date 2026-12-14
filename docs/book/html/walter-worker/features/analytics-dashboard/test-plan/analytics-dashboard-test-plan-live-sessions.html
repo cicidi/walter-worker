@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -393,8 +393,22 @@
 <td><a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>TestEvolutionCountsRealUse</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_evolution_tells_waiting_drafts_and_missing_skills</code>, <code>test_a_bar_has_the_color_of_its_tone</code></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-DZ"><a id="tst-dz"></a><a class="id-ref" href="#TST-DZ">TST-DZ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a></td>
+<td>The graph turns in space and does not take a drag for a click, counts its kinds, lists what a point is linked to, shows faded links on request, writes a name with a tag as text, and says when it is empty</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to</code>, <code>test_an_empty_graph_says_so</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-EA"><a id="tst-ea"></a><a class="id-ref" href="#TST-EA">TST-EA</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-L">PRD-L</a></td>
+<td>The session history sorts by length and by tool calls, lessons are narrowed by state, the heat map holds every prompt at its local hour, and a closed session leaves the Live page after ten minutes</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code>, <code>test_lessons_are_narrowed_by_their_state</code>, <code>test_the_heat_map_has_every_prompt_at_its_local_hour</code>, <code>test_a_closed_session_leaves_the_live_page_after_ten_minutes</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
-<p>These functions have no test of their own yet: the knowledge graph page, &quot;Show more&quot; in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session&#x27;s ten minutes.</p>
+<p>Every function of the pages has a test (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> first, because the page shows what the hooks record. Then run <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a>, <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a>, and <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>. Then run <code>tests/browser</code>, which needs Playwright and Chromium: <code>pip install -e &quot;.[test,browser-test]&quot;</code> and <code>playwright install chromium</code>. <a class="id-ref" href="#TST-DJ">TST-DJ</a> runs before a release, with <code>COWORKER_CHECK_DB</code> set to a copy of the database. The cases done by hand come last, on a dashboard that runs the new code.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -492,6 +506,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
 <td><a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a></td>
+<td><a class="id-ref" href="#TST-DZ">TST-DZ</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -563,6 +581,11 @@
 <td>0.13</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DY">TST-DY</a> added</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DZ">TST-DZ</a> and <a class="id-ref" href="#TST-EA">TST-EA</a> added; no function is left without a test</td>
 </tr>
 </tbody></table></div>
       </div>

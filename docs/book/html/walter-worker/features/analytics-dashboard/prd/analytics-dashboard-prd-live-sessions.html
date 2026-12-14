@@ -72,92 +72,96 @@
 <th>Requirement</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="PRD-CA"><a class="id-ref" href="#PRD-CA">PRD-CA</a></strong></td>
+<td><strong id="PRD-CA"><a id="prd-ca"></a><a class="id-ref" href="#PRD-CA">PRD-CA</a></strong></td>
 <td>The site has a home page with one entry for the specs and one for the dashboard. Every page has a link that leads back up.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CB"><a class="id-ref" href="#PRD-CB">PRD-CB</a></strong></td>
+<td><strong id="PRD-CB"><a id="prd-cb"></a><a class="id-ref" href="#PRD-CB">PRD-CB</a></strong></td>
 <td>The Live page shows the sessions that are running now and follows them without a reload. The table of all sessions is the Session history page. A session that opens, changes state, or closes is seen to move.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CC"><a class="id-ref" href="#PRD-CC">PRD-CC</a></strong></td>
+<td><strong id="PRD-CC"><a id="prd-cc"></a><a class="id-ref" href="#PRD-CC">PRD-CC</a></strong></td>
 <td>A running session is on the board, in a tmux window or not. A session that has exited leaves it within ten minutes. A session with no activity for 48 hours counts as exited.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CD"><a class="id-ref" href="#PRD-CD">PRD-CD</a></strong></td>
+<td><strong id="PRD-CD"><a id="prd-cd"></a><a class="id-ref" href="#PRD-CD">PRD-CD</a></strong></td>
 <td>Each running session on the board whose state is known has one of four states, shown as a colored label: idle (grey), working (blue), waiting for the user (yellow), and ready (green). Ready means that the work is finished or that only the user&#x27;s word is missing to commit it, to open or merge a pull request, or to review it.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CE"><a class="id-ref" href="#PRD-CE">PRD-CE</a></strong></td>
+<td><strong id="PRD-CE"><a id="prd-ce"></a><a class="id-ref" href="#PRD-CE">PRD-CE</a></strong></td>
 <td>The board has two views. One groups the sessions by project. The other has four columns, one per state, from left to right: idle, working, waiting, ready. The page remembers the view.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CF"><a class="id-ref" href="#PRD-CF">PRD-CF</a></strong></td>
+<td><strong id="PRD-CF"><a id="prd-cf"></a><a class="id-ref" href="#PRD-CF">PRD-CF</a></strong></td>
 <td>Each session on the board shows its name, its tmux window, how long it has been in its state, the turn it is on, its tool calls, and what it is doing now.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CG"><a class="id-ref" href="#PRD-CG">PRD-CG</a></strong></td>
+<td><strong id="PRD-CG"><a id="prd-cg"></a><a class="id-ref" href="#PRD-CG">PRD-CG</a></strong></td>
 <td>Each session shows what Claude said last and what the user said last, in two colors. A question is shown with the answers it offers.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CH"><a class="id-ref" href="#PRD-CH">PRD-CH</a></strong></td>
+<td><strong id="PRD-CH"><a id="prd-ch"></a><a class="id-ref" href="#PRD-CH">PRD-CH</a></strong></td>
 <td>The page sends nothing to a session. An answer is given in the session&#x27;s own terminal.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CI"><a class="id-ref" href="#PRD-CI">PRD-CI</a></strong></td>
+<td><strong id="PRD-CI"><a id="prd-ci"></a><a class="id-ref" href="#PRD-CI">PRD-CI</a></strong></td>
 <td>Each session shows how full its context is, as the percentage its own status line shows.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CJ"><a class="id-ref" href="#PRD-CJ">PRD-CJ</a></strong></td>
+<td><strong id="PRD-CJ"><a id="prd-cj"></a><a class="id-ref" href="#PRD-CJ">PRD-CJ</a></strong></td>
 <td>Each session names the feature it works on. The name is a link to that feature&#x27;s spec pages. A session that works on no feature with a spec says so.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CK"><a class="id-ref" href="#PRD-CK">PRD-CK</a></strong></td>
+<td><strong id="PRD-CK"><a id="prd-ck"></a><a class="id-ref" href="#PRD-CK">PRD-CK</a></strong></td>
 <td>Each session shows the number of lines of the <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and the <code>CLAUDE.local.md</code> of the checkout it works in.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CL"><a class="id-ref" href="#PRD-CL">PRD-CL</a></strong></td>
+<td><strong id="PRD-CL"><a id="prd-cl"></a><a class="id-ref" href="#PRD-CL">PRD-CL</a></strong></td>
 <td>For the session&#x27;s feature the page shows the number of lines of each spec document, the number of decisions, and the number of open questions, with how many of them are answered and how many block the work.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CM"><a class="id-ref" href="#PRD-CM">PRD-CM</a></strong></td>
+<td><strong id="PRD-CM"><a id="prd-cm"></a><a class="id-ref" href="#PRD-CM">PRD-CM</a></strong></td>
 <td>For the session&#x27;s feature the page shows how many tasks the implementation plan has and how many are done, and how many tests the test plan has, how many passed, and how many failed.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CN"><a class="id-ref" href="#PRD-CN">PRD-CN</a></strong></td>
+<td><strong id="PRD-CN"><a id="prd-cn"></a><a class="id-ref" href="#PRD-CN">PRD-CN</a></strong></td>
 <td>The page names the stage the feature has reached.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CO"><a class="id-ref" href="#PRD-CO">PRD-CO</a></strong></td>
+<td><strong id="PRD-CO"><a id="prd-co"></a><a class="id-ref" href="#PRD-CO">PRD-CO</a></strong></td>
 <td>Progress is read from the documents in the session&#x27;s own checkout, so unpublished and uncommitted work counts. When the published pages are older than the documents, the page says so.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CP"><a class="id-ref" href="#PRD-CP">PRD-CP</a></strong></td>
+<td><strong id="PRD-CP"><a id="prd-cp"></a><a class="id-ref" href="#PRD-CP">PRD-CP</a></strong></td>
 <td>The SDD skills keep the documents countable: the skill that finishes a task marks it done in the implementation plan, the skill that runs a test writes its result in the test plan, and the skill that publishes rebuilds the pages the page links to.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CQ"><a class="id-ref" href="#PRD-CQ">PRD-CQ</a></strong></td>
+<td><strong id="PRD-CQ"><a id="prd-cq"></a><a class="id-ref" href="#PRD-CQ">PRD-CQ</a></strong></td>
 <td>The site keeps the colors of the owner&#x27;s theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CR"><a class="id-ref" href="#PRD-CR">PRD-CR</a></strong></td>
+<td><strong id="PRD-CR"><a id="prd-cr"></a><a class="id-ref" href="#PRD-CR">PRD-CR</a></strong></td>
 <td>The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CS"><a class="id-ref" href="#PRD-CS">PRD-CS</a></strong></td>
+<td><strong id="PRD-CS"><a id="prd-cs"></a><a class="id-ref" href="#PRD-CS">PRD-CS</a></strong></td>
 <td>The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CT"><a class="id-ref" href="#PRD-CT">PRD-CT</a></strong></td>
+<td><strong id="PRD-CT"><a id="prd-ct"></a><a class="id-ref" href="#PRD-CT">PRD-CT</a></strong></td>
 <td>Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CU"><a class="id-ref" href="#PRD-CU">PRD-CU</a></strong></td>
+<td><strong id="PRD-CU"><a id="prd-cu"></a><a class="id-ref" href="#PRD-CU">PRD-CU</a></strong></td>
 <td>Each kind of file on a session&#x27;s row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last.</td>
 </tr>
 <tr>
-<td><strong id="PRD-CV"><a class="id-ref" href="#PRD-CV">PRD-CV</a></strong></td>
+<td><strong id="PRD-CV"><a id="prd-cv"></a><a class="id-ref" href="#PRD-CV">PRD-CV</a></strong></td>
 <td>Each file on a session&#x27;s row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file&#x27;s full path.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CW"><a id="prd-cw"></a><a class="id-ref" href="#PRD-CW">PRD-CW</a></strong></td>
+<td>The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to.</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -196,13 +200,18 @@
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#PRD-CV">PRD-CV</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CK">ARD-CK</a>)</td>
 </tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-CW">PRD-CW</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CM">ARD-CM</a>)</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../../../test-plan/ai-coworker-test-plan.html"><span class="label">Previous</span>walter-worker Test Plan</a><a class="next" href="analytics-dashboard-prd.html"><span class="label">Next</span>Analytics Dashboard — PRD</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

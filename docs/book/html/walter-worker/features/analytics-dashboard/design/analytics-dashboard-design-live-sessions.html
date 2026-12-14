@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--design-live-sessions-and-spec-progress">Analytics Dashboard — Design: live sessions and spec progress</h2>
-<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>, refers to the entry file.</p>
 <p>Which clause is built, and since when, is in the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a>. Terms used across walter-worker are in the <a href="../../../design/walter-worker-design.html#glossary">glossary</a>.</p>
 <h3 id="terms">Terms</h3>
@@ -595,6 +595,34 @@
 </tbody></table></div>
 <p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps (<a href="../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
 <p>The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
+<p><code>graph.html</code> draws <code>GET /api/graph</code> on a canvas, without a library. The Evolution page opens it in a frame.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part</th>
+<th>Rule</th>
+</tr></thead><tbody>
+<tr>
+<td>Points</td>
+<td>All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it</td>
+</tr>
+<tr>
+<td>Color</td>
+<td>By kind: code, document, session, decision, concept, as the <a href="../../../../self-evolving-agent/spec/memory-graph-spec.html">graph spec</a> §7.2 asks. The legend counts each kind</td>
+</tr>
+<tr>
+<td>Names</td>
+<td>The points with the most links are named. A name that would lie on another is left out; zooming in shows more</td>
+</tr>
+<tr>
+<td>A click</td>
+<td>Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn</td>
+</tr>
+<tr>
+<td>Weak links</td>
+<td>Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any</td>
+</tr>
+</tbody></table></div>
+<p>Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -665,6 +693,11 @@
 <td>0.13</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CU">DSGN-CU</a> added: what the Evolution page counts</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> added: the knowledge graph</td>
 </tr>
 </tbody></table></div>
       </div>

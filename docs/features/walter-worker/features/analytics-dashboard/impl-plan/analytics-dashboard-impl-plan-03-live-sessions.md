@@ -272,6 +272,16 @@ Verify: the tests of TST-DY pass.
 
 Status: done 2026-12-14
 
+## IMPL-CZ — The knowledge graph turns
+
+Draw the graph in space, color it by kind, name its main points, write names as text, and test the functions that had no browser test (DSGN-CV, ARD-CH).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DZ and TST-EA pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -289,3 +299,4 @@ Status: done 2026-12-14
 | 0.11 | 2026-12-14 | IMPL-CX added |
 | 0.12 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
 | 0.13 | 2026-12-14 | IMPL-CY added |
+| 0.14 | 2026-12-14 | IMPL-CZ added |

@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Test Plan: live sessions
 
-This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CV of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds the cases for PRD-CA to PRD-CW of the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as TST-G, refers to the entry file.
 
@@ -69,8 +69,10 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DU** | PRD-CB | What a script ran, and a trial in a temporary folder, stands apart and can be shown; a conversation, a session the user took over, and one without a mark are never set apart; the figures of the pages count the user's sessions only | `tests/python/test_scripted.py`; `tests/python/test_dashboard_v2.py` `TestWhatAScriptRan`; `tests/browser/test_pages.py` `test_what_a_script_ran_stands_apart` | pass 2026-12-14 |
 | **TST-DX** | PRD-B | A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off | `tests/python/test_dashboard_v2.py` `test_only_a_session_that_never_got_through_is_lost`, `test_the_notes_a_new_session_is_handed`; `tests/browser/test_pages.py` `test_memory_says_what_a_new_session_is_handed` | pass 2026-12-14 |
 | **TST-DY** | PRD-B | Only sessions that used a skill an agent wrote count as reuse, a skill nobody used adds nothing to the score, a decided draft does not wait, an active skill that is not installed is named, and a bar has the color of its tone | `tests/python/test_dashboard.py` `TestEvolutionCountsRealUse`; `tests/browser/test_pages.py` `test_evolution_tells_waiting_drafts_and_missing_skills`, `test_a_bar_has_the_color_of_its_tone` | pass 2026-12-14 |
+| **TST-DZ** | PRD-CW | The graph turns in space and does not take a drag for a click, counts its kinds, lists what a point is linked to, shows faded links on request, writes a name with a tag as text, and says when it is empty | `tests/browser/test_pages.py` `test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to`, `test_an_empty_graph_says_so` | pass 2026-12-14 |
+| **TST-EA** | PRD-B, PRD-L | The session history sorts by length and by tool calls, lessons are narrowed by state, the heat map holds every prompt at its local hour, and a closed session leaves the Live page after ten minutes | `tests/browser/test_pages.py` `test_the_history_lists_sorts_and_opens_sessions`, `test_lessons_are_narrowed_by_their_state`, `test_the_heat_map_has_every_prompt_at_its_local_hour`, `test_a_closed_session_leaves_the_live_page_after_ten_minutes` | pass 2026-12-14 |
 
-These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
+Every function of the pages has a test (ARD-CH).
 
 ## Test Execution Order
 
@@ -106,6 +108,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CT | TST-CT to TST-DJ |
 | PRD-CU | TST-DM, TST-DN |
 | PRD-CV | TST-DP, TST-DQ |
+| PRD-CW | TST-DZ |
 
 ## Change Log
 
@@ -124,3 +127,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.11 | 2026-12-14 | TST-DX added |
 | 0.12 | 2026-12-14 | TST-DF and TST-DH extended |
 | 0.13 | 2026-12-14 | TST-DY added |
+| 0.14 | 2026-12-14 | TST-DZ and TST-EA added; no function is left without a test |

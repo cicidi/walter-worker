@@ -68,6 +68,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
 | **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
 | **PRD-CV** | Each file on a session's row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file's full path. |
+| **PRD-CW** | The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to. |
 
 ## Out of Scope
 
@@ -89,3 +90,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.2 | 2026-12-13 | PRD-CT added; PRD-CC, PRD-CD, PRD-CG, and PRD-CK worded as built (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | PRD-CU added (ARD-CJ) |
 | 0.4 | 2026-12-14 | PRD-CV added (ARD-CK) |
+| 0.5 | 2026-12-14 | PRD-CW added (ARD-CM) |
