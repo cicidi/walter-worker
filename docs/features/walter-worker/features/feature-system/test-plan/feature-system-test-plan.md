@@ -33,7 +33,7 @@ The cases below also have a result.
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
 | **TST-M** | PRD-K | An edit or commit without a feature is refused; the exceptions pass | `test_feature_gate.py`; `on-pre-tool.bats` | pass 2026-12-14 |
-| **TST-N** | PRD-L | The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue | `test_handoff.py`; `on-session-start.bats`, `on-session-end.bats` | pass 2026-12-14 |
+| **TST-N** | PRD-L | The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once | `test_handoff.py`; `on-session-start.bats`, `on-session-end.bats` | pass 2026-12-14 |
 | **TST-O** | PRD-M | No key reaches the model or the tracker, and a public repository gets nothing | `test_handoff.py` | pass 2026-12-14 |
 | **TST-P** | PRD-K, PRD-L | Refuse, add a feature, edit, close, read in the next session | by hand | pass 2026-12-14 |
 | **TST-Q** | PRD-N | Places, people, documents and decisions are given and cut at the limit; worktrees share one name for notes | `test_facts.py` | pass 2026-12-14 |
@@ -78,3 +78,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 0.5 | 2026-12-14 | TST-M to TST-P: the feature gate and the handoff (ARD-G) |
 | 0.6 | 2026-12-14 | TST-Q: the fixed facts (ARD-H) |
 | 0.7 | 2026-12-14 | TST-N: the first handoff opens the main issue (ARD-H) |
+| 0.8 | 2026-12-14 | TST-N: a dead process is found at once |

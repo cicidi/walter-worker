@@ -42,6 +42,25 @@ ensure_session "$raw"
 compact='"source"[[:space:]]*:[[:space:]]*"compact"'
 [[ "$raw" =~ $compact ]] || record_state start
 
+# Keeps the process id and start time of Claude: the first process above this
+# hook that is not a shell. When it is gone and the session has left no
+# handoff, the session was killed (coworker.handoff.owed). A resumed session
+# runs in a new process and overwrites the record.
+record_process() {
+  local pid=$PPID parent name
+  while [[ "$pid" =~ ^[0-9]+$ ]] && (( pid > 1 )); do
+    read -r parent name < <(ps -o ppid=,comm= -p "$pid" 2>/dev/null) || return 0
+    name="${name##*/}"
+    case "${name#-}" in
+      sh | bash | zsh | dash | ksh | fish) pid=$parent ;;
+      *)
+        printf '%s %s\n' "$pid" "$(LC_ALL=C ps -o lstart= -p "$pid")" > "$SESSIONS/$SESSION_ID/process"
+        return 0 ;;
+    esac
+  done
+}
+[[ "$SESSION_ID" == "_unattributed" ]] || record_process
+
 if command -v coworker >/dev/null 2>&1; then
   mkdir -p "$HOME/.coworker/logs"
   nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &

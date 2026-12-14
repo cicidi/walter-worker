@@ -2,6 +2,7 @@
 import json
 import os
 import subprocess
+from datetime import datetime, timezone
 from types import SimpleNamespace
 
 import pytest
@@ -13,7 +14,7 @@ T0 = 1_780_000_000  # 2026-05-28T20:26:40Z
 
 
 def stamp(ts):
-    return handoff.datetime.fromtimestamp(ts, handoff.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.fromtimestamp(ts, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def comment(ts, branch="feat/pay", title="", body="- 下一步: x", session=""):
@@ -189,6 +190,41 @@ def test_sweep_takes_killed_sessions_only_once(box, monkeypatch):
     handoff.sweep(now=now)
     handoff.sweep(now=now)
     assert calls == ["killed"] and len(box.posted) == 1
+
+
+def test_a_session_is_killed_when_its_process_is_gone(box):
+    def started(pid):
+        return subprocess.run(["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True,
+                              env={**os.environ, "LC_ALL": "C"}).stdout.strip()
+
+    def process(session, text):
+        box.edited(session, ts=handoff.time.time())
+        (box.home / ".coworker/analytics/sessions" / session / "process").write_text(text)
+
+    gone = subprocess.Popen(["sleep", "60"])
+    mine = started(os.getpid())
+    process("dead", f"{gone.pid} {started(gone.pid)}\n")
+    process("live", f"{os.getpid()} {mine}\n")
+    process("reused", f"{os.getpid()} Mon Jan  5 10:00:00 2026\n")
+    process("broken", "x\n")
+    assert [s for s, _ in handoff.owed()] == ["reused"]
+    gone.kill()
+    gone.wait()
+    assert {s for s, _ in handoff.owed()} == {"dead", "reused"}
+    later = handoff.time.time() + 2 * 86400
+    assert "live" not in {s for s, _ in handoff.owed(9, now=later)}, "open and idle for days is not killed"
+    assert "broken" in {s for s, _ in handoff.owed(9, now=later)}
+
+
+def test_the_next_session_is_told_that_a_handoff_is_being_written(box):
+    box.comments = [comment(T0)]
+    talk = box.edited("killed")
+    assert "being written" not in handoff.show("pay", str(box.root))
+    os.utime(talk, (T0, T0))
+    os.utime(box.home / ".coworker/analytics/sessions/killed/edits.jsonl")
+    text = handoff.show("pay", str(box.root))
+    assert text.startswith("Session killed worked on pay") and "下一步: x" in text
+    assert "being written" not in handoff.show("other", str(box.root))
 
 
 def test_a_failed_post_is_tried_again(box):
