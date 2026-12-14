@@ -105,6 +105,20 @@ def _no_real_circuit_breaker(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_live_records(monkeypatch, tmp_path):
+    """The board marks a session as ended when Claude Code no longer lists it, and keeps that list for two seconds.
+
+    Under a test's own HOME the list is empty. The next test, with the real HOME, met that empty list and
+    marked every session the developer had open as ended, which lost the choice a session was waiting on.
+    """
+    from coworker.dashboard import live
+
+    home = Path.home()
+    monkeypatch.setattr(live, "live_dir", lambda: (tmp_path if Path.home() == home else Path.home()) / ".coworker" / "analytics" / "live")
+    monkeypatch.setattr(live, "_list", {"at": 0.0, "before": 0.0, "sessions": None})
+
+
+@pytest.fixture(autouse=True)
 def _no_dashboard_password_from_the_shell(monkeypatch):
     """No test sees the developer's own dashboard password.
 
