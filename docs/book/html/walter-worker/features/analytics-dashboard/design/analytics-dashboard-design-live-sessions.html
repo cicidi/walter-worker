@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--design-live-sessions-and-spec-progress">Analytics Dashboard — Design: live sessions and spec progress</h2>
-<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-design.html">analytics dashboard design</a>, which holds the required sections and the one list of open questions. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a> in the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>, refers to the entry file.</p>
 <p>Which clause is built, and since when, is in the <a href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html">implementation plan part</a>. Terms used across walter-worker are in the <a href="../../../design/walter-worker-design.html#glossary">glossary</a>.</p>
 <h3 id="terms">Terms</h3>
@@ -207,8 +207,12 @@
 <td>the page&#x27;s text color, bold</td>
 </tr>
 <tr>
-<td>tmux window</td>
-<td>brown</td>
+<td>tmux place</td>
+<td>brown; tmux writes it as <code>name:window.pane</code> and counts from 0, so <code>lab:0.1</code> is the second pane of the first window. The row counts from 1 and says &quot;lab · screen 2&quot;; it names the window only when it is not the first. The exact place shows on hover</td>
+</tr>
+<tr>
+<td>Feature, files, and progress</td>
+<td><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a></td>
 </tr>
 <tr>
 <td>What Claude said last</td>
@@ -296,7 +300,7 @@
 <td>Rows whose Result says pass or fail (<a class="id-ref" href="#DSGN-CL">DSGN-CL</a>)</td>
 </tr>
 </tbody></table></div>
-<p>A task or a test without a mark is counted as having none, and the row says so: &quot;12 tasks, none marked&quot; is not the same as &quot;0 of 12 done&quot;. The row then has no bar, and a feature without a decision history has a dash in place of the number. This follows <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> of the entry PRD: what is not recorded is shown as missing, not as zero.</p>
+<p>A task or a test without a mark is counted as having none, and the row says so: &quot;12 without a mark&quot; is not the same as &quot;0 of 12 done&quot;. The row then gives no score and its bar is striped, and a feature without a decision history gives no number of decisions. This follows <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> of the entry PRD: what is not recorded is shown as missing, not as zero.</p>
 <p>The stage is the first row of this table that applies.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Stage</th>
@@ -473,6 +477,46 @@
 </tr>
 </tbody></table></div>
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>.</p>
+<h3 id="DSGN-CQ"><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> — Files as tiles, progress as bars</h3>
+<p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and links to the document&#x27;s page.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind of file</th>
+<th>Color</th>
+<th>Sign</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>CLAUDE.local.md</code></td>
+<td>yellow</td>
+<td>shield; the local one with a mark in it</td>
+</tr>
+<tr>
+<td>PRD, proposal</td>
+<td>blue</td>
+<td>target</td>
+</tr>
+<tr>
+<td>design, synthesis</td>
+<td>lilac</td>
+<td>pen</td>
+</tr>
+<tr>
+<td>implementation plan, monitoring plan</td>
+<td>mint</td>
+<td>checklist</td>
+</tr>
+<tr>
+<td>test plan, verification</td>
+<td>green</td>
+<td>flask</td>
+</tr>
+<tr>
+<td>decision log, judgment log</td>
+<td>orange</td>
+<td>signpost</td>
+</tr>
+</tbody></table></div>
+<p>How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with &quot;none&quot; means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.</p>
+<p>Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme&#x27;s other colors do not tell this many kinds apart. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -488,6 +532,11 @@
 <td>0.2</td>
 <td>2026-12-13</td>
 <td>Review fixes in <a class="id-ref" href="#DSGN-CB">DSGN-CB</a> to <a class="id-ref" href="#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="#DSGN-CI">DSGN-CI</a> to <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>, <a class="id-ref" href="#DSGN-CM">DSGN-CM</a> to <a class="id-ref" href="#DSGN-CO">DSGN-CO</a>; <a class="id-ref" href="#DSGN-CP">DSGN-CP</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CI">ARD-CI</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> added; the tmux place is said in words (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CJ">ARD-CJ</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

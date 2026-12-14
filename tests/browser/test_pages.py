@@ -1,4 +1,4 @@
-"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DK).
+"""Every function of every dashboard page, used in a real browser against known data (TST-CT to TST-DO).
 
 A test looks at what the page shows and at what a click changes, not at the
 page's source. The figures expected here are counted by hand from the data in
@@ -155,13 +155,13 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     expect(live.locator("[data-live=prompts]")).to_have_text("4")  # 3 in the database and 1 since
     expect(live.locator("[data-live=tool_count]")).to_have_text("37")  # 35 and 2
     spec = live.locator(".live-spec")
-    for text in ("search", "building", "1 decisions", "0 confirmed, 1 not confirmed, 1 blocking", "tasks 1/3 done · 1 in progress",
-                 "tests 1/2 passed · 1 failed", "CLAUDE.md 3 · CLAUDE.local.md – lines"):
+    for text in ("search", "building", "1 decisions", "1 not confirmed", "1 blocking", "tasks 1/3 1 done 1 in progress 1 to do",
+                 "tests 1/2 1 passed 1 failed"):
         expect(spec).to_contain_text(text)
     spec.get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    item(page, "build search").get_by_role("link", name="tests", exact=True).click()
+    item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
     expect(page.locator("h1")).to_have_text("search test-plan")
 
 
@@ -173,9 +173,50 @@ def test_what_has_no_mark_is_not_shown_as_undone(page, board):
     (spec / "decision-history" / "search-decision-history.md").unlink()
     board.live.put("alpha-1", name="first", spec=spec)
     go(page, board, "live")
-    for text in ("3 tasks, without a mark", "2 tests, without a result", "– decisions"):
-        expect(item(page, "first").locator(".live-spec")).to_contain_text(text)
-    expect(item(page, "first").locator(".spec-bar")).to_have_count(0)
+    spec = item(page, "first").locator(".live-spec")
+    for text in ("tasks – 3 without a mark", "tests – 2 without a result", "decision log none"):
+        expect(spec).to_contain_text(text)
+    expect(spec.locator(".chip", has_text="decisions")).to_have_count(0)
+    expect(spec.locator(".quest-bar .is-todo, .quest-bar .is-done")).to_have_count(0)
+
+
+def test_each_file_is_a_tile_of_its_own_look(page, board):
+    """The rule files come first, then the spec's files, then the two bars; no two kinds look alike (DSGN-CQ)."""
+    (board.repo / "docs/features/search/test-plan/search-test-plan.md").unlink()
+    page_of_plan = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
+    os.utime(page_of_plan, (1, page_of_plan.stat().st_mtime - 3600))
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    spec = item(page, "first").locator(".live-spec")
+    expect(spec.locator(".tile")).to_have_text(
+        ["CLAUDE.md 3", "CLAUDE.local.md none", "PRD 1", "design 7", "plan 13", "tests none", "decision log 5"])
+    expect(spec.locator(".tile.is-missing")).to_have_count(2)
+    expect(spec.locator(".tile.is-missing").first).to_have_css("border-top-style", "dashed")
+    expect(spec.locator(".tile.is-stale")).to_have_text(["plan 13"])
+    looks = spec.locator(".tile:not(.is-missing)").evaluate_all(
+        "els => els.map(e => getComputedStyle(e.querySelector('.tile-name')).color + e.querySelector('path').getAttribute('d'))")
+    colors = spec.locator(".tile:not(.is-missing) .tile-name").evaluate_all("els => els.map(e => getComputedStyle(e).color)")
+    assert len(set(looks)) == len(set(colors)) == 5
+    tops = [spec.locator(s).first.bounding_box()["y"] for s in (".tiles-rules", ".tiles-five", ".chips", ".quest")]
+    assert tops == sorted(tops)
+
+
+def test_the_bar_has_a_stretch_for_each_state(page, board):
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    tasks, tests = [item(page, "first").locator(".quest-bar").nth(i).locator("i") for i in (0, 1)]
+    expect(tasks).to_have_class(["is-done", "is-doing", "is-todo"])
+    expect(tests).to_have_class(["is-done", "is-failed"])
+    widths = [tasks.nth(i).bounding_box()["width"] for i in range(3)]
+    assert max(widths) - min(widths) < 1  # one task each
+
+
+def test_the_tmux_place_is_said_in_words(page, board):
+    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0")):
+        board.live.put(sid, name=f"in {sid}", tmux=at)
+    go(page, board, "live")
+    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · screen 2"), ("c", "tmux lab · window 3 screen 1")):
+        expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
 
 
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
@@ -246,13 +287,13 @@ def test_the_live_page_follows_the_sessions_without_a_reload(page, board):
 def test_the_spec_counts_follow_the_documents(page, board):
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
-    expect(item(page, "first")).to_contain_text("tasks 1/3 done")
+    expect(item(page, "first")).to_contain_text("tasks 1/3 1 done")
     expect(item(page, "first")).not_to_contain_text("pages out of date")
     built = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
     os.utime(built, (built.stat().st_atime, built.stat().st_mtime - 3600))
     plan = board.repo / "docs/features/search/impl-plan/search-impl-plan.md"
     plan.write_text(plan.read_text().replace("Status: todo", "Status: done 2026-12-02 (PR #2)"))
-    expect(item(page, "first")).to_contain_text("tasks 2/3 done")
+    expect(item(page, "first")).to_contain_text("tasks 2/3 2 done")
     expect(item(page, "first")).to_contain_text("pages out of date")
 
 

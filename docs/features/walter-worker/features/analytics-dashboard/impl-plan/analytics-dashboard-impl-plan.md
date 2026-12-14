@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-CO are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
+IMPL-CA to IMPL-CP are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
 
 ## Global Constraints
 
@@ -33,7 +33,7 @@ Depends on: the analytics listener's database. Blocks: IMPL-B, IMPL-C, IMPL-D.
 
 Verify: `tests/python/test_cli.py` `test_the_default_host_is_loopback` and `test_an_explicit_host_is_honoured_and_warned_about` pass.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-B — Read interface
 
@@ -43,7 +43,7 @@ Depends on: IMPL-A. Blocks: IMPL-D.
 
 Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-C — Write interface
 
@@ -53,7 +53,7 @@ Depends on: IMPL-A. Blocks: IMPL-D.
 
 Verify: `tests/python/test_dashboard.py` `test_a_bare_post_is_refused` passes.
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-D — Front end
 
@@ -63,7 +63,7 @@ Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
 
 Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it checks that every POST in the page's script carries the header. `tests/browser/` passes (IMPL-CN).
 
-Status: done 2026-11-24
+Status: done 2026-11-24 (`a0f4ce0`)
 
 ## Change Log
 

@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -228,7 +228,7 @@
 <tr>
 <td><strong id="TST-DA"><a class="id-ref" href="#TST-DA">TST-DA</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
-<td>Tasks and tests without a mark are shown as unmarked, without a bar, and a missing decision history as a dash</td>
+<td>Tasks and tests without a mark are shown as unmarked, without a score, and a missing decision history as an empty tile</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_what_has_no_mark_is_not_shown_as_undone</code></td>
 <td>pass 2026-12-13</td>
 </tr>
@@ -309,6 +309,27 @@
 <td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_checkout_named_by_the_board_has_its_pages</code></td>
 <td>pass 2026-12-13</td>
 </tr>
+<tr>
+<td><strong id="TST-DM"><a class="id-ref" href="#TST-DM">TST-DM</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
+<td>The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_file_is_a_tile_of_its_own_look</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DN"><a class="id-ref" href="#TST-DN">TST-DN</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
+<td>Each bar has a stretch for each state, as long as its share</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_bar_has_a_stretch_for_each_state</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DO"><a class="id-ref" href="#TST-DO">TST-DO</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
+<td>The tmux place is said as a screen counted from 1, with the window only when it is not the first</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>These functions have no test of their own yet: the knowledge graph page, &quot;Show more&quot; in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session&#x27;s ten minutes.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -342,7 +363,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CF">PRD-CF</a></td>
-<td><a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DK">TST-DK</a></td>
+<td><a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DO">TST-DO</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a></td>
@@ -370,7 +391,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CM">PRD-CM</a></td>
-<td><a class="id-ref" href="#TST-CM">TST-CM</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DA">TST-DA</a>, <a class="id-ref" href="#TST-DK">TST-DK</a></td>
+<td><a class="id-ref" href="#TST-CM">TST-CM</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DA">TST-DA</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CN">PRD-CN</a></td>
@@ -400,6 +421,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a></td>
 <td><a class="id-ref" href="#TST-CT">TST-CT</a> to <a class="id-ref" href="#TST-DJ">TST-DJ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
+<td><a class="id-ref" href="#TST-DM">TST-DM</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -416,6 +441,11 @@
 <td>0.2</td>
 <td>2026-12-13</td>
 <td><a class="id-ref" href="#TST-CT">TST-CT</a> to <a class="id-ref" href="#TST-DL">TST-DL</a> added; cases that only read the source text say so (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DM">TST-DM</a> to <a class="id-ref" href="#TST-DO">TST-DO</a> added; <a class="id-ref" href="#TST-DA">TST-DA</a> reworded (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CJ">ARD-CJ</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

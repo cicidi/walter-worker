@@ -17,6 +17,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-CJ | 2026-12-14 | A session's row shows its files as tiles with a color and a sign for each kind: the rule files first, then the spec documents with their lines, and the progress of tasks and tests last. The tmux place is said as "screen 1", "screen 2". |
 | ARD-CI | 2026-12-13 | The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit. |
 | ARD-CH | 2026-12-13 | Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery. |
 | ARD-CG | 2026-12-13 | The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages. |
@@ -28,6 +29,12 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
 
 ## Evidence Appendix
+
+### ARD-CJ
+
+The files stood in lines of text of one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.
+
+Rejected: tmux's own `0.0` and `0.1`, and "pane 0" and "pane 1", which the owner found hard to understand. Evidence: the owner's two instructions of 2026-12-14 in session `7e0f5b0a`; DSGN-CE, DSGN-CQ.
 
 ### ARD-CI
 
@@ -89,3 +96,4 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with ARD-CA to ARD-CG |
 | 0.2 | 2026-12-13 | Added ARD-CH and ARD-CI |
+| 0.3 | 2026-12-14 | Added ARD-CJ |
