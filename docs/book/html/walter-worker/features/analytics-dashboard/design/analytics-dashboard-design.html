@@ -42,14 +42,86 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin; the server checks neither the <code>Host</code> header nor the WebSocket <code>Origin</code> header (<a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
-<p><code>coworker analytics dashboard [--port 8080] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
-<h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
-<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, a time range, a project, a feature, and an AI tool, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
+<p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
+<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
+<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so in a panel with a retry button. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview loads once and does not refresh itself, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not met there (<a class="id-ref" href="#QUES-CJ">QUES-CJ</a>). The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>). The page never opens the WebSocket at <code>/ws</code>.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
-<h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The main ones are listed here. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Endpoint</th>
+<th>Page</th>
+<th>Returns</th>
+</tr></thead><tbody>
+<tr>
+<td><code>/api/v2/filters</code></td>
+<td>the filter bar</td>
+<td>The agents, models, and projects there are, with their number of sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/pulse</code> (filters)</td>
+<td>Overview</td>
+<td>Totals, sessions, prompts and tool calls per day, the hours of the week, and the latest sessions</td>
+</tr>
+<tr>
+<td><code>/api/v2/friction</code> (filters), <code>/api/v2/friction/tool?tool=</code> (filters)</td>
+<td>Overview, Insights, Tools and skills</td>
+<td>Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls</td>
+</tr>
+<tr>
+<td><code>/api/v2/adoption</code> (filters), <code>/api/v2/adoption/sessions?key=</code> (filters)</td>
+<td>Overview, Insights</td>
+<td>How often each feature of the agent is used, and the sessions that used one</td>
+</tr>
+<tr>
+<td><code>/api/v2/prompts</code>, <code>/api/v2/shape</code>, <code>/api/v2/cost</code> (filters)</td>
+<td>Insights</td>
+<td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=</code> (filters)</td>
+<td>Session history</td>
+<td>Sessions with their figures, opening prompt, and resume command; at most 200 at once</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/live</code></td>
+<td>Live, Session history</td>
+<td>The running sessions and their states (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/sessions/{id}/resume</code></td>
+<td>an opened session</td>
+<td>The command that resumes it, or the reason there is none (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>)</td>
+</tr>
+<tr>
+<td><code>/api/v2/tools</code>, <code>/api/v2/files</code>, <code>/api/v2/projects</code> (filters)</td>
+<td>Tools and skills, Files, Projects</td>
+<td>Use of each tool and skill; reads and writes of each file; totals of each project</td>
+</tr>
+<tr>
+<td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
+<td>Memory</td>
+<td>What the memory work stores and whether it is used; the stored lessons</td>
+</tr>
+<tr>
+<td><code>/api/v2/rules</code></td>
+<td>Rules</td>
+<td>The standing rules and the path of their file</td>
+</tr>
+<tr>
+<td><code>/api/v2/health</code></td>
+<td>Data health</td>
+<td>For how many sessions each field is recorded</td>
+</tr>
+<tr>
+<td><code>/api/v2/site</code></td>
+<td>the left column</td>
+<td>Whether there are spec pages to link to</td>
+</tr>
+</tbody></table></div>
+<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Returns</th>
@@ -71,11 +143,15 @@
 <td>Messages, tool calls, and file operations merged in time order</td>
 </tr>
 <tr>
+<td><code>/api/sessions/{id}/messages</code>, <code>/api/activity</code>, <code>/api/tool-sessions</code>, <code>/api/skill-sessions</code></td>
+<td>One session&#x27;s messages; activity per day; the sessions that used a tool or a skill</td>
+</tr>
+<tr>
 <td><code>/api/tools</code>, <code>/api/tool-detail</code></td>
 <td>Calls, average duration, and longest duration per tool; <code>/api/tool-detail</code> also gives each tool&#x27;s type, server name, and session count</td>
 </tr>
 <tr>
-<td><code>/api/files</code>, <code>/api/top-files</code>, <code>/api/file-stats</code>, <code>/api/file-detail</code></td>
+<td><code>/api/files</code>, <code>/api/top-files</code>, <code>/api/file-stats</code>, <code>/api/file-summary</code>, <code>/api/file-detail</code></td>
 <td>File activity</td>
 </tr>
 <tr>
@@ -101,7 +177,7 @@
 </tbody></table></div>
 <p>A WebSocket at <code>/ws</code> replies with the overview each time a client sends it a message. The page does not use it. The server accepts a WebSocket connection from any origin, and browsers apply no same-origin rule to WebSockets, so any website the user visits can read the overview, including the ten most recent sessions with their project, working folder, branch, feature, and model (<code>app.py:378-387</code> at <code>a0f4ce0</code>, <a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <p>The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on <code>/api/evolution/skills/{name}</code> returns 404. <code>/api/evolution/experiences/{id}</code> returns 404 for any failure, including a failure to start the memory store, not only for an unknown id (<code>app.py:229-237</code>). A malformed number in a query parameter gets the framework&#x27;s automatic 422 response. A negative limit is passed to the database unchecked, and in SQLite <code>LIMIT -1</code> means no limit, so every row is returned (<a class="id-ref" href="#QUES-D">QUES-D</a>). These rules implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-C">PRD-C</a>. The two session endpoints, <code>/api/sessions/{id}</code> and <code>/api/sessions/{id}/timeline</code>, implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>. Two skill endpoints return wrong results (<a class="id-ref" href="#QUES-B">QUES-B</a>).</p>
-<h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Write interface</h4>
+<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Write interface</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Effect</th>
@@ -128,10 +204,15 @@
 <td><code>POST /api/memory/reset-circuit</code></td>
 <td>Resets the memory circuit breaker</td>
 </tr>
+<tr>
+<td>`POST /api/v2/rules/{id}?enabled=true\</td>
+<td>false`</td>
+<td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
+</tr>
 </tbody></table></div>
-<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403. <code>POST /api/v2/rules/{id}</code> switches a standing rule on or off and needs the header too. From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two and for the DNS rebinding attack, which the header does not stop (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
-<h4 id="DSGN-E"><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Token and cost columns exist in the database, but no importer fills them at <code>a0f4ce0</code>. Session duration is filled only for sessions imported from hook directories. The page shows these missing figures as zero, not as missing: the columns default to 0 (<code>db.py:86-92</code>), the queries wrap sums in <code>COALESCE(..., 0)</code> (<code>queries_analytics.py</code> <code>query_cost_analytics</code> and <code>query_models</code>, <code>queries.py</code> <code>query_projects</code>), and the Health page then shows &quot;Total Cost $0.0000&quot; and &quot;Total Tokens 0&quot; (<code>dashboard.js:600-601</code>). <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> is therefore not met (<a class="id-ref" href="#QUES-C">QUES-C</a>). The <code>cost</code> column is an integer column, so a fractional dollar amount would be cut to a whole number once an importer fills it (<a class="id-ref" href="#QUES-C">QUES-C</a>).</p>
+<p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two and for the DNS rebinding attack, which the header does not stop (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
+<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. The Session history shows such a cost as &quot;–&quot;, and Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>). Whether every page of today keeps missing apart from zero has not been checked, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> stays open (<a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a>). The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <h4 id="session-page">Session page</h4>
 <p><a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a> implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>. They are in the part <a href="analytics-dashboard-design-session-page.html">Session page</a>.</p>
 <p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>.</p>
@@ -159,12 +240,12 @@
 <tr>
 <td>Whether the page should offer approve, reject, snapshot, and circuit actions</td>
 <td>人决定</td>
-<td id="QUES-F"><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
 </tr>
 <tr>
 <td>Who writes the status line snapshot, since the status line script is outside walter-worker</td>
 <td>人决定</td>
-<td id="QUES-K"><a class="id-ref" href="#QUES-K">QUES-K</a></td>
+<td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
 </tr>
 <tr>
 <td>How a session longer than the summary prompt&#x27;s limit is summarised</td>
@@ -174,12 +255,12 @@
 <tr>
 <td>What accepting an offered method does, given that skill proposals already have a review path</td>
 <td>人决定</td>
-<td id="QUES-S"><a class="id-ref" href="#QUES-S">QUES-S</a></td>
+<td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 </tr>
 <tr>
 <td>When a live state is too old to trust, since no event fires when a terminal is killed</td>
 <td>AI 查完人决定</td>
-<td id="QUES-O"><a class="id-ref" href="#QUES-O">QUES-O</a></td>
+<td id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="testing-decisions">Testing Decisions</h3>
@@ -231,35 +312,35 @@
 <th>Blocking</th>
 </tr></thead><tbody>
 <tr>
-<td id="QUES-A"><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
 <td>Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token?</td>
 <td>Decided: beyond loopback a password is required (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-B"><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
 <td><code>/api/skill-detail?name=...</code> requires the tool to be <code>Skill</code> and equal to the name at once, so with a name it matches nothing. <code>/api/skill-timeline</code> filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore <code>days</code>. The page calls skill-detail. Fix the queries?</td>
 <td>Found in <code>queries.py:382-410</code> at <code>a0f4ce0</code> and by the 2026-11-24 review (W6).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-C"><a class="id-ref" href="#QUES-C">QUES-C</a></td>
+<td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3).</td>
+<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Open: every page has to keep missing apart from zero.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-D"><a class="id-ref" href="#QUES-D">QUES-D</a></td>
+<td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
 <td>Negative <code>limit</code> values reach the database unchecked, and <code>LIMIT -1</code> returns every row. Validate them?</td>
 <td>Found in the code at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-E"><a class="id-ref" href="#QUES-E">QUES-E</a></td>
+<td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
 <td>The <code>dashboard</code> skill documents options the command does not have. Update the skill?</td>
 <td>Found in <a href="../../../../../../../skills/dashboard/SKILL.md"><code>skills/dashboard/SKILL.md</code></a> at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
@@ -273,28 +354,28 @@
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-G"><a class="id-ref" href="#QUES-G">QUES-G</a></td>
+<td id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></td>
 <td>The server checks no <code>Host</code> header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette&#x27;s <code>TrustedHostMiddleware</code> limited to <code>localhost</code> and <code>127.0.0.1</code>?</td>
 <td>Found in <code>app.py</code> at <code>a0f4ce0</code>; a request with <code>Host: evil.example:8080</code> gets 200 on reads and writes (2026-11-24 review, I1).</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
 <tr>
-<td id="QUES-H"><a class="id-ref" href="#QUES-H">QUES-H</a></td>
+<td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
 <td>The WebSocket at <code>/ws</code> accepts any <code>Origin</code>, so any website can read the overview with recent session details. Check <code>Origin</code>, or remove <code>/ws</code>, which the page does not use?</td>
 <td>Found in <code>app.py:378-387</code> at <code>a0f4ce0</code>; a connection with <code>Origin: http://evil.example</code> received the overview (2026-11-24 review, I2).</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
 <tr>
-<td id="QUES-I"><a class="id-ref" href="#QUES-I">QUES-I</a></td>
+<td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended?</td>
 <td>Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-J"><a class="id-ref" href="#QUES-J">QUES-J</a></td>
+<td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 <td>Approve answers 404 &quot;not found&quot; when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed?</td>
 <td>Found in <code>memory/pending.py</code> and <code>app.py</code> at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
@@ -308,21 +389,21 @@
 <td>yes</td>
 </tr>
 <tr>
-<td id="QUES-L"><a class="id-ref" href="#QUES-L">QUES-L</a></td>
+<td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
 <td>Is an outcome summary generated automatically when a session ends, or only on request?</td>
 <td>Only on request until decided (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-M"><a class="id-ref" href="#QUES-M">QUES-M</a></td>
+<td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>Does Regenerate also store knowledge cards, as <code>summarize_session</code> does today?</td>
 <td>Found in <code>knowledge.py</code> at <code>a9ea197</code> (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-N"><a class="id-ref" href="#QUES-N">QUES-N</a></td>
+<td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
 <td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open.</td>
 <td>cicidi</td>
@@ -336,21 +417,21 @@
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-P"><a class="id-ref" href="#QUES-P">QUES-P</a></td>
+<td id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></td>
 <td>This design was read at <code>a0f4ce0</code>; login and front-end files changed by <code>a9ea197</code>. Refresh it?</td>
 <td>Answered: <a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a>, and the login were read again at <code>ac18924</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-Q"><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
+<td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
 <td>The status line and the database can give different costs for one session. Which does the page show?</td>
 <td>Found on 2026-12-12 (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-R"><a class="id-ref" href="#QUES-R">QUES-R</a></td>
+<td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
 <td>The summary prompt keeps only a session&#x27;s first 12,000 characters. How are long sessions summarised?</td>
 <td>Answered: prompts and each reply&#x27;s first sentence are sent; tool calls are not (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-K">ARD-K</a>).</td>
 <td>cicidi</td>
@@ -364,70 +445,70 @@
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CA"><a class="id-ref" href="#QUES-CA">QUES-CA</a></td>
+<td id="QUES-CA"><a id="ques-ca"></a><a class="id-ref" href="#QUES-CA">QUES-CA</a></td>
 <td>Does the spec a session edited last name its feature, before the folder&#x27;s marker?</td>
 <td>Proposed: yes (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CB"><a class="id-ref" href="#QUES-CB">QUES-CB</a></td>
+<td id="QUES-CB"><a id="ques-cb"></a><a class="id-ref" href="#QUES-CB">QUES-CB</a></td>
 <td>Are the words that make a session ready the right ones?</td>
 <td>Proposed from 110 real replies (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CC"><a class="id-ref" href="#QUES-CC">QUES-CC</a></td>
+<td id="QUES-CC"><a id="ques-cc"></a><a class="id-ref" href="#QUES-CC">QUES-CC</a></td>
 <td>Should the context share count to the point of compaction, not to the full window?</td>
 <td>Proposed: no, as in the status line (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CD"><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
+<td id="QUES-CD"><a id="ques-cd"></a><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
 <td>How large is the context window of models other than Opus 5 and Fable 5?</td>
 <td>UNKNOWN; tokens are shown (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CE"><a class="id-ref" href="#QUES-CE">QUES-CE</a></td>
+<td id="QUES-CE"><a id="ques-ce"></a><a class="id-ref" href="#QUES-CE">QUES-CE</a></td>
 <td>Does the spec standard take the status line and the Result column of <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a>?</td>
 <td>Proposed: yes. It needs a change in <code>the-super-lab</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CF"><a class="id-ref" href="#QUES-CF">QUES-CF</a></td>
+<td id="QUES-CF"><a id="ques-cf"></a><a class="id-ref" href="#QUES-CF">QUES-CF</a></td>
 <td>The parts of tracker ticket 30, in the block <code>BA</code>, are not committed. Which lands first?</td>
 <td>Either; the identifiers do not clash.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CH"><a class="id-ref" href="#QUES-CH">QUES-CH</a></td>
+<td id="QUES-CH"><a id="ques-ch"></a><a class="id-ref" href="#QUES-CH">QUES-CH</a></td>
 <td>Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads?</td>
 <td>Not decided. The row counts the checkout&#x27;s two files only (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CI">DSGN-CI</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CI"><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
+<td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
 <td>Proposed: yes, folded on the board.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CJ"><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
+<td id="QUES-CJ"><a id="ques-cj"></a><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
 <td>Should the Overview refresh itself, as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks?</td>
 <td>Not decided. It loads once; only Live follows the sessions.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td id="QUES-CG"><a class="id-ref" href="#QUES-CG">QUES-CG</a></td>
+<td id="QUES-CG"><a id="ques-cg"></a><a class="id-ref" href="#QUES-CG">QUES-CG</a></td>
 <td>Should the import read the transcripts of subagents, so that their tool calls and skills count?</td>
 <td>Not decided. It raises every count of tool calls.</td>
 <td>cicidi</td>
@@ -518,13 +599,18 @@
 <td>2026-12-13</td>
 <td>Review fixes: pages, write actions, and login described as they are now; <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-P">QUES-P</a>, and <a class="id-ref" href="#QUES-R">QUES-R</a> closed; <a class="id-ref" href="#QUES-CH">QUES-CH</a> to <a class="id-ref" href="#QUES-CJ">QUES-CJ</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>)</td>
 </tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-design-session-page.html"><span class="label">Previous</span>Analytics Dashboard — Design: Session Page</a><a class="next" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="label">Next</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>
