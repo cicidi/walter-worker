@@ -674,7 +674,8 @@ makes them reversible:
 | `~/.config/opencode/skills/the-super-lab/<name>` | 11b | symlink to the source |
 | `~/.config/opencode/skills/the-super-lab-personal/<name>` | 11b | symlink to the source |
 
-Both `skills/` and `personal-skills/` deploy through 11b. An earlier release
+`skills/`, `import-skills/` (skills by other authors) and `personal-skills/`
+deploy through 11b; an imported skill shares the `the-super-lab` mirror. An earlier release
 wrote a flat `~/.cursor/rules/<name>.md`; current Cursor discovers Agent Skills
 under `~/.cursor/skills/`, so 11b now writes there and the prune retires the old
 rule files a previous manifest claimed.

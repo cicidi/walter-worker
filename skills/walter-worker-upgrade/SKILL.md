@@ -34,7 +34,7 @@ before, and what to check after.
 |------|--------|--------------|--------------|
 | `coworker` code | `$WW/src` | nowhere — the package is an editable install that imports from this folder | a `git pull` is the upgrade |
 | walter-worker's own skills (`skills/*`) | `$WW/skills/` | `~/.claude/skills/<name>` and `~/.config/opencode/skills/walter-worker/` | `coworker sync` (Claude) and installer step 6 (OpenCode) |
-| the-super-lab skills (`skills/*`, `personal-skills/*`) | **the branch checked out** in `$SL` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
+| the-super-lab skills (`skills/*`, `import-skills/*`, `personal-skills/*`) | **the branch checked out** in `$SL` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
 | Hook scripts | `src/coworker/analytics/hooks/` | `~/.coworker/analytics/hooks/` (copies) and `~/.claude/settings.json` | installer step 14 |
 | Global `~/.claude/CLAUDE.md` | `src/coworker/templates/global_claude_md.py` | merged into the existing file | `coworker upgrade` (the installer only creates the file when it is missing) |
 | Dashboard on port 8099 | its own clone at `~/.coworker/deploy/walter-worker` | — | the service pulls the clone each time it starts |
