@@ -17,7 +17,7 @@ No memory step may stop a session: capture without a key returns quietly, and th
 
 ## Acceptance Criteria
 
-The feature is not done while the blocking open questions are open. They are QUES-A (a bad dump blocks later merges), QUES-B (concurrent merges lose updates), and QUES-J (folded nodes leave broken edges). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while the blocking open questions are open. They are QUES-A (what happens to a bad dump) and QUES-J (the edges of folded nodes); both are built (IMPL-I) and wait for the owner to confirm the choice. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -71,6 +71,12 @@ Verify: `tests/python/test_knowledge.py` `test_summarize_session_writes_the_summ
 
 Verify: TST-I passes. That is `tests/python/test_cli.py` `test_refuses_to_overwrite_a_populated_graph`, and `tests/memory/test_graph_core.py` `TestGraphifySync` and `TestGraphifyEdgeCases`.
 
+## IMPL-I — Facts keep their session
+
+The merge puts facts under the real session, keeps the edges of folded nodes, refreshes repeated edges, sets bad dumps aside, and holds a lock (DSGN-B). Depends on: IMPL-C. Blocks: nothing.
+
+Verify: `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession` passes. Status: done 2026-12-14.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -79,3 +85,4 @@ Verify: TST-I passes. That is `tests/python/test_cli.py` `test_refuses_to_overwr
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: dependency edges corrected, IMPL-H added for init and sync, Verify lines name only tests that run without a key, QUES-I and QUES-J added to the done bar (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | PR #22 merged: capture runs from SessionEnd (ARD-H); QUES-I left the done bar; IMPL-C cites the hook tests; Depends on and Blocks labels; commit `634adf1` |
+| 0.5 | 2026-12-14 | IMPL-I added |

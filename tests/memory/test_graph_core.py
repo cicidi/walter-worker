@@ -333,6 +333,70 @@ class TestNodeDedup:
         assert result == "n2"  # not merged
 
 
+class TestFactsKeepTheirSession:
+    """The model made up the session ids (DSGN-B): 2,486 nodes lay under 32 of them, and none led to its session."""
+
+    @pytest.fixture
+    def merge(self, tmp_path, monkeypatch):
+        from coworker.memory import merge_worker, storage
+
+        for name in ("MEMORY_DIR", "PENDING_DIR", "ARCHIVE_DIR", "GRAPH_PATH"):
+            path = tmp_path / "graph.json" if name == "GRAPH_PATH" else tmp_path / name.lower()
+            monkeypatch.setattr(storage, name, path)
+            if hasattr(merge_worker, name):
+                monkeypatch.setattr(merge_worker, name, path)
+
+        def run(session, nodes, edges=()):
+            merge_worker.write_session_pending(session, nodes, list(edges))
+            return merge_worker.process_all_pending(), load_graph(tmp_path / "graph.json")
+        run.pending = tmp_path / "pending_dir"
+        return run
+
+    def test_facts_lie_under_the_real_session_and_not_the_one_the_model_named(self, merge):
+        same = "session_20260727_001::retry"
+        merge("s-1", [{"id": same, "type": "concept", "label": "Retry three times"}])
+        _, graph = merge("s-2", [{"id": same, "type": "decision_point", "label": "Use a queue"},
+                                 {"id": "session_20260727_001", "type": "session", "label": "Queue work"}],
+                         [{"source": "session_20260727_001", "target": same, "relation": "discusses"}])
+        assert [n.id for n in graph.nodes] == ["s-1::retry", "s-2::retry", "s-2"]
+        assert [(e.source, e.target) for e in graph.links] == [("s-2", "s-2::retry")]
+        assert graph.nodes[1].metadata["sessions"] == ["s-2"]
+
+    def test_links_of_a_folded_fact_go_to_the_one_that_stays(self, merge):
+        merge("s-1", [{"id": "retry", "type": "concept", "label": "Retry three times"}])
+        stats, graph = merge("s-2", [{"id": "again", "type": "concept", "label": "Retry three times"},
+                                     {"id": "queue", "type": "decision_point", "label": "Use a queue"}],
+                             [{"source": "queue", "target": "again", "relation": "discusses"},
+                              {"source": "again", "target": "queue", "relation": "contradicts"},
+                              {"source": "nowhere", "target": "queue", "relation": "discusses"}])
+        assert [(e.source, e.target) for e in graph.links] == [("s-2::queue", "s-1::retry"), ("s-1::retry", "s-2::queue")]
+        assert graph.nodes[0].metadata["sessions"] == ["s-1", "s-2"] and stats["graph_misses"] == 1
+
+    def test_a_fact_said_twice_is_there_once(self, merge):
+        nodes = [{"id": "a", "type": "concept", "label": "Cart"}, {"id": "b", "type": "concept", "label": "Total price"}]
+        edges = [{"source": "a", "target": "b", "relation": "discusses"}] * 2
+        merge("s-1", nodes, edges)
+        _, graph = merge("s-1", nodes, edges)  # a resumed session ends twice
+        assert len(graph.nodes) == 2 and len(graph.links) == 1
+
+    def test_a_dump_that_cannot_be_merged_does_not_stop_the_next(self, merge):
+        merge("a-bad", [{"id": "x", "type": "feeling", "label": "Good"}])
+        _, graph = merge("b-good", [{"id": "y", "type": "concept", "label": "Cart"}])
+        assert [n.id for n in graph.nodes] == ["b-good::y"]
+        assert [p.name for p in merge.pending.rglob("*.json")] == ["a-bad.json"]
+
+    def test_sessions_that_end_together_lose_nothing(self, merge):
+        from concurrent.futures import ThreadPoolExecutor
+
+        from coworker.memory import merge_worker
+
+        for n in range(8):
+            merge_worker.write_session_pending(f"s-{n}", [{"id": "k", "type": "session", "label": "x"}], [])
+        with ThreadPoolExecutor(8) as pool:
+            list(pool.map(merge_worker.process_pending, sorted(merge.pending.glob("*.json"))))
+        assert len(load_graph().nodes) == 8
+
+
 # ═══════════════════════════════════════════════════════════════════════════════
 # §1.8 Schema Version (V1-V4)
 # ═══════════════════════════════════════════════════════════════════════════════

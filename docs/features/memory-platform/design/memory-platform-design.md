@@ -57,17 +57,19 @@ These rules implement PRD-A, except for the silent setup failures (QUES-K) and t
 
 `coworker memory close [SESSION_ID]` runs right after capture, in the same detached shell (DSGN-A). It runs with no id, so it merges every pending dump. That includes the dump capture just wrote, because the shell starts `close` after capture has returned (`on-session-end.sh:15` at `634adf1`). An unknown session id is an error with exit status 1.
 
-For each dump, the merge takes these steps in order:
+For each dump, the merge takes these steps in order, holding a lock from reading the graph to saving it:
 
-- It marks the new nodes and edges as captured now.
-- It folds each new node into an existing node when both have the same type, the same related file (when both have one), and labels more than 70% alike. Folding means the new node is dropped and the existing node's session count goes up by one.
+- It puts each new node under the real session: `<session id>::<name>`, and a node of the type session under the session's id itself. The model does not know the session's id. Until 2026-12-14 the prompt showed it an invented one, and the merge took the ids as the model wrote them: 2,486 nodes lay under 32 invented ids, and none led back to its session.
+- It marks the new nodes and edges as captured now, and keeps the session in the node's `metadata.sessions`.
+- It folds each new node into an existing node when both have the same type, the same related file (when both have one), and labels more than 70% alike. Folding means the new node is dropped, and the existing node's session count goes up by one and its list of sessions gets the new one. Nodes of the type session are never folded.
 - It gives each new edge a starting weight from its confidence: 0.9 for extracted, 0.7 for inferred, 0.5 for ambiguous, and 0.2 for weak.
-- It drops each edge whose target node does not exist.
-- It appends the remaining nodes and edges, saves the graph atomically, and deletes the dump.
+- It leads the edges of a folded node to the node that stays, and drops each edge with an end that does not exist or with two equal ends.
+- An edge that is there already, with the same ends and relation, is refreshed: its traversal time becomes now, and the higher weight stays.
+- It appends the rest, saves the graph atomically, and deletes the dump.
 
-Folding does not redirect the dump's edges to the surviving node. An edge that points at a folded node is dropped as a miss. An edge that starts from a folded node is appended with a source id that no node has, so no query can reach it. This loses graph facts and breaks PRD-B's folding rule (QUES-J). Edges are never folded together, so repeated facts add duplicate edges (QUES-H). Since `close` runs once per session, a session's facts are merged once (ARD-H).
+A dump that is not valid JSON, or holds a node type, relation, or confidence value outside the allowed lists, is moved to `pending/rejected/`, and the next one follows. A damaged `graph.json` makes every graph command fail with a traceback (QUES-C). These rules implement PRD-B.
 
-Two more gaps break PRD-B. A dump with a node type, relation, or confidence value outside the allowed lists raises an error that nothing catches; the dump is never deleted, and because dumps are processed in sorted order, every later `close` fails on it (QUES-A). There is no lock around reading, changing, and saving the graph, so two merges at once can lose updates (QUES-B). A damaged `graph.json` makes every graph command fail with a traceback (QUES-C).
+No fact of a session is linked to the code: the model is asked to name a file in `related_file`, and nothing connects that name to the node Graphify made for the file. On 2026-12-14, 0 of 1,345 captured edges reached a Graphify node (QUES-R).
 
 ### DSGN-C — Edge decay and queries
 
@@ -131,11 +133,11 @@ Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `M
 | 子问题 | 归属 | 依据 |
 |---|---|---|
 | Whether `capture` runs before `close` | AI 查 | Answered: one shell runs `capture`, then `close` (`on-session-end.sh:15` at `634adf1`) |
-| What to do with a dump that cannot be merged | 人决定 | QUES-A |
+| What to do with a dump that cannot be merged | 人决定 | QUES-A: built on 2026-12-14 as PRD-B says, set aside; the owner has not confirmed it |
 | Whether transcripts may be sent to an outside provider at all, and which | 人决定 | QUES-D; the current behavior is in DSGN-H |
 | Whether mem0's metadata update replaces or merges fields | AI 查 | Answered for the installed mem0 2.0.14, which merges new fields into the old ones (`mem0/memory/main.py`, update path); `pyproject.toml` at `a0f4ce0` allows any `mem0ai>=0.1`, so other versions are UNKNOWN |
 | Whether capture and merge should run once per session instead of every turn | 人决定 | Decided: once per session (ARD-H) |
-| What should happen to the edges of a folded node | 人决定 | QUES-J |
+| What should happen to the edges of a folded node | 人决定 | QUES-J: built on 2026-12-14, led to the node that stays; the owner has not confirmed it |
 
 ## Testing Decisions
 
@@ -161,35 +163,36 @@ Capture costs one language-model call per session and sends the transcript tail 
 
 | Risk | Mitigation |
 |---|---|
-| A bad dump blocks every later merge | Not mitigated today (QUES-A) |
-| Concurrent merges lose updates | Atomic writes prevent damaged files but not lost updates (QUES-B) |
+| A bad dump blocks every later merge | The dump is moved to `pending/rejected/` (DSGN-B) |
+| Concurrent merges lose updates | A lock from reading to saving, and atomic writes (DSGN-B) |
 | Secrets in transcripts reach a provider | Not mitigated; documented in DSGN-H (QUES-D) |
 | A capture run lasts minutes after the session ends | Not bounded; the detached run has no time limit, and one model call can take 93 seconds per provider before giving up (DSGN-A, QUES-L) |
 | Capture fails and no one sees it | Only the audit log records a failure; about 40% of runs log an error, for an UNKNOWN cause (QUES-O) |
 | A session ends without a SessionEnd event and gets no summary | Not mitigated; which endings fire SessionEnd is UNKNOWN |
 | Two processes open the local Qdrant store at once | Not mitigated; capture then exits 0 and saves nothing (QUES-K) |
-| A folded node leaves edges dropped or pointing at no node | Not mitigated (QUES-J) |
+| A folded node leaves edges dropped or pointing at no node | The edges go to the node that stays (DSGN-B) |
 
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | A pending dump with a value outside the allowed types makes `close` fail, is never deleted, and blocks every later merge. Move such dumps aside and continue? | Found in the code at `a0f4ce0`; no test covers it. | cicidi | yes |
-| **QUES-B** | Graph read, change, and save have no lock, so two merges at once lose updates. Add a lock? | Found in the code at `a0f4ce0`. | cicidi | yes |
+| **QUES-A** | A pending dump with a value outside the allowed types makes `close` fail, is never deleted, and blocks every later merge. Move such dumps aside and continue? | Built 2026-12-14, for the owner to confirm: set aside in `pending/rejected/` (DSGN-B). Found in the code at `a0f4ce0`; no test covers it. | cicidi | yes |
+| **QUES-B** | Graph read, change, and save have no lock, so two merges at once lose updates. Add a lock? | Closed 2026-12-14: a lock is held from reading to saving (DSGN-B). Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-C** | A damaged `graph.json` makes every graph command fail with a traceback. Report it, and keep a backup? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-D** | Keys are read only from the environment, not from `~/.coworker/.env` as PRD-H and the installer say, and there is no command to delete a memory. Add both? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | Capture exits 1 when mem0 is not installed, even with no key set. Check the key first? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the SessionEnd hook discards that status, so no failing hook is reported. | cicidi | no |
 | **QUES-F** | `memory refresh`, `memory wrong-history record`, and `memory wrong-history index` use a wrong-history path relative to the current folder. Run elsewhere, `refresh` erases the block, and `record` and `index` create the folder tree there. Resolve the path from the project? | Found in the code at `a0f4ce0`; widened from `refresh` to all three commands on 2026-11-24. | cicidi | no |
 | **QUES-G** | The knowledge prompt never asks for cards, so cards appear only by chance. Ask for them? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-H** | Repeated facts add duplicate edges, so the graph grows without bound. Fold duplicate edges? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-H** | Repeated facts add duplicate edges, so the graph grows without bound. Fold duplicate edges? | Closed 2026-12-14: a repeated edge is refreshed, not added (DSGN-B). Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-I** | Capture and `close` ran as Stop hooks, so they ran after every turn, not once per session. Each turn repeated the model call with the transcript, stored lessons again, used up the daily staging limit, and merged the same facts again. Move them to the session-end event, or run them once per session? | Found in the code at `a0f4ce0` (`setup/install.sh` registers both on `Stop`). Fixed by walter-worker PR #22, merged as `a91ebbd`: one detached run per session from a SessionEnd hook, and install takes both off `Stop` (ARD-H). | cicidi | no |
-| **QUES-J** | When the merge folds a new node into an existing one, it does not redirect the dump's edges. Edges into the folded node are dropped, and edges out of it point at a node that does not exist. Redirect them to the surviving node? | Found in the code at `a0f4ce0` and reproduced with a temporary home folder on 2026-11-24; no test covers it. | cicidi | yes |
+| **QUES-J** | When the merge folds a new node into an existing one, it does not redirect the dump's edges. Edges into the folded node are dropped, and edges out of it point at a node that does not exist. Redirect them to the surviving node? | Built 2026-12-14, for the owner to confirm: the edges go to the surviving node (DSGN-B). Found in the code at `a0f4ce0` and reproduced with a temporary home folder on 2026-11-24; no test covers it. | cicidi | yes |
 | **QUES-K** | Every mem0 setup failure, not only a missing key, makes capture exit 0 with nothing saved and no audit line. That includes a Qdrant store held open by another process. Report real failures, or retry? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-L** | Capture runs detached with no time limit, and one model call can take 93 seconds per provider. Set a time limit, or shorten the client's retries? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) Claude Code no longer stops capture; a slow run only delays the summary. | cicidi | no |
 | **QUES-M** | A mem0 failure during a curator run is caught inside the steps, so the stamp is written anyway and `MEMORY.md` is overwritten with no memories. Count these failures as errors? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-N** | `memory init` with no Graphify output saves an empty graph and prints success, and with `--force` it replaces a populated graph with an empty one. Refuse when no output is found? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-O** | Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure's cause? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. | cicidi | no |
 | **QUES-P** | `memory refresh` overwrites `~/CLAUDE.local.md`, and the curator overwrites `MEMORY.md`, without the backup the parent's second shared rule requires. Add the backup? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-R** | The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its `related_file`? The graph holds the code of one repository and the facts of all projects, so a name such as `src/app.py` needs the project of the session to be told apart. | Counted in `graph.json` on 2026-12-14: 2,170 of 2,486 facts name a file. | cicidi | no |
 
 ## Reversibility
 
@@ -222,3 +225,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.5 | 2026-11-24 | PR #22 merged: capture and close run once per session from SessionEnd (ARD-H); QUES-I answered; QUES-E, QUES-L, QUES-O re-read |
 | 0.6 | 2026-11-24 | Review fixes: per-hook Stop removal, once per SessionEnd event, detached-run limits stated as UNKNOWN, stderr discarded, Detached run term |
 | 0.7 | 2026-12-14 | DSGN-A: capture leaves out sessions of scripts and trials |
+| 0.8 | 2026-12-14 | DSGN-B: facts lie under their real session, edges of folded nodes are kept; QUES-B and H closed; QUES-A and J built and waiting for the owner; QUES-R added |

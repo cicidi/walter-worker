@@ -102,6 +102,7 @@ function redraw() {
 
 function choose(n) {
   chosen = n; redraw();
+  frameElement?.dispatchEvent(new CustomEvent("pick", { detail: n ? n.sessions : [] })); // the page around it shows them
   if (!n) return panel.replaceChildren(el("p", "Click a point to see what it is linked to."));
   const list = near(n);
   panel.replaceChildren(el("h2", n.label), el("p", (KINDS[n.type] || [n.type])[0] + (n.file ? ", " + n.file : "")), el("p", `${list.length} links, the strongest first`),
@@ -136,7 +137,7 @@ async function load() {
   if (!answer.ok) throw new Error(`the server answered ${answer.status}`);
   const g = await answer.json();
   if (!g.nodes.length) return panel.replaceChildren(el("p", "The graph is empty. It fills when sessions end."));
-  const byId = new Map(g.nodes.map((n) => [n.id, { label: n.label, type: n.type, file: n.source_file, group: n.community, links: [] }]));
+  const byId = new Map(g.nodes.map((n) => [n.id, { label: n.label, type: n.type, file: n.source_file, group: n.community, sessions: n.sessions || [], links: [] }]));
   for (const e of g.edges) {
     const a = byId.get(e.source), b = byId.get(e.target);
     if (a && b && a !== b) { const l = { a, b, weight: e.effective_weight, relation: e.relation || "linked" }; links.push(l); a.links.push(l); b.links.push(l); }

@@ -4,8 +4,11 @@ Spec §8: file layout, schema version, atomic writes.
 """
 
 from __future__ import annotations
+import fcntl
 import json
 import os
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -24,6 +27,15 @@ def ensure_dirs() -> None:
     MEMORY_DIR.mkdir(parents=True, exist_ok=True)
     PENDING_DIR.mkdir(parents=True, exist_ok=True)
     ARCHIVE_DIR.mkdir(parents=True, exist_ok=True)
+
+
+@contextmanager
+def graph_lock() -> Iterator[None]:
+    """Held from reading the graph to saving it: sessions that end together otherwise drop each other's facts."""
+    GRAPH_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with open(GRAPH_PATH.parent / ".graph.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
 
 
 def write_json_atomic(path: Path, data: dict[str, Any], indent: int = 2) -> None:

@@ -329,7 +329,7 @@ The bars of every page take the color of their tone again: green, red, and yello
 | Points | All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it |
 | Color | By kind: code, document, session, decision, concept, as the [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §7.2 asks. The legend counts each kind |
 | Names | The points with the most links are named. A name that would lie on another is left out; zooming in shows more |
-| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn |
+| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn. Under the graph stand the sessions the point comes from, each to be opened. Points stored before 2026-12-14 do not name theirs ([memory platform](../../../../memory-platform/design/memory-platform-design.md), DSGN-B) |
 | Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
 
 Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
@@ -352,3 +352,4 @@ Names come from documents and sessions, which anyone can have written. They reac
 | 0.12 | 2026-12-14 | DSGN-CO: skills never used, average time without missing values, folders on the Files page |
 | 0.13 | 2026-12-14 | DSGN-CU added: what the Evolution page counts |
 | 0.14 | 2026-12-14 | DSGN-CV added: the knowledge graph |
+| 0.15 | 2026-12-14 | DSGN-CV: a point names its sessions |

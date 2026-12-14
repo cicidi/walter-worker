@@ -142,6 +142,15 @@ function browser(store) {
   return section("Browse the lessons", "Reading here does not count as a use.", controls, out);
 }
 
+// Under the graph, the sessions the chosen point comes from. Points stored before 2026-12-14 do not name theirs.
+function graph() {
+  const from = h("div");
+  const frame = h("iframe", { class: "graph", src: location.origin + "/graph.html", title: "Knowledge graph" });
+  frame.addEventListener("pick", (e) => from.replaceChildren(...e.detail.map((id) =>
+    disclosure(`From the session ${id}`, () => sessionDetail({ id })))));
+  return h("div", null, frame, from);
+}
+
 export async function memoryPage() {
   const m = await api("v2/memory-roi");
   const sessions = m.summaries.sessions;
@@ -225,5 +234,5 @@ export async function evolutionPage() {
       expired.length ? disclosure(`${fmt.n(expired.length)} more expired after 30 days without a decision`,
         () => table({ limit: 20, cols: draftCols, rows: expired })) : null),
     section("Knowledge graph", "Code, documents, sessions and decisions, linked.",
-      disclosure("Open the graph", () => h("iframe", { class: "graph", src: location.origin + "/graph.html", title: "Knowledge graph" }))));
+      disclosure("Open the graph", graph)));
 }

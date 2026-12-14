@@ -101,7 +101,7 @@ def register_memory_commands(main_group: click.Group) -> None:
         """
         from pathlib import Path
         from coworker.memory.graphify_sync import sync_graphify_skeleton, load_graphify_output
-        from coworker.memory.storage import load_graph, save_graph
+        from coworker.memory.storage import graph_lock, load_graph, save_graph
 
         gf_path = Path(graphify_dir) if graphify_dir else None
         if gf_path:
@@ -112,9 +112,10 @@ def register_memory_commands(main_group: click.Group) -> None:
             console.print("[yellow]No Graphify output found. Run 'graphify .' first.[/yellow]")
             return
 
-        graph = load_graph()
-        added = sync_graphify_skeleton(graph, data)
-        save_graph(graph)
+        with graph_lock():
+            graph = load_graph()
+            added = sync_graphify_skeleton(graph, data)
+            save_graph(graph)
         console.print(
             f"[green]Sync complete:[/green] {added} new items. "
             f"Graph now has {len(graph.nodes)} nodes, {len(graph.links)} edges."

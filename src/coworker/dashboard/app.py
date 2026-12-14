@@ -299,6 +299,7 @@ def api_graph():
             "source_file": node.source_file,
             "community": node.community,
             "session_count": node.session_count,
+            "sessions": node.metadata.get("sessions", []),
         })
 
     for edge in graph.links:
