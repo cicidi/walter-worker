@@ -58,13 +58,16 @@ The state follows from the events, then is corrected by the running list, then b
 |---|---|
 | closed | The session has exited, or the running list no longer holds it |
 | unknown | The running list cannot be asked, and a working or waiting record has been silent for 30 minutes |
-| working | Claude Code says the session is busy, or the running list cannot be asked and the record says so |
+| working | Claude Code says the session is busy with a turn, or the running list cannot be asked and the record says so |
 | waiting | Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so |
 | ready | The turn has ended, and the reply says that the work is finished or asks for the last step (DSGN-CD) |
 | waiting | The turn has ended, and the reply ends with any other question, or with a statement that the work goes on only after the user's word |
-| idle | The turn has ended, and neither of the above holds |
+| working | The turn has ended, none of the above holds, and a program the session started still runs |
+| idle | The turn has ended, and none of the above holds |
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
+
+The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both stood as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps of each of its processes, `~/.claude/sessions/<process id>.json`, where the second case has the status `shell`. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, the list's word stands. The row says "a program still runs in the background", and the time the program takes does not count as active time.
 
 ## DSGN-CD — When a session is ready
 
@@ -444,3 +447,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
 | 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |
+| 0.31 | 2026-12-14 | DSGN-CC: a program in the background does not hide that a session waits |

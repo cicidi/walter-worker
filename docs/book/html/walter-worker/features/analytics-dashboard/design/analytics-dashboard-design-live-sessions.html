@@ -140,7 +140,7 @@
 </tr>
 <tr>
 <td>working</td>
-<td>Claude Code says the session is busy, or the running list cannot be asked and the record says so</td>
+<td>Claude Code says the session is busy with a turn, or the running list cannot be asked and the record says so</td>
 </tr>
 <tr>
 <td>waiting</td>
@@ -155,11 +155,16 @@
 <td>The turn has ended, and the reply ends with any other question, or with a statement that the work goes on only after the user&#x27;s word</td>
 </tr>
 <tr>
+<td>working</td>
+<td>The turn has ended, none of the above holds, and a program the session started still runs</td>
+</tr>
+<tr>
 <td>idle</td>
-<td>The turn has ended, and neither of the above holds</td>
+<td>The turn has ended, and none of the above holds</td>
 </tr>
 </tbody></table></div>
 <p>Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design&#x27;s <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a> and implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a>.</p>
+<p>The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both stood as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps of each of its processes, <code>~/.claude/sessions/&lt;process id&gt;.json</code>, where the second case has the status <code>shell</code>. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, the list&#x27;s word stands. The row says &quot;a program still runs in the background&quot;, and the time the program takes does not count as active time.</p>
 <h3 id="DSGN-CD"><a id="dsgn-cd"></a><a class="id-ref" href="#DSGN-CD">DSGN-CD</a> — When a session is ready</h3>
 <p>The hook that runs at the end of a turn receives the last reply. It reads only how that reply ends, and it decides by words, not by looking at git.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -903,6 +908,11 @@
 <td>0.30</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CL">DSGN-CL</a>: the spec standard has the two marks</td>
+</tr>
+<tr>
+<td>0.31</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CC">DSGN-CC</a>: a program in the background does not hide that a session waits</td>
 </tr>
 </tbody></table></div>
       </div>

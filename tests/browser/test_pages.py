@@ -380,6 +380,19 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
 
 
+def test_a_session_that_asks_while_its_program_runs_stands_as_waiting(page, board):
+    """Claude Code lists both sessions as busy: a program they started still runs."""
+    board.live.put("alpha-1", "busy", name="asks", state="idle", question="Which one?", reply="Which one?")
+    board.live.put("alpha-2", "busy", name="copies", state="idle", reply="The copy runs.")
+    for sid in ("alpha-1", "alpha-2"):
+        board.live.alive[sid]["background"] = True
+    go(page, board, "live", "Live")
+    for name, state in (("asks", "waiting"), ("copies", "working")):
+        item = page.locator(".live-item").filter(has_text=name)
+        expect(item.locator('[data-live="state"]')).to_contain_text(state)
+        expect(item.locator('[data-live="doing"]')).to_have_text("a program still runs in the background")
+
+
 def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
     talks = board.repo.parent / "talks"
     (talks / "docs/features/talks/spec").mkdir(parents=True)

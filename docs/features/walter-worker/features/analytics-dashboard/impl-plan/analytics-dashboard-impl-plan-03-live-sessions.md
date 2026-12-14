@@ -332,6 +332,16 @@ Verify: the tests of TST-CK, TST-DM, and TST-DP pass.
 
 Status: done 2026-12-14 (240c8fa)
 
+## IMPL-DE — A program in the background does not hide a question
+
+Read from Claude Code's own file whether a turn runs or only a program it started, and let the question or the last step of the reply decide the state then (DSGN-CC).
+
+Depends on: IMPL-CF. Blocks: nothing.
+
+Verify: the tests of TST-EE pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -353,3 +363,4 @@ Status: done 2026-12-14 (240c8fa)
 | 0.15 | 2026-12-14 | IMPL-CZ added |
 | 0.16 | 2026-12-14 | IMPL-DA added |
 | 0.17 | 2026-12-14 | IMPL-DB, IMPL-DC, and IMPL-DD added |
+| 0.18 | 2026-12-14 | IMPL-DE added |

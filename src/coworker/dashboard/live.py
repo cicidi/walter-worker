@@ -119,6 +119,19 @@ def _place(pid, panes: dict[int, str], parents: dict[int, int]) -> str | None:
     return None
 
 
+def _only_a_program_runs(entry: dict) -> bool:
+    """The turn has ended, and a program the session started still runs.
+
+    The list calls that busy, like a turn that runs. The file Claude Code keeps
+    of each of its processes calls it "shell".
+    """
+    try:
+        own = json.loads((Path.home() / ".claude" / "sessions" / f"{entry['pid']}.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(own, dict) and own.get("status") == "shell" and own.get("sessionId") == entry["sessionId"]
+
+
 def _ask_claude() -> dict[str, dict] | None:
     """The sessions whose process is alive, by id, each with its tmux pane. None when Claude Code cannot be asked."""
     command = _claude()
@@ -133,6 +146,8 @@ def _ask_claude() -> dict[str, dict] | None:
     # A background session that has stopped is listed too; only a live one has a process id.
     alive = {e["sessionId"]: e for e in entries
              if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
+    for entry in alive.values():
+        entry["background"] = entry.get("status") == "busy" and _only_a_program_runs(entry)
     panes = _panes() if alive else {}
     if panes:
         pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
@@ -332,9 +347,11 @@ def live_sessions(now: float | None = None) -> dict:
         state, last = record["state"], _int(record.get("last"))
         since = _int(record.get("since")) or last or None
         entry = (alive or {}).get(sid, {})
+        background = bool(entry.get("background"))
         if entry:
-            if STATUS.get(entry.get("status"), state) != state:
-                state, since = STATUS[entry["status"]], last or None
+            says = "idle" if background else STATUS.get(entry.get("status"), state)
+            if says != state:
+                state, since = says, last or None
         elif state not in OPEN or now - last <= NEW_S:
             pass
         elif alive is None:
@@ -358,10 +375,12 @@ def live_sessions(now: float | None = None) -> dict:
             state = "waiting"  # the reply ended with a question; since is when it was asked
         elif record.get("tool") == "AskUserQuestion":
             question = record.get("detail") or None  # a choice the session has put before the user
+        if state == "idle" and background:
+            state = "working"  # it asks nothing, and its program works on
         active = db.get("duration_min")
         counted = bool(db) or sid in files  # else no hook and no import has seen it, and nothing was counted
         turn = _int(record.get("turn"))
-        if state == "working" and turn:
+        if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
         sessions.append({
@@ -383,6 +402,7 @@ def live_sessions(now: float | None = None) -> dict:
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
+            "background": background,  # the turn has ended, and a program it started still runs
             "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
