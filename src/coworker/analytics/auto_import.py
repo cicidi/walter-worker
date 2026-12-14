@@ -50,6 +50,22 @@ def _typed_prompt(obj: dict, msg: dict) -> str:
     return content.strip() if isinstance(content, str) else ""
 
 
+def _queued_prompt(obj: dict) -> str:
+    """What the user typed while Claude was working, or "". Such a prompt joins
+    the running turn as an attachment and never becomes a "user" entry, so it
+    was missing from the database. Task notices and messages of other agents
+    take the same way; only the origin "human" is the user."""
+    a = obj.get("attachment")
+    if not isinstance(a, dict) or a.get("type") != "queued_command" or a.get("commandMode") != "prompt":
+        return ""
+    if (a.get("origin") or {}).get("kind") != "human":
+        return ""
+    said = a.get("prompt")
+    if isinstance(said, list):  # a prompt with a picture
+        said = "\n".join(b.get("text", "") for b in said if isinstance(b, dict) and b.get("type") == "text")
+    return said.strip() if isinstance(said, str) else ""
+
+
 def _get_skills(jsonl_file: Path) -> set:
     """Extract unique skill names from a Claude Code JSONL session."""
     skills = set()
@@ -158,6 +174,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
             request_model = obj["params"].get("model") or request_model
+        if etype == "attachment" and (text := _queued_prompt(obj)):
+            message_rows.append((sid, seq, "user", text, ts))
         if etype not in ("user", "assistant"):
             continue
         if ts:

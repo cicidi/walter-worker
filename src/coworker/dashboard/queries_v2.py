@@ -18,12 +18,13 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..analytics.db import get_db
+from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 from .resume import commands
 from .spec_progress import spec_folder
 
-MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
-                                    ELSE s.model END, ''), 'unknown')"""
-PROMPT_SQL = "m.type = 'user' AND TRIM(m.content, ' \n\t\r') != '' AND m.content NOT LIKE '<%'"
+# "<synthetic>" is what Claude Code writes on a message of its own, such as an API error; no model answered.
+MODEL_SQL = """COALESCE(NULLIF(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
+                                           ELSE s.model END, ''), '<synthetic>'), 'unknown')"""
 
 
 @dataclass(frozen=True)
@@ -300,12 +301,12 @@ def prompts(f: Filters) -> dict:
     try:
         base = f"FROM messages m JOIN sessions s ON s.id = m.session_id WHERE {PROMPT_SQL} AND {w}"
         hist = {r["b"]: r["c"] for r in _rows(conn, f"""
-            SELECT {_BUCKET_SQL} AS b, COUNT(*) AS c FROM (SELECT LENGTH(m.content) AS L {base}) GROUP BY 1""", p)}
+            SELECT {_BUCKET_SQL} AS b, COUNT(*) AS c FROM (SELECT LENGTH({PROMPT_TEXT}) AS L {base}) GROUP BY 1""", p)}
         total = sum(hist.values())
         # Sessions grouped by the length of their opening prompt.
         opening = _rows(conn, f"""
             WITH firsts AS (
-                SELECT m.session_id AS sid, LENGTH(m.content) AS L,
+                SELECT m.session_id AS sid, LENGTH({PROMPT_TEXT}) AS L,
                        ROW_NUMBER() OVER (PARTITION BY m.session_id ORDER BY m.seq, m.id) AS rn {base}),
             per AS (
                 SELECT fi.sid, {_BUCKET_SQL} AS b,
@@ -319,8 +320,8 @@ def prompts(f: Filters) -> dict:
         for r in opening:
             r["bucket"] = LENGTH_BUCKETS[r["b"]][1]
         short = _rows(conn, f"""
-            SELECT LOWER(TRIM(m.content)) AS text, COUNT(*) AS count, COUNT(DISTINCT m.session_id) AS sessions
-            {base} AND LENGTH(m.content) <= 24 GROUP BY 1 HAVING count >= 3 ORDER BY 2 DESC LIMIT 20""", p)
+            SELECT LOWER(TRIM({PROMPT_TEXT})) AS text, COUNT(*) AS count, COUNT(DISTINCT m.session_id) AS sessions
+            {base} AND LENGTH({PROMPT_TEXT}) <= 24 GROUP BY 1 HAVING count >= 3 ORDER BY 2 DESC LIMIT 20""", p)
         corr = _rows(conn, f"""
             SELECT strftime('%Y-%m', m.ts, 'localtime') AS month, COUNT(*) AS prompts,
                    SUM(CASE WHEN {_CORRECTION_SQL} THEN 1 ELSE 0 END) AS corrections
@@ -337,7 +338,7 @@ def prompts(f: Filters) -> dict:
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE m.type = 'user' AND m.content LIKE '%<command-name>%' AND {w}
             GROUP BY 1 ORDER BY 2 DESC LIMIT 20""", p)
-        avg_len = conn.execute(f"SELECT ROUND(AVG(LENGTH(m.content))) {base}", p).fetchone()[0]
+        avg_len = conn.execute(f"SELECT ROUND(AVG(LENGTH({PROMPT_TEXT}))) {base}", p).fetchone()[0]
         return {
             "total": total, "avg_length": avg_len,
             "histogram": [{"bucket": lbl, "count": hist.get(i, 0)} for i, (_, lbl) in enumerate(LENGTH_BUCKETS)],
@@ -431,7 +432,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
                    ss.duration_min, ss.tool_count, ss.cost, ss.tokens_input, ss.tokens_output,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
-                   (SELECT SUBSTR(m.content, 1, 160) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
+                   (SELECT SUBSTR({PROMPT_TEXT}, 1, 240) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                      ORDER BY m.seq, m.id LIMIT 1) AS first_prompt
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             ORDER BY {_SORTS.get(sort, _SORTS['recent'])} LIMIT ? OFFSET ?""",
@@ -441,6 +442,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     resume = commands(rows)
     for r in rows:
         r["resume"] = resume.get(r["id"])
+        r["first_prompt"] = without_paste_marks(r["first_prompt"])
     return {"total": total, "rows": rows}
 
 
@@ -463,13 +465,15 @@ def session_totals(ids: list[str]) -> dict[str, dict]:
         rows = _rows(conn, f"""
             SELECT s.id, s.project, ss.tool_count, ss.duration_min,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
-                   (SELECT SUBSTR(m.content, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
+                   (SELECT SUBSTR({PROMPT_TEXT}, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                     ORDER BY m.seq DESC LIMIT 1) AS last_prompt,
                    (SELECT m.content FROM messages m WHERE m.session_id = s.id
                       AND m.type = 'assistant' AND TRIM(m.content) != ''
                     ORDER BY m.seq DESC LIMIT 1) AS last_reply
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
             WHERE s.id IN ({",".join("?" * len(ids))})""", ids)
+        for r in rows:
+            r["last_prompt"] = without_paste_marks(r["last_prompt"])
         return {r["id"]: r for r in rows}
     finally:
         conn.close()
@@ -627,7 +631,7 @@ def health() -> dict:
             return conn.execute(sql).fetchone()[0] or 0
 
         checks = [
-            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') != ''"), n,
+            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') NOT IN ('', '<synthetic>')"), n,
              "Per-model comparisons skip sessions without it"),
             ("Start time recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(created_at, '') != ''"), n,
              "Sessions without it fall out of any time-range filter"),

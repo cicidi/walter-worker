@@ -55,22 +55,22 @@ export async function sessionDetail(row) {
   const id = row.id || row.session_id;
   const at = encodeURIComponent(id);
   const [events, resume] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`)]);
-  const prompts = events.filter((e) => e.kind === "message" && e.subtype === "user" && e.detail && !e.detail.trimStart().startsWith("<") && e.detail.trim());
+  const prompts = events.filter((e) => e.prompt);
   const rows = events.filter((e) => e.kind !== "file_op");
   return h("div", { class: "detail-body" },
     h("p", { class: "note" }, "Session ", h("code", null, id), row.branch ? [" on branch ", h("code", null, row.branch)] : null),
     resumeLine(resume),
-    prompts.length ? disclosure(`${prompts.length} prompts you wrote`, () =>
-      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.detail)))), { open: prompts.length <= 4 }) : null,
+    prompts.length ? disclosure(`${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"} you wrote`, () =>
+      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
     disclosure(`Full timeline, ${fmt.n(rows.length)} events`, () => table({
       limit: 60,
       cols: [
         { key: "ts", label: "When", render: (e) => fmt.date(e.ts), width: "9.5rem" },
-        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? pill(e.subtype) : pill(e.subtype === "user" ? "you" : "agent", e.subtype === "user" ? "accent" : null), width: "9rem" },
-        { key: "detail", label: KIND.message, render: (e) => h("span", { class: "clip" }, (e.detail || "").slice(0, 180)) },
+        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? pill(e.subtype) : pill(e.prompt ? "you" : e.subtype === "user" ? "system" : "agent", e.prompt ? "accent" : null), width: "9rem" },
+        { key: "detail", label: KIND.message, render: (e) => h("span", { class: "clip" }, (e.prompt || e.detail || "").slice(0, 180)) },
       ],
       rows,
-      expand: (e) => pre(e.kind === "tool_call" ? pretty(e.detail) : e.detail),
+      expand: (e) => pre(e.kind === "tool_call" ? pretty(e.detail) : e.prompt || e.detail),
     })));
 }
 

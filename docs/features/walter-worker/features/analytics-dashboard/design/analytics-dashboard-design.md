@@ -61,6 +61,19 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/health` | Data health | For how many sessions each field is recorded |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
+A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/coworker/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
+
+| Message | Prompt? |
+|---|---|
+| Typed text, also when it was sent while Claude was working | yes |
+| A skill started with a request, shown as it was typed: `/loop 15 min check the dashboard` | yes |
+| Text the user pasted, shown without the marks Claude Code puts around it | yes |
+| A skill without a request, or a setting such as `/model` | no; Insights counts commands on their own |
+| The summary after a compaction, notices of finished tasks, output of local commands | no |
+| A model's name as the very first message, such as `deepseek` | no; the owner's launcher `claude-proxy` hands its own argument on to `claude`. On 2026-12-14 this was the opening of 67 sessions |
+
+In an opened session's timeline the messages that are no prompts carry the mark "system", the user's words "you", and Claude's "agent".
+
 The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
@@ -68,7 +81,7 @@ The endpoints below are older. Of these the page still reads `/api/sessions/{id}
 | `/api/overview` | Totals, active sessions, ten recent sessions, the ten most used tools, and daily session counts for the 14 most recent days that have any sessions (days without sessions are left out, so the window can span months; `queries.py:139-142` at `a0f4ce0`, QUES-I) |
 | `/api/sessions?limit=50` | Sessions with their statistics |
 | `/api/sessions/{id}` | One session's messages, tool calls, file operations, summary, and statistics |
-| `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order |
+| `/api/sessions/{id}/timeline` | Messages, tool calls, and file operations merged in time order; `prompt` holds the user's own words and is null for every other event |
 | `/api/sessions/{id}/messages`, `/api/activity`, `/api/tool-sessions`, `/api/skill-sessions` | One session's messages; activity per day; the sessions that used a tool or a skill |
 | `/api/tools`, `/api/tool-detail` | Calls, average duration, and longest duration per tool; `/api/tool-detail` also gives each tool's type, server name, and session count |
 | `/api/files`, `/api/top-files`, `/api/file-stats`, `/api/file-summary`, `/api/file-detail` | File activity |
@@ -214,3 +227,5 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
 | 0.8 | 2026-12-14 | Read against the code at `422f3af`: QUES-B, D, E, G, H, and J settled; no WebSocket, local names only without a password |
+| 0.9 | 2026-12-14 | DSGN-C says which messages are prompts |
+| 0.10 | 2026-12-14 | DSGN-C: a model's name sent by a launcher is no prompt |

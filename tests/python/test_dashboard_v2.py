@@ -152,6 +152,57 @@ class TestPrompts:
         assert by["under 20"]["sessions"] == 1
 
 
+class TestWhatTheUserSaid:
+    """Requests inside tags are the user's words; the summary after a compaction is not."""
+
+    LOOP = ("<command-message>loop</command-message>\n<command-name>/loop</command-name>\n"
+            "<command-args>15 min check the dashboard</command-args>")
+    SAID = [LOOP, '<pasted_content id="x1">\nthe log\n</pasted_content id="x1">\nwhy does it fail?']
+    NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
+                "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
+                "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
+                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>"]
+
+    @pytest.fixture
+    def told(self, db, monkeypatch):
+        from coworker.dashboard import queries
+        monkeypatch.setattr(queries, "get_db", v2.get_db)
+        conn = v2.get_db()
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
+                         [(100 + n, text, _ago(1)) for n, text in enumerate(self.SAID + self.NOT_SAID)])
+        conn.commit()
+        conn.close()
+        return queries
+
+    def test_history_counts_and_opens_with_the_request(self, told):
+        row = next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")
+        assert row["prompts"] == 2 and row["first_prompt"] == "/loop 15 min check the dashboard"
+        assert v2.session_totals(["c"])["c"]["last_prompt"] == "the log\n\nwhy does it fail?"
+
+    def test_a_model_name_a_launcher_sent_first_is_not_a_prompt(self, db):
+        """"claude-proxy deepseek" handed "deepseek" on to claude: the opening prompt of 67 sessions."""
+        conn = v2.get_db()
+        conn.execute("DELETE FROM messages WHERE session_id = 'c'")
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
+                         [(1, "DeepSeek\n", _ago(1)), (2, "fix the login", _ago(1)), (3, "deepseek", _ago(1))])
+        conn.commit()
+        conn.close()
+        row = next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")
+        assert (row["prompts"], row["first_prompt"]) == (2, "fix the login")  # asked which model, "deepseek" is an answer
+
+    def test_the_name_on_claude_codes_own_messages_is_no_model(self, db):
+        conn = v2.get_db()
+        conn.execute("UPDATE sessions SET model = '<synthetic>' WHERE id = 'c'")
+        conn.commit()
+        conn.close()
+        assert next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")["model"] == "unknown"
+        assert "<synthetic>" not in [o["value"] for o in v2.filter_options()["models"]]
+
+    def test_timeline_marks_the_users_words(self, told):
+        said = [e["prompt"] for e in told.query_session_timeline("c") if e["prompt"]]
+        assert said == ["/loop 15 min check the dashboard", "the log\n\nwhy does it fail?"]
+
+
 class TestOtherPages:
     def test_sessions_sorted_by_failures(self, db):
         d = v2.sessions(Filters(), sort="errors")
