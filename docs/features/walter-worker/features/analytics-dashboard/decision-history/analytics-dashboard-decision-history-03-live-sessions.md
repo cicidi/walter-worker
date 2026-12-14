@@ -18,6 +18,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ID | Date | Decision |
 |---|---|---|
 | ARD-CM | 2026-07-27 | The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample. |
+| ARD-CL | 2026-12-14 | The left column is drawn as a tree, as in a file manager: groups are folders, and their pages hang below them. |
 | ARD-CK | 2026-12-14 | The tiles on a session's row open the local Markdown files, the rule files included, and not the HTML pages. |
 | ARD-CJ | 2026-12-14 | A session's row shows its files as tiles with a color and a sign for each kind: the rule files first, then the spec documents with their lines, and the progress of tasks and tests last. The tmux place is said as "screen 1", "screen 2". |
 | ARD-CI | 2026-12-13 | The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit. |
@@ -37,6 +38,12 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 The page first gave the graph as two tables. The owner asked for a picture, then for one that turns, and then why it held less than before. It was reported as done, but the picture was flat and could not be turned; the review of 2026-12-14 found that, and wrote the decision down here.
 
 Rejected: the 2.5 MB page that Graphify makes, and a picture of 400 of the points. Evidence: the owner's three instructions of 2026-07-27 in session `7711aae7`; DSGN-CV.
+
+### ARD-CL
+
+The name of a group was smaller and paler than its pages, and both began at the same place, so the owner could not see the levels. The owner asked for size, ground, and indent that show a tree. This adds to ARD-CG.
+
+Rejected: folding groups; eleven pages fit into the window, and folding would hide some. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CN.
 
 ### ARD-CK
 
@@ -112,4 +119,5 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 | 0.2 | 2026-12-13 | Added ARD-CH and ARD-CI |
 | 0.3 | 2026-12-14 | Added ARD-CJ |
 | 0.4 | 2026-12-14 | Added ARD-CK |
-| 0.5 | 2026-12-14 | Added ARD-CM, decided 2026-07-27 |
+| 0.5 | 2026-12-14 | Added ARD-CL |
+| 0.6 | 2026-12-14 | Added ARD-CM, decided 2026-07-27 |

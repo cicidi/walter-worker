@@ -68,47 +68,47 @@
 <th>Requirement</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="PRD-A"><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
 <td>The installer runs in global mode (writes under the home directory, the default) or project mode (writes under one project path given with <code>--project</code>).</td>
 </tr>
 <tr>
-<td><strong id="PRD-B"><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
 <td>The installer creates the global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> when it is missing and never overwrites one that exists. It points the user to <code>coworker upgrade</code> for merging template changes.</td>
 </tr>
 <tr>
-<td><strong id="PRD-C"><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
 <td>Before its first change on a machine, the installer saves a pristine snapshot of <code>settings.json</code> and <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, recording which of them did not exist. <code>uninstall.sh --restore-pristine</code> returns the machine to that state.</td>
 </tr>
 <tr>
-<td><strong id="PRD-D"><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
 <td>Every skill in the-super-lab&#x27;s <code>skills/</code> and <code>personal-skills/</code> reaches Claude Code, Cursor, and OpenCode, and reaches each tool exactly once.</td>
 </tr>
 <tr>
-<td><strong id="PRD-E"><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
 <td>walter-worker&#x27;s own bundle skills are offered for selection and installed as Claude Code commands. The core <code>init</code> skill is always installed.</td>
 </tr>
 <tr>
-<td><strong id="PRD-F"><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
 <td>The installer registers its analytics hooks and its session-summary hook in <code>~/.claude/settings.json</code>. It never adds a hook that is already present and never removes an entry it did not add.</td>
 </tr>
 <tr>
-<td><strong id="PRD-G"><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
+<td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
 <td>Every path the installer writes is recorded in the manifest by name. A path an earlier run recorded and this run did not produce is removed. A path the installer did not write is never recorded.</td>
 </tr>
 <tr>
-<td><strong id="PRD-H"><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
+<td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
 <td>A second run with the same answers produces the same files and the same manifest.</td>
 </tr>
 <tr>
-<td><strong id="PRD-I"><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
 <td><code>update.sh</code> updates the walter-worker checkout, then re-runs the installer in the recorded mode with the recorded skill selection, without asking the skill question again. Updating the-super-lab is offered and can be declined.</td>
 </tr>
 <tr>
-<td><strong id="PRD-J"><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
+<td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
 <td><code>uninstall.sh</code> asks for confirmation, backs up <code>settings.json</code>, and removes only manifest-claimed paths and walter-worker&#x27;s own hook entries. It keeps <code>~/.coworker/analytics/</code> and <code>~/.coworker/backups/</code>. It refuses to delete anything listed in a manifest older than schema version 2.</td>
 </tr>
 <tr>
-<td><strong id="PRD-K"><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
+<td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
 <td>A missing optional dependency does not stop the install. If the-super-lab cannot be pulled, or the <code>coworker</code> command is not installed, the installer warns and continues.</td>
 </tr>
 </tbody></table></div>
@@ -148,7 +148,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../../feature-system/decision-history/feature-system-decision-history.html"><span class="label">Previous</span>Feature System — Decision History</a><a class="next" href="../design/setup-deploy-design.html"><span class="label">Next</span>Setup and Deploy — Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>
