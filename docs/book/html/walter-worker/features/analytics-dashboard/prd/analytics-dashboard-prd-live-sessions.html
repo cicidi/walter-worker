@@ -65,7 +65,7 @@
 <p>As a developer, I want to read the question a session asks and the answers it offers, so that I can judge how urgent it is without opening its terminal.</p>
 <p>As a developer, I want each session to name its feature and link to the feature&#x27;s spec pages, so that I do not have to remember paths.</p>
 <p>As a developer who writes specs before code, I want to see how many decisions, open questions, tasks, and tests a feature has and how many are done, so that I know what stage it has reached.</p>
-<p>As a developer, I want to see how long the rule files of a session&#x27;s folder are and how full its context is, so that I notice a session that carries too much.</p>
+<p>As a developer, I want to see how long the <code>CLAUDE.local.md</code> of a session&#x27;s folder is and how full its context is, so that I notice a session that carries too much.</p>
 <h3 id="functional-requirements">Functional Requirements</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -113,7 +113,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-CK"><a id="prd-ck"></a><a class="id-ref" href="#PRD-CK">PRD-CK</a></strong></td>
-<td>Each session shows the number of lines of the <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and the <code>CLAUDE.local.md</code> of the checkout it works in.</td>
+<td>Each session shows the number of lines of the <code>CLAUDE.local.md</code> of the checkout it works in (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-CL"><a id="prd-cl"></a><a class="id-ref" href="#PRD-CL">PRD-CL</a></strong></td>
@@ -153,7 +153,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-CU"><a id="prd-cu"></a><a class="id-ref" href="#PRD-CU">PRD-CU</a></strong></td>
-<td>Each kind of file on a session&#x27;s row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last.</td>
+<td>Each kind of file on a session&#x27;s row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule file comes first, then the spec documents with their number of lines, and the progress of the tasks and tests last.</td>
 </tr>
 <tr>
 <td><strong id="PRD-CV"><a id="prd-cv"></a><a class="id-ref" href="#PRD-CV">PRD-CV</a></strong></td>
@@ -223,6 +223,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#PRD-CX">PRD-CX</a>: tokens</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-CK">PRD-CK</a>: only <code>CLAUDE.local.md</code> (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

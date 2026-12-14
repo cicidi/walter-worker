@@ -245,8 +245,8 @@
 <p>The page offers no way to answer (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CH">PRD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CB">ARD-CB</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CG">PRD-CG</a>.</p>
 <h3 id="DSGN-CG"><a id="dsgn-cg"></a><a class="id-ref" href="#DSGN-CG">DSGN-CG</a> — How full the context is</h3>
 <p>Claude Code writes each reply to the session&#x27;s transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model&#x27;s context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.</p>
-<p>The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CD">QUES-CD</a>). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says &quot;context just compacted&quot; and shows the size before it on hover.</p>
-<p>The number does not say how near a compaction is. In the owner&#x27;s transcripts compaction happened at about 370,000 tokens, which the row shows as 37% (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CC">QUES-CC</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a>.</p>
+<p>The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (<a class="id-ref" href="#DSGN-CX">DSGN-CX</a>). For another model without it the row gives the number of tokens without a percentage (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CD">QUES-CD</a>). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says &quot;context just compacted&quot; and shows the size before it on hover.</p>
+<p>The number does not say how near a compaction is. In the owner&#x27;s transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CC">QUES-CC</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a>.</p>
 <h3 id="DSGN-CH"><a id="dsgn-ch"></a><a class="id-ref" href="#DSGN-CH">DSGN-CH</a> — The feature a session works on</h3>
 <p>A session names its feature by what it edits. The first rule that gives an answer is used.</p>
 <ol>
@@ -257,9 +257,10 @@
 </ol>
 <p>For rule 1, only an edit made with Claude Code&#x27;s own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.</p>
 <p>The folder comes last because it follows every <code>cd</code>: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.</p>
-<p>The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is <a class="id-ref" href="analytics-dashboard-design.html#QUES-CA">QUES-CA</a>. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a>.</p>
-<h3 id="DSGN-CI"><a id="dsgn-ci"></a><a class="id-ref" href="#DSGN-CI">DSGN-CI</a> — How long the rule files are</h3>
-<p>The row gives the number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and of <code>CLAUDE.local.md</code> in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user&#x27;s own <code>~/.claude/CLAUDE.md</code>, which every session reads, is the same for all and is not repeated on each row. The files in the folders above, which Claude Code loads too, are not counted (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CH">QUES-CH</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>.</p>
+<p>The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. The order is the answer of <a class="id-ref" href="analytics-dashboard-design.html#QUES-CA">QUES-CA</a>. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CJ">PRD-CJ</a>.</p>
+<a id="dsgn-ci--how-long-the-rule-files-are"></a>
+<h3 id="DSGN-CI"><a id="dsgn-ci"></a><a class="id-ref" href="#DSGN-CI">DSGN-CI</a> — How long the rule file is</h3>
+<p>The row gives the number of lines of <code>CLAUDE.local.md</code> in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. When there is none, the tile says &quot;none&quot;. <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, the user&#x27;s own <code>~/.claude/CLAUDE.md</code>, and the files in the folders above, which Claude Code loads too, are not counted: the owner looks after <code>CLAUDE.local.md</code> only (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a>.</p>
 <h3 id="DSGN-CJ"><a id="dsgn-cj"></a><a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> — How progress is counted</h3>
 <p>The server reads the documents of the spec folder each time it is asked and something in the folder has changed. Parts of a document count with its entry file. Files under <code>raw/</code>, <code>how-to</code> documents, and examples in code blocks do not count. The counts rest on marks in the documents, never on a guess about their meaning.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -425,8 +426,12 @@
 <td>The tokens in the context and the percentage; after a compaction only <code>compacted</code>, the tokens before it; or nothing</td>
 </tr>
 <tr>
+<td><code>status</code></td>
+<td>What the status line showed last: the model, its effort, the cost, the lines added and removed, and when (<a class="id-ref" href="#DSGN-CX">DSGN-CX</a>); or nothing</td>
+</tr>
+<tr>
 <td><code>rules</code></td>
-<td>The number of lines of <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code>, and the folder and the address they are in</td>
+<td>The number of lines of <code>CLAUDE.local.md</code>, and the folder and the address it is in</td>
 </tr>
 <tr>
 <td><code>spec</code></td>
@@ -495,16 +500,16 @@
 </tbody></table></div>
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>.</p>
 <h3 id="DSGN-CQ"><a id="dsgn-cq"></a><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> — Files as tiles, progress as bars</h3>
-<p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (<a class="id-ref" href="#DSGN-CR">DSGN-CR</a>).</p>
+<p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (<a class="id-ref" href="#DSGN-CR">DSGN-CR</a>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Kind of file</th>
 <th>Color</th>
 <th>Sign</th>
 </tr></thead><tbody>
 <tr>
-<td><a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>CLAUDE.local.md</code></td>
+<td><code>CLAUDE.local.md</code></td>
 <td>yellow</td>
-<td>shield; the local one with a mark in it</td>
+<td>shield with a mark in it</td>
 </tr>
 <tr>
 <td>PRD, proposal</td>
@@ -535,11 +540,11 @@
 <p>How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with &quot;none&quot; means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a <code>spec</code> document has a tile of its own with the look of the design.</p>
 <p>Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme&#x27;s other colors do not tell this many kinds apart. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>.</p>
 <h3 id="DSGN-CR"><a id="dsgn-cr"></a><a class="id-ref" href="#DSGN-CR">DSGN-CR</a> — The tiles open the files on the disk</h3>
-<p>A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, <code>CLAUDE.local.md</code>, and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.</p>
+<p>A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: <code>CLAUDE.local.md</code> and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.</p>
 <p>A browser does not open a <code>file://</code> address from a page that came over <code>http://</code>. The server therefore reads the file and shows it formatted at <code>/local/&lt;name&gt;/&lt;path&gt;</code>, where the name is that of the checkout as in <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.</p>
 <p>The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its <code>docs</code> folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>.</p>
 <h3 id="DSGN-CS"><a id="dsgn-cs"></a><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h3>
-<p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of <a class="id-ref" href="analytics-dashboard-design.html#QUES-CI">QUES-CI</a>, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user&#x27;s sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user&#x27;s, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.</p>
+<p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of <a class="id-ref" href="analytics-dashboard-design.html#QUES-CI">QUES-CI</a>, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user&#x27;s sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user&#x27;s, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>A session is</th>
 <th>When</th>
@@ -564,7 +569,7 @@
 <ul>
 <li><strong>Capture.</strong> The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (<code>~/.coworker/memory/audit.log</code>). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.</li>
 <li><strong>Handing over.</strong> The page counted the lessons in the memory block of <code>~/CLAUDE.local.md</code> and reported 0. Nothing fills that block at session start. A new session gets its notes from <code>~/.coworker/memory/feature-notes/</code>, through the SessionStart hook (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-E</a>). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.</li>
-<li><strong>Session summaries.</strong> The page said that 28 sessions have a summary, and each of these sessions said &quot;No summary yet&quot;. The 28 rows are notes for later sessions, which <code>coworker knowledge summarize</code> wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session&#x27;s row shows (<a href="analytics-dashboard-design-session-page.html">session page</a>, <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>), and the notes are counted apart. Because a summary is written only on request (<a class="id-ref" href="analytics-dashboard-design.html#QUES-L">QUES-L</a>), few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.</li>
+<li><strong>Session summaries.</strong> The page said that 28 sessions have a summary, and each of these sessions said &quot;No summary yet&quot;. The 28 rows are notes for later sessions, which <code>coworker knowledge summarize</code> wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session&#x27;s row shows (<a href="analytics-dashboard-design-session-page.html">session page</a>, <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>), and the notes are counted apart. Sessions from before 2026-12-14 have one only when it was asked for (<a class="id-ref" href="#DSGN-CY">DSGN-CY</a>), so few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.</li>
 <li><strong>The total of sessions.</strong> One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.</li>
 </ul>
 <p>This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
@@ -668,6 +673,91 @@
 <p>Sessions a script ran stay out (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>). In a session, each prompt shows how long it was worked on, by the same rule. <code>GET /api/v2/memory-roi</code> gives this under <code>recall</code>, and <code>/api/sessions/{id}/timeline</code> gives <code>seconds</code> with each prompt.</p>
 <p>The importer stores one row for each reply in the table <code>replies</code>; added up, they give the totals in <code>session_stats</code> (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>, <a class="id-ref" href="analytics-dashboard-design.html#DSGN-C">DSGN-C</a>). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.</p>
 <p>Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a>.</p>
+<h3 id="DSGN-CX"><a id="dsgn-cx"></a><a class="id-ref" href="#DSGN-CX">DSGN-CX</a> — What the status line shows</h3>
+<p>Claude Code runs the owner&#x27;s status line script again and again while a session works, and hands it a JSON document with the figures of the session. The script shows them in the terminal. It also passes the document on to <code>~/.coworker/analytics/hooks/status_line.py</code>, which the installer puts there, and adds the two figures it works out itself.</p>
+<pre><code>printf &#x27;%s&#x27; &quot;$input&quot; | ~/.coworker/analytics/hooks/status_line.py &quot;cost=$cost_usd&quot; &quot;window=$actual_ctx_window&quot; &gt;/dev/null 2&gt;&amp;1 &amp;</code></pre>
+<p>The script is the owner&#x27;s and not part of walter-worker, so the installer does not change it. The line runs in the background and prints nothing, because what the script prints is the status line. Without the line the dashboard works as before and shows none of the figures of this clause.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>Where it comes from</th>
+<th>Where it is shown</th>
+</tr></thead><tbody>
+<tr>
+<td>Model and effort</td>
+<td>The JSON document</td>
+<td>The Live page, beside the tmux place</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>The script, which prices models other than Claude&#x27;s with their own rates; else the JSON document</td>
+<td>The Live page; the Session history and the Overview</td>
+</tr>
+<tr>
+<td>Context window</td>
+<td>The script; else the JSON document</td>
+<td>The share of <a class="id-ref" href="#DSGN-CG">DSGN-CG</a> is worked out with it, for every model</td>
+</tr>
+<tr>
+<td>Lines added and removed</td>
+<td>The JSON document</td>
+<td>The Live page</td>
+</tr>
+</tbody></table></div>
+<p>One file per session, <code>~/.coworker/analytics/status/&lt;session&gt;.json</code>, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.</p>
+<p>Claude Code counts the cost and the lines for one run of its process. When a session is resumed, the counter can start again from zero or go on. That is inferred from its own notes in <code>~/.claude.json</code>, which hold the cost of one session per project; no resume was watched. The file therefore keeps the figures of this run apart from the sum of the runs before it, and shows both added up.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What comes in</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>A new run, and a counter is lower than before</td>
+<td>The last figures of the run before are added to the sum</td>
+</tr>
+<tr>
+<td>A new run, and no counter is lower</td>
+<td>The counter went on; nothing is added</td>
+</tr>
+<tr>
+<td>The same run, and a figure is lower</td>
+<td>The figure before stays: this drawing is older and finished late, or a new run has not been recorded yet</td>
+</tr>
+<tr>
+<td>A cost the script worked out itself</td>
+<td>It covers the whole transcript, so it stands alone</td>
+</tr>
+</tbody></table></div>
+<p>A run is told by the process that the <code>SessionStart</code> hook records. A run that begins anew and passes the last figure of the run before in its first drawing would be taken for one that went on; its first figure is near zero, so this is not expected.</p>
+<p>The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line&#x27;s stand in.</p>
+<p>Where the database has another cost, the status line&#x27;s is shown, because the database is brought up to date only after a reply (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>). The import puts the status line&#x27;s cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>.</p>
+<h3 id="DSGN-CY"><a id="dsgn-cy"></a><a class="id-ref" href="#DSGN-CY">DSGN-CY</a> — The summary is written when a session ends</h3>
+<p>The <code>SessionEnd</code> hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs <code>coworker analytics summarize-session</code>, which writes the outcome and the offers of <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a> and <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>. The user waits for nothing. <code>~/.coworker/logs/summaries.log</code> gets one line for each session: that it was summarised and by which model, that there was nothing to summarise, or why it failed. The line never holds text of the session.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>A session with prompts ends</td>
+<td>It is summarised</td>
+</tr>
+<tr>
+<td>It was resumed and ends again</td>
+<td>It is summarised again when it has new messages, and the new summary replaces the old</td>
+</tr>
+<tr>
+<td>Nobody wrote in it, or a script ran it (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>)</td>
+<td>Nothing is sent</td>
+</tr>
+<tr>
+<td>The key is missing, or DeepSeek fails</td>
+<td>The stored summary stays, the log says so, and the button of <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a> is still there. For a killed session the end of the next one tries again, within the 48 hours</td>
+</tr>
+<tr>
+<td>The terminal was killed, so no hook ran</td>
+<td>The end of the next session finds it and summarises it: a session of the last 48 hours whose process is gone, at most three at a time</td>
+</tr>
+</tbody></table></div>
+<p>Whether the process of a session is gone is known from the record its <code>SessionStart</code> hook made. Without that record nothing is assumed, and the session is summarised only on request. Older sessions are not summarised by themselves, because hundreds would be sent at once.</p>
+<p>What is sent is that of <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, the prompts and the first sentence of each reply, without known forms of keys and passwords. Only DeepSeek is asked. This implements the part of <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a> that says when.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -798,6 +888,16 @@
 <td>0.25</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="#DSGN-CW">DSGN-CW</a>: what a subagent did counts</td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a> and <a class="id-ref" href="#DSGN-CY">DSGN-CY</a> added; <a class="id-ref" href="#DSGN-CG">DSGN-CG</a>, CI, CM, CQ, and CR follow the owner&#x27;s answers (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a>)</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a>: a resumed session keeps the cost of its earlier runs</td>
 </tr>
 </tbody></table></div>
       </div>

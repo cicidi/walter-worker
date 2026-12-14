@@ -185,15 +185,15 @@ def test_a_single_spec_document_is_shown_and_stands_for_the_design(tmp_path):
     assert found["stage"] == "design" and found["questions"]["total"] == 1
 
 
-def test_the_rule_files_are_those_of_the_checkout(tmp_path):
+def test_the_rule_file_is_that_of_the_checkout(tmp_path):
     here, other = tmp_path / "here", tmp_path / "other"
     (here / ".git").mkdir(parents=True)
     (here / "CLAUDE.md").write_text("a\nb\n", encoding="utf-8")
     spec = _spec(other, prd="# PRD\n")
     (other / "CLAUDE.local.md").write_text("a\nb\nc\n", encoding="utf-8")
     (here / "src").mkdir()
-    assert spec_progress.of_session(None, str(here / "src"))[1] == {"claude": 2, "local": None}
-    assert spec_progress.of_session(str(spec), str(here))[1] == {"claude": None, "local": 3}
+    assert spec_progress.of_session(None, str(here / "src"))[1] == {"local": None}
+    assert spec_progress.of_session(str(spec), str(here))[1] == {"local": 3}
 
 
 def test_a_checkout_named_by_the_board_has_its_pages(tmp_path, monkeypatch):

@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows.
 
-TST-CA to TST-DS, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md).
+TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md).
 
 ## Test Cases
 
@@ -34,7 +34,7 @@ TST-CA to TST-DS, among them every browser test, are in the part [live sessions]
 | **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
 | **TST-K** | PRD-I | The model gets every prompt whole and one sentence of each reply, without keys or Claude Code's own notes, and only DeepSeek is asked; the row shows the outcome | `tests/python/test_outcome.py`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
 | **TST-L** | PRD-J | A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused | `tests/python/test_outcome.py` `test_a_new_one_replaces_the_old_with_its_offers`, `test_a_failure_leaves_the_stored_summary`, `test_the_answers_of_the_endpoint`, `test_a_second_press_is_refused_while_the_first_runs` | pass 2026-12-14 |
-| **TST-M** | PRD-M | Offers are stored with the summary and shown as text | `tests/python/test_outcome.py` `test_the_outcome_and_the_older_summary_live_in_one_row`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
+| **TST-M** | PRD-M | Offers are stored with the summary. An accepted one waits with the proposed skills and is not active, also when the button is pressed twice; it says what became of it; the draft of another session is not replaced; its name cannot lead out of the folder | `tests/python/test_outcome.py` `test_an_accepted_offer_waits_for_approval`, `test_an_offer_does_not_replace_the_draft_of_another_session`, `test_the_name_of_an_offer_stays_in_the_folder_of_drafts`, `test_the_limit_on_automatic_drafts_does_not_bind_the_user`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
 
 The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -57,7 +57,8 @@ Every case with a test must pass; the threshold is 100%.
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
 | PRD-G | TST-G, TST-P, TST-Q, TST-R, TST-DE |
-| PRD-I | TST-K |
+| PRD-H | TST-EC |
+| PRD-I | TST-K, TST-ED |
 | PRD-J | TST-L |
 | PRD-K | TST-H, TST-I |
 | PRD-M | TST-M |
@@ -80,3 +81,4 @@ Every case with a test must pass; the threshold is 100%.
 | 0.12 | 2026-12-14 | TST-K, TST-L, and TST-M added for PRD-I, PRD-J, and PRD-M |
 | 0.13 | 2026-12-14 | TST-F has a test |
 | 0.14 | 2026-12-14 | TST-E has tests |
+| 0.15 | 2026-12-14 | PRD-H has a test; TST-M covers an accepted offer |

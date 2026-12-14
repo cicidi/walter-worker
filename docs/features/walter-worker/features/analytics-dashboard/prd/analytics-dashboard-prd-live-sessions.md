@@ -40,7 +40,7 @@ As a developer, I want each session to name its feature and link to the feature'
 
 As a developer who writes specs before code, I want to see how many decisions, open questions, tasks, and tests a feature has and how many are done, so that I know what stage it has reached.
 
-As a developer, I want to see how long the rule files of a session's folder are and how full its context is, so that I notice a session that carries too much.
+As a developer, I want to see how long the `CLAUDE.local.md` of a session's folder is and how full its context is, so that I notice a session that carries too much.
 
 ## Functional Requirements
 
@@ -56,7 +56,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CH** | The page sends nothing to a session. An answer is given in the session's own terminal. |
 | **PRD-CI** | Each session shows how full its context is, as the percentage its own status line shows. |
 | **PRD-CJ** | Each session names the feature it works on. The name is a link to that feature's spec pages. A session that works on no feature with a spec says so. |
-| **PRD-CK** | Each session shows the number of lines of the `CLAUDE.md` and the `CLAUDE.local.md` of the checkout it works in. |
+| **PRD-CK** | Each session shows the number of lines of the `CLAUDE.local.md` of the checkout it works in (ARD-CQ). |
 | **PRD-CL** | For the session's feature the page shows the number of lines of each spec document, the number of decisions, and the number of open questions, with how many of them are answered and how many block the work. |
 | **PRD-CM** | For the session's feature the page shows how many tasks the implementation plan has and how many are done, and how many tests the test plan has, how many passed, and how many failed. |
 | **PRD-CN** | The page names the stage the feature has reached. |
@@ -66,7 +66,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
 | **PRD-CS** | The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name. |
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
-| **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
+| **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule file comes first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
 | **PRD-CV** | Each file on a session's row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file's full path. |
 | **PRD-CW** | The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to. |
 | **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
@@ -95,3 +95,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.6 | 2026-12-14 | PRD-CW added (ARD-CM) |
 | 0.7 | 2026-12-14 | PRD-CX added: asked for on 2026-07-28, and until now only in the older graph spec |
 | 0.8 | 2026-12-14 | PRD-CX: tokens |
+| 0.9 | 2026-12-14 | PRD-CK: only `CLAUDE.local.md` (ARD-CQ) |

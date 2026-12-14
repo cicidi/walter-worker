@@ -308,7 +308,7 @@ def test_what_has_no_mark_is_not_shown_as_undone(page, board):
 
 
 def test_each_file_is_a_tile_of_its_own_look(page, board):
-    """The rule files come first, then the spec's files, then the two bars; no two kinds look alike (DSGN-CQ)."""
+    """The rule file comes first, then the spec's files, then the two bars; no two kinds look alike (DSGN-CQ)."""
     (board.repo / "docs/features/search/test-plan/search-test-plan.md").unlink()
     page_of_plan = board.repo / "docs/book/html/search/impl-plan/search-impl-plan.html"
     os.utime(page_of_plan, (1, page_of_plan.stat().st_mtime - 3600))
@@ -316,8 +316,8 @@ def test_each_file_is_a_tile_of_its_own_look(page, board):
     go(page, board, "live")
     spec = item(page, "first").locator(".live-spec")
     expect(spec.locator(".tile")).to_have_text(
-        ["CLAUDE.md 3", "CLAUDE.local.md none", "PRD 1", "design 7", "plan 13", "tests none", "decision log 5"])
-    expect(spec.locator(".tile.is-missing")).to_have_count(2)
+        ["CLAUDE.local.md 2", "PRD 1", "design 7", "plan 13", "tests none", "decision log 5"])
+    expect(spec.locator(".tile.is-missing")).to_have_count(1)
     expect(spec.locator(".tile.is-missing").first).to_have_css("border-top-style", "dashed")
     expect(spec.locator(".tile.is-stale")).to_have_text(["plan 13"])
     looks = spec.locator(".tile:not(.is-missing)").evaluate_all(
@@ -329,7 +329,7 @@ def test_each_file_is_a_tile_of_its_own_look(page, board):
 
 
 def test_each_tile_opens_the_file_on_the_disk(page, board):
-    """The Markdown file itself, also for the rule files and before any page is built (DSGN-CR)."""
+    """The Markdown file itself, also for the rule file and before any page is built (DSGN-CR)."""
     for n in range(12):  # many parts, and a wide table, do not make the page wider than the window
         (board.repo / f"docs/features/search/prd/search-prd-part-{n}.md").write_text("# Part\n")
     prd = board.repo / "docs/features/search/prd/search-prd.md"
@@ -338,7 +338,7 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
     tiles = item(page, "first").locator("a.tile")
-    expect(tiles).to_have_count(6)  # all but CLAUDE.local.md, which does not exist
+    expect(tiles).to_have_count(6)
     for tile in tiles.all():
         path = tile.get_attribute("title").split("\n")[0]
         with page.expect_popup() as opened:
@@ -619,11 +619,44 @@ def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
         chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
     box.get_by_role("button", name="Write a summary").click()
     expect(box).to_contain_text("Fixed the retry.")
-    expect(box.locator(".offer")).to_have_text("Retry Keep it?")
+    expect(box.locator(".offer")).to_contain_text("Retry Keep it?")
     expect(box).to_contain_text("deepseek-test")
     expect(box.get_by_role("button", name="Regenerate")).to_be_enabled()
     page.reload()
     expect(page.locator(".outcome-row")).to_have_text("Fixed the retry.")
+
+    page.locator("#main tbody > tr").filter(has_text="Fixed the retry.").click()
+    page.get_by_role("button", name="Keep as a skill").click()
+    expect(page.locator(".offer")).to_contain_text("Waits for your approval")
+    assert not (board.home / ".coworker/skills/retry").exists()  # nothing is active yet
+    page.locator(".offer").get_by_role("link", name="Evolution page").click()
+    expect(page.locator("#main")).to_contain_text("Retry")
+
+
+def test_a_row_shows_what_the_status_line_shows(page, board):
+    folder = board.home / ".coworker/analytics/status"
+    folder.mkdir(parents=True)
+
+    def status(cost):
+        (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "model": "Opus 5.5", "effort": "high", "cost": cost,
+                                                         "tokens": 50_000, "window": 200_000, "added": 12, "removed": 3}))
+
+    status(2.5)
+    board.live.put("alpha-1", name="first", tool="Edit", detail="index.py")
+    board.live.put("alpha-2", name="second")  # its status line hands nothing over
+    go(page, board, "live")
+    expect(item(page, "first").locator(".live-nums")).to_contain_text("context 25% · $2.50 · +12 −3 lines · turn")
+    expect(item(page, "first").locator("[data-live=model]")).to_have_text("Opus 5.5 · high")
+    expect(item(page, "second").locator(".live-nums")).to_have_text(re.compile("^turn"))
+    status(2.75)  # it moves with the status line, without a reload
+    expect(item(page, "first").locator(".live-nums")).to_contain_text("$2.75", timeout=10_000)
+    for view in ("By project", "By state"):
+        page.get_by_role("button", name=view).click()
+        nums, doing, group = (item(page, "first").locator(at).bounding_box() for at in (".live-nums", "[data-live=doing]", ":scope"))
+        assert nums["x"] + nums["width"] < group["x"] + group["width"]
+        assert doing["width"] > 50  # the figures do not push out what the session is on
+    go(page, board, "sessions", "Session history")
+    expect(row(page.locator("#main"), "Fix the login bug").locator("[data-live=cost]")).to_have_text("$2.75")
 
 
 def test_what_a_script_ran_stands_apart(page, board):

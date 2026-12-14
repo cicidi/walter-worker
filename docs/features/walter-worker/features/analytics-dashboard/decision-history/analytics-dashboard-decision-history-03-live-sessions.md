@@ -9,7 +9,7 @@ last_verified: 2026-12-13
 
 # Analytics Dashboard — Decision History, part 03 (live sessions)
 
-This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-12 and 2026-12-13 about the site and the board of running sessions. Choices the AI made and the owner has not confirmed are not here; they are open questions in the [entry design](../design/analytics-dashboard-design.md#open-questions).
+This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions since 2026-12-12 about the site and the board of running sessions. Choices the AI made and the owner has not confirmed are not here; they are open questions in the [entry design](../design/analytics-dashboard-design.md#open-questions).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as ARD-J, refers to the entry file.
 
@@ -17,7 +17,11 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-CM | 2026-07-27 | The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample. |
+| ARD-CS | 2026-12-14 | What a sub-agent did counts in the session that started it. |
+| ARD-CR | 2026-12-14 | Refreshing the memory snapshot and resetting the circuit breaker get no control on the page. |
+| ARD-CQ | 2026-12-14 | Of the rule files only the `CLAUDE.local.md` of the checkout is counted and shown. |
+| ARD-CP | 2026-12-14 | The summary is written automatically when a session ends, by DeepSeek's newest Flash model, in the language of the prompts. An accepted method goes to the proposed skills that wait for approval. |
+| ARD-CN | 2026-12-14 | The dashboard shows the figures of the status line in real time. Where its cost and the database's differ, the status line's is shown. |
 | ARD-CL | 2026-12-14 | The left column is drawn as a tree, as in a file manager: groups are folders, and their pages hang below them. |
 | ARD-CK | 2026-12-14 | The tiles on a session's row open the local Markdown files, the rule files included, and not the HTML pages. |
 | ARD-CJ | 2026-12-14 | A session's row shows its files as tiles with a color and a sign for each kind: the rule files first, then the spec documents with their lines, and the progress of tasks and tests last. The tmux place is said as "screen 1", "screen 2". |
@@ -30,8 +34,39 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-CB | 2026-12-13 | The page shows a question and its answers and offers no way to answer. |
 | ARD-CA | 2026-12-12 | A session open in a tmux window is on the board; one that has exited leaves it; one without activity for 48 hours counts as exited. |
 | ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
+| ARD-CM | 2026-07-27 | The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample. |
 
 ## Evidence Appendix
+
+### ARD-CS
+
+The tool calls and tokens of sub-agents were counted nowhere. The proposal was built first and shown with its effect on the totals, and the owner agreed.
+
+Rejected: leaving them out. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; analytics listener, DSGN-C.
+
+### ARD-CR
+
+The owner did not know what the two were for until it was explained. The page has had neither since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (`memory/safety.py`).
+
+Rejected: two buttons on the Memory page. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; the entry design, DSGN-D.
+
+### ARD-CQ
+
+The owner looks after the `CLAUDE.local.md` of a worktree and does not care how long `CLAUDE.md` is.
+
+Rejected: counting `CLAUDE.md` too, and the files of the folders above. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CI.
+
+### ARD-CP
+
+A summary that has to be asked for is missing when it is needed. The owner allows the prompts to be sent to DeepSeek for it and named the model as 4.1 Flash Pro. DeepSeek's list has a V4.1 Flash and a V4 Pro; the Flash model was taken and the owner told so. A skill changes how every later session works, so an accepted method is approved once more.
+
+Rejected: a summary only on request; a skill that is active as soon as the offer is accepted. Evidence: the owner's instructions of 2026-12-14 in session `7e0f5b0a`, and on the language in the session that reviewed the dashboard; DSGN-CY, DSGN-G, DSGN-L.
+
+### ARD-CN
+
+The figures stood in each terminal only. The database follows after each reply, so its figure is the older one.
+
+Rejected: showing them in the history instead of on the Live page; showing the database's cost. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CX.
 
 ### ARD-CM
 
@@ -85,6 +120,8 @@ Rejected: showing only a link to the published pages. Evidence: the owner's inst
 
 A long rule file and a full context both make a session slower and less exact, and neither can be seen without opening the session.
 
+**后来的修改。** ARD-CQ leaves `CLAUDE.md` out; only `CLAUDE.local.md` is counted.
+
 Rejected: nothing was weighed against it. Evidence: the owner's two instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CG and DSGN-CI.
 
 ### ARD-CC
@@ -121,3 +158,4 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 | 0.4 | 2026-12-14 | Added ARD-CK |
 | 0.5 | 2026-12-14 | Added ARD-CL |
 | 0.6 | 2026-12-14 | Added ARD-CM, decided 2026-07-27 |
+| 0.7 | 2026-12-14 | Added ARD-CN, ARD-CP, ARD-CQ, ARD-CR, and ARD-CS |

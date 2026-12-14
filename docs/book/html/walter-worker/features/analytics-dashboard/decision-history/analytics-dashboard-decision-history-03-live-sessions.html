@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--decision-history-part-03-live-sessions">Analytics Dashboard — Decision History, part 03 (live sessions)</h2>
-<p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decisions of 2026-12-12 and 2026-12-13 about the site and the board of running sessions. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decisions since 2026-12-12 about the site and the board of running sessions. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-decision-history.html#ARD-J">ARD-J</a>, refers to the entry file.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -41,9 +41,29 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><a class="id-ref" href="#ARD-CM">ARD-CM</a></td>
-<td>2026-07-27</td>
-<td>The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample.</td>
+<td><a class="id-ref" href="#ARD-CS">ARD-CS</a></td>
+<td>2026-12-14</td>
+<td>What a sub-agent did counts in the session that started it.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CR">ARD-CR</a></td>
+<td>2026-12-14</td>
+<td>Refreshing the memory snapshot and resetting the circuit breaker get no control on the page.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CQ">ARD-CQ</a></td>
+<td>2026-12-14</td>
+<td>Of the rule files only the <code>CLAUDE.local.md</code> of the checkout is counted and shown.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CP">ARD-CP</a></td>
+<td>2026-12-14</td>
+<td>The summary is written automatically when a session ends, by DeepSeek&#x27;s newest Flash model, in the language of the prompts. An accepted method goes to the proposed skills that wait for approval.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CN">ARD-CN</a></td>
+<td>2026-12-14</td>
+<td>The dashboard shows the figures of the status line in real time. Where its cost and the database&#x27;s differ, the status line&#x27;s is shown.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-CL">ARD-CL</a></td>
@@ -105,8 +125,28 @@
 <td>2026-12-12</td>
 <td>The site has a home page with two entries, the specs and the dashboard, and every page leads back up.</td>
 </tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CM">ARD-CM</a></td>
+<td>2026-07-27</td>
+<td>The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample.</td>
+</tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-CS"><a id="ard-cs"></a><a class="id-ref" href="#ARD-CS">ARD-CS</a></h4>
+<p>The tool calls and tokens of sub-agents were counted nowhere. The proposal was built first and shown with its effect on the totals, and the owner agreed.</p>
+<p>Rejected: leaving them out. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; analytics listener, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>.</p>
+<h4 id="ARD-CR"><a id="ard-cr"></a><a class="id-ref" href="#ARD-CR">ARD-CR</a></h4>
+<p>The owner did not know what the two were for until it was explained. The page has had neither since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (<code>memory/safety.py</code>).</p>
+<p>Rejected: two buttons on the Memory page. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; the entry design, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>.</p>
+<h4 id="ARD-CQ"><a id="ard-cq"></a><a class="id-ref" href="#ARD-CQ">ARD-CQ</a></h4>
+<p>The owner looks after the <code>CLAUDE.local.md</code> of a worktree and does not care how long <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is.</p>
+<p>Rejected: counting <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the files of the folders above. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CI">DSGN-CI</a>.</p>
+<h4 id="ARD-CP"><a id="ard-cp"></a><a class="id-ref" href="#ARD-CP">ARD-CP</a></h4>
+<p>A summary that has to be asked for is missing when it is needed. The owner allows the prompts to be sent to DeepSeek for it and named the model as 4.1 Flash Pro. DeepSeek&#x27;s list has a V4.1 Flash and a V4 Pro; the Flash model was taken and the owner told so. A skill changes how every later session works, so an accepted method is approved once more.</p>
+<p>Rejected: a summary only on request; a skill that is active as soon as the offer is accepted. Evidence: the owner&#x27;s instructions of 2026-12-14 in session <code>7e0f5b0a</code>, and on the language in the session that reviewed the dashboard; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CY">DSGN-CY</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>.</p>
+<h4 id="ARD-CN"><a id="ard-cn"></a><a class="id-ref" href="#ARD-CN">ARD-CN</a></h4>
+<p>The figures stood in each terminal only. The database follows after each reply, so its figure is the older one.</p>
+<p>Rejected: showing them in the history instead of on the Live page; showing the database&#x27;s cost. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>.</p>
 <h4 id="ARD-CM"><a id="ard-cm"></a><a class="id-ref" href="#ARD-CM">ARD-CM</a></h4>
 <p>The page first gave the graph as two tables. The owner asked for a picture, then for one that turns, and then why it held less than before. It was reported as done, but the picture was flat and could not be turned; the review of 2026-12-14 found that, and wrote the decision down here.</p>
 <p>Rejected: the 2.5 MB page that Graphify makes, and a picture of 400 of the points. Evidence: the owner&#x27;s three instructions of 2026-07-27 in session <code>7711aae7</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CV">DSGN-CV</a>.</p>
@@ -133,6 +173,7 @@
 <p>Rejected: showing only a link to the published pages. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a> to <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a>.</p>
 <h4 id="ARD-CD"><a id="ard-cd"></a><a class="id-ref" href="#ARD-CD">ARD-CD</a></h4>
 <p>A long rule file and a full context both make a session slower and less exact, and neither can be seen without opening the session.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-CQ">ARD-CQ</a> leaves <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> out; only <code>CLAUDE.local.md</code> is counted.</p>
 <p>Rejected: nothing was weighed against it. Evidence: the owner&#x27;s two instructions of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a> and <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CI">DSGN-CI</a>.</p>
 <h4 id="ARD-CC"><a id="ard-cc"></a><a class="id-ref" href="#ARD-CC">ARD-CC</a></h4>
 <p>The owner first asked for one column per state, then for labels on the sessions of each project, because columns alone pull the sessions of one project apart, and settled on having both views. &quot;In review&quot; got no state of its own: while an agent reviews, the session works, and when the owner has to review, the session is ready.</p>
@@ -181,6 +222,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td>Added <a class="id-ref" href="#ARD-CM">ARD-CM</a>, decided 2026-07-27</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td>Added <a class="id-ref" href="#ARD-CN">ARD-CN</a>, <a class="id-ref" href="#ARD-CP">ARD-CP</a>, <a class="id-ref" href="#ARD-CQ">ARD-CQ</a>, <a class="id-ref" href="#ARD-CR">ARD-CR</a>, and <a class="id-ref" href="#ARD-CS">ARD-CS</a></td>
 </tr>
 </tbody></table></div>
       </div>
