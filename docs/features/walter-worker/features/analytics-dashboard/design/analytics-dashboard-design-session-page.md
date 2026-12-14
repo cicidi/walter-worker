@@ -114,7 +114,21 @@ Four rules apply. The page only builds the text and never runs it (ARD-I). A fol
 
 The command stands in the opened row of a session, on every page that lists sessions. A row of the Session history also has a button that copies it. A session that still runs has no button in its row, because its tmux place is there to go to.
 
-A session from another tool shows no command. The command that resumes an OpenCode session is UNKNOWN.
+An OpenCode session has a command too:
+
+```
+cd '<folder>' && opencode -s <session-id>
+```
+
+| Case | What the page shows |
+|---|---|
+| OpenCode holds the session and its folder exists | The command above |
+| OpenCode holds it and the folder is gone | `opencode -s <session-id>` alone, and a note that the folder no longer exists |
+| OpenCode no longer holds it, or is not installed | The reason instead of a command |
+
+`opencode --help` lists `-s` as "session id to continue" (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with "Session not found". What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from `~/.local/share/opencode/opencode.db`. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.
+
+A session from any other tool shows no command.
 
 ### DSGN-J — Live state
 
@@ -186,3 +200,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.4 | 2026-12-14 | DSGN-G, DSGN-H, and DSGN-L described as built; DSGN-K shows the outcome in the row, since ARD-L leaves no headline |
 | 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
 | 0.6 | 2026-12-14 | DSGN-F to DSGN-H, DSGN-K, and DSGN-L follow the owner's answers (ARD-CN, ARD-CP) |
+| 0.7 | 2026-12-14 | DSGN-I: the command of an OpenCode session |

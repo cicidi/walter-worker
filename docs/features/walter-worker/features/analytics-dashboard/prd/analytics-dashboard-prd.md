@@ -50,7 +50,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-H** | While a Claude Code session runs, its row on the Live page shows what its status line (the text under the prompt) shows: model, effort, cost, context use, and lines changed. They follow the status line without a reload. Where the database has another cost, the status line's is shown (ARD-CN). |
 | **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. It is written when the session ends, without being asked for, in the language of its prompts (ARD-CP). |
 | **PRD-J** | A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
-| **PRD-K** | Each Claude Code session offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
+| **PRD-K** | Each session of Claude Code and OpenCode offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
 | **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. PRD-CD adds a state, ready. |
 | **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. An accepted one waits with the proposed skills, and is active only after the user approves it there (ARD-CP). |
 
@@ -73,3 +73,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.5 | 2026-12-13 | Linked the part on live sessions |
 | 0.6 | 2026-12-13 | PRD-B names the pages of today; the login is in scope (ARD-N) |
 | 0.7 | 2026-12-14 | PRD-D, PRD-H, PRD-I, and PRD-M follow the owner's answers (ARD-CN to ARD-CR) |
+| 0.8 | 2026-12-14 | PRD-K: OpenCode sessions too |

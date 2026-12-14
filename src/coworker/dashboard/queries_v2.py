@@ -487,7 +487,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
 
 
 def session_resume(session_id: str) -> dict | None:
-    """The command that continues this session, or why there is none; None for another agent's session."""
+    """The command that continues this session, or why there is none; None for an agent that has no such command."""
     conn = get_db()
     try:
         rows = _rows(conn, "SELECT id, ide, cwd FROM sessions WHERE id = ?", [session_id])

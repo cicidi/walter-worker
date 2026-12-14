@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shlex
+import sqlite3
 import subprocess
 
 import pytest
@@ -66,5 +67,23 @@ def test_what_cannot_be_resumed_says_why(home):
     assert "transcript" in one("s2", home)["reason"]
 
 
+def test_an_opencode_session_is_opened_by_opencode(home):
+    db = home / ".local" / "share" / "opencode" / "opencode.db"
+    db.parent.mkdir(parents=True)
+    with sqlite3.connect(db) as conn:
+        conn.execute("CREATE TABLE session (id TEXT PRIMARY KEY)")
+        conn.execute("INSERT INTO session VALUES ('ses_1')")
+    (home / "my shop").mkdir()
+    assert one("ses_1", home / "my shop", ide="opencode") == {"command": f"cd '{home}/my shop' && opencode -s ses_1", "reason": None}
+    moved = one("ses_1", home / "gone", ide="opencode")  # OpenCode opens it from any folder
+    assert moved["command"] == "opencode -s ses_1" and "no longer exists" in moved["reason"]
+    assert one("ses_2", home, ide="opencode")["command"] is None  # deleted in OpenCode
+
+
+def test_without_opencode_its_session_says_why(home):
+    assert "OpenCode no longer holds" in one("ses_1", home, ide="opencode")["reason"]
+    assert not (home / ".local").exists()
+
+
 def test_another_agents_session_has_no_command(home):
-    assert one("s1", home, ide="opencode") is None
+    assert one("s1", home, ide="cursor") is None
