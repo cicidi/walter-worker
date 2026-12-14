@@ -60,12 +60,31 @@ def test_right_credentials_pass(client, monkeypatch):
     assert client.get("/", headers=_basic("walter", "s3cret")).status_code == 200
 
 
-def test_websocket_needs_credentials_too(client, monkeypatch):
-    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "s3cret")
-    # Rejected during the handshake; connecting at all fails "DID NOT RAISE".
+@pytest.mark.parametrize("password", ["", "s3cret"])
+def test_no_websocket_is_offered(client, monkeypatch, password):
+    """Browsers let any website open a WebSocket to this machine, so there is none to open."""
+    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", password)
     with pytest.raises(WebSocketDisconnect):
-        with client.websocket_connect("/ws"):
+        with client.websocket_connect("/ws", headers=_basic("coworker", password)):
             pass
+
+
+@pytest.mark.parametrize("host, status", [
+    ("localhost:8099", 200), ("127.0.0.1:8099", 200), ("[::1]:8099", 200), ("LOCALHOST", 200),
+    ("evil.example:8099", 403), ("localhost.evil.example", 403), ("127.0.0.1.evil.example:8099", 403), ("", 403)])
+def test_without_a_password_only_a_local_name_is_answered(client, monkeypatch, host, status):
+    """DNS rebinding: a foreign name that points at this machine would let its site read everything."""
+    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    for path in ("/", "/api/v2/filters", "/docs"):
+        assert client.get(path, headers={"host": host}).status_code == status
+    r = client.post("/api/evolution/reject/none", headers={"host": host, "X-Coworker-Dashboard": "1"})
+    assert r.status_code == (404 if status == 200 else 403)
+
+
+def test_with_a_password_any_name_is_answered_after_the_login(client, monkeypatch):
+    monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "s3cret")
+    assert client.get("/", headers={"host": "my-desktop.lan:8099"}).status_code == 401
+    assert client.get("/", headers={"host": "my-desktop.lan:8099", **_basic("coworker", "s3cret")}).status_code == 200
 
 
 @pytest.fixture

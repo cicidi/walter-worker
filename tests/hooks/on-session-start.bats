@@ -118,6 +118,15 @@ _context() {
   [[ "$(_context)" == *'coworker memory search "<question>" --project demo --limit 10'* ]]
 }
 
+@test "searches the notes of the repo from the folder that holds its checkouts" {
+  mkdir -p "$HOME/.coworker/memory" "$PROJ-worktrees/fix-1"
+  : > "$HOME/.coworker/memory/audit.log"
+  git -C "$PROJ-worktrees/fix-1" init -q
+  _run_hook "$PROJ-worktrees"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"--project demo --limit 10"* ]]
+}
+
 @test "does not mention the notes on a machine that never captured any" {
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]

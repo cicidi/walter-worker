@@ -208,6 +208,12 @@ def approve(skill_id: str) -> bool:
     return True
 
 
+def failures(skill_id: str) -> list[str]:
+    """Why the safety check refused a skill; empty when it did not."""
+    path = _pending_dir() / f"{skill_id}.json"
+    return json.loads(path.read_text()).get("sandbox_failures", []) if path.exists() else []
+
+
 def reject(skill_id: str) -> bool:
     """Reject a pending skill."""
     path = _pending_dir() / f"{skill_id}.json"

@@ -15,7 +15,7 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions and their spec progress, PRD-CA to PRD-CV, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
+The running sessions and their spec progress, PRD-CA to PRD-CW, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
 
 ## Goals and Success Metrics
 

@@ -18,10 +18,12 @@ from pathlib import Path
 
 SOFTWARE = ("prd", "design", "impl-plan", "test-plan", "decision-history")
 RESEARCH = ("proposal", "synthesis", "judgment-log", "monitoring-plan", "verification")
+OLDER = ("spec",)  # one document that holds the requirements and the design, from before the two were parted
+KINDS = SOFTWARE + RESEARCH + OLDER
 PAGES = Path("docs/book/html")
 BUILT_S = 5  # a checkout writes a document and its page in any order; a page older by less is not out of date
 
-_SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:" + "|".join(SOFTWARE + RESEARCH) + r")/[^/]+\.md$")
+_SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:" + "|".join(KINDS) + r")/[^/]+\.md$")
 _MARKER = re.compile(r"<!-- (?:FEATURE|INITIATIVE):(\S+) START -->")
 _CELLS = re.compile(r"(?<!\\)\|")
 _RULE = re.compile(r"^\|[\s:|-]+\|?$")
@@ -62,6 +64,11 @@ def _root(spec: Path) -> Path:
     return Path(text[:text.index("/docs/features/")])
 
 
+def _beside(checkout: Path) -> list[Path]:
+    """The checkouts in the same folder as this one, the main one first: its .git is a folder."""
+    return [git.parent for git in sorted(checkout.parent.glob("*/.git"), key=lambda git: (not git.is_dir(), git))]
+
+
 def _standing(spec: Path, here: Path | None) -> Path | None:
     """The spec folder itself, or the same one elsewhere when its checkout has gone.
 
@@ -72,8 +79,7 @@ def _standing(spec: Path, here: Path | None) -> Path | None:
     if spec.is_dir():
         return spec
     root = _root(spec)
-    beside = [git.parent for git in sorted(root.parent.glob("*/.git"), key=lambda git: (not git.is_dir(), git))]
-    return next((at / spec.relative_to(root) for at in ([here] if here else []) + beside
+    return next((at / spec.relative_to(root) for at in ([here] if here else []) + _beside(root)
                  if (at / spec.relative_to(root)).is_dir()), None)
 
 
@@ -90,7 +96,7 @@ def _named(checkout: Path, feature: str) -> Path | None:
     """The spec folder of that name, the one nearest the top."""
     base = checkout / "docs" / "features"
     folders = [base / feature, *base.glob(f"*/features/{feature}"), *base.glob(f"*/features/*/features/{feature}")]
-    return next((f for f in folders if any((f / kind).is_dir() for kind in SOFTWARE + RESEARCH)), None)
+    return next((f for f in folders if any((f / kind).is_dir() for kind in KINDS)), None)
 
 
 def _lines(path: Path) -> int | None:
@@ -192,7 +198,7 @@ def stage(kinds, counts: dict) -> str:
     tasks, tests = counts["tasks"], counts["tests"]
     if any(kind in RESEARCH for kind in kinds):
         return "research"
-    if "design" not in kinds:
+    if not {"design", "spec"} & set(kinds):
         return "requirements"
     if "impl-plan" not in kinds:
         return "design"
@@ -207,7 +213,7 @@ def progress(spec: Path) -> dict | None:
     """A spec folder's documents, counts and stage. None when it holds no document."""
     root = _root(spec)
     files, seen = {}, []
-    for kind in SOFTWARE + RESEARCH:
+    for kind in KINDS:
         for path in sorted((spec / kind).rglob("*.md")):
             if "raw" in path.relative_to(spec).parts:
                 continue
@@ -250,19 +256,27 @@ def progress(spec: Path) -> dict | None:
     return found
 
 
-def of_session(edited: str | None, cwd: str | None) -> tuple[dict | None, dict, Path | None]:
+def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> tuple[dict | None, dict, Path | None]:
     """The feature a session works on, the length of its rule files, and its checkout.
 
     `edited` is the spec document or spec folder the session wrote to last. It
-    names the feature before the marker in the session's folder does (DSGN-CH).
+    names the feature first; `worked`, the feature and the checkout of the last
+    file it changed, comes next, and the marker in its folder last (DSGN-CH).
     """
     here = checkout_of(Path(cwd)) if cwd else None
     spec = None
     if edited and "/docs/features/" in edited:
         spec = _standing(spec_folder(edited) or Path(edited), here)
-    name = _active(here) if here and not spec else None
-    if name:
-        spec = _named(here, name)
+    name = None
+    if not spec and worked:
+        name, at = worked[0], Path(worked[1])
+        # The checkout can be gone: a worktree is removed once its branch is merged.
+        places = [at, *([here] if here else []), *_beside(at)]
+        spec = next((found for place in places if (found := _named(place, name))), None)
+        here = at if at.is_dir() else here
+    elif not spec and here:
+        name = _active(here)
+        spec = _named(here, name) if name else None
     checkout = _root(spec) if spec else here
     found = progress(spec) if spec else None
     if not found and name:

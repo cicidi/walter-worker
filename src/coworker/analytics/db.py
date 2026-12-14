@@ -2,6 +2,8 @@ import sqlite3
 import os
 from pathlib import Path
 
+from .normalize import without_container
+
 def _default_db_path() -> Path:
     return Path(os.environ.get("COWORKER_ANALYTICS_DB",
                str(Path.home() / ".coworker" / "analytics" / "analytics.db")))
@@ -17,7 +19,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     branch        TEXT,
     created_at    TEXT NOT NULL,
     closed_at     TEXT,
-    graph_enabled INTEGER DEFAULT 0
+    graph_enabled INTEGER DEFAULT 0,
+    name          TEXT
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -138,6 +141,10 @@ CREATE TABLE IF NOT EXISTS session_summaries (
     bottlenecks            TEXT,
     efficiency_tip         TEXT,
     last_guide_attempt     TEXT,
+    outcome                TEXT,
+    offers                 TEXT,
+    outcome_model          TEXT,
+    outcome_at             TEXT,
     efficiency_score       REAL,
     think_action_ratio     REAL,
     edit_redundancy        REAL,
@@ -174,10 +181,12 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     conn.executescript(SCHEMA)
     # Migration: add graph_enabled column to existing databases (spec §9.5)
     _migrate_add_graph_enabled(conn)
+    _migrate_add_session_name(conn)
     _migrate_add_session_stat_columns(conn)
     _migrate_add_session_summary_columns(conn)
     _migrate_add_tool_call_is_error(conn)
     _migrate_rename_initiative_to_feature(conn)
+    _migrate_worktree_projects(conn)
     conn.commit()
     return conn
 
@@ -194,6 +203,11 @@ def _migrate_add_tool_call_is_error(conn: sqlite3.Connection) -> None:
 # session_summaries columns added after the table first shipped.
 _SESSION_SUMMARY_COLUMNS = (
     ("last_guide_attempt", "TEXT"),
+    # What the session was for and did, written by analytics/outcome.py.
+    ("outcome", "TEXT"),
+    ("offers", "TEXT"),  # JSON: [{"name", "question"}]
+    ("outcome_model", "TEXT"),
+    ("outcome_at", "TEXT"),
 )
 
 
@@ -247,6 +261,12 @@ def _migrate_add_graph_enabled(conn: sqlite3.Connection) -> None:
         conn.commit()
 
 
+def _migrate_add_session_name(conn: sqlite3.Connection) -> None:
+    """sessions.name: what the agent or the user called the session, NULL when nobody named it."""
+    if "name" not in {row[1] for row in conn.execute("PRAGMA table_info(sessions)")}:
+        conn.execute("ALTER TABLE sessions ADD COLUMN name TEXT")
+
+
 def _migrate_rename_initiative_to_feature(conn: sqlite3.Connection) -> None:
     """Rename sessions.initiative -> feature on pre-rename databases.
 
@@ -261,6 +281,19 @@ def _migrate_rename_initiative_to_feature(conn: sqlite3.Connection) -> None:
     if "initiative" in columns and "feature" not in columns:
         conn.execute("ALTER TABLE sessions RENAME COLUMN initiative TO feature")
         conn.commit()
+
+
+def _migrate_worktree_projects(conn: sqlite3.Connection) -> None:
+    """Give the sessions recorded under <repo>-worktrees to the project <repo>.
+
+    The name was taken from the folder below ~/project, so a repository whose
+    checkouts moved into a folder of their own became a second project. Only
+    read when there is nothing to rename: every connection passes here.
+    """
+    for table in ("sessions", "file_ops"):
+        for (name,) in conn.execute(f"SELECT DISTINCT project FROM {table} WHERE project LIKE '%-worktree%'").fetchall():
+            if (repo := without_container(name)) != name:
+                conn.execute(f"UPDATE {table} SET project = ? WHERE project = ?", (repo, name))
 
 
 def init_db(db_path: str | Path | None = None) -> sqlite3.Connection:

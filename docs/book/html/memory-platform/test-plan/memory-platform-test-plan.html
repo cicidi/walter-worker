@@ -41,61 +41,61 @@
 <th>Test</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="TST-A"><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
+<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td>Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project</td>
+<td>A session of a script or in a temporary folder is not captured (<a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_trial_teaches_nothing</code>, <a href="../../../../../tests/python/test_scripted.py"><code>tests/python/test_scripted.py</code></a>). Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_unconfigured_mem0_skips_quietly</code>, <code>test_empty_stdin_is_an_error_not_a_silent_pass</code>; <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestSkillThresholdIsConfigurable</code>, <code>TestMemoriesAreTaggedWithTheRealProject</code>; <a href="../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a> &quot;runs capture with the payload, then close&quot;, &quot;returns before the summary finishes&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-B"><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
+<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a></td>
 <td>Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump</td>
 <td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestNodeDedup</code>, <code>TestEdgeEnrichment</code>, <code>TestAtomicWrite</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_named_session_processes_only_that_dump</code></td>
 </tr>
 <tr>
-<td><strong id="TST-C"><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
+<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
 <td>Queries respect the budget and the minimum score, and vector search works without a graph</td>
 <td><a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
-<td><strong id="TST-D"><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
+<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-D">PRD-D</a></td>
 <td>The due check works, decay runs, imported old sessions are pruned, and the hook path stays quiet</td>
 <td><a href="../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>TestDueCheck</code>, <code>TestDecayActuallyRuns</code>, <code>test_an_imported_old_session_is_pruned</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_curate_stays_quiet_on_the_hook_path</code></td>
 </tr>
 <tr>
-<td><strong id="TST-E"><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-E">PRD-E</a></td>
 <td>Blocks for different projects keep separate markers</td>
 <td><a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> <code>test_different_project_markers</code></td>
 </tr>
 <tr>
-<td><strong id="TST-F"><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
+<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-F">PRD-F</a></td>
 <td>Staging trips after the limit, a damaged counter is handled, and training respects the limit</td>
 <td><a href="../../../../../tests/python/test_safety.py"><code>tests/python/test_safety.py</code></a> <code>test_trips_after_limit</code>, <code>test_corrupt_state_file</code>; <a href="../../../../../tests/python/test_train.py"><code>tests/python/test_train.py</code></a> <code>test_training_respects_the_circuit_breaker</code></td>
 </tr>
 <tr>
-<td><strong id="TST-G"><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-G">PRD-G</a></td>
 <td>A summary is written, and a nonsense <code>--since</code> is rejected</td>
 <td><a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> <code>test_summarize_session_writes_the_summary</code>, <code>test_get_all_sessions_since_rejects_nonsense</code></td>
 </tr>
 <tr>
-<td><strong id="TST-H"><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a></td>
 <td>Keys are read from <code>~/.coworker/.env</code>, and a memory can be deleted</td>
 <td>No test; not implemented (<a class="id-ref" href="../design/memory-platform-design.html#QUES-D">QUES-D</a>)</td>
 </tr>
 <tr>
-<td><strong id="TST-I"><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-I">PRD-I</a></td>
 <td><code>init</code> refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_refuses_to_overwrite_a_populated_graph</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestGraphifySync</code>, <code>TestGraphifyEdgeCases</code></td>
 </tr>
 <tr>
-<td><strong id="TST-J"><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
+<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-J">PRD-J</a></td>
 <td>Wrong-history entries keep their continuation lines</td>
 <td><a href="../../../../../tests/python/test_wrong_history.py"><code>tests/python/test_wrong_history.py</code></a> <code>test_the_continuation_is_kept</code></td>
@@ -178,13 +178,18 @@
 <td>2026-11-24</td>
 <td>PR #22 merged: <a class="id-ref" href="#TST-A">TST-A</a> cites the SessionEnd hook tests; <a class="id-ref" href="../design/memory-platform-design.html#QUES-I">QUES-I</a> left the untested list (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>); commit <code>634adf1</code></td>
 </tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>: sessions of scripts and trials</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/memory-platform-impl-plan.html"><span class="label">Previous</span>Memory Platform — Implementation Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

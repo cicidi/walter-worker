@@ -158,6 +158,33 @@ def test_the_spec_edited_last_names_the_feature(tmp_path):
     assert spec_progress.spec_folder(str(spec / "raw" / "notes.md")) is None
 
 
+def test_the_last_change_names_the_feature_before_the_folder_does(tmp_path):
+    """A session that looks into another checkout was shown with that checkout's feature."""
+    here, other = tmp_path / "here", tmp_path / "other"
+    _spec(here, feature="active", prd="# PRD\n")
+    (here / "CLAUDE.local.md").write_text("<!-- FEATURE:active START -->\n", encoding="utf-8")
+    spec = _spec(other, feature="login", prd="# PRD\n")
+    (other / ".git").mkdir(exist_ok=True)
+    found, _, checkout = spec_progress.of_session(None, str(here), ("login", str(other)))
+    assert found["path"] == str(spec) and checkout == other
+    # A worktree that has gone: the feature's spec is in a checkout beside it.
+    assert spec_progress.of_session(None, str(here), ("login", str(tmp_path / "gone")))[0]["path"] == str(spec)
+    assert spec_progress.of_session(None, str(here), ("new", str(other)))[0] == {"feature": "new", "stage": None}
+    edited = str(here / "docs/features/shop/features/active/prd/active-prd.md")
+    assert spec_progress.of_session(edited, str(here), ("login", str(other)))[0]["feature"] == "active"
+
+
+def test_a_single_spec_document_is_shown_and_stands_for_the_design(tmp_path):
+    folder = tmp_path / "docs/features/talks/spec"
+    folder.mkdir(parents=True)
+    (folder / "talks-spec.md").write_text("# Spec\n\n| ID | Question | Answer | Owner | Blocking |\n|---|---|---|---|---|\n"
+                                          "| QUES-A | why? | not yet | me | no |\n", encoding="utf-8")
+    assert spec_progress.spec_folder(str(folder / "talks-spec.md")) == folder.parent
+    found = spec_progress.progress(folder.parent)
+    assert [d["type"] for d in found["documents"]] == ["spec"]
+    assert found["stage"] == "design" and found["questions"]["total"] == 1
+
+
 def test_the_rule_files_are_those_of_the_checkout(tmp_path):
     here, other = tmp_path / "here", tmp_path / "other"
     (here / ".git").mkdir(parents=True)

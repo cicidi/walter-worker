@@ -30,7 +30,7 @@ PROMPT_LIMIT = 200  # characters of the user's last prompt the page shows
 # A document of a feature's spec, and the tools that write a file. The folder before the document type is
 # the feature's (dashboard/spec_progress.py reads the same folders).
 SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:prd|design|impl-plan|test-plan|decision-history|"
-                  r"proposal|synthesis|judgment-log|monitoring-plan|verification)/[^/]+\.md$")
+                  r"proposal|synthesis|judgment-log|monitoring-plan|verification|spec)/[^/]+\.md$")
 WRITERS = ("Edit", "Write", "MultiEdit")
 QUESTION_LIMIT = 600  # of a choice dialog: its questions and the answers they offer
 

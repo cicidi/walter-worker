@@ -21,6 +21,14 @@ for _p in (str(_SRC), str(_REPO_ROOT)):
         sys.path.insert(0, _p)
 
 
+@pytest.fixture(scope="session", autouse=True)
+def _test_client_is_local():
+    """Starlette's TestClient calls the server "testserver"; without a password only local names are answered."""
+    from coworker.dashboard import app
+
+    app.LOCAL_HOSTS.add("testserver")
+
+
 @pytest.fixture(scope="session")
 def installed_home(tmp_path_factory) -> Path:
     """Run setup/install.sh --global into a throwaway HOME.

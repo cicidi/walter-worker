@@ -78,6 +78,7 @@ def fill(path: Path) -> None:
     conn.executemany(
         "INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at) VALUES (?,?,?,?,?,?,?)",
         [(sid, ide, project, f"/p/{project}", model, when[sid], when[sid]) for sid, ide, project, model, _ in SESSIONS])
+    conn.execute("UPDATE sessions SET name = 'Login <b>repair</b>' WHERE id = 'alpha-1'")
     conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?,?,?,?,?)",
                      [(sid, n, who, text, when[sid]) for n, (sid, who, text) in enumerate(MESSAGES)])
     calls = [call for call in CALLS for _ in range(call[-1])]
@@ -183,9 +184,11 @@ class Live:
 @pytest.fixture
 def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
-    from coworker.analytics import db as analytics
+    from coworker.analytics import db as analytics, outcome
     from coworker.dashboard import app as dashboard
     from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+    from coworker.analytics import scripted
+    from coworker.memory import storage
     from coworker.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"
@@ -200,11 +203,12 @@ def board(tmp_path, monkeypatch):
         conn.row_factory = sqlite3.Row
         return conn
 
-    for module in (analytics, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2):
+    for module in (analytics, outcome, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
     lessons = Lessons()
     monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls, **kw: lessons))
+    monkeypatch.setattr(storage, "GRAPH_PATH", home / ".coworker" / "memory" / "graph.json")  # fixed at import
     monkeypatch.setenv("HOME", str(home))
     monkeypatch.setenv("COWORKER_RULES_FILE", str(home / ".coworker" / "rules.yaml"))
     monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path / "web"))
@@ -216,8 +220,9 @@ def board(tmp_path, monkeypatch):
     sessions = Live(home / ".coworker" / "analytics" / "live", repo)
     monkeypatch.setattr(live, "running", lambda now: (dict(sessions.alive), True))
     monkeypatch.setattr(live, "checkouts", {})
+    monkeypatch.setattr(scripted, "TEMPORARY", {"/trials"})  # the test itself runs in a temporary folder
     with serve(dashboard.app) as url:
-        yield SimpleNamespace(url=url, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
+        yield SimpleNamespace(url=url, database=database, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
 
 
 class serve:

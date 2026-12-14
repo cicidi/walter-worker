@@ -4,12 +4,12 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-13
+last_verified: 2026-12-14
 ---
 
 # Analytics Dashboard — Design: live sessions and spec progress
 
-This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CV in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md), which holds the required sections and the one list of open questions. The requirements are PRD-CA to PRD-CW in the [PRD part](../prd/analytics-dashboard-prd-live-sessions.md).
 
 **Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as DSGN-J, refers to the entry file.
 
@@ -31,7 +31,7 @@ Which clause is built, and since when, is in the [implementation plan part](../i
 | Turn | One prompt from the user and everything Claude does before it stops |
 | Checkout | One working folder of a git repository. A repository can have several, called worktrees, each on its own branch |
 | Spec folder | The folder of one feature below `docs/features/` that holds its document folders, such as `prd/` and `design/` |
-| Document type | One of `prd`, `design`, `impl-plan`, `test-plan`, `decision-history`; a research feature uses `proposal`, `synthesis`, `judgment-log`, `monitoring-plan`, `verification` instead |
+| Document type | One of `prd`, `design`, `impl-plan`, `test-plan`, `decision-history`, or in older features `spec`, one document in place of the first two; a research feature uses `proposal`, `synthesis`, `judgment-log`, `monitoring-plan`, `verification` instead |
 
 ## DSGN-CA — One site
 
@@ -48,7 +48,7 @@ Four sources are joined for each session. No source alone is enough, and the tab
 | tmux | The window and pane the process is in now | A session can be moved after its last event |
 | Analytics database | Totals up to the end of the last turn, and the last prompt and reply when the state record lacks them | The state record counts only the turn that runs |
 
-A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
+A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A record with an event in the last five seconds is believed, because the list may not hold a new session yet. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
 
 ## DSGN-CC — The states
 
@@ -61,7 +61,7 @@ The state follows from the events, then is corrected by the running list, then b
 | working | Claude Code says the session is busy, or the running list cannot be asked and the record says so |
 | waiting | Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so |
 | ready | The turn has ended, and the reply says that the work is finished or asks for the last step (DSGN-CD) |
-| waiting | The turn has ended, and the reply ends with any other question |
+| waiting | The turn has ended, and the reply ends with any other question, or with a statement that the work goes on only after the user's word |
 | idle | The turn has ended, and neither of the above holds |
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
@@ -77,13 +77,21 @@ The hook that runs at the end of a turn receives the last reply. It reads only h
 | A question that asks to commit or push | ready to commit |
 | A question that asks to review, or a statement that it is the user's turn to review | ready for review |
 | No question, and the reply holds 🎉, or its first line is marked 🟢 and says the work is done | ready |
+| Several questions, of which one is not for a last step | not ready: waiting |
 | Any other question | not ready: waiting |
+| A statement that waits for the user's word, such as 「你确认后我就开始」, 「回复「可以」」, 「还等你决定」, "tell me which variant you want" | not ready: waiting |
 
-A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. The rules were set against 110 real replies on 2026-12-13. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
+A question counts when it ends the last paragraph, when it is followed by a list of answers, when it is marked ❓, or when it stands inside the last paragraph and is put to the user ("要我…吗？", "shall I…?"). Words that say what will not be done, such as "不提交", are ignored, and so is a merge of "these" or "two" things, the "release notes", and the "commit hook", which are questions about the code. Only the sentences that ask are read; the rest of the paragraph tells what was done. A word for something merged already, such as 「合并后的版本」 or 「已合并的分支」, describes a thing and is ignored.
+
+A statement waits when it names an answer to give (「回复「…」」) or says that the user has to decide, confirm, or answer. One that only offers something, with 「如果」, 「的话」, 「随时」, or "if", does not, unless it names the answer to give. Before 2026-12-14 a statement never waited, and a session that had stopped for the user's word stood as idle.
+
+The rules were set against 110 real replies on 2026-12-13, and the reading by sentence and the statements against 1,220 on 2026-12-14: 70 of them went from idle to waiting. They can be wrong, because a reply is free text; the cost of a mistake is that a session stands in the ready column instead of the waiting one, with its reply shown beside it (QUES-CB).
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. "By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+
+"By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
@@ -99,7 +107,7 @@ A session that opens comes in with a movement, a change of state is marked by a 
 
 ## DSGN-CF — What was said last
 
-The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user's last words.
+The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. The Markdown marks of a reply, such as `##` and `**`, are left out. An answer the user gives in a choice dialog counts as the user's last words.
 
 Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
@@ -109,7 +117,7 @@ The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (QUES-CD). Nothing is shown between a compaction, which is when Claude Code shortens a full conversation, and the next reply.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37% (QUES-CC). This implements PRD-CI.
 
@@ -118,10 +126,13 @@ The number does not say how near a compaction is. In the owner's transcripts com
 A session names its feature by what it edits. The first rule that gives an answer is used.
 
 1. **The spec it edited last.** When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database's list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session's own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.
-2. **The marker of its folder.** `coworker feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
-3. **None.** The row says "no feature".
+2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts, which rule 1 does not see.
+3. **The marker of its folder.** `coworker feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
+4. **None.** The row says "no feature".
 
-Only an edit made with Claude Code's own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.
+For rule 1, only an edit made with Claude Code's own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.
+
+The folder comes last because it follows every `cd`: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.
 
 The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is QUES-CA. This implements PRD-CJ.
 
@@ -151,7 +162,7 @@ The stage is the first row of this table that applies.
 
 | Stage | When |
 |---|---|
-| requirements | there is no design |
+| requirements | there is neither a design nor a `spec` |
 | design | there is no implementation plan |
 | design | no task is marked done or in progress, and a blocking question is open |
 | planned | no task is marked done or in progress |
@@ -165,7 +176,7 @@ A research feature has no such tasks or tests; its stage is "research". This imp
 
 The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
 
-A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
+A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under `/checkouts/` and `/specs/`, pictures included because an SVG can hold a script, with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
 When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
 
@@ -200,11 +211,11 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `question`, `reply`, `prompt` | The open question with its answers, how the last reply ended, and the user's last words |
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
-| `context` | The tokens in the context and the percentage, or nothing |
-| `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md` |
-| `spec` | The feature's name, its stage, its counts, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
+| `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
+| `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md`, and the folder and the address they are in |
+| `spec` | The feature's name, its stage, its counts, its documents with their lines and addresses, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
 
-Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, anything that can reach the port reads the last words of every session, and so can a foreign site by DNS rebinding (QUES-G). There is no request that acts on a session.
+Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, every program on this machine can read the last words of every session; a website cannot (DSGN-A). There is no request that acts on a session.
 
 ## DSGN-CN — The look and the left column
 
@@ -228,7 +239,13 @@ The page has three parts, in this order: skills, MCP servers, and the built-in t
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
 
+Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them. A skill used only inside a subagent would be named too, because that use is not recorded.
+
+A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the average time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
+
 A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads is missing, because the import does not read the transcripts of subagents (QUES-CG). On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+
+**The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
 ## DSGN-CP — How the pages are tested
 
@@ -255,7 +272,7 @@ A row shows the files of a session as tiles, in the way a game shows its items: 
 | test plan, verification | green | flask |
 | decision log, judgment log | orange | signpost |
 
-How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.
+How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a `spec` document has a tile of its own with the look of the design.
 
 Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
 
@@ -267,6 +284,58 @@ A browser does not open a `file://` address from a page that came over `http://`
 
 The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
 
+## DSGN-CS — What a script ran stands apart
+
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of QUES-CI, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
+
+| A session is | When |
+|---|---|
+| A trial | Its folder is `/tmp`, the system's temporary folder, or below one |
+| A script's | Claude Code marks it as started by a program (`entrypoint` is `sdk-cli` on the first and on the last marked line of the transcript), and it holds at most one prompt |
+| The user's | In every other case, also when the transcript is gone or the mark cannot be found |
+
+The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, in `franklin` with 4 prompts and in `stock` with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
+
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
+
+## DSGN-CT — What the Memory page judges
+
+A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Two of them did not (found 2026-12-14):
+
+- **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
+- **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
+
+This implements PRD-B.
+
+## DSGN-CU — What the Evolution page counts
+
+The page answers whether the skills that agents wrote are of use. Until 2026-12-14 four of its figures said something else:
+
+| Figure | Was | Is |
+|---|---|---|
+| Sessions that reused one | Sessions that loaded any skill: 29% | Sessions that used a skill an agent wrote, as `skill_reuse_rate` is defined in the [self-evolving-agent PRD](../../../../self-evolving-agent/prd/self-evolving-agent-prd.md): 0.8% |
+| Evolution score | 5 points for each active skill, used or not: 76 | 5 points for each active skill that a session used, and up to 40 for the reuse rate: 5 |
+| Uses, last used | Written once in `usage.json` when the skill was made | Read from the recorded sessions: loads through the Skill tool and typed commands |
+| Drafts awaiting review | Every draft on the disk: 202 | Those without a decision: 135. The 67 that expired after 30 days are folded below them |
+
+A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
+
+The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
+
+## DSGN-CV — The knowledge graph
+
+`graph.html` draws `GET /api/graph` on a canvas, without a library. The Evolution page opens it in a frame.
+
+| Part | Rule |
+|---|---|
+| Points | All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it |
+| Color | By kind: code, document, session, decision, concept, as the [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §7.2 asks. The legend counts each kind |
+| Names | The points with the most links are named. A name that would lie on another is left out; zooming in shows more |
+| A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn |
+| Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
+
+Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -276,3 +345,13 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
 | 0.5 | 2026-12-14 | DSGN-CN: the left column is a tree (ARD-CL) |
+| 0.6 | 2026-12-14 | Read against the code: DSGN-CB, CG, CK, and CM follow it; a compaction is named, and every spec file is kept apart |
+| 0.7 | 2026-12-14 | DSGN-CC and DSGN-CD: a statement can wait for the user, and only the sentences that ask are read |
+| 0.8 | 2026-12-14 | DSGN-CH: the last change names the feature before the folder does; `spec` documents; replies without Markdown marks |
+| 0.9 | 2026-12-14 | DSGN-CE: the checkouts of a repository are one project |
+| 0.10 | 2026-12-14 | DSGN-CS added: sessions of scripts and trials stand apart (QUES-CI) |
+| 0.11 | 2026-12-14 | DSGN-CS: every figure under the filters leaves out what a script ran |
+| 0.12 | 2026-12-14 | DSGN-CT added: the verdicts of the Memory page |
+| 0.13 | 2026-12-14 | DSGN-CO: skills never used, average time without missing values, folders on the Files page |
+| 0.14 | 2026-12-14 | DSGN-CU added: what the Evolution page counts |
+| 0.15 | 2026-12-14 | DSGN-CV added: the knowledge graph |

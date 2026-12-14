@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-CR are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
+IMPL-CA to IMPL-CS are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
 
 ## Global Constraints
 
@@ -19,7 +19,7 @@ Bind to the loopback address unless told otherwise. Every write endpoint require
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Three of them are blocking: QUES-K (who writes the status line snapshot), QUES-G (no `Host` header check, which exposes session content to DNS rebinding) and QUES-H (the WebSocket accepts any origin).
+The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. One of them is blocking: QUES-K (who writes the status line snapshot).
 
 ## Execution order
 
@@ -37,11 +37,11 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 ## IMPL-B — Read interface
 
-The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C).
+The read endpoints, including one session's detail and timeline (DSGN-C).
 
 Depends on: IMPL-A. Blocks: IMPL-D, IMPL-E.
 
-Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
+Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, and `test_returns_200_with_interleaved_timeline` pass.
 
 Status: done 2026-11-24 (`a0f4ce0`)
 
@@ -75,6 +75,76 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14 (PR #86)
 
+## IMPL-I — Foreign pages are kept out
+
+Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (DSGN-A, DSGN-C, DSGN-D, DSGN-CK).
+
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
+
+Verify: the tests of TST-N, TST-O, and TST-DV pass.
+
+Status: done 2026-12-14
+
+## IMPL-J — The user's own words
+
+One rule for what counts as a prompt (DSGN-C), in `src/coworker/analytics/prompts.py`, read by the Session history, the Overview, Insights, the Live page, and the timeline. The importer also stores what the user typed while Claude was working, which a transcript holds as an attachment (`_queued_prompt` in `auto_import.py`).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `TestWhatTheUserSaid` in `tests/python/test_dashboard_v2.py` and `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` in `tests/python/test_auto_import.py` pass.
+
+Status: done 2026-12-14
+
+## IMPL-K — The session's name
+
+The name in the database (`sessions.name`, with a migration), read by both importers, and shown over the opening prompt in the Session history, the latest sessions of the Overview, and an opened project (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_import_claude_jsonl_stores_the_session_name` and `test_import_opencode_stores_the_session_name` in `tests/python/test_auto_import.py` pass, and so do `test_the_overview_shows_the_recorded_figures` and `test_the_history_lists_sorts_and_opens_sessions` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
+## IMPL-L — Every session in the history
+
+The Session history asks for all sessions (`MOST_SESSIONS` in `queries_v2.py`), and a table keeps its opened rows (`table` in `ui.js`) (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_the_history_reaches_the_oldest_of_many_sessions` in `tests/browser/test_pages.py` passes.
+
+Status: done 2026-12-14
+
+## IMPL-F — Outcome summary
+
+What a session did, with a button that writes it again and the methods worth keeping (DSGN-G, DSGN-H, DSGN-L). The code is `src/coworker/analytics/outcome.py`, behind `/api/sessions/{id}/summary`.
+
+Depends on: IMPL-B, IMPL-C, IMPL-D. Blocks: nothing.
+
+Verify: `tests/python/test_outcome.py` passes, and so does `test_a_session_gets_a_summary_of_what_it_did` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
+## IMPL-G — The Overview refreshes itself
+
+The Overview follows the recorded figures while it is open, without disturbing the user (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_the_overview_follows_the_work_while_it_is_open` in `tests/browser/test_pages.py` passes.
+
+Status: done 2026-12-14
+
+## IMPL-H — Missing figures stay apart from zero
+
+The endpoints under `/api/v2/` give null for a figure nobody recorded, and the pages show it as a dash (DSGN-E).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: the tests of TST-E pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +155,10 @@ Status: done 2026-12-14 (PR #86)
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-I added; the WebSocket taken out of IMPL-B; QUES-G and QUES-H no longer block |
+| 0.8 | 2026-12-14 | IMPL-J added |
+| 0.9 | 2026-12-14 | IMPL-K added |
+| 0.10 | 2026-12-14 | IMPL-L added |
+| 0.11 | 2026-12-14 | IMPL-F added |
+| 0.12 | 2026-12-14 | IMPL-G added |
+| 0.13 | 2026-12-14 | IMPL-H added |

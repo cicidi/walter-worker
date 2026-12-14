@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows.
 
-TST-CA to TST-DR, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md).
+TST-CA to TST-DS, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md).
 
 ## Test Cases
 
@@ -19,16 +19,24 @@ TST-CA to TST-DR, among them every browser test, are in the part [live sessions]
 |---|---|---|---|---|
 | **TST-A** | PRD-A | The default host is loopback, an explicit host is honoured with a warning, and `--db` points the run at another database and restores the old setting afterwards | `tests/python/test_cli.py` `test_the_default_host_is_loopback`, `test_an_explicit_host_is_honoured_and_warned_about`, `test_analytics_dashboard_with_db`, `test_analytics_dashboard_restores_previous_db` | pass 2026-12-13 |
 | **TST-B** | PRD-B | Endpoints answer through the full pipeline. The pages themselves are covered by TST-CT to TST-DI | `tests/analytics/test_e2e_setup.py` `test_dashboard_api` | pass 2026-12-13 |
-| **TST-C** | PRD-C | Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. The empty or new database case has no test. | `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id` | pass 2026-12-13 |
+| **TST-C** | PRD-C | Against the seeded test database, no read endpoint without a path parameter returns a server error, and an unknown session returns an empty record with 200. A new database is TST-O. | `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id` | pass 2026-12-13 |
 | **TST-D** | PRD-D | A write request without the header is refused, and the page's own script sends it | `tests/python/test_dashboard.py` `test_a_bare_post_is_refused`, `test_the_dashboards_own_js_sends_the_header` | pass 2026-12-13 |
-| **TST-E** | PRD-E | A figure with no data behind it is shown as missing | No test yet (QUES-C) | not run |
-| **TST-F** | PRD-F | The Overview refreshes itself while it is open | No test: the page of today does not do it (QUES-CJ) | not run |
+| **TST-E** | PRD-E | A figure with no data behind it is shown as missing, a counted 0 as 0, and a total that only some sessions have says so | `tests/browser/test_pages.py` `test_a_figure_that_was_not_recorded_is_not_shown_as_zero`, `test_a_total_that_only_some_sessions_have_says_so` | pass 2026-12-14 |
+| **TST-F** | PRD-F | The Overview refreshes itself while it is open, holds still while a row is open, keeps its figures when the server is away, and stops when the page is left | `tests/browser/test_pages.py` `test_the_overview_follows_the_work_while_it_is_open` | pass 2026-12-14 |
 | **TST-G** | PRD-G | One session's detail and its merged timeline are returned in time order | `tests/python/test_dashboard.py` `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, `test_returns_interleaved_timeline`, `test_ordered_by_ts_and_seq` | pass 2026-12-13 |
 | **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
 | **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-J** | PRD-C | The design names every endpoint of the code, and none that the code lacks, except those marked as planned | `tests/python/test_dashboard_spec.py` | pass 2026-12-14 |
+| **TST-N** | PRD-D | Without a password only a local name is answered, for reads and writes; with one any name is, after the login; no WebSocket opens | `tests/python/test_dashboard_auth.py` `test_without_a_password_only_a_local_name_is_answered`, `test_with_a_password_any_name_is_answered_after_the_login`, `test_no_websocket_is_offered` | pass 2026-12-14 |
+| **TST-O** | PRD-C | Every read endpoint answers on a new database; a limit below 1 is refused; a draft that fails the safety check gives the reasons | `tests/python/test_dashboard.py` `test_every_route_answers_on_a_new_database`, `test_a_limit_below_one_is_refused`, `test_a_draft_that_fails_the_safety_check_says_so` | pass 2026-12-14 |
+| **TST-P** | PRD-G | A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, and a model's name sent by a launcher do not | `tests/python/test_dashboard_v2.py` `TestWhatTheUserSaid`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` | pass 2026-12-14 |
+| **TST-Q** | PRD-G | The name the user gave a session wins over the agent's, an OpenCode session without a name of its own has none, and the lists show the name as text over the opening prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_the_session_name`, `test_import_opencode_stores_the_session_name`; `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_the_history_lists_sorts_and_opens_sessions` | pass 2026-12-14 |
+| **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
+| **TST-K** | PRD-I | The model gets every prompt whole and one sentence of each reply, without keys or Claude Code's own notes, and only DeepSeek is asked; the row shows the outcome | `tests/python/test_outcome.py`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
+| **TST-L** | PRD-J | A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused | `tests/python/test_outcome.py` `test_a_new_one_replaces_the_old_with_its_offers`, `test_a_failure_leaves_the_stored_summary`, `test_the_answers_of_the_endpoint`, `test_a_second_press_is_refused_while_the_first_runs` | pass 2026-12-14 |
+| **TST-M** | PRD-M | Offers are stored with the summary and shown as text | `tests/python/test_outcome.py` `test_the_outcome_and_the_older_summary_live_in_one_row`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
 
-Not covered today: the refresh of the Overview (TST-F), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (QUES-B), negative limits (QUES-D), and the missing `Host` and `Origin` checks (QUES-G, QUES-H). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
+The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -36,7 +44,7 @@ Run `test_dashboard.py` first, then the launch tests in `test_cli.py`, then `tes
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no test, so PRD-E and PRD-F are not verified. PRD-E is also known to be violated (QUES-C).
+Every case with a test must pass; the threshold is 100%.
 
 ## Traceability
 
@@ -44,12 +52,15 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 |---|---|
 | PRD-A | TST-A |
 | PRD-B | TST-B, TST-CT, TST-CW, TST-DG, TST-DH, TST-DI |
-| PRD-C | TST-C, TST-CU, TST-J |
-| PRD-D | TST-D, TST-DC, TST-DH, TST-DI |
+| PRD-C | TST-C, TST-CU, TST-J, TST-O |
+| PRD-D | TST-D, TST-N, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
-| PRD-G | TST-G, TST-DE |
+| PRD-G | TST-G, TST-P, TST-Q, TST-R, TST-DE |
+| PRD-I | TST-K |
+| PRD-J | TST-L |
 | PRD-K | TST-H, TST-I |
+| PRD-M | TST-M |
 
 ## Change Log
 
@@ -61,3 +72,11 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added the Result column and ran the cases |
 | 0.5 | 2026-12-13 | Linked the browser tests; TST-F reworded (ARD-CH) |
 | 0.6 | 2026-12-14 | TST-H and TST-I added for PRD-K, and TST-J for the endpoints |
+| 0.7 | 2026-12-14 | TST-N and TST-O added |
+| 0.8 | 2026-12-14 | TST-P added for the user's own words |
+| 0.9 | 2026-12-14 | TST-P: a model's name sent by a launcher |
+| 0.10 | 2026-12-14 | TST-Q added for the session's name |
+| 0.11 | 2026-12-14 | TST-R added for a long history |
+| 0.12 | 2026-12-14 | TST-K, TST-L, and TST-M added for PRD-I, PRD-J, and PRD-M |
+| 0.13 | 2026-12-14 | TST-F has a test |
+| 0.14 | 2026-12-14 | TST-E has tests |

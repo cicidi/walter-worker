@@ -13,7 +13,8 @@ function captureSection(c) {
   return section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.",
     ledger([
       { label: "Attempts", value: fmt.n(c.attempts) },
-      { label: "Failed", value: fmt.n(c.errors), sub: fmt.pct(c.error_rate, 0) + " of attempts" },
+      { label: "Failed", value: fmt.n(c.errors), sub: c.errors ? `last on ${fmt.day(c.last_error)}` : null },
+      { label: "Never captured", value: fmt.n(c.lost_sessions), sub: "sessions where every attempt failed" },
       { label: "Lessons written", value: fmt.n(c.lessons) },
       { label: "Sessions captured", value: fmt.n(c.sessions) },
       { label: "Average time", value: c.avg_seconds == null ? "–" : c.avg_seconds + " s" },
@@ -47,7 +48,7 @@ function storeSection(s, error) {
 }
 
 function recallSection(r, sessions) {
-  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or `coworker memory query`.",
+  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or `coworker memory search`.",
     finding(r.sessions > sessions / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} sessions. The most recent was ${fmt.ago(r.last)}.`),
     r.monthly.length ? [h("h3", null, "Lookups per month"), columns(r.monthly.map((m) => ({ x: m.month, parts: [{ value: m.calls, tone: "blue" }] })), { every: 1, height: 80 })] : null,
     r.recent.length ? [h("h3", null, "Most recent lookups"), table({
@@ -63,11 +64,22 @@ function recallSection(r, sessions) {
 }
 
 function injectSection(i) {
-  const e = i.export;
-  return section("Handed to new sessions", "What a session receives without asking for it.",
-    i.snapshot_lines == null
-      ? finding("plain", "~/CLAUDE.local.md has no memory block.")
-      : finding(i.snapshot_lines ? "good" : "bad", `The memory block in ~/CLAUDE.local.md holds ${i.snapshot_lines} lesson${i.snapshot_lines === 1 ? "" : "s"}.`),
+  const e = i.export, n = i.notes;
+  const why = (f) => f.notes ? `${f.notes} note${f.notes === 1 ? "" : "s"}`
+    : !f.projects ? "none: the feature names no project to search"
+      : f.saved ? "none matched the feature" : "none saved yet: activating the feature looks them up";
+  return section("Handed to new sessions", "When a session starts in a feature, it is given up to five notes of earlier sessions without asking.",
+    n.off ? finding("warn", "Switched off by the file ~/.coworker/memory/feature-notes/off.") : null,
+    n.features.length ? table({
+      limit: 8,
+      cols: [
+        { key: "feature", label: "Feature" },
+        { key: "notes", label: "Handed over", render: why },
+        { key: "saved", label: "Looked up", render: (f) => f.saved ? fmt.ago(f.saved) : "–", width: "9.5rem" },
+      ],
+      rows: n.features,
+    }) : finding("plain", "There is no active feature."),
+    i.snapshot_lines ? finding("plain", `The memory block in ~/CLAUDE.local.md holds ${i.snapshot_lines} lines more.`) : null,
     e ? finding("plain", `The MEMORY.md export lists ${fmt.n(e.entries)} lessons (${fmt.compact(e.bytes)} bytes), written ${e.generated}. Nothing loads it into a session automatically.`)
       : finding("plain", "No MEMORY.md export exists."));
 }
@@ -159,21 +171,32 @@ function actions(buttons, done) {
 
 export async function evolutionPage() {
   const [ov, skills, pending] = await Promise.all([api("evolution/overview"), api("evolution/skills", { status: "all" }), api("evolution/pending")]);
+  const waiting = pending.filter((p) => p.status === "pending"), expired = pending.filter((p) => p.status === "expired");
+  const away = skills.filter((s) => s.state === "active" && !s.installed).length;
+  const draftCols = [
+    { key: "name", label: "Draft" },
+    { key: "description", label: "What it does", render: (p) => h("span", { class: "clip" }, p.description) },
+    { key: "tool_call_count", label: "Steps", num: true, render: (p) => fmt.n(p.tool_call_count) },
+    { key: "staged_at", label: "Drafted", render: (p) => fmt.ago(p.staged_at), width: "7rem" },
+  ];
   return h("div", null,
     pageHead("Evolution", "Skills the system wrote for itself, and drafts waiting for your review."),
     ledger([
-      { label: "Evolution score", value: ov.evolution_score + " / 100" },
+      { label: "Evolution score", value: ov.evolution_score + " / 100", sub: "5 for each skill in use, up to 40 for reuse" },
       { label: "Skills written by agents", value: fmt.n(ov.auto_trained_skills) },
-      { label: "Sessions that reused one", value: fmt.pct(ov.skill_reuse_rate, 0) },
+      { label: "Sessions that reused one", value: fmt.pct(ov.skill_reuse_rate) },
       { label: "Lessons stored", value: fmt.n(ov.auto_trained_experiences) },
       { label: "Drafts awaiting review", value: fmt.n(ov.pending_review) },
     ]),
-    section("Skills", null, table({
+    section("Skills", null,
+      away ? finding("warn", `${fmt.n(away)} active skills are not installed in Claude Code, so no session can use them.`) : null,
+      table({
       cols: [
         { key: "name", label: "Skill" },
         { key: "provenance", label: "Written by", render: (s) => pill(s.provenance || "unknown") },
         { key: "state", label: "State", render: (s) => pill(s.state || "unknown", s.state === "active" ? "green" : null) },
-        { key: "total_calls", label: "Loads", num: true, render: (s) => fmt.n(s.total_calls) },
+        { key: "installed", label: "Installed", render: (s) => (s.installed ? "yes" : "no") },
+        { key: "total_calls", label: "Uses", num: true, render: (s) => fmt.n(s.total_calls) },
         { key: "sessions_invoked", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions_invoked) },
         { key: "last_used", label: "Last used", render: (s) => fmt.ago(s.last_used) },
       ],
@@ -187,15 +210,10 @@ export async function evolutionPage() {
           d.content ? disclosure("Skill text", () => pre(d.content)) : note("No SKILL.md was found for this skill."));
       },
     })),
-    section("Drafts awaiting review", `${fmt.n(pending.length)} drafts. Approving one installs it as a skill.`, table({
+    section("Drafts awaiting review", `${fmt.n(waiting.length)} drafts. Approving one installs it as a command that holds its name and description, without steps.`, table({
       limit: 20,
-      cols: [
-        { key: "name", label: "Draft" },
-        { key: "description", label: "What it does", render: (p) => h("span", { class: "clip" }, p.description) },
-        { key: "tool_call_count", label: "Steps", num: true, render: (p) => fmt.n(p.tool_call_count) },
-        { key: "staged_at", label: "Drafted", render: (p) => fmt.ago(p.staged_at) },
-      ],
-      rows: pending, emptyText: "Nothing is waiting for review.",
+      cols: draftCols,
+      rows: waiting, emptyText: "Nothing is waiting for review.",
       expand: (p) => h("div", { class: "detail-body" },
         h("p", null, p.description),
         actions([
@@ -203,7 +221,9 @@ export async function evolutionPage() {
           ["Reject", async () => "Rejected: " + (await post("evolution/reject/" + encodeURIComponent(p.id))).status + ".", "danger"],
         ]),
         p.source_session ? disclosure("The session it came from", () => sessionDetail({ id: p.source_session })) : null),
-    })),
+    }),
+      expired.length ? disclosure(`${fmt.n(expired.length)} more expired after 30 days without a decision`,
+        () => table({ limit: 20, cols: draftCols, rows: expired })) : null),
     section("Knowledge graph", "Code, documents, sessions and decisions, linked.",
       disclosure("Open the graph", () => h("iframe", { class: "graph", src: location.origin + "/graph.html", title: "Knowledge graph" }))));
 }

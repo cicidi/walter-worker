@@ -29,13 +29,14 @@ _wait_calls() {
   return 1
 }
 
-@test "runs capture with the payload, then close" {
+@test "imports the chat, then runs capture with the payload, then close" {
   run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
   [ "$status" -eq 0 ]
-  _wait_calls 2
+  _wait_calls 3
   run cat "$TEST_TMP/calls"
-  [ "${lines[0]}" = 'memory capture {"session_id":"s1"}' ]
-  [[ "${lines[1]}" == "memory close"* ]]
+  [ "${lines[0]}" = 'analytics import-session {"session_id":"s1"}' ]
+  [ "${lines[1]}" = 'memory capture {"session_id":"s1"}' ]
+  [[ "${lines[2]}" == "memory close"* ]]
 }
 
 # Claude Code gives SessionEnd hooks 1.5 s and the summary takes 15-20 s, so the
@@ -53,7 +54,7 @@ _wait_calls() {
   export TMPDIR="$TEST_TMP/tmp"
   mkdir -p "$TMPDIR"
   run bash -c "echo '{}' | bash '$HOOK'"
-  _wait_calls 2
+  _wait_calls 4
   sleep 0.2
   [ -z "$(ls "$TMPDIR")" ]
 }
@@ -61,7 +62,7 @@ _wait_calls() {
 @test "writes the owed handoff after the summary, with the same payload" {
   run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
   _wait_calls 2
-  for _ in $(seq 50); do [[ -s "$HOME/.coworker/logs/handoff.log" || $(wc -l < "$TEST_TMP/calls") -ge 3 ]] && break; sleep 0.1; done
+  for _ in $(seq 50); do [[ -s "$HOME/.coworker/logs/handoff.log" || $(wc -l < "$TEST_TMP/calls") -ge 4 ]] && break; sleep 0.1; done
   run cat "$TEST_TMP/calls"
-  [ "${lines[2]}" = 'handoff auto {"session_id":"s1"}' ]
+  [ "${lines[3]}" = 'handoff auto {"session_id":"s1"}' ]
 }

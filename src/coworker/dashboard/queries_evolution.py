@@ -54,12 +54,31 @@ def _count_agent_experiences(mem0_client=None):
 
 
 def _count_pending():
-    """Count pending skill review items."""
+    """How many drafts wait for a decision. A decided or expired draft keeps its file."""
+    from coworker.memory.pending import list_pending
+    return sum(item.get("status") == "pending" for item in list_pending())
+
+
+def _uses(conn) -> dict[str, list[tuple[str, str]]]:
+    """Skill or command name → (session, time) of each use: loaded through the Skill tool, or typed as /name."""
+    uses: dict[str, list[tuple[str, str]]] = {}
+    for name, session, ts in conn.execute("""
+            SELECT COALESCE(json_extract(args, '$.skill'), json_extract(args, '$.name')), session_id, ts
+            FROM tool_calls WHERE tool = 'Skill' AND json_valid(args)
+            UNION ALL
+            SELECT LTRIM(SUBSTR(content, INSTR(content, '<command-name>') + 14,
+                                INSTR(content, '</command-name>') - INSTR(content, '<command-name>') - 14), '/'), session_id, ts
+            FROM messages WHERE type = 'user' AND LTRIM(content, ' \n') LIKE '<command-%</command-name>%'"""):
+        if name:
+            uses.setdefault(name, []).append((session, ts or ""))
+    return uses
+
+
+def _installed(name: str) -> bool:
+    """Whether Claude Code finds it: ~/.coworker/skills is walter-worker's own store, which no session reads."""
     from pathlib import Path
-    p = Path.home() / ".coworker" / "pending" / "skills"
-    if not p.exists():
-        return 0
-    return len(list(p.glob("*.json")))
+    claude = Path.home() / ".claude"
+    return (claude / "skills" / name / "SKILL.md").is_file() or (claude / "commands" / f"{name}.md").is_file()
 
 
 def evolution_inputs() -> tuple[list[dict], int, int]:
@@ -71,18 +90,21 @@ def evolution_inputs() -> tuple[list[dict], int, int]:
     compute its own score from a separate JSON store that nothing wrote, and
     therefore always reported 0.
 
-    Returns (agent-created skills, sessions that used a skill, total sessions).
+    Returns (agent-created skills, sessions that used one of them, total sessions).
+    The second was the sessions that used any skill at all, which made the reuse
+    rate 29% when 1% of the sessions had used a skill an agent wrote.
     """
     conn = _get_db_conn()
     try:
         skills = _list_skills(provenance="agent")
         total = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-        used = conn.execute(
-            "SELECT COUNT(DISTINCT session_id) FROM tool_calls WHERE tool = 'Skill'"
-        ).fetchone()[0]
+        uses = _uses(conn)
     finally:
         conn.close()
-    return skills, used, total
+    for skill in skills:
+        skill["sessions"] = len({session for session, _ in uses.get(skill["name"], [])})
+    used = {session for skill in skills for session, _ in uses.get(skill["name"], [])}
+    return skills, len(used), total
 
 
 def evolution_score(skills, sessions_with_auto, total_sessions):
@@ -93,13 +115,13 @@ def evolution_score(skills, sessions_with_auto, total_sessions):
     agent has evolved 30% before it has done anything, and which can never read
     lower than that. The floor was arithmetic, not signal.
 
-    The skill term is capped at the number of sessions, so creating skills
-    cannot raise the score on its own: ten unused skills used to be worth 50
-    points, which measures hoarding rather than improvement.
+    Only skills that a session used count, so creating skills cannot raise the
+    score on its own: ten unused skills used to be worth 50 points, which
+    measures hoarding rather than improvement.
     """
     reuse = sessions_with_auto / max(total_sessions, 1)
-    active_skills = sum(1 for s in skills if s.get("state") == "active")
-    return min(100, int(reuse * 40 + min(active_skills, total_sessions) * 5))
+    active_skills = sum(1 for s in skills if s.get("state") == "active" and s.get("sessions"))
+    return min(100, int(reuse * 40 + active_skills * 5))
 
 
 def query_evolution_overview():
@@ -109,7 +131,7 @@ def query_evolution_overview():
         "auto_trained_skills": len(skills),
         "auto_trained_experiences": _count_agent_experiences(),
         "pending_review": _count_pending(),
-        "skill_reuse_rate": round(sessions_with_auto / max(total_sessions, 1), 2),
+        "skill_reuse_rate": round(sessions_with_auto / max(total_sessions, 1), 4),
         "evolution_score": evolution_score(skills, sessions_with_auto, total_sessions),
     }
 
@@ -120,31 +142,28 @@ def query_evolution_skills(auto_train: bool = True, project: str = "", status: s
     try:
         all_skills = _list_skills()
         total_sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
+        uses = _uses(conn)
         results = []
         for skill in all_skills:
             if auto_train and skill.get("provenance") != "agent":
                 continue
             if status != "all" and skill.get("state", "active") != status:
                 continue
-            # One row per session, matched on the exact name in the args. This
-            # was DISTINCT (session_id, ts) — one row per call — with a
-            # substring LIKE, so "commit" also counted "commit-push" sessions.
-            rows = conn.execute(
-                "SELECT session_id, MIN(ts) AS first FROM tool_calls WHERE tool = 'Skill' "
-                "AND json_valid(args) AND COALESCE(json_extract(args, '$.skill'), "
-                "json_extract(args, '$.name')) = ? GROUP BY session_id ORDER BY first",
-                (skill["name"],),
-            ).fetchall()
+            # What was recorded, not usage.json: its total_calls and last_used
+            # are written once, when the skill is made.
+            used = sorted(uses.get(skill["name"], []), key=lambda use: use[1])
+            sessions = list(dict.fromkeys(session for session, _ in used))
             results.append({
                 "name": skill["name"],
                 "provenance": skill.get("provenance", "manual"),
                 "state": skill.get("state", "active"),
                 "created_at": skill.get("created_at", ""),
-                "total_calls": skill.get("total_calls", 0),
-                "sessions_invoked": len(rows),
-                "last_used": skill.get("last_used", ""),
-                "reuse_rate": round(len(rows) / max(total_sessions, 1), 2),
-                "session_ids": [r[0] for r in rows],
+                "total_calls": len(used),
+                "sessions_invoked": len(sessions),
+                "last_used": used[-1][1] if used else "",
+                "reuse_rate": round(len(sessions) / max(total_sessions, 1), 2),
+                "session_ids": sessions,
+                "installed": _installed(skill["name"]),
             })
         return results
     finally:

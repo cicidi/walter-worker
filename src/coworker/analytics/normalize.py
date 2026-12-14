@@ -7,6 +7,7 @@ showed up under both ``walter-worker`` and ``-home-cicidi-project-walter-worker`
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,9 +46,18 @@ def utc_iso(ts) -> str:
     return dt.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
 
 
+# `coworker feature start` keeps the checkouts of one repository side by side in <repo>-worktrees.
+_CONTAINER = re.compile(r"(?<=.)-worktrees?$")
+
+
+def without_container(name: str) -> str:
+    """``<repo>-worktrees`` → ``<repo>``: the folder that holds a project's checkouts is not another project."""
+    return _CONTAINER.sub("", name)
+
+
 def project_from_cwd(cwd: str, home: Path | None = None) -> str:
-    """``~/project/<repo>/sub`` → ``<repo>``; ``~`` → ``home``; else the last
-    path component."""
+    """``~/project/<repo>/sub`` and ``~/project/<repo>-worktrees/<checkout>`` → ``<repo>``; ``~`` → ``home``;
+    else the last path component."""
     cwd = (cwd or "").rstrip("/")
     if not cwd:
         return ""
@@ -55,7 +65,7 @@ def project_from_cwd(cwd: str, home: Path | None = None) -> str:
     if cwd == home_s:
         return "home"
     if "/project/" in cwd:
-        return cwd.split("/project/", 1)[1].split("/")[0]
+        return without_container(cwd.split("/project/", 1)[1].split("/")[0])
     return cwd.rsplit("/", 1)[-1]
 
 
@@ -71,7 +81,7 @@ def project_from_slug(slug: str, home: Path | None = None) -> str:
     if not slug.startswith("-"):
         return slug  # already a name
     if "-project-" in slug:
-        return slug.split("-project-", 1)[1]
+        return re.split(r"(?<=.)-worktrees?(?:-|$)", slug.split("-project-", 1)[1])[0]
     home_slug = "-" + str(home or Path.home()).strip("/").replace("/", "-")
     if slug == home_slug:
         return "home"

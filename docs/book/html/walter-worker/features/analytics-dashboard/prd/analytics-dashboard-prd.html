@@ -35,7 +35,7 @@
 <h3 id="overview">Overview</h3>
 <p>The analytics dashboard is a local web page, started with <code>coworker analytics dashboard</code>, that shows what the <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a> recorded: sessions, the tools and files they used, skills, knowledge cards (entries that <code>coworker knowledge</code> derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a> that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.</p>
 <p>This document states what the dashboard must do. The <a href="../design/analytics-dashboard-design.html">design</a> states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
-<p>The running sessions and their spec progress, <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>, are in the part <a href="analytics-dashboard-prd-live-sessions.html">live sessions</a>.</p>
+<p>The running sessions and their spec progress, <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CW">PRD-CW</a>, are in the part <a href="analytics-dashboard-prd-live-sessions.html">live sessions</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -69,55 +69,55 @@
 <th>Requirement</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="PRD-A"><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
 <td><code>coworker analytics dashboard</code> starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database.</td>
 </tr>
 <tr>
-<td><strong id="PRD-B"><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
 <td>The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CR">PRD-CR</a>.</td>
 </tr>
 <tr>
-<td><strong id="PRD-C"><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
 <td>Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new.</td>
 </tr>
 <tr>
-<td><strong id="PRD-D"><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
 <td>Actions that change state are accepted only from the dashboard&#x27;s own page. These actions are approving or rejecting proposed skills, changing a skill&#x27;s status, refreshing the memory snapshot (the block of remembered facts written into <code>~/CLAUDE.local.md</code>), and resetting the memory circuit breaker (the counter that limits how many skills are proposed per day).</td>
 </tr>
 <tr>
-<td><strong id="PRD-E"><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
 <td>Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero.</td>
 </tr>
 <tr>
-<td><strong id="PRD-F"><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
 <td>The summary refreshes itself while the page is open.</td>
 </tr>
 <tr>
-<td><strong id="PRD-G"><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
+<td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
 <td>The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order.</td>
 </tr>
 <tr>
-<td><strong id="PRD-H"><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
+<td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
 <td>For each session the page shows the fields of the Claude Code status line (the text under its prompt), such as model, cost, context use, and branch.</td>
 </tr>
 <tr>
-<td><strong id="PRD-I"><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
 <td>Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left.</td>
 </tr>
 <tr>
-<td><strong id="PRD-J"><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
+<td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
 <td>A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged.</td>
 </tr>
 <tr>
-<td><strong id="PRD-K"><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
+<td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
 <td>Each Claude Code session offers a command to copy that changes to the session&#x27;s folder and resumes it. The page never runs the command.</td>
 </tr>
 <tr>
-<td><strong id="PRD-L"><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
+<td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
 <td>Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. <a class="id-ref" href="analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a> adds a state, ready.</td>
 </tr>
 <tr>
-<td><strong id="PRD-M"><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
+<td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
 <td>A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore.</td>
 </tr>
 </tbody></table></div>
@@ -167,7 +167,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-prd-live-sessions.html"><span class="label">Previous</span>Analytics Dashboard — PRD: live sessions and spec progress</a><a class="next" href="../design/analytics-dashboard-design-live-sessions.html"><span class="label">Next</span>Analytics Dashboard — Design: live sessions and spec progress</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

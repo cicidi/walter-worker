@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -125,6 +126,29 @@ class TestFriction:
         assert [t["tool"] for t in v2.friction(Filters(ide="opencode"))["tools"]] == ["WebFetch"]
 
 
+class TestWhatAScriptRan:
+    """The figures are the user's: a session of a script counts only where it is asked for."""
+
+    OWN = Filters(ran=("a", "gone"))
+
+    def test_every_figure_leaves_it_out(self, db):
+        p = v2.pulse(self.OWN)
+        assert p["kpis"]["sessions"] == 2 and p["kpis"]["prompts"] == 3 and p["by_script"] == 1
+        assert [r["id"] for r in p["recent"]] == ["c", "b"]
+        assert "Edit" not in [t["tool"] for t in v2.friction(self.OWN)["tools"]]
+        assert {o["value"]: o["count"] for o in v2.filter_options(self.OWN)["projects"]} == {"alpha": 1, "beta": 1}
+        assert v2.tool_sessions("Edit", self.OWN) == []
+
+    def test_it_counts_when_asked_for(self, db):
+        asked = replace(self.OWN, scripted=True)
+        assert v2.pulse(asked)["kpis"]["sessions"] == 3
+        assert v2.sessions(replace(self.OWN, ide="opencode"))["by_script"] == 0  # none among the matching ones
+
+    def test_the_sessions_of_a_tool_follow_the_filters(self, db):
+        assert [(r["id"], r["invocations"]) for r in v2.tool_sessions("Edit", Filters(project="alpha"))] == [("a", 3)]
+        assert v2.tool_sessions("Edit", Filters(project="beta")) == []
+
+
 class TestAdoption:
     def test_share_of_sessions_per_feature(self, db):
         feats = {f["key"]: f for f in v2.adoption(Filters())["features"]}
@@ -152,6 +176,57 @@ class TestPrompts:
         assert by["under 20"]["sessions"] == 1
 
 
+class TestWhatTheUserSaid:
+    """Requests inside tags are the user's words; the summary after a compaction is not."""
+
+    LOOP = ("<command-message>loop</command-message>\n<command-name>/loop</command-name>\n"
+            "<command-args>15 min check the dashboard</command-args>")
+    SAID = [LOOP, '<pasted_content id="x1">\nthe log\n</pasted_content id="x1">\nwhy does it fail?']
+    NOT_SAID = ["This session is being continued from a previous conversation that ran out of context.",
+                "<command-message>commit</command-message>\n<command-name>/commit</command-name>\n<command-args></command-args>",
+                "<command-name>/model</command-name>\n<command-message>model</command-message>\n<command-args>opus</command-args>",
+                "<local-command-stdout>ok</local-command-stdout>", " \n<task-notification>x</task-notification>"]
+
+    @pytest.fixture
+    def told(self, db, monkeypatch):
+        from coworker.dashboard import queries
+        monkeypatch.setattr(queries, "get_db", v2.get_db)
+        conn = v2.get_db()
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
+                         [(100 + n, text, _ago(1)) for n, text in enumerate(self.SAID + self.NOT_SAID)])
+        conn.commit()
+        conn.close()
+        return queries
+
+    def test_history_counts_and_opens_with_the_request(self, told):
+        row = next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")
+        assert row["prompts"] == 2 and row["first_prompt"] == "/loop 15 min check the dashboard"
+        assert v2.session_totals(["c"])["c"]["last_prompt"] == "the log\n\nwhy does it fail?"
+
+    def test_a_model_name_a_launcher_sent_first_is_not_a_prompt(self, db):
+        """"claude-proxy deepseek" handed "deepseek" on to claude: the opening prompt of 67 sessions."""
+        conn = v2.get_db()
+        conn.execute("DELETE FROM messages WHERE session_id = 'c'")
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', ?, 'user', ?, ?)",
+                         [(1, "DeepSeek\n", _ago(1)), (2, "fix the login", _ago(1)), (3, "deepseek", _ago(1))])
+        conn.commit()
+        conn.close()
+        row = next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")
+        assert (row["prompts"], row["first_prompt"]) == (2, "fix the login")  # asked which model, "deepseek" is an answer
+
+    def test_the_name_on_claude_codes_own_messages_is_no_model(self, db):
+        conn = v2.get_db()
+        conn.execute("UPDATE sessions SET model = '<synthetic>' WHERE id = 'c'")
+        conn.commit()
+        conn.close()
+        assert next(r for r in v2.sessions(Filters())["rows"] if r["id"] == "c")["model"] == "unknown"
+        assert "<synthetic>" not in [o["value"] for o in v2.filter_options()["models"]]
+
+    def test_timeline_marks_the_users_words(self, told):
+        said = [e["prompt"] for e in told.query_session_timeline("c") if e["prompt"]]
+        assert said == ["/loop 15 min check the dashboard", "the log\n\nwhy does it fail?"]
+
+
 class TestOtherPages:
     def test_sessions_sorted_by_failures(self, db):
         d = v2.sessions(Filters(), sort="errors")
@@ -165,6 +240,7 @@ class TestOtherPages:
     def test_tool_families(self):
         assert v2._family("Bash") == "Built-in"
         assert v2._family("mcp__github__search_code") == "MCP: github"
+        assert v2._family("MCP:search_code") == "MCP: server not recorded"  # Cursor's spelling
         assert v2._family("mcp__plugin_playwright_playwright__browser_click") == "MCP: playwright"
 
     def test_files_and_cost_and_shape(self, db):
@@ -237,8 +313,30 @@ class TestMemoryRoi:
         r = self.run(memory_home)
         assert r["inject"]["snapshot_lines"] == 0
         assert r["inject"]["export"]["entries"] == 976
-        text = " ".join(v["text"] for v in r["verdicts"] if v["tone"] == "bad")
-        assert "holds 0 lessons" in text
+        assert "CLAUDE.local.md" not in " ".join(v["text"] for v in r["verdicts"])  # sessions get notes another way
+
+    def test_only_a_session_that_never_got_through_is_lost(self, db, memory_home):
+        log = memory_home / ".coworker" / "memory" / "audit.log"
+
+        def verdict():
+            return next(v for v in self.run(memory_home)["verdicts"] if "captured" in v["text"])
+        assert verdict() == {"tone": "bad", "text": "The lessons of 1 of 2 sessions were never captured: every attempt failed."}
+        log.write_text(log.read_text() + "2026-11-26T01:00:00Z sync stop b tool=session-end lessons=1 ms=9 ok\n")
+        assert verdict()["tone"] == "good" and "1 of them after a failed attempt." in verdict()["text"]
+
+    def test_the_notes_a_new_session_is_handed(self, db, memory_home):
+        own = memory_home / ".coworker"
+        (own / "features").mkdir()
+        for name, rest in (("with", "projects: [{name: alpha}]"), ("bare", "projects: []"), ("gone", "status: archived"), ("torn", "{")):
+            (own / "features" / f"{name}.yaml").write_text(f"name: {name}\n{rest}\n")
+        notes = own / "memory" / "feature-notes"
+        notes.mkdir()
+        (notes / "with.md").write_text("<!-- MEMORY:with START -->\n## Notes\n" + "- [lesson] x\n" * 7)
+        r = self.run(memory_home)
+        assert [(f["feature"], f["notes"], f["projects"]) for f in r["inject"]["notes"]["features"]] == [("with", 5, 1), ("bare", 0, 0)]
+        assert {"tone": "good", "text": "New sessions of 1 of 2 active features are handed notes from earlier sessions."} in r["verdicts"]
+        (notes / "off").touch()
+        assert "Handing notes to new sessions is switched off." in [v["text"] for v in self.run(memory_home)["verdicts"]]
 
     def test_a_filled_block_is_counted(self, db, memory_home):
         (memory_home / "CLAUDE.local.md").write_text(
@@ -315,6 +413,15 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     assert set(skills) == {"commit", "feature", "plug:in"}
     # The filters narrow what is counted, not what is known to be a skill.
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
+def test_a_time_that_was_not_recorded_does_not_lower_the_average(db):
+    conn = db()
+    conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, duration_ms, ts) VALUES ('a', ?, 'Timed', '{}', ?, '')",
+                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300)])
+    conn.commit()
+    conn.close()
+    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["avg_ms"] == 200
 
 
 class TestPageFiles:
@@ -494,7 +601,7 @@ def test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded(db, 
     assert (a["tool"], a["detail"]) == ("Bash", "ls")
     bare = by_id["bare"]
     assert (bare["state"], bare["since"], bare["project"], bare["name"]) == ("working", None, "beta", "Photo fix")
-    assert (bare["prompts"], bare["tool_count"], bare["waiting_for"]) == (0, 0, None)
+    assert (bare["prompts"], bare["tool_count"], bare["waiting_for"]) == (None, None, None)  # not counted, which is not 0
     assert sorted(p.name for p in folder.iterdir()) == ["a"]  # nothing is written for a running session
 
 
@@ -592,7 +699,8 @@ def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_pat
     assert context(reply(100_000), reply(223_738)) == {"tokens": 224_740, "percent": 22}
     # A subagent's reply and a message with no request behind it are not the session's context.
     assert context(reply(5, isSidechain=True), {"type": "assistant", "message": {"usage": {"input_tokens": 0}}})["tokens"] == 224_740
-    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) is None  # compacted, no reply since
+    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) == {
+        "tokens": None, "percent": None, "compacted": 370_000}  # no reply since
     assert context(reply(9_000, model="some-model")) == {"tokens": 10_002, "percent": None}
 
 
@@ -730,7 +838,7 @@ def test_the_sessions_page_watches_the_live_states():
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
     # What each side said last, each in its own color, with the one who spoke last below.
-    assert 'liveSlot("reply", id)' in page and '"claude: " + s.reply' in page and '"you: " + s.prompt' in page
+    assert 'liveSlot("reply", id)' in page and '"claude: " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
     assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude); }" in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page

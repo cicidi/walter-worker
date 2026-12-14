@@ -100,6 +100,18 @@ def test_all_worktrees_of_a_repo_keep_their_notes_under_one_name(box):
     assert resolve_project("/no/such/place") == "place"
 
 
+def test_the_folder_of_the_worktrees_and_a_removed_worktree_keep_notes_under_the_repo(box):
+    """A session in app-worktrees kept its notes under that name, and a search for app did not find them."""
+    held = box.home / "project" / "app-worktrees"
+    tree = held / "fix-1"
+    git(box.repo, "worktree", "add", "-q", "-b", "fix-1", str(tree))
+    assert resolve_project(str(held)) == resolve_project(str(tree)) == "app"
+    git(box.repo, "worktree", "remove", str(tree))
+    assert resolve_project(str(tree)) == resolve_project(str(tree / "docs")) == "app"
+    assert resolve_project("/all/gone/app-worktrees/fix-1") == "app"
+    assert resolve_project(str(box.repo / "removed" / "raw")) == "app"
+
+
 def test_edit_records_people_and_dependencies_once(monkeypatch, tmp_path):
     from coworker import config
     monkeypatch.setattr(config, "FEATURES_DIR", tmp_path / "features")

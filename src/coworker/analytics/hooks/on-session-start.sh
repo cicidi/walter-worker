@@ -69,7 +69,9 @@ sid = os.environ["SID"]
 # Notes are kept under one name for a repo and all its worktrees (coworker.facts.memory_project).
 common = subprocess.run(["git", "-C", project, "rev-parse", "--path-format=absolute", "--git-common-dir"],
                         capture_output=True, text=True).stdout.strip()
+# So is the folder that holds them: app-worktrees is app.
 memory_project = os.path.basename(os.path.dirname(common) if common.endswith("/.git") else project)
+memory_project = re.sub(r"(?<=.)-worktrees?$", "", memory_project)
 parent, base = os.path.split(project.rstrip("/"))
 if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"

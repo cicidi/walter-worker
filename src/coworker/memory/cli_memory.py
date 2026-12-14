@@ -290,6 +290,19 @@ def register_memory_commands(main_group: click.Group) -> None:
         if not transcript_path:
             raise click.ClickException("Hook payload has no transcript_path")
 
+        # A test or a trial has nothing to teach: the lessons of such sessions
+        # came first in the store and were picked for real ones.
+        from coworker.analytics.scripted import ran_by_script
+        from coworker.memory.capture import project_cwd
+
+        try:
+            text = Path(transcript_path).read_text(encoding="utf-8", errors="replace")
+            if ran_by_script(Path(transcript_path), project_cwd(text) or payload.get("cwd") or ""):
+                console.print("Not captured: the session was run by a script or in a temporary folder.")
+                return
+        except OSError:
+            pass  # process_session_end reports a transcript it cannot read
+
         from coworker.memory.capture import process_session_end
         from coworker.memory.llm import LLMClient
         from coworker.memory.mem0_client import ConfigError, Mem0Client

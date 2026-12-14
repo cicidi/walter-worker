@@ -102,7 +102,8 @@ async function render() {
     if (extra.at) document.getElementById(extra.at)?.scrollIntoView();
   } catch (e) {
     if (token !== renderToken) return;
-    main.replaceChildren(empty("This page could not load.", e.message));
+    main.replaceChildren(empty("This page could not load.", e.message),
+      h("p", { class: "actions" }, h("button", { type: "button", onclick: render }, "Try again")));
   }
 }
 
