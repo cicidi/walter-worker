@@ -15,6 +15,7 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-H** | 2026-12-14 | A new session is given fixed facts next to the handoff, as the-super-lab's ARD-DD decides. Notes are kept under one name for a repository. |
 | **ARD-G** | 2026-12-14 | The hooks enforce a feature before an edit, and read and write the handoff in the tracker, as the-super-lab's ARD-DB and ARD-DC decide. |
 | **ARD-F** | 2026-12-07 | Old `INITIATIVE` markers in known `CLAUDE.md` / `CLAUDE.local.md` files are migrated to `FEATURE` by `coworker upgrade`, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends ARD-C. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
@@ -24,6 +25,12 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 | **ARD-B** | 2026-09-24 | Activation writes only the project's `CLAUDE.local.md`, and the block there is the only record of which feature is active. |
 
 ## Evidence Appendix
+
+### ARD-H
+
+Five new sessions were asked ten questions on 2026-12-14. None knew the people, the dependencies or every project's path, and a note search from a worktree found 6 notes where the repository had 1277.
+
+Two of the five features had no main issue, so no handoff was ever written for them. The first handoff now opens one.
 
 ### ARD-G
 
@@ -58,3 +65,4 @@ The active feature is personal working state: two people on one repository may w
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: ARD-E added for the size of the review-fix pass |
 | 0.3 | 2026-12-14 | ARD-G: the feature gate and the handoff |
+| 0.4 | 2026-12-14 | ARD-H: the fixed facts and one name for notes |

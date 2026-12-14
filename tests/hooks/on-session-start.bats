@@ -306,3 +306,17 @@ MOCK
   grep -q "handoff sweep" "$TEST_TMP/calls"
   ! grep -q "handoff show" "$TEST_TMP/calls"
 }
+
+@test "gives the fixed facts before the handoff, and searches notes by the repo, not the worktree" {
+  _mock_coworker
+  sed -i 's/^exit 0/[[ "$1 $2" == "feature facts" ]] \&\& echo "FACTS OF $3"\nexit 0/' "$TEST_TMP/bin/coworker"
+  git -C "$PROJ" init -q 2>/dev/null
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$TEST_TMP/elsewhere"
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$TEST_TMP/elsewhere/CLAUDE.local.md"
+  mkdir -p "$HOME/.coworker/memory" && touch "$HOME/.coworker/memory/audit.log"
+  _run_hook "$TEST_TMP/elsewhere"
+  ctx="$(_context)"
+  [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
+  [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
+}

@@ -37,7 +37,7 @@ Verify: `tests/python/test_local_claude_md.py` `test_inject_feature_replaces_pre
 
 ## IMPL-C — Commands
 
-The eight subcommands with their options and exit statuses (DSGN-C). Depends on IMPL-A and IMPL-B. Blocks IMPL-E and IMPL-F.
+The nine subcommands with their options and exit statuses (DSGN-C). Depends on IMPL-A and IMPL-B. Blocks IMPL-E and IMPL-F.
 
 Verify: `tests/python/test_features_manager.py` `test_create_duplicate` and `test_activate_deactivates_previous_first` pass, and the `TestFeature*` classes in `tests/python/test_cli.py` pass. Those classes include the two removal classes named under IMPL-D.
 
@@ -61,9 +61,21 @@ The gate, the handoff commands, the hooks that call them, and the filter for key
 
 Depends on: IMPL-A, IMPL-B, IMPL-C.
 
-Blocks: none.
+Blocks: IMPL-G.
 
 Verify: `tests/python/test_feature_gate.py`, `tests/python/test_handoff.py`, `tests/python/test_feature_worktree.py` and `bats tests/hooks/` pass.
+
+## IMPL-G — The fixed facts
+
+Status: done 2026-12-14 (branch feat/session-start-facts)
+
+`facts.py`, the two record fields, the hook and the name for notes (DSGN-I).
+
+Depends on: IMPL-F.
+
+Blocks: none.
+
+Verify: `tests/python/test_facts.py` and `bats tests/hooks/on-session-start.bats` pass.
 
 ## Change Log
 
@@ -74,3 +86,4 @@ Verify: `tests/python/test_feature_gate.py`, `tests/python/test_handoff.py`, `te
 | 0.3 | 2026-11-24 | Review fixes: IMPL-D Verify names the existing sweep and kept-docs tests; IMPL-C and IMPL-D Verify lines made consistent; the blank-line gap noted in Global Constraints (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | IMPL-E: marker migration and removal point (ARD-F) |
 | 0.5 | 2026-12-14 | IMPL-F: the feature gate and the handoff (ARD-G) |
+| 0.6 | 2026-12-14 | IMPL-G: the fixed facts (ARD-H) |

@@ -46,7 +46,7 @@
 <p>Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of <code>CLAUDE.local.md</code> (<a class="id-ref" href="../design/feature-system-design.html#DSGN-D">DSGN-D</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_local_claude_md.py"><code>tests/python/test_local_claude_md.py</code></a> <code>test_inject_feature_replaces_previous</code> and <code>test_remove_feature_only_removes_specified</code> pass.</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Commands</h3>
-<p>The eight subcommands with their options and exit statuses (<a class="id-ref" href="../design/feature-system-design.html#DSGN-C">DSGN-C</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a> and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
+<p>The nine subcommands with their options and exit statuses (<a class="id-ref" href="../design/feature-system-design.html#DSGN-C">DSGN-C</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a> and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_features_manager.py"><code>tests/python/test_features_manager.py</code></a> <code>test_create_duplicate</code> and <code>test_activate_deactivates_previous_first</code> pass, and the <code>TestFeature*</code> classes in <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> pass. Those classes include the two removal classes named under <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
 <h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Removal across projects</h3>
 <p>Deactivate in the current project, delete the record, and clear the block from other catalog projects after backing each file up (<a class="id-ref" href="../design/feature-system-design.html#DSGN-E">DSGN-E</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
@@ -58,8 +58,14 @@
 <p>Status: done 2026-12-14 (branch feat/feature-context-handoff)</p>
 <p>The gate, the handoff commands, the hooks that call them, and the filter for keys (<a class="id-ref" href="../design/feature-system-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/feature-system-design.html#DSGN-H">DSGN-H</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>.</p>
-<p>Blocks: none.</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_feature_gate.py"><code>tests/python/test_feature_gate.py</code></a>, <a href="../../../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a>, <a href="../../../../../../../tests/python/test_feature_worktree.py"><code>tests/python/test_feature_worktree.py</code></a> and <code>bats tests/hooks/</code> pass.</p>
+<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The fixed facts</h3>
+<p>Status: done 2026-12-14 (branch feat/session-start-facts)</p>
+<p><code>facts.py</code>, the two record fields, the hook and the name for notes (<a class="id-ref" href="../design/feature-system-design.html#DSGN-I">DSGN-I</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
+<p>Blocks: none.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_facts.py"><code>tests/python/test_facts.py</code></a> and <code>bats tests/hooks/on-session-start.bats</code> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -90,6 +96,11 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-F">IMPL-F</a>: the feature gate and the handoff (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-G">ARD-G</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-G">IMPL-G</a>: the fixed facts (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-H">ARD-H</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -41,6 +41,11 @@ def box(tmp_path, monkeypatch):
             return json.dumps(b.prs[args[2]])
         if args[:2] == ("repo", "view"):
             return json.dumps({"visibility": b.visibility})
+        if args[:2] == ("label", "create"):
+            return ""
+        if args[:2] == ("issue", "create"):
+            b.issues.append({"number": 12, "title": args[args.index("--title") + 1], "labels": []})
+            return "https://github.com/me/tracker/issues/12\n"
         assert args[:2] == ("issue", "comment")
         b.posted.append((args[2], args[4], stdin))
         return "posted"
@@ -148,9 +153,30 @@ def test_auto_never_posts_to_a_public_repo_or_an_unclear_issue(box):
     talk = box.edited()
     box.visibility = "PUBLIC"
     assert "not private" in handoff.auto("s1", str(talk), llm=box.llm)[0]
-    box.visibility, box.issues = "PRIVATE", []
+    box.visibility = "PRIVATE"
+    box.issues.append({"number": 9, "title": "[map] pay 2", "labels": [{"name": "wayfinder:map"}]})
     assert "no single main issue" in handoff.auto("s1", str(talk), llm=box.llm)[0]
     assert box.posted == []
+
+
+def test_the_first_handoff_opens_the_main_issue_once(box, monkeypatch):
+    saved = []
+    config = SimpleNamespace(tracker_issue="")
+    monkeypatch.setattr(handoff, "load_feature", lambda name: config)
+    monkeypatch.setattr(handoff, "save_feature", lambda c: saved.append(c.tracker_issue))
+    box.issues = []
+    assert "no single main issue" in handoff.show("pay", str(box.root)) and box.issues == [], "reading opens nothing"
+    talk = box.edited()
+    box.edited("s2")
+    for session in ("s1", "s2"):
+        assert handoff.auto(session, str(talk), llm=box.llm) == ["pay: posted"]
+    assert [i["title"] for i in box.issues] == ["[pay] feature"] and saved == ["me/tracker#12"]
+    assert {p[0] for p in box.posted} == {"12"}
+
+
+def test_no_issue_is_opened_in_a_public_repo(box):
+    box.issues, box.visibility = [], "PUBLIC"
+    assert "not private" in handoff.auto("s1", str(box.edited()), llm=box.llm)[0] and box.issues == []
 
 
 def test_sweep_takes_killed_sessions_only_once(box, monkeypatch):

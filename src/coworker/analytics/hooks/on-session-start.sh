@@ -66,6 +66,10 @@ if os.path.isfile(local_md):
         m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
     name = m.group(1) if m else None
 sid = os.environ["SID"]
+# Notes are kept under one name for a repo and all its worktrees (coworker.facts.memory_project).
+common = subprocess.run(["git", "-C", project, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                        capture_output=True, text=True).stdout.strip()
+memory_project = os.path.basename(os.path.dirname(common) if common.endswith("/.git") else project)
 parent, base = os.path.split(project.rstrip("/"))
 if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"
@@ -84,7 +88,8 @@ if not in_repo:
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 if name:
-    msg = f"Session {sid}. Feature: {name} (from {local_md})."
+    msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
+           "CLAUDE.local.md of a parent folder belongs to other work.")
 elif held:
     shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
     msg = (
@@ -112,16 +117,18 @@ else:
         "refused. The session does not need a restart: read the file once it is written."
     )
 
-# The handoff in the tracker (coworker handoff show, SDD PIPE-H-L). It waits five
+# The fixed facts of the feature: places, people, documents, decisions (SDD
+# PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
 if name:
-    try:
-        shown = subprocess.run(["coworker", "handoff", "show", name, "-p", project, "--session", sid],
-                               capture_output=True, text=True, timeout=8).stdout.strip()
-    except (OSError, subprocess.TimeoutExpired):
-        shown = ""
-    if shown:
-        msg += f"\n{shown[:7000]}\n"
+    for command, limit in ((["feature", "facts", name, "-p", project], 3100),
+                           (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
+        try:
+            shown = subprocess.run(["coworker", *command], capture_output=True, text=True, timeout=8).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            shown = ""
+        if shown:
+            msg += f"\n{shown[:limit]}\n"
     msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
             "files and wrote none gets an automatic one when it closes.")
 
@@ -180,7 +187,7 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         " Notes from earlier sessions can be searched. Before you ask the user for "
         "background on this project, or work out again what an earlier session may "
         "have decided or fixed, run: coworker memory search \"<question>\" --project "
-        f"{os.path.basename(project)} --limit 10. If the command reports an error, "
+        f"{memory_project} --limit 10. If the command reports an error, "
         "say so; do not take it to mean there are no notes."
     )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
