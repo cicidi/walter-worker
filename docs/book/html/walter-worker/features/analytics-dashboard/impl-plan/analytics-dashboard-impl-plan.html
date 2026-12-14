@@ -47,7 +47,7 @@
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
 <p>The read endpoints, including one session&#x27;s detail and timeline (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, and <code>test_returns_200_with_interleaved_timeline</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
@@ -57,14 +57,14 @@
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Front end</h3>
 <p>The static pages with their filters, session view, and error panels (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>). The first front end was replaced later; its pages are those of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>.</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_the_dashboards_own_js_sends_the_header</code> passes; it checks that every POST in the page&#x27;s script carries the header. <code>tests/browser/</code> passes (<a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-CN">IMPL-CN</a>).</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Resume command</h3>
 <p>The command that continues a past session, on its opened row and as a button in the Session history (<a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>). The code is <a href="../../../../../../../src/coworker/dashboard/resume.py"><code>src/coworker/dashboard/resume.py</code></a>, read by <code>/api/v2/sessions</code> and <code>/api/v2/sessions/{id}/resume</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> passes, and so do <code>test_a_session_gives_the_command_that_resumes_it</code> and <code>test_the_command_is_copied_without_a_clipboard_object</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (PR #86)</p>
 <h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Foreign pages are kept out</h3>
 <p>Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CK">DSGN-CK</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>

@@ -30,7 +30,7 @@ The part is done when every task is marked done, every test of the [test plan pa
 
 ## Execution order
 
-IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CN and IMPL-CO follow the review of 2026-12-13. IMPL-CP changes the look of the row, and IMPL-CQ opens its files. IMPL-CJ is in another repository and can proceed in parallel.
+IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CN and IMPL-CO follow the review of 2026-12-13. IMPL-CP changes the look of the row, IMPL-CQ opens its files, and IMPL-CR draws the left column as a tree. IMPL-CJ is in another repository and can proceed in parallel.
 
 ## IMPL-CA — The home page and the way back
 
@@ -196,11 +196,21 @@ Status: done 2026-12-14 (PR #84)
 
 Add the address `/local/<name>/`, which shows a rule file or a Markdown file below `docs` as a page, and link every tile to it (DSGN-CR).
 
-Depends on: IMPL-CP. Blocks: nothing.
+Depends on: IMPL-CP. Blocks: IMPL-CR.
 
 Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sessions are opened from the board.
 
 Status: done 2026-12-14 (PR #85)
+
+## IMPL-CR — The left column as a tree
+
+Draw the groups as folders with a band and the pages below them on a line, smaller and moved in (DSGN-CN).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-CT and TST-DR pass, and the column is looked at in a wide and a narrow window.
+
+Status: done 2026-12-14 (PR #87)
 
 ## IMPL-CV — A compaction is named
 
@@ -290,13 +300,14 @@ Status: done 2026-12-14
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
-| 0.5 | 2026-12-14 | IMPL-CV added |
-| 0.6 | 2026-12-14 | IMPL-CS added |
-| 0.7 | 2026-12-14 | IMPL-CW added |
-| 0.8 | 2026-12-14 | IMPL-CT added |
-| 0.9 | 2026-12-14 | IMPL-CU added |
-| 0.10 | 2026-12-14 | IMPL-CU: the figures too |
-| 0.11 | 2026-12-14 | IMPL-CX added |
-| 0.12 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
-| 0.13 | 2026-12-14 | IMPL-CY added |
-| 0.14 | 2026-12-14 | IMPL-CZ added |
+| 0.5 | 2026-12-14 | IMPL-CR added (ARD-CL) |
+| 0.6 | 2026-12-14 | IMPL-CV added |
+| 0.7 | 2026-12-14 | IMPL-CS added |
+| 0.8 | 2026-12-14 | IMPL-CW added |
+| 0.9 | 2026-12-14 | IMPL-CT added |
+| 0.10 | 2026-12-14 | IMPL-CU added |
+| 0.11 | 2026-12-14 | IMPL-CU: the figures too |
+| 0.12 | 2026-12-14 | IMPL-CX added |
+| 0.13 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
+| 0.14 | 2026-12-14 | IMPL-CY added |
+| 0.15 | 2026-12-14 | IMPL-CZ added |

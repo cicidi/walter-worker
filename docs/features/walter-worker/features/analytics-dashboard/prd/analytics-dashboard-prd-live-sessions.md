@@ -63,7 +63,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CO** | Progress is read from the documents in the session's own checkout, so unpublished and uncommitted work counts. When the published pages are older than the documents, the page says so. |
 | **PRD-CP** | The SDD skills keep the documents countable: the skill that finishes a task marks it done in the implementation plan, the skill that runs a test writes its result in the test plan, and the skill that publishes rebuilds the pages the page links to. |
 | **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
-| **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. |
+| **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
 | **PRD-CS** | The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name. |
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
 | **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
@@ -90,4 +90,5 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.2 | 2026-12-13 | PRD-CT added; PRD-CC, PRD-CD, PRD-CG, and PRD-CK worded as built (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | PRD-CU added (ARD-CJ) |
 | 0.4 | 2026-12-14 | PRD-CV added (ARD-CK) |
-| 0.5 | 2026-12-14 | PRD-CW added (ARD-CM) |
+| 0.5 | 2026-12-14 | PRD-CR: the tree (ARD-CL) |
+| 0.6 | 2026-12-14 | PRD-CW added (ARD-CM) |
