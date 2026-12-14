@@ -238,10 +238,24 @@ def _checkout_name(checkout: Path) -> str:
     return ""
 
 
-def _work(edited: str | None, cwd: str | None) -> dict:
+def _worked(sid: str) -> tuple[str, str] | None:
+    """The feature and the checkout of the last file the session changed, from the feature gate's log.
+
+    The gate (analytics/hooks/feature_gate.py) sees commits made in a shell too. The folder the
+    session is in says less: it follows every `cd`.
+    """
+    log = Path.home() / ".coworker" / "analytics" / "sessions" / sid / "edits.jsonl"
+    try:
+        row = json.loads(log.read_text(encoding="utf-8", errors="replace").splitlines()[-1])
+        return row["feature"], row["checkout"]
+    except (OSError, ValueError, LookupError, TypeError):
+        return None  # nothing changed yet, or the line is being written
+
+
+def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> dict:
     """The feature a session works on, with the addresses of its pages, and the length of its rule files."""
     try:
-        spec, rules, checkout = spec_progress.of_session(edited, cwd)
+        spec, rules, checkout = spec_progress.of_session(edited, cwd, worked)
     except OSError:
         return {"spec": None, "rules": {}}  # a document was removed while it was being read
     name = _checkout_name(checkout) if checkout else ""
@@ -349,6 +363,6 @@ def live_sessions(now: float | None = None) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")),
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")),
             "active_min": active,
-            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
+            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd"), _worked(sid)),
         })
     return {"now": now, "sessions": sessions}

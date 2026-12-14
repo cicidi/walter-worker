@@ -202,6 +202,16 @@ Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sess
 
 Status: done 2026-12-14 (PR #85)
 
+## IMPL-CW — The board names the work
+
+Name a session's feature by its last change, show a `spec` document, and leave the Markdown marks out of a reply (DSGN-CF, DSGN-CH, DSGN-CJ, DSGN-CQ).
+
+Depends on: IMPL-CG, IMPL-CH. Blocks: nothing.
+
+Verify: the tests of TST-DW pass, and on the real data a session is shown with the feature it changed last.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -210,3 +220,4 @@ Status: done 2026-12-14 (PR #85)
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | IMPL-CW added |

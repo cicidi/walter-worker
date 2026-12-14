@@ -730,7 +730,7 @@ def test_the_sessions_page_watches_the_live_states():
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
     # What each side said last, each in its own color, with the one who spoke last below.
-    assert 'liveSlot("reply", id)' in page and '"claude: " + s.reply' in page and '"you: " + s.prompt' in page
+    assert 'liveSlot("reply", id)' in page and '"claude: " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
     assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude); }" in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page

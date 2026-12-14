@@ -62,6 +62,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
 | **TST-DP** | PRD-CV | Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing | `tests/browser/test_pages.py` `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-14 |
 | **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
+| **TST-DW** | PRD-CJ | The last change names the feature before the folder does, also when its worktree has gone; a `spec` document has a tile and counts as a design; a reply is shown without Markdown marks | `tests/python/test_spec_progress.py` `test_the_last_change_names_the_feature_before_the_folder_does`, `test_a_single_spec_document_is_shown_and_stands_for_the_design`; `tests/browser/test_pages.py` `test_a_row_reads_well_and_names_the_work_by_its_last_change` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -86,7 +87,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CG | TST-CG, TST-CZ |
 | PRD-CH | TST-CH |
 | PRD-CI | TST-CI, TST-CZ |
-| PRD-CJ | TST-CJ, TST-CZ |
+| PRD-CJ | TST-CJ, TST-CZ, TST-DW |
 | PRD-CK | TST-CK, TST-CZ |
 | PRD-CL | TST-CL, TST-CZ, TST-DA |
 | PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK, TST-DN |
@@ -108,3 +109,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |
 | 0.3 | 2026-12-14 | TST-DM to TST-DO added; TST-DA reworded (ARD-CJ) |
 | 0.4 | 2026-12-14 | TST-DP and TST-DQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | TST-DW added |

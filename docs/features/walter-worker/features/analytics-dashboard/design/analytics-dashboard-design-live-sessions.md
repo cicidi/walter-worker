@@ -31,7 +31,7 @@ Which clause is built, and since when, is in the [implementation plan part](../i
 | Turn | One prompt from the user and everything Claude does before it stops |
 | Checkout | One working folder of a git repository. A repository can have several, called worktrees, each on its own branch |
 | Spec folder | The folder of one feature below `docs/features/` that holds its document folders, such as `prd/` and `design/` |
-| Document type | One of `prd`, `design`, `impl-plan`, `test-plan`, `decision-history`; a research feature uses `proposal`, `synthesis`, `judgment-log`, `monitoring-plan`, `verification` instead |
+| Document type | One of `prd`, `design`, `impl-plan`, `test-plan`, `decision-history`, or in older features `spec`, one document in place of the first two; a research feature uses `proposal`, `synthesis`, `judgment-log`, `monitoring-plan`, `verification` instead |
 
 ## DSGN-CA — One site
 
@@ -99,7 +99,7 @@ A session that opens comes in with a movement, a change of state is marked by a 
 
 ## DSGN-CF — What was said last
 
-The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. An answer the user gives in a choice dialog counts as the user's last words.
+The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. The Markdown marks of a reply, such as `##` and `**`, are left out. An answer the user gives in a choice dialog counts as the user's last words.
 
 Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
@@ -118,10 +118,13 @@ The number does not say how near a compaction is. In the owner's transcripts com
 A session names its feature by what it edits. The first rule that gives an answer is used.
 
 1. **The spec it edited last.** When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database's list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session's own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.
-2. **The marker of its folder.** `coworker feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
-3. **None.** The row says "no feature".
+2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts, which rule 1 does not see.
+3. **The marker of its folder.** `coworker feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
+4. **None.** The row says "no feature".
 
-Only an edit made with Claude Code's own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.
+For rule 1, only an edit made with Claude Code's own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.
+
+The folder comes last because it follows every `cd`: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.
 
 The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is QUES-CA. This implements PRD-CJ.
 
@@ -151,7 +154,7 @@ The stage is the first row of this table that applies.
 
 | Stage | When |
 |---|---|
-| requirements | there is no design |
+| requirements | there is neither a design nor a `spec` |
 | design | there is no implementation plan |
 | design | no task is marked done or in progress, and a blocking question is open |
 | planned | no task is marked done or in progress |
@@ -253,7 +256,7 @@ A row shows the files of a session as tiles, in the way a game shows its items: 
 | test plan, verification | green | flask |
 | decision log, judgment log | orange | signpost |
 
-How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has.
+How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with "none" means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a `spec` document has a tile of its own with the look of the design.
 
 Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
 
@@ -273,3 +276,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CH: the last change names the feature before the folder does; `spec` documents; replies without Markdown marks |

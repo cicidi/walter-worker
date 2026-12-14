@@ -244,7 +244,7 @@ const TILE = {
 };
 // The kinds of a research feature look like the kind that does the same work for software.
 const ALIAS = { proposal: ["proposal", "prd"], synthesis: ["synthesis", "design"], "monitoring-plan": ["monitoring", "impl-plan"],
-  verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"] };
+  verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"], spec: ["spec", "design"] };
 const SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"];
 
 function sign(path) {
@@ -313,6 +313,9 @@ function tmuxPlace(at) {
     title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
 }
 
+// Claude writes Markdown. The row shows its words as plain text, so the marks would only stand in the way.
+const plain = (text) => text.replace(/(^|\s)#{1,6}\s+/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*|`/g, "");
+
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-talk" },
@@ -373,8 +376,8 @@ function watchLive(root) {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? "claude: " + s.reply : "";
-      el.title = s.reply || "";
+      el.textContent = s.reply ? "claude: " + plain(s.reply) : "";
+      el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);
       // Who spoke last stands last: the user while Claude works, else Claude.
