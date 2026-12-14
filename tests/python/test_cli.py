@@ -101,6 +101,7 @@ class TestSkillReferences:
                 "skills that live outside this repo cannot be resolved here"
             )
         super_lab_skills = super_lab_root / "skills"
+        super_lab_imported = super_lab_root / "import-skills"
         super_lab_personal = super_lab_root / "personal-skills"
 
         for skill_name in skill_names:
@@ -112,6 +113,8 @@ class TestSkillReferences:
 
             # Check the-super-lab source
             if not found and (super_lab_skills / skill_name / "SKILL.md").exists():
+                found = True
+            if not found and (super_lab_imported / skill_name / "SKILL.md").exists():
                 found = True
             if not found and (super_lab_personal / skill_name / "SKILL.md").exists():
                 found = True
