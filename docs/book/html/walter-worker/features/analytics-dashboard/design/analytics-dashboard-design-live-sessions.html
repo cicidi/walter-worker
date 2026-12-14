@@ -355,7 +355,7 @@
 <p>A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under <code>/checkouts/</code> and <code>/specs/</code>, pictures included because an SVG can hold a script, with the header <code>Content-Security-Policy: sandbox</code> with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard&#x27;s data nor send a write.</p>
 <p>When a document was changed after its page was built, the row says &quot;pages out of date&quot;. In a checkout with no built pages the name links to the first document&#x27;s file. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CO">PRD-CO</a> and the last part of <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CL"><a id="dsgn-cl"></a><a class="id-ref" href="#DSGN-CL">DSGN-CL</a> — What the SDD skills write</h3>
-<p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks that the spec standard does not have yet. Both are plain text that a person can read and write.</p>
+<p>The counts of <a class="id-ref" href="#DSGN-CJ">DSGN-CJ</a> need two marks. The spec standard has had them since 2026-12-14 (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). Both are plain text that a person can read and write.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Mark</th>
 <th>Where</th>
@@ -394,7 +394,7 @@
 <td>Rebuild the pages of the checkout it is run in, so that the row&#x27;s link shows the current documents</td>
 </tr>
 </tbody></table></div>
-<p>No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository <code>the-super-lab</code>, whose document standard has to name the two marks first (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
+<p>No skill calls the dashboard. A skill writes the documents and the pages, and the dashboard reads them at its next request, so there is no second copy of the progress that could disagree. The skills live in the repository <code>the-super-lab</code>, whose document standard names the two marks (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CE">QUES-CE</a>). A task given up (<code>dropped</code>, <code>不做</code>) and a test that does not apply (<code>n/a</code>, <code>不适用</code>) are left out of the counts. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>.</p>
 <h3 id="DSGN-CM"><a id="dsgn-cm"></a><a class="id-ref" href="#DSGN-CM">DSGN-CM</a> — The interface</h3>
 <p><code>GET /api/v2/sessions/live</code> answers with the server&#x27;s time and a list of sessions. Besides the totals, each session has these fields.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -602,7 +602,7 @@
 <td>Those without a decision: 135. The 67 that expired after 30 days are folded below them</td>
 </tr>
 </tbody></table></div>
-<p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps (<a href="../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
+<p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds (<a href="../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
 <p>The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
 <p><code>graph.html</code> draws <code>GET /api/graph</code> on a canvas, without a library. The Evolution page opens it in a frame.</p>
@@ -904,6 +904,16 @@
 <td>0.28</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CP">DSGN-CP</a>: no test touches the developer&#x27;s live records</td>
+</tr>
+<tr>
+<td>0.29</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CU">DSGN-CU</a>: what an approved draft says</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CL">DSGN-CL</a>: the spec standard has the two marks</td>
 </tr>
 </tbody></table></div>
       </div>

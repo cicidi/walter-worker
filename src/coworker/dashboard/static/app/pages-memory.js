@@ -246,7 +246,7 @@ export async function evolutionPage() {
           d.content ? disclosure("Skill text", () => pre(d.content)) : note("No SKILL.md was found for this skill."));
       },
     })),
-    section("Drafts awaiting review", `${fmt.n(waiting.length)} drafts. Approving one installs it as a command that holds its name and description, without steps.`, table({
+    section("Drafts awaiting review", `${fmt.n(waiting.length)} drafts. Approving one installs it as a command that says what stands here under What it does.`, table({
       limit: 20,
       cols: draftCols,
       rows: waiting, emptyText: "Nothing is waiting for review.",

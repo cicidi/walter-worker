@@ -575,7 +575,12 @@ def test_the_history_reaches_the_oldest_of_many_sessions(page, board, tmp_path):
 
 
 def test_a_session_gives_the_command_that_resumes_it(page, board):
-    """alpha-1 has a transcript, alpha-2 has none, and beta-1 is another agent's."""
+    """alpha-1 has a transcript, alpha-2 has none, and OpenCode still holds beta-1, whose folder is gone."""
+    opencode = board.home / ".local" / "share" / "opencode" / "opencode.db"
+    opencode.parent.mkdir(parents=True)
+    with sqlite3.connect(opencode) as conn:
+        conn.execute("CREATE TABLE session (id TEXT PRIMARY KEY)")
+        conn.execute("INSERT INTO session VALUES ('beta-1')")
     place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
     place.mkdir(parents=True)
     (place / "alpha-1.jsonl").write_text("{}\n")
@@ -589,7 +594,7 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     line.get_by_role("button", name="Copy resume").click()
     expect(line.get_by_role("button", name="Copied")).to_be_visible()
     assert page.evaluate("navigator.clipboard.readText()") == command
-    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(1)  # old-1 still runs
+    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(2)  # beta-1 too; old-1 still runs
     line.click()
     expect(page.locator(".detail .resume code")).to_have_text(command)
     line.click()
@@ -598,7 +603,8 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     beta = table.locator("tbody > tr:not(.detail)").filter(has_text="opencode")
     beta.click()
     expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
-    expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+    expect(page.locator(".detail .resume")).to_have_count(3)
+    expect(page.locator(".detail .resume").last).to_contain_text("opencode -s beta-1 The folder it ran in no longer exists")
 
 
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):

@@ -63,7 +63,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-I">ARD-I</a></td>
 <td>2026-12-12</td>
-<td>Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it.</td>
+<td>Resuming is offered as a command to copy, at first for Claude Code sessions only. The page does not run it.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-H">ARD-H</a></td>
@@ -128,7 +128,8 @@
 <p><strong>后来的修改。</strong> <a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CC">ARD-CC</a> added a fourth state, ready.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
 <p>The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.</p>
-<p>Rejected: a button that runs the command on the machine. A command for OpenCode sessions is left out because it is unknown. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>.</p>
+<p><strong>后来的修改。</strong> Since 2026-12-14 OpenCode sessions have a command too. They were left out only because their command was unknown (<a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>).</p>
+<p>Rejected: a button that runs the command on the machine. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>.</p>
 <h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
 <p>The existing summary scores efficiency but does not say what a session achieved. The owner wants that, and wants to replace a summary that is missing or poor.</p>
 <p>Rejected: keeping earlier summaries as versions; the owner chose to overwrite. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a> and <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>.</p>
@@ -186,6 +187,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#ARD-M">ARD-M</a> points to <a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#ARD-I">ARD-I</a>: OpenCode sessions have a command too</td>
 </tr>
 </tbody></table></div>
       </div>

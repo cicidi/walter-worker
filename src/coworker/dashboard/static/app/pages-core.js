@@ -46,9 +46,10 @@ function copyButton(label, text) {
 
 // The command that continues a session, as text to select and with a button. The page never runs it.
 function resumeLine(resume) {
-  if (!resume) return null; // another agent's session
+  if (!resume) return null; // an agent without such a command
   if (!resume.command) return h("p", { class: "note resume" }, resume.reason);
-  return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
+  return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command),
+    resume.reason ? h("span", { class: "note" }, " ", resume.reason) : null);
 }
 
 // A method worth keeping. Accepted, it waits on the Evolution page, where it is approved or rejected.
