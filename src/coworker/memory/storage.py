@@ -56,6 +56,7 @@ def graph_to_dict(g: Graph) -> dict[str, Any]:
         "nodes": [n.model_dump() for n in g.nodes],
         "links": [e.model_dump() for e in g.links],
         "hyperedges": g.hyperedges,
+        "scan": g.scan,
     }
 
 
@@ -73,6 +74,7 @@ def dict_to_graph(data: dict[str, Any]) -> Graph:
             nodes=[Node(**n) for n in data.get("nodes", [])],
             links=[Edge(**e) for e in data.get("links", [])],
             hyperedges=data.get("hyperedges", []),
+            scan=data.get("scan", {}),
         )
 
     # Future versions: attempt migration
@@ -82,6 +84,7 @@ def dict_to_graph(data: dict[str, Any]) -> Graph:
         nodes=[Node(**n) for n in migrated.get("nodes", [])],
         links=[Edge(**e) for e in migrated.get("links", [])],
         hyperedges=migrated.get("hyperedges", []),
+        scan=migrated.get("scan", {}),
     )
 
 

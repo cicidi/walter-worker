@@ -93,15 +93,33 @@ def register_memory_commands(main_group: click.Group) -> None:
 
     @memory.command("sync")
     @click.option("--graphify-dir", default=None, help="Path to graphify-out/ directory")
-    def memory_sync(graphify_dir):
-        """Re-sync Graphify skeleton into the memory graph.
+    @click.option("--scan", "repo", default=None, type=click.Path(exists=True, file_okay=False),
+                  help="Scan this repository now, and again every week")
+    def memory_sync(graphify_dir, repo):
+        """Bring the code and documents of the memory graph up to date.
 
-        New code/docs from git pull are imported. Existing edges and
-        weights are preserved. Safe to run on-demand or via weekly cron.
+        With --scan, Graphify reads what is committed in the repository, and
+        the result replaces the code part: what is gone from the repository
+        goes from the graph. Facts of sessions stay. The old graph is copied
+        to the backups first.
+
+        Without it, existing Graphify output is added, and nothing is removed.
         """
+        import subprocess
         from pathlib import Path
-        from coworker.memory.graphify_sync import sync_graphify_skeleton, load_graphify_output
+        from coworker.memory.graphify_sync import load_graphify_output, rescan, sync_graphify_skeleton
         from coworker.memory.storage import graph_lock, load_graph, save_graph
+
+        if repo:
+            try:
+                done = rescan(Path(repo))
+            except (OSError, ValueError, subprocess.SubprocessError) as exc:
+                raise click.ClickException(f"The scan failed, the graph is unchanged: {exc}")
+            console.print(
+                f"[green]Scan complete:[/green] {done['path']} at {done['commit'][:7]}. {done['removed']} old nodes removed. "
+                f"Graph now has {done['nodes']} nodes, {done['links']} edges."
+            )
+            return
 
         gf_path = Path(graphify_dir) if graphify_dir else None
         if gf_path:

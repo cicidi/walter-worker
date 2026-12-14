@@ -318,6 +318,7 @@ def api_graph():
 
     return {
         "schema_version": graph.schema_version,
+        "scan": graph.scan,
         "nodes": nodes_out,
         "edges": edges_out,
         "stats": {

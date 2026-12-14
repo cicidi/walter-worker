@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-I** | 2026-07-28 | The code part of the graph is read again every week, and the facts of sessions are not linked to it: facts, lessons, and code are searched each on their own. |
 | **ARD-H** | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
 | **ARD-G** | 2026-11-24 | This feature's documents describe the memory code as it behaves at `a0f4ce0` and are the authority for current behavior; the older memory design and memory-graph-spec.md under docs/features/self-evolving-agent/ remain as design history and are not edited here. |
 | **ARD-F** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
@@ -25,6 +26,10 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | **ARD-B** | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
 
 ## Evidence Appendix
+
+### ARD-I
+
+The owner asked who updates `graph.json` and how the two sources match. The answers the owner accepted ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the [memory graph spec](../../self-evolving-agent/spec/memory-graph-spec.md) §5.3. Neither was complete on 2026-12-14: nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths; and facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
 
 ### ARD-H
 
@@ -65,3 +70,4 @@ Local embeddings keep stored vectors on the machine and cost nothing per call; t
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-E |
 | 0.2 | 2026-11-24 | Review fixes: ARD-F (edit-size authorization for the review-fix pass) and ARD-G (this feature is the authority for current behavior) added |
 | 0.3 | 2026-11-24 | ARD-H added: the summary runs once per session from a SessionEnd hook; the 1.5 s limit attributed to the hook's comment |
+| 0.4 | 2026-12-14 | ARD-I added: two decisions of 2026-07-28 that stood only in the session and the older spec |

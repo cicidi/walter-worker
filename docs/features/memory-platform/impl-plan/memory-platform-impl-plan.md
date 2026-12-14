@@ -77,6 +77,12 @@ The merge puts facts under the real session, keeps the edges of folded nodes, re
 
 Verify: `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession` passes. Status: done 2026-12-14.
 
+## IMPL-J — The weekly scan of the code
+
+`memory sync --scan`, its weekly repeat in the curator, and starting points of their own for facts and code (DSGN-C, DSGN-D, DSGN-I, ARD-I). Depends on: IMPL-D, IMPL-H. Blocks: nothing.
+
+Verify: `tests/memory/test_graph_core.py` `TestScan` and `tests/memory/test_query_quality.py` `test_code_does_not_take_the_places_of_the_facts` pass. Status: done 2026-12-14.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -86,3 +92,4 @@ Verify: `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession` passes. St
 | 0.3 | 2026-11-24 | Review fixes: dependency edges corrected, IMPL-H added for init and sync, Verify lines name only tests that run without a key, QUES-I and QUES-J added to the done bar (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | PR #22 merged: capture runs from SessionEnd (ARD-H); QUES-I left the done bar; IMPL-C cites the hook tests; Depends on and Blocks labels; commit `634adf1` |
 | 0.5 | 2026-12-14 | IMPL-I added |
+| 0.6 | 2026-12-14 | IMPL-J added |

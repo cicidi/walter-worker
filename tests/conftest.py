@@ -65,6 +65,20 @@ def installed_home(tmp_path_factory) -> Path:
 
 
 @pytest.fixture(autouse=True)
+def _no_real_graph(request, monkeypatch, tmp_path):
+    """The path is fixed at import, so a test with its own HOME still met the developer's graph.
+
+    The tests marked integration read it on purpose, and change nothing.
+    """
+    if request.node.get_closest_marker("integration"):
+        return
+    from coworker.memory import storage
+
+    (tmp_path / "memory-graph").mkdir(exist_ok=True)
+    monkeypatch.setattr(storage, "GRAPH_PATH", tmp_path / "memory-graph" / "graph.json")
+
+
+@pytest.fixture(autouse=True)
 def _no_dashboard_password_from_the_shell(monkeypatch):
     """No test sees the developer's own dashboard password.
 

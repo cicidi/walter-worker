@@ -55,8 +55,8 @@
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td>Queries respect the budget and the minimum score, and vector search works without a graph</td>
-<td><a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
+<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts</td>
+<td><a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -91,8 +91,8 @@
 <tr>
 <td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-I">PRD-I</a></td>
-<td><code>init</code> refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights</td>
-<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_refuses_to_overwrite_a_populated_graph</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestGraphifySync</code>, <code>TestGraphifyEdgeCases</code></td>
+<td><code>init</code> refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository</td>
+<td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestScan</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_refuses_to_overwrite_a_populated_graph</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestGraphifySync</code>, <code>TestGraphifyEdgeCases</code></td>
 </tr>
 <tr>
 <td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
@@ -187,6 +187,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-B">TST-B</a> covers the facts of <a class="id-ref" href="../design/memory-platform-design.html#DSGN-B">DSGN-B</a></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-I">TST-I</a>: own starting points, the scan</td>
 </tr>
 </tbody></table></div>
       </div>

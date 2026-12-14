@@ -25,7 +25,7 @@ const KINDS = { code: ["Code", "--sky"], document: ["Documents", "--forest"], se
 const WEAK = 0.3, NAMED = 14, STEPS = 180, CELL = 60;
 const css = getComputedStyle(document.documentElement);
 const view = document.getElementById("view"), panel = document.getElementById("panel"), canvas = view.querySelector("canvas"), ctx = canvas.getContext("2d");
-let nodes = [], links = [], yaw = 0.5, pitch = 0.3, zoom = 1, steps = 0, chosen = null, weak = false, waiting = false, W, H;
+let nodes = [], links = [], scan = {}, yaw = 0.5, pitch = 0.3, zoom = 1, steps = 0, chosen = null, weak = false, waiting = false, W, H;
 
 function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
 const hue = (n) => css.getPropertyValue((KINDS[n.type] || ["", "--ink-3"])[1]).trim();
@@ -119,6 +119,9 @@ function legend() {
     line.append(dot, `${(KINDS[kind] || [kind])[0]} ${nodes.filter((n) => n.type === kind).length.toLocaleString()}`);
     box.append(line);
   }
+  if (nodes.some((n) => n.type === "code")) box.append(el("div", scan.at
+    ? `Code as of ${new Date(scan.at).toLocaleDateString()}, ${scan.path.split("/").pop()} at ${scan.commit.slice(0, 7)}`
+    : "Code of an unknown date. To read it again: coworker memory sync --scan <repository>"));
   if (!faded) return;
   const label = el("label"), tick = el("input", null, { type: "checkbox", checked: weak, onchange: (e) => { weak = e.target.checked; legend(); choose(chosen); } });
   label.append(tick, ` Show ${faded.toLocaleString()} links that faded with time`);
@@ -142,6 +145,7 @@ async function load() {
     const a = byId.get(e.source), b = byId.get(e.target);
     if (a && b && a !== b) { const l = { a, b, weight: e.effective_weight, relation: e.relation || "linked" }; links.push(l); a.links.push(l); b.links.push(l); }
   }
+  scan = g.scan || {};
   nodes = [...byId.values()].sort((a, b) => b.links.length - a.links.length);
   for (const n of nodes) n.size = 1.4 + Math.sqrt(n.links.length) * 0.55;
   place(); legend(); resize();

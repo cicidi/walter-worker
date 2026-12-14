@@ -5,6 +5,7 @@ Covers: memory-graph-test-plan.md §1.1–§1.8
 
 from __future__ import annotations
 
+import os
 import tempfile
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
@@ -241,6 +242,88 @@ class TestGraphifySync:
         sync_graphify_skeleton(graph, gf_data)
         # old node stays (orphaned), no crash
         assert len(graph.nodes) == 1
+
+
+class TestScan:
+    """The code part was from July: `sync` only added, and nothing ran it."""
+
+    @pytest.fixture
+    def repo(self, tmp_path, monkeypatch):
+        """A repository with one committed and one untracked file, and a stand-in for Graphify that lists the files it sees."""
+        import subprocess
+
+        repo, tools = tmp_path / "shop", tmp_path / "bin"
+        repo.mkdir(), tools.mkdir()
+        (repo / "pay.py").write_text("x = 1\n")
+        (repo / "private.py").write_text("y = 2\n")
+        git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+        for args in (["init", "-q"], ["add", "pay.py"], ["commit", "-qm", "one"]):
+            subprocess.run([*git, *args], check=True)
+        tool = tools / "graphify"
+        tool.write_text("""#!/usr/bin/env python3
+import json, os, pathlib
+assert "DEEPSEEK_API_KEY" not in os.environ
+files = sorted(p.name for p in pathlib.Path(".").glob("*.py"))
+pathlib.Path("graphify-out").mkdir()
+pathlib.Path("graphify-out/graph.json").write_text(json.dumps({"links": [], "nodes": [
+    {"id": f, "label": f, "file_type": "code", "source_file": f} for f in files]}))
+""")
+        tool.chmod(0o755)
+        monkeypatch.setenv("PATH", f"{tools}:{os.environ['PATH']}")
+        monkeypatch.setenv("HOME", str(tmp_path / "home"))
+        monkeypatch.setenv("DEEPSEEK_API_KEY", "not-a-key")
+        return repo
+
+    @pytest.fixture
+    def old(self):
+        from coworker.memory.storage import save_graph
+
+        link = dict(confidence="EXTRACTED", confidence_score=0.9, base_weight=0.9)
+        save_graph(Graph(nodes=[
+            Node(id="gone.py", type="code", provenance="graphify"),
+            Node(id="s1", type="session", provenance="capture"), Node(id="s1::a", type="concept", provenance="capture"),
+        ], links=[Edge(source="s1", target="s1::a", relation="discusses", provenance="capture", **link),
+                  Edge(source="s1", target="gone.py", relation="modifies", provenance="capture", **link)]))
+
+    def test_a_scan_replaces_the_code_and_keeps_the_facts(self, repo, old):
+        from click.testing import CliRunner
+        from coworker.cli import main
+        from coworker.memory.storage import load_graph
+
+        result = CliRunner().invoke(main, ["memory", "sync", "--scan", str(repo)])
+        assert result.exit_code == 0, result.output
+        graph = load_graph()
+        assert {n.id for n in graph.nodes} == {"pay.py", "s1", "s1::a"}  # no untracked file
+        assert [(e.source, e.target) for e in graph.links] == [("s1", "s1::a")]
+        assert graph.scan["path"] == str(repo) and len(graph.scan["commit"]) == 40
+        assert not (repo / "graphify-out").exists()
+
+    def test_a_failed_scan_leaves_the_graph(self, repo, old, tmp_path):
+        from click.testing import CliRunner
+        from coworker.cli import main
+        from coworker.memory.storage import load_graph
+
+        (tmp_path / "bin" / "graphify").write_text("#!/bin/sh\nexit 1\n")
+        result = CliRunner().invoke(main, ["memory", "sync", "--scan", str(repo)])
+        assert result.exit_code == 1 and "the graph is unchanged" in result.output
+        assert "gone.py" in {n.id for n in load_graph().nodes}
+
+    def test_the_weekly_run_scans_the_same_repository_again(self, repo, old):
+        from coworker.memory.graphify_sync import rescan
+        from coworker.memory.storage import load_graph
+
+        assert rescan() is None  # nobody named a repository yet
+        assert "gone.py" in {n.id for n in load_graph().nodes}
+        rescan(repo)
+        (repo / "pay.py").rename(repo / "refund.py")
+        import subprocess
+        git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "add", "pay.py", "refund.py"], check=True)
+        subprocess.run([*git, "commit", "-qm", "two"], check=True)
+        from unittest.mock import MagicMock
+        from coworker.memory.curator import run_curator
+        assert run_curator(MagicMock())["code_scanned"] is True
+        assert {n.id for n in load_graph().nodes} == {"refund.py", "s1", "s1::a"}
 
 
 # ═══════════════════════════════════════════════════════════════════════════════

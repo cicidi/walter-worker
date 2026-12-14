@@ -903,7 +903,8 @@ def put_graph(board):
         return {"source": source, "target": target, "relation": relation, "base_weight": weight,
                 "confidence": "INFERRED", "confidence_score": weight, "provenance": "capture", "source_file": "s"}
 
-    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0", "nodes": [
+    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0",
+        "scan": {"path": "/home/u/shop", "commit": "abc1234def", "at": "2026-12-01T12:00:00+00:00"}, "nodes": [
         {"id": "a", "type": "code", "provenance": "graphify", "label": "<img src=x onerror='window.broken=1'> pay.py", "source_file": "src/pay.py"},
         {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session",
          "metadata": {"sessions": ["alpha-1"]}},
@@ -919,6 +920,7 @@ def test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to(page, boa
     graph = page.locator("iframe.graph").content_frame
     expect(graph.locator("#legend")).to_contain_text("3 points, 1 links")
     expect(graph.locator("#legend")).to_contain_text("Decisions 1")
+    expect(graph.locator("#legend")).to_contain_text("Code as of 12/1/2026, shop at abc1234")
     frame = next(f for f in page.frames if f.url.endswith("/graph.html"))
     frame.wait_for_function("steps >= STEPS")
     canvas = graph.locator("canvas")

@@ -66,6 +66,9 @@
 <h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Facts keep their session</h3>
 <p>The merge puts facts under the real session, keeps the edges of folded nodes, refreshes repeated edges, sets bad dumps aside, and holds a lock (<a class="id-ref" href="../design/memory-platform-design.html#DSGN-B">DSGN-B</a>). Depends on: <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestFactsKeepTheirSession</code> passes. Status: done 2026-12-14.</p>
+<h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The weekly scan of the code</h3>
+<p><code>memory sync --scan</code>, its weekly repeat in the curator, and starting points of their own for facts and code (<a class="id-ref" href="../design/memory-platform-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/memory-platform-design.html#DSGN-I">DSGN-I</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a>). Depends on: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>. Blocks: nothing.</p>
+<p>Verify: <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestScan</code> and <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code> pass. Status: done 2026-12-14.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -96,6 +99,11 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-J">IMPL-J</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

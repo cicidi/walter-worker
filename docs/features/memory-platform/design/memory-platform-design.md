@@ -69,13 +69,13 @@ For each dump, the merge takes these steps in order, holding a lock from reading
 
 A dump that is not valid JSON, or holds a node type, relation, or confidence value outside the allowed lists, is moved to `pending/rejected/`, and the next one follows. A damaged `graph.json` makes every graph command fail with a traceback (QUES-C). These rules implement PRD-B.
 
-No fact of a session is linked to the code: the model is asked to name a file in `related_file`, and nothing connects that name to the node Graphify made for the file. On 2026-12-14, 0 of 1,345 captured edges reached a Graphify node (QUES-R).
+No fact of a session is linked to the code: the model is asked to name a file in `related_file`, and nothing connects that name to the node Graphify made for the file. On 2026-12-14, 0 of 1,345 captured edges reached a Graphify node. This is intended (ARD-I).
 
 ### DSGN-C — Edge decay and queries
 
 An edge's effective weight is its starting weight for the first 20 days after its traversal time, and then it shrinks by 1% per day. Weights of 0.5 and above are normal, 0.3 to 0.5 are stale, and below 0.3 are suppressed. The weight is computed when read and never stored. A merge sets an edge's traversal time to the moment of the merge, and queries never update it. So for an edge added by capture, decay counts from when the edge was merged. Edges imported from Graphify have no traversal time, so they never decay.
 
-`memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]` first picks up to five starting nodes. It uses Graphify's scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. `memory search QUERY [--project] [--limit 10]` searches the vector store only and is an error with exit status 1 when mem0 is unavailable. Searching updates each hit's use count. These rules implement PRD-C.
+`memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]` first picks up to five starting nodes among the facts of sessions, and up to five among the code and documents (ARD-I). Until 2026-12-14 both shared one list of five, and the code, which has more nodes, took most of it: with the 96 questions asked so far, 65 answers held a fact, and 92 do now. It uses Graphify's scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. `memory search QUERY [--project] [--limit 10]` searches the vector store only and is an error with exit status 1 when mem0 is unavailable. Searching updates each hit's use count. These rules implement PRD-C.
 
 ### DSGN-D — Curator
 
@@ -89,6 +89,7 @@ An edge's effective weight is its starting weight for the first 20 days after it
 | Export | Active memories, grouped by project and type, are written to `~/.coworker/memory/MEMORY.md` |
 | Expire pending | Staged skills older than 30 days are marked expired |
 | Score | Each memory gets a score from its use count and recency |
+| Scan the code | The repository of the last `memory sync --scan` is scanned again (DSGN-I). A failure is logged and does not block the stamp |
 
 After a run, the stamp is written only when no step reported an error. Only three steps can report one: pruning session folders, writing the export, and expiring pending skills. The steps that use mem0 (mark stale, archive, and score) catch mem0 errors themselves, and listing memories returns an empty list on an error. So a mem0 failure during a run never blocks the stamp, and the next run comes seven days later. In that case the export also overwrites `MEMORY.md` with a file that lists no memories (QUES-M).
 
@@ -124,7 +125,11 @@ Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `M
 
 ### DSGN-I — Graph from Graphify, and wrong-history entries
 
-`memory init [--graphify-dir] [--force]` builds the graph from Graphify's output. Without `--graphify-dir`, it reads `graphify-out/graph.json` under the current folder. It refuses, with exit status 0, when the graph already has nodes, unless `--force` is given. With `--force`, the old graph is first copied under `~/.coworker/backups/<timestamp>-memory-init/`. When no Graphify output is found, `init` saves an empty graph and prints success. With `--force` on a populated graph, that replaces the graph with an empty one after the backup (QUES-N). `memory sync` merges Graphify's nodes and edges into the existing graph and keeps existing edges as they are. Without Graphify output, it prints a note and exits 0. Edges imported by either command never decay (DSGN-C). These rules implement PRD-I.
+`memory init [--graphify-dir] [--force]` builds the graph from Graphify's output. Without `--graphify-dir`, it reads `graphify-out/graph.json` under the current folder. It refuses, with exit status 0, when the graph already has nodes, unless `--force` is given. With `--force`, the old graph is first copied under `~/.coworker/backups/<timestamp>-memory-init/`. When no Graphify output is found, `init` saves an empty graph and prints success. With `--force` on a populated graph, that replaces the graph with an empty one after the backup (QUES-N).
+
+`memory sync --scan REPO` exports what is committed in the repository to a temporary folder, runs `graphify update` there, and puts the result in place of the code part: nodes and edges the scan no longer holds are removed, facts of sessions stay, and an edge that is still there keeps its weight. Nothing is written into the repository, untracked files are not read, and Graphify gets no key, so no model is asked. The old graph is copied to the backups first; a failed scan changes nothing and exits 1. The graph keeps the path, the commit, and the time under `scan`, and the curator scans the same path every seven days. Before the first `--scan` the weekly step does nothing. The graph holds the code of one repository. The text of a docstring becomes a document node.
+
+`memory sync` without `--scan` merges Graphify's nodes and edges into the existing graph and keeps existing edges as they are. Without Graphify output, it prints a note and exits 0. Edges imported by either command never decay (DSGN-C). These rules implement PRD-I.
 
 `memory wrong-history record --summary --rule [...]` writes an entry and rebuilds `INDEX.md`, and `index` only rebuilds. A missing summary or rule prints an error and exits 0. Recording the same summary twice on one day keeps the first entry file unchanged and still prints "Created". Both commands use the folder `docs/features/self-evolving-agent/wrong-history/` relative to the current folder. Run in any other folder, they create that folder tree there (QUES-F). These rules implement PRD-J.
 
@@ -192,7 +197,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | **QUES-N** | `memory init` with no Graphify output saves an empty graph and prints success, and with `--force` it replaces a populated graph with an empty one. Refuse when no output is found? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-O** | Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure's cause? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. | cicidi | no |
 | **QUES-P** | `memory refresh` overwrites `~/CLAUDE.local.md`, and the curator overwrites `MEMORY.md`, without the backup the parent's second shared rule requires. Add the backup? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-R** | The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its `related_file`? The graph holds the code of one repository and the facts of all projects, so a name such as `src/app.py` needs the project of the session to be told apart. | Counted in `graph.json` on 2026-12-14: 2,170 of 2,486 facts name a file. | cicidi | no |
+| **QUES-R** | The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its `related_file`? The graph holds the code of one repository and the facts of all projects, so a name such as `src/app.py` needs the project of the session to be told apart. | Answered 2026-07-28: no link (ARD-I). Counted in `graph.json` on 2026-12-14: 2,170 of 2,486 facts name a file. | cicidi | no |
 
 ## Reversibility
 
@@ -226,3 +231,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.6 | 2026-11-24 | Review fixes: per-hook Stop removal, once per SessionEnd event, detached-run limits stated as UNKNOWN, stderr discarded, Detached run term |
 | 0.7 | 2026-12-14 | DSGN-A: capture leaves out sessions of scripts and trials |
 | 0.8 | 2026-12-14 | DSGN-B: facts lie under their real session, edges of folded nodes are kept; QUES-B and H closed; QUES-A and J built and waiting for the owner; QUES-R added |
+| 0.9 | 2026-12-14 | DSGN-C: facts and code get their own starting points; DSGN-D and DSGN-I: the weekly scan; QUES-R answered by ARD-I |

@@ -409,6 +409,7 @@ def _similarity(a: str, b: str) -&gt; float:
             my_graph.add(edge)
         # existing edges: skip — preserve our weights</code></pre>
 <h4 id="53-schedule">5.3 Schedule</h4>
+<blockquote class="callout" data-label="NOTE"><p>Built on 2026-12-14 as <code>coworker memory sync --scan</code>, repeated by the weekly curator and not by cron: <a href="../../memory-platform/design/memory-platform-design.html">memory platform</a>, DSGN-I.</p></blockquote>
 <ul>
 <li><strong>On install:</strong> <code>graphify .</code> once, import skeleton</li>
 <li><strong>Weekly cron:</strong> <code>0 3 * * 0</code> (Sunday 3am) re-sync — new code/docs from <code>git pull</code> not seen in sessions</li>
@@ -713,7 +714,7 @@ GROUP BY s.model, mode;</code></pre>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../reference/senso-ai-docs.html"><span class="label">Previous</span>Senso.ai — Reference Documentation</a><a class="next" href="qa-autonomous-agent-spec.html"><span class="label">Next</span>QA Autonomous Agent — Spec ⚠️ DEFERRED</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

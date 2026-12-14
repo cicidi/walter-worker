@@ -65,43 +65,43 @@
 <th>Requirement</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="PRD-A"><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
+<td><strong id="PRD-A"><a id="prd-a"></a><a class="id-ref" href="#PRD-A">PRD-A</a></strong></td>
 <td>At session end, the transcript is turned into lessons, candidate skills, and graph facts. Without a configured key, capture does nothing and stays quiet; no failure in capture blocks the session.</td>
 </tr>
 <tr>
-<td><strong id="PRD-B"><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
+<td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
 <td>Graph facts are merged into the knowledge graph with duplicates folded together. A dump that cannot be merged is set aside and does not block the dumps after it, and concurrent merges do not lose updates.</td>
 </tr>
 <tr>
-<td><strong id="PRD-C"><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
+<td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
 <td><code>memory query</code> searches the graph and the vector store together and returns results within a size budget; <code>memory search</code> searches the vector store.</td>
 </tr>
 <tr>
-<td><strong id="PRD-D"><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
+<td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
 <td>A curator runs at most weekly: it marks unused memories stale, archives long-stale ones, exports active memories to <code>MEMORY.md</code>, expires old pending skills, and removes raw analytics session folders that are already imported and old.</td>
 </tr>
 <tr>
-<td><strong id="PRD-E"><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
+<td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
 <td><code>memory refresh</code> writes the current project&#x27;s memory snapshot and the critical wrong-history rules into <code>~/CLAUDE.local.md</code>, changing only the text between its markers.</td>
 </tr>
 <tr>
-<td><strong id="PRD-F"><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
+<td><strong id="PRD-F"><a id="prd-f"></a><a class="id-ref" href="#PRD-F">PRD-F</a></strong></td>
 <td>Candidate skills are staged for human approval, at most three per day, and never promoted without approval.</td>
 </tr>
 <tr>
-<td><strong id="PRD-G"><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
+<td><strong id="PRD-G"><a id="prd-g"></a><a class="id-ref" href="#PRD-G">PRD-G</a></strong></td>
 <td><code>knowledge summarize</code> and <code>knowledge analyze</code> turn recorded sessions into summaries and knowledge cards in the analytics database.</td>
 </tr>
 <tr>
-<td><strong id="PRD-H"><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
+<td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
 <td>Keys are read from the environment or from <code>~/.coworker/.env</code>. The user can delete stored memories.</td>
 </tr>
 <tr>
-<td><strong id="PRD-I"><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td><code>memory init</code> and <code>memory sync</code> build or extend the graph from Graphify output (a tool that maps a codebase into a graph); <code>init</code> never replaces a populated graph without <code>--force</code> and a backup.</td>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td><code>memory init</code> and <code>memory sync</code> build or extend the graph from Graphify output (a tool that maps a codebase into a graph); <code>init</code> never replaces a populated graph without <code>--force</code> and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph.</td>
 </tr>
 <tr>
-<td><strong id="PRD-J"><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
+<td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
 <td><code>memory wrong-history record</code> writes a lesson entry and rebuilds the index; <code>index</code> rebuilds only.</td>
 </tr>
 </tbody></table></div>
@@ -135,13 +135,18 @@
 <td>2026-11-24</td>
 <td>Overview: capture runs once per session (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>)</td>
 </tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a>: the weekly scan</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../decision-history/memory-platform-decision-history.html"><span class="label">Next</span>Memory Platform — Decision History</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>
