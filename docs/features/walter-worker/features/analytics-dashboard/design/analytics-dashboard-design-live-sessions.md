@@ -265,6 +265,21 @@ A browser does not open a `file://` address from a page that came over `http://`
 
 The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
 
+## DSGN-CU — What the Evolution page counts
+
+The page answers whether the skills that agents wrote are of use. Until 2026-12-14 four of its figures said something else:
+
+| Figure | Was | Is |
+|---|---|---|
+| Sessions that reused one | Sessions that loaded any skill: 29% | Sessions that used a skill an agent wrote, as `skill_reuse_rate` is defined in the [self-evolving-agent PRD](../../../../self-evolving-agent/prd/self-evolving-agent-prd.md): 0.8% |
+| Evolution score | 5 points for each active skill, used or not: 76 | 5 points for each active skill that a session used, and up to 40 for the reuse rate: 5 |
+| Uses, last used | Written once in `usage.json` when the skill was made | Read from the recorded sessions: loads through the Skill tool and typed commands |
+| Drafts awaiting review | Every draft on the disk: 202 | Those without a decision: 135. The 67 that expired after 30 days are folded below them |
+
+A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code session reads. The page says for each skill whether it is also in `~/.claude/skills` or `~/.claude/commands`. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command with its name and description only, since a draft holds no steps ([core CLI](../../core-cli/design/core-cli-design.md)); the page says so.
+
+The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -273,3 +288,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | DSGN-CU added: what the Evolution page counts |

@@ -590,6 +590,26 @@ def test_a_skill_changes_state_and_a_draft_is_decided(page, board):
     assert not (own / "skills/draft-drop").exists()
 
 
+def test_evolution_tells_waiting_drafts_and_missing_skills(page, board):
+    drop = board.home / ".coworker/pending/skills/draft-drop.json"
+    drop.write_text(json.dumps({**json.loads(drop.read_text()), "status": "expired"}))
+    go(page, board, "evolution")
+    assert figure(page, "Drafts awaiting review").inner_text() == "1"
+    drafts = section(page, "drafts-awaiting-review")
+    expect(drafts).to_contain_text("1 drafts.")
+    drafts.get_by_role("button", name="1 more expired after 30 days without a decision").click()
+    expect(drafts).to_contain_text("What draft-drop does")
+    expect(section(page, "skills")).to_contain_text("1 active skills are not installed in Claude Code")
+
+
+def test_a_bar_has_the_color_of_its_tone(page, board):
+    """A later rule of the style sheet drew every bar orange."""
+    go(page, board, "health")
+    colors = page.locator(".meter-fill").evaluate_all("(bars) => bars.map((b) => [b.className.split('fill-')[1], getComputedStyle(b).backgroundColor])")
+    assert {tone for tone, _ in colors} == {"red", "green"} and len({tuple(c) for c in colors}) == 2
+    assert len({color for _, color in colors}) == 2
+
+
 # ── The real data of this machine ────────────────────────────────────────────
 
 @pytest.mark.skipif(not os.environ.get("COWORKER_CHECK_DB"), reason="set COWORKER_CHECK_DB to a copy of analytics.db")
