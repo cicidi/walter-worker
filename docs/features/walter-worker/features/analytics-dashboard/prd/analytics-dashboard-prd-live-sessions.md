@@ -69,7 +69,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CU** | Each kind of file on a session's row has a color and a sign of its own, and a file that is missing or whose page is out of date looks different from one that is there. The rule files come first, then the spec documents with their number of lines, and the progress of the tasks and tests last. |
 | **PRD-CV** | Each file on a session's row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file's full path. |
 | **PRD-CW** | The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to. |
-| **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time and the tool calls of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
+| **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
 
 ## Out of Scope
 
@@ -93,3 +93,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.4 | 2026-12-14 | PRD-CV added (ARD-CK) |
 | 0.5 | 2026-12-14 | PRD-CW added (ARD-CM) |
 | 0.6 | 2026-12-14 | PRD-CX added: asked for on 2026-07-28, and until now only in the older graph spec |
+| 0.7 | 2026-12-14 | PRD-CX: tokens |

@@ -69,7 +69,7 @@ function recallSection(r) {
     r.monthly.length ? [h("h3", null, "Lookups per month"), columns(r.monthly.map((m) => ({ x: m.month, parts: [{ value: m.calls, tone: "blue" }] })), { every: 1, height: 80 })] : null,
     r.missed.length ? [h("h3", null, "What memory had no answer for"), table({ limit: 6, cols: LOOKUP_COLS.filter((c) => c.key !== "answer"), rows: r.missed, ...open })] : null,
     r.turns.length ? [h("h3", null, "Turns with and without a lookup"),
-      note("A turn is one prompt and the work that follows it. Turns without a tool call are left out, and so are models with fewer than five turns that asked memory. The two kinds of turn are different tasks, so a difference is not proof that memory saves time."),
+      note("A turn is one prompt and the work that follows it. Turns without a tool call are left out, and so are models with fewer than five turns that asked memory. Tokens read are added up over every reply of the turn, and most of them come from the cache. The two kinds of turn are different tasks, so a difference is no proof that memory saves time or tokens, or costs them."),
       table({
         cols: [
           { key: "model", label: "Model" },
@@ -77,6 +77,8 @@ function recallSection(r) {
           { key: "turns", label: "Turns", num: true, render: (t) => fmt.n(t.turns) },
           { key: "minutes", label: "Median time", num: true, render: (t) => fmt.ms(t.minutes * 60000) },
           { key: "calls", label: "Median tool calls", num: true, render: (t) => fmt.n(t.calls) },
+          { key: "written", label: "Median tokens written", num: true, render: (t) => fmt.compact(t.written) },
+          { key: "read", label: "Median tokens read", num: true, render: (t) => fmt.compact(t.read) },
         ],
         rows: r.turns,
       })] : null,

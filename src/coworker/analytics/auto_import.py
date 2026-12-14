@@ -157,6 +157,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
+    reply_at: dict[str, tuple[int, str]] = {}
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     answered = False
     # tool_use_id -> (is_error, error text) from the tool_result blocks.
@@ -198,7 +199,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             if m and m != "<synthetic>":
                 model = m
             if isinstance(msg.get("usage"), dict):
-                usage_by_msg[msg.get("id") or f"{sid}-{seq}"] = msg["usage"]
+                reply = msg.get("id") or f"{sid}-{seq}"
+                usage_by_msg[reply] = msg["usage"]
+                reply_at.setdefault(reply, (seq, ts))
 
         content = msg.get("content", []) if isinstance(msg.get("content"), list) else []
 
@@ -302,6 +305,10 @@ def import_claude_jsonl(jsonl_file: Path, conn):
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
         file_ops_rows)
 
+    _write_replies(conn, sid, [
+        (reply, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")))
+        for reply, u in usage_by_msg.items()])
+
     def _u(key, sub=None):
         total = 0
         for u in usage_by_msg.values():
@@ -316,6 +323,15 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                          _u("cache_read_input_tokens"), _u("cache_creation_input_tokens")),
                  cost=0)
     conn.commit()
+
+
+def _write_replies(conn, sid, rows) -> None:
+    """Each row: reply id, seq, time, tokens of input, output, cache read, cache write. An answer that failed used none."""
+    conn.executemany(
+        "INSERT OR REPLACE INTO replies (session_id, reply_id, seq, ts, tokens_input, tokens_output, "
+        "tokens_cache_read, tokens_cache_write) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [(sid, reply, seq, ts, *(n if isinstance(n, int) else 0 for n in tokens)) for reply, seq, ts, *tokens in rows
+         if ts and any(isinstance(n, int) and n for n in tokens)])
 
 
 def _write_stats(conn, sid, read_count, write_count, bash_count, duration_min,
@@ -456,7 +472,7 @@ def import_opencode(conn, force: bool = False) -> int:
         try:
             msgs = oc.execute(
                 f"SELECT id, session_id, time_created, json_extract(data,'$.role') AS role, "
-                f"json_extract(data,'$.modelID') AS model FROM message "
+                f"json_extract(data,'$.modelID') AS model, json_extract(data,'$.tokens') AS tokens FROM message "
                 f"WHERE session_id IN ({marks}) ORDER BY time_created", ids).fetchall()
             parts = oc.execute(
                 f"SELECT id, message_id, session_id, time_created, data FROM part "
@@ -534,6 +550,12 @@ def import_opencode(conn, force: bool = False) -> int:
                 "INSERT OR REPLACE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
                 (root_id, seq, role_of.get(mid) or "assistant", "\n".join(chunks), utc_iso(msg_ts.get(mid))),
             )
+
+        used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
+        _write_replies(conn, root_id, [
+            (m["id"], None, utc_iso(m["time_created"]), u.get("input"), u.get("output"),
+             *((u.get("cache") or {}).get(k) for k in ("read", "write")))
+            for m in msgs if (u := used.get(m["id"]))])
 
         def tot(col):
             return sum(m[col] or 0 for m in members)

@@ -345,15 +345,27 @@ class TestMemoryRoi:
                 ("script", 1, "10:01", "Bash", ask, "No matching memories found.")):
             conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES (?,?,?,?,?,?,?)",
                          (sid, f"{sid}{seq}", tool, args, result, seq, f"2026-12-01T{at}:00Z"))
+        conn.executemany("INSERT INTO replies (session_id, reply_id, seq, ts, tokens_input, tokens_output, tokens_cache_read) VALUES ('d',?,?,?,?,?,?)", [
+            ("r1", 1, "2026-12-01T10:01:00Z", 5, 100, 1000), ("r2", 2, "2026-12-01T10:04:00Z", 5, 50, 2000),
+            ("r3", 12, "2026-12-01T10:12:00Z", 10, 70, 500)])  # the third turn recorded none
+        # OpenCode numbers its calls apart from its messages: the call numbered 0 belongs to the second prompt.
+        conn.execute("INSERT INTO sessions (id, ide, project, model, created_at) VALUES ('o', 'opencode', 'x', 'glm', '2026-12-01T10:00:00Z')")
+        conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('o', ?, 'user', 'do it', ?)",
+                         [(0, "2026-12-01T10:00:00Z"), (1, "2026-12-01T10:20:00Z")])
+        for seq, at, tool, args in ((0, "10:21", "mcp__memory__search", '{"query": "glm"}'), (1, "10:22", "Read", "{}")):
+            conn.execute("INSERT INTO tool_calls (session_id, call_id, tool, args, result, seq_before, ts) VALUES ('o',?,?,?,'[]',?,?)",
+                         (f"o{seq}", tool, args, seq, f"2026-12-01T{at}:00Z"))
         conn.commit()
         r = roi.memory_roi(mem0_client=FakeMem0([]), memory_dir=memory_home, home=memory_home, ran=("script",))
         c = r["recall"]
-        assert (c["calls"], c["sessions"], c["of"]) == (4, 2, 4)
-        assert (c["found"], c["enough"], c["nothing"], c["unknown"]) == (2, 1, 1, 1)
-        assert [(m["args"], m["opened"]) for m in c["missed"]] == [("tabs", 1)]
+        assert (c["calls"], c["sessions"], c["of"]) == (5, 3, 5)
+        assert (c["found"], c["enough"], c["nothing"], c["unknown"]) == (2, 1, 2, 1)
+        assert sorted((m["args"], m["opened"]) for m in c["missed"]) == [("glm", 1), ("tabs", 1)]
         turns = {(t["model"], t["asked"]): t for t in c["turns"]}
         assert turns["claude-x", True]["turns"] == 3 and turns["claude-x", True]["minutes"] == 2  # 4, 2, and 1: 37 idle minutes left out
-        assert "Memory returned something for 2 of 3 lookups." in " ".join(v["text"] for v in r["verdicts"])
+        t = turns["claude-x", True]
+        assert (t["written"], t["read"], t["with_tokens"]) == (110, 1760, 2)  # 150 and 70, 3,010 and 510
+        assert "Memory returned something for 2 of 4 lookups." in " ".join(v["text"] for v in r["verdicts"])
 
     def test_a_placeholder_block_counts_as_no_lessons(self, db, memory_home):
         r = self.run(memory_home)

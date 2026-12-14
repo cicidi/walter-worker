@@ -345,11 +345,14 @@ The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by
 | Enough | Something was found, and after it the agent read and searched no file until the user's next prompt |
 | No answer | The questions memory had nothing for, with the number of files opened after each. A row opens its session |
 | A turn | A prompt the user wrote and the work until the next one. Gaps over 30 minutes are idle time. Turns without a tool call are left out |
-| With and without a lookup | The median time and tool calls of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
+| Tokens of a turn | The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. A sub-agent of Claude Code has a transcript of its own, and its tokens are in no figure |
+| With and without a lookup | The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
 
 Sessions a script ran stay out (DSGN-CS). In a session, each prompt shows how long it was worked on, by the same rule. `GET /api/v2/memory-roi` gives this under `recall`, and `/api/sessions/{id}/timeline` gives `seconds` with each prompt.
 
-Not built: the tokens of a turn, because the database holds tokens only for a whole session; and a check whether the graph could have answered what the agent then looked up in files. This implements PRD-CX.
+The importer stores one row for each reply in the table `replies`; added up, they give the totals in `session_stats` ([analytics listener](../../analytics-listener/design/analytics-listener-design.md), DSGN-C). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.
+
+Not built: a check whether the graph could have answered what the agent then looked up in files. This implements PRD-CX.
 
 ## Change Log
 
@@ -372,3 +375,4 @@ Not built: the tokens of a turn, because the database holds tokens only for a wh
 | 0.15 | 2026-12-14 | DSGN-CV: a point names its sessions |
 | 0.16 | 2026-12-14 | DSGN-CV: the date of the code |
 | 0.17 | 2026-12-14 | DSGN-CW added: whether asking memory helps; the time of a prompt |
+| 0.18 | 2026-12-14 | DSGN-CW: the tokens of a turn |

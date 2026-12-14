@@ -143,12 +143,16 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
 
     A turn is a prompt the user wrote and all that follows until the next one.
     Gaps over 30 minutes are idle time, as in the active minutes of a session.
+    A transcript is read in its own order. OpenCode numbers calls apart from messages, so there the time orders them.
     """
     events = conn.execute(f"""
-        SELECT s.id, {MODEL_SQL} AS model, e.seq, e.prompt, e.call, e.at FROM sessions s JOIN (
-            SELECT session_id, seq, {PROMPT_SQL} AS prompt, NULL AS call, unixepoch(ts) AS at FROM messages m
-            UNION ALL SELECT session_id, seq_before, 0, id, unixepoch(ts) FROM tool_calls) e ON e.session_id = s.id
-        WHERE s.id NOT IN (SELECT value FROM json_each(?)) ORDER BY s.id, e.seq, e.call""", (json.dumps(ran),))
+        SELECT s.id, {MODEL_SQL} AS model, e.prompt, e.call, unixepoch(e.ts) AS at, e.read, e.written FROM sessions s JOIN (
+            SELECT session_id, ts, seq, {PROMPT_SQL} AS prompt, NULL AS call, NULL AS read, NULL AS written FROM messages m
+            UNION ALL SELECT session_id, ts, seq_before, 0, id, NULL, NULL FROM tool_calls
+            UNION ALL SELECT session_id, ts, seq, 0, NULL, tokens_input + tokens_cache_read + tokens_cache_write, tokens_output
+            FROM replies) e ON e.session_id = s.id
+        WHERE s.id NOT IN (SELECT value FROM json_each(?))
+        ORDER BY s.id, CASE WHEN s.ide != 'opencode' THEN e.seq END, e.ts, e.prompt DESC, e.seq, e.call""", (json.dumps(ran),))
     asked = {r["id"]: r for r in lookups}
     groups: dict[str, dict[bool, list]] = {}
     turn: dict = {}
@@ -156,17 +160,19 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
 
     def close() -> None:
         if turn.get("calls"):  # a reply without a call is talk; memory could not have saved anything
-            groups.setdefault(turn["model"], {True: [], False: []})[bool(turn["asked"])].append((turn["seconds"], turn["calls"]))
+            groups.setdefault(turn["model"], {True: [], False: []})[bool(turn["asked"])].append(turn)
 
     session = None
     for e in events:
         if e["id"] != session or e["prompt"]:
             close()
             session = e["id"]
-            turn = {"model": e["model"], "seconds": 0, "calls": 0, "asked": [], "at": e["at"]}
+            turn = {"model": e["model"], "seconds": 0, "calls": 0, "asked": [], "at": e["at"], "read": 0, "written": 0}
         if e["at"] and turn["at"] and 0 < e["at"] - turn["at"] <= IDLE_SECONDS:
             turn["seconds"] += e["at"] - turn["at"]
         turn["at"] = e["at"] or turn["at"]
+        turn["read"] += e["read"] or 0
+        turn["written"] += e["written"] or 0
         if e["call"]:
             turn["calls"] += 1
             if turn["asked"]:
@@ -182,8 +188,15 @@ def _turns(conn, lookups: list[dict], ran: tuple[str, ...]) -> list[dict]:
         if opens_file(c["tool"], c["args"]):
             for r in in_turn_of[c["id"]]:
                 r["opened"] += 1
-    return [{"model": model, "asked": asked_, "turns": len(t), "minutes": round(median(s for s, _ in t) / 60, 1),
-             "calls": median(c for _, c in t)}
+
+    def middle(turns: list[dict], key: str):
+        """The median; for tokens only of the turns whose replies are stored, and None without one."""
+        values = [t[key] for t in turns if key not in ("read", "written") or t["written"]]
+        return median(values) if values else None
+
+    return [{"model": model, "asked": asked_, "turns": len(t), "minutes": round(middle(t, "seconds") / 60, 1),
+             "calls": middle(t, "calls"), "read": middle(t, "read"), "written": middle(t, "written"),
+             "with_tokens": sum(bool(x["written"]) for x in t)}
             for model, g in sorted(groups.items(), key=lambda x: -len(x[1][True])) if model != "unknown" and len(g[True]) >= MIN_TURNS and g[False]
             for asked_, t in g.items()]
 
