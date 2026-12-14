@@ -31,6 +31,7 @@ TST-CA to TST-DS, among them every browser test, are in the part [live sessions]
 | **TST-O** | PRD-C | Every read endpoint answers on a new database; a limit below 1 is refused; a draft that fails the safety check gives the reasons | `tests/python/test_dashboard.py` `test_every_route_answers_on_a_new_database`, `test_a_limit_below_one_is_refused`, `test_a_draft_that_fails_the_safety_check_says_so` | pass 2026-12-14 |
 | **TST-P** | PRD-G | A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, and a model's name sent by a launcher do not | `tests/python/test_dashboard_v2.py` `TestWhatTheUserSaid`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` | pass 2026-12-14 |
 | **TST-Q** | PRD-G | The name the user gave a session wins over the agent's, an OpenCode session without a name of its own has none, and the lists show the name as text over the opening prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_the_session_name`, `test_import_opencode_stores_the_session_name`; `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_the_history_lists_sorts_and_opens_sessions` | pass 2026-12-14 |
+| **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
 
 Not covered today: the refresh of the Overview (TST-F). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -52,7 +53,7 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | PRD-D | TST-D, TST-N, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
-| PRD-G | TST-G, TST-P, TST-Q, TST-DE |
+| PRD-G | TST-G, TST-P, TST-Q, TST-R, TST-DE |
 | PRD-K | TST-H, TST-I |
 
 ## Change Log
@@ -69,3 +70,4 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | 0.8 | 2026-12-14 | TST-P added for the user's own words |
 | 0.9 | 2026-12-14 | TST-P: a model's name sent by a launcher |
 | 0.10 | 2026-12-14 | TST-Q added for the session's name |
+| 0.11 | 2026-12-14 | TST-R added for a long history |

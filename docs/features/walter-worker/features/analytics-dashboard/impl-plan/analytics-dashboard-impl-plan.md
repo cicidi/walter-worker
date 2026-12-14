@@ -105,6 +105,16 @@ Verify: `test_import_claude_jsonl_stores_the_session_name` and `test_import_open
 
 Status: done 2026-12-14
 
+## IMPL-L — Every session in the history
+
+The Session history asks for all sessions (`MOST_SESSIONS` in `queries_v2.py`), and a table keeps its opened rows (`table` in `ui.js`) (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_the_history_reaches_the_oldest_of_many_sessions` in `tests/browser/test_pages.py` passes.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -118,3 +128,4 @@ Status: done 2026-12-14
 | 0.7 | 2026-12-14 | IMPL-I added; the WebSocket taken out of IMPL-B; QUES-G and QUES-H no longer block |
 | 0.8 | 2026-12-14 | IMPL-J added |
 | 0.9 | 2026-12-14 | IMPL-K added |
+| 0.10 | 2026-12-14 | IMPL-L added |

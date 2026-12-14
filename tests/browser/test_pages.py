@@ -71,7 +71,7 @@ def test_a_page_is_drawn_once(page, board):
     page.wait_for_load_state("networkidle")
     assert len([a for a in asked if a.startswith("/app/main.js")]) == 1
     assert sorted(a for a in asked if a.startswith("/api/")) == [
-        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=200&sort=recent", "/api/v2/site"]
+        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent", "/api/v2/site"]
 
 
 def test_the_left_column_leads_to_every_page(page, board):
@@ -403,6 +403,25 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     first.click()
     page.get_by_role("button", name=re.compile("Full timeline")).click()
     expect(page.locator(".detail").first).to_contain_text("Edit")
+
+
+def test_the_history_reaches_the_oldest_of_many_sessions(page, board, tmp_path):
+    """Only the 200 newest came to the page, and a click on a column's head sorted those alone."""
+    with sqlite3.connect(tmp_path / "analytics.db") as conn:
+        conn.executemany("INSERT INTO sessions (id, ide, project, created_at) VALUES (?, 'claude-code', ?, ?)",
+                         [(f"many-{n}", "the-first" if n == 0 else "many", f"2025-01-01T00:{n // 60:02}:{n % 60:02}.000Z")
+                          for n in range(229)] + [("many-x", "no-start", "")])
+    go(page, board, "sessions", "Session history")
+    expect(page.locator(".lead")).to_have_text("249 sessions match.")
+    table = page.locator("#main table").first
+    line = row(table, "Fix the login bug")
+    line.click()
+    expect(page.locator(".detail .prompt-list")).to_be_visible()
+    page.get_by_role("button", name="Show 50 more of 199").click()
+    expect(table.locator("tbody > tr:not(.detail)")).to_have_count(100)
+    expect(page.locator(".detail .prompt-list")).to_be_visible()  # the opened session stays open
+    table.get_by_role("button", name="Started").click()
+    expect(table.locator("tbody > tr").first).to_contain_text("the-first")
 
 
 def test_a_session_gives_the_command_that_resumes_it(page, board):

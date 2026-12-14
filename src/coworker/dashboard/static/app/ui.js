@@ -198,7 +198,40 @@ export function table({ cols, rows, expand, emptyText = "Nothing recorded for th
   let shown = limit || rows.length;
   const tbody = h("tbody");
   const more = h("button", { class: "more", type: "button" });
-  const val = (col, row) => (col.sort ? col.sort(row) : row[col.key]);
+  const val = (col, row) => { const v = col.sort ? col.sort(row) : row[col.key]; return v === "" ? null : v; };
+
+  // A line is made once, so that an opened one stays open when more are shown or the order changes.
+  const lines = new Map();
+  function make(row) {
+    const tr = h("tr", { class: expand ? "can-open" : null });
+    cols.forEach((c, i) => {
+      const cell = c.render ? c.render(row) : row[c.key];
+      const td = h("td", { class: c.num ? "num" : null }, cell == null || cell === "" ? DASH : cell);
+      if (i === 0 && expand) td.prepend(h("span", { class: "caret", "aria-hidden": "true" }));
+      tr.append(td);
+    });
+    if (!expand) return [tr];
+    const detail = h("tr", { class: "detail", hidden: true }, h("td", { colspan: cols.length }));
+    let loaded = false;
+    const toggle = async () => {
+      const opening = detail.hidden;
+      detail.hidden = !opening;
+      tr.classList.toggle("is-open", opening);
+      tr.setAttribute("aria-expanded", String(opening));
+      if (opening && !loaded) {
+        loaded = true;
+        const td = detail.firstChild;
+        td.replaceChildren(h("p", { class: "note" }, "Loading…"));
+        try { td.replaceChildren(await expand(row)); }
+        catch (e) { td.replaceChildren(empty("Could not load this.", e.message)); loaded = false; }
+      }
+    };
+    tr.tabIndex = 0;
+    tr.setAttribute("aria-expanded", "false");
+    tr.addEventListener("click", (e) => { if (!e.target.closest("a,button,input,select")) toggle(); });
+    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    return [tr, detail];
+  }
 
   function draw() {
     let list = rows;
@@ -214,36 +247,8 @@ export function table({ cols, rows, expand, emptyText = "Nothing recorded for th
     }
     tbody.replaceChildren();
     for (const row of list.slice(0, shown)) {
-      const tr = h("tr", { class: expand ? "can-open" : null });
-      cols.forEach((c, i) => {
-        const cell = c.render ? c.render(row) : row[c.key];
-        const td = h("td", { class: c.num ? "num" : null }, cell == null || cell === "" ? DASH : cell);
-        if (i === 0 && expand) td.prepend(h("span", { class: "caret", "aria-hidden": "true" }));
-        tr.append(td);
-      });
-      tbody.append(tr);
-      if (expand) {
-        const detail = h("tr", { class: "detail", hidden: true }, h("td", { colspan: cols.length }));
-        let loaded = false;
-        const toggle = async () => {
-          const opening = detail.hidden;
-          detail.hidden = !opening;
-          tr.classList.toggle("is-open", opening);
-          tr.setAttribute("aria-expanded", String(opening));
-          if (opening && !loaded) {
-            loaded = true;
-            const td = detail.firstChild;
-            td.replaceChildren(h("p", { class: "note" }, "Loading…"));
-            try { td.replaceChildren(await expand(row)); }
-            catch (e) { td.replaceChildren(empty("Could not load this.", e.message)); loaded = false; }
-          }
-        };
-        tr.tabIndex = 0;
-        tr.setAttribute("aria-expanded", "false");
-        tr.addEventListener("click", (e) => { if (!e.target.closest("a,button,input,select")) toggle(); });
-        tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
-        tbody.append(detail);
-      }
+      if (!lines.has(row)) lines.set(row, make(row));
+      tbody.append(...lines.get(row));
     }
     more.hidden = shown >= list.length;
     more.textContent = `Show ${Math.min(limit || 50, list.length - shown)} more of ${list.length - shown}`;
