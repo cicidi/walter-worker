@@ -35,7 +35,7 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn--the-look-and-the-left-column). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements PRD-B.
+The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -47,7 +47,7 @@ Clicking a row of the Session history opens that session's figures, prompts, and
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](analytics-dashboard-design-live-sessions.md#dsgn-cs--what-a-script-ran-stands-apart)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](analytics-dashboard-design-live-sessions.md#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
@@ -122,7 +122,7 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 | Figure | "–" means | A number means |
 |---|---|---|
-| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page adds how many that is, when it is not all: "1 of 29 sessions" |
+| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page and the Overview add how many that is, when it is not all: "1 of 29 sessions" |
 | Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
@@ -150,7 +150,7 @@ DSGN-CA to DSGN-CR are in the part [live sessions](analytics-dashboard-design-li
 
 ## Testing Decisions
 
-Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](analytics-dashboard-design-live-sessions.md#dsgn-cp--how-the-pages-are-tested)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
+Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](analytics-dashboard-design-live-sessions.md#dsgn-cp)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
 
 ## Out of Scope
 
@@ -185,18 +185,18 @@ The interface has more than forty endpoints, several overlapping. The page reads
 |---|---|---|---|---|
 | QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
 | QUES-B | `/api/skill-detail?name=...` requires the tool to be `Skill` and equal to the name at once, so with a name it matches nothing. `/api/skill-timeline` filters on the tool equal to the skill name, so it returns nothing for real skills. Both ignore `days`. The page calls skill-detail. Fix the queries? | Closed 2026-12-14: both read the name from the call's arguments. Both still ignore `days`, and no page calls them. Found in `queries.py:382-410` at `a0f4ce0` and by the 2026-11-24 review (W6). | cicidi | no |
-| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (DSGN-E). Settled on 2026-12-14: the pages keep missing apart from zero (DSGN-E). | cicidi | no |
+| QUES-C | Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates PRD-E. The `cost` column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer? | Closed 2026-12-14: the importer fills them where the agent reports them, fractions are kept, and the pages keep missing apart from zero (DSGN-E). Found in the code at `a0f4ce0` and by the 2026-11-24 review (I3). | cicidi | no |
 | QUES-D | Negative `limit` values reach the database unchecked, and `LIMIT -1` returns every row. Validate them? | Closed 2026-12-14: a limit below 1 gets 422. Found in the code at `a0f4ce0`. | cicidi | no |
 | QUES-E | The `dashboard` skill documents options the command does not have. Update the skill? | Closed 2026-12-14: the skill names the commands there are. Found in `skills/dashboard/SKILL.md` at `a0f4ce0`. | cicidi | no |
 | QUES-F | The page cannot approve or reject a proposed skill, refresh the memory snapshot, or reset the circuit breaker, although PRD-D and the user stories expect it. The approve and reject functions have no control, the Memory Control page has no way in, and its refresh button posts to a wrong URL (405). Wire these into the page, or drop them from the requirements? | Answered by the owner on 2026-12-14: approve and reject stay on the Evolution page; the other two get no control and leave PRD-D (ARD-CR). | cicidi | no |
 | QUES-G | The server checks no `Host` header, so a DNS rebinding attack lets a foreign page read every endpoint, confidential prompts included, and send the write header. Add a host allow-list, for example Starlette's `TrustedHostMiddleware` limited to `localhost` and `127.0.0.1`? | Closed 2026-12-14: without a password only local names are answered (DSGN-A). Found in `app.py` at `a0f4ce0`; a request with `Host: evil.example:8080` gets 200 on reads and writes (2026-11-24 review, I1). | cicidi | no |
 | QUES-H | The WebSocket at `/ws` accepts any `Origin`, so any website can read the overview with recent session details. Check `Origin`, or remove `/ws`, which the page does not use? | Closed 2026-12-14: `/ws` is removed. Found in `app.py:378-387` at `a0f4ce0`; a connection with `Origin: http://evil.example` received the overview (2026-11-24 review, I2). | cicidi | no |
-| QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Found in `queries.py:139-142` at `a0f4ce0`. It concerns `/api/overview`, which no page reads. The Overview of today shows calendar days, with 0 for a day without sessions. | cicidi | no |
+| QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in `queries.py:139-142` at `a0f4ce0`, in `/api/overview`, which no page reads any more. | cicidi | no |
 | QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Closed 2026-12-14: 409 with the reasons. Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
 | QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (ARD-CN). The owner's script hands them to `status_line.py` (DSGN-CX). | cicidi | no |
 | QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, by DeepSeek (ARD-CP, DSGN-CY). | cicidi | no |
 | QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | No (DSGN-H). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | One paragraph of 100 to 200 characters (ARD-L), in the language of the prompts (ARD-CP). | cicidi | no |
+| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | Decided: one paragraph of 100 to 200 characters (ARD-L), in the language of the prompts (ARD-CP). | cicidi | no |
 | QUES-O | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
 | QUES-P | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | Answered: DSGN-A, DSGN-B, DSGN-D, and the login were read again at `ac18924`. | cicidi | no |
 | QUES-Q | The status line and the database can give different costs for one session. Which does the page show? | Answered by the owner on 2026-12-14: the status line's; the database's is the older one (ARD-CN). | cicidi | no |
@@ -205,12 +205,12 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CA | Does the spec a session edited last name its feature, before the folder's marker? | Yes (DSGN-CH). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CB | Are the words that make a session ready the right ones? | Yes, until a wrong one is seen (DSGN-CD). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CC | Should the context share count to the point of compaction, not to the full window? | No, as in the status line (DSGN-CG). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | The status line gives the window of every model (DSGN-CX). UNKNOWN only for a session without its figures; tokens are shown there (DSGN-CG). | cicidi | no |
+| QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | Closed 2026-12-14: the status line gives the window of every model (DSGN-CX). UNKNOWN only for a session without its figures; tokens are shown there (DSGN-CG). | cicidi | no |
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Closed 2026-12-14: the standard has both (`skills/spec-organize/SPEC-STANDARD.md` in `the-super-lab`, its ARD-CY), and `spec-write`, `implement`, and `auto-tdd` follow it. Every form it names was read right by the dashboard. | cicidi | no |
-| QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
+| QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Closed: either; the identifiers do not clash. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Built on 2026-12-14 as PRD-F asks: once a minute (DSGN-B). | cicidi | no |
+| QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 
 ## Reversibility
@@ -260,3 +260,5 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.22 | 2026-12-14 | QUES-CG carries a proposal |
 | 0.23 | 2026-12-14 | The owner's answers to QUES-F, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer |
 | 0.24 | 2026-12-14 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |
+| 0.25 | 2026-12-14 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
+| 0.26 | 2026-12-14 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |

@@ -58,13 +58,16 @@ The state follows from the events, then is corrected by the running list, then b
 |---|---|
 | closed | The session has exited, or the running list no longer holds it |
 | unknown | The running list cannot be asked, and a working or waiting record has been silent for 30 minutes |
-| working | Claude Code says the session is busy, or the running list cannot be asked and the record says so |
+| working | Claude Code says the session is busy with a turn, or the running list cannot be asked and the record says so |
 | waiting | Claude Code says the session waits, with a choice or a permission open in its terminal, or the list cannot be asked and the record says so |
 | ready | The turn has ended, and the reply says that the work is finished or asks for the last step (DSGN-CD) |
 | waiting | The turn has ended, and the reply ends with any other question, or with a statement that the work goes on only after the user's word |
-| idle | The turn has ended, and neither of the above holds |
+| working | The turn has ended, none of the above holds, and a program the session started still runs |
+| idle | The turn has ended, and none of the above holds |
 
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
+
+The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both stood as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps of each of its processes, `~/.claude/sessions/<process id>.json`, where the second case has the status `shell`. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, the list's word stands. The row says "a program still runs in the background", and the time the program takes does not count as active time.
 
 ## DSGN-CD — When a session is ready
 
@@ -117,7 +120,7 @@ The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
 
@@ -448,3 +451,5 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
 | 0.29 | 2026-12-14 | DSGN-CU: what an approved draft says |
 | 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |
+| 0.31 | 2026-12-14 | DSGN-CC: a program in the background does not hide that a session waits |
+| 0.32 | 2026-12-14 | DSGN-CG: the size is found however much was written after it |

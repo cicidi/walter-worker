@@ -45,13 +45,13 @@
 <h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
 <p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>). Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
-<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn--the-look-and-the-left-column">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The groups and pages of the left column are in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cn">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>).</p>
 <p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
 <p>The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column&#x27;s head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cs--what-a-script-ran-stands-apart">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Page</th>
@@ -272,7 +272,7 @@
 <tr>
 <td>Tokens, cost</td>
 <td>No session in the total has the figure; a total of 0 is given as null</td>
-<td>The sum of those that have it. The Projects page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+<td>The sum of those that have it. The Projects page and the Overview add how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
 </tr>
 <tr>
 <td>Failures of a session</td>
@@ -342,7 +342,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="testing-decisions">Testing Decisions</h3>
-<p>Every function of every page is tested in a real browser against known data (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cp--how-the-pages-are-tested">DSGN-CP</a>). The server is also tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (<code>~/.coworker</code>), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the <a href="../test-plan/analytics-dashboard-test-plan.html">test plan</a>.</p>
+<p>Every function of every page is tested in a real browser against known data (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cp">DSGN-CP</a>). The server is also tested in process with FastAPI&#x27;s test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (<code>~/.coworker</code>), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the <a href="../test-plan/analytics-dashboard-test-plan.html">test plan</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>Session recording and import, and the memory graph&#x27;s own logic, are specified elsewhere, as listed in the <a href="../prd/analytics-dashboard-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
@@ -406,7 +406,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Settled on 2026-12-14: the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>).</td>
+<td>Closed 2026-12-14: the importer fills them where the agent reports them, fractions are kept, and the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -448,7 +448,7 @@
 <tr>
 <td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended?</td>
-<td>Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>. It concerns <code>/api/overview</code>, which no page reads. The Overview of today shows calendar days, with 0 for a day without sessions.</td>
+<td>Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>, in <code>/api/overview</code>, which no page reads any more.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -483,7 +483,7 @@
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
-<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>).</td>
+<td>Decided: one paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -546,7 +546,7 @@
 <tr>
 <td id="QUES-CD"><a id="ques-cd"></a><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
 <td>How large is the context window of models other than Opus 5 and Fable 5?</td>
-<td>The status line gives the window of every model (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
+<td>Closed 2026-12-14: the status line gives the window of every model (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -560,7 +560,7 @@
 <tr>
 <td id="QUES-CF"><a id="ques-cf"></a><a class="id-ref" href="#QUES-CF">QUES-CF</a></td>
 <td>The parts of tracker ticket 30, in the block <code>BA</code>, are not committed. Which lands first?</td>
-<td>Either; the identifiers do not clash.</td>
+<td>Closed: either; the identifiers do not clash.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -581,7 +581,7 @@
 <tr>
 <td id="QUES-CJ"><a id="ques-cj"></a><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
 <td>Should the Overview refresh itself, as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks?</td>
-<td>Built on 2026-12-14 as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks: once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
+<td>Closed 2026-12-14: built as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks, once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -766,6 +766,16 @@
 <td>0.24</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#QUES-CG">QUES-CG</a>: the tokens of a sub-agent stand under its own model; <a class="id-ref" href="#QUES-CE">QUES-CE</a> closed</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>2026-12-14</td>
+<td>Open Questions: six settled ones are marked closed; five wait for the owner&#x27;s word</td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: the Overview too says how many sessions its tokens and cost come from</td>
 </tr>
 </tbody></table></div>
       </div>

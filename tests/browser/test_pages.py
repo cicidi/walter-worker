@@ -245,6 +245,11 @@ def test_a_total_that_only_some_sessions_have_says_so(page, board):
     go(page, board, "projects", "Projects")
     expect(row(page.locator("#main"), "alpha")).to_contain_text("1 of 2 sessions")  # output tokens
     expect(row(page.locator("#main"), "beta")).not_to_contain_text(" of ")
+    go(page, board)
+    for figure, says in (("Output tokens", "from 2 of 19 sessions"), ("Cost", "from 1 of 19 sessions")):
+        expect(page.locator(".ledger > div").filter(has=page.get_by_text(figure, exact=True))).to_contain_text(says)
+    page.get_by_label("Project", exact=True).select_option("beta")
+    expect(page.locator(".ledger > div").filter(has_text="Cost")).not_to_contain_text("sessions")  # all of them have one
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):
@@ -378,6 +383,19 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     context = page.locator(".live-board [data-live=context]").first
     expect(context).to_contain_text("context just compacted")
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
+
+
+def test_a_session_that_asks_while_its_program_runs_stands_as_waiting(page, board):
+    """Claude Code lists both sessions as busy: a program they started still runs."""
+    board.live.put("alpha-1", "busy", name="asks", state="idle", question="Which one?", reply="Which one?")
+    board.live.put("alpha-2", "busy", name="copies", state="idle", reply="The copy runs.")
+    for sid in ("alpha-1", "alpha-2"):
+        board.live.alive[sid]["background"] = True
+    go(page, board, "live", "Live")
+    for name, state in (("asks", "waiting"), ("copies", "working")):
+        item = page.locator(".live-item").filter(has_text=name)
+        expect(item.locator('[data-live="state"]')).to_contain_text(state)
+        expect(item.locator('[data-live="doing"]')).to_have_text("a program still runs in the background")
 
 
 def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):

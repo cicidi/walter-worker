@@ -75,6 +75,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-EB** | PRD-CX | A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script's lookups and idle time stay out. The tokens of a turn are the sum of its replies, and an OpenCode call is in the turn of its time. The page shows the questions without an answer, marks a project name that has no notes, and opens their session with what the graph holds. A prompt shows how long it was worked on | `tests/python/test_lookups.py`; `tests/python/test_auto_import.py` `test_the_answer_of_a_lookup_in_memory_is_kept`, `test_import_opencode_full_session`; `tests/python/test_dashboard_v2.py` `test_what_followed_a_lookup`, `test_a_prompt_says_how_long_it_was_worked_on`; `tests/browser/test_pages.py` `test_memory_shows_its_stages_and_finds_a_lesson` | pass 2026-12-14 |
 | **TST-EC** | PRD-H, PRD-CI | What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. A resumed session keeps the cost and lines of its earlier runs, and none is added twice. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none | `tests/python/test_status_line.py`; `tests/browser/test_pages.py` `test_a_row_shows_what_the_status_line_shows` | pass 2026-12-14 |
 | **TST-ED** | PRD-I | A session that ends is summarised once, and again when it went on; not one a script ran, nor an empty one; a missing key only leaves a line; the chosen model is asked; a killed session gets its summary, but not one that runs, one whose process is not known, or an old one | `tests/python/test_outcome.py` `test_a_session_that_ends_gets_its_summary_once`, `test_no_summary_for_what_a_script_ran_or_nobody_wrote_in`, `test_without_a_key_the_end_of_a_session_only_says_so`, `test_the_chosen_model_is_asked`, `test_a_killed_session_gets_its_summary_when_another_ends`; `tests/hooks/on-session-end.bats` | pass 2026-12-14 |
+| **TST-EE** | PRD-CD | A session whose turn has ended while a program it started still runs is waiting or ready when its reply says so, else working, and the row names the program; a running turn, a file of another session, and a file that cannot be read change nothing | `tests/python/test_dashboard_v2.py` `test_a_program_in_the_background_does_not_hide_that_the_session_waits`, `test_a_program_in_the_background_is_told_from_a_turn`; `tests/browser/test_pages.py` `test_a_session_that_asks_while_its_program_runs_stands_as_waiting` | pass 2026-12-14 |
 
 Every function of the pages has a test (ARD-CH).
 
@@ -93,7 +94,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CA | TST-CA, TST-CV |
 | PRD-CB | TST-CB, TST-CX, TST-DK, TST-DU |
 | PRD-CC | TST-CC |
-| PRD-CD | TST-CD, TST-DK |
+| PRD-CD | TST-CD, TST-DK, TST-EE |
 | PRD-CE | TST-CE, TST-CY |
 | PRD-CF | TST-CF, TST-CZ, TST-DK, TST-DO |
 | PRD-CG | TST-CG, TST-CZ |
@@ -145,3 +146,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.24 | 2026-12-14 | TST-DI: tokens by the model of each reply |
 | 0.25 | 2026-12-14 | TST-EC and TST-ED added; TST-CK, TST-DM, and TST-DP follow ARD-CQ |
 | 0.26 | 2026-12-14 | TST-EC: a resumed session |
+| 0.27 | 2026-12-14 | TST-EE added |
