@@ -447,7 +447,7 @@ class TestPageFiles:
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
-        assert main.index('href: site.specs }, "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
+        assert main.index('href: site.specs }, sign(SHEET), "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
 
     def test_a_figure_keeps_its_distance_from_the_next_column(self):
         # 16 sessions, last used "5 mo ago", read as "165 mo ago" when the two touched.
