@@ -226,6 +226,7 @@ vendored slide toolkit. Still on disk, out of version control._
 
 - [Analytics Dashboard — Decision History](features/walter-worker/features/analytics-dashboard/decision-history/analytics-dashboard-decision-history.md)
 - [Analytics Dashboard — Design](features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design.md)
+- [Analytics Dashboard — Design: Session Page](features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-session-page.md)
 - [Analytics Dashboard — Implementation Plan](features/walter-worker/features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md)
 - [Analytics Dashboard — PRD](features/walter-worker/features/analytics-dashboard/prd/analytics-dashboard-prd.md)
 - [Analytics Dashboard — Test Plan](features/walter-worker/features/analytics-dashboard/test-plan/analytics-dashboard-test-plan.md)
