@@ -41,85 +41,85 @@
 <th>Bats test</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="TST-A"><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
+<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-A">PRD-A</a></td>
 <td>A project-mode install writes commands under the project, not the home directory</td>
 <td><code>test_install.bats</code> &quot;installs to project Claude Code directory&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-B"><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
+<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-B">PRD-B</a></td>
 <td>An existing global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is left unchanged</td>
 <td><code>test_install.bats</code> &quot;preserves existing global CLAUDE.md&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-C"><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
+<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-B">PRD-B</a></td>
 <td>A missing global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is created</td>
 <td><code>test_install.bats</code> &quot;creates global CLAUDE.md when missing&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-D"><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
+<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-C">PRD-C</a></td>
 <td>The snapshot is taken on a fresh machine and restoring it deletes files that did not exist before</td>
 <td><code>test_uninstall.bats</code> &quot;a pristine snapshot is taken even when the files do not exist yet&quot;, &quot;install saves a pristine snapshot that uninstall can restore&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-E"><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-D">PRD-D</a></td>
 <td>Every the-super-lab and personal skill reaches Claude Code, Cursor, and OpenCode</td>
 <td><code>test_install.bats</code> &quot;deploys the-super-lab skills to the three harnesses&quot;, &quot;deploys personal-skills to the three harnesses&quot;, &quot;deploys import-skills to the three harnesses, licence included&quot;, &quot;a skill moved from skills/ to import-skills/ stays installed&quot;, &quot;a skill folder linked to a source that has moved is deployed again&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-F"><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
+<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-D">PRD-D</a></td>
 <td>A the-super-lab skill is never also written as a command, and an identical old command copy is retired while an edited one is kept</td>
 <td><code>test_install.bats</code> &quot;a the-super-lab skill named in --skills is not also written as a command&quot;, &quot;retires an unchanged command copy of a the-super-lab skill&quot;, &quot;keeps an edited command copy of a the-super-lab skill and says so&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-G"><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-D">PRD-D</a></td>
 <td>A destination symlinked back to the source does not abort the install or claim source files</td>
 <td><code>test_install.bats</code> &quot;a skill directory symlinked back to the source does not abort the install&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-H"><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-E">PRD-E</a></td>
 <td><code>init</code> is always installed as a command</td>
 <td><code>test_install.bats</code> &quot;always installs the core init skill&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-I"><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-F">PRD-F</a></td>
 <td>Every shipped hook is registered, and a second run adds none</td>
 <td><code>test_install.bats</code> &quot;no shipped on-* hook is left unregistered&quot;, &quot;registers the session summary on SessionEnd, not on Stop&quot;, &quot;does not add a second SessionEnd hook when one is present&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-J"><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
+<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-G">PRD-G</a></td>
 <td>A path claimed earlier and no longer produced is removed; a path never claimed is left alone</td>
 <td><code>test_install.bats</code> &quot;retires a path an earlier install claimed and this one does not&quot;, &quot;leaves a skill this installer never wrote alone&quot;, &quot;a claimed link that became a folder is not pruned with the folder&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-K"><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
+<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-H">PRD-H</a></td>
 <td>A second identical run skips every up-to-date file, and answering &quot;None&quot; keeps installed commands</td>
 <td><code>test_install.bats</code> &quot;skips already up-to-date skills&quot;, &quot;skipping skills does not retire the ones already installed&quot;, &quot;a second install keeps the CLAUDE.md the first install created&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-L"><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
+<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-I">PRD-I</a></td>
 <td>Update resolves the mode from the manifest and reuses the recorded selection without asking</td>
 <td><code>test_update.bats</code> &quot;resolves the install mode from the manifest, not coworker.yaml&quot;, &quot;update reuses the recorded skill selection instead of re-asking&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-M"><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
+<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-J">PRD-J</a></td>
 <td>Uninstall aborts without confirmation, refuses a version-1 manifest, keeps the user&#x27;s files, and preserves analytics data</td>
 <td><code>test_uninstall.bats</code> &quot;aborts without confirmation&quot;, &quot;refuses to remove files from a pre-schema_version manifest&quot;, &quot;uninstall keeps the user&#x27;s own CLAUDE.md and their own hooks&quot;, &quot;preserves analytics data it claims to preserve&quot;, &quot;uninstall keeps the user&#x27;s data in ~/.coworker&quot;</td>
 </tr>
 <tr>
-<td><strong id="TST-N"><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
+<td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-K">PRD-K</a></td>
 <td>The-super-lab update can be declined, and a non-git the-super-lab still deploys its skills</td>
 <td><code>test_update.bats</code> &quot;the-super-lab update can be declined&quot;, &quot;notifies when the-super-lab is not a git checkout&quot;</td>
@@ -227,7 +227,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/setup-deploy-impl-plan.html"><span class="label">Previous</span>Setup and Deploy — Implementation Plan</a><a class="next" href="../decision-history/setup-deploy-decision-history.html"><span class="label">Next</span>Setup and Deploy — Decision History</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

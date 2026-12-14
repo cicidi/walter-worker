@@ -100,3 +100,5 @@ class Graph(BaseModel):
     nodes: list[Node] = Field(default_factory=list)
     links: list[Edge] = Field(default_factory=list)
     hyperedges: list[dict] = Field(default_factory=list)
+    # What the code part was read from: {"path", "commit", "at"}. Empty until `memory sync --scan`.
+    scan: dict = Field(default_factory=dict)

@@ -42,12 +42,12 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The skill source of truth is a the-super-lab checkout. The installer runs <code>git pull --ff-only</code> on it and copies skills from it, but never writes files into it (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-B">ARD-B</a>). Claude Code and Cursor get a directory copy of each skill, so files that sit next to <code>SKILL.md</code> travel with it. OpenCode gets a symlink to the source directory instead. The manifest claims paths by name, not by directory (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-A">ARD-A</a>). A the-super-lab skill is deployed as a skill only, never also as a Claude Code command (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-C">ARD-C</a>).</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Install modes and destinations</h4>
+<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Install modes and destinations</h4>
 <p>The installer accepts <code>--global</code>, <code>--project &lt;path&gt;</code>, <code>--skills &quot;&lt;names&gt;&quot;</code> (a space-separated selection that skips the skill question, used by update), and <code>--help</code>. Any other argument prints an error and exits with status 1. Without <code>--global</code> or <code>--project</code> it asks which mode to use; global is the default answer. The skill source can be moved with the <code>THE_SUPER_LAB_DIR</code> environment variable; the default is <code>~/project/the-super-lab</code>.</p>
 <p>Global mode writes Claude Code commands to <code>~/.claude/commands</code> and OpenCode instructions to <code>~/.opencode/instructions</code>. Project mode writes those two to <code>&lt;path&gt;/.claude/commands</code> and <code>&lt;path&gt;/.opencode/instructions</code>. It also symlinks <code>&lt;path&gt;/AGENTS.md</code> to <code>&lt;path&gt;/CLAUDE.md</code> when that file exists, and appends eight entries (such as <code>CLAUDE.local.md</code>, <code>.env</code>, and the state directory) to <code>&lt;path&gt;/.gitignore</code>. Neither change is recorded in the manifest. Project mode still writes everything that is global: the CLAUDE.md check, the snapshot, the hooks, and the the-super-lab skill mirrors, because those tools load personal skills only from the home directory. This clause implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-A">PRD-A</a>.</p>
-<h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pristine snapshot and the global CLAUDE.md</h4>
+<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pristine snapshot and the global CLAUDE.md</h4>
 <p>On the first install on a machine, before any other change, the installer copies <code>~/.claude/settings.json</code> and <code>~/.claude/CLAUDE.md</code> into <code>~/.coworker/backups/pristine/</code>. It writes the path of each file that did not exist into <code>absent.txt</code>, and it writes a <code>.taken</code> marker file so the snapshot is never taken again. <code>uninstall.sh --restore-pristine</code> copies the two files back and deletes each path listed in <code>absent.txt</code>, because for a fresh machine the pristine state of that file is &quot;absent&quot;. The global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is created from the template only when it is missing. The manifest claims it when this run created it, and keeps that claim on later runs (<a class="id-ref" href="#QUES-C">QUES-C</a>). Creating it also writes the merge base <code>~/.coworker/claude-md-base.md</code>. These rules implement <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-B">PRD-B</a> and <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-C">PRD-C</a>.</p>
-<h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Skill deployment</h4>
+<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Skill deployment</h4>
 <p>The installer deploys skills from two sources in different forms.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Source</th>
@@ -83,19 +83,19 @@
 <p>In addition, every command in the Claude Code commands directory, including commands the user wrote, is mirrored as a symlink into <code>~/.opencode/instructions/</code>, and dangling symlinks there are deleted. The script&#x27;s own comment notes that current OpenCode does not read that directory. Why the mirror is still written is UNKNOWN.</p>
 <p>A &quot;directory copy&quot; copies the files at the top level of the skill directory only; subdirectories such as <code>tests/</code> stay behind, and a file deleted from the source stays in the copy. A real directory found where the OpenCode symlink should go is deleted and replaced by the symlink. A link in the Claude Code or Cursor folder whose source is gone is removed, and a copy takes its place.</p>
 <p>The the-super-lab skills are deployed on every run, whatever the user answered to the skill question. Only bundle skills are offered in that question, so a the-super-lab skill never also becomes a command (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-C">ARD-C</a>). A command copy of a the-super-lab skill that an earlier release wrote is removed while it is still identical to its source; a copy that differs is kept and reported. If a destination file is the same file as its source, which happens when the destination directory is a symlink back into the-super-lab, the copy is skipped instead of failing the install. The <code>init</code> skill is always installed as a command. These rules implement <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-E">PRD-E</a>.</p>
-<h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Hook registration</h4>
+<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Hook registration</h4>
 <p>The installer adds six hook commands to <code>~/.claude/settings.json</code>: four analytics scripts under <code>~/.coworker/analytics/hooks/</code> (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and <code>on-session-end.sh</code> on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph (<a href="../../../../memory-platform/design/memory-platform-design.html">memory-platform</a> ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by <code>;</code>, <code>&amp;&amp;</code>, or <code>||</code> (<a class="id-ref" href="#QUES-A">QUES-A</a>). It also removes from Stop each hook whose every step is <code>coworker memory capture</code> or <code>coworker memory close</code>, which earlier installs added (<code>setup/install.sh:687-699</code> at <code>634adf1</code>). A compound hook with any other step is kept whole (<a class="id-ref" href="#QUES-K">QUES-K</a>). Those hooks are removed even when the user added them (<a class="id-ref" href="#QUES-J">QUES-J</a>). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in <code>~/.config/opencode/config.json</code>; when it does not exist, nothing is registered. This implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-F">PRD-F</a>.</p>
-<h4 id="DSGN-E"><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Install manifest</h4>
+<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Install manifest</h4>
 <p>The last step writes <code>~/.coworker/install-manifest.json</code> with <code>schema_version: 2</code>. There is one manifest per machine, whichever mode wrote it. It holds the install mode, the project path, the repository path (<code>repo_root</code>), a list of claimed files, the walter-worker hook commands, a list of owned directories, and the paths this run pruned (<code>pruned</code>).</p>
 <p>The claimed files are, by full path: the selected commands and their OpenCode mirrors, every file found in the hooks directory, every file found under each the-super-lab skill&#x27;s Claude Code and Cursor destination, the OpenCode symlinks, each file of the bundle copy under <code>~/.config/opencode/skills/walter-worker</code> named from the source tree, the global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> when this run or an earlier install created it, and <code>~/.coworker/claude-md-base.md</code> when it exists. The only owned directory is <code>~/.config/opencode/skills/walter-worker</code> (<a class="id-ref" href="#DSGN-G">DSGN-G</a>). The list does not match <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-G">PRD-G</a> exactly: some written paths are not claimed and some claimed paths were not written by this run, which is tracked as <a class="id-ref" href="#QUES-G">QUES-G</a>.</p>
 <p>Before writing, the installer compares the new list with the previous manifest. A path the previous manifest claimed, that still exists, and that this run did not claim is removed, and any directory that removal empties is removed too, but never a root such as <code>~/.claude/skills</code> itself. When the user answers &quot;None&quot; to the skill question, previously claimed paths under <code>~/.claude/commands/</code> are carried forward instead of removed, because &quot;install nothing new&quot; does not mean &quot;delete what I have&quot;; project-mode commands and OpenCode mirrors are not carried (<a class="id-ref" href="#QUES-I">QUES-I</a>).</p>
 <p>One consequence of the comparison breaks <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-H">PRD-H</a> today. A project-mode run prunes the paths the global install claimed, because both share one manifest (<a class="id-ref" href="#QUES-F">QUES-F</a>). These rules implement <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-G">PRD-G</a> and <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-H">PRD-H</a>, except where that question records a conflict.</p>
-<h4 id="DSGN-F"><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Update</h4>
+<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Update</h4>
 <p><code>update.sh</code> fetches the default branch of the walter-worker checkout from <code>upstream</code> when that remote exists and from <code>origin</code> otherwise, and merges it. It reads the install mode and the previously selected command names from the manifest, then runs <code>install.sh</code> with <code>--skills &lt;names&gt;</code>, which skips the skill question. It then offers to pull the-super-lab; the user may decline. When the manifest records no commands, <code>--skills</code> is not passed and the installer asks the skill question again. This implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-I">PRD-I</a>. Declining the the-super-lab pull currently has no effect, because the installer already ran <code>git pull --ff-only</code> on the-super-lab in its step 3 before the question is asked (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
-<h4 id="DSGN-G"><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Uninstall</h4>
+<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Uninstall</h4>
 <p><code>uninstall.sh</code> exits with status 1 when there is no manifest, or, before any change, when the manifest&#x27;s <code>schema_version</code> is not 2. It stops unless the user answers <code>y</code>. It copies <code>settings.json</code> to a backup, then runs four passes. First it removes each claimed file. Second it strips walter-worker&#x27;s hook commands from <code>settings.json</code>, including one added after the manifest was written. Third it removes each owned directory, but never <code>~/.coworker</code> or a folder that contains it, even when an older manifest lists one. Fourth it removes the directories its removals emptied. Last it deletes the manifest by name.</p>
 <p>This clause implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-J">PRD-J</a>; walter-worker PR #17 closed <a class="id-ref" href="#QUES-D">QUES-D</a> and <a class="id-ref" href="#QUES-E">QUES-E</a> (<code>setup/uninstall.sh:51,236</code> at <code>e5bfa54</code>).</p>
-<h4 id="DSGN-H"><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Optional dependencies</h4>
+<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Optional dependencies</h4>
 <p>A failed <code>git pull</code> of the-super-lab prints a warning and the install continues with the checkout as it is. When the <code>coworker</code> command is present, the installer runs <code>coworker sync</code>, which writes MCP server settings (MCP, the Model Context Protocol, is how AI tools connect to external tool servers) into each tool&#x27;s config and removes the old <code>coworker state-update</code> Stop hook (core-cli ARD-G). When the command is missing, the installer prints the <code>pipx install</code> command to run and continues. Several other steps also warn and continue on failure, and the install still exits with status 0: writing hooks, registering the OpenCode plugin, creating the analytics database, running <code>coworker sync</code>, and writing the manifest. This implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-K">PRD-K</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -169,7 +169,7 @@
 <th>Blocking</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="QUES-A"><a class="id-ref" href="#QUES-A">QUES-A</a></strong></td>
+<td><strong id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></strong></td>
 <td>Should a hook command that appears as one step of a hand-joined compound hook (such as <code>coworker memory capture; coworker memory close</code>) count as already present?</td>
 <td>Yes. Walter-worker PR #16 (<code>bf6683e</code>) matches a step of a <code>;</code>, <code>&amp;&amp;</code>, or `</td>
 <td></td>
@@ -178,70 +178,70 @@
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-B"><a class="id-ref" href="#QUES-B">QUES-B</a></strong></td>
+<td><strong id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></strong></td>
 <td>Should Cursor and OpenCode receive hooks too?</td>
 <td>Deferred by the owner on 2026-11-23.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-C"><a class="id-ref" href="#QUES-C">QUES-C</a></strong></td>
+<td><strong id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></strong></td>
 <td>Before PR #17, a second install deleted the global <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> that the first install created, losing any edits. Fix the code (claim the file whenever an earlier manifest claimed it), or change <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-H">PRD-H</a>?</td>
 <td>Reproduced by the 2026-11-24 review. Fixed in walter-worker PR #17 (<code>e5bfa54</code>): the claim is carried forward.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-D"><a class="id-ref" href="#QUES-D">QUES-D</a></strong></td>
+<td><strong id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></strong></td>
 <td>Before PR #17, uninstall deleted everything in <code>~/.coworker</code> except <code>analytics/</code> and <code>backups/</code>, including API keys in <code>.env</code>, <code>coworker.yaml</code>, and the memory graph. Should the owned-directory pass be removed or narrowed so <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-J">PRD-J</a> holds?</td>
 <td>Reproduced by the 2026-11-24 review. Fixed in PR #17 (<code>e5bfa54</code>): uninstall never empties <code>~/.coworker</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-E"><a class="id-ref" href="#QUES-E">QUES-E</a></strong></td>
+<td><strong id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></strong></td>
 <td>Before PR #17, for a manifest without <code>schema_version</code>, uninstall skipped the file list but still stripped hooks and emptied <code>~/.coworker</code>. Should it stop entirely?</td>
 <td>Reproduced by the 2026-11-24 review; fixed in PR #17 (<code>e5bfa54</code>): uninstall now refuses and changes nothing.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-F"><a class="id-ref" href="#QUES-F">QUES-F</a></strong></td>
+<td><strong id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></strong></td>
 <td>One manifest serves both modes, so a project-mode install prunes the global install&#x27;s commands and mirrors. Should each mode keep its own manifest?</td>
 <td>Reproduced by the 2026-11-24 review.</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
 <tr>
-<td><strong id="QUES-G"><a class="id-ref" href="#QUES-G">QUES-G</a></strong></td>
+<td><strong id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></strong></td>
 <td>The claim list misses written paths (<code>init.md</code>, the AGENTS.md symlink, <code>.gitignore</code> lines, the OpenCode plugin entry) and claims paths this run did not write (every file in the hooks directory and every file in a skill destination). Should claims be built from the write steps instead of from globs?</td>
 <td>Found by the 2026-11-24 review.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-H"><a class="id-ref" href="#QUES-H">QUES-H</a></strong></td>
+<td><strong id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></strong></td>
 <td>Declining the the-super-lab update in <code>update.sh</code> has no effect because the installer already pulled it. Should the installer stop pulling, so the question means something?</td>
 <td>Found by the 2026-11-24 review.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-I"><a class="id-ref" href="#QUES-I">QUES-I</a></strong></td>
+<td><strong id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></strong></td>
 <td>Answering &quot;None&quot; carries forward only global commands, so project-mode commands and all OpenCode mirrors are pruned. Should the carry cover every path class step 10 and step 11 write?</td>
 <td>Reproduced by the 2026-11-24 review.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-J"><a class="id-ref" href="#QUES-J">QUES-J</a></strong></td>
+<td><strong id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></strong></td>
 <td>Install removes Stop hooks made only of capture and close even when the user added them, against <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-F">PRD-F</a>. Check the manifest?</td>
 <td><code>setup/install.sh:687-699</code> at <code>634adf1</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
-<td><strong id="QUES-K"><a class="id-ref" href="#QUES-K">QUES-K</a></strong></td>
+<td><strong id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></strong></td>
 <td>A Stop hook joining capture or close with another command is kept, so capture still runs per reply. Drop only those steps?</td>
 <td><code>setup/install.sh:690-694</code> at <code>634adf1</code>.</td>
 <td>cicidi</td>
@@ -353,7 +353,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/setup-deploy-prd.html"><span class="label">Previous</span>Setup and Deploy — PRD</a><a class="next" href="../impl-plan/setup-deploy-impl-plan.html"><span class="label">Next</span>Setup and Deploy — Implementation Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

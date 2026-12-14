@@ -108,21 +108,21 @@ Read the full session transcript and produce:
    - Include: skill name, one-line description, tool call count.
 
 3. Graph nodes — key entities this session touched (files, concepts, decisions).
-   - id format: session_<date>_<seq>::<short_label>
+   - id: a short name of your own, unique in this answer
    - type: session | decision_point | concept
    - Use past lessons (mem0) and wrong-history as reference for what to recognize.
 
 4. Graph edges — relationships discovered in this session.
    - relation: tried | pivoted_to | modifies | implements | verifies | contradicts | discusses
    - confidence: EXTRACTED (certain from transcript) | INFERRED (likely) | AMBIGUOUS (guess)
-   - Always link to corresponding Graphify code/document nodes when known.
+   - source and target: ids from session_nodes. Name the file a node is about in its related_file.
 
 Respond with JSON:
 {{
   "lessons": [{{"memory": "...", "type": "lesson|convention|preference", "topic": "...", "problem": "..."}}],
   "skill_candidates": [{{"name": "...", "description": "...", "tool_call_count": N}}],
-  "session_nodes": [{{"id": "session_20260727_001::tried_bearer_auth", "type": "decision_point", "label": "Tried bearer token auth on auth.py", "related_file": "src/auth.py"}}],
-  "session_edges": [{{"source": "session_20260727_001::tried_bearer_auth", "target": "src/auth.py::authenticate", "relation": "modifies", "confidence": "EXTRACTED"}}]
+  "session_nodes": [{{"id": "tried_bearer_auth", "type": "decision_point", "label": "Tried bearer token auth on auth.py", "related_file": "src/auth.py"}}, {{"id": "token_refresh", "type": "concept", "label": "Token refresh", "related_file": "src/auth.py"}}],
+  "session_edges": [{{"source": "tried_bearer_auth", "target": "token_refresh", "relation": "discusses", "confidence": "EXTRACTED"}}]
 }}
 """
 

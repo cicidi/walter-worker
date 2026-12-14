@@ -119,16 +119,20 @@ def graph_traverse(
     if not question.strip():
         return []
 
-    # 1. Build networkx graph for graphify scoring
-    G = _to_networkx(graph)
-
-    # 2. Score nodes + pick seeds (graphify)
-    seed_ids = _graphify_seeds(G, question)
+    # 1. Pick the starting points among the facts of sessions and among the
+    #    code apart: code outnumbers the facts, and in one list it took their places.
+    seed_ids = []
+    for provenance in ("capture", "graphify"):
+        ids = {n.id for n in graph.nodes if n.provenance == provenance}
+        if ids:
+            seed_ids += _graphify_seeds(_to_networkx(CoworkerGraph(
+                nodes=[n for n in graph.nodes if n.id in ids],
+                links=[e for e in graph.links if e.source in ids and e.target in ids])), question)
 
     if not seed_ids:
         return []
 
-    # 3. BFS from seeds (lightweight, our implementation)
+    # 2. BFS from seeds (lightweight, our implementation)
     return _bfs_from_seeds(graph, seed_ids, top_k, now)
 
 

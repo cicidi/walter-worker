@@ -4,16 +4,18 @@ Spec §5: imports Graphify's output (nodes + links) into the memory graph.
 Graphify provides the static skeleton; capture sessions add dynamic experience.
 We never modify Graphify's file — we copy relevant nodes + edges.
 
-Sync schedule (spec §5.3):
-    - On install: graphify . once, import skeleton
-    - Weekly cron: 0 3 * * 0 (Sunday 3am) re-sync
-    - On-demand: after major PRD/Spec rewrite
+Schedule: `memory sync --scan REPO` once by hand, then the weekly curator
+scans the same repository again (memory platform DSGN-I).
 """
 
 from __future__ import annotations
 
 import json
 import logging
+import os
+import subprocess
+import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 from .graph import Graph, Node, Edge
@@ -39,6 +41,65 @@ def load_graphify_output(path: Path | None = None) -> dict | None:
     except Exception as exc:
         logger.warning("Failed to read Graphify output: %s", exc)
         return None
+
+
+def scan_repo(repo: Path) -> tuple[dict, dict]:
+    """Run Graphify on what is committed in `repo`. Returns its output and where it was read from.
+
+    It reads an export in a temporary folder: nothing is written into the
+    repository, and no untracked file gets into the graph. `graphify update`
+    needs no model, and it gets no key, so nothing leaves the machine.
+    """
+    git = ["git", "-C", str(repo)]
+    commit = subprocess.run([*git, "rev-parse", "HEAD"], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+    top = subprocess.run([*git, "rev-parse", "--show-toplevel"], check=True, capture_output=True, text=True, timeout=30).stdout.strip()
+    env = {k: v for k, v in os.environ.items() if not k.endswith(("_API_KEY", "_TOKEN"))}
+    with tempfile.TemporaryDirectory(prefix="coworker-scan-") as tmp:
+        code = Path(tmp) / "code"
+        code.mkdir()
+        tar = Path(tmp) / "code.tar"
+        subprocess.run(["git", "-C", top, "archive", "-o", str(tar), commit], check=True, capture_output=True, timeout=60)
+        subprocess.run(["tar", "-xf", str(tar), "-C", str(code)], check=True, capture_output=True, timeout=60)
+        subprocess.run(["graphify", "update", "."], cwd=code, env=env, check=True, capture_output=True, timeout=300)
+        data = json.loads((code / DEFAULT_GRAPHIFY_FILE).read_text())
+    if not data.get("nodes"):
+        raise ValueError(f"Graphify found nothing in {top}")
+    return data, {"path": top, "commit": commit, "at": datetime.now(timezone.utc).isoformat()}
+
+
+def replace_skeleton(graph: Graph, graphify_data: dict, scan: dict) -> int:
+    """Make the code part equal to a full scan: what the scan no longer holds goes. Returns the nodes removed.
+
+    Facts of sessions stay. A link that is still there keeps its weight.
+    """
+    sync_graphify_skeleton(graph, graphify_data)
+    ids = {n["id"] for n in graphify_data["nodes"]}
+    ends = {(link["source"], link["target"]) for link in graphify_data.get("links", [])}
+    before = len(graph.nodes)
+    graph.nodes = [n for n in graph.nodes if n.provenance != "graphify" or n.id in ids]
+    left = {n.id for n in graph.nodes}
+    graph.links = [e for e in graph.links if e.source in left and e.target in left
+                   and (e.provenance != "graphify" or (e.source, e.target) in ends)]
+    graph.scan = scan
+    return before - len(graph.nodes)
+
+
+def rescan(repo: Path | None = None) -> dict | None:
+    """Scan `repo`, or the repository of the last scan, and save the graph. None when none was ever scanned."""
+    from .. import backup
+    from . import storage
+
+    path = repo or storage.load_graph().scan.get("path")
+    if not path:
+        return None
+    data, scan = scan_repo(Path(path))  # outside the lock: it takes seconds
+    with storage.graph_lock():
+        graph = storage.load_graph()
+        if storage.GRAPH_PATH.exists():
+            backup.snapshot([storage.GRAPH_PATH], "memory-scan")
+        removed = replace_skeleton(graph, data, scan)
+        storage.save_graph(graph)
+    return {**scan, "removed": removed, "nodes": len(graph.nodes), "links": len(graph.links)}
 
 
 def sync_graphify_skeleton(graph: Graph, graphify_data: dict) -> int:
@@ -152,7 +213,7 @@ def _infer_node_type(raw_node: dict) -> str:
     file_type = raw_node.get("file_type", raw_node.get("type", ""))
     if file_type in ("code", "py", "ts", "js", "go", "rs", "java", "rb"):
         return "code"
-    if file_type in ("document", "doc", "md", "mdx", "rst"):
+    if file_type in ("document", "doc", "md", "mdx", "rst", "rationale"):  # rationale: the text of a docstring
         return "document"
     # Heuristic: if the id contains a file extension, it's code
     node_id = raw_node.get("id", "")

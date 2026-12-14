@@ -1,8 +1,8 @@
 """Merge worker — enrich, validate, dedup, and merge pending session dumps.
 
 Spec §8.3: single-threaded merge worker triggered by the session-end hook
-(coworker memory close). Reads pending/<session>.json, enriches edges,
-validates targets, deduplicates nodes, and atomically writes graph.json.
+(coworker memory close). Reads pending/<session>.json, puts the facts under
+the session's real id, folds what is known, and atomically writes graph.json.
 """
 
 from __future__ import annotations
@@ -17,6 +17,7 @@ from .graph import Graph, Node, Edge
 from .confidence import confidence_to_score
 from .storage import (
     PENDING_DIR,
+    graph_lock,
     load_graph,
     save_graph,
     write_json_atomic,
@@ -26,87 +27,72 @@ logger = logging.getLogger(__name__)
 
 
 def process_pending(pending_path: Path | None = None) -> dict:
-    """Process a single pending session dump into graph.json.
+    """Merge one session's dump into graph.json and delete it; returns what was added.
 
-    Spec §8.3 pipeline:
-        1. Read pending/<session>.json
-        2. ENRICH: base_weight, last_traversed_at, provenance
-        3. VALIDATE: skip edges with dangling targets
-        4. DEDUP: merge similar nodes → reuse existing IDs
-        5. MERGE: append to graph.json (atomic os.replace)
-        6. DELETE: remove pending file
-
-    Returns stats dict.
+    A dump that cannot be merged goes to pending/rejected/, so that it does not
+    stop the ones after it.
     """
     pending_path = pending_path or _find_next_pending()
     if pending_path is None:
         return {"status": "no_pending", "added_nodes": 0, "added_edges": 0}
+    with graph_lock():
+        if not pending_path.exists():  # merged by another process while this one waited
+            return {"status": "no_pending", "added_nodes": 0, "added_edges": 0}
+        graph = load_graph()
+        try:
+            dump = json.loads(pending_path.read_text())
+            stats = _merge(graph, dump, dump.get("session_id") or pending_path.stem)
+        except (ValueError, KeyError, TypeError, AttributeError) as exc:
+            aside = pending_path.parent / "rejected"
+            aside.mkdir(exist_ok=True)
+            pending_path.replace(aside / pending_path.name)
+            logger.error("Set aside %s, which cannot be merged: %s", pending_path.name, exc)
+            return {"status": "error", "error": str(exc)}
+        save_graph(graph)
+        pending_path.unlink()
+    logger.info("Merged %s: %s", pending_path.name, stats)
+    return stats
 
-    # 1. Read pending dump
-    try:
-        dump = json.loads(pending_path.read_text())
-    except Exception as exc:
-        logger.error("Failed to read pending file %s: %s", pending_path, exc)
-        return {"status": "error", "error": str(exc)}
 
-    session_id = dump.get("session_id", pending_path.stem)
-    raw_nodes = dump.get("nodes", dump.get("session_nodes", []))
-    raw_edges = dump.get("edges", dump.get("session_edges", []))
-
-    # 2. Load current graph
-    graph = load_graph()
-    existing_ids = {n.id for n in graph.nodes}
-
+def _merge(graph: Graph, dump: dict, session_id: str) -> dict:
+    """Add the facts of one session to the graph. A fact that is there already is refreshed, not added again."""
     stats = {"status": "ok", "added_nodes": 0, "added_edges": 0, "graph_misses": 0, "deduped": 0}
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    at = {n.id: n.id for n in graph.nodes}  # an id in the dump -> the node that stands for it
 
-    # Collect IDs that will exist after this merge (existing + new from this session)
-    new_node_ids: set[str] = set()
-
-    # 2a. ENRICH + DEDUP nodes
-    new_nodes: list[Node] = []
-    for raw_node in raw_nodes:
-        node = _enrich_node(raw_node, session_id, now)
-        deduped_id = _dedup_and_merge(graph, node)
-        if deduped_id != node.id:
-            stats["deduped"] += 1
-            new_node_ids.add(deduped_id)
+    for raw in dump.get("nodes", dump.get("session_nodes", [])):
+        said = raw.get("id") or raw.get("label") or "unknown"
+        node = _enrich_node({**raw, "id": _own_id(said, raw.get("type"), session_id)}, session_id, now)
+        known = node.id in at
+        at[said] = at[node.id] = kept = node.id if known else _dedup_and_merge(graph, node)
+        if kept == node.id and not known:
+            graph.nodes.append(node)
+            stats["added_nodes"] += 1
         else:
-            new_nodes.append(node)
-            new_node_ids.add(node.id)
+            stats["deduped"] += 1
 
-    # 2b. ENRICH + VALIDATE edges
-    valid_target_ids = existing_ids | new_node_ids
-    new_edges: list[Edge] = []
-    for raw_edge in raw_edges:
-        edge = _enrich_edge(raw_edge, session_id, now)
-        # Validate target exists (spec §4.2 review #8)
-        if edge.target not in valid_target_ids:
-            logger.debug("graph_miss: edge %s → %s (target not in graph)", edge.source, edge.target)
+    links = {(e.source, e.target, e.relation): e for e in graph.links}
+    for raw in dump.get("edges", dump.get("session_edges", [])):
+        edge = _enrich_edge(raw, session_id, now)
+        edge.source, edge.target = at.get(edge.source), at.get(edge.target)
+        if not edge.source or not edge.target or edge.source == edge.target:
             stats["graph_misses"] += 1
             continue
-        new_edges.append(edge)
-
-    # 3. Append to graph
-    for node in new_nodes:
-        graph.nodes.append(node)
-        stats["added_nodes"] += 1
-    for edge in new_edges:
+        there = links.get((edge.source, edge.target, edge.relation))
+        if there:
+            there.last_traversed_at = now
+            there.base_weight = max(there.base_weight, edge.base_weight)
+            continue
+        links[(edge.source, edge.target, edge.relation)] = edge
         graph.links.append(edge)
         stats["added_edges"] += 1
-
-    # 4. Atomic write
-    save_graph(graph)
-
-    # 5. Remove pending file
-    try:
-        pending_path.unlink()
-    except Exception as exc:
-        logger.warning("Failed to delete pending file %s: %s", pending_path, exc)
-
-    logger.info("Merge worker: +%d nodes, +%d edges, %d deduped, %d misses for session %s",
-                 stats["added_nodes"], stats["added_edges"], stats["deduped"], stats["graph_misses"], session_id)
     return stats
+
+
+def _own_id(said: str, kind: str | None, session_id: str) -> str:
+    """The id under the real session. The model does not know the session's id and used to make one up,
+    so facts of different sessions shared an id and none led back to its session."""
+    return session_id if kind == "session" else f"{session_id}::{said.rsplit('::', 1)[-1]}"
 
 
 def process_all_pending() -> dict:
@@ -141,7 +127,7 @@ def _enrich_node(raw_node: dict, session_id: str, now: str) -> Node:
         related_file=raw_node.get("related_file"),
         last_seen=now,
         session_count=1,
-        metadata=raw_node.get("metadata", {}),
+        metadata={**(raw_node.get("metadata") or {}), "sessions": [session_id]},
     )
 
 
@@ -177,6 +163,8 @@ def _dedup_and_merge(graph: Graph, new_node: Node) -> str:
 
     _similarity is pinned to difflib.SequenceMatcher (spec §4.3 review #7).
     """
+    if new_node.type == "session":  # two sessions are two, however alike their labels
+        return new_node.id
     for existing in graph.nodes:
         if existing.type != new_node.type:
             continue
@@ -187,6 +175,8 @@ def _dedup_and_merge(graph: Graph, new_node: Node) -> str:
             # Merge: increment count, update timestamp
             existing.session_count = existing.session_count + 1
             existing.last_seen = new_node.last_seen
+            sessions = existing.metadata.setdefault("sessions", [])
+            sessions.extend(s for s in new_node.metadata.get("sessions", []) if s not in sessions)
             return existing.id
     return new_node.id
 

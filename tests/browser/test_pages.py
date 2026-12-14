@@ -928,9 +928,11 @@ def put_graph(board):
         return {"source": source, "target": target, "relation": relation, "base_weight": weight,
                 "confidence": "INFERRED", "confidence_score": weight, "provenance": "capture", "source_file": "s"}
 
-    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0", "nodes": [
+    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0",
+        "scan": {"path": "/home/u/shop", "commit": "abc1234def", "at": "2026-12-01T12:00:00+00:00"}, "nodes": [
         {"id": "a", "type": "code", "provenance": "graphify", "label": "<img src=x onerror='window.broken=1'> pay.py", "source_file": "src/pay.py"},
-        {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session"},
+        {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session",
+         "metadata": {"sessions": ["alpha-1"]}},
         {"id": "c", "type": "decision_point", "provenance": "capture", "label": "Refund twice"}],
         "links": [link("b", "a", "modifies", 0.9), link("b", "c", "discusses", 0.1)]}))
 
@@ -943,6 +945,7 @@ def test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to(page, boa
     graph = page.locator("iframe.graph").content_frame
     expect(graph.locator("#legend")).to_contain_text("3 points, 1 links")
     expect(graph.locator("#legend")).to_contain_text("Decisions 1")
+    expect(graph.locator("#legend")).to_contain_text("Code as of 12/1/2026, shop at abc1234")
     frame = next(f for f in page.frames if f.url.endswith("/graph.html"))
     frame.wait_for_function("steps >= STEPS")
     canvas = graph.locator("canvas")
@@ -963,6 +966,8 @@ def test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to(page, boa
     canvas.click(position={"x": at[0], "y": at[1]})
     expect(graph.locator("#panel h2")).to_have_text("The refund session")
     expect(graph.locator("#panel button")).to_have_count(1)
+    page.get_by_role("button", name="From the session alpha-1").click()
+    expect(page.locator("#main .prompt-list").first).to_contain_text("Fix the login bug")
     graph.get_by_label("Show 1 links that faded with time").check()
     expect(graph.locator("#panel button")).to_have_count(2)
     graph.get_by_role("button", name="pay.py").click()

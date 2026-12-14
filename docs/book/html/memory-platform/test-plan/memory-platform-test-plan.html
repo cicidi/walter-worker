@@ -49,14 +49,14 @@
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a></td>
-<td>Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump</td>
-<td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestNodeDedup</code>, <code>TestEdgeEnrichment</code>, <code>TestAtomicWrite</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_named_session_processes_only_that_dump</code></td>
+<td>Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump. Facts lie under their real session, edges of a folded node are kept, a repeated fact is there once, a bad dump stops nothing, and sessions that end together lose nothing</td>
+<td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestFactsKeepTheirSession</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestNodeDedup</code>, <code>TestEdgeEnrichment</code>, <code>TestAtomicWrite</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_named_session_processes_only_that_dump</code></td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td>Queries respect the budget and the minimum score, and vector search works without a graph</td>
-<td><a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
+<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts</td>
+<td><a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -91,8 +91,8 @@
 <tr>
 <td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-I">PRD-I</a></td>
-<td><code>init</code> refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights</td>
-<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_refuses_to_overwrite_a_populated_graph</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestGraphifySync</code>, <code>TestGraphifyEdgeCases</code></td>
+<td><code>init</code> refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository</td>
+<td><a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestScan</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_refuses_to_overwrite_a_populated_graph</code>; <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> <code>TestGraphifySync</code>, <code>TestGraphifyEdgeCases</code></td>
 </tr>
 <tr>
 <td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
@@ -101,7 +101,7 @@
 <td><a href="../../../../../tests/python/test_wrong_history.py"><code>tests/python/test_wrong_history.py</code></a> <code>test_the_continuation_is_kept</code></td>
 </tr>
 </tbody></table></div>
-<p>Not covered today: a dump with invalid values (<a class="id-ref" href="../design/memory-platform-design.html#QUES-A">QUES-A</a>), concurrent merges (<a class="id-ref" href="../design/memory-platform-design.html#QUES-B">QUES-B</a>), a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: edges of a folded node (<a class="id-ref" href="../design/memory-platform-design.html#QUES-J">QUES-J</a>), a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
+<p>Not covered today: a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> and <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a> first, because the stores underlie everything else. Then capture, curator, injection, safety, and knowledge tests, then the memory classes in <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -182,6 +182,16 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-A">TST-A</a>: sessions of scripts and trials</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-B">TST-B</a> covers the facts of <a class="id-ref" href="../design/memory-platform-design.html#DSGN-B">DSGN-B</a></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-C">TST-C</a> and <a class="id-ref" href="#TST-I">TST-I</a>: own starting points, the scan</td>
 </tr>
 </tbody></table></div>
       </div>

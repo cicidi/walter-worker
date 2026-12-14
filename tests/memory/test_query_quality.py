@@ -384,6 +384,13 @@ class TestGraphTraverseEdgeCases:
         assert graph_traverse(graph, "") == []
         assert graph_traverse(graph, "   ") == []
 
+    def test_code_does_not_take_the_places_of_the_facts(self):
+        """A full scan doubled the code, and the facts of sessions fell out of the answers."""
+        code = [Node(id=f"c{i}", type="code", provenance="graphify", label="refund") for i in range(20)]
+        fact = Node(id="s1::a", type="decision_point", provenance="capture", label="The refund is paid out once, after review")
+        found = {r["node_id"] for r in graph_traverse(Graph(nodes=[*code, fact]), "refund")}
+        assert "s1::a" in found and found & {n.id for n in code}
+
     def test_no_seeds_returns_empty(self):
         with patch("coworker.memory.query._graphify_seeds", return_value=[]):
             result = graph_traverse(_make_test_graph(5), "xyzabc123_nonexistent")

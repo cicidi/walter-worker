@@ -56,19 +56,21 @@
 <p>These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a>, except for the silent setup failures (<a class="id-ref" href="#QUES-K">QUES-K</a>) and the runs that end in an error (<a class="id-ref" href="#QUES-O">QUES-O</a>).</p>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Merging into the graph</h4>
 <p><code>coworker memory close [SESSION_ID]</code> runs right after capture, in the same detached shell (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). It runs with no id, so it merges every pending dump. That includes the dump capture just wrote, because the shell starts <code>close</code> after capture has returned (<code>on-session-end.sh:15</code> at <code>634adf1</code>). An unknown session id is an error with exit status 1.</p>
-<p>For each dump, the merge takes these steps in order:</p>
+<p>For each dump, the merge takes these steps in order, holding a lock from reading the graph to saving it:</p>
 <ul>
-<li>It marks the new nodes and edges as captured now.</li>
-<li>It folds each new node into an existing node when both have the same type, the same related file (when both have one), and labels more than 70% alike. Folding means the new node is dropped and the existing node&#x27;s session count goes up by one.</li>
+<li>It puts each new node under the real session: <code>&lt;session id&gt;::&lt;name&gt;</code>, and a node of the type session under the session&#x27;s id itself. The model does not know the session&#x27;s id. Until 2026-12-14 the prompt showed it an invented one, and the merge took the ids as the model wrote them: 2,486 nodes lay under 32 invented ids, and none led back to its session.</li>
+<li>It marks the new nodes and edges as captured now, and keeps the session in the node&#x27;s <code>metadata.sessions</code>.</li>
+<li>It folds each new node into an existing node when both have the same type, the same related file (when both have one), and labels more than 70% alike. Folding means the new node is dropped, and the existing node&#x27;s session count goes up by one and its list of sessions gets the new one. Nodes of the type session are never folded.</li>
 <li>It gives each new edge a starting weight from its confidence: 0.9 for extracted, 0.7 for inferred, 0.5 for ambiguous, and 0.2 for weak.</li>
-<li>It drops each edge whose target node does not exist.</li>
-<li>It appends the remaining nodes and edges, saves the graph atomically, and deletes the dump.</li>
+<li>It leads the edges of a folded node to the node that stays, and drops each edge with an end that does not exist or with two equal ends.</li>
+<li>An edge that is there already, with the same ends and relation, is refreshed: its traversal time becomes now, and the higher weight stays.</li>
+<li>It appends the rest, saves the graph atomically, and deletes the dump.</li>
 </ul>
-<p>Folding does not redirect the dump&#x27;s edges to the surviving node. An edge that points at a folded node is dropped as a miss. An edge that starts from a folded node is appended with a source id that no node has, so no query can reach it. This loses graph facts and breaks <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a>&#x27;s folding rule (<a class="id-ref" href="#QUES-J">QUES-J</a>). Edges are never folded together, so repeated facts add duplicate edges (<a class="id-ref" href="#QUES-H">QUES-H</a>). Since <code>close</code> runs once per session, a session&#x27;s facts are merged once (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>).</p>
-<p>Two more gaps break <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a>. A dump with a node type, relation, or confidence value outside the allowed lists raises an error that nothing catches; the dump is never deleted, and because dumps are processed in sorted order, every later <code>close</code> fails on it (<a class="id-ref" href="#QUES-A">QUES-A</a>). There is no lock around reading, changing, and saving the graph, so two merges at once can lose updates (<a class="id-ref" href="#QUES-B">QUES-B</a>). A damaged <code>graph.json</code> makes every graph command fail with a traceback (<a class="id-ref" href="#QUES-C">QUES-C</a>).</p>
+<p>A dump that is not valid JSON, or holds a node type, relation, or confidence value outside the allowed lists, is moved to <code>pending/rejected/</code>, and the next one follows. A damaged <code>graph.json</code> makes every graph command fail with a traceback (<a class="id-ref" href="#QUES-C">QUES-C</a>). These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a>.</p>
+<p>No fact of a session is linked to the code: the model is asked to name a file in <code>related_file</code>, and nothing connects that name to the node Graphify made for the file. On 2026-12-14, 0 of 1,345 captured edges reached a Graphify node. This is intended (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a>).</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Edge decay and queries</h4>
 <p>An edge&#x27;s effective weight is its starting weight for the first 20 days after its traversal time, and then it shrinks by 1% per day. Weights of 0.5 and above are normal, 0.3 to 0.5 are stale, and below 0.3 are suppressed. The weight is computed when read and never stored. A merge sets an edge&#x27;s traversal time to the moment of the merge, and queries never update it. So for an edge added by capture, decay counts from when the edge was merged. Edges imported from Graphify have no traversal time, so they never decay.</p>
-<p><code>memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]</code> first picks up to five starting nodes. It uses Graphify&#x27;s scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. <code>memory search QUERY [--project] [--limit 10]</code> searches the vector store only and is an error with exit status 1 when mem0 is unavailable. Searching updates each hit&#x27;s use count. These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a>.</p>
+<p><code>memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]</code> first picks up to five starting nodes among the facts of sessions, and up to five among the code and documents (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a>). Until 2026-12-14 both shared one list of five, and the code, which has more nodes, took most of it: with the 96 questions asked so far, 65 answers held a fact, and 92 do now. It uses Graphify&#x27;s scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. <code>memory search QUERY [--project] [--limit 10]</code> searches the vector store only and is an error with exit status 1 when mem0 is unavailable. Searching updates each hit&#x27;s use count. These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a>.</p>
 <h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Curator</h4>
 <p><code>on-stop.sh</code> runs <code>coworker memory curate --if-due</code> at every stop, discarding its output. The curator is due when the stamp file <code>~/.coworker/memory/.curator_last_run</code> is missing, unreadable, or at least seven days old. Each step catches its own errors:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -98,6 +100,10 @@
 <tr>
 <td>Score</td>
 <td>Each memory gets a score from its use count and recency</td>
+</tr>
+<tr>
+<td>Scan the code</td>
+<td>The repository of the last <code>memory sync --scan</code> is scanned again (<a class="id-ref" href="#DSGN-I">DSGN-I</a>). A failure is logged and does not block the stamp</td>
 </tr>
 </tbody></table></div>
 <p>After a run, the stamp is written only when no step reported an error. Only three steps can report one: pruning session folders, writing the export, and expiring pending skills. The steps that use mem0 (mark stale, archive, and score) catch mem0 errors themselves, and listing memories returns an empty list on an error. So a mem0 failure during a run never blocks the stamp, and the next run comes seven days later. In that case the export also overwrites <code>MEMORY.md</code> with a file that lists no memories (<a class="id-ref" href="#QUES-M">QUES-M</a>).</p>
@@ -145,7 +151,9 @@
 </tbody></table></div>
 <p>Embeddings, the vector store, the graph, dumps, staged skills, the audit log, <code>MEMORY.md</code>, and <code>CLAUDE.local.md</code> stay local. mem0 telemetry is off. Keys come only from the process environment; no code reads <code>~/.coworker/.env</code>, although the installer tells users to put keys there (<a class="id-ref" href="#QUES-D">QUES-D</a>). There is no command to delete a memory (<a class="id-ref" href="#QUES-D">QUES-D</a>). <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> is not met.</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Graph from Graphify, and wrong-history entries</h4>
-<p><code>memory init [--graphify-dir] [--force]</code> builds the graph from Graphify&#x27;s output. Without <code>--graphify-dir</code>, it reads <code>graphify-out/graph.json</code> under the current folder. It refuses, with exit status 0, when the graph already has nodes, unless <code>--force</code> is given. With <code>--force</code>, the old graph is first copied under <code>~/.coworker/backups/&lt;timestamp&gt;-memory-init/</code>. When no Graphify output is found, <code>init</code> saves an empty graph and prints success. With <code>--force</code> on a populated graph, that replaces the graph with an empty one after the backup (<a class="id-ref" href="#QUES-N">QUES-N</a>). <code>memory sync</code> merges Graphify&#x27;s nodes and edges into the existing graph and keeps existing edges as they are. Without Graphify output, it prints a note and exits 0. Edges imported by either command never decay (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-I">PRD-I</a>.</p>
+<p><code>memory init [--graphify-dir] [--force]</code> builds the graph from Graphify&#x27;s output. Without <code>--graphify-dir</code>, it reads <code>graphify-out/graph.json</code> under the current folder. It refuses, with exit status 0, when the graph already has nodes, unless <code>--force</code> is given. With <code>--force</code>, the old graph is first copied under <code>~/.coworker/backups/&lt;timestamp&gt;-memory-init/</code>. When no Graphify output is found, <code>init</code> saves an empty graph and prints success. With <code>--force</code> on a populated graph, that replaces the graph with an empty one after the backup (<a class="id-ref" href="#QUES-N">QUES-N</a>).</p>
+<p><code>memory sync --scan REPO</code> exports what is committed in the repository to a temporary folder, runs <code>graphify update</code> there, and puts the result in place of the code part: nodes and edges the scan no longer holds are removed, facts of sessions stay, and an edge that is still there keeps its weight. Nothing is written into the repository, untracked files are not read, and Graphify gets no key, so no model is asked. The old graph is copied to the backups first; a failed scan changes nothing and exits 1. The graph keeps the path, the commit, and the time under <code>scan</code>, and the curator scans the same path every seven days. Before the first <code>--scan</code> the weekly step does nothing. The graph holds the code of one repository. The text of a docstring becomes a document node.</p>
+<p><code>memory sync</code> without <code>--scan</code> merges Graphify&#x27;s nodes and edges into the existing graph and keeps existing edges as they are. Without Graphify output, it prints a note and exits 0. Edges imported by either command never decay (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-I">PRD-I</a>.</p>
 <p><code>memory wrong-history record --summary --rule [...]</code> writes an entry and rebuilds <code>INDEX.md</code>, and <code>index</code> only rebuilds. A missing summary or rule prints an error and exits 0. Recording the same summary twice on one day keeps the first entry file unchanged and still prints &quot;Created&quot;. Both commands use the folder <code>docs/features/self-evolving-agent/wrong-history/</code> relative to the current folder. Run in any other folder, they create that folder tree there (<a class="id-ref" href="#QUES-F">QUES-F</a>). These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-J">PRD-J</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -161,7 +169,7 @@
 <tr>
 <td>What to do with a dump that cannot be merged</td>
 <td>人决定</td>
-<td><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td><a class="id-ref" href="#QUES-A">QUES-A</a>: built on 2026-12-14 as <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-B">PRD-B</a> says, set aside; the owner has not confirmed it</td>
 </tr>
 <tr>
 <td>Whether transcripts may be sent to an outside provider at all, and which</td>
@@ -181,7 +189,7 @@
 <tr>
 <td>What should happen to the edges of a folded node</td>
 <td>人决定</td>
-<td><a class="id-ref" href="#QUES-J">QUES-J</a></td>
+<td><a class="id-ref" href="#QUES-J">QUES-J</a>: built on 2026-12-14, led to the node that stays; the owner has not confirmed it</td>
 </tr>
 </tbody></table></div>
 <h3 id="testing-decisions">Testing Decisions</h3>
@@ -201,11 +209,11 @@
 </tr></thead><tbody>
 <tr>
 <td>A bad dump blocks every later merge</td>
-<td>Not mitigated today (<a class="id-ref" href="#QUES-A">QUES-A</a>)</td>
+<td>The dump is moved to <code>pending/rejected/</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
 </tr>
 <tr>
 <td>Concurrent merges lose updates</td>
-<td>Atomic writes prevent damaged files but not lost updates (<a class="id-ref" href="#QUES-B">QUES-B</a>)</td>
+<td>A lock from reading to saving, and atomic writes (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
 </tr>
 <tr>
 <td>Secrets in transcripts reach a provider</td>
@@ -229,7 +237,7 @@
 </tr>
 <tr>
 <td>A folded node leaves edges dropped or pointing at no node</td>
-<td>Not mitigated (<a class="id-ref" href="#QUES-J">QUES-J</a>)</td>
+<td>The edges go to the node that stays (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -243,16 +251,16 @@
 <tr>
 <td><strong id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></strong></td>
 <td>A pending dump with a value outside the allowed types makes <code>close</code> fail, is never deleted, and blocks every later merge. Move such dumps aside and continue?</td>
-<td>Found in the code at <code>a0f4ce0</code>; no test covers it.</td>
+<td>Built 2026-12-14, for the owner to confirm: set aside in <code>pending/rejected/</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). Found in the code at <code>a0f4ce0</code>; no test covers it.</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
 <tr>
 <td><strong id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></strong></td>
 <td>Graph read, change, and save have no lock, so two merges at once lose updates. Add a lock?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Closed 2026-12-14: a lock is held from reading to saving (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). Found in the code at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></strong></td>
@@ -292,7 +300,7 @@
 <tr>
 <td><strong id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></strong></td>
 <td>Repeated facts add duplicate edges, so the graph grows without bound. Fold duplicate edges?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Closed 2026-12-14: a repeated edge is refreshed, not added (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). Found in the code at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -306,7 +314,7 @@
 <tr>
 <td><strong id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></strong></td>
 <td>When the merge folds a new node into an existing one, it does not redirect the dump&#x27;s edges. Edges into the folded node are dropped, and edges out of it point at a node that does not exist. Redirect them to the surviving node?</td>
-<td>Found in the code at <code>a0f4ce0</code> and reproduced with a temporary home folder on 2026-11-24; no test covers it.</td>
+<td>Built 2026-12-14, for the owner to confirm: the edges go to the surviving node (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). Found in the code at <code>a0f4ce0</code> and reproduced with a temporary home folder on 2026-11-24; no test covers it.</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
@@ -349,6 +357,13 @@
 <td><strong id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></strong></td>
 <td><code>memory refresh</code> overwrites <code>~/CLAUDE.local.md</code>, and the curator overwrites <code>MEMORY.md</code>, without the backup the parent&#x27;s second shared rule requires. Add the backup?</td>
 <td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td><strong id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></strong></td>
+<td>The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its <code>related_file</code>? The graph holds the code of one repository and the facts of all projects, so a name such as <code>src/app.py</code> needs the project of the session to be told apart.</td>
+<td>Answered 2026-07-28: no link (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a>). Counted in <code>graph.json</code> on 2026-12-14: 2,170 of 2,486 facts name a file.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -438,6 +453,16 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: capture leaves out sessions of scripts and trials</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: facts lie under their real session, edges of folded nodes are kept; <a class="id-ref" href="#QUES-B">QUES-B</a> and H closed; <a class="id-ref" href="#QUES-A">QUES-A</a> and J built and waiting for the owner; <a class="id-ref" href="#QUES-R">QUES-R</a> added</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: facts and code get their own starting points; <a class="id-ref" href="#DSGN-D">DSGN-D</a> and <a class="id-ref" href="#DSGN-I">DSGN-I</a>: the weekly scan; <a class="id-ref" href="#QUES-R">QUES-R</a> answered by <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-I">ARD-I</a></td>
 </tr>
 </tbody></table></div>
       </div>

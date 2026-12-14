@@ -47,7 +47,7 @@ As a privacy-conscious developer, I want to know which content goes to which pro
 | **PRD-F** | Candidate skills are staged for human approval, at most three per day, and never promoted without approval. |
 | **PRD-G** | `knowledge summarize` and `knowledge analyze` turn recorded sessions into summaries and knowledge cards in the analytics database. |
 | **PRD-H** | Keys are read from the environment or from `~/.coworker/.env`. The user can delete stored memories. |
-| **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. |
+| **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph. |
 | **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` rebuilds only. |
 
 ## Out of Scope
@@ -66,3 +66,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the graph pipeline added, the false write-safety and audit claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the per-turn capture gap noted, parent PRD and glossary linked, long sentences split (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | Overview: capture runs once per session (ARD-H) |
+| 0.5 | 2026-12-14 | PRD-I: the weekly scan |

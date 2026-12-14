@@ -169,6 +169,15 @@ def run_curator(mem0_client, skills_dir: str | None = None, export_path: str | N
     except Exception as exc:
         stats["errors"].append(f"score: {exc}")
 
+    # 6. Read the code part of the graph again, from the repository that
+    #    `memory sync --scan` named. A failure is only logged: as an error it
+    #    would block the stamp, and every reply would then scan again.
+    try:
+        from coworker.memory.graphify_sync import rescan
+        stats["code_scanned"] = bool(rescan())
+    except Exception as exc:
+        logger.warning("code scan failed, the graph is unchanged: %s", exc)
+
     logger.info("Curator run complete: %s", stats)
     return stats
 
