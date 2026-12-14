@@ -206,6 +206,10 @@ def test_each_file_is_a_tile_of_its_own_look(page, board):
 
 def test_each_tile_opens_the_file_on_the_disk(page, board):
     """The Markdown file itself, also for the rule files and before any page is built (DSGN-CR)."""
+    for n in range(12):  # many parts, and a wide table, do not make the page wider than the window
+        (board.repo / f"docs/features/search/prd/search-prd-part-{n}.md").write_text("# Part\n")
+    prd = board.repo / "docs/features/search/prd/search-prd.md"
+    prd.write_text("# PRD\n\n" + "| a-long-column-name " * 40 + "|\n" + "|---" * 40 + "|\n")
     shutil.rmtree(board.repo / "docs/book")
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
@@ -218,6 +222,7 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
         expect(opened.value.locator("header code")).to_have_text(path)
         first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
         expect(opened.value.locator("h1")).to_have_text(first.lstrip("# "))
+        assert opened.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
         opened.value.close()
 
 

@@ -25,7 +25,7 @@ PAGE = """<!DOCTYPE html>
 body {{ margin: 0; background: #0b2034; color: #eef3f8; font: 15px/1.6 Inter, "Segoe UI", system-ui, "Noto Sans", "Noto Sans CJK SC", sans-serif; }}
 header {{ position: sticky; top: 0; padding: .7rem 1.5rem; background: #102d46; border-bottom: 1px solid #2d5b86; }}
 header code {{ color: #f2c94c; user-select: all; overflow-wrap: anywhere; background: none; padding: 0; }}
-nav {{ margin-top: .25rem; font-size: .9rem; }} nav a, nav b {{ margin-right: 1rem; white-space: nowrap; }}
+nav {{ display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .25rem; font-size: .9rem; }}
 main {{ max-width: 62rem; padding: 1rem 1.5rem 4rem; overflow-wrap: anywhere; }}
 h1, h2, h3, h4 {{ line-height: 1.3; margin: 1.8em 0 .5em; scroll-margin-top: 5rem; }} h1 {{ margin-top: .5em; }}
 h2 {{ border-bottom: 1px solid #1c3f5f; padding-bottom: .2em; }}
