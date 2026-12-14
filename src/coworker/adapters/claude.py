@@ -560,6 +560,10 @@ def _build_feature_block(config: FeatureConfig) -> str:
     start = f"<!-- FEATURE:{config.name} START -->"
     end = f"<!-- FEATURE:{config.name} END -->"
     lines = [start, f"## Active Feature: {config.name}", ""]
+    if config.tracker_issue:
+        # Inside the block, so it changes with the feature.
+        lines.append(f"Tracker issue: {config.tracker_issue}")
+        lines.append("")
     if config.description:
         lines.append(f"> {config.description}")
         lines.append("")

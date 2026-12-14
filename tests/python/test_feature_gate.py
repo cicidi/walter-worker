@@ -1,0 +1,123 @@
+"""The gate that refuses an edit in a checkout with no feature (SDD ARD-DB), run as the hook runs it."""
+import json
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+GATE = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/feature_gate.py"
+BLOCK = "<!-- FEATURE:{0} START -->\n## Active Feature: {0}\n<!-- FEATURE:{0} END -->\n"
+
+
+@pytest.fixture
+def box(tmp_path):
+    home = tmp_path / "home"
+    repo = home / "project" / "app"
+    repo.mkdir(parents=True)
+    git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    tools = tmp_path / "bin"
+    tools.mkdir()
+    # `feature activate F -p DIR` writes the block; `handoff show` prints a line.
+    (tools / "coworker").write_text(
+        '#!/usr/bin/env bash\n'
+        'if [[ "$1 $2" == "feature activate" ]]; then\n'
+        '  printf "<!-- FEATURE:%s START -->\\n<!-- FEATURE:%s END -->\\n" "$3" "$3" > "$5/CLAUDE.local.md"\n'
+        'else echo "HANDOFF $3"; fi\n')
+    (tools / "coworker").chmod(0o755)
+
+    class Box:
+        pass
+
+    b = Box()
+    b.home, b.repo, b.tmp = home, repo, tmp_path
+
+    def call(tool, session="s1", cwd=None, env=None, **more):
+        args = {k: more.pop(k) for k in ("file_path", "command", "notebook_path") if k in more}
+        payload = {"session_id": session, "cwd": str(cwd or home), "tool_name": tool,
+                   "tool_input": {k: str(v) for k, v in args.items()}, "transcript_path": "/t.jsonl", **more}
+        r = subprocess.run([sys.executable, str(GATE)], input=json.dumps(payload), capture_output=True, text=True,
+                           env={"HOME": str(home), "PATH": f"{tools}:{os.environ['PATH']}", **(env or {})})
+        assert r.returncode == 0 and not r.stderr
+        return json.loads(r.stdout)["hookSpecificOutput"] if r.stdout else {}
+
+    b.call = call
+    b.log = lambda s="s1": [json.loads(x) for x in
+                            (home / f".coworker/analytics/sessions/{s}/edits.jsonl").read_text().splitlines()]
+    return b
+
+
+def denied(reply):
+    return reply.get("permissionDecision") == "deny"
+
+
+def test_an_edit_without_a_feature_is_refused_and_the_same_edit_passes_after(box):
+    edit = dict(file_path=box.repo / "new" / "a.py")
+    reply = box.call("Write", **edit)
+    assert denied(reply)
+    assert f"coworker feature activate <name> -p {box.repo}" in reply["permissionDecisionReason"]
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    reply = box.call("Write", **edit)
+    assert not denied(reply) and "belongs to the feature pay" in reply["additionalContext"]
+    # The start folder had no feature, so the handoff comes with the first edit.
+    assert "HANDOFF pay" in reply["additionalContext"]
+    assert box.call("Write", **edit) == {}, "the note comes once for a checkout"
+    assert [r["feature"] for r in box.log()] == ["pay", "pay"]
+
+
+@pytest.mark.parametrize("text", ["", "# notes\n", BLOCK.format("a") + BLOCK.format("b")])
+def test_only_exactly_one_block_counts(box, text):
+    (box.repo / "CLAUDE.local.md").write_text(text)
+    assert denied(box.call("Edit", file_path=box.repo / "a.py"))
+
+
+def test_what_is_let_through(box):
+    assert box.call("Write", file_path=box.repo / "CLAUDE.local.md") == {}
+    assert box.call("Write", file_path="/tmp/x.py") == {}
+    assert box.call("Edit", file_path=box.home / ".claude/CLAUDE.md") == {}
+    assert box.call("Edit", file_path=box.home / "notes/a.md") == {}, "no repo and not in the catalog"
+    assert box.call("Read", file_path=box.repo / "a.py") == {}
+    assert box.call("Bash", command="git log --grep commit", cwd=box.repo) == {}
+    assert box.call("Edit", file_path=box.repo / "a.py", env={"COWORKER_FEATURE_GATE": "off"}) == {}
+
+
+@pytest.mark.parametrize("command", [
+    "git commit -m x", "cd {repo} && git add a && git commit -m x", "git -C {repo} commit -m x",
+    'git -C "{repo}" -c user.name=x commit', "cd {repo}; npm test && git commit -am x"])
+def test_a_commit_is_checked_where_it_runs(box, command):
+    cwd = box.repo if "{repo}" not in command else box.home
+    assert denied(box.call("Bash", command=command.format(repo=box.repo), cwd=cwd))
+
+
+def test_a_catalog_project_that_is_no_repo_is_checked(box):
+    photos = box.home / "project" / "photos"
+    photos.mkdir()
+    (box.home / ".coworker").mkdir()
+    (box.home / ".coworker/project.yaml").write_text(f"projects:\n- name: photos\n  local_path: {photos}\n")
+    assert denied(box.call("Write", file_path=photos / "sub/a.md"))
+
+
+def test_a_new_worktree_takes_the_feature_the_session_used_in_that_repo(box):
+    tree = box.home / "project" / "app-fix"
+    subprocess.run(["git", "-C", str(box.repo), "worktree", "add", "-q", str(tree)], check=True)
+    assert denied(box.call("Edit", file_path=tree / "a.py")), "nothing known yet: ask"
+    (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
+    box.call("Edit", file_path=box.repo / "a.py")
+    reply = box.call("Edit", file_path=tree / "a.py")
+    assert "the hook filled in" in reply["additionalContext"] and "pay" in reply["additionalContext"]
+    assert "FEATURE:pay" in (tree / "CLAUDE.local.md").read_text()
+    (tree / "CLAUDE.local.md").unlink()
+    assert denied(box.call("Edit", session="other", file_path=tree / "a.py")), "another session knows nothing"
+
+
+def test_a_subagent_is_told_to_report_not_to_ask(box):
+    reply = box.call("Edit", file_path=box.repo / "a.py", agent_id="a1")
+    assert denied(reply) and "You are a subagent" in reply["permissionDecisionReason"]
+
+
+def test_a_broken_payload_lets_the_call_through(box):
+    r = subprocess.run([sys.executable, str(GATE)], input="{", capture_output=True, text=True)
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", "")

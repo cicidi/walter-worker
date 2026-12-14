@@ -57,3 +57,11 @@ _wait_calls() {
   sleep 0.2
   [ -z "$(ls "$TMPDIR")" ]
 }
+
+@test "writes the owed handoff after the summary, with the same payload" {
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  _wait_calls 2
+  for _ in $(seq 50); do [[ -s "$HOME/.coworker/logs/handoff.log" || $(wc -l < "$TEST_TMP/calls") -ge 3 ]] && break; sleep 0.1; done
+  run cat "$TEST_TMP/calls"
+  [ "${lines[2]}" = 'handoff auto {"session_id":"s1"}' ]
+}
