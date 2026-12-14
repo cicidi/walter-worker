@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="analytics-dashboard--decision-history">Analytics Dashboard — Decision History</h2>
 <p>Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.</p>
-<p><a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CA">ARD-CA</a> to <a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CG">ARD-CG</a> are in the part <a href="analytics-dashboard-decision-history-03-live-sessions.html">live sessions</a>.</p>
+<p><a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CA">ARD-CA</a> to <a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CI">ARD-CI</a> are in the part <a href="analytics-dashboard-decision-history-03-live-sessions.html">live sessions</a>.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -41,67 +41,72 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-M">ARD-M</a></strong></td>
+<td><a class="id-ref" href="#ARD-M">ARD-M</a></td>
 <td>2026-12-12</td>
 <td>A summary also offers any method in the session worth keeping as a skill, as a question the user can accept or ignore.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-L">ARD-L</a></strong></td>
+<td><a class="id-ref" href="#ARD-L">ARD-L</a></td>
 <td>2026-12-12</td>
 <td>The outcome summary is one paragraph of 100 to 200 characters.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-K">ARD-K</a></strong></td>
+<td><a class="id-ref" href="#ARD-K">ARD-K</a></td>
 <td>2026-12-12</td>
 <td>A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-J">ARD-J</a></strong></td>
+<td><a class="id-ref" href="#ARD-J">ARD-J</a></td>
 <td>2026-12-12</td>
 <td>Each session shows a live state: working, waiting, or idle.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-I">ARD-I</a></strong></td>
+<td><a class="id-ref" href="#ARD-I">ARD-I</a></td>
 <td>2026-12-12</td>
 <td>Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-H">ARD-H</a></strong></td>
+<td><a class="id-ref" href="#ARD-H">ARD-H</a></td>
 <td>2026-12-12</td>
 <td>A session&#x27;s summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-G">ARD-G</a></strong></td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
 <td>2026-12-12</td>
 <td>The Sessions page shows every field the Claude Code status line shows for a session.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-E">ARD-E</a></strong></td>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-11-26</td>
+<td>The dashboard can ask for one password, and it refuses to listen beyond the loopback address without one. Recorded on 2026-12-13.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-E">ARD-E</a></td>
 <td>2026-11-24</td>
 <td>The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner&#x27;s 2026-11-24 instruction to decide the approach (&quot;你自己看着弄&quot;).</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-D">ARD-D</a></strong></td>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
 <td>2026-11-24</td>
 <td>Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-A">ARD-A</a></strong></td>
+<td><a class="id-ref" href="#ARD-A">ARD-A</a></td>
 <td>2026-11-24</td>
 <td>The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-C">ARD-C</a></strong></td>
+<td><a class="id-ref" href="#ARD-C">ARD-C</a></td>
 <td>2026-09-25</td>
 <td>Every write request must carry the header <code>X-Coworker-Dashboard: 1</code>; requests without it are refused with 403.</td>
 </tr>
 <tr>
-<td><strong><a class="id-ref" href="#ARD-F">ARD-F</a></strong></td>
+<td><a class="id-ref" href="#ARD-F">ARD-F</a></td>
 <td>2026-09-25</td>
 <td>The server binds to <code>127.0.0.1</code> by default, offers a <code>--host</code> option to bind elsewhere, and prints a warning when bound to a host other than <code>127.0.0.1</code> or <code>::1</code>. Before this decision the server bound to every interface (<code>0.0.0.0</code>) while announcing itself as localhost. This restates <a class="id-ref" href="#ARD-B">ARD-B</a> with the correct date and commit.</td>
 </tr>
 <tr>
-<td><del><strong><a class="id-ref" href="#ARD-B">ARD-B</a></strong></del></td>
+<td><del><a class="id-ref" href="#ARD-B">ARD-B</a></del></td>
 <td><del>2026-07-26</del></td>
 <td><del>The server binds to <code>127.0.0.1</code> by default and warns when told to bind elsewhere.</del> Superseded by <a href="#ard-f">ARD-F</a>.</td>
 </tr>
@@ -119,6 +124,7 @@
 <h4 id="ARD-J"><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
 <p>The owner runs many sessions in tmux and wants to see on one page which are working, which wait for input, and which are idle.</p>
 <p>Rejected: reading the state from <code>closed_at</code>, which is written at the end of every turn. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-J">DSGN-J</a>.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="analytics-dashboard-decision-history-03-live-sessions.html#ARD-CC">ARD-CC</a> added a fourth state, ready.</p>
 <h4 id="ARD-I"><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
 <p>The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.</p>
 <p>Rejected: a button that runs the command on the machine. A command for OpenCode sessions is left out because it is unknown. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>.</p>
@@ -128,6 +134,9 @@
 <h4 id="ARD-G"><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
 <p>The owner watches these fields in the terminal and wants the same ones on the page, so that a session reads the same in both places.</p>
 <p>Rejected: showing only what the database records, which lacks the tmux session name, effort level, and context use, among others. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a>.</p>
+<h4 id="ARD-N"><a class="id-ref" href="#ARD-N">ARD-N</a></h4>
+<p>The dashboard runs all the time and is opened from other machines of the owner&#x27;s network, and it shows full prompts. <a class="id-ref" href="#ARD-C">ARD-C</a> had left a login out because only the same machine could reach the page. The change was made without a record in this log; the review of 2026-12-13 found the spec still saying that there is no login.</p>
+<p>Rejected: UNKNOWN, since nothing was written down at the time. Evidence: walter-worker commit <code>7e545bf</code>; <code>BasicAuthMiddleware</code> in <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> and <code>analytics_dashboard</code> in <a href="../../../../../../../src/coworker/cli_analytics.py"><code>src/coworker/cli_analytics.py</code></a> at <code>ac18924</code>.</p>
 <h4 id="ARD-E"><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
 <p>The 2026-11-24 review of this spec (<code>raw/review/2026-11-24-spec-review-analytics-dashboard-gaps.md</code>) found fifteen findings rated 3 or higher. Applying them under the 10-line/200-character edit limit would take many dozens of small edits across five documents. The owner told the AI to decide the approach (&quot;你自己看着弄&quot;). Rejected: splitting the pass into edits under the limit, which would leave the documents inconsistent between edits. Evidence: the owner&#x27;s instruction of 2026-11-24; the review report above.</p>
 <h4 id="ARD-D"><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
@@ -136,6 +145,7 @@
 <p>The drafts named Flask instead of FastAPI, called the dashboard read-only although it has five write endpoints, and described a trace waterfall, session replay, diff view, and heatmap that do not exist. Rejected: correcting them in many small edits. Evidence: the drafts in the shared checkout at <code>docs/features/walter-worker/features/analytics-dashboard/</code>; <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> at <code>a0f4ce0</code>.</p>
 <h4 id="ARD-C"><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
 <p>The write endpoints approve and reject skills, rewrite <code>~/CLAUDE.local.md</code>, and reset the circuit breaker. A plain cross-site form post needs no browser permission check, so any page the user visited could reach them on localhost. A custom header forces that check, which this server does not answer. Rejected: a login, which the loopback-only default does not otherwise need. Evidence: walter-worker commit <code>3834ee8</code>; the docstring of <code>require_dashboard_header</code> at <code>a0f4ce0</code>.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-N">ARD-N</a> added a login for the case beyond loopback. The header is still required.</p>
 <h4 id="ARD-F"><a class="id-ref" href="#ARD-F">ARD-F</a></h4>
 <p><a class="id-ref" href="#ARD-B">ARD-B</a> gave the wrong date and commit. Commit <code>af4cb48</code> (2026-07-26) only moved a hard-coded <code>127.0.0.1</code> while splitting <code>cli.py</code> into modules; it added no option and no warning. Commit <code>b9f9e85</code> (2026-09-25), titled &quot;the dashboard listened on every interface and said it was localhost&quot;, added the <code>--host</code> option with the <code>127.0.0.1</code> default and the warning, after a period in which the server bound to <code>0.0.0.0</code>. The reason is unchanged from <a class="id-ref" href="#ARD-B">ARD-B</a>: the database holds full prompts and tool inputs, and binding to every interface exposes them to the local network. Rejected: binding to all interfaces by default for convenience on remote machines. Evidence: walter-worker commit <code>b9f9e85</code>; <code>git log -S&#x27;0.0.0.0&#x27; -- src/coworker/cli_analytics.py</code>; <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code>; the review at <code>raw/review/2026-11-24-spec-review-analytics-dashboard-gaps.md</code> (W1).</p>
 <h4 id="ARD-B"><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
@@ -165,6 +175,11 @@
 <td>0.4</td>
 <td>2026-12-13</td>
 <td>Linked the part on live sessions</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Added <a class="id-ref" href="#ARD-N">ARD-N</a>, a decision of 2026-11-26 that had no record</td>
 </tr>
 </tbody></table></div>
       </div>

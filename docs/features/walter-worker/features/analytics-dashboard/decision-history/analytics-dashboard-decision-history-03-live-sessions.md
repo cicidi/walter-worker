@@ -17,6 +17,8 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-CI | 2026-12-13 | The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit. |
+| ARD-CH | 2026-12-13 | Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery. |
 | ARD-CG | 2026-12-13 | The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages. |
 | ARD-CE | 2026-12-13 | Each session shows its feature, with a link to the feature's spec pages, and the progress of that feature's spec, read from the documents as they are now. The SDD skills keep the marks that make progress countable. |
 | ARD-CD | 2026-12-13 | Each session shows how full its context is and how long its `CLAUDE.md` and `CLAUDE.local.md` are. |
@@ -26,6 +28,18 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
 
 ## Evidence Appendix
+
+### ARD-CI
+
+The owner asked for the review of this spec and for its commit in one instruction. The review found 21 points in ten files.
+
+Rejected: edits of ten lines each, which would leave the files contradicting each other in between. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; `raw/review/2026-12-13-spec-review-live-sessions-gaps.md`.
+
+### ARD-CH
+
+The owner saw a figure that could not be right, "165 mo", which was the count 16 standing without a gap beside "5 mo ago". No test could have found it, because none opened a page. The owner asked that every function be tested, so that a change never again breaks the data a page shows, and that the test plan be part of what is delivered.
+
+Rejected: tests that search the source text of the page, which pass when the page is broken; checks by hand only. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; DSGN-CP; TST-CT to TST-DL.
 
 ### ARD-CG
 
@@ -74,3 +88,4 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with ARD-CA to ARD-CG |
+| 0.2 | 2026-12-13 | Added ARD-CH and ARD-CI |

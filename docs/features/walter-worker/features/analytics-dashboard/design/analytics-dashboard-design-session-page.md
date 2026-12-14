@@ -11,7 +11,7 @@ last_verified: 2026-12-12
 
 This is a part of the [design](analytics-dashboard-design.md). It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are PRD-H to PRD-M in the [PRD](../prd/analytics-dashboard-prd.md). The decisions are ARD-G to ARD-M in the [decision history](../decision-history/analytics-dashboard-decision-history.md). The open questions are QUES-K to QUES-S in the entry design's [Open Questions](analytics-dashboard-design.md#open-questions); this part explains each one where it arises and gives a proposal, but the tracker row is the authority on its status.
 
-None of the four additions is built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
+Of the four additions only the live state is built (DSGN-J). Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
 
 ## What exists today
 
@@ -20,7 +20,7 @@ None of the four additions is built. Every clause below first says what exists t
 | Status line fields | The `sessions` and `session_stats` tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (`analytics/db.py`). | The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere. |
 | Outcome summary | `coworker knowledge summarize` writes a summary through DeepSeek into the `session_summaries` table (`analytics/knowledge.py`). | The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button. |
 | Resume command | The session id and the folder are recorded for 318 of the 321 Claude Code sessions. | The page shows no command. |
-| Live state | Seven Claude Code hook events are wired to walter-worker scripts (`analytics/hooks/`). | No script records a state, and the `closed_at` value cannot stand in for one (DSGN-J). |
+| Live state | Seven Claude Code hook events are wired to walter-worker scripts (`analytics/hooks/`). | Built since: see the live part, DSGN-CB. At `a9ea197` no script recorded a state. |
 
 ## Design
 
@@ -112,7 +112,7 @@ A session from another tool, or a session with no recorded folder, shows no comm
 
 ### DSGN-J — Live state
 
-The state is built. How it is decided now is in the part [live sessions](analytics-dashboard-design-live-sessions.md), DSGN-CB and DSGN-CC.
+The state is built. How it is decided now is in the part [live sessions](analytics-dashboard-design-live-sessions.md), DSGN-CB and DSGN-CC. The table and the limits below are the proposal it was built from; where they differ, the live part holds.
 
 Claude Code gives no state value to read: the JSON document it hands the status line has no such field among those the owner's script reads. It does run hook commands at the moments a state changes, and seven of those events already call walter-worker scripts (`~/.claude/settings.json`, read 2026-12-12). The state is therefore derived from the most recent event (PRD-L, ARD-J).
 
@@ -128,7 +128,7 @@ Claude Code gives no state value to read: the JSON document it hands the status 
 
 Each event replaces a small state record for the session: the state, the time the state began, the time of the last event, the tmux session name, and the folder. The page shows the state, how long the session has been in it, and the tmux session name, so the user can tell which terminal to go to.
 
-The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say "working" for ever. A record whose last event is older than a limit is shown as "unknown" with its age; the limit, and how often the page asks for fresh states, are open (QUES-O). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show "waiting". This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.
+The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say "working" for ever. A record whose last event is older than a limit is shown as "unknown" with its age; the limit, and how often the page asks for fresh states, were open then and are answered (QUES-O). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show "waiting". This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.
 
 The existing `closed_at` value must not be used as the state. The `Stop` script writes the `closed` time at the end of every turn, not at the end of the session (`analytics/hooks/on-stop.sh`), so a running session already has one; session `b433a4a3` had a `closed_at` of 2026-12-13T01:59:57Z while it was still in use.
 

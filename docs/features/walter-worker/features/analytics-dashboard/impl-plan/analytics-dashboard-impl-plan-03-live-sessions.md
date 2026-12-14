@@ -20,8 +20,9 @@ Each task has a status line in the form DSGN-CL gives. This plan is the first to
 - A hook never fails and never prints anything into a session.
 - No request of the dashboard acts on a session.
 - A value that was not recorded is shown as missing, never as zero.
-- The command a tool runs and the text given to a subagent are never shown.
+- The command a tool runs and the text given to a subagent are never shown on the board.
 - Spec documents are only read. The dashboard never writes one.
+- A change of a page comes with its browser test and with the change of the test plan (PRD-CT).
 
 ## Acceptance Criteria
 
@@ -29,7 +30,7 @@ The part is done when every task is marked done, every test of the [test plan pa
 
 ## Execution order
 
-IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CJ is in another repository and can proceed in parallel.
+IMPL-CA to IMPL-CI are built, in this order, because IMPL-CH and IMPL-CI show what IMPL-CG reads. IMPL-CL and IMPL-CM do not depend on them. IMPL-CN and IMPL-CO follow the review of 2026-12-13. IMPL-CJ is in another repository and can proceed in parallel.
 
 ## IMPL-CA — The home page and the way back
 
@@ -43,7 +44,7 @@ Status: done 2026-12-12 (PR #75)
 
 ## IMPL-CB — Live states from hooks and the running list
 
-The state record, the join with the running list, and the board by project (DSGN-CB, DSGN-CE).
+Record each session's state in a file, compare it with Claude Code's list of running sessions, and show the sessions grouped by project (DSGN-CB, DSGN-CE).
 
 Depends on: nothing. Blocks: IMPL-CC, IMPL-CD, IMPL-CG.
 
@@ -79,7 +80,7 @@ Depends on: IMPL-CD. Blocks: nothing.
 
 Verify: `tests/analytics/test_hooks.py` `test_a_choice_dialog_records_its_question_and_answers` and `tests/python/test_dashboard_v2.py` `test_the_sessions_page_watches_the_live_states` pass.
 
-Status: done 2026-12-13 (PR #81, not merged)
+Status: done 2026-12-13 (PR #81)
 
 ## IMPL-CF — Ready, the view by state, and the context share
 
@@ -89,7 +90,7 @@ Depends on: IMPL-CD. Blocks: nothing.
 
 Verify: `tests/analytics/test_hooks.py` `test_a_reply_that_finishes_the_work_says_what_it_is_ready_for`, `tests/python/test_dashboard_v2.py` `test_a_session_whose_work_is_finished_is_ready` and `test_the_context_of_a_session_is_read_from_the_end_of_its_transcript` pass.
 
-Status: done 2026-12-13 (PR #81, not merged)
+Status: done 2026-12-13 (PR #81)
 
 ## IMPL-CG — Read a session's feature, rule files, and spec counts
 
@@ -99,7 +100,7 @@ Depends on: IMPL-CB. Blocks: IMPL-CH, IMPL-CI, IMPL-CK.
 
 Verify: `tests/python/test_spec_progress.py` passes, and the counts for this feature equal a count by hand.
 
-Status: done 2026-12-13 (not merged)
+Status: done 2026-12-13 (PR #82)
 
 ## IMPL-CH — Show the feature and its progress on the board
 
@@ -109,7 +110,7 @@ Depends on: IMPL-CG. Blocks: IMPL-CK.
 
 Verify: the page is opened in a browser in both views, and the row of a session that edits a spec shows the counts the server gives.
 
-Status: done 2026-12-13 (not merged)
+Status: done 2026-12-13 (PR #82)
 
 ## IMPL-CI — Serve the spec pages of a session's checkout
 
@@ -119,7 +120,7 @@ Depends on: IMPL-CA, IMPL-CG. Blocks: IMPL-CK.
 
 Verify: `tests/python/test_spec_progress.py` `test_a_checkout_named_by_the_board_has_its_pages` passes, and an address outside the folder of pages is refused.
 
-Status: done 2026-12-13 (not merged)
+Status: done 2026-12-13 (PR #82)
 
 ## IMPL-CJ — The two marks in the spec standard and the skills
 
@@ -139,7 +140,7 @@ Depends on: nothing. Blocks: IMPL-CK.
 
 Verify: every page is opened in a browser without an error in its console, and `tests/python/test_dashboard_v2.py` `test_the_navigation_groups_the_pages` passes.
 
-Status: done 2026-12-13 (not merged)
+Status: done 2026-12-13 (PR #82)
 
 ## IMPL-CM — Skills first, and every use of a skill counted
 
@@ -149,20 +150,41 @@ Depends on: nothing. Blocks: IMPL-CK.
 
 Verify: `tests/python/test_dashboard_v2.py` `test_a_skill_counts_when_it_is_typed_and_once_when_resumed` passes, and the counts of the skills typed most equal a count in the transcripts.
 
-Status: done 2026-12-13 (not merged)
+Status: done 2026-12-13 (PR #82)
 
 ## IMPL-CK — See this feature's own progress
 
 Build this feature's pages, deploy, and look at the row of the session that did the work (the acceptance criterion above).
 
-Depends on: IMPL-CG, IMPL-CH, IMPL-CI, IMPL-CL, IMPL-CM. Blocks: nothing.
+Depends on: IMPL-CG, IMPL-CH, IMPL-CI, IMPL-CL, IMPL-CM. Blocks: IMPL-CN.
 
 Verify: on the deployed dashboard, the row names `analytics-dashboard`, its link opens these pages, and its counts equal a count by hand.
 
-Status: in progress
+Status: done 2026-12-13 (PR #82, deployed at `ac18924`)
+
+## IMPL-CN — A browser test for every function of the pages
+
+Start the dashboard on known data, use each page in Chromium, and compare what it shows with figures counted by hand. Run the tests in CI in a job of their own (DSGN-CP).
+
+Depends on: IMPL-CK. Blocks: IMPL-CO.
+
+Verify: `tests/browser` passes, and it fails when one of these is done to the code: a count raised by one, the polling taken out, an address of the interface misspelled, the space between two columns removed.
+
+Status: done 2026-12-13 (PR #83)
+
+## IMPL-CO — What the review and the browser tests of 2026-12-13 found in the code
+
+Give spec pages an origin of their own (DSGN-CK), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (DSGN-CJ), leave the question part of web addresses out (DSGN-CF), tell questions about code from questions about the last step (DSGN-CD), keep a hook's newer event (DSGN-CB), and raise the contrast of the spec panel (DSGN-CN). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.
+
+Depends on: IMPL-CN. Blocks: nothing.
+
+Verify: the tests of TST-CT, TST-DA, TST-DC, TST-DD, and TST-DK pass.
+
+Status: done 2026-12-13 (PR #83)
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with IMPL-CA to IMPL-CM; IMPL-CA to IMPL-CF record finished work |
+| 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |

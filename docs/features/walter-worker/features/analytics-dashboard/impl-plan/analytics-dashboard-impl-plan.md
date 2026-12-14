@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-CM are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
+IMPL-CA to IMPL-CO are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md).
 
 ## Global Constraints
 
@@ -19,7 +19,7 @@ Bind to the loopback address unless told otherwise. Every write endpoint require
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Two of them are blocking: QUES-G (no `Host` header check, which exposes session content to DNS rebinding) and QUES-H (the WebSocket accepts any origin).
+The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Three of them are blocking: QUES-K (who writes the status line snapshot), QUES-G (no `Host` header check, which exposes session content to DNS rebinding) and QUES-H (the WebSocket accepts any origin).
 
 ## Execution order
 
@@ -27,7 +27,9 @@ IMPL-A first, because the server needs the database the [analytics listener](../
 
 ## IMPL-A — Server and launch
 
-The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (DSGN-A). Depends on the analytics listener's database. Blocks IMPL-B, IMPL-C, and IMPL-D.
+The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (DSGN-A).
+
+Depends on: the analytics listener's database. Blocks: IMPL-B, IMPL-C, IMPL-D.
 
 Verify: `tests/python/test_cli.py` `test_the_default_host_is_loopback` and `test_an_explicit_host_is_honoured_and_warned_about` pass.
 
@@ -35,7 +37,9 @@ Status: done 2026-11-24
 
 ## IMPL-B — Read interface
 
-The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C). Depends on IMPL-A. Blocks IMPL-D.
+The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C).
+
+Depends on: IMPL-A. Blocks: IMPL-D.
 
 Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
 
@@ -43,7 +47,9 @@ Status: done 2026-11-24
 
 ## IMPL-C — Write interface
 
-The write endpoints behind the dashboard header (DSGN-D). Depends on IMPL-A. Blocks IMPL-D.
+The write endpoints behind the dashboard header (DSGN-D).
+
+Depends on: IMPL-A. Blocks: IMPL-D.
 
 Verify: `tests/python/test_dashboard.py` `test_a_bare_post_is_refused` passes.
 
@@ -51,9 +57,11 @@ Status: done 2026-11-24
 
 ## IMPL-D — Front end
 
-The static page with its three groups, filters, polling refresh, session view, and error panels (DSGN-B). Depends on IMPL-B and IMPL-C. Blocks nothing.
+The static pages with their filters, session view, and error panels (DSGN-B). The first front end was replaced later; its pages are those of DSGN-CN.
 
-Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it reads `dashboard.js` and checks that every POST carries the header. `tests/analytics/test_e2e_setup.py` `test_dashboard_api` passes, but it calls API endpoints, not the page. The front end itself has no browser test, and the 15-second polling has no test.
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
+
+Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it checks that every POST in the page's script carries the header. `tests/browser/` passes (IMPL-CN).
 
 Status: done 2026-11-24
 
@@ -65,3 +73,4 @@ Status: done 2026-11-24
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: IMPL-C blocks IMPL-D; the JavaScript header test moved to IMPL-D; session detail tests added to IMPL-B; blocking QUES-G and QUES-H named in Acceptance Criteria (ARD-E) |
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
+| 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |

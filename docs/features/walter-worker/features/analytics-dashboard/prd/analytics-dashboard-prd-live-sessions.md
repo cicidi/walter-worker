@@ -48,15 +48,15 @@ As a developer, I want to see how long the rule files of a session's folder are 
 |---|---|
 | **PRD-CA** | The site has a home page with one entry for the specs and one for the dashboard. Every page has a link that leads back up. |
 | **PRD-CB** | The Live page shows the sessions that are running now and follows them without a reload. The table of all sessions is the Session history page. A session that opens, changes state, or closes is seen to move. |
-| **PRD-CC** | A session open in a tmux window is on the board. A session that has exited leaves it. A session with no activity for 48 hours counts as exited. |
-| **PRD-CD** | Each session on the board has one of four states, shown as a colored label: idle (grey), working (blue), waiting for the user (yellow), and ready (green). Ready means that the work is finished or that only the user's word is missing to commit it, to open or merge a pull request, or to review it. |
+| **PRD-CC** | A running session is on the board, in a tmux window or not. A session that has exited leaves it within ten minutes. A session with no activity for 48 hours counts as exited. |
+| **PRD-CD** | Each running session on the board whose state is known has one of four states, shown as a colored label: idle (grey), working (blue), waiting for the user (yellow), and ready (green). Ready means that the work is finished or that only the user's word is missing to commit it, to open or merge a pull request, or to review it. |
 | **PRD-CE** | The board has two views. One groups the sessions by project. The other has four columns, one per state, from left to right: idle, working, waiting, ready. The page remembers the view. |
 | **PRD-CF** | Each session on the board shows its name, its tmux window, how long it has been in its state, the turn it is on, its tool calls, and what it is doing now. |
-| **PRD-CG** | Each session shows what Claude said last and what the user said last, in two colors. A question is shown whole, with the answers it offers. |
+| **PRD-CG** | Each session shows what Claude said last and what the user said last, in two colors. A question is shown with the answers it offers. |
 | **PRD-CH** | The page sends nothing to a session. An answer is given in the session's own terminal. |
 | **PRD-CI** | Each session shows how full its context is, as the percentage its own status line shows. |
 | **PRD-CJ** | Each session names the feature it works on. The name is a link to that feature's spec pages. A session that works on no feature with a spec says so. |
-| **PRD-CK** | Each session shows the number of lines of the `CLAUDE.md` and the `CLAUDE.local.md` that apply in its folder. |
+| **PRD-CK** | Each session shows the number of lines of the `CLAUDE.md` and the `CLAUDE.local.md` of the checkout it works in. |
 | **PRD-CL** | For the session's feature the page shows the number of lines of each spec document, the number of decisions, and the number of open questions, with how many of them are answered and how many block the work. |
 | **PRD-CM** | For the session's feature the page shows how many tasks the implementation plan has and how many are done, and how many tests the test plan has, how many passed, and how many failed. |
 | **PRD-CN** | The page names the stage the feature has reached. |
@@ -65,6 +65,7 @@ As a developer, I want to see how long the rule files of a session's folder are 
 | **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. |
 | **PRD-CS** | The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name. |
+| **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
 
 ## Out of Scope
 
@@ -83,3 +84,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-13 | Created with PRD-CA to PRD-CS |
+| 0.2 | 2026-12-13 | PRD-CT added; PRD-CC, PRD-CD, PRD-CG, and PRD-CK worded as built (ARD-CH, ARD-CI) |

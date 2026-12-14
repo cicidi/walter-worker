@@ -11,25 +11,26 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CG are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+ARD-CA to ARD-CI are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
-| **ARD-M** | 2026-12-12 | A summary also offers any method in the session worth keeping as a skill, as a question the user can accept or ignore. |
-| **ARD-L** | 2026-12-12 | The outcome summary is one paragraph of 100 to 200 characters. |
-| **ARD-K** | 2026-12-12 | A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies. |
-| **ARD-J** | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
-| **ARD-I** | 2026-12-12 | Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it. |
-| **ARD-H** | 2026-12-12 | A session's summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary. |
-| **ARD-G** | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
-| **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
-| **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
-| **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
-| **ARD-C** | 2026-09-25 | Every write request must carry the header `X-Coworker-Dashboard: 1`; requests without it are refused with 403. |
-| **ARD-F** | 2026-09-25 | The server binds to `127.0.0.1` by default, offers a `--host` option to bind elsewhere, and prints a warning when bound to a host other than `127.0.0.1` or `::1`. Before this decision the server bound to every interface (`0.0.0.0`) while announcing itself as localhost. This restates ARD-B with the correct date and commit. |
-| ~~**ARD-B**~~ | ~~2026-07-26~~ | ~~The server binds to `127.0.0.1` by default and warns when told to bind elsewhere.~~ Superseded by [ARD-F](#ard-f). |
+| ARD-M | 2026-12-12 | A summary also offers any method in the session worth keeping as a skill, as a question the user can accept or ignore. |
+| ARD-L | 2026-12-12 | The outcome summary is one paragraph of 100 to 200 characters. |
+| ARD-K | 2026-12-12 | A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies. |
+| ARD-J | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
+| ARD-I | 2026-12-12 | Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it. |
+| ARD-H | 2026-12-12 | A session's summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary. |
+| ARD-G | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
+| ARD-N | 2026-11-26 | The dashboard can ask for one password, and it refuses to listen beyond the loopback address without one. Recorded on 2026-12-13. |
+| ARD-E | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
+| ARD-D | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
+| ARD-A | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
+| ARD-C | 2026-09-25 | Every write request must carry the header `X-Coworker-Dashboard: 1`; requests without it are refused with 403. |
+| ARD-F | 2026-09-25 | The server binds to `127.0.0.1` by default, offers a `--host` option to bind elsewhere, and prints a warning when bound to a host other than `127.0.0.1` or `::1`. Before this decision the server bound to every interface (`0.0.0.0`) while announcing itself as localhost. This restates ARD-B with the correct date and commit. |
+| ~~ARD-B~~ | ~~2026-07-26~~ | ~~The server binds to `127.0.0.1` by default and warns when told to bind elsewhere.~~ Superseded by [ARD-F](#ard-f). |
 
 ## Evidence Appendix
 
@@ -57,6 +58,8 @@ The owner runs many sessions in tmux and wants to see on one page which are work
 
 Rejected: reading the state from `closed_at`, which is written at the end of every turn. Evidence: the owner's instruction in session `b433a4a3`; DSGN-J.
 
+**后来的修改。** ARD-CC added a fourth state, ready.
+
 ### ARD-I
 
 The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.
@@ -75,6 +78,12 @@ The owner watches these fields in the terminal and wants the same ones on the pa
 
 Rejected: showing only what the database records, which lacks the tmux session name, effort level, and context use, among others. Evidence: the owner's instruction in session `b433a4a3`; DSGN-F.
 
+### ARD-N
+
+The dashboard runs all the time and is opened from other machines of the owner's network, and it shows full prompts. ARD-C had left a login out because only the same machine could reach the page. The change was made without a record in this log; the review of 2026-12-13 found the spec still saying that there is no login.
+
+Rejected: UNKNOWN, since nothing was written down at the time. Evidence: walter-worker commit `7e545bf`; `BasicAuthMiddleware` in `src/coworker/dashboard/app.py` and `analytics_dashboard` in `src/coworker/cli_analytics.py` at `ac18924`.
+
 ### ARD-E
 
 The 2026-11-24 review of this spec (`raw/review/2026-11-24-spec-review-analytics-dashboard-gaps.md`) found fifteen findings rated 3 or higher. Applying them under the 10-line/200-character edit limit would take many dozens of small edits across five documents. The owner told the AI to decide the approach ("你自己看着弄"). Rejected: splitting the pass into edits under the limit, which would leave the documents inconsistent between edits. Evidence: the owner's instruction of 2026-11-24; the review report above.
@@ -90,6 +99,8 @@ The drafts named Flask instead of FastAPI, called the dashboard read-only althou
 ### ARD-C
 
 The write endpoints approve and reject skills, rewrite `~/CLAUDE.local.md`, and reset the circuit breaker. A plain cross-site form post needs no browser permission check, so any page the user visited could reach them on localhost. A custom header forces that check, which this server does not answer. Rejected: a login, which the loopback-only default does not otherwise need. Evidence: walter-worker commit `3834ee8`; the docstring of `require_dashboard_header` at `a0f4ce0`.
+
+**后来的修改。** ARD-N added a login for the case beyond loopback. The header is still required.
 
 ### ARD-F
 
@@ -107,3 +118,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.2 | 2026-11-24 | Review fixes: added ARD-E (edit-size authorization) and ARD-F, which supersedes ARD-B with the correct date and commit `b9f9e85` |
 | 0.3 | 2026-12-12 | Added ARD-G to ARD-M for the Sessions page additions |
 | 0.4 | 2026-12-13 | Linked the part on live sessions |
+| 0.5 | 2026-12-13 | Added ARD-N, a decision of 2026-11-26 that had no record |

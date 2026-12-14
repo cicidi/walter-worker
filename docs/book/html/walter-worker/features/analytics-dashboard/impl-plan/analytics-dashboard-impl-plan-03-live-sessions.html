@@ -40,20 +40,21 @@
 <li>A hook never fails and never prints anything into a session.</li>
 <li>No request of the dashboard acts on a session.</li>
 <li>A value that was not recorded is shown as missing, never as zero.</li>
-<li>The command a tool runs and the text given to a subagent are never shown.</li>
+<li>The command a tool runs and the text given to a subagent are never shown on the board.</li>
 <li>Spec documents are only read. The dashboard never writes one.</li>
+<li>A change of a page comes with its browser test and with the change of the test plan (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>).</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The part is done when every task is marked done, every test of the <a href="../test-plan/analytics-dashboard-test-plan-live-sessions.html">test plan part</a> has passed, and the owner can see this feature&#x27;s own progress on the row of the session that builds it.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> are built, in this order, because <a class="id-ref" href="#IMPL-CH">IMPL-CH</a> and <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> show what <a class="id-ref" href="#IMPL-CG">IMPL-CG</a> reads. <a class="id-ref" href="#IMPL-CL">IMPL-CL</a> and <a class="id-ref" href="#IMPL-CM">IMPL-CM</a> do not depend on them. <a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is in another repository and can proceed in parallel.</p>
+<p><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> are built, in this order, because <a class="id-ref" href="#IMPL-CH">IMPL-CH</a> and <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> show what <a class="id-ref" href="#IMPL-CG">IMPL-CG</a> reads. <a class="id-ref" href="#IMPL-CL">IMPL-CL</a> and <a class="id-ref" href="#IMPL-CM">IMPL-CM</a> do not depend on them. <a class="id-ref" href="#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="#IMPL-CO">IMPL-CO</a> follow the review of 2026-12-13. <a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is in another repository and can proceed in parallel.</p>
 <h3 id="IMPL-CA"><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> — The home page and the way back</h3>
 <p>The page at <code>/</code>, the dashboard at <code>/dashboard/</code>, the links the server adds to spec pages (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> passes.</p>
 <p>Status: done 2026-12-12 (PR #75)</p>
 <h3 id="IMPL-CB"><a class="id-ref" href="#IMPL-CB">IMPL-CB</a> — Live states from hooks and the running list</h3>
-<p>The state record, the join with the running list, and the board by project (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Record each session&#x27;s state in a file, compare it with Claude Code&#x27;s list of running sessions, and show the sessions grouped by project (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CC">IMPL-CC</a>, <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>, <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded</code> and <code>test_a_session_that_left_the_running_list_is_closed</code> pass.</p>
 <p>Status: done 2026-12-12 (PR #74)</p>
@@ -71,27 +72,27 @@
 <p>Claude&#x27;s and the user&#x27;s last words in two colors, answers shown with their question, and the removal of the buttons of PR #80 (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CB">ARD-CB</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_choice_dialog_records_its_question_and_answers</code> and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_sessions_page_watches_the_live_states</code> pass.</p>
-<p>Status: done 2026-12-13 (PR #81, not merged)</p>
+<p>Status: done 2026-12-13 (PR #81)</p>
 <h3 id="IMPL-CF"><a class="id-ref" href="#IMPL-CF">IMPL-CF</a> — Ready, the view by state, and the context share</h3>
 <p>The ready state, the four columns, and how full the context is (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>, <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code> and <code>test_the_context_of_a_session_is_read_from_the_end_of_its_transcript</code> pass.</p>
-<p>Status: done 2026-12-13 (PR #81, not merged)</p>
+<p>Status: done 2026-12-13 (PR #81)</p>
 <h3 id="IMPL-CG"><a class="id-ref" href="#IMPL-CG">IMPL-CG</a> — Read a session&#x27;s feature, rule files, and spec counts</h3>
 <p>Find the spec folder a session works on, count its documents, and count the lines of the rule files (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CH">DSGN-CH</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CI">DSGN-CI</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CJ">DSGN-CJ</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> passes, and the counts for this feature equal a count by hand.</p>
-<p>Status: done 2026-12-13 (not merged)</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
 <h3 id="IMPL-CH"><a class="id-ref" href="#IMPL-CH">IMPL-CH</a> — Show the feature and its progress on the board</h3>
 <p>The feature&#x27;s name, stage, and counts on each row, in both views (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CJ">DSGN-CJ</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CM">DSGN-CM</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: the page is opened in a browser in both views, and the row of a session that edits a spec shows the counts the server gives.</p>
-<p>Status: done 2026-12-13 (not merged)</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
 <h3 id="IMPL-CI"><a class="id-ref" href="#IMPL-CI">IMPL-CI</a> — Serve the spec pages of a session&#x27;s checkout</h3>
 <p>The address <code>/checkouts/&lt;name&gt;/</code>, the links on the row, and the note that pages are out of date (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CK">DSGN-CK</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CA">IMPL-CA</a>, <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_checkout_named_by_the_board_has_its_pages</code> passes, and an address outside the folder of pages is refused.</p>
-<p>Status: done 2026-12-13 (not merged)</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
 <h3 id="IMPL-CJ"><a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> — The two marks in the spec standard and the skills</h3>
 <p>In the repository <code>the-super-lab</code>: the document standard names the status line and the Result column, and spec-write, implement, auto-tdd, and spec-publish write them (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
@@ -101,17 +102,27 @@
 <p>The colors, the panels, the groups of the left column, and the split of the Sessions page into Live and Session history (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: every page is opened in a browser without an error in its console, and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_navigation_groups_the_pages</code> passes.</p>
-<p>Status: done 2026-12-13 (not merged)</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
 <h3 id="IMPL-CM"><a class="id-ref" href="#IMPL-CM">IMPL-CM</a> — Skills first, and every use of a skill counted</h3>
 <p>The order of the Tools and skills page, the count of typed skills, and the space between a figure and the column after it (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CO">DSGN-CO</a>).</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_skill_counts_when_it_is_typed_and_once_when_resumed</code> passes, and the counts of the skills typed most equal a count in the transcripts.</p>
-<p>Status: done 2026-12-13 (not merged)</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
 <h3 id="IMPL-CK"><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> — See this feature&#x27;s own progress</h3>
 <p>Build this feature&#x27;s pages, deploy, and look at the row of the session that did the work (the acceptance criterion above).</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="#IMPL-CL">IMPL-CL</a>, <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>. Blocks: nothing.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="#IMPL-CL">IMPL-CL</a>, <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>. Blocks: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>.</p>
 <p>Verify: on the deployed dashboard, the row names <code>analytics-dashboard</code>, its link opens these pages, and its counts equal a count by hand.</p>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-13 (PR #82, deployed at <code>ac18924</code>)</p>
+<h3 id="IMPL-CN"><a class="id-ref" href="#IMPL-CN">IMPL-CN</a> — A browser test for every function of the pages</h3>
+<p>Start the dashboard on known data, use each page in Chromium, and compare what it shows with figures counted by hand. Run the tests in CI in a job of their own (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CP">DSGN-CP</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>. Blocks: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>.</p>
+<p>Verify: <code>tests/browser</code> passes, and it fails when one of these is done to the code: a count raised by one, the polling taken out, an address of the interface misspelled, the space between two columns removed.</p>
+<p>Status: done 2026-12-13 (PR #83)</p>
+<h3 id="IMPL-CO"><a class="id-ref" href="#IMPL-CO">IMPL-CO</a> — What the review and the browser tests of 2026-12-13 found in the code</h3>
+<p>Give spec pages an origin of their own (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CK">DSGN-CK</a>), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CJ">DSGN-CJ</a>), leave the question part of web addresses out (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CF">DSGN-CF</a>), tell questions about code from questions about the last step (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>), keep a hook&#x27;s newer event (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>), and raise the contrast of the spec panel (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CT">TST-CT</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DA">TST-DA</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DD">TST-DD</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DK">TST-DK</a> pass.</p>
+<p>Status: done 2026-12-13 (PR #83)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -122,6 +133,11 @@
 <td>0.1</td>
 <td>2026-12-13</td>
 <td>Created with <a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CM">IMPL-CM</a>; <a class="id-ref" href="#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CF">IMPL-CF</a> record finished work</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> done; <a class="id-ref" href="#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="#IMPL-CO">IMPL-CO</a> added (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CI">ARD-CI</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

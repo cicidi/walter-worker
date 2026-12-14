@@ -15,7 +15,7 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions and their spec progress, PRD-CA to PRD-CS, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
+The running sessions and their spec progress, PRD-CA to PRD-CT, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
 
 ## Goals and Success Metrics
 
@@ -41,7 +41,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 | ID | Requirement |
 |---|---|
 | **PRD-A** | `coworker analytics dashboard` starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database. |
-| **PRD-B** | The page shows activity (summary, sessions, files), insights (usage, cost, quality, knowledge), and system state (health, errors, evolution, memory graph). |
+| **PRD-B** | The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of PRD-CR. |
 | **PRD-C** | Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new. |
 | **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, refreshing the memory snapshot (the block of remembered facts written into `~/CLAUDE.local.md`), and resetting the memory circuit breaker (the counter that limits how many skills are proposed per day). |
 | **PRD-E** | Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero. |
@@ -51,12 +51,12 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. |
 | **PRD-J** | A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
 | **PRD-K** | Each Claude Code session offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
-| **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. |
+| **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. PRD-CD adds a state, ready. |
 | **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. |
 
 ## Out of Scope
 
-Recording and importing sessions is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). The memory graph itself and the skill proposal loop belong to the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md). Access from other machines with login is not provided.
+Recording and importing sessions is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). The memory graph itself and the skill proposal loop belong to the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md). A login with several users is not provided; there is one password (ARD-N).
 
 ## Resources Needed
 
@@ -71,3 +71,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.3 | 2026-11-24 | Review fixes: the Overview states requirements, not current behavior; terms explained; memory platform linked; PRD-G added for viewing one session (ARD-E) |
 | 0.4 | 2026-12-12 | Sessions page additions: PRD-H to PRD-M, one goal, and one user story (ARD-G to ARD-M) |
 | 0.5 | 2026-12-13 | Linked the part on live sessions |
+| 0.6 | 2026-12-13 | PRD-B names the pages of today; the login is in scope (ARD-N) |
