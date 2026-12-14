@@ -267,7 +267,7 @@ The server shows only the two rule files at the top of a checkout the board has 
 
 ## DSGN-CS — What a script ran stands apart
 
-Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of QUES-CI, built on 2026-12-14; the owner has not confirmed it. The figures of the other pages still count every session.
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of QUES-CI, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
 
 | A session is | When |
 |---|---|
@@ -277,7 +277,7 @@ Scripts and tests start many short sessions, and among them the user's own are h
 
 The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, in `franklin` with 4 prompts and in `stock` with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
 
-Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` also gives their number, and leaves them out with `scripted=false`.
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
 
 ## Change Log
 
@@ -288,3 +288,4 @@ Only the first and the last 64 KB of a transcript are read, and again only after
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
 | 0.5 | 2026-12-14 | DSGN-CS added: sessions of scripts and trials stand apart (QUES-CI) |
+| 0.6 | 2026-12-14 | DSGN-CS: every figure under the filters leaves out what a script ran |

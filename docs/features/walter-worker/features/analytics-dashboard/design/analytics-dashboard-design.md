@@ -43,7 +43,7 @@ Clicking a row of the Session history opens that session's figures, prompts, and
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](analytics-dashboard-design-live-sessions.md#dsgn-cs--what-a-script-ran-stands-apart)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
@@ -56,12 +56,13 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
+| `/api/v2/tools/sessions?tool=` (filters) | Tools and skills | The latest sessions that used one tool |
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/health` | Data health | For how many sessions each field is recorded |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
-The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/tool-sessions`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
+The endpoints below are older. Of these the page still reads `/api/sessions/{id}/timeline`, `/api/evolution/overview`, `/api/evolution/skills`, and `/api/evolution/pending`; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at `/openapi.json`; FastAPI also serves it as browsable pages at `/docs` and `/redoc`. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.
 
 | Endpoint | Returns |
 |---|---|
@@ -179,7 +180,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Proposed: yes. It needs a change in `the-super-lab`. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Either; the identifiers do not clash. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Not decided. The row counts the checkout's two files only (DSGN-CI). | cicidi | no |
-| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed and built: yes, left out until asked for, on the board and in the history (DSGN-CS). | cicidi | no |
+| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (DSGN-CS). | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Not decided. It loads once; only Live follows the sessions. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Not decided. It raises every count of tool calls. | cicidi | no |
 
@@ -214,3 +215,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
 | 0.8 | 2026-12-14 | `scripted` added to the session list; QUES-CI points to what was built |
+| 0.9 | 2026-12-14 | DSGN-C: `/api/v2/tools/sessions`; the filters leave out what a script ran |

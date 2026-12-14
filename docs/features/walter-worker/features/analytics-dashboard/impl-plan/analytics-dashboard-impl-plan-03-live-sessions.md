@@ -204,7 +204,7 @@ Status: done 2026-12-14 (PR #85)
 
 ## IMPL-CU — Sessions of scripts stand apart
 
-Tell the sessions a script ran and the trials in a temporary folder from the user's, and leave them out of the board and the Session history until asked for (DSGN-CS).
+Tell the sessions a script ran and the trials in a temporary folder from the user's, and leave them out of the board, the Session history, and every figure under the filters until asked for (DSGN-CS).
 
 Depends on: IMPL-CQ. Blocks: nothing.
 
@@ -221,3 +221,4 @@ Status: done 2026-12-14
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
 | 0.5 | 2026-12-14 | IMPL-CU added |
+| 0.6 | 2026-12-14 | IMPL-CU: the figures too |

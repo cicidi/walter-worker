@@ -522,7 +522,7 @@
 <p>A browser does not open a <code>file://</code> address from a page that came over <code>http://</code>. The server therefore reads the file and shows it formatted at <code>/local/&lt;name&gt;/&lt;path&gt;</code>, where the name is that of the checkout as in <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.</p>
 <p>The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its <code>docs</code> folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>.</p>
 <h3 id="DSGN-CS"><a id="dsgn-cs"></a><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h3>
-<p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of <a class="id-ref" href="analytics-dashboard-design.html#QUES-CI">QUES-CI</a>, built on 2026-12-14; the owner has not confirmed it. The figures of the other pages still count every session.</p>
+<p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of <a class="id-ref" href="analytics-dashboard-design.html#QUES-CI">QUES-CI</a>, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user&#x27;s sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user&#x27;s, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>A session is</th>
 <th>When</th>
@@ -541,7 +541,7 @@
 </tr>
 </tbody></table></div>
 <p>The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner&#x27;s data on 2026-12-14, in <code>franklin</code> with 4 prompts and in <code>stock</code> with 64. A session that a script began and the user went on with is the user&#x27;s, by its last mark. On that day the rule set 47 of 503 sessions apart.</p>
-<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> also gives their number, and leaves them out with <code>scripted=false</code>.</p>
+<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>scripted=true</code> to count them too (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -572,6 +572,11 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> added: sessions of scripts and trials stand apart (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CI">QUES-CI</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CS">DSGN-CS</a>: every figure under the filters leaves out what a script ran</td>
 </tr>
 </tbody></table></div>
       </div>

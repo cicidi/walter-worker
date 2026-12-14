@@ -435,6 +435,12 @@ def test_what_a_script_ran_stands_apart(page, board):
     expect(page.get_by_role("link", name="Leave them out")).to_be_visible()
     expect(rows).to_have_count(2)
 
+    go(page, board, title=re.compile("^18 sessions"))
+    expect(page.get_by_text("1 more run by a script")).to_be_visible()
+    page.get_by_role("link", name="Show them").click()
+    expect(page.locator("#main h1")).to_have_text("Session history")
+    expect(page.locator(".lead")).to_contain_text("19 sessions match.")
+
 
 def test_the_command_is_copied_without_a_clipboard_object(page, board):
     """Over plain HTTP from another machine the browser gives the page no clipboard."""

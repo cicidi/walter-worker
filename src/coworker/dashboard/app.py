@@ -586,16 +586,18 @@ def api_knowledge_sessions(knowledge_id: int):
 
 # ── v2: the redesigned dashboard. Every route takes the global filters. ──────
 
-def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0) -> queries_v2.Filters:
-    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days))
+def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0,
+             scripted: bool = False) -> queries_v2.Filters:
+    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days),
+                              ran=queries_v2.ran_by_script(), scripted=scripted)
 
 
 V2Filters = Depends(_filters)
 
 
 @app.get("/api/v2/filters")
-def api_v2_filters():
-    return queries_v2.filter_options()
+def api_v2_filters(f: queries_v2.Filters = V2Filters):
+    return queries_v2.filter_options(f)
 
 
 @app.get("/api/v2/pulse")
@@ -639,9 +641,9 @@ def api_v2_cost(f: queries_v2.Filters = V2Filters):
 
 
 @app.get("/api/v2/sessions")
-def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent", scripted: bool = True,
+def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
                     f: queries_v2.Filters = V2Filters):
-    return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort, scripted=scripted)
+    return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort)
 
 
 @app.get("/api/v2/sessions/live")
@@ -657,6 +659,11 @@ def api_v2_session_resume(session_id: str):
 @app.get("/api/v2/tools")
 def api_v2_tools(f: queries_v2.Filters = V2Filters):
     return queries_v2.tools(f)
+
+
+@app.get("/api/v2/tools/sessions")
+def api_v2_tool_sessions(tool: str, f: queries_v2.Filters = V2Filters):
+    return queries_v2.tool_sessions(tool, f)
 
 
 @app.get("/api/v2/files")

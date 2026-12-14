@@ -49,7 +49,7 @@
 <p>The Overview loads once and does not refresh itself, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not met there (<a class="id-ref" href="#QUES-CJ">QUES-CJ</a>). The Live page follows the sessions (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a>). The page never opens the WebSocket at <code>/ws</code>.</p>
 <p>Clicking a row of the Session history opens that session&#x27;s figures, prompts, and timeline (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a>.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cs--what-a-script-ran-stands-apart">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Page</th>
@@ -101,6 +101,11 @@
 <td>Use of each tool and skill; reads and writes of each file; totals of each project</td>
 </tr>
 <tr>
+<td><code>/api/v2/tools/sessions?tool=</code> (filters)</td>
+<td>Tools and skills</td>
+<td>The latest sessions that used one tool</td>
+</tr>
+<tr>
 <td><code>/api/v2/memory-roi</code>, <code>/api/v2/memories?q=&amp;project=&amp;type=&amp;state=</code></td>
 <td>Memory</td>
 <td>What the memory work stores and whether it is used; the stored lessons</td>
@@ -121,7 +126,7 @@
 <td>Whether there are spec pages to link to</td>
 </tr>
 </tbody></table></div>
-<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Returns</th>
@@ -496,7 +501,7 @@
 <tr>
 <td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
-<td>Proposed and built: yes, left out until asked for, on the board and in the history (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>).</td>
+<td>Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CS">DSGN-CS</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -608,6 +613,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><code>scripted</code> added to the session list; <a class="id-ref" href="#QUES-CI">QUES-CI</a> points to what was built</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>/api/v2/tools/sessions</code>; the filters leave out what a script ran</td>
 </tr>
 </tbody></table></div>
       </div>

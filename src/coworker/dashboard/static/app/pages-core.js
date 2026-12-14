@@ -162,7 +162,9 @@ export async function overview() {
         ]),
         rows: p.recent, expand: sessionDetail,
       }),
-      h("p", null, link("All sessions", href("sessions")))));
+      h("p", null, link("All sessions", href("sessions")))),
+    p.by_script ? note(`${fmt.n(p.by_script)} more run by a script or in a temporary folder are not counted, here and on every page with these filters. `,
+      link("Show them", href("sessions", { scripts: "show" }))) : null);
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -528,7 +530,7 @@ export async function sessionsPage(extra) {
 
 async function toolDetail(t) {
   const [sess, why] = await Promise.all([
-    api("tool-sessions", { tool: t.tool }),
+    api("v2/tools/sessions", { tool: t.tool }, { filtered: true }),
     t.errors ? api("v2/friction/tool", { tool: t.tool }, { filtered: true }) : null,
   ]);
   return h("div", { class: "detail-body" },
