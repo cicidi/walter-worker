@@ -132,6 +132,38 @@ SKEOF
   [ -f "$HOME/.cursor/skills/personal-skill/SKILL.md" ]
 }
 
+@test "deploys import-skills to the three harnesses, licence included" {
+  _fake_skill "$SUPERLAB/import-skills/imported" imported
+  echo "Copyright (c) someone else" > "$SUPERLAB/import-skills/imported/LICENSE"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.claude/skills/imported/LICENSE" ]
+  [ -f "$HOME/.cursor/skills/imported/LICENSE" ]
+  [ -f "$HOME/.claude/skills/imported/SKILL.md" ]
+  [ -f "$HOME/.cursor/skills/imported/SKILL.md" ]
+  [ -f "$HOME/.config/opencode/skills/the-super-lab/imported/SKILL.md" ]
+
+  # Dropped from the source: retired like any other the-super-lab skill.
+  rm -rf "$SUPERLAB/import-skills/imported"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ ! -e "$HOME/.claude/skills/imported" ]
+  [ ! -e "$HOME/.cursor/skills/imported" ]
+  [ ! -L "$HOME/.config/opencode/skills/the-super-lab/imported" ]
+}
+
+@test "a skill moved from skills/ to import-skills/ stays installed" {
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  mkdir -p "$SUPERLAB/import-skills"
+  mv "$SUPERLAB/skills/tdd" "$SUPERLAB/import-skills/tdd"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.claude/skills/tdd/SKILL.md" ]
+  [ -f "$HOME/.cursor/skills/tdd/SKILL.md" ]
+  [ "$(readlink "$HOME/.config/opencode/skills/the-super-lab/tdd")" = "$SUPERLAB/import-skills/tdd" ]
+}
+
 @test "finds the-super-lab in the <name>-worktrees layout (#57)" {
   mkdir -p "$HOME/project/the-super-lab-worktrees"
   mv "$SUPERLAB" "$HOME/project/the-super-lab-worktrees/the-super-lab"
