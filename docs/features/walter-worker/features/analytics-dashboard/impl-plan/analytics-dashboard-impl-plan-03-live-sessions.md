@@ -202,13 +202,13 @@ Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sess
 
 Status: done 2026-12-14 (PR #85)
 
-## IMPL-CR — A reply is read by sentence, and a statement can wait
+## IMPL-CS — A reply is read by sentence, and a statement can wait
 
 Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user's word. Read the last step only from the sentences that ask (DSGN-CC, DSGN-CD). The code is `src/coworker/analytics/hooks/question.py`; a machine gets it with the walter-worker upgrade, which installs the hooks.
 
 Depends on: IMPL-CO. Blocks: nothing.
 
-Verify: the tests of TST-CD and TST-DR pass.
+Verify: the tests of TST-CD and TST-DS pass.
 
 Status: done 2026-12-14
 
@@ -220,4 +220,4 @@ Status: done 2026-12-14
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
-| 0.5 | 2026-12-14 | IMPL-CR added |
+| 0.5 | 2026-12-14 | IMPL-CS added |

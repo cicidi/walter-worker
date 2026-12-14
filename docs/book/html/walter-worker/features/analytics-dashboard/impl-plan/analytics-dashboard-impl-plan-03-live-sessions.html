@@ -133,10 +133,10 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-CP">IMPL-CP</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CZ">TST-CZ</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DP">TST-DP</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DQ">TST-DQ</a> pass, and the files of real sessions are opened from the board.</p>
 <p>Status: done 2026-12-14 (PR #85)</p>
-<h3 id="IMPL-CR"><a id="impl-cr"></a><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> — A reply is read by sentence, and a statement can wait</h3>
+<h3 id="IMPL-CS"><a id="impl-cs"></a><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> — A reply is read by sentence, and a statement can wait</h3>
 <p>Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user&#x27;s word. Read the last step only from the sentences that ask (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CD">DSGN-CD</a>). The code is <a href="../../../../../../../src/coworker/analytics/hooks/question.py"><code>src/coworker/analytics/hooks/question.py</code></a>; a machine gets it with the walter-worker upgrade, which installs the hooks.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>. Blocks: nothing.</p>
-<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CD">TST-CD</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DR">TST-DR</a> pass.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CD">TST-CD</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DS">TST-DS</a> pass.</p>
 <p>Status: done 2026-12-14</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -167,7 +167,7 @@
 <tr>
 <td>0.5</td>
 <td>2026-12-14</td>
-<td><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> added</td>
+<td><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
