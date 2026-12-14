@@ -92,7 +92,7 @@ Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.
 
 The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
 
-The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With no single match nothing is written.
+The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
 `redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`.
 
@@ -100,7 +100,7 @@ The main issue comes from the record's `tracker_issue`, else from the `feature:<
 
 The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N.
 
-People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked.
+People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
 
 A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name.
 
@@ -172,3 +172,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.4 | 2026-12-07 | DSGN-F: marker migration in `coworker upgrade` and the removal point of the old-name shims (ARD-F, issue #60) |
 | 0.5 | 2026-12-14 | DSGN-G and DSGN-H: the feature gate and the handoff; `activate --create` (ARD-G) |
 | 0.6 | 2026-12-14 | DSGN-I: the fixed facts, one name for notes (ARD-H) |
+| 0.7 | 2026-12-14 | DSGN-H: the first handoff opens the main issue; DSGN-I: other checkouts (ARD-H) |

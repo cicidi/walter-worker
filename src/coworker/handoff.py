@@ -22,7 +22,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
-from .config import FEATURE_NAME_RE, load_feature
+from .config import FEATURE_NAME_RE, load_feature, save_feature
 from .redact import redact
 
 AUTO = "（自动生成）"
@@ -97,8 +97,11 @@ def tracker_repo(root: str) -> str:
     return ""
 
 
-def main_issue(feature: str, root: str, timeout: float = 20) -> tuple[str, str] | None:
-    """(repo, number) of the feature's one main issue, or None when it is not clear which it is."""
+def main_issue(feature: str, root: str, timeout: float = 20, create: bool = False) -> tuple[str, str] | None:
+    """(repo, number) of the feature's one main issue, or None when it is not clear which it is.
+
+    With `create`, one is opened when the private tracker has none.
+    """
     config = load_feature(feature)
     named = ISSUE.match(config.tracker_issue) if config else None
     if named:
@@ -111,7 +114,23 @@ def main_issue(feature: str, root: str, timeout: float = 20) -> tuple[str, str] 
     maps = [i for i in found if any(x["name"] == "wayfinder:map" for x in i["labels"])]
     parents = [i for i in found if i["title"].strip() == f"[{feature}] feature"]
     picked = maps or parents
+    if not picked and create:
+        return repo, _new_main_issue(repo, feature)
     return (repo, str(picked[0]["number"])) if len(picked) == 1 else None
+
+
+def _new_main_issue(repo: str, feature: str) -> str:
+    """Open the feature's main issue, so that its first handoff has a place. Its number."""
+    _gh("label", "create", f"feature:{feature}", "--repo", repo, "--force")
+    url = _gh("issue", "create", "--repo", repo, "--title", f"[{feature}] feature", "--label", f"feature:{feature}",
+              "--body", f"Feature {feature}.\nOpened by a hook for the feature's first handoff (SDD PIPE-H-L).")
+    number = url.strip().rsplit("/", 1)[-1]
+    config = load_feature(feature)
+    if config:
+        # A label search lags a few seconds behind; the record does not.
+        config.tracker_issue = f"{repo}#{number}"
+        save_feature(config)
+    return number
 
 
 def handoffs(repo: str, number: str, timeout: float = 20) -> list[dict]:
@@ -169,8 +188,9 @@ def show(feature: str, root: str, session: str = "", budget: float = 5) -> str:
     try:
         issue = main_issue(feature, root, timeout=budget)
         if issue is None:
-            return (f"The feature {feature} has no single main issue in the tracker, so no handoff was read. "
-                    "Run spec-ticket resume to find or record it.")
+            return (f"The feature {feature} has no single main issue in the tracker, so there is no handoff: where "
+                    "the work stands has to come from the documents, git and the notes of earlier sessions. "
+                    "Say so to the user. The first handoff opens the issue when there is none.")
         data = {"issue": "#".join(issue),
                 "handoffs": handoffs(*issue, timeout=max(0.5, end - time.monotonic()))}
         cache.parent.mkdir(parents=True, exist_ok=True)
@@ -328,12 +348,22 @@ def auto(session: str, transcript: str = "", llm=None) -> list[str]:
 
 
 def _auto_one(feature: str, rows: list[dict], session: str, transcript: str, llm) -> str:
-    issue = main_issue(feature, rows[-1]["checkout"])
-    if issue is None:
-        return "no single main issue, nothing written"
-    repo, number = issue
+    root = rows[-1]["checkout"]
+    issue = main_issue(feature, root)
+    repo = issue[0] if issue else tracker_repo(root)
+    if not repo:
+        return "no GitHub tracker, nothing written"
     if json.loads(_gh("repo", "view", repo, "--json", "visibility"))["visibility"] != "PRIVATE":
         return f"{repo} is not private, nothing written"
+    if issue is None:
+        _home("handoff").mkdir(parents=True, exist_ok=True)
+        with open(_home("handoff", f"{feature}.lock"), "w", encoding="utf-8") as lock:
+            # Two sessions of a new feature can close together; the second finds what the first opened.
+            fcntl.flock(lock, fcntl.LOCK_EX)
+            issue = main_issue(feature, root, create=True)
+    if issue is None:
+        return "no single main issue, nothing written"
+    number = issue[1]
     mark = f"<!-- session:{session} -->"
     # GitHub drops the fraction of a second; a handoff right after an edit must still count.
     if any(mark in h["body"] and _when(h["at"]) >= int(rows[-1]["ts"]) for h in handoffs(repo, number)):

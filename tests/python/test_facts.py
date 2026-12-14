@@ -60,14 +60,26 @@ def test_documents_and_the_latest_decisions(box):
     (folder / "ab" / "VERDICTS.md").write_text("x")
     (box.tree / "docs/state").mkdir()
     (box.tree / "docs/state/todo.md").write_text("x")
+    (box.tree / "docs/state/state-empty.md").write_text("# Task State\n\n**Started:** now\n\n_Progress checkpoint._\n")
     (folder / "decision-history" / "pay-decision-history.md").write_text(
         "## Decision Log\n\n| ID | Date | Decision |\n|---|---|---|\n| **ARD-B** | 2026-03-01 | take cards |\n"
         "| ~~ARD-A~~ | 2026-02-01 | ~~cash only~~ |\n\n## Change Log\n\n| 2026-09-09 | edited |\n")
     text = f.facts("pay", str(box.tree))
     assert f"Documents in {folder}: prd/pay-prd.md, decision-history/pay-decision-history.md, ab/VERDICTS.md" in text
-    assert f"Newest state notes: {box.tree}/docs/state/todo.md" in text
+    assert f"Newest state notes: {box.tree}/docs/state/todo.md\n" in text + "\n"
     assert "draft" not in text and "cash" not in text and "edited" not in text
     assert text.index("2026-03-01 ARD-B: take cards") < text.index("2026-01-01 old one")
+
+
+def test_the_other_checkouts_are_named_and_only_those_of_the_feature_when_there_are_many(box):
+    second = box.repo.parent / "pay-2"
+    git(box.repo, "worktree", "add", "-q", "-b", "feat/pay-2", str(second))
+    assert f.other_checkouts("pay", str(box.tree)) == [f"{second} [feat/pay-2]"]
+    for n in range(f.FEW):
+        git(box.repo, "worktree", "add", "-q", "-b", f"x{n}", str(box.repo.parent / f"x{n}"))
+    assert f.other_checkouts("pay", str(box.tree)) == []
+    (second / "CLAUDE.local.md").write_text("<!-- FEATURE:pay START -->\n")
+    assert f.other_checkouts("pay", str(box.tree)) == [f"{second} [feat/pay-2]"]
 
 
 def test_it_is_cut_at_the_limit_and_says_where_the_rest_is(box):
