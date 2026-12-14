@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-H — Missing figures stay apart from zero
+
+The endpoints under `/api/v2/` give null for a figure nobody recorded, and the pages show it as a dash (DSGN-E).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: the tests of TST-E pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-H added |

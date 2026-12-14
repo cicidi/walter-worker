@@ -165,7 +165,7 @@ function costSection(co) {
       rows: withTokens, emptyText: "No token counts are recorded for this filter.",
     }),
     note(`${fmt.n(noTokens)} sessions carry no token counts and are left out. Cost is recorded only where the agent reports a price; Claude Code transcripts do not.`),
-    co.daily.length ? [h("h3", null, "Output tokens per day"), columns(co.daily.map((d) => ({ x: d.day, parts: [{ value: d.output || 0 }] })), { format: fmt.compact, height: 90 })] : null);
+    co.daily.length ? [h("h3", null, "Output tokens per day"), columns(co.daily.map((d) => ({ x: d.day, parts: [{ value: d.output }] })), { format: fmt.compact, height: 90 })] : null);
 }
 
 export async function insightsPage() {

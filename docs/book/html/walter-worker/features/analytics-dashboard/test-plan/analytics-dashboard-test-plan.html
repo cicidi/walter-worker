@@ -73,9 +73,9 @@
 <tr>
 <td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a></td>
-<td>A figure with no data behind it is shown as missing</td>
-<td>No test yet (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-C">QUES-C</a>)</td>
-<td>not run</td>
+<td>A figure with no data behind it is shown as missing, a counted 0 as 0, and a total that only some sessions have says so</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_figure_that_was_not_recorded_is_not_shown_as_zero</code>, <code>test_a_total_that_only_some_sessions_have_says_so</code></td>
+<td>pass 2026-12-14</td>
 </tr>
 <tr>
 <td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
@@ -117,7 +117,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_dashboard.py</code> first, then the launch tests in <code>test_cli.py</code>, then <code>test_e2e_setup.py</code>, which depends on the whole analytics pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-E">TST-E</a> and <a class="id-ref" href="#TST-F">TST-F</a> have no test, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> are not verified. <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> is also known to be violated (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-C">QUES-C</a>).</p>
+<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-F">TST-F</a> has no test, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> is not verified.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -191,6 +191,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> and <a class="id-ref" href="#TST-I">TST-I</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, and <a class="id-ref" href="#TST-J">TST-J</a> for the endpoints</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-E">TST-E</a> has tests</td>
 </tr>
 </tbody></table></div>
       </div>

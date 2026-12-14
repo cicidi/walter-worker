@@ -212,7 +212,34 @@
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two and for the DNS rebinding attack, which the header does not stop (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
 <h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. The Session history shows such a cost as &quot;–&quot;, and Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>). Whether every page of today keeps missing apart from zero has not been checked, so <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a> stays open (<a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a>). The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>). The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>&quot;–&quot; means</th>
+<th>A number means</th>
+</tr></thead><tbody>
+<tr>
+<td>Tokens, cost</td>
+<td>No session in the total has the figure; a total of 0 is given as null</td>
+<td>The sum of those that have it. The Projects page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+</tr>
+<tr>
+<td>Failures of a session</td>
+<td>It made no tool call, or the outcome of none is known</td>
+<td>The failures among the calls whose outcome is known; 0 is a real 0</td>
+</tr>
+<tr>
+<td>Active time</td>
+<td>No time is recorded</td>
+<td>The time; a session of less than a minute shows &quot;&lt; 1 min&quot; and counts in the averages and in &quot;under 5 min&quot;</td>
+</tr>
+<tr>
+<td>Prompts and tool calls on the board</td>
+<td>The session runs, but no hook and no import has seen it</td>
+<td>What was counted</td>
+</tr>
+</tbody></table></div>
+<p>The average number of tool calls per model is over the sessions that made one. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <h4 id="session-page">Session page</h4>
 <p><a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a> implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>. They are in the part <a href="analytics-dashboard-design-session-page.html">Session page</a>.</p>
 <p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>.</p>
@@ -328,7 +355,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Open: every page has to keep missing apart from zero.</td>
+<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Settled on 2026-12-14: the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -603,6 +630,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: what a dash and a 0 mean on each page; <a class="id-ref" href="#QUES-C">QUES-C</a> closed</td>
 </tr>
 </tbody></table></div>
       </div>

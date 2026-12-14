@@ -53,7 +53,8 @@ export const fmt = {
     return v >= 60000 ? (v / 60000).toFixed(1) + " min" : v >= 1000 ? (v / 1000).toFixed(1) + " s" : Math.round(v) + " ms";
   },
   mins(v) {
-    if (v == null || v === 0) return DASH;
+    if (v == null) return DASH;
+    if (v < 0.5) return "< 1 min"; // timed, and short
     return v >= 60 ? Math.floor(v / 60) + " h " + Math.round(v % 60) + " m" : Math.round(v) + " min";
   },
   date(iso) {
@@ -294,7 +295,7 @@ export function columns(series, { height = 120, format = fmt.n, every } = {}) {
   return h("div", { class: "chart" },
     h("p", { class: "chart-max" }, "Tallest bar: " + format(top)),
     h("div", { class: "cols" + (dense ? " dense" : ""), style: { height: height + "px" }, role: "img" }, series.map((s, i) => {
-      const tip = `${s.x}: ` + (s.parts.filter((p) => p.value).map((p) => `${p.name ? p.name + " " : ""}${format(p.value)}`).join(", ") || "0");
+      const tip = `${s.x}: ` + (s.parts.filter((p) => p.value).map((p) => `${p.name ? p.name + " " : ""}${format(p.value)}`).join(", ") || (s.parts.some((p) => p.value != null) ? "0" : "not recorded"));
       return h("div", { class: "col", title: tip },
         s.parts.filter((p) => p.value > 0).reverse().map((p) =>
           h("span", { class: "fill-" + (p.tone || "accent"), style: { height: (p.value / top) * 100 + "%" } })));

@@ -494,7 +494,7 @@ def test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded(db, 
     assert (a["tool"], a["detail"]) == ("Bash", "ls")
     bare = by_id["bare"]
     assert (bare["state"], bare["since"], bare["project"], bare["name"]) == ("working", None, "beta", "Photo fix")
-    assert (bare["prompts"], bare["tool_count"], bare["waiting_for"]) == (0, 0, None)
+    assert (bare["prompts"], bare["tool_count"], bare["waiting_for"]) == (None, None, None)  # not counted, which is not 0
     assert sorted(p.name for p in folder.iterdir()) == ["a"]  # nothing is written for a running session
 
 
