@@ -95,6 +95,16 @@ Verify: `TestWhatTheUserSaid` in `tests/python/test_dashboard_v2.py` and `test_i
 
 Status: done 2026-12-14
 
+## IMPL-K — The session's name
+
+The name in the database (`sessions.name`, with a migration), read by both importers, and shown over the opening prompt in the Session history, the latest sessions of the Overview, and an opened project (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_import_claude_jsonl_stores_the_session_name` and `test_import_opencode_stores_the_session_name` in `tests/python/test_auto_import.py` pass, and so do `test_the_overview_shows_the_recorded_figures` and `test_the_history_lists_sorts_and_opens_sessions` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -107,3 +117,4 @@ Status: done 2026-12-14
 | 0.6 | 2026-12-14 | IMPL-E added |
 | 0.7 | 2026-12-14 | IMPL-I added; the WebSocket taken out of IMPL-B; QUES-G and QUES-H no longer block |
 | 0.8 | 2026-12-14 | IMPL-J added |
+| 0.9 | 2026-12-14 | IMPL-K added |

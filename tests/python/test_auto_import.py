@@ -755,10 +755,10 @@ def _oc_db(path: Path, sessions: list[tuple], messages=(), parts=()) -> Path:
     oc.executescript(
         "CREATE TABLE session (id TEXT, parent_id TEXT, directory TEXT, model TEXT, cost REAL,"
         " tokens_input INT, tokens_output INT, tokens_reasoning INT, tokens_cache_read INT,"
-        " tokens_cache_write INT, time_created INT, time_updated INT);"
+        " tokens_cache_write INT, time_created INT, time_updated INT, title TEXT);"
         "CREATE TABLE message (id TEXT, session_id TEXT, time_created INT, data TEXT);"
         "CREATE TABLE part (id TEXT, message_id TEXT, session_id TEXT, time_created INT, data TEXT);")
-    oc.executemany("INSERT INTO session VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", sessions)
+    oc.executemany("INSERT INTO session VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)", sessions)
     oc.executemany("INSERT INTO message VALUES (?,?,?,?)", messages)
     oc.executemany("INSERT INTO part VALUES (?,?,?,?,?)", parts)
     oc.commit()
@@ -775,7 +775,7 @@ def _fresh_conn():
     return conn
 
 
-def _oc_fixture(tmp_path, updated=1700000060000):
+def _oc_fixture(tmp_path, updated=1700000060000, title="Tidy the repo"):
     home = str(Path.home())
 
     def tool(name, cid):
@@ -785,9 +785,9 @@ def _oc_fixture(tmp_path, updated=1700000060000):
     return _oc_db(
         tmp_path / "opencode.db",
         [("ses_root", None, f"{home}/project/repo/sub", '{"id":"m0"}', 1.5, 100, 10, 1, 1000, 0,
-          1700000000000, updated),
+          1700000000000, updated, title),
          ("ses_child", "ses_root", f"{home}/project/repo", None, 0.5, 50, 5, 0, 500, 0,
-          1700000010000, 1700000020000)],
+          1700000010000, 1700000020000, "Sub-agent")],
         [("msg_u", "ses_root", 1700000000001, json.dumps({"role": "user"})),
          ("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant", "modelID": "deepseek"})),
          ("msg_c", "ses_child", 1700000010001, json.dumps({"role": "assistant", "modelID": "x"}))],
@@ -803,6 +803,17 @@ def test_import_opencode_no_db_file(monkeypatch):
     from coworker.analytics import auto_import as ai_mod
     monkeypatch.setattr(ai_mod, "OPCODE_DB", Path("/nonexistent/opencode.db"))
     assert ai_mod.import_opencode(_fresh_conn()) == 0
+
+
+@pytest.mark.parametrize("title, name", [
+    ("Tidy the repo", "Tidy the repo"), ("New session - 2026-03-26T05:05:05.489Z", None), (None, None)])
+def test_import_opencode_stores_the_session_name(monkeypatch, tmp_path, title, name):
+    """The name OpenCode gives a new session says only when it began, so it is not stored."""
+    from coworker.analytics import auto_import as ai_mod
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path, title=title))
+    conn = _fresh_conn()
+    ai_mod.import_opencode(conn)
+    assert [r[0] for r in conn.execute("SELECT name FROM sessions")] == [name]
 
 
 def test_import_opencode_full_session(monkeypatch, tmp_path):
@@ -1269,6 +1280,23 @@ def test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked(auto
 
     rows = auto_db.execute("SELECT type, content FROM messages WHERE session_id='s1' ORDER BY seq").fetchall()
     assert [tuple(r) for r in rows] == [("user", "start"), ("user", "also check the spec"), ("user", "see this")]
+
+
+def test_import_claude_jsonl_stores_the_session_name(auto_db, tmp_path):
+    """The user's own name wins over the one Claude Code made up, also when that came later."""
+    from coworker.analytics.auto_import import import_claude_jsonl
+
+    d = tmp_path / "p"
+    d.mkdir()
+
+    def name_after(*lines):
+        import_claude_jsonl(_make_jsonl(d / "s1.jsonl", [_typed("hi"), *lines]), auto_db)
+        return auto_db.execute("SELECT name FROM sessions WHERE id='s1'").fetchone()[0]
+
+    made_up = [{"type": "ai-title", "aiTitle": t, "sessionId": "s1"} for t in ("Greeting", "Fix the login")]
+    assert name_after() is None
+    assert name_after(*made_up) == "Fix the login"
+    assert name_after({"type": "custom-title", "customTitle": "SDD", "sessionId": "s1"}, *made_up) == "SDD"
 
 
 def test_import_claude_jsonl_typed_prompt_without_prompt_source(auto_db, tmp_path):

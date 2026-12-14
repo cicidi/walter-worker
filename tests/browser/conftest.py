@@ -78,6 +78,7 @@ def fill(path: Path) -> None:
     conn.executemany(
         "INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at) VALUES (?,?,?,?,?,?,?)",
         [(sid, ide, project, f"/p/{project}", model, when[sid], when[sid]) for sid, ide, project, model, _ in SESSIONS])
+    conn.execute("UPDATE sessions SET name = 'Login <b>repair</b>' WHERE id = 'alpha-1'")
     conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?,?,?,?,?)",
                      [(sid, n, who, text, when[sid]) for n, (sid, who, text) in enumerate(MESSAGES)])
     calls = [call for call in CALLS for _ in range(call[-1])]
