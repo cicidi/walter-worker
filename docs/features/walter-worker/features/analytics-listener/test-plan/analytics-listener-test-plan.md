@@ -26,6 +26,7 @@ Each case names the requirement from the [PRD](../prd/analytics-listener-prd.md)
 | **TST-I** | PRD-D | A transcript whose typed prompt is a plain string stores that prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_typed_prompt_string`, `test_import_claude_jsonl_typed_prompt_without_prompt_source` |
 | **TST-J** | PRD-A | A newline in a payload field and parallel tool calls give valid lines with unique numbers; no test sends a non-JSON payload or a null duration | `tests/analytics/test_hooks.py` `test_tool_id_with_newline_keeps_fields_in_place`, `test_parallel_tool_calls_get_valid_unique_seqs` |
 | **TST-K** | PRD-D | The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored | `tests/python/test_auto_import.py` `test_the_end_of_a_session_catches_up_on_interrupted_turns`, `test_a_session_in_which_nothing_happened_is_not_stored`, `test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing`; `tests/hooks/on-session-end.bats` |
+| **TST-M** | PRD-D | The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again | `tests/python/test_auto_import.py` `test_what_a_sub_agent_did_counts_in_its_session`, `test_import_opencode_full_session` |
 | **TST-L** | PRD-D | A tool call from a transcript has the time from the call to its result | `tests/python/test_auto_import.py` `test_import_claude_jsonl_records_tool_errors` |
 
 The following behavior is not covered by any test today:
@@ -54,7 +55,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I, TST-K, TST-L |
+| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M |
 | PRD-E | TST-E |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -71,3 +72,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 0.5 | 2026-12-14 | TST-D covers a prompt sent while Claude was working |
 | 0.6 | 2026-12-14 | TST-K added |
 | 0.7 | 2026-12-14 | TST-L added |
+| 0.8 | 2026-12-14 | TST-M added |

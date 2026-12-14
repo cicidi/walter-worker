@@ -87,6 +87,7 @@ def fill(path: Path) -> None:
            VALUES (?,?,?,'builtin',?,?,5,?,?,?)""",
         [(sid, f"call-{n}", tool, json.dumps(args), result, n, when[sid], failed)
          for n, (sid, tool, args, result, failed, _) in enumerate(calls)])
+    conn.execute("UPDATE tool_calls SET parent_call_id = 'call-0' WHERE tool = 'mcp__pages__open'")
     conn.executemany(
         "INSERT INTO file_ops (session_id, call_id, op, path, file_type, project, seq, ts) VALUES (?,?,?,?,?,?,?,?)",
         [(sid, f"file-{n}", op, at, Path(at).suffix[1:], of[sid], n, when[sid]) for n, (sid, op, at) in enumerate(FILES)])

@@ -180,7 +180,7 @@ def friction(f: Filters) -> dict:
         retries = _rows(conn, f"""
             WITH seq AS (
                 SELECT tc.tool, tc.is_error,
-                       LEAD(tc.tool) OVER (PARTITION BY tc.session_id
+                       LEAD(tc.tool) OVER (PARTITION BY tc.session_id, tc.parent_call_id
                                            ORDER BY COALESCE(tc.seq_before, tc.seq_after), tc.id) AS next_tool
                 FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE {w})
             SELECT tool, COUNT(*) AS retries FROM seq WHERE is_error = 1 AND next_tool = tool

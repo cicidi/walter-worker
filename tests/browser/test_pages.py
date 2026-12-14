@@ -527,6 +527,7 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     first.click()
     page.get_by_role("button", name=re.compile("Full timeline")).click()
     expect(page.locator(".detail").first).to_contain_text("Edit")
+    expect(page.locator(".detail tr").filter(has_text="mcp__pages__open").first).to_contain_text("in a subagent")
 
 
 def test_the_history_reaches_the_oldest_of_many_sessions(page, board, tmp_path):

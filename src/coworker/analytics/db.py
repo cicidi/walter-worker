@@ -41,7 +41,7 @@ CREATE TABLE IF NOT EXISTS tool_calls (
     tool            TEXT NOT NULL,
     tool_type       TEXT DEFAULT 'builtin',
     server_name     TEXT,
-    parent_call_id  TEXT,
+    parent_call_id  TEXT,  -- the call that started the sub-agent this call is from
     parent_skill    TEXT,
     args            TEXT,
     result          TEXT,
@@ -164,6 +164,8 @@ CREATE TABLE IF NOT EXISTS replies (
     tokens_output       INTEGER DEFAULT 0,
     tokens_cache_read   INTEGER DEFAULT 0,
     tokens_cache_write  INTEGER DEFAULT 0,
+    tokens_reasoning    INTEGER DEFAULT 0,
+    agent_id            TEXT,  -- the sub-agent that gave it; NULL for the session itself
     PRIMARY KEY (session_id, reply_id)
 );
 
@@ -198,10 +200,18 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     _migrate_add_session_stat_columns(conn)
     _migrate_add_session_summary_columns(conn)
     _migrate_add_tool_call_is_error(conn)
+    _migrate_add_reply_columns(conn)
     _migrate_rename_initiative_to_feature(conn)
     _migrate_worktree_projects(conn)
     conn.commit()
     return conn
+
+
+def _migrate_add_reply_columns(conn: sqlite3.Connection) -> None:
+    existing = {row[1] for row in conn.execute("PRAGMA table_info(replies)")}
+    for name, decl in (("tokens_reasoning", "INTEGER DEFAULT 0"), ("agent_id", "TEXT")):
+        if name not in existing:
+            conn.execute(f"ALTER TABLE replies ADD COLUMN {name} {decl}")
 
 
 def _migrate_add_tool_call_is_error(conn: sqlite3.Connection) -> None:

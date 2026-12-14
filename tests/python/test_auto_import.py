@@ -5,6 +5,7 @@ import json
 import os
 import sqlite3
 import time
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -835,6 +836,7 @@ def test_import_opencode_full_session(monkeypatch, tmp_path):
     assert s["closed_at"] == utc_iso(1700000060000)
     tools = conn.execute("SELECT tool, duration_ms FROM tool_calls ORDER BY tool").fetchall()
     assert [tuple(t) for t in tools] == [("Bash", 5), ("Read", 5)]  # canonical names
+    assert [r[0] for r in conn.execute("SELECT parent_call_id FROM tool_calls ORDER BY tool")] == ["ses_child", None]
     assert [tuple(m) for m in conn.execute("SELECT type, content FROM messages ORDER BY seq")] == [
         ("user", "hi"), ("assistant", "hello")]  # the sub-agent's text is not conversation
     st = conn.execute("SELECT * FROM session_stats").fetchone()
@@ -908,6 +910,57 @@ def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
     # From the call to its result. No call of Claude Code had a duration from 2026-11 on.
     assert [r[0] for r in auto_db.execute("SELECT duration_ms FROM tool_calls")] == [1000, 1000]
     assert auto_db.execute("SELECT result FROM tool_calls WHERE call_id='e1'").fetchone()[0] == "not found"
+
+
+def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypatch):
+    """Claude Code writes each sub-agent to a file of its own: 60% of all tokens written were in no figure."""
+    from coworker.analytics import auto_import as ai
+
+    def reply(ts, mid, out, *calls, parent=None):
+        return {"type": "assistant", "timestamp": ts, "cwd": "/h/project/app",
+                "message": {"id": mid, "model": "m", "usage": {"input_tokens": 1, "output_tokens": out},
+                            "content": [{"type": "tool_use", "name": name, "id": cid, "input": args} for name, cid, args in calls]}}
+
+    def result(ts, cid):
+        return {"type": "user", "timestamp": ts, "message": {"content": [{"type": "tool_result", "tool_use_id": cid, "content": "ok"}]}}
+
+    def ask(ts, text):
+        return {"type": "user", "timestamp": ts, "promptSource": "typed", "cwd": "/h/project/app", "message": {"content": text}}
+
+    main = _make_jsonl(tmp_path / "s1.jsonl", [
+        ask("2026-12-01T10:00:00Z", "first"), reply("2026-12-01T10:00:10Z", "m1", 10, ("Agent", "start", {})),
+        result("2026-12-01T10:05:00Z", "start"), ask("2026-12-01T10:10:00Z", "second")])
+    folder = tmp_path / "s1" / "subagents"
+    folder.mkdir(parents=True)
+    helper = _make_jsonl(folder / "agent-x.jsonl", [
+        {"type": "api-request-blob", "content": "what the model was sent"}, ask("2026-12-01T10:00:11Z", "read the file"),
+        reply("2026-12-01T10:01:00Z", "a1", 30, ("Read", "r1", {"file_path": "/h/a.py"})), result("2026-12-01T10:01:02Z", "r1")])
+    (folder / "agent-x.meta.json").write_text('{"toolUseId": "start"}')
+
+    for _ in range(2):  # the second import finds nothing new and loses nothing
+        ai.import_claude_jsonl(main, auto_db)
+        calls = auto_db.execute("SELECT call_id, parent_call_id, duration_ms, seq_before FROM tool_calls ORDER BY ts").fetchall()
+        assert [tuple(c) for c in calls] == [("start", None, 290_000, 1), ("r1", "start", 2000, 1)]  # in the turn of "first"
+        st = auto_db.execute("SELECT tokens_output, tool_count, read_count, turn_count FROM session_stats").fetchone()
+        assert tuple(st) == (40, 2, 1, 2)  # what the sub-agent was told is no prompt of the user
+        assert auto_db.execute("SELECT path FROM file_ops").fetchone()[0] == "/h/a.py"
+    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, agent_id FROM replies ORDER BY ts")] == [("m1", None), ("a1", "agent-x")]
+
+    # A sub-agent that did not change is not read again; one that went on is, also when the session itself stood still.
+    read = []
+    monkeypatch.setattr(ai, "_conversation", lambda f, real=ai._conversation: read.append(f.name) or real(f))
+    ai.import_claude_jsonl(main, auto_db)
+    assert read == []
+    later = auto_db.execute("SELECT updated_at FROM session_stats").fetchone()[0]
+    assert not ai._newer(main, later)
+    helper.write_text(helper.read_text() + "\n" + json.dumps(reply("2026-12-01T10:11:00Z", "a2", 5, ("Bash", "b1", {}))))
+    at = datetime.fromisoformat(later).timestamp() + 5
+    os.utime(helper, (at, at))
+    assert ai._newer(main, later)
+    ai.import_claude_jsonl(main, auto_db)
+    assert read == ["agent-x.jsonl"]
+    assert tuple(auto_db.execute("SELECT tokens_output, tool_count FROM session_stats").fetchone()) == (45, 3)
+    assert auto_db.execute("SELECT seq_before FROM tool_calls WHERE call_id = 'b1'").fetchone()[0] == 3  # in the turn of "second"
 
 
 def test_the_answer_of_a_lookup_in_memory_is_kept(auto_db, tmp_path):

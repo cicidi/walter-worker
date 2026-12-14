@@ -196,18 +196,18 @@ def query_session_timeline(session_id: str):
     prompt has `seconds`: the time until the last event before the next one."""
     conn = get_db()
     rows = conn.execute(
-        f"""SELECT ts, 'message' as kind, seq, type as subtype, content as detail, NULL as tool,
+        f"""SELECT ts, 'message' as kind, seq, type as subtype, content as detail, NULL as tool, 0 as sub_agent,
                   CASE WHEN {PROMPT_SQL} THEN {PROMPT_TEXT} END as prompt
            FROM messages m WHERE session_id = ?
            UNION ALL
            SELECT ts, 'tool_call' as kind,
                   COALESCE(seq_before, seq_after) as seq, tool as subtype,
-                  COALESCE(args, '') as detail, tool, NULL as prompt
+                  COALESCE(args, '') as detail, tool, parent_call_id IS NOT NULL as sub_agent, NULL as prompt
            FROM tool_calls WHERE session_id = ?
            UNION ALL
            SELECT ts, 'file_op' as kind,
                   seq, op as subtype,
-                  path as detail, NULL as tool, NULL as prompt
+                  path as detail, NULL as tool, 0 as sub_agent, NULL as prompt
            FROM file_ops WHERE session_id = ?
            ORDER BY ts, seq""",
         (session_id, session_id, session_id),

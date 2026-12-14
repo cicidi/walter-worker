@@ -501,6 +501,18 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
 
 
+def test_a_call_of_another_agent_is_no_retry(db):
+    """Two sub-agents work at the same time: their calls stand between each other in the session."""
+    conn = db()
+    conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, parent_call_id, seq_before, ts, is_error) "
+                     "VALUES ('a', ?, 'Par', '{}', ?, ?, '', ?)",
+                     [("p1", "x", 900, 1), ("p2", "y", 901, 0), ("p3", "y", 902, 1), ("p4", "x", 903, 0)])
+    conn.commit()
+    conn.close()
+    par = next(t for t in v2.friction(Filters())["tools"] if t["tool"] == "Par")
+    assert (par["errors"], par["retries"]) == (2, 1)  # p1 and p4 are of one agent; p3 is the last of its own
+
+
 def test_the_time_of_a_tool_is_the_median_of_the_calls_that_have_one(db):
     conn = db()
     conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, duration_ms, ts) VALUES ('a', ?, 'Timed', '{}', ?, '')",

@@ -210,7 +210,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Not decided. The row counts the checkout's two files only (DSGN-CI). | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Proposed and built: yes, left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Built on 2026-12-14 as PRD-F asks: once a minute (DSGN-B). | cicidi | no |
-| QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Not decided. It raises every count of tool calls. | cicidi | no |
+| QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Proposed and built on 2026-12-14: yes (analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model of its session, also when it ran on another one. | cicidi | no |
 
 ## Reversibility
 
@@ -255,3 +255,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.18 | 2026-12-14 | QUES-CI: capture leaves such sessions out too |
 | 0.19 | 2026-12-14 | The endpoint for what the graph holds on a question |
 | 0.20 | 2026-12-14 | Data health: the last 30 days, the user's sessions; the median time of a tool |
+| 0.21 | 2026-12-14 | QUES-CG carries a proposal |
