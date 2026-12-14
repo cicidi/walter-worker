@@ -121,7 +121,7 @@
 <td>Whether there are spec pages to link to</td>
 </tr>
 </tbody></table></div>
-<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
+<p>The endpoints below are older. Of these the page still reads <code>/api/sessions/{id}/timeline</code>, <code>/api/sessions/{id}/summary</code>, <code>/api/tool-sessions</code>, <code>/api/evolution/overview</code>, <code>/api/evolution/skills</code>, and <code>/api/evolution/pending</code>; the rest serve tests and other callers. The full documented interface is the OpenAPI description that FastAPI serves at <code>/openapi.json</code>; FastAPI also serves it as browsable pages at <code>/docs</code> and <code>/redoc</code>. Without a password these three paths are public to anyone who can reach the port, like every other endpoint.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Returns</th>
@@ -137,6 +137,10 @@
 <tr>
 <td><code>/api/sessions/{id}</code></td>
 <td>One session&#x27;s messages, tool calls, file operations, summary, and statistics</td>
+</tr>
+<tr>
+<td><code>/api/sessions/{id}/summary</code></td>
+<td>What the session did, with any offers, the time, and the model; <code>POST</code> writes it again (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>)</td>
 </tr>
 <tr>
 <td><code>/api/sessions/{id}/timeline</code></td>
@@ -398,14 +402,14 @@
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>Does Regenerate also store knowledge cards, as <code>summarize_session</code> does today?</td>
-<td>Found in <code>knowledge.py</code> at <code>a9ea197</code> (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
+<td>Found in <code>knowledge.py</code> at <code>a9ea197</code>. Proposed and built: no (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
-<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open.</td>
+<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>). The language is open; proposed and built: that of the prompts (<a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -603,6 +607,11 @@
 <td>0.7</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> lists the endpoints of today; port, filters, and the facts of <a class="id-ref" href="#DSGN-E">DSGN-E</a> corrected from the code and the database</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td>The summary endpoint added; <a class="id-ref" href="#QUES-M">QUES-M</a> and <a class="id-ref" href="#QUES-N">QUES-N</a> carry a proposal</td>
 </tr>
 </tbody></table></div>
       </div>

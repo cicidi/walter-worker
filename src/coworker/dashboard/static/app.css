@@ -335,6 +335,10 @@ q { quotes: "“" "”"; }
 .copy { background: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.1rem 0.55rem; font-size: 0.84rem; color: var(--ink-2); cursor: pointer; }
 .copy:hover { color: var(--ink); border-color: var(--clay); }
 .copy-field { position: fixed; top: 0; opacity: 0; }
+.outcome { max-width: 46rem; margin-bottom: 0.8rem; }
+.outcome > p:first-child { white-space: pre-line; }
+.outcome .offer { border-left: 2px solid var(--clay); padding-left: 0.7rem; color: var(--ink-2); }
+.outcome-row { font-size: 0.9rem; color: var(--ink-3); white-space: normal; min-width: 18rem; }
 .resume code { overflow-wrap: anywhere; user-select: all; }
 /* A session that still runs is gone to, not resumed: its tmux place stands here instead. */
 td:has(.live-working, .live-waiting, .live-idle, .live-ready) > .copy { display: none; }

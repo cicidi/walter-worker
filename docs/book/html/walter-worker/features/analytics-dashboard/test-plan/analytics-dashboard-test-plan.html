@@ -112,6 +112,27 @@
 <td><a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a></td>
+<td>The model gets every prompt whole and one sentence of each reply, without keys or Claude Code&#x27;s own notes, and only DeepSeek is asked; the row shows the outcome</td>
+<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_session_gets_a_summary_of_what_it_did</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-J">PRD-J</a></td>
+<td>A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused</td>
+<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_new_one_replaces_the_old_with_its_offers</code>, <code>test_a_failure_leaves_the_stored_summary</code>, <code>test_the_answers_of_the_endpoint</code>, <code>test_a_second_press_is_refused_while_the_first_runs</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a></td>
+<td>Offers are stored with the summary and shown as text</td>
+<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_the_outcome_and_the_older_summary_live_in_one_row</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_session_gets_a_summary_of_what_it_did</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -152,8 +173,20 @@
 <td><a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DE">TST-DE</a></td>
 </tr>
 <tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a></td>
+<td><a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-J">PRD-J</a></td>
+<td><a class="id-ref" href="#TST-L">TST-L</a></td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a></td>
 <td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a></td>
+<td><a class="id-ref" href="#TST-M">TST-M</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -191,6 +224,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> and <a class="id-ref" href="#TST-I">TST-I</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, and <a class="id-ref" href="#TST-J">TST-J</a> for the endpoints</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a>, and <a class="id-ref" href="#TST-M">TST-M</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-J">PRD-J</a>, and <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -432,7 +432,8 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
                    (SELECT SUBSTR(m.content, 1, 160) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
-                     ORDER BY m.seq, m.id LIMIT 1) AS first_prompt
+                     ORDER BY m.seq, m.id LIMIT 1) AS first_prompt,
+                   (SELECT outcome FROM session_summaries WHERE session_id = s.id) AS outcome
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             ORDER BY {_SORTS.get(sort, _SORTS['recent'])} LIMIT ? OFFSET ?""",
                      [*p, max(1, min(limit, 200)), max(0, offset)])

@@ -56,6 +56,7 @@ class LLMClient:
         api_key: str | None = None,
         timeout: int = 30,
         max_retries: int = 3,
+        fallback: bool = True,
     ):
         self._primary = {
             "provider": provider or "deepseek",
@@ -65,6 +66,7 @@ class LLMClient:
         }
         self._timeout = timeout
         self._max_retries = max_retries
+        self._fallback = FALLBACK_CHAIN if fallback else []  # off: the text may go to the primary provider only
 
     # ------------------------------------------------------------------
     # Public API
@@ -128,7 +130,7 @@ class LLMClient:
                 primary["model"] = model_overrides[0]
             providers.append(primary)
 
-        for i, cfg in enumerate(FALLBACK_CHAIN):
+        for cfg in self._fallback:
             api_key = cfg.get("api_key") or os.environ.get(str(cfg["api_key_env"]), "")
             if api_key:
                 providers.append({**cfg, "api_key": api_key})

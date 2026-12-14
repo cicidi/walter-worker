@@ -65,6 +65,11 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_resume.py"><code>tests/python/test_resume.py</code></a> passes, and so do <code>test_a_session_gives_the_command_that_resumes_it</code> and <code>test_the_command_is_copied_without_a_clipboard_object</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
 <p>Status: done 2026-12-14</p>
+<h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Outcome summary</h3>
+<p>What a session did, with a button that writes it again and the methods worth keeping (<a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>). The code is <a href="../../../../../../../src/coworker/analytics/outcome.py"><code>src/coworker/analytics/outcome.py</code></a>, behind <code>/api/sessions/{id}/summary</code>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> passes, and so does <code>test_a_session_gets_a_summary_of_what_it_did</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
+<p>Status: done 2026-12-14</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -100,6 +105,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-E">IMPL-E</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-F">IMPL-F</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

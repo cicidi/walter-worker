@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-F — Outcome summary
+
+What a session did, with a button that writes it again and the methods worth keeping (DSGN-G, DSGN-H, DSGN-L). The code is `src/coworker/analytics/outcome.py`, behind `/api/sessions/{id}/summary`.
+
+Depends on: IMPL-B, IMPL-C, IMPL-D. Blocks: nothing.
+
+Verify: `tests/python/test_outcome.py` passes, and so does `test_a_session_gets_a_summary_of_what_it_did` in `tests/browser/test_pages.py`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-F added |

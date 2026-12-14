@@ -27,6 +27,9 @@ TST-CA to TST-DQ, among them every browser test, are in the part [live sessions]
 | **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
 | **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-J** | PRD-C | The design names every endpoint of the code, and none that the code lacks, except those marked as planned | `tests/python/test_dashboard_spec.py` | pass 2026-12-14 |
+| **TST-K** | PRD-I | The model gets every prompt whole and one sentence of each reply, without keys or Claude Code's own notes, and only DeepSeek is asked; the row shows the outcome | `tests/python/test_outcome.py`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
+| **TST-L** | PRD-J | A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused | `tests/python/test_outcome.py` `test_a_new_one_replaces_the_old_with_its_offers`, `test_a_failure_leaves_the_stored_summary`, `test_the_answers_of_the_endpoint`, `test_a_second_press_is_refused_while_the_first_runs` | pass 2026-12-14 |
+| **TST-M** | PRD-M | Offers are stored with the summary and shown as text | `tests/python/test_outcome.py` `test_the_outcome_and_the_older_summary_live_in_one_row`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
 
 Not covered today: the refresh of the Overview (TST-F), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (QUES-B), negative limits (QUES-D), and the missing `Host` and `Origin` checks (QUES-G, QUES-H). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -49,7 +52,10 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
 | PRD-G | TST-G, TST-DE |
+| PRD-I | TST-K |
+| PRD-J | TST-L |
 | PRD-K | TST-H, TST-I |
+| PRD-M | TST-M |
 
 ## Change Log
 
@@ -61,3 +67,4 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added the Result column and ran the cases |
 | 0.5 | 2026-12-13 | Linked the browser tests; TST-F reworded (ARD-CH) |
 | 0.6 | 2026-12-14 | TST-H and TST-I added for PRD-K, and TST-J for the endpoints |
+| 0.7 | 2026-12-14 | TST-K, TST-L, and TST-M added for PRD-I, PRD-J, and PRD-M |

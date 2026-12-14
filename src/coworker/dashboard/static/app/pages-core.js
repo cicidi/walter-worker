@@ -1,5 +1,5 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
-import { api, href, state } from "./main.js";
+import { api, href, post, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
@@ -51,14 +51,37 @@ function resumeLine(resume) {
   return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
 }
 
+// What the session did. The button sends the prompts and the first sentence of each reply to DeepSeek.
+function summaryBlock(at, summary) {
+  const box = h("div", { class: "outcome" });
+  const draw = (s) => {
+    const msg = h("span", { class: "note", role: "status" });
+    const label = s ? "Regenerate" : "Write a summary";
+    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to DeepSeek", onclick: async () => {
+      button.disabled = true;
+      button.textContent = "Writing…";
+      msg.textContent = "";
+      try { draw(await post(`sessions/${at}/summary`)); }
+      catch (err) { msg.textContent = err.message; button.textContent = label; button.disabled = false; }
+    } }, label);
+    box.replaceChildren(
+      h("p", null, s ? s.outcome : "No summary yet."),
+      ...(s?.offers || []).map((o) => h("p", { class: "offer" }, strong(o.name), " ", o.question)),
+      h("p", { class: "actions" }, button, s ? h("span", { class: "note" }, `${fmt.date(s.at)}, ${s.model}`) : null, msg));
+  };
+  draw(summary);
+  return box;
+}
+
 export async function sessionDetail(row) {
   const id = row.id || row.session_id;
   const at = encodeURIComponent(id);
-  const [events, resume] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`)]);
+  const [events, resume, summary] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`), api(`sessions/${at}/summary`)]);
   const prompts = events.filter((e) => e.kind === "message" && e.subtype === "user" && e.detail && !e.detail.trimStart().startsWith("<") && e.detail.trim());
   const rows = events.filter((e) => e.kind !== "file_op");
   return h("div", { class: "detail-body" },
     h("p", { class: "note" }, "Session ", h("code", null, id), row.branch ? [" on branch ", h("code", null, row.branch)] : null),
+    summaryBlock(at, summary),
     resumeLine(resume),
     prompts.length ? disclosure(`${prompts.length} prompts you wrote`, () =>
       h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.detail)))), { open: prompts.length <= 4 }) : null,
@@ -499,7 +522,7 @@ export async function sessionsPage(extra) {
       // Under the state, the tmux pane the session runs in: where to go to carry on with it.
       cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id)),
         r.resume?.command ? copyButton("Copy resume", r.resume.command) : null] }, ...sessionCols([
-        { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
+        { key: "first_prompt", label: "Opening prompt", render: (r) => [h("span", { class: "clip" }, r.first_prompt), r.outcome ? h("div", { class: "outcome-row" }, r.outcome) : null] },
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
         { key: "errors", label: "Failures", num: true, render: (r) => (r.errors ? fmt.n(r.errors) : null) },

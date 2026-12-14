@@ -13,6 +13,7 @@ import re
 import shutil
 import sqlite3
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from playwright.sync_api import expect
@@ -405,6 +406,31 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     beta.click()
     expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
     expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+
+
+def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    go(page, board, "sessions", "Session history")
+    line = page.locator("#main tbody > tr").filter(has_text="alpha").last
+    line.click()
+    box = page.locator(".outcome")
+    expect(box).to_contain_text("No summary yet.")
+    box.get_by_role("button", name="Write a summary").click()
+    expect(box).to_contain_text("no DEEPSEEK_API_KEY")  # the reason, and the button works again
+    expect(box.get_by_role("button", name="Write a summary")).to_be_enabled()
+    page.errors.clear()  # the 503 was asked for
+
+    answer = {"outcome": "Fixed the retry.", "offers": [{"name": "Retry", "question": "Keep it?"}]}
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: SimpleNamespace(
+        chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
+    box.get_by_role("button", name="Write a summary").click()
+    expect(box).to_contain_text("Fixed the retry.")
+    expect(box.locator(".offer")).to_have_text("Retry Keep it?")
+    expect(box).to_contain_text("deepseek-test")
+    expect(box.get_by_role("button", name="Regenerate")).to_be_enabled()
+    page.reload()
+    expect(page.locator(".outcome-row")).to_have_text("Fixed the retry.")
 
 
 def test_the_command_is_copied_without_a_clipboard_object(page, board):
