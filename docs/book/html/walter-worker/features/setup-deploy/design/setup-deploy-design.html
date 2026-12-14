@@ -81,7 +81,7 @@
 </tr>
 </tbody></table></div>
 <p>In addition, every command in the Claude Code commands directory, including commands the user wrote, is mirrored as a symlink into <code>~/.opencode/instructions/</code>, and dangling symlinks there are deleted. The script&#x27;s own comment notes that current OpenCode does not read that directory. Why the mirror is still written is UNKNOWN.</p>
-<p>A &quot;directory copy&quot; copies the files at the top level of the skill directory only; subdirectories such as <code>tests/</code> stay behind, and a file deleted from the source stays in the copy. A real directory found where the OpenCode symlink should go is deleted and replaced by the symlink.</p>
+<p>A &quot;directory copy&quot; copies the files at the top level of the skill directory only; subdirectories such as <code>tests/</code> stay behind, and a file deleted from the source stays in the copy. A real directory found where the OpenCode symlink should go is deleted and replaced by the symlink. A link in the Claude Code or Cursor folder whose source is gone is removed, and a copy takes its place.</p>
 <p>The the-super-lab skills are deployed on every run, whatever the user answered to the skill question. Only bundle skills are offered in that question, so a the-super-lab skill never also becomes a command (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-C">ARD-C</a>). A command copy of a the-super-lab skill that an earlier release wrote is removed while it is still identical to its source; a copy that differs is kept and reported. If a destination file is the same file as its source, which happens when the destination directory is a symlink back into the-super-lab, the copy is skipped instead of failing the install. The <code>init</code> skill is always installed as a command. These rules implement <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-E">PRD-E</a>.</p>
 <h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Hook registration</h4>
 <p>The installer adds six hook commands to <code>~/.claude/settings.json</code>: four analytics scripts under <code>~/.coworker/analytics/hooks/</code> (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and <code>on-session-end.sh</code> on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph (<a href="../../../../memory-platform/design/memory-platform-design.html">memory-platform</a> ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by <code>;</code>, <code>&amp;&amp;</code>, or <code>||</code> (<a class="id-ref" href="#QUES-A">QUES-A</a>). It also removes from Stop each hook whose every step is <code>coworker memory capture</code> or <code>coworker memory close</code>, which earlier installs added (<code>setup/install.sh:687-699</code> at <code>634adf1</code>). A compound hook with any other step is kept whole (<a class="id-ref" href="#QUES-K">QUES-K</a>). Those hooks are removed even when the user added them (<a class="id-ref" href="#QUES-J">QUES-J</a>). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in <code>~/.config/opencode/config.json</code>; when it does not exist, nothing is registered. This implements <a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-F">PRD-F</a>.</p>
@@ -341,6 +341,11 @@
 <td>0.7</td>
 <td>2026-12-13</td>
 <td>The deploy table lists <code>import-skills/</code> (<a class="id-ref" href="../decision-history/setup-deploy-decision-history.html#ARD-F">ARD-F</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td>A link whose source has moved is replaced by a copy; it used to end the install</td>
 </tr>
 </tbody></table></div>
       </div>

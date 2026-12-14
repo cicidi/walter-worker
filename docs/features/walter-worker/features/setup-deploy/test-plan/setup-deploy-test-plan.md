@@ -19,7 +19,7 @@ Most cases below run the real script against a temporary home directory, with `g
 | **TST-B** | PRD-B | An existing global `CLAUDE.md` is left unchanged | `test_install.bats` "preserves existing global CLAUDE.md" |
 | **TST-C** | PRD-B | A missing global `CLAUDE.md` is created | `test_install.bats` "creates global CLAUDE.md when missing" |
 | **TST-D** | PRD-C | The snapshot is taken on a fresh machine and restoring it deletes files that did not exist before | `test_uninstall.bats` "a pristine snapshot is taken even when the files do not exist yet", "install saves a pristine snapshot that uninstall can restore" |
-| **TST-E** | PRD-D | Every the-super-lab and personal skill reaches Claude Code, Cursor, and OpenCode | `test_install.bats` "deploys the-super-lab skills to the three harnesses", "deploys personal-skills to the three harnesses", "deploys import-skills to the three harnesses, licence included", "a skill moved from skills/ to import-skills/ stays installed" |
+| **TST-E** | PRD-D | Every the-super-lab and personal skill reaches Claude Code, Cursor, and OpenCode | `test_install.bats` "deploys the-super-lab skills to the three harnesses", "deploys personal-skills to the three harnesses", "deploys import-skills to the three harnesses, licence included", "a skill moved from skills/ to import-skills/ stays installed", "a skill folder linked to a source that has moved is deployed again" |
 | **TST-F** | PRD-D | A the-super-lab skill is never also written as a command, and an identical old command copy is retired while an edited one is kept | `test_install.bats` "a the-super-lab skill named in --skills is not also written as a command", "retires an unchanged command copy of a the-super-lab skill", "keeps an edited command copy of a the-super-lab skill and says so" |
 | **TST-G** | PRD-D | A destination symlinked back to the source does not abort the install or claim source files | `test_install.bats` "a skill directory symlinked back to the source does not abort the install" |
 | **TST-H** | PRD-E | `init` is always installed as a command | `test_install.bats` "always installs the core init skill" |
@@ -65,3 +65,4 @@ All cases must pass; the threshold is 100%. A failing case blocks a merge, becau
 | 0.3 | 2026-11-24 | Weak and incomplete cases stated (ARD-E) |
 | 0.4 | 2026-11-24 | TST-I cites the tests PR #22 renamed; the compound-hook test is gone |
 | 0.5 | 2026-12-13 | TST-E covers `import-skills/` (ARD-F) |
+| 0.6 | 2026-12-14 | TST-E covers a link whose source has moved |

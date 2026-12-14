@@ -164,6 +164,17 @@ SKEOF
   [ "$(readlink "$HOME/.config/opencode/skills/the-super-lab/tdd")" = "$SUPERLAB/import-skills/tdd" ]
 }
 
+@test "a skill folder linked to a source that has moved is deployed again" {
+  mkdir -p "$SUPERLAB/import-skills" "$HOME/.cursor/skills" "$HOME/.claude/skills"
+  ln -s "$SUPERLAB/skills/tdd" "$HOME/.cursor/skills/tdd"
+  ln -s "$SUPERLAB/skills/tdd" "$HOME/.claude/skills/tdd"
+  mv "$SUPERLAB/skills/tdd" "$SUPERLAB/import-skills/tdd"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.claude/skills/tdd/SKILL.md" ]
+  [ -f "$HOME/.cursor/skills/tdd/SKILL.md" ]
+}
+
 @test "finds the-super-lab in the <name>-worktrees layout (#57)" {
   mkdir -p "$HOME/project/the-super-lab-worktrees"
   mv "$SUPERLAB" "$HOME/project/the-super-lab-worktrees/the-super-lab"
