@@ -73,7 +73,7 @@ def test_a_page_is_drawn_once(page, board):
     page.wait_for_load_state("networkidle")
     assert len([a for a in asked if a.startswith("/app/main.js")]) == 1
     assert sorted(a for a in asked if a.startswith("/api/")) == [
-        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent", "/api/v2/site"]
+        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent&scripted=false", "/api/v2/site"]
 
 
 def test_the_left_column_leads_to_every_page(page, board):
@@ -571,6 +571,41 @@ def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     expect(box.get_by_role("button", name="Regenerate")).to_be_enabled()
     page.reload()
     expect(page.locator(".outcome-row")).to_have_text("Fixed the retry.")
+
+
+def test_what_a_script_ran_stands_apart(page, board):
+    """Scripts start many short sessions; among them the user's own are hard to find."""
+    place = board.home / ".claude" / "projects" / "-p-alpha"
+    place.mkdir(parents=True)
+    for sid, entry in (("alpha-1", "cli"), ("alpha-2", "sdk-cli")):
+        (place / f"{sid}.jsonl").write_text(json.dumps({"entrypoint": entry}, separators=(",", ":")) + "\n")
+        board.live.put(sid, prompts=0)
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-item")).to_have_count(1)
+    expect(page.locator(".live-item")).to_contain_text("alpha-1")
+    aside = page.locator(".live-scripts")
+    expect(aside).to_contain_text("1 run by a script")
+    aside.get_by_role("button", name="Show").click()
+    expect(page.locator(".live-item")).to_have_count(2)
+    page.get_by_role("button", name="By state").click()
+    expect(page.locator(".live-item")).to_have_count(2)
+    aside.get_by_role("button", name="Hide").click()
+    expect(page.locator(".live-item")).to_have_count(1)
+
+    go(page, board, "sessions", "Session history")
+    rows = page.locator("#main tbody > tr").filter(has_text="alpha")
+    expect(rows).to_have_count(1)
+    page.get_by_role("link", name="Show them").click()
+    expect(rows).to_have_count(2)
+    page.get_by_role("button", name=re.compile("longest", re.I)).click()  # another order keeps the choice
+    expect(page.get_by_role("link", name="Leave them out")).to_be_visible()
+    expect(rows).to_have_count(2)
+
+    go(page, board, title=re.compile("^18 sessions"))
+    expect(page.get_by_text("1 more run by a script")).to_be_visible()
+    page.get_by_role("link", name="Show them").click()
+    expect(page.locator("#main h1")).to_have_text("Session history")
+    expect(page.locator(".lead")).to_contain_text("19 sessions match.")
 
 
 def test_the_command_is_copied_without_a_clipboard_object(page, board):

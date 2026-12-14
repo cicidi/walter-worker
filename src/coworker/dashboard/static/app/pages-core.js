@@ -223,7 +223,9 @@ function overviewParts(p, fr, ad, memory) {
         ]),
         rows: p.recent, expand: sessionDetail,
       }),
-      h("p", null, link("All sessions", href("sessions")))));
+      h("p", null, link("All sessions", href("sessions")))),
+    p.by_script ? note(`${fmt.n(p.by_script)} more run by a script or in a temporary folder are not counted, here and on every page with these filters. `,
+      link("Show them", href("sessions", { scripts: "show" }))) : null);
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -394,6 +396,8 @@ function watchLive(root) {
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
+  const aside = root.querySelector(".live-scripts");
+  let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
   let view = "project";
   try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
@@ -475,9 +479,10 @@ function watchLive(root) {
     const byState = view === "state";
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
-    let shown = 0;
+    let shown = 0, ran = 0;
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
+      if (s.by_script && ++ran && !scripts) continue;
       const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
       grouped.set(key, [...(grouped.get(key) || []), s]);
       shown++;
@@ -500,6 +505,9 @@ function watchLive(root) {
         .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
     }
     none.hidden = shown > 0;
+    aside.hidden = !ran;
+    aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
+    aside.lastChild.textContent = scripts ? "Hide" : "Show";
     drawn = loaded;
   };
 
@@ -527,6 +535,7 @@ function watchLive(root) {
     draw();
   };
   for (const button of root.querySelectorAll(".live-views button")) button.addEventListener("click", () => show(button.value));
+  aside?.lastChild.addEventListener("click", () => { scripts = !scripts; draw(); });
 
   const load = async () => {
     try {
@@ -551,18 +560,23 @@ export async function livePage() {
     h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
       h("button", { type: "button", value: key }, label))),
     h("div", { class: "live-board", "aria-label": "Sessions running now" }),
-    h("p", { class: "note live-none", hidden: true }, "No session is running."));
+    h("p", { class: "note live-none", hidden: true }, "No session is running."),
+    h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" })));
   await watchLive(root);
   return root;
 }
 
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
-  const data = await api("v2/sessions", { limit: 10000, sort }, { filtered: true });
+  const scripts = extra.scripts === "show"; // a script's sessions are left out unless asked for
+  const data = await api("v2/sessions", { limit: 10000, sort, scripted: String(scripts) }, { filtered: true });
+  const to = (key, on) => href("sessions", { sort: key, ...(on ? { scripts: "show" } : {}) });
   const root = h("div", { class: "history-page" },
     pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
-      h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
+      h("a", { href: to(key, scripts), "aria-pressed": String(sort === key), role: "button" }, label))),
+    data.by_script ? note(`${fmt.n(data.by_script)} run by a script or in a temporary folder${scripts ? "" : " are not listed"}. `,
+      link(scripts ? "Leave them out" : "Show them", to(sort, !scripts))) : null,
     table({
       limit: 50,
       resize: "sessions",
@@ -586,7 +600,7 @@ export async function sessionsPage(extra) {
 
 async function toolDetail(t) {
   const [sess, why] = await Promise.all([
-    api("tool-sessions", { tool: t.tool }),
+    api("v2/tools/sessions", { tool: t.tool }, { filtered: true }),
     t.errors ? api("v2/friction/tool", { tool: t.tool }, { filtered: true }) : null,
   ]);
   return h("div", { class: "detail-body" },

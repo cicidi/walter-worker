@@ -11,6 +11,7 @@ from __future__ import annotations
 import json
 import re
 import sqlite3
+from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
 
@@ -123,6 +124,29 @@ class TestFriction:
 
     def test_filter_applies(self, db):
         assert [t["tool"] for t in v2.friction(Filters(ide="opencode"))["tools"]] == ["WebFetch"]
+
+
+class TestWhatAScriptRan:
+    """The figures are the user's: a session of a script counts only where it is asked for."""
+
+    OWN = Filters(ran=("a", "gone"))
+
+    def test_every_figure_leaves_it_out(self, db):
+        p = v2.pulse(self.OWN)
+        assert p["kpis"]["sessions"] == 2 and p["kpis"]["prompts"] == 3 and p["by_script"] == 1
+        assert [r["id"] for r in p["recent"]] == ["c", "b"]
+        assert "Edit" not in [t["tool"] for t in v2.friction(self.OWN)["tools"]]
+        assert {o["value"]: o["count"] for o in v2.filter_options(self.OWN)["projects"]} == {"alpha": 1, "beta": 1}
+        assert v2.tool_sessions("Edit", self.OWN) == []
+
+    def test_it_counts_when_asked_for(self, db):
+        asked = replace(self.OWN, scripted=True)
+        assert v2.pulse(asked)["kpis"]["sessions"] == 3
+        assert v2.sessions(replace(self.OWN, ide="opencode"))["by_script"] == 0  # none among the matching ones
+
+    def test_the_sessions_of_a_tool_follow_the_filters(self, db):
+        assert [(r["id"], r["invocations"]) for r in v2.tool_sessions("Edit", Filters(project="alpha"))] == [("a", 3)]
+        assert v2.tool_sessions("Edit", Filters(project="beta")) == []
 
 
 class TestAdoption:

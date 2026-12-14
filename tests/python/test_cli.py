@@ -2067,6 +2067,24 @@ class TestMemoryCaptureCommand:
         assert "transcript" in result.output.lower()
 
 
+    def test_a_trial_teaches_nothing(self, monkeypatch, tmp_path):
+        """19 of the 30 lessons stored since 2026-12-13 came from tests in a temporary folder."""
+        import json
+
+        from coworker.memory.capture import SessionEndResult
+
+        transcript = tmp_path / "t.jsonl"
+        seen = self._patch(monkeypatch, SessionEndResult(reconciled=1, lessons=[{}]))
+        payload = json.dumps({"session_id": "s1", "transcript_path": str(transcript)})
+
+        transcript.write_text(json.dumps({"cwd": "/tmp/smoke"}) + "\n")
+        result = runner.invoke(main, ["memory", "capture"], input=payload)
+        assert result.exit_code == 0 and "Not captured" in result.output and not seen
+
+        transcript.write_text(json.dumps({"cwd": "/p/shop"}) + "\n")
+        assert runner.invoke(main, ["memory", "capture"], input=payload).exit_code == 0 and seen["session_id"] == "s1"
+
+
 class TestMemoryCaptureUnderTheStopHook:
     """The Stop hook runs `memory capture` on every session.
 

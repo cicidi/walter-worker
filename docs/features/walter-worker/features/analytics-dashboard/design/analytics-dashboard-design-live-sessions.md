@@ -276,6 +276,20 @@ A browser does not open a `file://` address from a page that came over `http://`
 
 The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
 
+## DSGN-CS — What a script ran stands apart
+
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of QUES-CI, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
+
+| A session is | When |
+|---|---|
+| A trial | Its folder is `/tmp`, the system's temporary folder, or below one |
+| A script's | Claude Code marks it as started by a program (`entrypoint` is `sdk-cli` on the first and on the last marked line of the transcript), and it holds at most one prompt |
+| The user's | In every other case, also when the transcript is gone or the mark cannot be found |
+
+The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, in `franklin` with 4 prompts and in `stock` with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
+
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -288,3 +302,5 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.6 | 2026-12-14 | DSGN-CC and DSGN-CD: a statement can wait for the user, and only the sentences that ask are read |
 | 0.7 | 2026-12-14 | DSGN-CH: the last change names the feature before the folder does; `spec` documents; replies without Markdown marks |
 | 0.8 | 2026-12-14 | DSGN-CE: the checkouts of a repository are one project |
+| 0.9 | 2026-12-14 | DSGN-CS added: sessions of scripts and trials stand apart (QUES-CI) |
+| 0.10 | 2026-12-14 | DSGN-CS: every figure under the filters leaves out what a script ran |

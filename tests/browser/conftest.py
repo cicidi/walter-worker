@@ -187,6 +187,7 @@ def board(tmp_path, monkeypatch):
     from coworker.analytics import db as analytics, outcome
     from coworker.dashboard import app as dashboard
     from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+    from coworker.analytics import scripted
     from coworker.memory.mem0_client import Mem0Client
 
     home = tmp_path / "home"
@@ -217,6 +218,7 @@ def board(tmp_path, monkeypatch):
     sessions = Live(home / ".coworker" / "analytics" / "live", repo)
     monkeypatch.setattr(live, "running", lambda now: (dict(sessions.alive), True))
     monkeypatch.setattr(live, "checkouts", {})
+    monkeypatch.setattr(scripted, "TEMPORARY", {"/trials"})  # the test itself runs in a temporary folder
     with serve(dashboard.app) as url:
         yield SimpleNamespace(url=url, database=database, home=home, repo=repo, live=sessions, lessons=lessons, web=tmp_path / "web")
 

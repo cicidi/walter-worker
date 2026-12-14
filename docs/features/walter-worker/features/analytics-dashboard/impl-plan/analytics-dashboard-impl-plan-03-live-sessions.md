@@ -242,6 +242,16 @@ Verify: the tests of TST-DT pass, and no project on the pages of the real data e
 
 Status: done 2026-12-14
 
+## IMPL-CU — Sessions of scripts stand apart
+
+Tell the sessions a script ran and the trials in a temporary folder from the user's, and leave them out of the board, the Session history, and every figure under the filters until asked for (DSGN-CS).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DU pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -254,3 +264,5 @@ Status: done 2026-12-14
 | 0.6 | 2026-12-14 | IMPL-CS added |
 | 0.7 | 2026-12-14 | IMPL-CW added |
 | 0.8 | 2026-12-14 | IMPL-CT added |
+| 0.9 | 2026-12-14 | IMPL-CU added |
+| 0.10 | 2026-12-14 | IMPL-CU: the figures too |

@@ -13,12 +13,14 @@ one filter bar drives every page. Rules these queries keep:
 
 from __future__ import annotations
 
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..analytics.db import get_db
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
+from ..analytics.scripted import by_script
 from .resume import commands
 from .spec_progress import spec_folder
 
@@ -33,6 +35,8 @@ class Filters:
     model: str = ""
     project: str = ""
     days: int = 0  # 0 = all time
+    ran: tuple[str, ...] = ()  # the sessions a script ran (ran_by_script)
+    scripted: bool = False  # whether those count too
 
     def where(self) -> tuple[str, list]:
         """SQL predicate over `sessions s`, and its parameters."""
@@ -49,6 +53,9 @@ class Filters:
         if self.days and self.days > 0:
             sql.append("s.created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)")
             params.append(f"-{int(self.days)} days")
+        if self.ran and not self.scripted:
+            sql.append("s.id NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(self.ran))
         return " AND ".join(sql), params
 
 
@@ -67,16 +74,29 @@ def _rate(errors, known):
 
 # ── Filter options ───────────────────────────────────────────────────────────
 
-def filter_options() -> dict:
+def ran_by_script() -> tuple[str, ...]:
+    """The ids of every session a script ran, or a trial in a temporary folder (scripted.py)."""
+    conn = get_db()
+    try:
+        return tuple(sorted(by_script(_rows(conn, f"""
+            SELECT s.id, s.cwd, (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts
+            FROM sessions s"""))))
+    finally:
+        conn.close()
+
+
+def filter_options(f: Filters = Filters()) -> dict:
+    """The values each filter can take. Only the sessions a script ran are left out; the other filters do not narrow them."""
+    w, p = Filters(ran=f.ran, scripted=f.scripted).where()
     conn = get_db()
     try:
         return {
             "ides": _rows(conn, "SELECT s.ide AS value, COUNT(*) AS count FROM sessions s "
-                                "WHERE s.ide != '' GROUP BY 1 ORDER BY 2 DESC"),
+                                f"WHERE s.ide != '' AND {w} GROUP BY 1 ORDER BY 2 DESC", p),
             "models": _rows(conn, f"SELECT {MODEL_SQL} AS value, COUNT(*) AS count FROM sessions s "
-                                  "GROUP BY 1 ORDER BY 2 DESC"),
+                                  f"WHERE {w} GROUP BY 1 ORDER BY 2 DESC", p),
             "projects": _rows(conn, "SELECT s.project AS value, COUNT(*) AS count FROM sessions s "
-                                    "WHERE COALESCE(s.project, '') != '' GROUP BY 1 ORDER BY 2 DESC"),
+                                    f"WHERE COALESCE(s.project, '') != '' AND {w} GROUP BY 1 ORDER BY 2 DESC", p),
         }
     finally:
         conn.close()
@@ -133,8 +153,9 @@ def pulse(f: Filters) -> dict:
                    CAST(strftime('%H', m.ts, 'localtime') AS INTEGER) AS hour, COUNT(*) AS c
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE {PROMPT_SQL} AND {w} AND m.ts != '' GROUP BY 1, 2""", p)
+        latest = sessions(f, limit=8)
         return {"kpis": k, "daily": daily, "by_ide": by_ide, "heatmap": heat,
-                "recent": sessions(f, limit=8)["rows"]}
+                "recent": latest["rows"], "by_script": latest["by_script"]}
     finally:
         conn.close()
 
@@ -430,9 +451,13 @@ MOST_SESSIONS = 10_000  # one answer holds no more; the Session history asks for
 
 
 def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent") -> dict:
+    """One page of the sessions. `by_script` says how many of the matching ones a script ran, listed or not."""
     w, p = f.where()
     conn = get_db()
     try:
+        every, args = replace(f, scripted=True).where()
+        ran = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {every} AND s.id IN (SELECT value FROM json_each(?))",
+                           [*args, json.dumps(f.ran)]).fetchone()[0]
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
             SELECT s.id, s.name, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
@@ -451,7 +476,8 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     for r in rows:
         r["resume"] = resume.get(r["id"])
         r["first_prompt"] = without_paste_marks(r["first_prompt"])
-    return {"total": total, "rows": rows}
+        r["by_script"] = r["id"] in f.ran
+    return {"total": total, "by_script": ran, "rows": rows}
 
 
 def session_resume(session_id: str) -> dict | None:
@@ -588,6 +614,19 @@ def tools(f: Filters) -> dict:
 
 
 # ── Files ────────────────────────────────────────────────────────────────────
+
+def tool_sessions(tool: str, f: Filters, limit: int = 50) -> list[dict]:
+    """The latest sessions that used a tool."""
+    w, p = f.where()
+    conn = get_db()
+    try:
+        return _rows(conn, f"""
+            SELECT s.id, s.project, s.created_at, COUNT(*) AS invocations
+            FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE tc.tool = ? AND {w}
+            GROUP BY s.id ORDER BY s.created_at DESC LIMIT ?""", [tool, *p, limit])
+    finally:
+        conn.close()
+
 
 def files(f: Filters, limit: int = 1500) -> dict:
     """Most-touched files; the page folds them into a project → folder → file tree."""
