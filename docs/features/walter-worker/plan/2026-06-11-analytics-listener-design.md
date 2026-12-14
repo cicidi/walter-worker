@@ -47,7 +47,7 @@ created: "2026-06-11T14:30:52+08:00"
 closed: "2026-06-11T15:45:10+08:00"
 ide: opencode
 project: walter-worker
-cwd: /home/cicidi/project/walter-worker
+cwd: /home/user/project/walter-worker
 initiative: auth-migration     # Read from CLAUDE.md, can be appended mid-session
 branch: feat/oauth2             # git branch --show-current
 ```

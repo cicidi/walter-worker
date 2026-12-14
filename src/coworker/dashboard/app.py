@@ -8,14 +8,16 @@ import re
 import secrets
 import time
 from pathlib import Path
+from typing import Annotated
 from importlib.resources import files as resource_files
 
 
-from fastapi import Depends, FastAPI, Header, Request, WebSocket, HTTPException
+from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from ..analytics import outcome
 from . import live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 
@@ -71,13 +73,29 @@ def _record_failure(address: str) -> None:
     _auth_failures.setdefault(address, []).append(_now())
 
 
+#: The names a browser on this machine calls the server by.
+LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]"}
+
+
+def _local_host(scope) -> bool:
+    """Whether the request was addressed to this machine by a local name.
+
+    A foreign site can point its own name at 127.0.0.1 (DNS rebinding). The
+    browser then takes the dashboard for a part of that site and lets it read
+    every answer and send the write header. The name in Host gives it away.
+    """
+    host = dict(scope.get("headers") or []).get(b"host", b"").decode("latin-1").lower()
+    return re.sub(r":\d+$", "", host) in LOCAL_HOSTS
+
+
 class BasicAuthMiddleware:
-    """HTTP Basic Auth on every HTTP and WebSocket request.
+    """HTTP Basic Auth on every request.
 
     On only when COWORKER_DASHBOARD_PASSWORD is set (user name from
     COWORKER_DASHBOARD_USER, default "coworker"), so a loopback-only dashboard
-    works as before. Read per request, so tests and restarts see the current
-    value. The CLI refuses to listen beyond loopback without a password.
+    asks for none; it answers only to LOCAL_HOSTS instead. With a password a
+    rebound name needs no check: the browser has no login for it. Both are read
+    per request, so tests and restarts see the current value. The CLI refuses to listen beyond loopback without a password.
 
     An address that sends AUTH_FAIL_LIMIT wrong passwords within
     AUTH_FAIL_WINDOW seconds gets 429 until the window passes, whatever it
@@ -90,8 +108,17 @@ class BasicAuthMiddleware:
 
     async def __call__(self, scope, receive, send):
         password = os.environ.get("COWORKER_DASHBOARD_PASSWORD", "")
-        if scope["type"] not in ("http", "websocket") or not password:
+        if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
+            return await send({"type": "websocket.close", "code": 1008})
+        if scope["type"] != "http":
             return await self.inner(scope, receive, send)
+        if not password:
+            if _local_host(scope):
+                return await self.inner(scope, receive, send)
+            await send({"type": "http.response.start", "status": 403,
+                        "headers": [(b"content-type", b"text/plain; charset=utf-8")]})
+            return await send({"type": "http.response.body", "body": b"Open the dashboard as localhost or 127.0.0.1, "
+                               b"or set COWORKER_DASHBOARD_PASSWORD to use another name.\n"})
         address = (scope.get("client") or ("unknown",))[0]
         wait = _lockout_seconds(address)
         if not wait:
@@ -100,9 +127,6 @@ class BasicAuthMiddleware:
                 return await self.inner(scope, receive, send)
             if dict(scope.get("headers") or []).get(b"authorization"):
                 _record_failure(address)
-        if scope["type"] == "websocket":
-            await send({"type": "websocket.close", "code": 1008})
-            return
         if wait:
             await send({
                 "type": "http.response.start",
@@ -154,6 +178,9 @@ async def require_dashboard_header(
         )
 
 
+#: How many rows to return. SQLite takes a negative LIMIT for no limit at all.
+Limit = Annotated[int, Query(ge=1)]
+
 #: Attach to every route that mutates anything.
 RequireDashboard = Depends(require_dashboard_header)
 
@@ -164,7 +191,7 @@ def api_overview():
 
 
 @app.get("/api/sessions")
-def api_sessions(limit: int = 50):
+def api_sessions(limit: Limit = 50):
     return queries.query_sessions(limit)
 
 
@@ -203,13 +230,34 @@ def api_session_timeline(session_id: str):
     return queries.query_session_timeline(session_id)
 
 
+@app.get("/api/sessions/{session_id}/summary")
+def api_session_summary(session_id: str):
+    """What the session did, as last written; null when nothing is."""
+    return outcome.read(session_id)
+
+
+@app.post("/api/sessions/{session_id}/summary", dependencies=[RequireDashboard])
+def api_session_summary_write(session_id: str):
+    """Ask DeepSeek for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
+    try:
+        return outcome.generate(session_id)
+    except outcome.Unknown:
+        raise HTTPException(status_code=404, detail="No such session, or it holds no prompt to summarise.")
+    except outcome.Busy:
+        raise HTTPException(status_code=409, detail="A summary of this session is already being written.")
+    except outcome.NoKey:
+        raise HTTPException(status_code=503, detail="The server has no DEEPSEEK_API_KEY, so it cannot ask for a summary.")
+    except outcome.Failed as e:
+        raise HTTPException(status_code=502, detail=f"DeepSeek gave no usable summary ({e}). The stored one is unchanged.")
+
+
 @app.get("/api/skill-sessions")
 def api_skill_sessions():
     return queries.query_skill_sessions()
 
 
 @app.get("/api/top-files")
-def api_top_files(limit: int = 50):
+def api_top_files(limit: Limit = 50):
     return queries.query_top_files(limit)
 
 
@@ -360,9 +408,11 @@ def api_evolution_pending():
 
 @app.post("/api/evolution/approve/{item_id}", dependencies=[RequireDashboard])
 def api_evolution_approve(item_id: str):
-    from coworker.memory.pending import approve
+    from coworker.memory.pending import approve, failures
     ok = approve(item_id)
     if not ok:
+        if why := failures(item_id):
+            raise HTTPException(status_code=409, detail=f"It failed the safety check and is rejected: {'; '.join(why)}")
         raise HTTPException(status_code=404, detail=f"Pending item '{item_id}' not found")
     return {"status": "approved", "id": item_id}
 
@@ -379,7 +429,6 @@ def api_evolution_reject(item_id: str):
 @app.post("/api/evolution/skills/{name}/status", dependencies=[RequireDashboard])
 def api_evolution_skill_status(name: str, status: str = "active"):
     """Change a skill's status: active, pending, or inactive."""
-    import json
     from pathlib import Path
 
     valid = {"active", "pending", "inactive"}
@@ -411,7 +460,7 @@ def api_projects():
 
 
 @app.get("/api/hotspots")
-def api_hotspots(limit: int = 30):
+def api_hotspots(limit: Limit = 30):
     """Most frequently modified files with churn metrics."""
     return queries.query_file_hotspots(limit)
 
@@ -462,7 +511,7 @@ def api_memory_reset_circuit():
 
 
 @app.get("/api/session-errors")
-def api_session_errors(limit: int = 20):
+def api_session_errors(limit: Limit = 20):
     """Sessions with the most errors."""
     return queries.query_session_errors(limit)
 
@@ -492,17 +541,6 @@ def api_data_quality():
     return queries.query_data_quality()
 
 
-@app.websocket("/ws")
-async def websocket_endpoint(websocket: WebSocket):
-    await websocket.accept()
-    try:
-        while True:
-            await websocket.receive_text()
-            overview = queries.query_overview()
-            await websocket.send_text(json.dumps(overview, default=str))
-    except Exception:
-        logger.exception("WebSocket error")
-
 # ═══════════════════════════════════════════════════════
 # Restored original endpoints (required by dashboard.js)
 # ═══════════════════════════════════════════════════════
@@ -528,12 +566,12 @@ def api_tool_detail(tool: str = None):
 
 
 @app.get("/api/tool-sessions")
-def api_tool_sessions(tool: str, limit: int = 50):
+def api_tool_sessions(tool: str, limit: Limit = 50):
     return queries.query_tool_sessions(tool, limit)
 
 
 @app.get("/api/file-detail")
-def api_file_detail(file_path: str = None, project: str = None, limit: int = 200):
+def api_file_detail(file_path: str = None, project: str = None, limit: Limit = 200):
     return queries.query_file_detail(file_path, project, limit)
 
 
@@ -586,16 +624,18 @@ def api_knowledge_sessions(knowledge_id: int):
 
 # ── v2: the redesigned dashboard. Every route takes the global filters. ──────
 
-def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0) -> queries_v2.Filters:
-    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days))
+def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0,
+             scripted: bool = False) -> queries_v2.Filters:
+    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days),
+                              ran=queries_v2.ran_by_script(), scripted=scripted)
 
 
 V2Filters = Depends(_filters)
 
 
 @app.get("/api/v2/filters")
-def api_v2_filters():
-    return queries_v2.filter_options()
+def api_v2_filters(f: queries_v2.Filters = V2Filters):
+    return queries_v2.filter_options(f)
 
 
 @app.get("/api/v2/pulse")
@@ -659,6 +699,11 @@ def api_v2_tools(f: queries_v2.Filters = V2Filters):
     return queries_v2.tools(f)
 
 
+@app.get("/api/v2/tools/sessions")
+def api_v2_tool_sessions(tool: str, f: queries_v2.Filters = V2Filters):
+    return queries_v2.tool_sessions(tool, f)
+
+
 @app.get("/api/v2/files")
 def api_v2_files(f: queries_v2.Filters = V2Filters):
     return queries_v2.files(f)
@@ -680,7 +725,7 @@ def api_v2_memory_roi():
 
 
 @app.get("/api/v2/memories")
-def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: int = 200):
+def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200):
     return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit)
 
 
@@ -750,6 +795,7 @@ BODY_TAG = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
 # A spec page can come from any branch of any project, and it may run scripts.
 # The sandbox gives it an origin of its own, so a script in it can neither read
 # the dashboard's data nor send a request the dashboard would take for its own.
+# Every file gets it, not only the pages: an SVG opened by itself runs scripts too.
 SPEC_HEADERS = {
     "Cache-Control": "no-cache",
     "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads",
@@ -786,6 +832,7 @@ class SpecPages(StaticFiles):
 
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
+        response.headers.update(SPEC_HEADERS)
         if not (isinstance(response, FileResponse) and response.status_code == 200
                 and response.media_type == "text/html"):
             return response
@@ -829,6 +876,7 @@ async def checkout_page(name: str, path: str, request: Request):
     if not folder or not folder.is_dir():
         raise HTTPException(status_code=404)
     response = await StaticFiles(directory=str(folder), html=True).get_response(path or ".", request.scope)
+    response.headers.update(SPEC_HEADERS)
     if isinstance(response, FileResponse) and response.status_code == 200 and response.media_type == "text/html":
         page = Path(response.path).read_text(encoding="utf-8", errors="replace")
         return HTMLResponse(with_site_bar(page, name), headers=SPEC_HEADERS)

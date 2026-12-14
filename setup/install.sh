@@ -281,7 +281,7 @@ index_skills() {
 }
 
 # Only the bundle's own skills are offered as commands. Step 11b deploys every
-# the-super-lab skill (skills/ and personal-skills/) to ~/.claude/skills/<name>/
+# the-super-lab skill (skills/, import-skills/, personal-skills/) to ~/.claude/skills/<name>/
 # regardless of this answer, so one selected here as well was written twice and
 # showed up twice in the / menu: once as a command, once as a skill.
 index_skills "$REPO_ROOT/skills" "[bundle] "
@@ -422,7 +422,7 @@ install_skill() {
 # to the source, so a copy someone edited is kept and reported instead. Done
 # before step 11 mirrors this directory into OpenCode, so no mirror link is left
 # pointing at a removed file.
-for _src in "$THE_SUPER_LAB_DIR"/skills/*/SKILL.md "$THE_SUPER_LAB_DIR"/personal-skills/*/SKILL.md; do
+for _src in "$THE_SUPER_LAB_DIR"/{skills,import-skills,personal-skills}/*/SKILL.md; do
   [[ -f "$_src" ]] || continue
   _old="$CLAUDE_DIR/$(basename "$(dirname "$_src")").md"
   [[ -f "$_old" && ! -L "$_old" ]] || continue
@@ -526,9 +526,11 @@ fi
 # Directory copies keep sibling files (domain-modeling/ADR-FORMAT.md) with the
 # skill; a flattened SKILL.md copy silently drops them.
 #
-# Both source trees deploy: skills/ into the-super-lab, personal-skills/ into
-# the-super-lab-personal. Keeping the OpenCode mirrors apart means a personal
-# skill cannot silently shadow a same-named the-super-lab skill.
+# Three source trees deploy: skills/ and import-skills/ (skills by other authors,
+# kept apart in the source for their copyright) into the-super-lab,
+# personal-skills/ into the-super-lab-personal. Keeping the OpenCode mirrors
+# apart means a personal skill cannot silently shadow a same-named the-super-lab
+# skill. import-skills/ is optional: an older checkout does not have it.
 if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
   echo ""
   log "Deploying the-super-lab skills to Claude, Cursor, OpenCode..."
@@ -539,6 +541,11 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
     local src_dir="$1" dest_root="$2" name="$3"
     local target="$dest_root/$name"
     local f dst
+    # A link whose source has moved points nowhere. mkdir fails on it, which
+    # under set -e ended the whole install there.
+    if [[ -L "$target" && ! -e "$target" ]]; then
+      rm "$target"
+    fi
     mkdir -p "$target"
     for f in "$src_dir"/*; do
       [[ -f "$f" ]] || continue
@@ -589,6 +596,10 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
 
   deploy_superlab_tree "$THE_SUPER_LAB_DIR/skills" \
                        "$THE_SUPER_LAB_OPENCODE_DIR" "the-super-lab"
+  if [[ -d "$THE_SUPER_LAB_DIR/import-skills" ]]; then
+    deploy_superlab_tree "$THE_SUPER_LAB_DIR/import-skills" \
+                         "$THE_SUPER_LAB_OPENCODE_DIR" "import-skills"
+  fi
   deploy_superlab_tree "$THE_SUPER_LAB_DIR/personal-skills" \
                        "$THE_SUPER_LAB_OPENCODE_PERSONAL_DIR" "personal-skills"
 fi
@@ -795,11 +806,9 @@ MANIFEST="$HOME/.coworker/install-manifest.json"
 # deleted all of it.
 MANIFEST_SKILLS="${SELECTED_SKILLS[*]:-}"
 MANIFEST_SUPERLAB=""
-if [[ -d "$THE_SUPER_LAB_DIR/skills" ]]; then
-  for _d in "$THE_SUPER_LAB_DIR/skills"/*/; do
-    [[ -f "${_d}SKILL.md" ]] && MANIFEST_SUPERLAB+="$(basename "$_d") "
-  done
-fi
+for _d in "$THE_SUPER_LAB_DIR"/{skills,import-skills}/*/; do
+  [[ -f "${_d}SKILL.md" ]] && MANIFEST_SUPERLAB+="$(basename "$_d") "
+done
 MANIFEST_SUPERLAB_PERSONAL=""
 if [[ -d "$THE_SUPER_LAB_DIR/personal-skills" ]]; then
   for _d in "$THE_SUPER_LAB_DIR/personal-skills"/*/; do

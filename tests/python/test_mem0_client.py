@@ -185,6 +185,7 @@ class TestMem0ClientAdd:
             memory=long_text,
             user_id="default",
             metadata={"type": "lesson", "project": "walter-worker", "topic": "mcp"},
+            infer=False,  # as capture stores it; with mem0's own rewrite the length is up to a model
         )
         assert entry_id is not None
         result = clean_mem0.get(entry_id)

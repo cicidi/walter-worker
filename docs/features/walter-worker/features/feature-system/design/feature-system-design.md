@@ -104,7 +104,7 @@ The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints th
 
 People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
 
-A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name.
+A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -175,4 +175,5 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.5 | 2026-12-14 | DSGN-G and DSGN-H: the feature gate and the handoff; `activate --create` (ARD-G) |
 | 0.6 | 2026-12-14 | DSGN-I: the fixed facts, one name for notes (ARD-H) |
 | 0.7 | 2026-12-14 | DSGN-H: the first handoff opens the main issue; DSGN-I: other checkouts (ARD-H) |
-| 0.8 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |
+| 0.8 | 2026-12-14 | DSGN-I: the folder of the worktrees and a removed worktree keep the name of the repository |
+| 0.9 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |

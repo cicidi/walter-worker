@@ -1,5 +1,5 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
-import { api, href, state } from "./main.js";
+import { api, href, post, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
@@ -51,28 +51,55 @@ function resumeLine(resume) {
   return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
 }
 
+// What the session did. The button sends the prompts and the first sentence of each reply to DeepSeek.
+function summaryBlock(at, summary) {
+  const box = h("div", { class: "outcome" });
+  const draw = (s) => {
+    const msg = h("span", { class: "note", role: "status" });
+    const label = s ? "Regenerate" : "Write a summary";
+    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to DeepSeek", onclick: async () => {
+      button.disabled = true;
+      button.textContent = "Writing…";
+      msg.textContent = "";
+      try { draw(await post(`sessions/${at}/summary`)); }
+      catch (err) { msg.textContent = err.message; button.textContent = label; button.disabled = false; }
+    } }, label);
+    box.replaceChildren(
+      h("p", null, s ? s.outcome : "No summary yet."),
+      ...(s?.offers || []).map((o) => h("p", { class: "offer" }, strong(o.name), " ", o.question)),
+      h("p", { class: "actions" }, button, s ? h("span", { class: "note" }, `${fmt.date(s.at)}, ${s.model}`) : null, msg));
+  };
+  draw(summary);
+  return box;
+}
+
 export async function sessionDetail(row) {
   const id = row.id || row.session_id;
   const at = encodeURIComponent(id);
-  const [events, resume] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`)]);
-  const prompts = events.filter((e) => e.kind === "message" && e.subtype === "user" && e.detail && !e.detail.trimStart().startsWith("<") && e.detail.trim());
+  const [events, resume, summary] = await Promise.all([api(`sessions/${at}/timeline`), api(`v2/sessions/${at}/resume`), api(`sessions/${at}/summary`)]);
+  const prompts = events.filter((e) => e.prompt);
   const rows = events.filter((e) => e.kind !== "file_op");
   return h("div", { class: "detail-body" },
     h("p", { class: "note" }, "Session ", h("code", null, id), row.branch ? [" on branch ", h("code", null, row.branch)] : null),
+    summaryBlock(at, summary),
     resumeLine(resume),
-    prompts.length ? disclosure(`${prompts.length} prompts you wrote`, () =>
-      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.detail)))), { open: prompts.length <= 4 }) : null,
+    prompts.length ? disclosure(`${prompts.length} ${prompts.length === 1 ? "prompt" : "prompts"} you wrote`, () =>
+      h("ol", { class: "prompt-list" }, prompts.map((p) => h("li", null, h("time", null, fmt.date(p.ts)), h("p", null, p.prompt)))), { open: prompts.length <= 4 }) : null,
     disclosure(`Full timeline, ${fmt.n(rows.length)} events`, () => table({
       limit: 60,
       cols: [
         { key: "ts", label: "When", render: (e) => fmt.date(e.ts), width: "9.5rem" },
-        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? pill(e.subtype) : pill(e.subtype === "user" ? "you" : "agent", e.subtype === "user" ? "accent" : null), width: "9rem" },
-        { key: "detail", label: KIND.message, render: (e) => h("span", { class: "clip" }, (e.detail || "").slice(0, 180)) },
+        { key: "subtype", label: "What", render: (e) => e.kind === "tool_call" ? pill(e.subtype) : pill(e.prompt ? "you" : e.subtype === "user" ? "system" : "agent", e.prompt ? "accent" : null), width: "9rem" },
+        { key: "detail", label: KIND.message, render: (e) => h("span", { class: "clip" }, (e.prompt || e.detail || "").slice(0, 180)) },
       ],
       rows,
-      expand: (e) => pre(e.kind === "tool_call" ? pretty(e.detail) : e.detail),
+      expand: (e) => pre(e.kind === "tool_call" ? pretty(e.detail) : e.prompt || e.detail),
     })));
 }
+
+// What a session is about: its name, as on the Live page, over its opening prompt.
+const WHAT_COL = { key: "first_prompt", label: "Name and opening prompt", render: (r) => [
+  r.name ? h("div", { class: "session-name" }, r.name) : null, h("span", { class: "clip" }, r.first_prompt)] };
 
 export function sessionCols(extra = []) {
   return [
@@ -112,8 +139,41 @@ function standouts(fr, ad) {
   return out;
 }
 
+const REFRESH_MS = 60000;
+
+// The Overview follows the work while it is open: it is drawn again when its figures have changed.
 export async function overview() {
-  const [p, fr, ad] = await Promise.all([api("v2/pulse", {}, { filtered: true }), api("v2/friction", {}, { filtered: true }), api("v2/adoption", {}, { filtered: true })]);
+  const memory = api("v2/memory-roi"); // takes about a second, so it is asked once and kept
+  memory.catch(() => {});
+  const load = () => Promise.all(["pulse", "friction", "adoption"].map((part) => api("v2/" + part, {}, { filtered: true })));
+  const first = await load();
+  const root = h("div", null, overviewParts(...first, memory));
+  let shown = JSON.stringify(first), busy = false;
+  // Not while the user reads an opened row, has text selected, or moves through the page with the keyboard.
+  const inUse = () => root.querySelector("tr.detail:not([hidden]), :focus-visible") || (!getSelection().isCollapsed && root.contains(getSelection().anchorNode));
+  const refresh = async () => {
+    if (!root.isConnected) {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+      return;
+    }
+    if (busy || document.hidden || inUse()) return;
+    busy = true;
+    try {
+      const next = await load(), now = JSON.stringify(next);
+      if (now !== shown && !inUse()) { // the user may have opened a row meanwhile
+        root.replaceChildren(overviewParts(...next, memory));
+        shown = now;
+      }
+    } catch { /* keep what is shown; the next try may get through */ }
+    busy = false;
+  };
+  const timer = setInterval(refresh, REFRESH_MS);
+  document.addEventListener("visibilitychange", refresh);
+  return root;
+}
+
+function overviewParts(p, fr, ad, memory) {
   const k = p.kpis;
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."));
   const win = busiestWindow(p.heatmap);
@@ -121,8 +181,8 @@ export async function overview() {
   const series = (key) => p.daily.map((d) => d[key]);
 
   const stand = h("div", { class: "findings" }, standouts(fr, ad));
-  // Memory evidence comes from another store and takes about a second; add it when it arrives.
-  api("v2/memory-roi").then((m) => {
+  // Memory evidence comes from another store; add it when it arrives.
+  memory.then((m) => {
     for (const v of m.verdicts.filter((x) => x.tone === "bad").slice(0, 2)) stand.append(finding("bad", v.text + " ", link("Open Memory", href("memory"))));
   }).catch(() => {});
 
@@ -156,13 +216,16 @@ export async function overview() {
     section("Latest sessions", null,
       table({
         cols: sessionCols([
+          WHAT_COL,
           { key: "prompts", label: "Prompts", num: true, render: (r) => fmt.n(r.prompts) },
           { key: "tool_count", label: "Tool calls", num: true, render: (r) => fmt.n(r.tool_count) },
           { key: "duration_min", label: "Active", num: true, render: (r) => fmt.mins(r.duration_min) },
         ]),
         rows: p.recent, expand: sessionDetail,
       }),
-      h("p", null, link("All sessions", href("sessions")))));
+      h("p", null, link("All sessions", href("sessions")))),
+    p.by_script ? note(`${fmt.n(p.by_script)} more run by a script or in a temporary folder are not counted, here and on every page with these filters. `,
+      link("Show them", href("sessions", { scripts: "show" }))) : null);
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -244,7 +307,7 @@ const TILE = {
 };
 // The kinds of a research feature look like the kind that does the same work for software.
 const ALIAS = { proposal: ["proposal", "prd"], synthesis: ["synthesis", "design"], "monitoring-plan": ["monitoring", "impl-plan"],
-  verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"] };
+  verification: ["verification", "test-plan"], "judgment-log": ["judgments", "decision-history"], spec: ["spec", "design"] };
 const SPEC_KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"];
 
 export function sign(path) {
@@ -313,6 +376,9 @@ function tmuxPlace(at) {
     title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
 }
 
+// Claude writes Markdown. The row shows its words as plain text, so the marks would only stand in the way.
+const plain = (text) => text.replace(/(^|\s)#{1,6}\s+/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*|`/g, "");
+
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-talk" },
@@ -330,6 +396,8 @@ function watchLive(root) {
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
+  const aside = root.querySelector(".live-scripts");
+  let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
   let view = "project";
   try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
@@ -357,6 +425,11 @@ function watchLive(root) {
       el.textContent = s.project || "no project";
     } else if (field === "context") {
       const c = s.context;
+      if (c && c.tokens == null) { // shortened, and no reply since: its size is not known yet
+        el.textContent = "context just compacted · ";
+        el.title = (c.compacted ? `It held ${fmt.n(c.compacted)} tokens. ` : "") + "The next reply gives its new size.";
+        return;
+      }
       el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
       el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
     } else if (field === "spec") {
@@ -373,8 +446,8 @@ function watchLive(root) {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
     } else if (field === "reply") {
-      el.textContent = s.reply ? "claude: " + s.reply : "";
-      el.title = s.reply || "";
+      el.textContent = s.reply ? "claude: " + plain(s.reply) : "";
+      el.title = plain(s.reply || "");
       // A question is read whole, with its answers; another reply keeps to a few lines.
       el.parentNode.classList.toggle("is-question", !!s.question);
       // Who spoke last stands last: the user while Claude works, else Claude.
@@ -393,6 +466,7 @@ function watchLive(root) {
     } else if (field === "active_min") {
       el.textContent = fmt.mins(s.active_min == null ? null : s.active_min + (s.state === "working" ? (now - data.now) / 60 : 0));
     } else {
+      if (s[field] == null) return void (el.textContent = fmt.n(null)); // nothing was counted yet
       const key = s.id + field, value = Math.max(most.get(key) || 0, s[field]);
       most.set(key, value);
       if (el.dataset.n !== undefined && value > Number(el.dataset.n)) replay(el, "is-bumped");
@@ -405,9 +479,10 @@ function watchLive(root) {
     const byState = view === "state";
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
-    let shown = 0;
+    let shown = 0, ran = 0;
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
+      if (s.by_script && ++ran && !scripts) continue;
       const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
       grouped.set(key, [...(grouped.get(key) || []), s]);
       shown++;
@@ -430,6 +505,9 @@ function watchLive(root) {
         .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
     }
     none.hidden = shown > 0;
+    aside.hidden = !ran;
+    aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
+    aside.lastChild.textContent = scripts ? "Hide" : "Show";
     drawn = loaded;
   };
 
@@ -457,6 +535,7 @@ function watchLive(root) {
     draw();
   };
   for (const button of root.querySelectorAll(".live-views button")) button.addEventListener("click", () => show(button.value));
+  aside?.lastChild.addEventListener("click", () => { scripts = !scripts; draw(); });
 
   const load = async () => {
     try {
@@ -481,28 +560,33 @@ export async function livePage() {
     h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
       h("button", { type: "button", value: key }, label))),
     h("div", { class: "live-board", "aria-label": "Sessions running now" }),
-    h("p", { class: "note live-none", hidden: true }, "No session is running."));
+    h("p", { class: "note live-none", hidden: true }, "No session is running."),
+    h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" })));
   await watchLive(root);
   return root;
 }
 
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
-  const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
-  const root = h("div", null,
-    pageHead("Session history", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
+  const scripts = extra.scripts === "show"; // a script's sessions are left out unless asked for
+  const data = await api("v2/sessions", { limit: 10000, sort, scripted: String(scripts) }, { filtered: true });
+  const to = (key, on) => href("sessions", { sort: key, ...(on ? { scripts: "show" } : {}) });
+  const root = h("div", { class: "history-page" },
+    pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
-      h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
+      h("a", { href: to(key, scripts), "aria-pressed": String(sort === key), role: "button" }, label))),
+    data.by_script ? note(`${fmt.n(data.by_script)} run by a script or in a temporary folder${scripts ? "" : " are not listed"}. `,
+      link(scripts ? "Leave them out" : "Show them", to(sort, !scripts))) : null,
     table({
       limit: 50,
       resize: "sessions",
       // Under the state, the tmux pane the session runs in: where to go to carry on with it.
       cols: [{ key: "live", label: "State", render: (r) => [liveSlot("state", r.id), h("div", { class: "live-where" }, liveSlot("tmux", r.id)),
         r.resume?.command ? copyButton("Copy resume", r.resume.command) : null] }, ...sessionCols([
-        { key: "first_prompt", label: "Opening prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
+        { ...WHAT_COL, render: (r) => [WHAT_COL.render(r), r.outcome ? h("div", { class: "outcome-row" }, r.outcome) : null] },
         { key: "prompts", label: "Prompts", num: true, render: (r) => liveSlot("prompts", r.id, fmt.n(r.prompts)) },
         { key: "tool_count", label: "Tool calls", num: true, render: (r) => liveSlot("tool_count", r.id, fmt.n(r.tool_count)) },
-        { key: "errors", label: "Failures", num: true, render: (r) => (r.errors ? fmt.n(r.errors) : null) },
+        { key: "errors", label: "Failures", num: true, render: (r) => fmt.n(r.errors) },
         { key: "duration_min", label: "Active", num: true, render: (r) => liveSlot("active_min", r.id, fmt.mins(r.duration_min)) },
         { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
       ])],
@@ -516,7 +600,7 @@ export async function sessionsPage(extra) {
 
 async function toolDetail(t) {
   const [sess, why] = await Promise.all([
-    api("tool-sessions", { tool: t.tool }),
+    api("v2/tools/sessions", { tool: t.tool }, { filtered: true }),
     t.errors ? api("v2/friction/tool", { tool: t.tool }, { filtered: true }) : null,
   ]);
   return h("div", { class: "detail-body" },
@@ -542,7 +626,7 @@ export async function toolsPage() {
   const maxCalls = Math.max(...d.tools.map((t) => t.calls), 1);
   const toolTable = (rows) => table({
     cols: [
-      { key: "tool", label: "Tool", render: (t) => t.tool.replace(/^mcp__[^_]+(?:_[^_]+)*?__/, "") },
+      { key: "tool", label: "Tool", render: (t) => t.tool.replace(/^mcp__[^_]+(?:_[^_]+)*?__|^MCP:/, "") },
       { key: "calls", label: "Calls", num: true, render: (t) => meter(t.calls, maxCalls, fmt.n(t.calls)) },
       { key: "sessions", label: "Sessions", num: true, render: (t) => fmt.n(t.sessions) },
       { key: "rate", label: "Failure rate", num: true, title: "Failures divided by calls with a known outcome", render: (t) => (t.known ? fmt.pct(t.rate) : null) },
@@ -566,6 +650,7 @@ export async function toolsPage() {
         ],
         rows: d.skills,
       }),
+      d.never_used.length ? finding("plain", `${fmt.n(d.never_used.length)} installed skills were never used, in any session on record: `, d.never_used.join(", "), ".") : null,
       note("What a subagent loads is not recorded and not counted here.")),
     servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
       servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
@@ -587,7 +672,9 @@ function splitPath(path, project) {
     }
     return null;
   }
-  const at = parts.indexOf(project);
+  // The checkouts of a project can stand side by side in <project>-worktrees; each keeps its own folder in the tree.
+  const held = parts.findIndex((p) => p === project + "-worktrees" || p === project + "-worktree");
+  const at = held >= 0 ? held : parts.indexOf(project);
   return { name: project, rel: at >= 0 ? parts.slice(at + 1) : parts };
 }
 
@@ -618,16 +705,17 @@ function buildTree(rows) {
 function treeNode(node, depth, max) {
   // Fold a chain of single-child folders into one line: src/coworker/dashboard
   let name = node.name;
-  while (!node.leaf && node.kids.size === 1) {
+  while (node.kids.size === 1) {
     const only = [...node.kids.values()][0];
-    if (only.leaf || depth === 0) break;
+    if (!only.kids.size || depth === 0) break;
     name += "/" + only.name; node = only;
   }
+  const leaf = node.kids.size ? null : node.leaf; // an agent can list a folder: it has a row of its own and is still a folder
   const figures = h("span", { class: "tree-figs" },
     meter(node.writes, max, fmt.n(node.writes) + " edits", "accent"),
     h("span", { class: "tree-reads" }, fmt.n(node.reads) + " reads"),
-    node.leaf ? h("span", { class: "tree-reads" }, fmt.ago(node.leaf.last_touched)) : h("span", { class: "tree-reads" }, fmt.n(node.files) + " files"));
-  if (node.leaf) return h("div", { class: "tree-row leaf", style: { paddingLeft: depth * 1.1 + 1.4 + "rem" } }, h("span", { class: "tree-name", title: node.leaf.path }, name), figures);
+    leaf ? h("span", { class: "tree-reads" }, fmt.ago(leaf.last_touched)) : h("span", { class: "tree-reads" }, fmt.n(node.files) + " files"));
+  if (leaf) return h("div", { class: "tree-row leaf", style: { paddingLeft: depth * 1.1 + 1.4 + "rem" } }, h("span", { class: "tree-name", title: leaf.path }, name), figures);
   const kids = [...node.kids.values()].sort((a, b) => b.writes + b.reads - (a.writes + a.reads));
   const d = disclosure(h("span", { class: "tree-line" }, h("span", { class: "tree-name" }, name + (depth ? "/" : "")), figures),
     () => h("div", null, kids.map((k) => treeNode(k, depth + 1, max))));
@@ -650,6 +738,9 @@ export async function filesPage() {
 
 // ── Projects ─────────────────────────────────────────────────────────────────
 
+// A total that only some of a project's sessions have says so; it is not the project's whole.
+const partly = (r, having, text) => (having && having < r.sessions ? [text, h("div", { class: "part" }, `${fmt.n(having)} of ${fmt.n(r.sessions)} sessions`)] : text);
+
 export async function projectsPage() {
   const rows = await api("v2/projects", {}, { filtered: true });
   const max = Math.max(...rows.map((r) => r.sessions), 1);
@@ -662,8 +753,8 @@ export async function projectsPage() {
         { key: "ides", label: "Agents", render: (r) => (r.ides || "").split(",").filter(Boolean).map((i) => pill(i, agentTone(i))) },
         { key: "tools", label: "Tool calls", num: true, render: (r) => fmt.n(r.tools) },
         { key: "minutes", label: "Active time", num: true, render: (r) => fmt.mins(r.minutes) },
-        { key: "tokens_output", label: "Output tokens", num: true, render: (r) => fmt.compact(r.tokens_output) },
-        { key: "cost", label: "Cost", num: true, render: (r) => fmt.money(r.cost) },
+        { key: "tokens_output", label: "Output tokens", num: true, render: (r) => partly(r, r.sessions_with_tokens, fmt.compact(r.tokens_output)) },
+        { key: "cost", label: "Cost", num: true, render: (r) => partly(r, r.sessions_with_cost, fmt.money(r.cost)) },
         { key: "last_active", label: "Last session", render: (r) => fmt.ago(r.last_active) },
       ],
       rows,
@@ -672,7 +763,7 @@ export async function projectsPage() {
         const s = await api("v2/sessions", { project: r.project, limit: 15 }, { filtered: true });
         return h("div", { class: "detail-body" },
           h("p", null, link(`Filter every page to ${r.project}`, "#/" + "?project=" + encodeURIComponent(r.project))),
-          table({ cols: sessionCols([{ key: "first_prompt", label: "Opening prompt", render: (x) => h("span", { class: "clip" }, x.first_prompt) }, { key: "tool_count", label: "Tool calls", num: true, render: (x) => fmt.n(x.tool_count) }]), rows: s.rows, expand: sessionDetail }));
+          table({ cols: sessionCols([WHAT_COL, { key: "tool_count", label: "Tool calls", num: true, render: (x) => fmt.n(x.tool_count) }]), rows: s.rows, expand: sessionDetail }));
       },
     }));
 }

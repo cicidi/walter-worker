@@ -101,6 +101,7 @@ class TestSkillReferences:
                 "skills that live outside this repo cannot be resolved here"
             )
         super_lab_skills = super_lab_root / "skills"
+        super_lab_imported = super_lab_root / "import-skills"
         super_lab_personal = super_lab_root / "personal-skills"
 
         for skill_name in skill_names:
@@ -112,6 +113,8 @@ class TestSkillReferences:
 
             # Check the-super-lab source
             if not found and (super_lab_skills / skill_name / "SKILL.md").exists():
+                found = True
+            if not found and (super_lab_imported / skill_name / "SKILL.md").exists():
                 found = True
             if not found and (super_lab_personal / skill_name / "SKILL.md").exists():
                 found = True
@@ -2065,6 +2068,24 @@ class TestMemoryCaptureCommand:
 
         assert result.exit_code != 0
         assert "transcript" in result.output.lower()
+
+
+    def test_a_trial_teaches_nothing(self, monkeypatch, tmp_path):
+        """19 of the 30 lessons stored since 2026-12-13 came from tests in a temporary folder."""
+        import json
+
+        from coworker.memory.capture import SessionEndResult
+
+        transcript = tmp_path / "t.jsonl"
+        seen = self._patch(monkeypatch, SessionEndResult(reconciled=1, lessons=[{}]))
+        payload = json.dumps({"session_id": "s1", "transcript_path": str(transcript)})
+
+        transcript.write_text(json.dumps({"cwd": "/tmp/smoke"}) + "\n")
+        result = runner.invoke(main, ["memory", "capture"], input=payload)
+        assert result.exit_code == 0 and "Not captured" in result.output and not seen
+
+        transcript.write_text(json.dumps({"cwd": "/p/shop"}) + "\n")
+        assert runner.invoke(main, ["memory", "capture"], input=payload).exit_code == 0 and seen["session_id"] == "s1"
 
 
 class TestMemoryCaptureUnderTheStopHook:

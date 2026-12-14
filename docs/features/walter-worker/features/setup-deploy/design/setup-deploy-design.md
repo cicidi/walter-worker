@@ -46,12 +46,13 @@ The installer deploys skills from two sources in different forms.
 | Source | Claude Code | Cursor | OpenCode |
 |---|---|---|---|
 | the-super-lab `skills/` | `~/.claude/skills/<name>/` (directory copy) | `~/.cursor/skills/<name>/` (directory copy) | `~/.config/opencode/skills/the-super-lab/<name>` (symlink) |
+| the-super-lab `import-skills/` (skills by other authors; skipped when the folder is absent) | same as above | same as above | `~/.config/opencode/skills/the-super-lab/<name>` (symlink) |
 | the-super-lab `personal-skills/` | same as above | same as above | `~/.config/opencode/skills/the-super-lab-personal/<name>` (symlink) |
 | walter-worker bundle `skills/` | `~/.claude/commands/<name>.md`, only when selected | not deployed | `~/.config/opencode/skills/walter-worker/` (a copy of the whole bundle `skills/` directory, made on every run) |
 
 In addition, every command in the Claude Code commands directory, including commands the user wrote, is mirrored as a symlink into `~/.opencode/instructions/`, and dangling symlinks there are deleted. The script's own comment notes that current OpenCode does not read that directory. Why the mirror is still written is UNKNOWN.
 
-A "directory copy" copies the files at the top level of the skill directory only; subdirectories such as `tests/` stay behind, and a file deleted from the source stays in the copy. A real directory found where the OpenCode symlink should go is deleted and replaced by the symlink.
+A "directory copy" copies the files at the top level of the skill directory only; subdirectories such as `tests/` stay behind, and a file deleted from the source stays in the copy. A real directory found where the OpenCode symlink should go is deleted and replaced by the symlink. A link in the Claude Code or Cursor folder whose source is gone is removed, and a copy takes its place.
 
 The the-super-lab skills are deployed on every run, whatever the user answered to the skill question. Only bundle skills are offered in that question, so a the-super-lab skill never also becomes a command (ARD-C). A command copy of a the-super-lab skill that an earlier release wrote is removed while it is still identical to its source; a copy that differs is kept and reported. If a destination file is the same file as its source, which happens when the destination directory is a symlink back into the-super-lab, the copy is skipped instead of failing the install. The `init` skill is always installed as a command. These rules implement PRD-D and PRD-E.
 
@@ -170,3 +171,5 @@ Shared terms are in the [parent glossary](../../../design/walter-worker-design.m
 | 0.4 | 2026-11-24 | QUES-A answered by PR #16; QUES-C, QUES-D, and QUES-E fixed by PR #17; merge base claimed (PR #21) |
 | 0.5 | 2026-11-24 | DSGN-D after PR #22: six hooks, the summary on SessionEnd, old capture and close steps taken off Stop; QUES-J added |
 | 0.6 | 2026-11-24 | Review fixes: CLAUDE.md claim carried forward; Stop removal is per hook (QUES-K); manifest fields; parent glossary linked |
+| 0.7 | 2026-12-13 | The deploy table lists `import-skills/` (ARD-F) |
+| 0.8 | 2026-12-14 | A link whose source has moved is replaced by a copy; it used to end the install |

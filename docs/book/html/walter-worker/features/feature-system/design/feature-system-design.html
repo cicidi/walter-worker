@@ -116,7 +116,7 @@
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
 <p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a>.</p>
 <p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked, the repository&#x27;s other checkouts included: the work can be on their branch.</p>
-<p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name.</p>
+<p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, <code>&lt;repo&gt;-worktrees</code>, has the repository&#x27;s name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -308,6 +308,11 @@
 </tr>
 <tr>
 <td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the folder of the worktrees and a removed worktree keep the name of the repository</td>
+</tr>
+<tr>
+<td>0.9</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a killed session is known by its process, not by a day of silence</td>
 </tr>

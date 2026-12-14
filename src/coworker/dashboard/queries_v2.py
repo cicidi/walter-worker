@@ -13,17 +13,20 @@ one filter bar drives every page. Rules these queries keep:
 
 from __future__ import annotations
 
+import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from ..analytics.db import get_db
+from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
+from ..analytics.scripted import by_script
 from .resume import commands
 from .spec_progress import spec_folder
 
-MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
-                                    ELSE s.model END, ''), 'unknown')"""
-PROMPT_SQL = "m.type = 'user' AND TRIM(m.content, ' \n\t\r') != '' AND m.content NOT LIKE '<%'"
+# "<synthetic>" is what Claude Code writes on a message of its own, such as an API error; no model answered.
+MODEL_SQL = """COALESCE(NULLIF(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
+                                           ELSE s.model END, ''), '<synthetic>'), 'unknown')"""
 
 
 @dataclass(frozen=True)
@@ -32,6 +35,8 @@ class Filters:
     model: str = ""
     project: str = ""
     days: int = 0  # 0 = all time
+    ran: tuple[str, ...] = ()  # the sessions a script ran (ran_by_script)
+    scripted: bool = False  # whether those count too
 
     def where(self) -> tuple[str, list]:
         """SQL predicate over `sessions s`, and its parameters."""
@@ -48,11 +53,19 @@ class Filters:
         if self.days and self.days > 0:
             sql.append("s.created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)")
             params.append(f"-{int(self.days)} days")
+        if self.ran and not self.scripted:
+            sql.append("s.id NOT IN (SELECT value FROM json_each(?))")
+            params.append(json.dumps(self.ran))
         return " AND ".join(sql), params
 
 
 def _rows(conn, sql: str, params=()) -> list[dict]:
     return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+
+def _sum(column: str, name: str = "") -> str:
+    """SQL for a total of session_stats. The column holds 0 where the agent reported nothing, so a total of 0 is a gap."""
+    return f"NULLIF(SUM(ss.{column}), 0) AS {name or column}"
 
 
 def _rate(errors, known):
@@ -61,16 +74,29 @@ def _rate(errors, known):
 
 # ── Filter options ───────────────────────────────────────────────────────────
 
-def filter_options() -> dict:
+def ran_by_script() -> tuple[str, ...]:
+    """The ids of every session a script ran, or a trial in a temporary folder (scripted.py)."""
+    conn = get_db()
+    try:
+        return tuple(sorted(by_script(_rows(conn, f"""
+            SELECT s.id, s.cwd, (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts
+            FROM sessions s"""))))
+    finally:
+        conn.close()
+
+
+def filter_options(f: Filters = Filters()) -> dict:
+    """The values each filter can take. Only the sessions a script ran are left out; the other filters do not narrow them."""
+    w, p = Filters(ran=f.ran, scripted=f.scripted).where()
     conn = get_db()
     try:
         return {
             "ides": _rows(conn, "SELECT s.ide AS value, COUNT(*) AS count FROM sessions s "
-                                "WHERE s.ide != '' GROUP BY 1 ORDER BY 2 DESC"),
+                                f"WHERE s.ide != '' AND {w} GROUP BY 1 ORDER BY 2 DESC", p),
             "models": _rows(conn, f"SELECT {MODEL_SQL} AS value, COUNT(*) AS count FROM sessions s "
-                                  "GROUP BY 1 ORDER BY 2 DESC"),
+                                  f"WHERE {w} GROUP BY 1 ORDER BY 2 DESC", p),
             "projects": _rows(conn, "SELECT s.project AS value, COUNT(*) AS count FROM sessions s "
-                                    "WHERE COALESCE(s.project, '') != '' GROUP BY 1 ORDER BY 2 DESC"),
+                                    f"WHERE COALESCE(s.project, '') != '' AND {w} GROUP BY 1 ORDER BY 2 DESC", p),
         }
     finally:
         conn.close()
@@ -86,8 +112,7 @@ def pulse(f: Filters) -> dict:
             f"""SELECT COUNT(*) AS sessions,
                        COUNT(DISTINCT NULLIF(s.project, '')) AS projects,
                        SUM(s.closed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 minutes')) AS active,
-                       SUM(ss.tokens_input) AS tokens_input, SUM(ss.tokens_output) AS tokens_output,
-                       SUM(ss.tokens_cache_read) AS tokens_cache_read, SUM(ss.cost) AS cost,
+                       {_sum("tokens_input")}, {_sum("tokens_output")}, {_sum("tokens_cache_read")}, {_sum("cost")},
                        SUM(ss.duration_min) AS active_minutes
                 FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}""", p).fetchone())
         k["prompts"] = conn.execute(
@@ -128,8 +153,9 @@ def pulse(f: Filters) -> dict:
                    CAST(strftime('%H', m.ts, 'localtime') AS INTEGER) AS hour, COUNT(*) AS c
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE {PROMPT_SQL} AND {w} AND m.ts != '' GROUP BY 1, 2""", p)
+        latest = sessions(f, limit=8)
         return {"kpis": k, "daily": daily, "by_ide": by_ide, "heatmap": heat,
-                "recent": sessions(f, limit=8)["rows"]}
+                "recent": latest["rows"], "by_script": latest["by_script"]}
     finally:
         conn.close()
 
@@ -300,12 +326,12 @@ def prompts(f: Filters) -> dict:
     try:
         base = f"FROM messages m JOIN sessions s ON s.id = m.session_id WHERE {PROMPT_SQL} AND {w}"
         hist = {r["b"]: r["c"] for r in _rows(conn, f"""
-            SELECT {_BUCKET_SQL} AS b, COUNT(*) AS c FROM (SELECT LENGTH(m.content) AS L {base}) GROUP BY 1""", p)}
+            SELECT {_BUCKET_SQL} AS b, COUNT(*) AS c FROM (SELECT LENGTH({PROMPT_TEXT}) AS L {base}) GROUP BY 1""", p)}
         total = sum(hist.values())
         # Sessions grouped by the length of their opening prompt.
         opening = _rows(conn, f"""
             WITH firsts AS (
-                SELECT m.session_id AS sid, LENGTH(m.content) AS L,
+                SELECT m.session_id AS sid, LENGTH({PROMPT_TEXT}) AS L,
                        ROW_NUMBER() OVER (PARTITION BY m.session_id ORDER BY m.seq, m.id) AS rn {base}),
             per AS (
                 SELECT fi.sid, {_BUCKET_SQL} AS b,
@@ -319,8 +345,8 @@ def prompts(f: Filters) -> dict:
         for r in opening:
             r["bucket"] = LENGTH_BUCKETS[r["b"]][1]
         short = _rows(conn, f"""
-            SELECT LOWER(TRIM(m.content)) AS text, COUNT(*) AS count, COUNT(DISTINCT m.session_id) AS sessions
-            {base} AND LENGTH(m.content) <= 24 GROUP BY 1 HAVING count >= 3 ORDER BY 2 DESC LIMIT 20""", p)
+            SELECT LOWER(TRIM({PROMPT_TEXT})) AS text, COUNT(*) AS count, COUNT(DISTINCT m.session_id) AS sessions
+            {base} AND LENGTH({PROMPT_TEXT}) <= 24 GROUP BY 1 HAVING count >= 3 ORDER BY 2 DESC LIMIT 20""", p)
         corr = _rows(conn, f"""
             SELECT strftime('%Y-%m', m.ts, 'localtime') AS month, COUNT(*) AS prompts,
                    SUM(CASE WHEN {_CORRECTION_SQL} THEN 1 ELSE 0 END) AS corrections
@@ -337,7 +363,7 @@ def prompts(f: Filters) -> dict:
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE m.type = 'user' AND m.content LIKE '%<command-name>%' AND {w}
             GROUP BY 1 ORDER BY 2 DESC LIMIT 20""", p)
-        avg_len = conn.execute(f"SELECT ROUND(AVG(LENGTH(m.content))) {base}", p).fetchone()[0]
+        avg_len = conn.execute(f"SELECT ROUND(AVG(LENGTH({PROMPT_TEXT}))) {base}", p).fetchone()[0]
         return {
             "total": total, "avg_length": avg_len,
             "histogram": [{"bucket": lbl, "count": hist.get(i, 0)} for i, (_, lbl) in enumerate(LENGTH_BUCKETS)],
@@ -364,10 +390,10 @@ def shape(f: Filters) -> dict:
         dur = {r["b"]: r for r in _rows(conn, f"""
             SELECT {case} AS b, COUNT(*) AS sessions, ROUND(AVG(ss.tool_count), 1) AS avg_tools
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
-            WHERE ss.duration_min > 0 AND {w} GROUP BY 1""", p)}
+            WHERE ss.duration_min IS NOT NULL AND {w} GROUP BY 1""", p)}
         per_model = _rows(conn, f"""
             SELECT {MODEL_SQL} AS model, s.ide, COUNT(*) AS sessions,
-                   ROUND(AVG(NULLIF(ss.duration_min, 0)), 1) AS avg_minutes,
+                   ROUND(AVG(ss.duration_min), 1) AS avg_minutes,
                    ROUND(AVG(NULLIF(ss.tool_count, 0)), 1) AS avg_tools,
                    ROUND(AVG(NULLIF(ss.turn_count, 0)), 1) AS avg_turns
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
@@ -396,9 +422,9 @@ def cost(f: Filters) -> dict:
         models = _rows(conn, f"""
             SELECT {MODEL_SQL} AS model, COUNT(*) AS sessions,
                    SUM(ss.tokens_input > 0 OR ss.tokens_output > 0) AS sessions_with_tokens,
-                   SUM(ss.tokens_input) AS input, SUM(ss.tokens_output) AS output,
-                   SUM(ss.tokens_reasoning) AS reasoning, SUM(ss.tokens_cache_read) AS cache_read,
-                   SUM(ss.tokens_cache_write) AS cache_write, SUM(ss.cost) AS cost,
+                   {_sum("tokens_input", "input")}, {_sum("tokens_output", "output")},
+                   {_sum("tokens_reasoning", "reasoning")}, {_sum("tokens_cache_read", "cache_read")},
+                   {_sum("tokens_cache_write", "cache_write")}, {_sum("cost")},
                    SUM(ss.cost > 0) AS sessions_with_cost
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY COALESCE(SUM(ss.tokens_input), 0) + COALESCE(SUM(ss.tokens_output), 0) DESC""", p)
@@ -406,8 +432,8 @@ def cost(f: Filters) -> dict:
             read, inp = m["cache_read"] or 0, m["input"] or 0
             m["cache_share"] = round(read / (read + inp), 4) if read + inp else None
         daily = _rows(conn, f"""
-            SELECT date(s.created_at, 'localtime') AS day, SUM(ss.tokens_input) AS input,
-                   SUM(ss.tokens_output) AS output, SUM(ss.cost) AS cost
+            SELECT date(s.created_at, 'localtime') AS day, {_sum("tokens_input", "input")},
+                   {_sum("tokens_output", "output")}, {_sum("cost")}
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
             WHERE {w} AND s.created_at != '' GROUP BY 1 ORDER BY 1 DESC LIMIT 60""", p)
         return {"models": models, "daily": daily[::-1]}
@@ -421,27 +447,37 @@ _SORTS = {"recent": "s.created_at DESC", "longest": "ss.duration_min DESC", "too
           "errors": "errors DESC", "cost": "ss.cost DESC"}
 
 
+MOST_SESSIONS = 10_000  # one answer holds no more; the Session history asks for all
+
+
 def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent") -> dict:
+    """One page of the sessions. `by_script` says how many of the matching ones a script ran, listed or not."""
     w, p = f.where()
     conn = get_db()
     try:
+        every, args = replace(f, scripted=True).where()
+        ran = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {every} AND s.id IN (SELECT value FROM json_each(?))",
+                           [*args, json.dumps(f.ran)]).fetchone()[0]
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
-            SELECT s.id, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
+            SELECT s.id, s.name, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
                    ss.duration_min, ss.tool_count, ss.cost, ss.tokens_input, ss.tokens_output,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
-                   (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
-                   (SELECT SUBSTR(m.content, 1, 160) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
-                     ORDER BY m.seq, m.id LIMIT 1) AS first_prompt
+                   (SELECT SUM(tc.is_error) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
+                   (SELECT SUBSTR({PROMPT_TEXT}, 1, 240) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
+                     ORDER BY m.seq, m.id LIMIT 1) AS first_prompt,
+                   (SELECT outcome FROM session_summaries WHERE session_id = s.id) AS outcome
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             ORDER BY {_SORTS.get(sort, _SORTS['recent'])} LIMIT ? OFFSET ?""",
-                     [*p, max(1, min(limit, 200)), max(0, offset)])
+                     [*p, max(1, min(limit, MOST_SESSIONS)), max(0, offset)])
     finally:
         conn.close()
     resume = commands(rows)
     for r in rows:
         r["resume"] = resume.get(r["id"])
-    return {"total": total, "rows": rows}
+        r["first_prompt"] = without_paste_marks(r["first_prompt"])
+        r["by_script"] = r["id"] in f.ran
+    return {"total": total, "by_script": ran, "rows": rows}
 
 
 def session_resume(session_id: str) -> dict | None:
@@ -463,13 +499,15 @@ def session_totals(ids: list[str]) -> dict[str, dict]:
         rows = _rows(conn, f"""
             SELECT s.id, s.project, ss.tool_count, ss.duration_min,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
-                   (SELECT SUBSTR(m.content, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
+                   (SELECT SUBSTR({PROMPT_TEXT}, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                     ORDER BY m.seq DESC LIMIT 1) AS last_prompt,
                    (SELECT m.content FROM messages m WHERE m.session_id = s.id
                       AND m.type = 'assistant' AND TRIM(m.content) != ''
                     ORDER BY m.seq DESC LIMIT 1) AS last_reply
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
             WHERE s.id IN ({",".join("?" * len(ids))})""", ids)
+        for r in rows:
+            r["last_prompt"] = without_paste_marks(r["last_prompt"])
         return {r["id"]: r for r in rows}
     finally:
         conn.close()
@@ -499,6 +537,8 @@ def _family(tool: str) -> str:
         if server[:half] + "_" + server[:half] == server:  # plugin_playwright_playwright
             server = server[:half]
         return "MCP: " + server
+    if tool.startswith("MCP:"):  # Cursor writes "MCP:search_code"
+        return "MCP: server not recorded"
     if tool.startswith(("github_", "memory-graph_")):
         return "MCP: " + tool.split("_", 1)[0]
     return "Built-in"
@@ -509,7 +549,8 @@ _COMMAND = re.compile(r"\s*(?:<command-message>.*?</command-message>\s*)?<comman
 
 def _installed_skills() -> set[str]:
     try:
-        return {p.name for p in (Path.home() / ".claude" / "skills").iterdir() if p.is_dir()}
+        return {p.name for p in (Path.home() / ".claude" / "skills").iterdir()
+                if (p / "SKILL.md").is_file()}
     except OSError:
         return set()
 
@@ -561,7 +602,7 @@ def tools(f: Filters) -> dict:
     try:
         rows = _rows(conn, f"""
             SELECT tc.tool, COUNT(*) AS calls, COUNT(DISTINCT tc.session_id) AS sessions,
-                   ROUND(AVG(tc.duration_ms)) AS avg_ms, MAX(tc.duration_ms) AS max_ms,
+                   ROUND(AVG(NULLIF(tc.duration_ms, 0))) AS avg_ms, MAX(tc.duration_ms) AS max_ms,
                    SUM(tc.is_error IS NOT NULL) AS known, COALESCE(SUM(tc.is_error), 0) AS errors,
                    MAX(tc.ts) AS last_used
             FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE {w}
@@ -570,12 +611,27 @@ def tools(f: Filters) -> dict:
             r["family"] = _family(r["tool"])
             r["rate"] = _rate(r["errors"], r["known"])
         skills = _skills(conn, w, p)
-        return {"tools": rows, "skills": skills}
+        # Over all time, whatever the filter: a skill is spare when nothing ever used it.
+        idle = _installed_skills() - {s["skill"] for s in _skills(conn, "1=1", [])}
+        return {"tools": rows, "skills": skills, "never_used": sorted(idle)}
     finally:
         conn.close()
 
 
 # ── Files ────────────────────────────────────────────────────────────────────
+
+def tool_sessions(tool: str, f: Filters, limit: int = 50) -> list[dict]:
+    """The latest sessions that used a tool."""
+    w, p = f.where()
+    conn = get_db()
+    try:
+        return _rows(conn, f"""
+            SELECT s.id, s.project, s.created_at, COUNT(*) AS invocations
+            FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id WHERE tc.tool = ? AND {w}
+            GROUP BY s.id ORDER BY s.created_at DESC LIMIT ?""", [tool, *p, limit])
+    finally:
+        conn.close()
+
 
 def files(f: Filters, limit: int = 1500) -> dict:
     """Most-touched files; the page folds them into a project → folder → file tree."""
@@ -606,8 +662,9 @@ def projects(f: Filters) -> list[dict]:
         return _rows(conn, f"""
             SELECT COALESCE(NULLIF(s.project, ''), '(none)') AS project, COUNT(*) AS sessions,
                    GROUP_CONCAT(DISTINCT s.ide) AS ides, MAX(s.created_at) AS last_active,
-                   SUM(ss.tool_count) AS tools, SUM(ss.duration_min) AS minutes, SUM(ss.cost) AS cost,
-                   SUM(ss.tokens_input) AS tokens_input, SUM(ss.tokens_output) AS tokens_output
+                   SUM(ss.tool_count) AS tools, SUM(ss.duration_min) AS minutes, {_sum("cost")},
+                   {_sum("tokens_input")}, {_sum("tokens_output")},
+                   SUM(ss.tokens_output > 0) AS sessions_with_tokens, SUM(ss.cost > 0) AS sessions_with_cost
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY sessions DESC""", p)
     finally:
@@ -627,7 +684,7 @@ def health() -> dict:
             return conn.execute(sql).fetchone()[0] or 0
 
         checks = [
-            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') != ''"), n,
+            ("Model recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(model, '') NOT IN ('', '<synthetic>')"), n,
              "Per-model comparisons skip sessions without it"),
             ("Start time recorded", one("SELECT COUNT(*) FROM sessions WHERE COALESCE(created_at, '') != ''"), n,
              "Sessions without it fall out of any time-range filter"),

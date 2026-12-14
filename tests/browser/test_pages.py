@@ -12,7 +12,10 @@ import os
 import re
 import shutil
 import sqlite3
+import time
+from datetime import datetime
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from playwright.sync_api import expect
@@ -71,7 +74,7 @@ def test_a_page_is_drawn_once(page, board):
     page.wait_for_load_state("networkidle")
     assert len([a for a in asked if a.startswith("/app/main.js")]) == 1
     assert sorted(a for a in asked if a.startswith("/api/")) == [
-        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=200&sort=recent", "/api/v2/site"]
+        "/api/v2/filters", "/api/v2/sessions/live", "/api/v2/sessions?limit=10000&sort=recent&scripted=false", "/api/v2/site"]
 
 
 def test_the_left_column_leads_to_every_page(page, board):
@@ -114,6 +117,9 @@ def test_a_page_whose_data_fails_says_so(page, board):
     expect(page.locator("#main")).to_contain_text("This page could not load.")
     expect(page.locator("#main")).to_contain_text("500 database is locked")
     page.errors.clear()
+    page.unroute("**/api/v2/tools*")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.locator("#main h1")).to_have_text("Tools and skills")
 
 
 def test_the_home_page_leads_to_both_parts(page, board):
@@ -133,6 +139,52 @@ def test_the_home_page_leads_to_both_parts(page, board):
 
 # ── Overview and the filters ─────────────────────────────────────────────────
 
+def test_the_overview_follows_the_work_while_it_is_open(page, board):
+    def prompt(n):
+        with sqlite3.connect(board.database) as conn:
+            conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('alpha-1', ?, 'user', 'more', '2026-12-01T00:00:00.000Z')", (n,))
+
+    asked = []
+    page.on("request", lambda r: asked.append(r.url) if "/v2/pulse" in r.url else None)
+    page.clock.install()
+    go(page, board)
+    title = page.locator("#main h1")
+    count = int(re.search(r"(\d+) prompts", title.inner_text())[1])
+    page.evaluate("document.querySelector('#main h1').kept = true")
+    with page.expect_response("**/api/v2/pulse*"):
+        page.clock.run_for(61_000)
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate("document.querySelector('#main h1').kept")  # nothing new: nothing is drawn again
+
+    prompt(900)
+    page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 1} prompts")
+
+    page.locator("#main tbody tr:not(.detail)").first.click()  # reading a row: the page holds still
+    expect(page.locator("#main tr.detail").first).to_be_visible()
+    prompt(901)
+    page.clock.run_for(60_000)
+    expect(page.locator("#main tr.detail").first).to_be_visible()
+    expect(title).to_contain_text(f"{count + 1} prompts")
+    page.locator("#main tbody tr:not(.detail)").first.click()
+    page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 2} prompts")
+
+    page.route("**/api/v2/pulse*", lambda r: r.abort())  # the server is away: the last figures stay
+    with page.expect_event("requestfailed"):
+        page.clock.run_for(60_000)
+    expect(title).to_contain_text(f"{count + 2} prompts")
+
+    page.unroute("**/api/v2/pulse*")
+    page.locator("#nav").get_by_role("link", name="Files", exact=True).click()
+    expect(page.locator("#main h1")).to_have_text("Files")
+    before = len(asked)
+    page.clock.run_for(180_000)
+    assert len(asked) == before  # another page is open: it asks no more
+    assert all("ERR_FAILED" in e for e in page.errors), page.errors
+    page.errors.clear()
+
+
 def test_the_overview_shows_the_recorded_figures(page, board):
     go(page, board, title="19 sessions, 6 prompts, 55 tool calls")
     assert figure(page, "Sessions").inner_text().strip() == "19"
@@ -141,11 +193,58 @@ def test_the_overview_shows_the_recorded_figures(page, board):
     expect(section(page, "what-stands-out")).to_contain_text("Edit fails more than any other tool: 5 of 25 calls (20%)")
     latest = section(page, "latest-sessions")
     line = row(latest, "claude-x")
+    expect(line.locator(".session-name")).to_have_text("Login <b>repair</b>")  # shown as text
     line.click()
     expect(latest).to_contain_text("3 prompts you wrote")
     expect(latest).to_contain_text("Fix the login bug in the auth module please")
     expect(latest).to_contain_text('<img src=x onerror="window.broken=1">')  # shown as text
     assert page.evaluate("window.broken") is None
+
+
+def test_the_heat_map_has_every_prompt_at_its_local_hour(page, board):
+    go(page, board)
+    cells = dict(title.split(":00, ") for title in page.locator(".heat-cell").evaluate_all("(all) => all.map((c) => c.title)"))
+    assert len(cells) == 7 * 24
+    counts = {at: int(text.split()[0]) for at, text in cells.items()}
+    assert sum(counts.values()) == int(figure(page, "Prompts").inner_text().split()[0])
+    with sqlite3.connect(board.database) as conn:
+        when = conn.execute("SELECT ts FROM messages WHERE session_id = 'beta-1'").fetchone()[0]
+    local = datetime.fromisoformat(when.replace("Z", "+00:00")).astimezone()
+    assert counts[local.strftime("%a %H")] >= 3
+
+
+def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
+    """TST-E: a dash says that nothing is known, a 0 that it was counted and is none."""
+    with sqlite3.connect(board.database) as conn:
+        conn.execute("UPDATE session_stats SET tokens_output = 0, duration_min = 0 WHERE session_id = 'alpha-1'")
+        conn.execute("UPDATE tool_calls SET is_error = NULL WHERE session_id = 'alpha-2'")
+    board.live.put("new")
+    (board.live.folder / "new").unlink()  # it runs, and no hook has seen it yet
+    board.live.alive["new"]["startedAt"] = time.time() * 1000
+
+    go(page, board, "sessions", "Session history")
+    table = page.locator("#main table").first
+    heads = table.locator("th").all_inner_texts()
+    failures, active, cost = (heads.index(name) for name in ("Failures", "Active", "Cost"))
+    two, one = (cells(table.locator("tbody > tr:not(.detail)").filter(has_text="alpha").nth(n)) for n in (0, 1))  # the newest first
+    assert (two[failures], two[active], two[cost]) == ("–", "–", "–")
+    assert (one[failures], one[active], one[cost]) == ("5", "< 1 min", "–")
+    old = cells(table.locator("tbody > tr:not(.detail)").filter(has_text="oldies").first)
+    assert old[failures] == "0"
+
+    go(page, board, "projects", "Projects")
+    heads = page.locator("#main table").first.locator("th").all_inner_texts()
+    line = cells(row(page.locator("#main"), "alpha"))
+    assert (line[heads.index("Output tokens")], line[heads.index("Cost")]) == ("–", "–")
+
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("turn – · tool calls –")
+
+
+def test_a_total_that_only_some_sessions_have_says_so(page, board):
+    go(page, board, "projects", "Projects")
+    expect(row(page.locator("#main"), "alpha")).to_contain_text("1 of 2 sessions")  # output tokens
+    expect(row(page.locator("#main"), "beta")).not_to_contain_text(" of ")
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):
@@ -269,6 +368,33 @@ def test_the_tmux_place_is_said_in_words(page, board):
         expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
 
 
+def test_a_row_says_when_the_context_was_just_compacted(page, board):
+    """The share was left empty, as if it were not known at all."""
+    folder = board.home / ".claude/projects/shop"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "alpha-1.jsonl").write_text('{"type": "system", "compactMetadata": {"preTokens": 368000}}\n')
+    board.live.put("alpha-1", name="first")
+    page.goto(f"{board.url}/dashboard/#/live")
+    context = page.locator(".live-board [data-live=context]").first
+    expect(context).to_contain_text("context just compacted")
+    expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
+
+
+def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
+    talks = board.repo.parent / "talks"
+    (talks / "docs/features/talks/spec").mkdir(parents=True)
+    (talks / "docs/features/talks/spec/talks-spec.md").write_text("# Spec\nOne.\n")
+    log = board.home / ".coworker/analytics/sessions/alpha-1/edits.jsonl"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(json.dumps({"feature": "talks", "checkout": str(talks)}) + "\n")
+    board.live.put("alpha-1", "idle", name="first", reply="## Left - **Next:** run `make` in [the folder](docs/a.md), C# 2 * 3.")
+    page.goto(f"{board.url}/dashboard/#/live")
+    row = page.locator(".live-item", has_text="first").first
+    expect(row.locator("[data-live=reply]")).to_have_text("claude: Left - Next: run make in the folder, C# 2 * 3.")
+    expect(row.locator(".spec-head")).to_contain_text("talks")
+    expect(row.locator(".tile", has_text="spec")).to_contain_text("2")
+
+
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     """A page of a branch keeps its own script and style, and gets no data and no write (DSGN-CK)."""
     monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "only-for-this-test")
@@ -289,6 +415,13 @@ def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     expect(page.locator("h1")).to_have_css("color", "rgb(1, 2, 3)")
     page.wait_for_function("window.got")
     assert page.evaluate("window.got") == "refused"
+    # A picture opened by itself is a document too, and an SVG can hold a script.
+    (pages / "pic.svg").write_text("""<svg xmlns="http://www.w3.org/2000/svg"><script>
+      fetch("/api/v2/sessions/live").then(() => { window.got = "read"; }, () => { window.got = "refused"; });</script></svg>""")
+    page.goto(f"{board.url}/checkouts/shop/search/prd/pic.svg")
+    page.wait_for_function("window.got")
+    assert page.evaluate("window.got") == "refused"
+    page.goto(f"{board.url}/checkouts/shop/search/prd/search-prd.html")
     assert "enabled: false" in (board.home / ".coworker" / "rules.yaml").read_text()
     page.get_by_role("link", name="Dashboard").click()  # the way back works
     expect(page.locator("#main h1")).to_contain_text("sessions")
@@ -381,6 +514,16 @@ def test_the_view_by_state_holds_the_same_sessions_and_is_kept(page, board):
     expect(item(page, "rests").locator("[data-live=state]")).to_contain_text("closed")
 
 
+def test_a_closed_session_leaves_the_live_page_after_ten_minutes(page, board):
+    now = int(time.time())
+    for name, gone in (("just-gone", 60), ("long-gone", 700)):
+        board.live.put(name, "ended", since=now - gone, last=now - gone)
+        board.live.close(name)
+    go(page, board, "live")
+    expect(page.locator(".live-item")).to_have_count(1)
+    expect(page.locator(".live-item [data-live=state]")).to_contain_text("closed")
+
+
 def test_no_running_session_is_said(page, board):
     go(page, board, "live")
     expect(page.get_by_text("No session is running.")).to_be_visible()
@@ -395,14 +538,39 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     table = page.locator("#main table").first
     expect(table.locator("tbody > tr:not(.detail)")).to_have_count(19)
     expect(row(table, "Fix the login bug").locator("[data-live=state]")).to_contain_text("idle")
+    expect(row(table, "Fix the login bug").locator(".session-name")).to_have_text("Login <b>repair</b>")
+    expect(table.locator(".session-name")).to_have_count(1)  # nobody named the others
     page.get_by_role("button", name="Highest cost").click()
     expect(page.locator("#main tbody tr").first).to_contain_text("$1.50")
+    page.get_by_role("button", name="Longest").click()
+    expect(page.locator("#main tbody tr").first).to_contain_text("1 h 30 m")
+    page.get_by_role("button", name="Most tool calls").click()
+    expect(page.locator("#main tbody tr").first).to_contain_text("Fix the login bug")
     page.get_by_role("button", name="Most failures").click()
     first = page.locator("#main tbody tr").first
     expect(first).to_contain_text("Fix the login bug")
     first.click()
     page.get_by_role("button", name=re.compile("Full timeline")).click()
     expect(page.locator(".detail").first).to_contain_text("Edit")
+
+
+def test_the_history_reaches_the_oldest_of_many_sessions(page, board, tmp_path):
+    """Only the 200 newest came to the page, and a click on a column's head sorted those alone."""
+    with sqlite3.connect(tmp_path / "analytics.db") as conn:
+        conn.executemany("INSERT INTO sessions (id, ide, project, created_at) VALUES (?, 'claude-code', ?, ?)",
+                         [(f"many-{n}", "the-first" if n == 0 else "many", f"2025-01-01T00:{n // 60:02}:{n % 60:02}.000Z")
+                          for n in range(229)] + [("many-x", "no-start", "")])
+    go(page, board, "sessions", "Session history")
+    expect(page.locator(".lead")).to_have_text("249 sessions match.")
+    table = page.locator("#main table").first
+    line = row(table, "Fix the login bug")
+    line.click()
+    expect(page.locator(".detail .prompt-list")).to_be_visible()
+    page.get_by_role("button", name="Show 50 more of 199").click()
+    expect(table.locator("tbody > tr:not(.detail)")).to_have_count(100)
+    expect(page.locator(".detail .prompt-list")).to_be_visible()  # the opened session stays open
+    table.get_by_role("button", name="Started").click()
+    expect(table.locator("tbody > tr").first).to_contain_text("the-first")
 
 
 def test_a_session_gives_the_command_that_resumes_it(page, board):
@@ -430,6 +598,66 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     beta.click()
     expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
     expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+
+
+def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    go(page, board, "sessions", "Session history")
+    line = page.locator("#main tbody > tr").filter(has_text="alpha").last
+    line.click()
+    box = page.locator(".outcome")
+    expect(box).to_contain_text("No summary yet.")
+    box.get_by_role("button", name="Write a summary").click()
+    expect(box).to_contain_text("no DEEPSEEK_API_KEY")  # the reason, and the button works again
+    expect(box.get_by_role("button", name="Write a summary")).to_be_enabled()
+    page.errors.clear()  # the 503 was asked for
+
+    answer = {"outcome": "Fixed the retry.", "offers": [{"name": "Retry", "question": "Keep it?"}]}
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: SimpleNamespace(
+        chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
+    box.get_by_role("button", name="Write a summary").click()
+    expect(box).to_contain_text("Fixed the retry.")
+    expect(box.locator(".offer")).to_have_text("Retry Keep it?")
+    expect(box).to_contain_text("deepseek-test")
+    expect(box.get_by_role("button", name="Regenerate")).to_be_enabled()
+    page.reload()
+    expect(page.locator(".outcome-row")).to_have_text("Fixed the retry.")
+
+
+def test_what_a_script_ran_stands_apart(page, board):
+    """Scripts start many short sessions; among them the user's own are hard to find."""
+    place = board.home / ".claude" / "projects" / "-p-alpha"
+    place.mkdir(parents=True)
+    for sid, entry in (("alpha-1", "cli"), ("alpha-2", "sdk-cli")):
+        (place / f"{sid}.jsonl").write_text(json.dumps({"entrypoint": entry}, separators=(",", ":")) + "\n")
+        board.live.put(sid, prompts=0)
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-item")).to_have_count(1)
+    expect(page.locator(".live-item")).to_contain_text("alpha-1")
+    aside = page.locator(".live-scripts")
+    expect(aside).to_contain_text("1 run by a script")
+    aside.get_by_role("button", name="Show").click()
+    expect(page.locator(".live-item")).to_have_count(2)
+    page.get_by_role("button", name="By state").click()
+    expect(page.locator(".live-item")).to_have_count(2)
+    aside.get_by_role("button", name="Hide").click()
+    expect(page.locator(".live-item")).to_have_count(1)
+
+    go(page, board, "sessions", "Session history")
+    rows = page.locator("#main tbody > tr").filter(has_text="alpha")
+    expect(rows).to_have_count(1)
+    page.get_by_role("link", name="Show them").click()
+    expect(rows).to_have_count(2)
+    page.get_by_role("button", name=re.compile("longest", re.I)).click()  # another order keeps the choice
+    expect(page.get_by_role("link", name="Leave them out")).to_be_visible()
+    expect(rows).to_have_count(2)
+
+    go(page, board, title=re.compile("^18 sessions"))
+    expect(page.get_by_text("1 more run by a script")).to_be_visible()
+    page.get_by_role("link", name="Show them").click()
+    expect(page.locator("#main h1")).to_have_text("Session history")
+    expect(page.locator(".lead")).to_contain_text("19 sessions match.")
 
 
 def test_the_command_is_copied_without_a_clipboard_object(page, board):
@@ -515,6 +743,54 @@ def test_the_file_tree_opens_down_to_a_file(page, board):
     expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
 
 
+def test_the_checkouts_of_a_project_stand_in_one_group(page, board):
+    """A session no import has seen yet is named by its folder; the folder of checkouts is not a project."""
+    root = board.home / "project"
+    for sid, folder in (("new-1", "shop"), ("new-2", "shop-worktrees/shop-fix"), ("new-3", "shop-worktrees")):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+        board.live.put(sid, cwd=str(root / folder))
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-project h3")).to_have_count(1)
+    expect(page.locator(".live-project h3")).to_contain_text("shop")
+    expect(page.locator(".live-item")).to_have_count(3)
+
+
+def test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree(page, board):
+    """Two checkouts hold the same file; neither may take the place of the other."""
+    rows = [{"path": f"/h/project/shop-worktrees/{checkout}/src/x.py", "project": "shop", "reads": n, "writes": 0, "sessions": 1,
+             "last_touched": "2026-12-01T00:00:00.000Z"} for n, checkout in ((1, "shop"), (2, "fix-cart"))]
+    page.route("**/api/v2/files*", lambda r: r.fulfill(json={"totals": {"files": 2, "reads": 3, "writes": 0}, "rows": rows}))
+    go(page, board, "files", "Files")
+    expect(page.locator(".tree .disc-btn")).to_have_count(1)
+    page.locator(".tree .disc-btn").filter(has_text="shop").click()
+    for checkout, reads in (("shop/src", 1), ("fix-cart/src", 2)):
+        page.locator(".tree .disc-btn").filter(has_text=checkout).click()
+        expect(page.locator(".tree .leaf").filter(has_text=f"{reads} read")).to_have_count(1)
+
+
+def test_a_folder_an_agent_listed_still_opens(page, board):
+    """Reading the project's own folder made the whole project one closed line."""
+    from coworker.dashboard import queries_v2
+    conn = queries_v2.get_db()
+    conn.executemany("INSERT INTO file_ops (session_id, call_id, op, path, project, seq, ts) VALUES ('alpha-1', ?, 'read', ?, 'alpha', 9, '')",
+                     [("dir-1", "/p/alpha"), ("dir-2", "/p/alpha/src")])
+    conn.commit()
+    conn.close()
+    go(page, board, "files", "Files")
+    page.locator(".tree .disc-btn").filter(has_text="alpha").click()
+    page.locator(".tree .disc-btn").filter(has_text="src/").click()
+    expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
+
+
+def test_installed_skills_nobody_used_are_named(page, board):
+    for name, file in (("spare", "SKILL.md"), ("feature", "SKILL.md"), ("not-a-skill", "notes.md")):
+        folder = board.home / ".claude" / "skills" / name
+        folder.mkdir(parents=True)
+        (folder / file).write_text("x")
+    go(page, board, "tools")
+    expect(section(page, "skills")).to_contain_text("1 installed skills were never used, in any session on record: spare.")
+
+
 def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
     go(page, board, "projects", "Projects")
     line = row(page.locator("#main"), "oldies")
@@ -586,6 +862,26 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     expect(browse).to_contain_text("close the file after a read")
 
 
+def test_lessons_are_narrowed_by_their_state(page, board):
+    first, *rest = board.lessons.rows
+    board.lessons.rows = [{**first, "metadata": {**first["metadata"], "state": "stale"}}, *rest]
+    go(page, board, "memory")
+    browse = section(page, "browse-the-lessons")
+    expect(browse).to_contain_text("3 lessons match")
+    browse.get_by_label("State").select_option("stale")
+    expect(browse.locator("tbody tr:not(.detail)")).to_have_count(1)
+    expect(browse).to_contain_text("retry a request three times")
+
+
+def test_memory_says_what_a_new_session_is_handed(page, board):
+    features = board.home / ".coworker" / "features"
+    features.mkdir(exist_ok=True)
+    (features / "bare.yaml").write_text("name: bare\nprojects: []\n")
+    go(page, board, "memory")
+    expect(row(section(page, "handed-to-new-sessions"), "bare")).to_contain_text("names no project to search")
+    assert figure(page, "Never captured").inner_text() == "1"
+
+
 def test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero(page, board):
     board.lessons.broken = True
     go(page, board, "memory")
@@ -613,6 +909,78 @@ def test_a_skill_changes_state_and_a_draft_is_decided(page, board):
     drafts.locator(".detail:not([hidden])").get_by_role("button", name="Reject").click()
     expect(drafts).to_contain_text("Rejected: rejected.")
     assert not (own / "skills/draft-drop").exists()
+
+
+def test_evolution_tells_waiting_drafts_and_missing_skills(page, board):
+    drop = board.home / ".coworker/pending/skills/draft-drop.json"
+    drop.write_text(json.dumps({**json.loads(drop.read_text()), "status": "expired"}))
+    go(page, board, "evolution")
+    assert figure(page, "Drafts awaiting review").inner_text() == "1"
+    drafts = section(page, "drafts-awaiting-review")
+    expect(drafts).to_contain_text("1 drafts.")
+    drafts.get_by_role("button", name="1 more expired after 30 days without a decision").click()
+    expect(drafts).to_contain_text("What draft-drop does")
+    expect(section(page, "skills")).to_contain_text("1 active skills are not installed in Claude Code")
+
+
+def put_graph(board):
+    def link(source, target, relation, weight):
+        return {"source": source, "target": target, "relation": relation, "base_weight": weight,
+                "confidence": "INFERRED", "confidence_score": weight, "provenance": "capture", "source_file": "s"}
+
+    (board.home / ".coworker/memory/graph.json").write_text(json.dumps({"schema_version": "1.0", "nodes": [
+        {"id": "a", "type": "code", "provenance": "graphify", "label": "<img src=x onerror='window.broken=1'> pay.py", "source_file": "src/pay.py"},
+        {"id": "b", "type": "session", "provenance": "capture", "label": "The refund session"},
+        {"id": "c", "type": "decision_point", "provenance": "capture", "label": "Refund twice"}],
+        "links": [link("b", "a", "modifies", 0.9), link("b", "c", "discusses", 0.1)]}))
+
+
+def test_the_knowledge_graph_turns_and_names_what_a_point_is_linked_to(page, board):
+    """It was flat, numbered its groups, and wrote labels into the page as HTML."""
+    put_graph(board)
+    go(page, board, "evolution", "Evolution")
+    page.get_by_role("button", name="Open the graph").click()
+    graph = page.locator("iframe.graph").content_frame
+    expect(graph.locator("#legend")).to_contain_text("3 points, 1 links")
+    expect(graph.locator("#legend")).to_contain_text("Decisions 1")
+    frame = next(f for f in page.frames if f.url.endswith("/graph.html"))
+    frame.wait_for_function("steps >= STEPS")
+    canvas = graph.locator("canvas")
+    canvas.scroll_into_view_if_needed()
+    page.wait_for_timeout(200)
+    flat = "nodes.map((n) => Math.hypot(n.x - W / 2, n.y - H / 2))"  # a turn in the plane would keep these
+    before, box = frame.evaluate(flat), canvas.bounding_box()
+    x, y = box["x"] + 60, box["y"] + 260
+    page.mouse.move(x, y)
+    page.mouse.down()
+    page.mouse.move(x + 220, y + 30, steps=4)
+    page.mouse.up()
+    page.wait_for_timeout(200)
+    assert max(abs(a - b) for a, b in zip(before, frame.evaluate(flat))) > 5
+    expect(graph.locator("#panel h2")).to_have_count(0)  # to turn is not to click
+
+    at = frame.evaluate("(() => { const n = nodes.find((n) => n.type === 'session'); return [n.x, n.y]; })()")
+    canvas.click(position={"x": at[0], "y": at[1]})
+    expect(graph.locator("#panel h2")).to_have_text("The refund session")
+    expect(graph.locator("#panel button")).to_have_count(1)
+    graph.get_by_label("Show 1 links that faded with time").check()
+    expect(graph.locator("#panel button")).to_have_count(2)
+    graph.get_by_role("button", name="pay.py").click()
+    expect(graph.locator("#panel h2")).to_have_text("<img src=x onerror='window.broken=1'> pay.py")
+    assert frame.evaluate("window.broken") is None
+
+
+def test_an_empty_graph_says_so(page, board):
+    page.goto(f"{board.url}/graph.html")
+    expect(page.locator("#panel")).to_contain_text("The graph is empty.")
+
+
+def test_a_bar_has_the_color_of_its_tone(page, board):
+    """A later rule of the style sheet drew every bar orange."""
+    go(page, board, "health")
+    colors = page.locator(".meter-fill").evaluate_all("(bars) => bars.map((b) => [b.className.split('fill-')[1], getComputedStyle(b).backgroundColor])")
+    assert {tone for tone, _ in colors} == {"red", "green"} and len({tuple(c) for c in colors}) == 2
+    assert len({color for _, color in colors}) == 2
 
 
 # ── The real data of this machine ────────────────────────────────────────────

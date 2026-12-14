@@ -31,6 +31,8 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from ..analytics.normalize import project_from_cwd
+from ..analytics.scripted import by_script
 from . import queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
@@ -191,8 +193,9 @@ def _ending(reply: str | None) -> dict[str, str]:
 def _context(sid: str) -> dict | None:
     """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
 
-    The share is left out for a model whose window is not known. Nothing is
-    given after the context was compacted, until the next reply.
+    The share is left out for a model whose window is not known. After a
+    compaction the new size is not known until the next reply, so only the
+    size before it is given.
     """
     path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
     try:
@@ -215,6 +218,7 @@ def _context(sid: str) -> dict | None:
         except ValueError:
             continue  # the first line of the tail is cut, the last one may be half written
         if entry.get("compactMetadata"):
+            found = {"tokens": None, "percent": None, "compacted": _int(entry["compactMetadata"].get("preTokens"))}
             break
         if entry.get("type") != "assistant" or entry.get("isSidechain"):
             continue
@@ -238,10 +242,24 @@ def _checkout_name(checkout: Path) -> str:
     return ""
 
 
-def _work(edited: str | None, cwd: str | None) -> dict:
+def _worked(sid: str) -> tuple[str, str] | None:
+    """The feature and the checkout of the last file the session changed, from the feature gate's log.
+
+    The gate (analytics/hooks/feature_gate.py) sees commits made in a shell too. The folder the
+    session is in says less: it follows every `cd`.
+    """
+    log = Path.home() / ".coworker" / "analytics" / "sessions" / sid / "edits.jsonl"
+    try:
+        row = json.loads(log.read_text(encoding="utf-8", errors="replace").splitlines()[-1])
+        return row["feature"], row["checkout"]
+    except (OSError, ValueError, LookupError, TypeError):
+        return None  # nothing changed yet, or the line is being written
+
+
+def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> dict:
     """The feature a session works on, with the addresses of its pages, and the length of its rule files."""
     try:
-        spec, rules, checkout = spec_progress.of_session(edited, cwd)
+        spec, rules, checkout = spec_progress.of_session(edited, cwd, worked)
     except OSError:
         return {"spec": None, "rules": {}}  # a document was removed while it was being read
     name = _checkout_name(checkout) if checkout else ""
@@ -324,6 +342,7 @@ def live_sessions(now: float | None = None) -> dict:
         elif record.get("tool") == "AskUserQuestion":
             question = record.get("detail") or None  # a choice the session has put before the user
         active = db.get("duration_min")
+        counted = bool(db) or sid in files  # else no hook and no import has seen it, and nothing was counted
         turn = _int(record.get("turn"))
         if state == "working" and turn:
             active = (active or 0) + (now - turn) / 60
@@ -345,10 +364,13 @@ def live_sessions(now: float | None = None) -> dict:
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
-            "project": db.get("project") or Path(record.get("cwd") or "").name or None,
-            "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")),
-            "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")),
+            "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
+            "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
-            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
+            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd"), _worked(sid)),
         })
+    ran = by_script([{"id": s["id"], "cwd": records[s["id"]].get("cwd"), "prompts": s["prompts"]} for s in sessions])
+    for session in sessions:
+        session["by_script"] = session["id"] in ran
     return {"now": now, "sessions": sessions}

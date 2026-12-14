@@ -489,6 +489,33 @@ def test_a_reply_that_finishes_the_work_says_what_it_is_ready_for():
         assert _ready(going_on) == "", going_on
 
 
+def test_a_statement_that_waits_for_the_user_is_a_question():
+    """It has no question mark, and the session stood as idle while it waited. Real replies, shortened."""
+    for waits in ("可以的话，关掉那个窗口，回复「**可以，复制全部**」。我就开始复制 497.7G。",
+                  "你确认后我就开始。", "这三点没问题的话，回我“确认”，或者告诉我要改哪里。",
+                  "要不要做方案 B 由你定。", "⏸️ 仍等你决定 `gold/` 是否用 run1 定稿。", "等你回答的两件事不变：build 号，以及是否重跑。",
+                  "还有几件事等你定：\n\n- 名字，我推荐 `a`。\n- 要不要补一项。",
+                  "**Next step:** tell me which variant you want, and I'll write the spec."):
+        assert _question("做了一半。\n\n" + waits), waits
+        assert _ready("做了一半。\n\n" + waits) == "", waits
+    for goes_on in ("如果哪一条不对劲，告诉我是哪条。", "随时说一声即可。", "PR #4 已经全绿，不用你做什么。",
+                    "只剩两个目录缺失的提示，这是你定的本轮不写。", "两路调研在跑，回来后我汇总给你。",
+                    "If the bar is not dark, tell me and I'll look again."):
+        assert _question("做了一半。\n\n" + goes_on) == "", goes_on
+
+
+def test_only_a_question_for_the_last_step_makes_the_work_ready():
+    """What stands beside the question, or is merged already, was read as the step asked for. Real replies, shortened."""
+    for other in ("❓ 要不要我把英伟达页面也更新到合并后的版本？那里的总报告还没列出 ai-future。",
+                  "❓ 要我删掉这两个已合并的分支和它们的工作目录吗？",
+                  "❓ GitHub Pages 怎么处理？我建议关掉自动部署，免得每次合并都报失败。",
+                  "1. 要不要合并 PR #61？合并后我跑一次升级。\n2. 要不要接着做 G2？它会拦住命令。",
+                  "Which one do you want? Also, should I merge the branch?"):
+        assert _ready("🟢 Done.\n\n" + other) == "", other
+    assert _ready("改好了。\n\n提交前要不要先跑一遍 spec-review？要我提交并推送吗？") == "commit"
+    assert _ready("还没提交。\n\n要不要我把那批未提交的研究提交掉？") == "commit"
+
+
 def test_what_the_work_is_ready_for_is_recorded_until_the_next_turn(tmp_path):
     home = tmp_path / "home"
     home.mkdir()
@@ -548,6 +575,7 @@ def test_the_live_state_keeps_the_spec_written_last(tmp_path):
     _run_hook("on-stop.sh", {"session_id": "s1", "cwd": str(tmp_path), "last_assistant_message": "Done."}, home, tmp_path)
     assert _live(home)["spec"] == spec
     assert call("Write", "/p/repo/docs/features/cart/prd/cart-prd.md")["spec"] == "/p/repo/docs/features/cart"
+    assert call("Write", "/p/repo/docs/features/talks/spec/talks-spec.md")["spec"] == "/p/repo/docs/features/talks"
 
 
 def test_the_live_state_keeps_the_last_prompt(tmp_path):

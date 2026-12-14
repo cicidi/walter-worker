@@ -1346,10 +1346,10 @@ git commit -m "feat: use canonical Global CLAUDE.md template in install.sh"
 ### Task 8: Dogfood — Apply New CLAUDE.md to walter-worker
 
 **Files:**
-- Modify: `/home/cicidi/project/walter-worker/CLAUDE.md` (existing)
-- Create: `/home/cicidi/project/walter-worker/CLAUDE.local.md`
-- Create: `/home/cicidi/project/walter-worker/docs/specs/` (existing)
-- Create: `/home/cicidi/project/walter-worker/docs/discussion/`
+- Modify: `~/project/walter-worker/CLAUDE.md` (existing)
+- Create: `~/project/walter-worker/CLAUDE.local.md`
+- Create: `~/project/walter-worker/docs/specs/` (existing)
+- Create: `~/project/walter-worker/docs/discussion/`
 - Modify: `~/.claude/CLAUDE.md`
 
 - [ ] **Step 1: Generate and replace project CLAUDE.md**

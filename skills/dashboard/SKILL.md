@@ -1,6 +1,6 @@
 ---
 name: dashboard
-version: 0.1.2
+version: 0.1.3
 description: |
   Use when viewing analytics, starting the web dashboard, importing session
   data, or managing the analytics daemon. Use when the user asks for
@@ -43,17 +43,19 @@ on first use — no separate init step needed.
 ### No subcommand given
 
 Ask the user what they want to do. Present the three options:
-1. `start` — launch the web dashboard (optionally with `--daemon` for background auto-import)
-2. `import` — one-shot session data import (optionally with `--files` for specific files)
-3. `stop` — stop the background daemon
+1. Start the web dashboard
+2. Import session data once
+3. Start or stop the background import
 
-### Subcommands
+The headings below name these tasks; they are not options of the command.
 
-| Subcommand | Behavior |
-|------------|----------|
-| `start [--daemon]` | Launch dashboard on http://localhost:8099. With `--daemon`, also start background auto-import every 30 min |
-| `import [--files <paths>]` | One-shot scan and import. Without `--files`, scans all unimported sessions across all projects |
-| `stop` | Stop the background daemon if running |
+### Commands
+
+| Command | Behavior |
+|---------|----------|
+| `coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` | Serves the dashboard on http://localhost:8099 until it is stopped |
+| `coworker analytics import` | Imports every session not yet in the database, once |
+| `coworker analytics daemon` | Does the same every 30 minutes until it is stopped |
 
 ### start
 
@@ -90,10 +92,7 @@ starting a second copy, which would fail with "address already in use".
 ### import
 
 ```bash
-coworker analytics import  # full scan
-# or for specific files — one directory per project, named after its cwd
-# with the slashes turned into dashes:
-coworker analytics import --files ~/.claude/projects/-home-you-project-myapp/*.jsonl
+coworker analytics import
 ```
 
 Imports Claude Code sessions from `~/.claude/projects/` and OpenCode sessions

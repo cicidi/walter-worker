@@ -50,6 +50,22 @@ def _typed_prompt(obj: dict, msg: dict) -> str:
     return content.strip() if isinstance(content, str) else ""
 
 
+def _queued_prompt(obj: dict) -> str:
+    """What the user typed while Claude was working, or "". Such a prompt joins
+    the running turn as an attachment and never becomes a "user" entry, so it
+    was missing from the database. Task notices and messages of other agents
+    take the same way; only the origin "human" is the user."""
+    a = obj.get("attachment")
+    if not isinstance(a, dict) or a.get("type") != "queued_command" or a.get("commandMode") != "prompt":
+        return ""
+    if (a.get("origin") or {}).get("kind") != "human":
+        return ""
+    said = a.get("prompt")
+    if isinstance(said, list):  # a prompt with a picture
+        said = "\n".join(b.get("text", "") for b in said if isinstance(b, dict) and b.get("type") == "text")
+    return said.strip() if isinstance(said, str) else ""
+
+
 def _get_skills(jsonl_file: Path) -> set:
     """Extract unique skill names from a Claude Code JSONL session."""
     skills = set()
@@ -139,6 +155,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
+    names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
+    answered = False
     # tool_use_id -> (is_error, error text) from the tool_result blocks.
     results: dict[str, tuple[int, str | None]] = {}
 
@@ -158,8 +176,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
             request_model = obj["params"].get("model") or request_model
+        if etype == "attachment" and (text := _queued_prompt(obj)):
+            message_rows.append((sid, seq, "user", text, ts))
+        if etype in ("custom-title", "ai-title"):
+            names[etype] = str(obj.get("customTitle") or obj.get("aiTitle") or "").strip()
         if etype not in ("user", "assistant"):
             continue
+        answered = answered or etype == "assistant"
         if ts:
             created = created or ts
             last_ts = ts
@@ -235,17 +258,23 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                      project, active_skill, seq, ts)
                 )
 
+    # Opened and left, or only a setting changed: nothing to find again later.
+    if not answered and all(text.startswith("<") for _, _, _, text, _ in message_rows) \
+            and not conn.execute("SELECT 1 FROM sessions WHERE id = ?", (sid,)).fetchone():
+        return
+
     model = model or request_model
     created_u, closed_u = utc_iso(created), utc_iso(last_ts)
     # An upsert, not INSERT OR REPLACE: REPLACE deletes the old row first, and
     # the foreign keys from messages and tool_calls refuse that.
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at)
-           VALUES (?, 'claude-code', ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
+           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='claude-code', project=excluded.project,
                cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-               closed_at=excluded.closed_at""",
-        (sid, project, cwd, model, created_u, closed_u),
+               closed_at=excluded.closed_at, name=excluded.name""",
+        (sid, project, cwd, model, created_u, closed_u,
+         names.get("custom-title") or names.get("ai-title") or None),
     )
     conn.executemany(
         "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
@@ -383,7 +412,7 @@ def import_opencode(conn, force: bool = False) -> int:
         oc = sqlite3.connect(f"file:{OPCODE_DB}?mode=ro", uri=True)
         oc.row_factory = sqlite3.Row
         sessions = oc.execute(
-            "SELECT id, parent_id, directory, model, cost, tokens_input, tokens_output, "
+            "SELECT id, parent_id, title, directory, model, cost, tokens_input, tokens_output, "
             "tokens_reasoning, tokens_cache_read, tokens_cache_write, time_created, time_updated "
             "FROM session").fetchall()
     except sqlite3.Error:
@@ -435,12 +464,14 @@ def import_opencode(conn, force: bool = False) -> int:
                       if m["session_id"] == root_id and m["role"] == "assistant" and m["model"]),
                      "") or _oc_model(root["model"])
         conn.execute(
-            """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at)
-               VALUES (?, 'opencode', ?, ?, ?, ?, ?)
+            """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
+               VALUES (?, 'opencode', ?, ?, ?, ?, ?, ?)
                ON CONFLICT(id) DO UPDATE SET ide='opencode', project=excluded.project,
                    cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-                   closed_at=excluded.closed_at""",
-            (root_id, project_from_cwd(cwd), cwd, model, created, last_update),
+                   closed_at=excluded.closed_at, name=excluded.name""",
+            (root_id, project_from_cwd(cwd), cwd, model, created, last_update,
+             # "New session - <time>" stands until OpenCode finds a name.
+             None if (root["title"] or "").startswith("New session - ") else root["title"] or None),
         )
 
         # Text of the root conversation only: a sub-agent's prompts are tool
@@ -520,6 +551,32 @@ def _hook_ide(session_dir: Path) -> str:
     return ""
 
 
+def _newer(jsonl_file: Path, imported_at: str | None) -> bool:
+    """Whether a transcript changed after its last import."""
+    return datetime.fromtimestamp(jsonl_file.stat().st_mtime).isoformat() > (imported_at or "")
+
+
+def catch_up(conn) -> int:
+    """Import what the sessions in the database wrote after their last import.
+
+    The Stop hook imports after a finished reply only. A turn the user
+    interrupted is missing until the session ends, and a closed terminal may
+    end a session without any hook, so the end of one session catches up on
+    all. Sessions the database does not know stay out: hooks were off for them.
+    """
+    count = 0
+    imported_at = dict(conn.execute("SELECT s.id, ss.updated_at FROM sessions s "
+                                    "LEFT JOIN session_stats ss ON ss.session_id = s.id").fetchall())
+    for jsonl_file in sorted(CLAUDE_PROJECTS.glob("*/*.jsonl")):
+        try:
+            if jsonl_file.stem in imported_at and _newer(jsonl_file, imported_at[jsonl_file.stem]):
+                import_claude_jsonl(jsonl_file, conn)
+                count += 1
+        except Exception:  # one unreadable transcript must not stop the others
+            continue
+    return count
+
+
 def run_once(verbose: bool = False, force: bool = False) -> dict:
     """Import every session source. A Claude transcript is re-imported when the
     file changed after its last import, so a live session's counts keep up
@@ -539,8 +596,7 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
             for jsonl_file in sorted(project_dir.glob("*.jsonl")):
                 sid = jsonl_file.stem
                 jsonl_ids.add(sid)
-                mtime = datetime.fromtimestamp(jsonl_file.stat().st_mtime).isoformat()
-                if not force and sid in existing and (imported_at.get(sid) or "") >= mtime:
+                if not force and sid in existing and not _newer(jsonl_file, imported_at.get(sid)):
                     stats["skipped"] += 1
                     continue
                 try:
@@ -565,7 +621,9 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
             if _hook_ide(session_dir) == "opencode":
                 continue
             sid = _parse_session_id(session_dir)
-            if sid in existing or sid in jsonl_ids:
+            # A folder without a prompt or a tool call belongs to a session that did nothing.
+            if sid in existing or sid in jsonl_ids or not any(
+                    _count_jsonl_lines(session_dir / name) for name in ("messages.jsonl", "tools.jsonl")):
                 stats["skipped"] += 1
                 continue
             try:

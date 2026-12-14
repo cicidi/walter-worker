@@ -10,7 +10,7 @@ import pytest
 from coworker.dashboard.app import app
 
 DESIGN = Path(__file__).resolve().parents[2] / "docs/features/walter-worker/features/analytics-dashboard/design"
-PLANNED = {"/api/sessions/{}/summary"}  # DSGN-H, not built yet
+PLANNED: set[str] = set()  # endpoints the design describes and the code does not have yet
 
 
 def plain(path: str) -> str:

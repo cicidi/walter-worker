@@ -201,10 +201,15 @@ def build_summary_prompt(data: dict) -> str:
 def write_summary(session_id: str, result: dict):
     conn = get_db()
     conn.execute(
-        """INSERT OR REPLACE INTO session_summaries
+        # Not REPLACE: the row also holds the outcome (outcome.py), which this does not write.
+        """INSERT INTO session_summaries
            (session_id, context_to_remember, efficiency_tip, memory_keywords,
             efficiency_score, last_guide_attempt, generated_at)
-           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+           VALUES (?, ?, ?, ?, ?, ?, ?)
+           ON CONFLICT(session_id) DO UPDATE SET
+               context_to_remember = excluded.context_to_remember, efficiency_tip = excluded.efficiency_tip,
+               memory_keywords = excluded.memory_keywords, efficiency_score = excluded.efficiency_score,
+               last_guide_attempt = excluded.last_guide_attempt, generated_at = excluded.generated_at""",
         (
             session_id,
             result.get("context_to_remember", ""),

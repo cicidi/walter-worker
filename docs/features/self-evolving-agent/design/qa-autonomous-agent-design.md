@@ -195,7 +195,7 @@ CREATE TABLE knowledge_index (
     source_type     TEXT NOT NULL,     -- see table below
     source_hash     TEXT NOT NULL,     -- SHA-256 of source content at index time
     timestamp       TEXT NOT NULL,     -- ISO 8601
-    memory_ref      TEXT NOT NULL,     -- pointer: "project/mfangdai/MEMORY.md#L89" or "session:sess_789"
+    memory_ref      TEXT NOT NULL,     -- pointer: "project/my-app/MEMORY.md#L89" or "session:sess_789"
     superseded_by   TEXT,              -- ID of newer record that overrides this one
     created_at      TEXT DEFAULT CURRENT_TIMESTAMP
 );

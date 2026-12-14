@@ -1,224 +1,169 @@
 <!DOCTYPE html>
-<html><head><meta charset="UTF-8"><style>
-*{margin:0;padding:0;box-sizing:border-box}
-body{background:#0d1117;overflow:hidden;font-family:system-ui,sans-serif;display:flex}
-#canvas-wrap{flex:1;position:relative}
-canvas{display:block}
-#info{position:absolute;bottom:12px;left:12px;color:#8b949e;font-size:10px;background:#0d1117cc;padding:4px 10px;border-radius:4px;border:1px solid #21262d;pointer-events:none}
-#panel{width:320px;background:#161b22;border-left:1px solid #30363d;overflow-y:auto;color:#c9d1d9;font-size:11px;display:flex;flex-direction:column}
-#panel h2{font-size:13px;padding:12px;margin:0;border-bottom:1px solid #21262d;color:#f0f6fc;position:sticky;top:0;background:#161b22;z-index:1}
-#panel .section{padding:8px 12px;border-bottom:1px solid #21262d}
-#panel .kv{display:flex;justify-content:space-between;padding:3px 0}
-#panel .kv .k{color:#8b949e}
-#panel .kv .v{color:#c9d1d9;text-align:right;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#panel .edge-row{padding:4px 0;font-size:10px;border-bottom:1px solid #21262d22}
-#panel .edge-rel{color:#f0883e}
-#panel .edge-w{color:#8b949e;float:right}
-#panel .empty{padding:40px 20px;text-align:center;color:#484f58;font-size:12px}
-.tag{display:inline-block;padding:1px 6px;border-radius:3px;font-size:10px;margin-right:4px}
-.tag-code{background:#1f6feb33;color:#58a6ff}
-.tag-doc{background:#23863633;color:#3fb950}
-.tag-session{background:#8957e533;color:#d2a8ff}
-.tag-concept{background:#db61a233;color:#f778ba}
-#legend{position:absolute;top:12px;right:12px;color:#c9d1d9;font-size:10px;background:#161b22ee;padding:8px 10px;border-radius:6px;border:1px solid #30363d;line-height:1.7;pointer-events:none;max-width:200px}
-.leg-dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:4px}
+<html lang="en"><head><meta charset="UTF-8"><title>Knowledge graph</title>
+<link rel="stylesheet" href="/app.css">
+<style>
+body{display:flex;height:100vh;overflow:hidden;background:var(--ocean-900);color:var(--ink);font-family:var(--sans)}
+#view{flex:1;position:relative;min-width:0}
+canvas{display:block;cursor:grab;touch-action:none}
+#legend,#hint{position:absolute;left:.8rem;font-size:.85rem;color:var(--ink-2)}
+#legend{top:.8rem;line-height:1.7}
+#hint{bottom:.8rem;pointer-events:none}
+.dot{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;margin-right:.4rem}
+#panel{width:20rem;overflow-y:auto;padding:1rem;background:var(--ocean-800);border-left:1px solid var(--line)}
+#panel h2{font-size:1rem;margin:0 0 .4rem;overflow-wrap:anywhere}
+#panel p{margin:.2rem 0;color:var(--ink-2);overflow-wrap:anywhere}
+#panel button{display:block;width:100%;padding:.3rem 0;border:0;border-top:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;overflow-wrap:anywhere}
+#panel button:hover{color:var(--clay)}
+#panel small{display:block;color:var(--ink-3)}
 </style></head><body>
-<div id="canvas-wrap"><canvas id="c"></canvas><div id="info"></div><div id="legend"></div></div>
-<div id="panel"><div class="empty">Click a node to see details</div></div>
+<div id="view"><canvas></canvas><div id="legend"></div><div id="hint">Drag to turn, scroll to zoom, click a point to see what it is linked to.</div></div>
+<aside id="panel"><p>Click a point to see what it is linked to.</p></aside>
 <script>
-const COLORS=['#58a6ff','#3fb950','#d2a8ff','#f0883e','#f778ba','#79c0ff','#56d364','#a5d6ff','#ffa657','#db61a2','#7ee787','#bc8cff','#ff7b72','#e3b341','#a371f7','#39d353','#d29922','#6cb6ff','#c690ff','#fd8c73'];
-const TYPE_TAG={code:'tag-code',document:'tag-doc',session:'tag-session',concept:'tag-concept'};
+// Labels come from documents and sessions, so text reaches the page as text only, never as HTML.
+const KINDS = { code: ["Code", "--sky"], document: ["Documents", "--forest"], session: ["Sessions", "--clay"],
+                decision_point: ["Decisions", "--brick"], concept: ["Concepts", "--lilac"] };
+const WEAK = 0.3, NAMED = 14, STEPS = 180, CELL = 60;
+const css = getComputedStyle(document.documentElement);
+const view = document.getElementById("view"), panel = document.getElementById("panel"), canvas = view.querySelector("canvas"), ctx = canvas.getContext("2d");
+let nodes = [], links = [], yaw = 0.5, pitch = 0.3, zoom = 1, steps = 0, chosen = null, weak = false, waiting = false, W, H;
 
-let nodes=[],edges=[],cx=0,cy=0,scale=0.12,dragging=null,hovered=null,selected=null,canvas,ctx,W,H;
+function el(tag, text, props = {}) { const e = Object.assign(document.createElement(tag), props); if (text != null) e.textContent = text; return e; }
+const hue = (n) => css.getPropertyValue((KINDS[n.type] || ["", "--ink-3"])[1]).trim();
+const near = (n) => n.links.filter((l) => weak || l.weight >= WEAK).sort((a, b) => b.weight - a.weight).map((l) => [l, l.a === n ? l.b : l.a]);
 
-function showPanel(n){
-selected=n;
-const p=document.getElementById('panel');
-if(!n){p.innerHTML='<div class="empty">Click a node to see details</div>';return}
-const connEdges=edges.filter(e=>e.source===n||e.target===n).sort((a,b)=>b.weight-a.weight);
-const tagCls=TYPE_TAG[n.type]||'';
-p.innerHTML=
-'<h2>'+n.label+'</h2>'+
-'<div class="section"><div class="kv"><span class="k">Type</span><span class="v"><span class="tag '+tagCls+'">'+n.type+'</span></span></div>'+
-'<div class="kv"><span class="k">Community</span><span class="v">'+n.community+'</span></div>'+
-'<div class="kv"><span class="k">Color</span><span class="v"><span class="leg-dot" style="background:'+n.color+'"></span></span></div>'+
-'</div>'+
-'<div class="section"><b>Connections</b> ('+connEdges.length+' edges)<br>'+
-connEdges.slice(0,50).map(e=>{
-const other=e.source===n?e.target:e.source;
-return'<div class="edge-row"><span class="edge-rel">'+(e.relation||'?')+'</span> → <span style="color:#58a6ff">'+other.label+'</span><span class="edge-w">w:'+(e.weight||0).toFixed(2)+'</span></div>';
-}).join('')+
-(connEdges.length>50?'<div style="color:#8b949e;padding:4px">... and '+(connEdges.length-50)+' more</div>':'')+
-'</div>';
+// Points that share a group start side by side on a ball; linked points pull together, close ones push apart.
+function place() {
+  const groups = [...new Set(nodes.map((n) => n.group))];
+  const ball = (i, count, r) => { const y = 1 - 2 * (i + 0.5) / count, s = Math.sqrt(1 - y * y), a = i * 2.39996; return [Math.cos(a) * s * r, y * r, Math.sin(a) * s * r]; };
+  const seat = new Map(groups.map((g, i) => [g, ball(i, groups.length, 420)]));
+  nodes.forEach((n, i) => { const c = n.group ? seat.get(n.group) : [0, 0, 0], o = ball(i, nodes.length, n.group ? 60 : 420); n.p = c.map((v, k) => v + o[k]); n.v = [0, 0, 0]; });
 }
 
-async function load(){
-const r=await fetch(location.origin+'/api/graph');const g=await r.json();
-const all=g.nodes||[];
-const commCounts={};all.forEach(n=>{const c=n.community||'?';commCounts[c]=(commCounts[c]||0)+1});
-const sortedComms=Object.entries(commCounts).sort((a,b)=>b[1]-a[1]).slice(0,20);
-const commIdx={};sortedComms.forEach(([c],i)=>{commIdx[c]=i});
+function step() {
+  const heat = 1 - steps / STEPS, cells = new Map();
+  for (const n of nodes) {
+    n.cell = n.p.reduce((k, v) => k * 1000 + Math.floor(v / CELL) + 500, 0);
+    const there = cells.get(n.cell);
+    if (there) there.push(n); else cells.set(n.cell, [n]);
+  }
+  for (const n of nodes) {
+    for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (let k = -1; k < 2; k++) {
+      const there = cells.get(n.cell + i * 1e6 + j * 1000 + k);
+      if (there) for (const o of there) {
+        const x = n.p[0] - o.p[0], y = n.p[1] - o.p[1], z = n.p[2] - o.p[2], r2 = x * x + y * y + z * z;
+        if (r2 >= CELL * CELL) continue; // the point itself adds 0
+        const f = 60 / (r2 + 40);
+        n.v[0] += x * f; n.v[1] += y * f; n.v[2] += z * f;
+      }
+    }
+  }
+  for (const { a, b, weight } of links) for (let q = 0; q < 3; q++) { const f = (b.p[q] - a.p[q]) * 0.03 * weight; a.v[q] += f / Math.sqrt(a.links.length); b.v[q] -= f / Math.sqrt(b.links.length); }
+  for (const n of nodes) for (let q = 0; q < 3; q++) { n.v[q] = (n.v[q] - n.p[q] * 0.004) * 0.7; n.p[q] += Math.max(-12, Math.min(12, n.v[q])) * heat; }
+  steps++;
+}
 
-nodes=all.map((n,i)=>{
-const ci=commIdx[n.community||'?']??20;
-const angle=(ci/sortedComms.length)*Math.PI*2;
-const cr=Math.min(W,H)*0.8;
-const ccx=Math.cos(angle)*cr,ccy=Math.sin(angle)*cr;
-const r=Math.sqrt(Math.random())*180;
-const a=Math.random()*Math.PI*2;
-return{id:n.id,label:(n.label||n.id).slice(0,30),type:n.type||'default',
-x:ccx+Math.cos(a)*r,y:ccy+Math.sin(a)*r,vx:0,vy:0,
-community:n.community||'?',color:COLORS[Math.min(ci,19)],
-session_count:n.session_count||0,
-radius:Math.max(1.5,Math.log((n.session_count||1)+2)*1.3)};
+function draw() {
+  const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch), fit = Math.min(W, H) / 1150 * zoom;
+  for (const n of nodes) {
+    const [x, y, z] = n.p, x1 = x * cy + z * sy, z1 = z * cy - x * sy, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp;
+    const depth = 1400 / Math.max(200, 1400 + z2);
+    n.x = W / 2 + x1 * depth * fit; n.y = H / 2 + y1 * depth * fit; n.r = n.size * Math.sqrt(zoom) * depth; n.depth = depth;
+  }
+  const friends = chosen && new Set(near(chosen).map(([, o]) => o).concat(chosen));
+  ctx.clearRect(0, 0, W, H);
+  const stroke = (list, color, alpha, width) => { ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = width; ctx.beginPath(); for (const { a, b } of list) { ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); } ctx.stroke(); };
+  const seen = links.filter((l) => weak || l.weight >= WEAK), ink = css.getPropertyValue("--ink-3").trim();
+  for (const [low, high, width] of [[0, 0.5, 0.4], [0.5, 0.8, 0.7], [0.8, 9, 1.1]]) stroke(seen.filter((l) => l.weight >= low && l.weight < high), ink, chosen ? 0.06 : 0.2, width);
+  if (chosen) stroke(near(chosen).map(([l]) => l), css.getPropertyValue("--crayon").trim(), 0.8, 1.2);
+  for (const kind of new Set(nodes.map((n) => n.type))) for (const front of [false, true]) { // the far half is dimmer
+    const some = nodes.filter((n) => n.type === kind && (friends ? friends.has(n) : n.depth > 1) === front);
+    if (!some.length) continue;
+    ctx.fillStyle = hue(some[0]); ctx.globalAlpha = front ? 1 : friends ? 0.12 : 0.45; ctx.beginPath();
+    for (const n of some) { ctx.moveTo(n.x + n.r, n.y); ctx.arc(n.x, n.y, n.r, 0, 7); }
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1; ctx.font = "12px " + css.getPropertyValue("--sans"); ctx.lineWidth = 3; ctx.strokeStyle = css.getPropertyValue("--ocean-900"); ctx.fillStyle = css.getPropertyValue("--ink");
+  const taken = [];
+  const named = chosen ? [chosen, ...near(chosen).map(([, o]) => o)] : nodes; // nodes are sorted: the most linked first
+  for (const n of named) { // a name that would lie on another is left out
+    if (taken.length >= NAMED * Math.max(1, zoom)) break;
+    const text = n.label.length > 34 ? n.label.slice(0, 33) + "…" : n.label, box = [n.x + n.r + 4, n.y - 7, ctx.measureText(text).width, 15];
+    if (box[0] > W || box[0] + box[2] < 0 || n.y < 0 || n.y > H || taken.some((t) => box[0] < t[0] + t[2] && t[0] < box[0] + box[2] && Math.abs(box[1] - t[1]) < 15)) continue;
+    taken.push(box); ctx.strokeText(text, box[0], n.y + 4); ctx.fillText(text, box[0], n.y + 4);
+  }
+}
+
+// Draws when something moved, so an open graph that stands still costs nothing.
+function redraw() {
+  if (waiting) return;
+  waiting = true;
+  requestAnimationFrame(() => { waiting = false; if (steps < STEPS) { step(); redraw(); } draw(); });
+}
+
+function choose(n) {
+  chosen = n; redraw();
+  if (!n) return panel.replaceChildren(el("p", "Click a point to see what it is linked to."));
+  const list = near(n);
+  panel.replaceChildren(el("h2", n.label), el("p", (KINDS[n.type] || [n.type])[0] + (n.file ? ", " + n.file : "")), el("p", `${list.length} links, the strongest first`),
+    ...list.slice(0, 60).map(([l, o]) => { const b = el("button", o.label, { type: "button", onclick: () => choose(o) }); b.append(el("small", `${l.relation.replaceAll("_", " ")}, ${(KINDS[o.type] || [o.type])[0].toLowerCase()}`)); return b; }),
+    ...(list.length > 60 ? [el("p", `${list.length - 60} more`)] : []));
+}
+
+function legend() {
+  const box = document.getElementById("legend"), shown = links.filter((l) => weak || l.weight >= WEAK).length, faded = links.filter((l) => l.weight < WEAK).length;
+  box.replaceChildren(el("div", `${nodes.length.toLocaleString()} points, ${shown.toLocaleString()} links`));
+  for (const kind of [...new Set(nodes.map((n) => n.type))]) {
+    const line = el("div"), dot = el("span", null, { className: "dot" });
+    dot.style.background = hue({ type: kind });
+    line.append(dot, `${(KINDS[kind] || [kind])[0]} ${nodes.filter((n) => n.type === kind).length.toLocaleString()}`);
+    box.append(line);
+  }
+  if (!faded) return;
+  const label = el("label"), tick = el("input", null, { type: "checkbox", checked: weak, onchange: (e) => { weak = e.target.checked; legend(); choose(chosen); } });
+  label.append(tick, ` Show ${faded.toLocaleString()} links that faded with time`);
+  box.append(label);
+}
+
+function resize() {
+  const dpr = devicePixelRatio || 1;
+  W = view.clientWidth; H = view.clientHeight;
+  canvas.width = W * dpr; canvas.height = H * dpr; canvas.style.width = W + "px"; canvas.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+}
+
+async function load() {
+  const answer = await fetch(location.origin + "/api/graph");
+  if (!answer.ok) throw new Error(`the server answered ${answer.status}`);
+  const g = await answer.json();
+  if (!g.nodes.length) return panel.replaceChildren(el("p", "The graph is empty. It fills when sessions end."));
+  const byId = new Map(g.nodes.map((n) => [n.id, { label: n.label, type: n.type, file: n.source_file, group: n.community, links: [] }]));
+  for (const e of g.edges) {
+    const a = byId.get(e.source), b = byId.get(e.target);
+    if (a && b && a !== b) { const l = { a, b, weight: e.effective_weight, relation: e.relation || "linked" }; links.push(l); a.links.push(l); b.links.push(l); }
+  }
+  nodes = [...byId.values()].sort((a, b) => b.links.length - a.links.length);
+  for (const n of nodes) n.size = 1.4 + Math.sqrt(n.links.length) * 0.55;
+  place(); legend(); resize();
+}
+
+let from = null, moved = false;
+canvas.addEventListener("pointerdown", (e) => { from = [e.clientX, e.clientY]; moved = false; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener("pointermove", (e) => {
+  if (!from) return;
+  const dx = e.clientX - from[0], dy = e.clientY - from[1];
+  if (!moved && Math.hypot(dx, dy) < 4) return; // a click with an unsteady hand
+  moved = true; from = [e.clientX, e.clientY];
+  yaw -= dx * 0.006; pitch = Math.max(-1.5, Math.min(1.5, pitch + dy * 0.006)); redraw();
 });
-
-const nodeIds=new Set(nodes.map(n=>n.id));
-const nodeMap={};nodes.forEach(n=>nodeMap[n.id]=n);
-edges=(g.edges||[]).filter(e=>nodeIds.has(e.source)&&nodeIds.has(e.target)).map(e=>({
-source:nodeMap[e.source],target:nodeMap[e.target],
-weight:e.effective_weight||0.5,relation:e.relation||'?',
-confidence:e.confidence||'INFERRED'}));
-
-let leg='<b>'+nodes.length+' nodes</b><br>'+edges.length+' edges<br><br>';
-sortedComms.slice(0,10).forEach(([c,sz],i)=>{
-leg+='<span class="leg-dot" style="background:'+COLORS[i]+'"></span> '+c.slice(0,18)+' ('+sz+')<br>';
+canvas.addEventListener("pointerup", (e) => {
+  from = null;
+  if (moved) return;
+  const at = canvas.getBoundingClientRect(), x = e.clientX - at.left, y = e.clientY - at.top;
+  let best = null, least = 1;
+  for (const n of nodes) { const far = Math.hypot(n.x - x, n.y - y) / Math.max(8, n.r + 3); if (far < least) { least = far; best = n; } }
+  choose(best);
 });
-document.getElementById('legend').innerHTML=leg;
-document.getElementById('info').textContent='scroll zoom · drag to pan · click node for details · hover for edges';
-requestAnimationFrame(loop);
-}
-
-const CELL=80;
-function gridKey(x,y){return Math.floor(x/CELL)+','+Math.floor(y/CELL)}
-function forces(){
-const repel=300,attract=0.002,damp=0.8,maxV=5;
-for(const n of nodes){n.vx*=damp;n.vy*=damp}
-const grid=new Map();
-nodes.forEach(n=>{const k=gridKey(n.x,n.y);if(!grid.has(k))grid.set(k,[]);grid.get(k).push(n)});
-for(const n of nodes){
-const gx=Math.floor(n.x/CELL),gy=Math.floor(n.y/CELL);
-for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
-const cell=grid.get((gx+dx)+','+(gy+dy));if(!cell)continue;
-for(const o of cell){
-if(o===n)continue;
-const dx2=o.x-n.x,dy2=o.y-n.y,d=Math.max(Math.sqrt(dx2*dx2+dy2*dy2),1);
-if(d<CELL){const f=repel/(d*d+1),fx=dx2/d*f,fy=dy2/d*f;n.vx-=fx;n.vy-=fy}
-}
-}
-}
-for(const e of edges){
-const dx=e.target.x-e.source.x,dy=e.target.y-e.source.y,d=Math.max(Math.sqrt(dx*dx+dy*dy),1);
-const f=d*attract*e.weight;
-e.source.vx+=dx/d*f;e.source.vy+=dy/d*f;
-e.target.vx-=dx/d*f;e.target.vy-=dy/d*f;
-}
-for(const n of nodes){n.vx-=n.x*0.0001;n.vy-=n.y*0.0001}
-for(const n of nodes){if(n!==dragging){n.vx=Math.max(-maxV,Math.min(maxV,n.vx));n.vy=Math.max(-maxV,Math.min(maxV,n.vy));n.x+=n.vx;n.y+=n.vy}}
-}
-
-function worldToScreen(wx,wy){return[(wx+cx)*scale+W/2,(wy+cy)*scale+H/2]}
-function screenToWorld(sx,sy){return[(sx-W/2)/scale-cx,(sy-H/2)/scale-cy]}
-
-function findNode(sx,sy){
-const[wx,wy]=screenToWorld(sx,sy);
-const r=12/scale;
-let best=null,bestD=r*r;
-for(const n of nodes){const dx=n.x-wx,dy=n.y-wy;const d2=dx*dx+dy*dy;if(d2<bestD){bestD=d2;best=n}}
-return best;
-}
-
-function render(){
-ctx.clearRect(0,0,W,H);
-ctx.save();ctx.translate(W/2,H/2);ctx.scale(scale,scale);ctx.translate(cx,cy);
-
-// Edges
-if(scale>0.06||edges.length<2000){
-for(const e of edges){
-const alpha=0.04+e.weight*0.2;
-if(e.weight>0.7){ctx.strokeStyle='rgba(88,166,255,'+alpha+')';ctx.lineWidth=2/scale}
-else{ctx.strokeStyle='rgba(48,54,61,'+alpha+')';ctx.lineWidth=0.3/scale}
-ctx.beginPath();ctx.moveTo(e.source.x,e.source.y);ctx.lineTo(e.target.x,e.target.y);ctx.stroke();
-}
-}
-// Selected node edges
-if(selected){
-const ses=edges.filter(e=>e.source===selected||e.target===selected).slice(0,100);
-ctx.strokeStyle='rgba(240,136,62,0.5)';ctx.lineWidth=2.5/scale;
-for(const e of ses){ctx.beginPath();ctx.moveTo(e.source.x,e.source.y);ctx.lineTo(e.target.x,e.target.y);ctx.stroke()}
-}
-// Hover edges
-if(hovered&&hovered!==selected){
-const hes=edges.filter(e=>e.source===hovered||e.target===hovered).slice(0,30);
-ctx.strokeStyle='rgba(255,255,255,0.3)';ctx.lineWidth=2/scale;
-for(const e of hes){ctx.beginPath();ctx.moveTo(e.source.x,e.source.y);ctx.lineTo(e.target.x,e.target.y);ctx.stroke()}
-}
-
-// Nodes
-for(const n of nodes){
-ctx.fillStyle=n.color;ctx.globalAlpha=0.85;
-ctx.beginPath();ctx.arc(n.x,n.y,n.radius,0,Math.PI*2);ctx.fill();
-}
-ctx.globalAlpha=1;
-
-// Selected/hovered highlight
-if(selected){
-ctx.strokeStyle='#f0883e';ctx.lineWidth=4/scale;
-ctx.beginPath();ctx.arc(selected.x,selected.y,selected.radius+3/scale,0,Math.PI*2);ctx.stroke();
-}
-if(hovered&&hovered!==selected){
-ctx.strokeStyle='#fff';ctx.lineWidth=2.5/scale;
-ctx.beginPath();ctx.arc(hovered.x,hovered.y,hovered.radius+2/scale,0,Math.PI*2);ctx.stroke();
-}
-
-// Labels when zoomed
-if(scale>0.18){
-for(const n of nodes){
-const fs=Math.max(7,Math.min(11,10/scale));
-ctx.fillStyle='#c9d1d9';ctx.font=fs+'px system-ui';
-ctx.fillText(n.label,n.x+n.radius+2,n.y+3);
-}
-}
-if(hovered){
-ctx.fillStyle='#fff';ctx.font='bold '+Math.max(9,12/scale)+'px system-ui';
-ctx.fillText(hovered.label,hovered.x+hovered.radius+3,hovered.y+4);
-}
-ctx.restore();
-}
-
-let lastTime=0;
-function loop(t){
-lastTime=t;
-forces();
-render();
-requestAnimationFrame(loop);
-}
-
-canvas=document.getElementById('c');ctx=canvas.getContext('2d');
-function resize(){
-const wrap=document.getElementById('canvas-wrap');
-W=canvas.width=wrap.clientWidth;H=canvas.height=window.innerHeight;
-}
-resize();window.addEventListener('resize',resize);
-
-let lastX=0,lastY=0,panning=false;
-canvas.addEventListener('mousedown',e=>{
-const n=findNode(e.offsetX,e.offsetY);
-if(n){dragging=n;n.vx=0;n.vy=0;showPanel(n);return}
-panning=true;lastX=e.offsetX;lastY=e.offsetY;
-});
-canvas.addEventListener('mousemove',e=>{
-if(dragging){const[wx,wy]=screenToWorld(e.offsetX,e.offsetY);dragging.x=wx;dragging.y=wy;return}
-if(panning){cx+=(e.offsetX-lastX)/scale;cy+=(e.offsetY-lastY)/scale;lastX=e.offsetX;lastY=e.offsetY;return}
-hovered=findNode(e.offsetX,e.offsetY);
-canvas.style.cursor=hovered?'pointer':panning?'grabbing':'grab';
-});
-canvas.addEventListener('mouseup',()=>{dragging=null;panning=false});
-canvas.addEventListener('wheel',e=>{e.preventDefault();const ds=e.deltaY>0?0.85:1.18;scale=Math.max(0.03,Math.min(3,scale*ds))});
-canvas.addEventListener('click',e=>{
-// If clicked empty space, deselect
-if(!dragging&&!findNode(e.offsetX,e.offsetY)){selected=null;showPanel(null)}
-});
-
-load();
+canvas.addEventListener("wheel", (e) => { e.preventDefault(); zoom = Math.max(0.4, Math.min(12, zoom * (e.deltaY > 0 ? 0.87 : 1.15))); redraw(); }, { passive: false });
+addEventListener("resize", resize);
+load().catch((e) => panel.replaceChildren(el("p", "The graph could not be read: " + e.message)));
 </script></body></html>

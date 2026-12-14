@@ -150,7 +150,7 @@ Depends on: nothing. Blocks: IMPL-CK.
 
 Verify: `tests/python/test_dashboard_v2.py` `test_a_skill_counts_when_it_is_typed_and_once_when_resumed` passes, and the counts of the skills typed most equal a count in the transcripts.
 
-Status: done 2026-12-13 (PR #82)
+Status: done 2026-12-13 (PR #82); the skills never used, the average time, and the folders of the Files page done 2026-12-14
 
 ## IMPL-CK — See this feature's own progress
 
@@ -212,6 +212,86 @@ Verify: the tests of TST-CT and TST-DR pass, and the column is looked at in a wi
 
 Status: done 2026-12-14 (PR #87)
 
+## IMPL-CV — A compaction is named
+
+After a compaction the row says so, in place of an empty context share (DSGN-CG).
+
+Depends on: IMPL-CB. Blocks: nothing.
+
+Verify: the tests of TST-CI pass.
+
+Status: done 2026-12-14
+
+## IMPL-CS — A reply is read by sentence, and a statement can wait
+
+Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user's word. Read the last step only from the sentences that ask (DSGN-CC, DSGN-CD). The code is `src/coworker/analytics/hooks/question.py`; a machine gets it with the walter-worker upgrade, which installs the hooks.
+
+Depends on: IMPL-CO. Blocks: nothing.
+
+Verify: the tests of TST-CD and TST-DS pass.
+
+Status: done 2026-12-14
+
+## IMPL-CW — The board names the work
+
+Name a session's feature by its last change, show a `spec` document, and leave the Markdown marks out of a reply (DSGN-CF, DSGN-CH, DSGN-CJ, DSGN-CQ).
+
+Depends on: IMPL-CG, IMPL-CH. Blocks: nothing.
+
+Verify: the tests of TST-DW pass, and on the real data a session is shown with the feature it changed last.
+
+Status: done 2026-12-14
+
+## IMPL-CT — One project per repository
+
+Name a session's project by its repository also when it runs in `<repo>-worktrees`, rename the sessions and files recorded under that folder's name, and keep each checkout's folder in the file tree (DSGN-CE).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DT pass, and no project on the pages of the real data ends in `-worktrees`.
+
+Status: done 2026-12-14
+
+## IMPL-CU — Sessions of scripts stand apart
+
+Tell the sessions a script ran and the trials in a temporary folder from the user's, and leave them out of the board, the Session history, and every figure under the filters until asked for (DSGN-CS).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DU pass.
+
+Status: done 2026-12-14
+
+## IMPL-CX — The Memory page judges what is true now
+
+Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (DSGN-CT).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DX pass.
+
+Status: done 2026-12-14
+
+## IMPL-CY — The Evolution page counts real use
+
+Read the uses of agent-written skills from the sessions, count only undecided drafts, say which skills are not installed, and give the bars their colors back (DSGN-CU).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DY pass.
+
+Status: done 2026-12-14
+
+## IMPL-CZ — The knowledge graph turns
+
+Draw the graph in space, color it by kind, name its main points, write names as text, and test the functions that had no browser test (DSGN-CV, ARD-CH).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DZ and TST-EA pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -221,3 +301,13 @@ Status: done 2026-12-14 (PR #87)
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
 | 0.5 | 2026-12-14 | IMPL-CR added (ARD-CL) |
+| 0.6 | 2026-12-14 | IMPL-CV added |
+| 0.7 | 2026-12-14 | IMPL-CS added |
+| 0.8 | 2026-12-14 | IMPL-CW added |
+| 0.9 | 2026-12-14 | IMPL-CT added |
+| 0.10 | 2026-12-14 | IMPL-CU added |
+| 0.11 | 2026-12-14 | IMPL-CU: the figures too |
+| 0.12 | 2026-12-14 | IMPL-CX added |
+| 0.13 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
+| 0.14 | 2026-12-14 | IMPL-CY added |
+| 0.15 | 2026-12-14 | IMPL-CZ added |

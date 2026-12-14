@@ -1,5 +1,6 @@
 from __future__ import annotations
 from ..analytics.db import get_db
+from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 
 # Re-exported for app.py, which routes these through queries.<name>:
 #   /api/evolution/*        -> query_evolution_*
@@ -187,26 +188,29 @@ def query_overview():
 
 
 def query_session_timeline(session_id: str):
-    """Unified chronological timeline: messages + tool_calls + file_ops interleaved."""
+    """Unified chronological timeline: messages + tool_calls + file_ops interleaved.
+
+    `prompt` holds the user's own words, and is None for every other event."""
     conn = get_db()
     rows = conn.execute(
-        """SELECT ts, 'message' as kind, seq, type as subtype, content as detail, NULL as tool
-           FROM messages WHERE session_id = ?
+        f"""SELECT ts, 'message' as kind, seq, type as subtype, content as detail, NULL as tool,
+                  CASE WHEN {PROMPT_SQL} THEN {PROMPT_TEXT} END as prompt
+           FROM messages m WHERE session_id = ?
            UNION ALL
            SELECT ts, 'tool_call' as kind,
                   COALESCE(seq_before, seq_after) as seq, tool as subtype,
-                  COALESCE(args, '') as detail, tool
+                  COALESCE(args, '') as detail, tool, NULL as prompt
            FROM tool_calls WHERE session_id = ?
            UNION ALL
            SELECT ts, 'file_op' as kind,
                   seq, op as subtype,
-                  path as detail, NULL as tool
+                  path as detail, NULL as tool, NULL as prompt
            FROM file_ops WHERE session_id = ?
            ORDER BY ts, seq""",
         (session_id, session_id, session_id),
     ).fetchall()
     conn.close()
-    return [dict(r) for r in rows]
+    return [{**dict(r), "prompt": without_paste_marks(r["prompt"])} for r in rows]
 
 
 def query_skill_sessions():
