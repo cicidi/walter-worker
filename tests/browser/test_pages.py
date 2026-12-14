@@ -778,6 +778,9 @@ def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
 def test_data_health_gives_the_share_of_each_field(page, board):
     go(page, board, "health", "Data health")
     expect(page.locator("#main tbody")).to_contain_text("52 of 55")  # calls with a known outcome
+    assert page.locator("#main thead th").all_inner_texts()[1:3] == ["Last 30 days", "All time"]
+    expect(page.locator(".finding")).to_contain_text("In the last 30 days")
+    assert row(page.locator("#main"), "Start time recorded").locator("td").nth(1).inner_text() == "–"
 
 
 # ── Rules ────────────────────────────────────────────────────────────────────

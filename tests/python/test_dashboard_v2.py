@@ -256,6 +256,19 @@ class TestOtherPages:
         assert (checks["Model recorded"]["covered"], checks["Model recorded"]["total"]) == (2, 3)
         assert (checks["Tool call outcome known"]["covered"], checks["Tool call outcome known"]["total"]) == (7, 8)
 
+    def test_health_tells_an_open_gap_from_an_old_one(self, db):
+        """Session a is of this month, b of the month before; c has no start, so it is in no period."""
+        conn = db()
+        conn.execute("UPDATE tool_calls SET duration_ms = CASE session_id WHEN 'b' THEN 5 END")
+        conn.execute("UPDATE sessions SET created_at = ? WHERE id = 'b'", (_ago(40),))
+        conn.execute("UPDATE sessions SET created_at = '' WHERE id = 'c'")
+        conn.commit()
+        took = {c["name"]: c for c in v2.health()["checks"]}["Tool call duration"]
+        assert took["covered"] == 2 and took["recent"] == 0 and took["recent_total"] == 6 and took["recent_share"] == 0
+        assert {c["name"]: c for c in v2.health()["checks"]}["Start time recorded"]["recent_share"] is None
+        own = {c["name"]: c for c in v2.health(ran=("b", "c"))["checks"]}
+        assert own["Token counts"]["total"] == 1 and own["Tool call duration"]["covered"] == 0
+
 
 def test_a_prompt_says_how_long_it_was_worked_on(db, monkeypatch):
     """Until the last event before the next prompt; a background task that ended an hour later is no work."""
@@ -488,13 +501,13 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
 
 
-def test_a_time_that_was_not_recorded_does_not_lower_the_average(db):
+def test_the_time_of_a_tool_is_the_median_of_the_calls_that_have_one(db):
     conn = db()
     conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, duration_ms, ts) VALUES ('a', ?, 'Timed', '{}', ?, '')",
-                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300)])
+                     [("t1", 0), ("t2", None), ("t3", 100), ("t4", 300), ("night", 9_000_000)])
     conn.commit()
     conn.close()
-    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["avg_ms"] == 200
+    assert next(t for t in v2.tools(Filters())["tools"] if t["tool"] == "Timed")["median_ms"] == 300
 
 
 class TestPageFiles:

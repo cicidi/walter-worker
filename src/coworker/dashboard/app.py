@@ -718,7 +718,7 @@ def api_v2_projects(f: queries_v2.Filters = V2Filters):
 
 @app.get("/api/v2/health")
 def api_v2_health():
-    return queries_v2.health()
+    return queries_v2.health(ran=queries_v2.ran_by_script())
 
 
 @app.get("/api/v2/memory-roi")

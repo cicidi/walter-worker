@@ -2,7 +2,7 @@
 import json
 import time
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timedelta
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, project_from_cwd, project_from_slug, utc_iso
@@ -129,6 +129,16 @@ def _first_cwd(lines: list[str]) -> str:
     return ""
 
 
+def _ms_between(start: str | None, end: str) -> int | None:
+    """From a call to its result. The wait for the user's approval is in it: the transcript does not tell it apart."""
+    try:
+        ms = (datetime.fromisoformat(end.replace("Z", "+00:00"))
+              - datetime.fromisoformat((start or "").replace("Z", "+00:00"))) / timedelta(milliseconds=1)
+    except (TypeError, ValueError):
+        return None
+    return round(ms) if ms >= 0 else None
+
+
 def import_claude_jsonl(jsonl_file: Path, conn):
     """Store a Claude Code session from its JSONL transcript.
 
@@ -160,8 +170,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     reply_at: dict[str, tuple[int, str]] = {}
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
     answered = False
-    # tool_use_id -> (is_error, error text) from the tool_result blocks.
-    results: dict[str, tuple[int, str | None]] = {}
+    # tool_use_id -> (is_error, error text, milliseconds) from the tool_result blocks.
+    results: dict[str, tuple[int, str | None, int | None]] = {}
+    called_at: dict[str, str] = {}
     lookups: set[str] = set()
 
     # The Stop hook re-imports the same session after every reply; skill calls
@@ -222,7 +233,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                         out = "\n".join(x.get("text", "") for x in out if isinstance(x, dict))
                     # Of a lookup in memory the answer is kept too: the Memory page counts what was found.
                     kept = 500 if err else LOOKUP_LIMIT if b["tool_use_id"] in lookups else 0
-                    results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None)
+                    results[b["tool_use_id"]] = (err, str(out or "")[:kept] if kept else None,
+                                                 _ms_between(called_at.get(b["tool_use_id"]), ts))
             continue
         for block in content:
             if not isinstance(block, dict) or block.get("type") != "tool_use":
@@ -231,6 +243,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             if call_id in seen_ids:
                 continue
             seen_ids.add(call_id)
+            called_at[call_id] = ts
             tname = block.get("name", "")
             args = block.get("input") or {}
             if questions(tname, args):
@@ -297,9 +310,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         tool_call_rows)
     # A result arrives after its call, often in a later import.
     conn.executemany(
-        "UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result) "
+        "UPDATE tool_calls SET is_error = ?, result = COALESCE(?, result), duration_ms = COALESCE(NULLIF(duration_ms, 0), ?) "
         "WHERE session_id = ? AND call_id = ?",
-        [(e, txt, sid, cid) for cid, (e, txt) in results.items()])
+        [(e, txt, ms, sid, cid) for cid, (e, txt, ms) in results.items()])
     conn.executemany(
         """INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, skill_name, seq, ts)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",

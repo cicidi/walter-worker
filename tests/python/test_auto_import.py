@@ -905,6 +905,8 @@ def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
     import_claude_jsonl(f, auto_db)
     rows = dict(auto_db.execute("SELECT call_id, is_error FROM tool_calls").fetchall())
     assert rows == {"e1": 1, "r1": 0}
+    # From the call to its result. No call of Claude Code had a duration from 2026-11 on.
+    assert [r[0] for r in auto_db.execute("SELECT duration_ms FROM tool_calls")] == [1000, 1000]
     assert auto_db.execute("SELECT result FROM tool_calls WHERE call_id='e1'").fetchone()[0] == "not found"
 
 
