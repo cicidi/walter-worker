@@ -56,7 +56,7 @@ walter-worker does not do yet, and which good habits the user lacks.
 | H3 | Focused `/compact <what to keep>` | `/compact` used 2 times | Anthropic docs |
 | H4 | `/rewind` (Esc Esc) instead of correcting forward | no use found | Anthropic docs |
 | H5 | **Screenshots for UI and bugs** | 0 images pasted, yet heavy dashboard work | Steinberger, Ball, Cherny |
-| H6 | Shared project CLAUDE.md with build/test commands | the-super-lab, stock, franklin, photo-fix have only CLAUDE.local.md | Cherny, Anthropic docs |
+| H6 | Shared project CLAUDE.md with build/test commands | the-super-lab and three private projects have only CLAUDE.local.md | Cherny, Anthropic docs |
 | H7 | Headless `claude -p` for scripted jobs | 0 uses | Anthropic docs, Huntley |
 
 Good habits already present: heavy subagent delegation (3.3/session), worktrees,

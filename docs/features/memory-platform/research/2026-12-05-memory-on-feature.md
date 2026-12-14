@@ -25,10 +25,10 @@ what is being worked on.
   | Label now | Count | The session's folder belongs to |
   |---|---:|---|
   | `spec`, `docs`, `tests`, `site`, `spec-driven-development`, `html`, `style-samples`, `runs` | 123 | git repository the-super-lab (a subfolder) |
-  | `raw` | 33 | 9 in git repository stock; 24 under `franklin`, which is not a git repository |
-  | empty | 70 | deterministic-ai-agent 23, the old `ai-coworker` folder 18, omnigent 7, hackathon-video-gen 6, video-gen-initiative 5, mfangdai-video 3, mfangdai-ai-agent 1, home folder 7 |
+  | `raw` | 33 | 9 in git repository `private-a`; 24 under `private-c`, which is not a git repository |
+  | empty | 70 | deterministic-ai-agent 23, the old `ai-coworker` folder 18, five private projects 22, home folder 7 |
   | `-home-cicidi-project-ai-coworker` | 7 | the old `ai-coworker` folder (the repository was renamed walter-worker) |
-  | `unknown` | 6 | mfangdai-video 4, mfangdai-ai-agent 2 |
+  | `unknown` | 6 | two private projects 6 |
   | `cicidi`, `Downloads` | 132 | the home folder or Downloads: no project |
 
 - One project alone has 1263 memories (the-super-lab). A project filter is a first sieve only.

@@ -64,7 +64,7 @@ bats cases to add: no file; passed; failed; stale; malformed; valid JSON that is
 ## 6. The local cron change — CONFIRMED, with an order
 
 - The crontab holds only the three job lines and two comment lines. No variables, no other jobs. No systemd timer does this work.
-- mfangdai: the script writes to its own `logs/loop_check/` (100 files, 68 MB). Removing the cron line stops the growth. Leave the script and the folder.
+- private app: the script writes to its own `logs/loop_check/` (100 files, 68 MB). Removing the cron line stops the growth. Leave the script and the folder.
 - No reader of the old scripts or logs in `src`, `setup`, `skills` or `tests` (grep empty). `install.sh` and `uninstall.sh` do not touch the crontab; `uninstall.sh` works from the manifest, so the new status files need no installer change. After an uninstall the cron lines stay: a manual step to note.
 - Order: merge; upgrade (deploys the hook and restarts the dashboard, which pulls the clone); run each new line once by hand under `env -i HOME=$HOME PATH=/usr/bin:/bin`; only then back up and replace the crontab. Read the crontab again just before writing: another agent shares this machine.
 - Keep the old logs next to the retired scripts; do not delete them. Print one line per run. No `%` in a cron line.

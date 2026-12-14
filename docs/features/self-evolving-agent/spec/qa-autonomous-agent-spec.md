@@ -122,7 +122,7 @@ standardize(raw_text, existing_topics) → {
       "summary": "修复 token 过期问题...",
       "key_points": ["sessionStorage", "5min pre-expiry"],
       "timestamp": "2026-07-20T14:30:00Z",
-      "memory_ref": "project/mfangdai/MEMORY.md#L89",
+      "memory_ref": "project/my-app/MEMORY.md#L89",
       "source": "git:abc123"
     }
   ],
@@ -281,7 +281,7 @@ State: record test plan path + progress only (not test plan content)
 ```json
 {
   "report_id": "gap-report-2026-07-24-001",
-  "project": "mfangdai",
+  "project": "my-app",
   "generated_by": "Claude/GLM",
   "summary": "3 gap found: 1 not implemented, 2 missing tests",
   "gaps": [
@@ -312,7 +312,7 @@ State: record test plan path + progress only (not test plan content)
 ```json
 // Input (all 7 dimensions share this)
 {
-  "project": "mfangdai",
+  "project": "my-app",
   "dimension": "external-reference",
   "context": {
     "prd_items": ["..."],
@@ -390,7 +390,7 @@ State: record test plan path + progress only (not test plan content)
 ```json
 {
   "initiative": "self-evolving-agent",
-  "task": "qa-run-mfangdai-2026-07-24",
+  "task": "qa-run-my-app-2026-07-24",
   "phase": "discovery",
 
   "what_was_done": [

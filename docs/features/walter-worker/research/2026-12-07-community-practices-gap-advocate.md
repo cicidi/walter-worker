@@ -32,7 +32,7 @@ tmux config, and the code.claude.com docs pages /hooks (Notification section) an
 - **H1:** counting `EnterPlanMode` calls misses plan mode entered with Shift+Tab. Count `permission_mode: plan` in transcripts instead.
 - **H2:** "p90 span 99 h" is wall-clock time and includes idle days in resumed sessions. "Corrections in 13 sessions" does not show the "two failed corrections" pattern.
 - **H4 and H5:** Esc Esc rewinds may leave no transcript trace. The method for counting images is not stated, and the agent takes Playwright screenshots itself.
-- **H6:** stock, franklin and photo-fix do have only CLAUDE.local.md, which may be deliberate privacy. The-super-lab has neither file.
+- **H6:** three private projects do have only CLAUDE.local.md, which may be deliberate privacy. The-super-lab has neither file.
 - **G1 value:** the method behind "46% of active windows" is not given.
 
 ## Missed

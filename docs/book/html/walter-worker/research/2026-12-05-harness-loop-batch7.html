@@ -34,11 +34,11 @@
         <h2 id="research-harness-loop-batch-7-one-scheduled-check-that-tells-the-truth-and-is-seen">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</h2>
 <p>Date: 2026-12-05. Written before any change, for an adversarial review (global CLAUDE.md section 0.5).</p>
 <h3 id="the-owners-decision">The owner&#x27;s decision</h3>
-<p>Asked with options on 2026-12-05, the owner chose: stop the mfangdai job; merge the other two into one; fix the port; drop the checks that mean nothing now; run the whole suite twice a day; show the last result at the start of every new session.</p>
+<p>Asked with options on 2026-12-05, the owner chose: stop the private app job; merge the other two into one; fix the port; drop the checks that mean nothing now; run the whole suite twice a day; show the last result at the start of every new session.</p>
 <h3 id="what-exists-this-machine">What exists (this machine)</h3>
 <p>Three cron lines, each every 30 minutes:</p>
 <ul>
-<li><code>~/project/mfangdai/loop_check.sh</code> — <code>mvn test</code>; fails every run; last commit there 2026-08-06.</li>
+<li><code>~/project/&lt;private app&gt;/loop_check.sh</code> — <code>mvn test</code>; fails every run; last commit there 2026-08-06.</li>
 <li><code>~/.coworker/scripts/30min-check.py</code> (2026-07-14) and <code>~/.coworker/scripts/code-scanner.py</code></li>
 </ul>
 <p>  (last edited 2026-09-25). Neither is in this repository; nothing in <code>src</code>, <code>setup</code> or   <code>skills</code> refers to them.</p>
@@ -81,7 +81,7 @@
 <p>   package is installed from, with the branch and commit recorded. A timeout is a failure.</p>
 <p>Result: <code>~/.coworker/status/harness-check.json</code>, written through a temp file: time, the list of checks, and the last test run (kept when a quick run rewrites the file). Exit code 1 when anything failed.</p>
 <p><strong>Shown at session start.</strong> <code>on-session-start.sh</code> reads that file and adds one sentence: &quot;Harness check &lt;time&gt;: all passed.&quot; or &quot;Harness check &lt;time&gt;: &lt;the failed checks&gt;.&quot; plus a note when the result is more than two days old. No file: nothing is added.</p>
-<p><strong>On this machine, after the merge (not in the repository):</strong> back up the crontab; replace the three lines by two (<code>*/30 … coworker check</code>, <code>0 6,18 * * * … coworker check --tests</code>, absolute path, output to <code>~/.coworker/logs/harness-check.log</code>); move the two old scripts to <code>~/.coworker/scripts/retired-20261205/</code>. The mfangdai script stays in its project.</p>
+<p><strong>On this machine, after the merge (not in the repository):</strong> back up the crontab; replace the three lines by two (<code>*/30 … coworker check</code>, <code>0 6,18 * * * … coworker check --tests</code>, absolute path, output to <code>~/.coworker/logs/harness-check.log</code>); move the two old scripts to <code>~/.coworker/scripts/retired-20261205/</code>. The private app script stays in its project.</p>
 <h3 id="dropped-on-purpose">Dropped on purpose</h3>
 <ul>
 <li>The four checks listed above as meaning nothing now.</li>

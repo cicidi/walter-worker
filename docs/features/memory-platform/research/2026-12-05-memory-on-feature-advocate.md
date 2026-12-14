@@ -11,8 +11,8 @@ Evidence:
 - Payload-only path: `memory.vector_store.update(vector_id=id, payload={"project": x})` calls Qdrant `set_payload` (`mem0/vector_stores/qdrant.py:521-531`). It keeps the vector and every other field and works in embedded and server mode. mem0 keeps nothing else about `project`: the only collection is `mem0`, and the history database stores text changes only.
 - Other places that read or write the label: `curator.py:230` (groups the `MEMORY.md` export; an empty label gives an empty heading), `cli_memory.py:399`, `inject.py:39`, `train.py:114` and `engine.py:33` (both have their own `"walter-worker"` fallback), `on-session-start.sh` (tells the agent to search with the basename of `git --show-toplevel`, which in a worktree is the worktree folder), and `analytics/normalize.py:48` `project_from_cwd` (fills `sessions.project`; home becomes `"home"`). Decay and scoring do not read `project`.
 - The store has 2622 memories from only 70 session ids. Six sessions hold 1735 of them (554, 412, 318, 187, 149, 115). `sessions.cwd` is one folder for a whole long session. The label was taken from the transcript tail at capture, so it can be more exact than `sessions.cwd`.
-- Simulated on all 2622: the proposal's lookup changes about 706 labels, not 240. Beyond the proposal's table: 269 `walter-worker` → `.claude` (three sessions whose cwd is `~/.claude`, 5 to 21 messages each), 74 `franklin-education` → `franklin`, 7 `photo-fix` → no project, 20 `Downloads` → no project. 39 memories (labels `the-super-lab` 17, `stock` 11, `franklin` 9) have a session id that is not in `sessions`.
-- Three samples (labels only): `spec` → cwd `~/project/the-super-lab`; empty → `~/project/deterministic-ai-agent`; `raw` → `~/project/franklin`. These three are right.
+- Simulated on all 2622: the proposal's lookup changes about 706 labels, not 240. Beyond the proposal's table: 269 `walter-worker` → `.claude` (three sessions whose cwd is `~/.claude`, 5 to 21 messages each), 74 `private-c-old` → `private-c`, 7 `private-b` → no project, 20 `Downloads` → no project. 39 memories (labels `the-super-lab` 17, `private-a` 11, `private-c` 9) have a session id that is not in `sessions`.
+- Three samples (labels only): `spec` → cwd `~/project/the-super-lab`; empty → `~/project/deterministic-ai-agent`; `raw` → `~/project/private-c`. These three are right.
 - Duplicates: no two memories share a `hash`, before or after relabelling. Near-duplicates exist: of 1260 active the-super-lab memories, 80 have a neighbour at cosine 0.90 or more, 335 at 0.85 or more.
 
 What to change:
@@ -35,7 +35,7 @@ Evidence:
 What to change:
 - Order: git main checkout (or the path itself) → Catalog entry whose `local_path` contains it → folder name. The Catalog name wins over the folder name; this also covers a renamed repository without an alias option.
 - One function in one module, used by capture, `project_from_cwd`, the hook hint and `train`. Decide one value for "no project" (today `""`, `"home"` and `cicidi` all exist).
-- Home-folder memories: clear `cicidi` to no project, keep a more specific label (`photo-fix`). Do not guess a project. Only 20 of them are preferences.
+- Home-folder memories: clear `cicidi` to no project, keep a more specific label (`private-b`). Do not guess a project. Only 20 of them are preferences.
 
 ## 3. Step 2 selection — amended (a minimum score will not work; the query is too thin)
 

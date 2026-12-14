@@ -18,6 +18,8 @@ from collections import defaultdict
 
 from openai import OpenAI
 
+from decision_extractor import PROJECT_MAP
+
 HOME = Path.home()
 
 DOC_TYPE_PROMPTS = {
@@ -221,20 +223,7 @@ def main():
     parser.add_argument("--types", nargs="*", default=None, help="Doc types to generate")
     args = parser.parse_args()
 
-    project_map = {
-        "walter-worker": HOME / "project" / "walter-worker",
-        "the-super-lab": HOME / "project" / "the-super-lab",
-        "mfangdai": HOME / "project" / "mfangdai",
-        "hackathon-video-gen": HOME / "project" / "hackathon-video-gen",
-        "computer-config": HOME / "project" / "computer-config",
-        "mratequote": HOME / "project" / "mratequote",
-        "luma": HOME / "project" / "luma",
-        "video-gen": HOME / "project" / "video-gen",
-        "mfangdai-video": HOME / "project" / "mfangdai-video",
-        "homework-ai": HOME / "project" / "homework-ai",
-        "deterministic-workflow": HOME / "project" / "deterministic-workflow",
-        "omnigent": HOME / "project" / "omnigent",
-    }
+    project_map = {name: HOME / "project" / name for name in PROJECT_MAP.values()}
 
     targets = []
     if args.all:
