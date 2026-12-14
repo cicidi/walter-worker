@@ -420,15 +420,20 @@ def cost(f: Filters) -> dict:
     w, p = f.where()
     conn = get_db()
     try:
+        # By the model that gave each reply: a session can change its model. One whose replies are not stored has only totals.
         models = _rows(conn, f"""
-            SELECT {MODEL_SQL} AS model, COUNT(*) AS sessions,
-                   SUM(ss.tokens_input > 0 OR ss.tokens_output > 0) AS sessions_with_tokens,
+            WITH used AS (
+                SELECT session_id, model, tokens_input, tokens_output, tokens_cache_read, cost FROM replies
+                UNION ALL SELECT session_id, NULL, tokens_input, tokens_output, tokens_cache_read, cost FROM session_stats
+                WHERE session_id NOT IN (SELECT session_id FROM replies))
+            SELECT COALESCE(NULLIF(NULLIF(ss.model, ''), '<synthetic>'), {MODEL_SQL}) AS model, COUNT(DISTINCT s.id) AS sessions,
+                   NULLIF(COUNT(DISTINCT CASE WHEN ss.tokens_input > 0 OR ss.tokens_output > 0 THEN s.id END), 0) AS sessions_with_tokens,
                    {_sum("tokens_input", "input")}, {_sum("tokens_output", "output")},
-                   {_sum("tokens_reasoning", "reasoning")}, {_sum("tokens_cache_read", "cache_read")},
-                   {_sum("tokens_cache_write", "cache_write")}, {_sum("cost")},
-                   SUM(ss.cost > 0) AS sessions_with_cost
-            FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
+                   {_sum("tokens_cache_read", "cache_read")}, {_sum("cost")}
+            FROM sessions s LEFT JOIN used ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY COALESCE(SUM(ss.tokens_input), 0) + COALESCE(SUM(ss.tokens_output), 0) DESC""", p)
+        without = conn.execute(f"""SELECT COUNT(*) FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
+            WHERE {w} AND NOT COALESCE(ss.tokens_input > 0 OR ss.tokens_output > 0, 0)""", p).fetchone()[0]
         for m in models:
             read, inp = m["cache_read"] or 0, m["input"] or 0
             m["cache_share"] = round(read / (read + inp), 4) if read + inp else None
@@ -437,7 +442,7 @@ def cost(f: Filters) -> dict:
                    {_sum("tokens_output", "output")}, {_sum("cost")}
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
             WHERE {w} AND s.created_at != '' GROUP BY 1 ORDER BY 1 DESC LIMIT 60""", p)
-        return {"models": models, "daily": daily[::-1]}
+        return {"models": models, "without_tokens": without, "daily": daily[::-1]}
     finally:
         conn.close()
 

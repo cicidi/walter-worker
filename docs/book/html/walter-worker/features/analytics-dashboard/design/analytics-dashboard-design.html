@@ -259,7 +259,7 @@
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page (<a class="id-ref" href="#QUES-F">QUES-F</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>, except for those two.</p>
 <h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Figures without data</h4>
-<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
+<p>Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code&#x27;s transcripts carry no price. The columns in the database default to 0, so a 0 there can mean &quot;not recorded&quot;. Data health gives the share of sessions that have each figure (<code>/api/v2/health</code>), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user&#x27;s approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The older endpoints still return 0 (<code>COALESCE(..., 0)</code> in <code>queries_analytics.py</code> and <code>queries.py</code>), and no page shows those figures.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Figure</th>
 <th>&quot;–&quot; means</th>
@@ -745,6 +745,11 @@
 </tr>
 <tr>
 <td>0.21</td>
+<td>2026-12-14</td>
+<td>Tokens and cost stand under the model that gave the reply</td>
+</tr>
+<tr>
+<td>0.22</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#QUES-CG">QUES-CG</a> carries a proposal</td>
 </tr>

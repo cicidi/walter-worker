@@ -249,7 +249,19 @@ class TestOtherPages:
         models = {m["model"]: m for m in v2.cost(Filters())["models"]}
         assert models["claude-x"]["cache_share"] == 0.9
         assert models["unknown"]["sessions_with_tokens"] is None  # no stats row: not recorded, not zero
+        assert v2.cost(Filters())["without_tokens"] == 1
         assert sum(d["sessions"] for d in v2.shape(Filters())["durations"]) == 2
+
+    def test_tokens_stand_under_the_model_that_used_them(self, db):
+        """A session that changed its model gave all its tokens to the last one: 22% of them stood under the wrong model."""
+        conn = db()
+        conn.executemany("INSERT INTO replies (session_id, reply_id, ts, model, tokens_input, tokens_output, cost) VALUES ('a', ?, '', ?, ?, ?, ?)",
+                         [("r1", "claude-x", 60, 30, None), ("r2", "other", 40, 20, 0.5)])
+        conn.commit()
+        models = {m["model"]: m for m in v2.cost(Filters())["models"]}
+        assert [(models[m]["output"], models[m]["sessions"], models[m]["cost"]) for m in ("claude-x", "other")] == [(30, 1, None), (20, 1, 0.5)]
+        b = next(m for m in models.values() if m["output"] == 400)  # its replies are not stored, so its totals count
+        assert b["cost"] == 1.5 and v2.cost(Filters())["without_tokens"] == 1
 
     def test_health_reports_coverage(self, db):
         checks = {c["name"]: c for c in v2.health()["checks"]}
@@ -387,6 +399,10 @@ class TestMemoryRoi:
         assert turns["claude-x", True]["turns"] == 3 and turns["claude-x", True]["minutes"] == 2  # 4, 2, and 1: 37 idle minutes left out
         t = turns["claude-x", True]
         assert (t["written"], t["read"], t["with_tokens"]) == (110, 1760, 2)  # 150 and 70, 3,010 and 510
+        conn.execute("UPDATE replies SET model = 'claude-y' WHERE session_id = 'd'")
+        conn.commit()
+        turns = roi.memory_roi(mem0_client=FakeMem0([]), memory_dir=memory_home, home=memory_home, ran=("script",))["recall"]["turns"]
+        assert not [t for t in turns if t["model"] == "claude-x" and t["with_tokens"]]  # a turn stands under the model that answered
         assert "Memory returned something for 2 of 4 lookups." in " ".join(v["text"] for v in r["verdicts"])
 
     def test_a_placeholder_block_counts_as_no_lessons(self, db, memory_home):

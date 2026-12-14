@@ -164,6 +164,8 @@ CREATE TABLE IF NOT EXISTS replies (
     tokens_output       INTEGER DEFAULT 0,
     tokens_cache_read   INTEGER DEFAULT 0,
     tokens_cache_write  INTEGER DEFAULT 0,
+    model               TEXT,  -- that gave it; a session can change its model
+    cost                REAL,  -- NULL where the agent reports no price
     tokens_reasoning    INTEGER DEFAULT 0,
     agent_id            TEXT,  -- the sub-agent that gave it; NULL for the session itself
     PRIMARY KEY (session_id, reply_id)
@@ -209,7 +211,7 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
 
 def _migrate_add_reply_columns(conn: sqlite3.Connection) -> None:
     existing = {row[1] for row in conn.execute("PRAGMA table_info(replies)")}
-    for name, decl in (("tokens_reasoning", "INTEGER DEFAULT 0"), ("agent_id", "TEXT")):
+    for name, decl in (("tokens_reasoning", "INTEGER DEFAULT 0"), ("agent_id", "TEXT"), ("model", "TEXT"), ("cost", "REAL")):
         if name not in existing:
             conn.execute(f"ALTER TABLE replies ADD COLUMN {name} {decl}")
 

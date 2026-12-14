@@ -656,6 +656,10 @@
 <td>The sum over the replies in it: written is the output; read is the input with the cache, where the text of the session counts again with every reply. Turns whose replies are not stored are left out. What a sub-agent did counts in the turn it ran in</td>
 </tr>
 <tr>
+<td>The model of a turn</td>
+<td>The one that gave the first reply in it, since a session can change its model; without a stored reply, that of the session</td>
+</tr>
+<tr>
 <td>With and without a lookup</td>
 <td>The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing</td>
 </tr>
@@ -781,6 +785,11 @@
 </tr>
 <tr>
 <td>0.23</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CW">DSGN-CW</a>: the model of a turn</td>
+</tr>
+<tr>
+<td>0.24</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CO">DSGN-CO</a>, <a class="id-ref" href="#DSGN-CW">DSGN-CW</a>: what a subagent did counts</td>
 </tr>

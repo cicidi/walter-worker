@@ -4,7 +4,9 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 
-from coworker.analytics.normalize import canonical_tool, minutes_between, project_from_cwd, utc_iso
+import pytest
+
+from coworker.analytics.normalize import canonical_tool, minutes_between, model_name, project_from_cwd, utc_iso
 
 
 def test_utc_iso_accepts_every_stored_format():
@@ -13,6 +15,14 @@ def test_utc_iso_accepts_every_stored_format():
     assert utc_iso("2026-06-10T17:34:00+08:00") == "2026-06-10T09:34:00.000Z"
     assert utc_iso(1795563034896) == "2026-11-24T23:30:34.896Z"
     assert utc_iso("") == "" and utc_iso(None) == "" and utc_iso("garbage") == ""
+
+
+@pytest.mark.parametrize("name,shown", [
+    ("claude-opus-5-5", "claude-opus-5-5"), ("Anthropic/claude-opus-5-5", "claude-opus-5-5"), ("Kimi/kimi-k3.1-pro", "Kimi/kimi-k3.1-pro"),
+    ("anthropic/claude-ccr-h5a2e41492f676c6d2d352e33", "Z.AI/glm-5.3"), ("anthropic/claude-ccr-hff", "anthropic/claude-ccr-hff"),
+    ("", ""), (None, "")])
+def test_a_model_has_its_own_name(name, shown):
+    assert model_name(name) == shown
 
 
 def test_project_from_cwd():

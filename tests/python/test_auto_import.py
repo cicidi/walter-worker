@@ -792,7 +792,7 @@ def _oc_fixture(tmp_path, updated=1700000060000, title="Tidy the repo"):
          ("ses_child", "ses_root", f"{home}/project/repo", None, 0.5, 50, 5, 0, 500, 0,
           1700000010000, 1700000020000, "Sub-agent")],
         [("msg_u", "ses_root", 1700000000001, json.dumps({"role": "user"})),
-         ("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant", "modelID": "deepseek",
+         ("msg_a", "ses_root", 1700000000002, json.dumps({"role": "assistant", "modelID": "deepseek", "cost": 0.25,
                                                                   "tokens": {"input": 100, "output": 10, "cache": {"read": 1000, "write": 0}}})),
          ("msg_c", "ses_child", 1700000010001, json.dumps({"role": "assistant", "modelID": "x"}))],
         [("p1", "msg_u", "ses_root", 1700000000001, json.dumps({"type": "text", "text": "hi"})),
@@ -843,8 +843,8 @@ def test_import_opencode_full_session(monkeypatch, tmp_path):
     assert (st["message_count"], st["tool_count"], st["turn_count"]) == (2, 2, 1)
     assert (st["tokens_input"], st["tokens_cache_read"], st["cost"]) == (150, 1500, 2.0)
     # What each reply used; the sub-agent's reply here recorded nothing.
-    assert [tuple(r) for r in conn.execute("SELECT reply_id, seq, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
-        ("msg_a", None, 100, 10, 1000)]
+    assert [tuple(r) for r in conn.execute("SELECT reply_id, seq, model, cost, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
+        ("msg_a", None, "deepseek", 0.25, 100, 10, 1000)]
     # Active minutes between events (all within seconds), not the span to
     # time_updated.
     assert st["duration_min"] == 0
@@ -889,8 +889,8 @@ def test_import_claude_jsonl_ignores_replayed_tool_calls(auto_db, tmp_path):
     # One API response written as two lines is counted once.
     assert (st["tool_count"], st["tokens_input"], st["tokens_output"], st["tokens_cache_read"]) == (1, 3, 4, 5)
     import_claude_jsonl(f, auto_db)  # and a second import adds no reply
-    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, seq, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
-        ("m1", 0, 3, 4, 5)]
+    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, seq, model, tokens_input, tokens_output, tokens_cache_read FROM replies")] == [
+        ("m1", 0, "c", 3, 4, 5)]
 
 
 def test_import_claude_jsonl_records_tool_errors(auto_db, tmp_path):
@@ -916,9 +916,9 @@ def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypat
     """Claude Code writes each sub-agent to a file of its own: 60% of all tokens written were in no figure."""
     from coworker.analytics import auto_import as ai
 
-    def reply(ts, mid, out, *calls, parent=None):
+    def reply(ts, mid, out, *calls, model="m"):
         return {"type": "assistant", "timestamp": ts, "cwd": "/h/project/app",
-                "message": {"id": mid, "model": "m", "usage": {"input_tokens": 1, "output_tokens": out},
+                "message": {"id": mid, "model": model, "usage": {"input_tokens": 1, "output_tokens": out},
                             "content": [{"type": "tool_use", "name": name, "id": cid, "input": args} for name, cid, args in calls]}}
 
     def result(ts, cid):
@@ -934,7 +934,7 @@ def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypat
     folder.mkdir(parents=True)
     helper = _make_jsonl(folder / "agent-x.jsonl", [
         {"type": "api-request-blob", "content": "what the model was sent"}, ask("2026-12-01T10:00:11Z", "read the file"),
-        reply("2026-12-01T10:01:00Z", "a1", 30, ("Read", "r1", {"file_path": "/h/a.py"})), result("2026-12-01T10:01:02Z", "r1")])
+        reply("2026-12-01T10:01:00Z", "a1", 30, ("Read", "r1", {"file_path": "/h/a.py"}), model="small"), result("2026-12-01T10:01:02Z", "r1")])
     (folder / "agent-x.meta.json").write_text('{"toolUseId": "start"}')
 
     for _ in range(2):  # the second import finds nothing new and loses nothing
@@ -944,7 +944,8 @@ def test_what_a_sub_agent_did_counts_in_its_session(auto_db, tmp_path, monkeypat
         st = auto_db.execute("SELECT tokens_output, tool_count, read_count, turn_count FROM session_stats").fetchone()
         assert tuple(st) == (40, 2, 1, 2)  # what the sub-agent was told is no prompt of the user
         assert auto_db.execute("SELECT path FROM file_ops").fetchone()[0] == "/h/a.py"
-    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, agent_id FROM replies ORDER BY ts")] == [("m1", None), ("a1", "agent-x")]
+    assert [tuple(r) for r in auto_db.execute("SELECT reply_id, agent_id, model FROM replies ORDER BY ts")] == [
+        ("m1", None, "m"), ("a1", "agent-x", "small")]  # its tokens stand under its own model
 
     # A sub-agent that did not change is not read again; one that went on is, also when the session itself stood still.
     read = []

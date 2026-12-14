@@ -6,7 +6,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 from .db import get_db
 from .lookups import questions
-from .normalize import canonical_tool, minutes_between, project_from_cwd, project_from_slug, utc_iso
+from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
 
 HOME = Path.home()
 BASE = HOME / ".coworker" / "analytics"
@@ -194,7 +194,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     message_rows: list[tuple] = []
     seen_ids: set[str] = set()
     usage_by_msg: dict[str, dict] = {}
-    reply_at: dict[str, tuple[int, str]] = {}
+    reply_at: dict[str, tuple[int, str, str]] = {}  # line, time, model
     agent_of: dict[str, str] = {}  # of the replies, those a sub-agent gave
     clock: list[str] = []  # the latest time up to each line
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
@@ -274,7 +274,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         if etype == "api-request" and isinstance(obj.get("params"), dict):
             # Newer transcripts name the model here; assistant messages may
             # carry only "<synthetic>".
-            request_model = obj["params"].get("model") or request_model
+            request_model = model_name(obj["params"].get("model")) or request_model
         if etype == "attachment" and (text := _queued_prompt(obj)):
             message_rows.append((sid, seq, "user", text, ts))
         if etype in ("custom-title", "ai-title"):
@@ -290,13 +290,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         if not isinstance(msg, dict):
             continue
         if etype == "assistant":
-            m = msg.get("model", "")
+            m = model_name(msg.get("model"))
             if m and m != "<synthetic>":
                 model = m
             if isinstance(msg.get("usage"), dict):
                 reply = msg.get("id") or f"{sid}-{seq}"
                 usage_by_msg[reply] = msg["usage"]
-                reply_at.setdefault(reply, (seq, ts))
+                reply_at.setdefault(reply, (seq, ts, m))
 
         content = msg.get("content", []) if isinstance(msg.get("content"), list) else []
 
@@ -336,7 +336,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
                 continue
             if isinstance(msg.get("usage"), dict) and (reply := msg.get("id")):
                 usage_by_msg[reply] = msg["usage"]
-                reply_at.setdefault(reply, (seq, ts))
+                reply_at.setdefault(reply, (seq, ts, model_name(msg.get("model"))))
                 agent_of[reply] = agent
             take_calls(content, seq, ts, started_by)
 
@@ -373,7 +373,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
         file_ops_rows)
 
     _write_replies(conn, sid, [
-        (reply, agent_of.get(reply), *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
+        (reply, agent_of.get(reply), None, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
          (u.get("output_tokens_details") or {}).get("thinking_tokens"))
         for reply, u in usage_by_msg.items()])
     # From the rows, not from this pass: it leaves out the sub-agents that did not change.
@@ -386,12 +386,13 @@ def import_claude_jsonl(jsonl_file: Path, conn):
 
 
 def _write_replies(conn, sid, rows) -> None:
-    """Each row: reply id, sub-agent or None, seq, time, tokens of input, output, cache read, cache write, thinking.
+    """Each row: reply id, sub-agent or None, cost, seq, time, model, tokens of input, output, cache read, cache write, thinking.
     An answer that failed used none."""
     conn.executemany(
-        "INSERT OR REPLACE INTO replies (session_id, reply_id, agent_id, seq, ts, tokens_input, tokens_output, "
-        "tokens_cache_read, tokens_cache_write, tokens_reasoning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-        [(sid, reply, agent, seq, ts, *(n if isinstance(n, int) else 0 for n in tokens)) for reply, agent, seq, ts, *tokens in rows
+        "INSERT OR REPLACE INTO replies (session_id, reply_id, agent_id, cost, seq, ts, model, tokens_input, tokens_output, "
+        "tokens_cache_read, tokens_cache_write, tokens_reasoning) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        [(sid, reply, agent, cost, seq, ts, model, *(n if isinstance(n, int) else 0 for n in tokens))
+         for reply, agent, cost, seq, ts, model, *tokens in rows
          if ts and any(isinstance(n, int) and n for n in tokens)])
 
 
@@ -533,7 +534,8 @@ def import_opencode(conn, force: bool = False) -> int:
         try:
             msgs = oc.execute(
                 f"SELECT id, session_id, time_created, json_extract(data,'$.role') AS role, "
-                f"json_extract(data,'$.modelID') AS model, json_extract(data,'$.tokens') AS tokens FROM message "
+                f"json_extract(data,'$.modelID') AS model, json_extract(data,'$.tokens') AS tokens, "
+                f"json_extract(data,'$.cost') AS cost FROM message "
                 f"WHERE session_id IN ({marks}) ORDER BY time_created", ids).fetchall()
             parts = oc.execute(
                 f"SELECT id, message_id, session_id, time_created, data FROM part "
@@ -615,7 +617,7 @@ def import_opencode(conn, force: bool = False) -> int:
 
         used = {m["id"]: json.loads(m["tokens"]) for m in msgs if m["tokens"]}
         _write_replies(conn, root_id, [
-            (m["id"], None if m["session_id"] == root_id else m["session_id"], None, utc_iso(m["time_created"]),
+            (m["id"], None if m["session_id"] == root_id else m["session_id"], m["cost"], None, utc_iso(m["time_created"]), model_name(m["model"]),
              u.get("input"), u.get("output"), *((u.get("cache") or {}).get(k) for k in ("read", "write")), u.get("reasoning"))
             for m in msgs if (u := used.get(m["id"]))])
 
