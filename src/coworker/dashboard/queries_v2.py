@@ -116,6 +116,7 @@ def pulse(f: Filters) -> dict:
                        COUNT(DISTINCT NULLIF(s.project, '')) AS projects,
                        SUM(s.closed_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-30 minutes')) AS active,
                        {_sum("tokens_input")}, {_sum("tokens_output")}, {_sum("tokens_cache_read")}, {_sum("cost")},
+                       SUM(ss.tokens_output > 0) AS sessions_with_tokens, SUM(ss.cost > 0) AS sessions_with_cost,
                        SUM(ss.duration_min) AS active_minutes
                 FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}""", p).fetchone())
         k["prompts"] = conn.execute(

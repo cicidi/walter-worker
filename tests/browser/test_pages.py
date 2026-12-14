@@ -245,6 +245,11 @@ def test_a_total_that_only_some_sessions_have_says_so(page, board):
     go(page, board, "projects", "Projects")
     expect(row(page.locator("#main"), "alpha")).to_contain_text("1 of 2 sessions")  # output tokens
     expect(row(page.locator("#main"), "beta")).not_to_contain_text(" of ")
+    go(page, board)
+    for figure, says in (("Output tokens", "from 2 of 19 sessions"), ("Cost", "from 1 of 19 sessions")):
+        expect(page.locator(".ledger > div").filter(has=page.get_by_text(figure, exact=True))).to_contain_text(says)
+    page.get_by_label("Project", exact=True).select_option("beta")
+    expect(page.locator(".ledger > div").filter(has_text="Cost")).not_to_contain_text("sessions")  # all of them have one
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):

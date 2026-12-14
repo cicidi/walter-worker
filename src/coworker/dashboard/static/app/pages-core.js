@@ -195,6 +195,8 @@ export async function overview() {
 
 function overviewParts(p, fr, ad, memory) {
   const k = p.kpis;
+  // A total that only some of the sessions have is not what all of them used.
+  const from = (having) => (having && having < k.sessions ? `from ${fmt.n(having)} of ${fmt.n(k.sessions)} sessions` : null);
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."));
   const win = busiestWindow(p.heatmap);
   const cacheShare = k.tokens_cache_read ? k.tokens_cache_read / (k.tokens_cache_read + (k.tokens_input || 0)) : null;
@@ -224,9 +226,9 @@ function overviewParts(p, fr, ad, memory) {
       { label: "Prompts", value: fmt.n(k.prompts), spark: spark(series("prompts")) },
       { label: "Tool calls", value: fmt.n(k.tool_calls), spark: spark(series("tools")) },
       { label: "Active time", value: fmt.mins(k.active_minutes), sub: "idle gaps over 30 min left out" },
-      { label: "Output tokens", value: fmt.compact(k.tokens_output) },
+      { label: "Output tokens", value: fmt.compact(k.tokens_output), sub: from(k.sessions_with_tokens) },
       { label: "Served from cache", value: fmt.pct(cacheShare, 1), sub: "of input tokens" },
-      { label: "Cost", value: fmt.money(k.cost), sub: "of the sessions that recorded one" },
+      { label: "Cost", value: fmt.money(k.cost), sub: from(k.sessions_with_cost) },
       { label: "Tool failures", value: fmt.pct(k.error_rate), sub: `${fmt.n(k.errors)} of ${fmt.n(k.calls_known)} with a known outcome` },
     ]),
     section("What stands out", null, stand),

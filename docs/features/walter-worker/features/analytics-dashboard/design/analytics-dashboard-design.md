@@ -122,7 +122,7 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 | Figure | "–" means | A number means |
 |---|---|---|
-| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page adds how many that is, when it is not all: "1 of 29 sessions" |
+| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page and the Overview add how many that is, when it is not all: "1 of 29 sessions" |
 | Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
@@ -261,3 +261,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.23 | 2026-12-14 | The owner's answers to QUES-F, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer |
 | 0.24 | 2026-12-14 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |
 | 0.25 | 2026-12-14 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
+| 0.26 | 2026-12-14 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |
