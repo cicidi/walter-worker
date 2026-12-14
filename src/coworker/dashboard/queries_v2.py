@@ -18,6 +18,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ..analytics.db import get_db
+from .resume import commands
 from .spec_progress import spec_folder
 
 MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
@@ -426,7 +427,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     try:
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
-            SELECT s.id, s.ide, s.project, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
+            SELECT s.id, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
                    ss.duration_min, ss.tool_count, ss.cost, ss.tokens_input, ss.tokens_output,
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT COALESCE(SUM(tc.is_error), 0) FROM tool_calls tc WHERE tc.session_id = s.id) AS errors,
@@ -435,9 +436,22 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             ORDER BY {_SORTS.get(sort, _SORTS['recent'])} LIMIT ? OFFSET ?""",
                      [*p, max(1, min(limit, 200)), max(0, offset)])
-        return {"total": total, "rows": rows}
     finally:
         conn.close()
+    resume = commands(rows)
+    for r in rows:
+        r["resume"] = resume.get(r["id"])
+    return {"total": total, "rows": rows}
+
+
+def session_resume(session_id: str) -> dict | None:
+    """The command that continues this session, or why there is none; None for another agent's session."""
+    conn = get_db()
+    try:
+        rows = _rows(conn, "SELECT id, ide, cwd FROM sessions WHERE id = ?", [session_id])
+    finally:
+        conn.close()
+    return commands(rows).get(session_id)
 
 
 def session_totals(ids: list[str]) -> dict[str, dict]:

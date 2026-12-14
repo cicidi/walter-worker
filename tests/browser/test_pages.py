@@ -380,6 +380,46 @@ def test_the_history_lists_sorts_and_opens_sessions(page, board):
     expect(page.locator(".detail").first).to_contain_text("Edit")
 
 
+def test_a_session_gives_the_command_that_resumes_it(page, board):
+    """alpha-1 has a transcript, alpha-2 has none, and beta-1 is another agent's."""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    (place / "old-1.jsonl").write_text("{}\n")
+    command = f"cd {board.repo} && claude --resume alpha-1"
+    board.live.put("old-1", "idle")
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"])
+    go(page, board, "sessions", "Session history")
+    table = page.locator("#main table").first
+    line = row(table, "Fix the login bug")
+    line.get_by_role("button", name="Copy resume").click()
+    expect(line.get_by_role("button", name="Copied")).to_be_visible()
+    assert page.evaluate("navigator.clipboard.readText()") == command
+    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(1)  # old-1 still runs
+    line.click()
+    expect(page.locator(".detail .resume code")).to_have_text(command)
+    line.click()
+    page.locator("#main tbody tr:not(.detail)").first.click()  # alpha-2, the newest
+    expect(page.locator(".detail .resume").first).to_contain_text("cannot be resumed")
+    beta = table.locator("tbody > tr:not(.detail)").filter(has_text="opencode")
+    beta.click()
+    expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
+    expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+
+
+def test_the_command_is_copied_without_a_clipboard_object(page, board):
+    """Over plain HTTP from another machine the browser gives the page no clipboard."""
+    place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
+    place.mkdir(parents=True)
+    (place / "alpha-1.jsonl").write_text("{}\n")
+    page.add_init_script("Object.defineProperty(navigator, 'clipboard', { value: undefined });"
+                         "document.addEventListener('copy', () => { window.copied = String(document.activeElement.value); });")
+    go(page, board, "sessions", "Session history")
+    page.get_by_role("button", name="Copy resume").click()
+    expect(page.get_by_role("button", name="Copied")).to_be_visible()
+    assert page.evaluate("window.copied") == f"cd {board.repo} && claude --resume alpha-1"
+
+
 def test_a_column_keeps_the_width_it_is_dragged_to(page, board):
     go(page, board, "sessions")
     head = page.locator("#main th").filter(has_text="Project")

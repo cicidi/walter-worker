@@ -649,6 +649,11 @@ def api_v2_sessions_live():
     return live.live_sessions()
 
 
+@app.get("/api/v2/sessions/{session_id}/resume")
+def api_v2_session_resume(session_id: str):
+    return queries_v2.session_resume(session_id)
+
+
 @app.get("/api/v2/tools")
 def api_v2_tools(f: queries_v2.Filters = V2Filters):
     return queries_v2.tools(f)
