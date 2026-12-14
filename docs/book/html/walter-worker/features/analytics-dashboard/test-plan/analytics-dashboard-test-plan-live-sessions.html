@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--test-plan-live-sessions">Analytics Dashboard — Test Plan: live sessions</h2>
-<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a> of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-test-plan.html">test plan</a>. It holds the cases for <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a>, and later ones for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a>, and <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>, of the <a href="../prd/analytics-dashboard-prd-live-sessions.html">PRD part</a>.</p>
 <p><strong>Identifiers in this part start at <code>CA</code>.</strong> The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at <code>BA</code>. An identifier with one letter, such as <a class="id-ref" href="analytics-dashboard-test-plan.html#TST-G">TST-G</a>, refers to the entry file.</p>
 <p>The Result column has the form <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CL">DSGN-CL</a> of the <a href="../design/analytics-dashboard-design-live-sessions.html">design part</a> gives. A result is written only after the case was run.</p>
 <h3 id="test-cases">Test Cases</h3>
@@ -116,9 +116,9 @@
 <tr>
 <td><strong id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CK">PRD-CK</a></td>
-<td>The lines of both rule files are those of the checkout the session works in; a missing file is missing, not 0</td>
-<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_rule_files_are_those_of_the_checkout</code></td>
-<td>pass 2026-12-13</td>
+<td>The lines of <code>CLAUDE.local.md</code> are those of the checkout the session works in; a missing file is missing, not 0</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_rule_file_is_that_of_the_checkout</code></td>
+<td>pass 2026-12-14</td>
 </tr>
 <tr>
 <td><strong id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a></strong></td>
@@ -312,7 +312,7 @@
 <tr>
 <td><strong id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a></td>
-<td>The rule files come first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot</td>
+<td>The rule file comes first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_file_is_a_tile_of_its_own_look</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -333,7 +333,7 @@
 <tr>
 <td><strong id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
-<td>Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing</td>
+<td>Each tile opens its file from the disk with the full path at the top, also the rule file and also when no page is built; a missing file opens nothing</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_tile_opens_the_file_on_the_disk</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -419,6 +419,20 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CX">PRD-CX</a></td>
 <td>A mention of the command is no lookup. The answer is kept on import, found or nothing is told apart, and a file opened after it is counted. A script&#x27;s lookups and idle time stay out. The tokens of a turn are the sum of its replies, and an OpenCode call is in the turn of its time. The page shows the questions without an answer, marks a project name that has no notes, and opens their session with what the graph holds. A prompt shows how long it was worked on</td>
 <td><a href="../../../../../../../tests/python/test_lookups.py"><code>tests/python/test_lookups.py</code></a>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_answer_of_a_lookup_in_memory_is_kept</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_what_followed_a_lookup</code>, <code>test_a_prompt_says_how_long_it_was_worked_on</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_memory_shows_its_stages_and_finds_a_lesson</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CI">PRD-CI</a></td>
+<td>What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
+<td><a href="../../../../../../../tests/python/test_status_line.py"><code>tests/python/test_status_line.py</code></a>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_shows_what_the_status_line_shows</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-ED"><a id="tst-ed"></a><a class="id-ref" href="#TST-ED">TST-ED</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a></td>
+<td>A session that ends is summarised once, and again when it went on; not one a script ran, nor an empty one; a missing key only leaves a line; the chosen model is asked; a killed session gets its summary, but not one that runs, one whose process is not known, or an old one</td>
+<td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_that_ends_gets_its_summary_once</code>, <code>test_no_summary_for_what_a_script_ran_or_nobody_wrote_in</code>, <code>test_without_a_key_the_end_of_a_session_only_says_so</code>, <code>test_the_chosen_model_is_asked</code>, <code>test_a_killed_session_gets_its_summary_when_another_ends</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
 </tbody></table></div>
@@ -654,6 +668,11 @@
 <td>0.24</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-DI">TST-DI</a>: tokens by the model of each reply</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EC">TST-EC</a> and <a class="id-ref" href="#TST-ED">TST-ED</a> added; <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-DM">TST-DM</a>, and <a class="id-ref" href="#TST-DP">TST-DP</a> follow <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CQ">ARD-CQ</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -37,27 +37,27 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>Bind to the loopback address unless told otherwise. Every write endpoint requires the dashboard header. No read endpoint may return a server error on an empty or new database.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. One of them is blocking: <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-K">QUES-K</a> (who writes the status line snapshot).</p>
+<p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None of them is blocking.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the server needs the database the <a href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html">analytics listener</a> defines (its <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a>). <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> depends on <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>, because the page reads through the read interface and posts skill status changes to the write interface.</p>
 <h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Server and launch</h3>
 <p>The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>).</p>
-<p>Depends on: the analytics listener&#x27;s database. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
+<p>Depends on: the analytics listener&#x27;s database. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code> and <code>test_an_explicit_host_is_honoured_and_warned_about</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
 <p>The read endpoints, including one session&#x27;s detail and timeline (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>, <a class="id-ref" href="#IMPL-J">IMPL-J</a>, <a class="id-ref" href="#IMPL-K">IMPL-K</a>, <a class="id-ref" href="#IMPL-L">IMPL-L</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, and <code>test_returns_200_with_interleaved_timeline</code> pass.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
 <p>The write endpoints behind the dashboard header (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>).</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_a_bare_post_is_refused</code> passes.</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Front end</h3>
 <p>The static pages with their filters, session view, and error panels (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>). The first front end was replaced later; its pages are those of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CN">DSGN-CN</a>.</p>
-<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="#IMPL-E">IMPL-E</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="#IMPL-J">IMPL-J</a>, <a class="id-ref" href="#IMPL-K">IMPL-K</a>, <a class="id-ref" href="#IMPL-L">IMPL-L</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_the_dashboards_own_js_sends_the_header</code> passes; it checks that every POST in the page&#x27;s script carries the header. <code>tests/browser/</code> passes (<a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-CN">IMPL-CN</a>).</p>
 <p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
 <h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Resume command</h3>
@@ -69,37 +69,37 @@
 <p>Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CK">DSGN-CK</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-N">TST-N</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-O">TST-O</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-DV">TST-DV</a> pass.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (097974a)</p>
 <h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The user&#x27;s own words</h3>
 <p>One rule for what counts as a prompt (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>), in <a href="../../../../../../../src/coworker/analytics/prompts.py"><code>src/coworker/analytics/prompts.py</code></a>, read by the Session history, the Overview, Insights, the Live page, and the timeline. The importer also stores what the user typed while Claude was working, which a transcript holds as an attachment (<code>_queued_prompt</code> in <code>auto_import.py</code>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <code>TestWhatTheUserSaid</code> in <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> and <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code> in <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> pass.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (0804dab)</p>
 <h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> — The session&#x27;s name</h3>
 <p>The name in the database (<code>sessions.name</code>, with a migration), read by both importers, and shown over the opening prompt in the Session history, the latest sessions of the Overview, and an opened project (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <code>test_import_claude_jsonl_stores_the_session_name</code> and <code>test_import_opencode_stores_the_session_name</code> in <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> pass, and so do <code>test_the_overview_shows_the_recorded_figures</code> and <code>test_the_history_lists_sorts_and_opens_sessions</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (35af880)</p>
 <h3 id="IMPL-L"><a id="impl-l"></a><a class="id-ref" href="#IMPL-L">IMPL-L</a> — Every session in the history</h3>
 <p>The Session history asks for all sessions (<code>MOST_SESSIONS</code> in <code>queries_v2.py</code>), and a table keeps its opened rows (<code>table</code> in <code>ui.js</code>) (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <code>test_the_history_reaches_the_oldest_of_many_sessions</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> passes.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (55dcd00)</p>
 <h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Outcome summary</h3>
 <p>What a session did, with a button that writes it again and the methods worth keeping (<a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>). The code is <a href="../../../../../../../src/coworker/analytics/outcome.py"><code>src/coworker/analytics/outcome.py</code></a>, behind <code>/api/sessions/{id}/summary</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> passes, and so does <code>test_a_session_gets_a_summary_of_what_it_did</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (ca3db8e)</p>
 <h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The Overview refreshes itself</h3>
 <p>The Overview follows the recorded figures while it is open, without disturbing the user (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: <code>test_the_overview_follows_the_work_while_it_is_open</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> passes.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (ccc55bd)</p>
 <h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Missing figures stay apart from zero</h3>
 <p>The endpoints under <code>/api/v2/</code> give null for a figure nobody recorded, and the pages show it as a dash (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
 <p>Verify: the tests of <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan.html#TST-E">TST-E</a> pass.</p>
-<p>Status: done 2026-12-14</p>
+<p>Status: done 2026-12-14 (0ca8d73)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -170,6 +170,11 @@
 <td>0.13</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-K">QUES-K</a> is answered</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -117,9 +117,9 @@ The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
 
-The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37% (QUES-CC). This implements PRD-CI.
+The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
 
 ## DSGN-CH — The feature a session works on
 
@@ -134,11 +134,13 @@ For rule 1, only an edit made with Claude Code's own editing tools is seen. A do
 
 The folder comes last because it follows every `cd`: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.
 
-The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. Whether this order is right for the owner is QUES-CA. This implements PRD-CJ.
+The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. The order is the answer of QUES-CA. This implements PRD-CJ.
 
-## DSGN-CI — How long the rule files are
+<a id="dsgn-ci--how-long-the-rule-files-are"></a>
 
-The row gives the number of lines of `CLAUDE.md` and of `CLAUDE.local.md` in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. A file that does not exist is shown as a dash. The user's own `~/.claude/CLAUDE.md`, which every session reads, is the same for all and is not repeated on each row. The files in the folders above, which Claude Code loads too, are not counted (QUES-CH). This implements PRD-CK.
+## DSGN-CI — How long the rule file is
+
+The row gives the number of lines of `CLAUDE.local.md` in the checkout the session works in: the checkout of its spec folder, else the top of the repository its folder is in, else the folder itself. When there is none, the tile says "none". `CLAUDE.md`, the user's own `~/.claude/CLAUDE.md`, and the files in the folders above, which Claude Code loads too, are not counted: the owner looks after `CLAUDE.local.md` only (ARD-CQ). This implements PRD-CK.
 
 ## DSGN-CJ — How progress is counted
 
@@ -212,7 +214,8 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
 | `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
-| `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md`, and the folder and the address they are in |
+| `status` | What the status line showed last: the model, its effort, the cost, the lines added and removed, and when (DSGN-CX); or nothing |
+| `rules` | The number of lines of `CLAUDE.local.md`, and the folder and the address it is in |
 | `spec` | The feature's name, its stage, its counts, its documents with their lines and addresses, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
 
 Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, every program on this machine can read the last words of every session; a website cannot (DSGN-A). There is no request that acts on a session.
@@ -261,11 +264,11 @@ A browser test starts the real server on a free port with a database, a home fol
 
 ## DSGN-CQ — Files as tiles, progress as bars
 
-A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule files, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
+A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (DSGN-CR).
 
 | Kind of file | Color | Sign |
 |---|---|---|
-| `CLAUDE.md`, `CLAUDE.local.md` | yellow | shield; the local one with a mark in it |
+| `CLAUDE.local.md` | yellow | shield with a mark in it |
 | PRD, proposal | blue | target |
 | design, synthesis | lilac | pen |
 | implementation plan, monitoring plan | mint | checklist |
@@ -278,7 +281,7 @@ Each bar has one stretch for each state, as long as its share: green for done or
 
 ## DSGN-CR — The tiles open the files on the disk
 
-A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.md`, `CLAUDE.local.md`, and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
 
 A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
 
@@ -286,7 +289,7 @@ The server shows only the two rule files at the top of a checkout the board has 
 
 ## DSGN-CS — What a script ran stands apart
 
-Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the proposal of QUES-CI, built on 2026-12-14; the owner has not confirmed it. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of QUES-CI, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
 
 | A session is | When |
 |---|---|
@@ -304,7 +307,7 @@ A verdict on the Memory page, which the Overview repeats when it is bad, must sa
 
 - **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
 - **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
-- **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `coworker knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](analytics-dashboard-design-session-page.md), DSGN-G), and the notes are counted apart. Because a summary is written only on request (QUES-L), few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
+- **Session summaries.** The page said that 28 sessions have a summary, and each of these sessions said "No summary yet". The 28 rows are notes for later sessions, which `coworker knowledge summarize` wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session's row shows ([session page](analytics-dashboard-design-session-page.md), DSGN-G), and the notes are counted apart. Sessions from before 2026-12-14 have one only when it was asked for (DSGN-CY), so few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.
 - **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
 
 This implements PRD-B.
@@ -359,6 +362,45 @@ The importer stores one row for each reply in the table `replies`; added up, the
 
 Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements PRD-CX.
 
+## DSGN-CX — What the status line shows
+
+Claude Code runs the owner's status line script again and again while a session works, and hands it a JSON document with the figures of the session. The script shows them in the terminal. It also passes the document on to `~/.coworker/analytics/hooks/status_line.py`, which the installer puts there, and adds the two figures it works out itself.
+
+```
+printf '%s' "$input" | ~/.coworker/analytics/hooks/status_line.py "cost=$cost_usd" "window=$actual_ctx_window" >/dev/null 2>&1 &
+```
+
+The script is the owner's and not part of walter-worker, so the installer does not change it. The line runs in the background and prints nothing, because what the script prints is the status line. Without the line the dashboard works as before and shows none of the figures of this clause.
+
+| Figure | Where it comes from | Where it is shown |
+|---|---|---|
+| Model and effort | The JSON document | The Live page, beside the tmux place |
+| Cost | The script, which prices models other than Claude's with their own rates; else the JSON document | The Live page; the Session history and the Overview |
+| Context window | The script; else the JSON document | The share of DSGN-CG is worked out with it, for every model |
+| Lines added and removed | The JSON document | The Live page |
+
+One file per session, `~/.coworker/analytics/status/<session>.json`, holds the last figures and their time. Each drawing of the status line replaces it, and it stays after the session has ended. The page reads it every three seconds with the rest of the row. A figure that was not given is left out of the row and is never shown as zero.
+
+The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
+
+Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements PRD-H.
+
+## DSGN-CY — The summary is written when a session ends
+
+The `SessionEnd` hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs `coworker analytics summarize-session`, which writes the outcome and the offers of DSGN-G and DSGN-L. The user waits for nothing. `~/.coworker/logs/summaries.log` gets one line for each session: that it was summarised and by which model, that there was nothing to summarise, or why it failed. The line never holds text of the session.
+
+| Case | What happens |
+|---|---|
+| A session with prompts ends | It is summarised |
+| It was resumed and ends again | It is summarised again when it has new messages, and the new summary replaces the old |
+| Nobody wrote in it, or a script ran it (DSGN-CS) | Nothing is sent |
+| The key is missing, or DeepSeek fails | The stored summary stays, the log says so, and the button of DSGN-H is still there. For a killed session the end of the next one tries again, within the 48 hours |
+| The terminal was killed, so no hook ran | The end of the next session finds it and summarises it: a session of the last 48 hours whose process is gone, at most three at a time |
+
+Whether the process of a session is gone is known from the record its `SessionStart` hook made. Without that record nothing is assumed, and the session is summarised only on request. Older sessions are not summarised by themselves, because hundreds would be sent at once.
+
+What is sent is that of DSGN-G, the prompts and the first sentence of each reply, without known forms of keys and passwords. Only DeepSeek is asked. This implements the part of PRD-I that says when.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -388,3 +430,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.23 | 2026-12-14 | DSGN-CO: the median time of a tool |
 | 0.24 | 2026-12-14 | DSGN-CW: the model of a turn |
 | 0.25 | 2026-12-14 | DSGN-CO, DSGN-CW: what a subagent did counts |
+| 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
