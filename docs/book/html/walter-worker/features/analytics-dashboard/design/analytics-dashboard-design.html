@@ -406,7 +406,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>Token and cost figures are never filled, and duration only for hook-imported sessions, yet the page shows them as zero, which violates <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>. The <code>cost</code> column is an integer, so fractional dollars would be cut. Show missing figures as missing, store cost as a decimal number, and fill both from the importer?</td>
-<td>Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3). Partly settled by 2026-12-14: the importer fills them where the agent reports them, and fractions are kept (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Settled on 2026-12-14: the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>).</td>
+<td>Closed 2026-12-14: the importer fills them where the agent reports them, fractions are kept, and the pages keep missing apart from zero (<a class="id-ref" href="#DSGN-E">DSGN-E</a>). Found in the code at <code>a0f4ce0</code> and by the 2026-11-24 review (I3).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -448,7 +448,7 @@
 <tr>
 <td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended?</td>
-<td>Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>. It concerns <code>/api/overview</code>, which no page reads. The Overview of today shows calendar days, with 0 for a day without sessions.</td>
+<td>Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in <code>queries.py:139-142</code> at <code>a0f4ce0</code>, in <code>/api/overview</code>, which no page reads any more.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -483,7 +483,7 @@
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>Is the outcome summary written as bullets or as a paragraph, and in which language?</td>
-<td>One paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>).</td>
+<td>Decided: one paragraph of 100 to 200 characters (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>), in the language of the prompts (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -546,7 +546,7 @@
 <tr>
 <td id="QUES-CD"><a id="ques-cd"></a><a class="id-ref" href="#QUES-CD">QUES-CD</a></td>
 <td>How large is the context window of models other than Opus 5 and Fable 5?</td>
-<td>The status line gives the window of every model (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
+<td>Closed 2026-12-14: the status line gives the window of every model (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CX">DSGN-CX</a>). UNKNOWN only for a session without its figures; tokens are shown there (<a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CG">DSGN-CG</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -560,7 +560,7 @@
 <tr>
 <td id="QUES-CF"><a id="ques-cf"></a><a class="id-ref" href="#QUES-CF">QUES-CF</a></td>
 <td>The parts of tracker ticket 30, in the block <code>BA</code>, are not committed. Which lands first?</td>
-<td>Either; the identifiers do not clash.</td>
+<td>Closed: either; the identifiers do not clash.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -581,7 +581,7 @@
 <tr>
 <td id="QUES-CJ"><a id="ques-cj"></a><a class="id-ref" href="#QUES-CJ">QUES-CJ</a></td>
 <td>Should the Overview refresh itself, as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks?</td>
-<td>Built on 2026-12-14 as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks: once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
+<td>Closed 2026-12-14: built as <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-F">PRD-F</a> asks, once a minute (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -766,6 +766,11 @@
 <td>0.24</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#QUES-CG">QUES-CG</a>: the tokens of a sub-agent stand under its own model; <a class="id-ref" href="#QUES-CE">QUES-CE</a> closed</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>2026-12-14</td>
+<td>Open Questions: six settled ones are marked closed; five wait for the owner&#x27;s word</td>
 </tr>
 </tbody></table></div>
       </div>
