@@ -290,6 +290,15 @@ The limit of one prompt is there because another program can pass on what the us
 
 Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
 
+## DSGN-CT — What the Memory page judges
+
+A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Two of them did not (found 2026-12-14):
+
+- **Capture.** The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (`~/.coworker/memory/audit.log`). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.
+- **Handing over.** The page counted the lessons in the memory block of `~/CLAUDE.local.md` and reported 0. Nothing fills that block at session start. A new session gets its notes from `~/.coworker/memory/feature-notes/`, through the SessionStart hook ([memory platform, DSGN-E](../../../../memory-platform/design/memory-platform-design.md)). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.
+
+This implements PRD-B.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -304,3 +313,4 @@ Only the first and the last 64 KB of a transcript are read, and again only after
 | 0.8 | 2026-12-14 | DSGN-CE: the checkouts of a repository are one project |
 | 0.9 | 2026-12-14 | DSGN-CS added: sessions of scripts and trials stand apart (QUES-CI) |
 | 0.10 | 2026-12-14 | DSGN-CS: every figure under the filters leaves out what a script ran |
+| 0.11 | 2026-12-14 | DSGN-CT added: the verdicts of the Memory page |

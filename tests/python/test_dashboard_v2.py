@@ -312,8 +312,30 @@ class TestMemoryRoi:
         r = self.run(memory_home)
         assert r["inject"]["snapshot_lines"] == 0
         assert r["inject"]["export"]["entries"] == 976
-        text = " ".join(v["text"] for v in r["verdicts"] if v["tone"] == "bad")
-        assert "holds 0 lessons" in text
+        assert "CLAUDE.local.md" not in " ".join(v["text"] for v in r["verdicts"])  # sessions get notes another way
+
+    def test_only_a_session_that_never_got_through_is_lost(self, db, memory_home):
+        log = memory_home / ".coworker" / "memory" / "audit.log"
+
+        def verdict():
+            return next(v for v in self.run(memory_home)["verdicts"] if "captured" in v["text"])
+        assert verdict() == {"tone": "bad", "text": "The lessons of 1 of 2 sessions were never captured: every attempt failed."}
+        log.write_text(log.read_text() + "2026-11-26T01:00:00Z sync stop b tool=session-end lessons=1 ms=9 ok\n")
+        assert verdict()["tone"] == "good" and "1 of them after a failed attempt." in verdict()["text"]
+
+    def test_the_notes_a_new_session_is_handed(self, db, memory_home):
+        own = memory_home / ".coworker"
+        (own / "features").mkdir()
+        for name, rest in (("with", "projects: [{name: alpha}]"), ("bare", "projects: []"), ("gone", "status: archived"), ("torn", "{")):
+            (own / "features" / f"{name}.yaml").write_text(f"name: {name}\n{rest}\n")
+        notes = own / "memory" / "feature-notes"
+        notes.mkdir()
+        (notes / "with.md").write_text("<!-- MEMORY:with START -->\n## Notes\n" + "- [lesson] x\n" * 7)
+        r = self.run(memory_home)
+        assert [(f["feature"], f["notes"], f["projects"]) for f in r["inject"]["notes"]["features"]] == [("with", 5, 1), ("bare", 0, 0)]
+        assert {"tone": "good", "text": "New sessions of 1 of 2 active features are handed notes from earlier sessions."} in r["verdicts"]
+        (notes / "off").touch()
+        assert "Handing notes to new sessions is switched off." in [v["text"] for v in self.run(memory_home)["verdicts"]]
 
     def test_a_filled_block_is_counted(self, db, memory_home):
         (memory_home / "CLAUDE.local.md").write_text(

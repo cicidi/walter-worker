@@ -7,7 +7,8 @@ Each stage leaves a different trace, so each is read from where it is recorded:
 - capture   ~/.coworker/memory/audit.log (one line per capture attempt)
 - store     mem0 (read with list_entries, which records no retrieval)
 - recall    tool_calls in analytics.db (memory MCP tools, `coworker memory query`)
-- inject    the MEMORY block in ~/CLAUDE.local.md and the MEMORY.md export
+- inject    ~/.coworker/memory/feature-notes, which the SessionStart hook reads,
+            and the older MEMORY block in ~/CLAUDE.local.md
 - summaries session_summaries in analytics.db
 
 `use_count` is reported but flagged: until 2026-11-25 every dashboard view
@@ -19,7 +20,10 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
+from datetime import UTC, datetime
 from pathlib import Path
+
+import yaml
 
 from ..analytics.db import get_db
 
@@ -39,7 +43,8 @@ def _capture(memory_dir: Path) -> dict:
         return {"available": False}
     days: dict[str, dict] = {}
     reasons: Counter = Counter()
-    sessions, ok, errors, lessons, ms_total, unparsed = set(), 0, 0, 0, 0, 0
+    sessions, failed, worked = set(), set(), set()
+    ok, errors, lessons, ms_total, unparsed, last_error = 0, 0, 0, 0, 0, ""
     for line in path.read_text(errors="replace").splitlines():
         m = _AUDIT_RE.match(line.strip())
         if not m:
@@ -53,8 +58,11 @@ def _capture(memory_dir: Path) -> dict:
         ms_total += int(m["ms"])
         if m["status"] == "ok":
             ok += 1
+            worked.add(m["session"])
         else:
             errors += 1
+            failed.add(m["session"])
+            last_error = max(last_error, m["ts"])
             reason = m["reason"] or ""
             try:
                 reason = json.loads(reason) if reason else ""
@@ -65,6 +73,7 @@ def _capture(memory_dir: Path) -> dict:
     return {
         "available": True, "attempts": attempts, "ok": ok, "errors": errors,
         "error_rate": round(errors / attempts, 4) if attempts else None,
+        "failed_sessions": len(failed), "lost_sessions": len(failed - worked), "last_error": last_error or None,
         "lessons": lessons, "sessions": len(sessions), "unparsed_lines": unparsed,
         "avg_seconds": round(ms_total / attempts / 1000, 1) if attempts else None,
         "daily": sorted(days.values(), key=lambda d: d["day"]),
@@ -113,9 +122,29 @@ def _recall(conn) -> dict:
     return {"calls": row[0], "sessions": row[1], "last": row[2], "monthly": monthly, "recent": recent}
 
 
+def _feature_notes(memory_dir: Path, home: Path) -> dict:
+    """The notes the SessionStart hook gives a session of each active feature (coworker memory feature-notes)."""
+    folder, rows = memory_dir / "feature-notes", []
+    for path in sorted((home / ".coworker" / "features").glob("*.yaml")):
+        try:
+            feature = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        except (OSError, ValueError, yaml.YAMLError):
+            continue
+        if not isinstance(feature, dict) or (feature.get("status") or "active") != "active":
+            continue
+        saved = folder / f"{path.stem}.md"
+        lines = saved.read_text(encoding="utf-8", errors="replace").splitlines() if saved.is_file() else []
+        rows.append({
+            "feature": path.stem, "created": str(feature.get("created") or ""), "projects": len(feature.get("projects") or []),
+            "notes": min(5, sum(line.startswith("- [") for line in lines)),  # the hook gives five at most
+            "saved": datetime.fromtimestamp(saved.stat().st_mtime, UTC).isoformat() if saved.is_file() else None})
+    rows.sort(key=lambda r: (r["saved"] or "", r["created"]), reverse=True)
+    return {"off": (folder / "off").exists(), "features": rows, "with_notes": sum(r["notes"] > 0 for r in rows)}
+
+
 def _inject(memory_dir: Path, home: Path) -> dict:
     """What is handed to a new session without it asking."""
-    out: dict = {"snapshot_lines": None, "export": None}
+    out: dict = {"notes": _feature_notes(memory_dir, home), "snapshot_lines": None, "export": None}
     local = home / "CLAUDE.local.md"
     if local.is_file():
         inside, n = False, 0
@@ -159,17 +188,25 @@ def _verdicts(cap: dict, store: dict | None, recall: dict, inject: dict, summ: d
         v.append({"tone": "good", "text": f"{store['total']:,} lessons are stored, taken from "
                                           f"{store['source_sessions']} of {sessions} sessions."})
     if cap.get("available") and cap["attempts"]:
-        tone = "bad" if cap["error_rate"] >= 0.2 else "good"
-        v.append({"tone": tone, "text": f"{cap['errors']} of {cap['attempts']} capture attempts failed "
-                                        f"({cap['error_rate']:.0%})."})
+        # A failed attempt is tried again, so what counts is a session that never got through.
+        lost, failed = cap["lost_sessions"], cap["failed_sessions"]
+        if lost:
+            text = f"The lessons of {lost} of {cap['sessions']} sessions were never captured: every attempt failed."
+        else:
+            text = f"All {cap['sessions']} sessions whose lessons were to be captured got through"
+            text += f", {failed} of them after a failed attempt." if failed else "."
+        v.append({"tone": "bad" if lost else "good", "text": text})
     tone = "bad" if recall["sessions"] <= max(2, sessions // 20) else "good"
     last = (recall["last"] or "")[:10] or "never"
     v.append({"tone": tone, "text": f"Agents looked memory up in {recall['sessions']} of {sessions} sessions "
                                     f"({recall['calls']} lookups; most recent {last})."})
-    if inject.get("snapshot_lines") is not None:
-        n = inject["snapshot_lines"]
-        v.append({"tone": "bad" if n == 0 else "good",
-                  "text": f"The memory block injected into ~/CLAUDE.local.md holds {n} lesson{'s' * (n != 1)}."})
+    notes = inject["notes"]
+    if notes["off"]:
+        v.append({"tone": "warn", "text": "Handing notes to new sessions is switched off."})
+    elif notes["features"]:
+        n = notes["with_notes"]
+        v.append({"tone": "good" if n else "bad", "text": f"New sessions of {n} of {len(notes['features'])} active features "
+                                                          "are handed notes from earlier sessions."})
     if summ["sessions"]:
         tone = "bad" if (summ["coverage"] or 0) < 0.2 else "good"
         v.append({"tone": tone, "text": f"{summ['count']} of {summ['sessions']} sessions have a summary "

@@ -13,7 +13,8 @@ function captureSection(c) {
   return section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.",
     ledger([
       { label: "Attempts", value: fmt.n(c.attempts) },
-      { label: "Failed", value: fmt.n(c.errors), sub: fmt.pct(c.error_rate, 0) + " of attempts" },
+      { label: "Failed", value: fmt.n(c.errors), sub: c.errors ? `last on ${fmt.day(c.last_error)}` : null },
+      { label: "Never captured", value: fmt.n(c.lost_sessions), sub: "sessions where every attempt failed" },
       { label: "Lessons written", value: fmt.n(c.lessons) },
       { label: "Sessions captured", value: fmt.n(c.sessions) },
       { label: "Average time", value: c.avg_seconds == null ? "–" : c.avg_seconds + " s" },
@@ -47,7 +48,7 @@ function storeSection(s, error) {
 }
 
 function recallSection(r, sessions) {
-  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or `coworker memory query`.",
+  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or `coworker memory search`.",
     finding(r.sessions > sessions / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} sessions. The most recent was ${fmt.ago(r.last)}.`),
     r.monthly.length ? [h("h3", null, "Lookups per month"), columns(r.monthly.map((m) => ({ x: m.month, parts: [{ value: m.calls, tone: "blue" }] })), { every: 1, height: 80 })] : null,
     r.recent.length ? [h("h3", null, "Most recent lookups"), table({
@@ -63,11 +64,22 @@ function recallSection(r, sessions) {
 }
 
 function injectSection(i) {
-  const e = i.export;
-  return section("Handed to new sessions", "What a session receives without asking for it.",
-    i.snapshot_lines == null
-      ? finding("plain", "~/CLAUDE.local.md has no memory block.")
-      : finding(i.snapshot_lines ? "good" : "bad", `The memory block in ~/CLAUDE.local.md holds ${i.snapshot_lines} lesson${i.snapshot_lines === 1 ? "" : "s"}.`),
+  const e = i.export, n = i.notes;
+  const why = (f) => f.notes ? `${f.notes} note${f.notes === 1 ? "" : "s"}`
+    : !f.projects ? "none: the feature names no project to search"
+      : f.saved ? "none matched the feature" : "none saved yet: activating the feature looks them up";
+  return section("Handed to new sessions", "When a session starts in a feature, it is given up to five notes of earlier sessions without asking.",
+    n.off ? finding("warn", "Switched off by the file ~/.coworker/memory/feature-notes/off.") : null,
+    n.features.length ? table({
+      limit: 8,
+      cols: [
+        { key: "feature", label: "Feature" },
+        { key: "notes", label: "Handed over", render: why },
+        { key: "saved", label: "Looked up", render: (f) => f.saved ? fmt.ago(f.saved) : "–", width: "9.5rem" },
+      ],
+      rows: n.features,
+    }) : finding("plain", "There is no active feature."),
+    i.snapshot_lines ? finding("plain", `The memory block in ~/CLAUDE.local.md holds ${i.snapshot_lines} lines more.`) : null,
     e ? finding("plain", `The MEMORY.md export lists ${fmt.n(e.entries)} lessons (${fmt.compact(e.bytes)} bytes), written ${e.generated}. Nothing loads it into a session automatically.`)
       : finding("plain", "No MEMORY.md export exists."));
 }

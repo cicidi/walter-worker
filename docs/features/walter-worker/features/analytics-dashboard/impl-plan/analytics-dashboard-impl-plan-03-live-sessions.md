@@ -252,6 +252,16 @@ Verify: the tests of TST-DU pass.
 
 Status: done 2026-12-14
 
+## IMPL-CX — The Memory page judges what is true now
+
+Count the sessions whose lessons never got through instead of the failed attempts, and read the notes a new session is given from where the hook reads them (DSGN-CT).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DX pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -266,3 +276,4 @@ Status: done 2026-12-14
 | 0.8 | 2026-12-14 | IMPL-CT added |
 | 0.9 | 2026-12-14 | IMPL-CU added |
 | 0.10 | 2026-12-14 | IMPL-CU: the figures too |
+| 0.11 | 2026-12-14 | IMPL-CX added |

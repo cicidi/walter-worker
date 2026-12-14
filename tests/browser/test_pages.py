@@ -787,6 +787,15 @@ def test_memory_shows_its_stages_and_finds_a_lesson(page, board):
     expect(browse).to_contain_text("close the file after a read")
 
 
+def test_memory_says_what_a_new_session_is_handed(page, board):
+    features = board.home / ".coworker" / "features"
+    features.mkdir(exist_ok=True)
+    (features / "bare.yaml").write_text("name: bare\nprojects: []\n")
+    go(page, board, "memory")
+    expect(row(section(page, "handed-to-new-sessions"), "bare")).to_contain_text("names no project to search")
+    assert figure(page, "Never captured").inner_text() == "1"
+
+
 def test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero(page, board):
     board.lessons.broken = True
     go(page, board, "memory")

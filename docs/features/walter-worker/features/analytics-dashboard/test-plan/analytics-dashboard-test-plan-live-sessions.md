@@ -67,6 +67,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DW** | PRD-CJ | The last change names the feature before the folder does, also when its worktree has gone; a `spec` document has a tile and counts as a design; a reply is shown without Markdown marks | `tests/python/test_spec_progress.py` `test_the_last_change_names_the_feature_before_the_folder_does`, `test_a_single_spec_document_is_shown_and_stands_for_the_design`; `tests/browser/test_pages.py` `test_a_row_reads_well_and_names_the_work_by_its_last_change` | pass 2026-12-14 |
 | **TST-DT** | PRD-CE | A repository and the checkouts beside it are one project on the board, in the recorded sessions, and in the file tree, where each checkout keeps its folder | `tests/browser/test_pages.py` `test_the_checkouts_of_a_project_stand_in_one_group`, `test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree`; `tests/python/test_analytics_normalize.py` `test_project_from_cwd`, `test_sessions_recorded_under_the_folder_of_checkouts_join_their_project` | pass 2026-12-14 |
 | **TST-DU** | PRD-CB | What a script ran, and a trial in a temporary folder, stands apart and can be shown; a conversation, a session the user took over, and one without a mark are never set apart; the figures of the pages count the user's sessions only | `tests/python/test_scripted.py`; `tests/python/test_dashboard_v2.py` `TestWhatAScriptRan`; `tests/browser/test_pages.py` `test_what_a_script_ran_stands_apart` | pass 2026-12-14 |
+| **TST-DX** | PRD-B | A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off | `tests/python/test_dashboard_v2.py` `test_only_a_session_that_never_got_through_is_lost`, `test_the_notes_a_new_session_is_handed`; `tests/browser/test_pages.py` `test_memory_says_what_a_new_session_is_handed` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -119,3 +120,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.8 | 2026-12-14 | TST-DT added |
 | 0.9 | 2026-12-14 | TST-DU added |
 | 0.10 | 2026-12-14 | TST-DU covers the figures |
+| 0.11 | 2026-12-14 | TST-DX added |
