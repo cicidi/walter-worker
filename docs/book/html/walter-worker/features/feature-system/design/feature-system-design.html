@@ -110,11 +110,11 @@
 <p><code>COWORKER_FEATURE_GATE=off</code> turns the gate off for one session. The auto-worker and <code>coworker memory validate</code> set it, because nobody is there to answer.</p>
 <h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — The handoff</h4>
 <p>The rules are PIPE-H-L in the same part. <code>coworker handoff show</code> prints what a new session reads, <code>auto</code> writes the handoff a closed session owes, and <code>sweep</code> does so for killed sessions. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a>.</p>
-<p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With no single match nothing is written.</p>
+<p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With two or more matches nothing is written. With none, <code>auto</code> opens <code>[&lt;name&gt;] feature</code> and stores its number in the record.</p>
 <p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>.</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
 <p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a>.</p>
-<p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked.</p>
+<p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked, the repository&#x27;s other checkouts included: the work can be on their branch.</p>
 <p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -299,6 +299,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the fixed facts, one name for notes (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-H">ARD-H</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: the first handoff opens the main issue; <a class="id-ref" href="#DSGN-I">DSGN-I</a>: other checkouts (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-H">ARD-H</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

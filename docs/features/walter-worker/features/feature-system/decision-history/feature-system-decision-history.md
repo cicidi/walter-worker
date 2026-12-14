@@ -30,6 +30,8 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 
 Five new sessions were asked ten questions on 2026-12-14. None knew the people, the dependencies or every project's path, and a note search from a worktree found 6 notes where the repository had 1277.
 
+Two of the five features had no main issue, so no handoff was ever written for them. The first handoff now opens one.
+
 ### ARD-G
 
 The owner decided this on 2026-12-14 after 70 of 84 checkouts turned out to have no feature. The rules and the rejected options are in the-super-lab's spec-driven-development decision history.

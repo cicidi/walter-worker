@@ -88,7 +88,8 @@ if not in_repo:
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 if name:
-    msg = f"Session {sid}. Feature: {name} (from {local_md})."
+    msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
+           "CLAUDE.local.md of a parent folder belongs to other work.")
 elif held:
     shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
     msg = (

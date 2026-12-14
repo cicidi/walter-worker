@@ -17,6 +17,7 @@ from .config import load_feature, load_project_catalog
 LIMIT = 3000        # characters given to a session
 DECISIONS = 5
 FILES = 14
+FEW = 4
 TYPES = ("prd", "proposal", "design", "synthesis", "spec", "decision-history", "judgment-log", "impl-plan", "test-plan")
 DATE = re.compile(r"\d{4}-\d\d-\d\d")
 
@@ -56,6 +57,27 @@ def checkout(root: str) -> list[str]:
     return lines
 
 
+def other_checkouts(feature: str, root: str) -> list[str]:
+    """The repo's other worktrees with their branch: all when they are few, else those on this feature.
+
+    The work can be on a branch that this checkout does not have.
+    """
+    found, path = [], ""
+    for line in _git(root, "worktree", "list", "--porcelain").splitlines():
+        if line.startswith("worktree "):
+            path = line[9:]
+        elif line.startswith("branch ") and path not in (root, str(main_folder(root))):
+            found.append((path, line[7:].removeprefix("refs/heads/")))
+    if len(found) > FEW:
+        def on_it(path: str) -> bool:
+            try:
+                return f"<!-- FEATURE:{feature} START" in (Path(path) / "CLAUDE.local.md").read_text(encoding="utf-8")
+            except OSError:
+                return False
+        found = [f for f in found if on_it(f[0])][:FEW]
+    return [f"{path} [{branch}]" for path, branch in found]
+
+
 def project_path(name: str, root: str, catalog: dict[str, str]) -> str:
     """Where a project's code is, or "" when no place is known."""
     home = Path.home() / "project"
@@ -93,9 +115,15 @@ def documents(folder: Path) -> list[str]:
     return found + [n for n in other if n not in found and not n.startswith(("raw/", "features/"))]
 
 
+def _says_something(note: Path) -> bool:
+    """False for a file that holds only headings, dates and the empty checkpoints of `coworker state-update`."""
+    return any(line.strip() and not line.startswith(("#", "**Started", "**Status", "_Progress checkpoint"))
+               for line in note.read_text(encoding="utf-8", errors="replace").splitlines())
+
+
 def state_notes(root: str) -> list[str]:
     """The two newest notes about the state of the work, from before it was kept in the tracker."""
-    notes = [p for p in (Path(root) / "docs" / "state").glob("*.md") if p.name != "INDEX.md"]
+    notes = [p for p in (Path(root) / "docs" / "state").glob("*.md") if p.name != "INDEX.md" and _says_something(p)]
     return [str(p) for p in sorted(notes, key=lambda p: p.stat().st_mtime, reverse=True)[:2]]
 
 
@@ -124,6 +152,9 @@ def facts(feature: str, root: str) -> str:
         catalog = {}
     lines = [f"Fixed facts of the feature {feature}, read just now from git, the feature record and the documents:"]
     lines += checkout(root)
+    others = other_checkouts(feature, root)
+    if others:
+        lines.append("- Other checkouts of this repo, where work of the feature can be too: " + "; ".join(others))
     if config and config.projects:
         lines.append("- Projects: " + "; ".join(
             f"{p.name} ({p.role}) at {project_path(p.name, root, catalog) or 'a place that is not known'}"
