@@ -421,6 +421,9 @@ _SORTS = {"recent": "s.created_at DESC", "longest": "ss.duration_min DESC", "too
           "errors": "errors DESC", "cost": "ss.cost DESC"}
 
 
+MOST_SESSIONS = 10_000  # one answer holds no more; the Session history asks for all
+
+
 def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent") -> dict:
     w, p = f.where()
     conn = get_db()
@@ -435,7 +438,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
                      ORDER BY m.seq, m.id LIMIT 1) AS first_prompt
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}
             ORDER BY {_SORTS.get(sort, _SORTS['recent'])} LIMIT ? OFFSET ?""",
-                     [*p, max(1, min(limit, 200)), max(0, offset)])
+                     [*p, max(1, min(limit, MOST_SESSIONS)), max(0, offset)])
     finally:
         conn.close()
     resume = commands(rows)

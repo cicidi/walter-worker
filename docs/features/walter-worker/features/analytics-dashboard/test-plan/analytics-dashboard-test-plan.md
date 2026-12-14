@@ -27,6 +27,7 @@ TST-CA to TST-DQ, among them every browser test, are in the part [live sessions]
 | **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
 | **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-J** | PRD-C | The design names every endpoint of the code, and none that the code lacks, except those marked as planned | `tests/python/test_dashboard_spec.py` | pass 2026-12-14 |
+| **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
 
 Not covered today: the refresh of the Overview (TST-F), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (QUES-B), negative limits (QUES-D), and the missing `Host` and `Origin` checks (QUES-G, QUES-H). The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -48,7 +49,7 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | PRD-D | TST-D, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
-| PRD-G | TST-G, TST-DE |
+| PRD-G | TST-G, TST-R, TST-DE |
 | PRD-K | TST-H, TST-I |
 
 ## Change Log
@@ -61,3 +62,4 @@ Every case with a test must pass; the threshold is 100%. TST-E and TST-F have no
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added the Result column and ran the cases |
 | 0.5 | 2026-12-13 | Linked the browser tests; TST-F reworded (ARD-CH) |
 | 0.6 | 2026-12-14 | TST-H and TST-I added for PRD-K, and TST-J for the endpoints |
+| 0.7 | 2026-12-14 | TST-R added for a long history |

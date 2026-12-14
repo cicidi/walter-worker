@@ -39,6 +39,8 @@ The groups and pages of the left column are in the live part, [DSGN-CN](analytic
 
 The Overview loads once and does not refresh itself, so PRD-F is not met there (QUES-CJ). The Live page follows the sessions (DSGN-CB). The page never opens the WebSocket at `/ws`.
 
+The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column's head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.
+
 Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
 
 ### DSGN-C — Read interface
@@ -52,7 +54,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/friction` (filters), `/api/v2/friction/tool?tool=` (filters) | Overview, Insights, Tools and skills | Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls |
 | `/api/v2/adoption` (filters), `/api/v2/adoption/sessions?key=` (filters) | Overview, Insights | How often each feature of the agent is used, and the sessions that used one |
 | `/api/v2/prompts`, `/api/v2/shape`, `/api/v2/cost` (filters) | Insights | The user's prompts and corrections; the length of sessions; tokens and cost per model and day |
-| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, opening prompt, and resume command; at most 200 at once |
+| `/api/v2/sessions?limit=&offset=&sort=` (filters) | Session history | Sessions with their figures, opening prompt, and resume command; at most 10,000 at once |
 | `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
@@ -213,3 +215,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.5 | 2026-12-13 | Linked the part on live sessions; QUES-O answered; QUES-CA to QUES-CG added |
 | 0.6 | 2026-12-13 | Review fixes: pages, write actions, and login described as they are now; QUES-A, QUES-P, and QUES-R closed; QUES-CH to QUES-CJ added (ARD-N, ARD-CH) |
 | 0.7 | 2026-12-14 | DSGN-C lists the endpoints of today; port, filters, and the facts of DSGN-E corrected from the code and the database |
+| 0.8 | 2026-12-14 | DSGN-B and DSGN-C: the Session history reaches every session |

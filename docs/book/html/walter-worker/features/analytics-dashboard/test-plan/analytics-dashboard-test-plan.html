@@ -112,6 +112,13 @@
 <td><a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
+<td>With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_reaches_the_oldest_of_many_sessions</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>Not covered today: the refresh of the Overview (<a class="id-ref" href="#TST-F">TST-F</a>), read endpoints on an empty database, endpoints with path parameters in the sweep, the skill query bugs (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-B">QUES-B</a>), negative limits (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-D">QUES-D</a>), and the missing <code>Host</code> and <code>Origin</code> checks (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-G">QUES-G</a>, <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-H">QUES-H</a>). The open questions are in the <a href="../design/analytics-dashboard-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -149,7 +156,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-G">PRD-G</a></td>
-<td><a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DE">TST-DE</a></td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="#TST-R">TST-R</a>, <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-DE">TST-DE</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a></td>
@@ -191,6 +198,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> and <a class="id-ref" href="#TST-I">TST-I</a> added for <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, and <a class="id-ref" href="#TST-J">TST-J</a> for the endpoints</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-R">TST-R</a> added for a long history</td>
 </tr>
 </tbody></table></div>
       </div>

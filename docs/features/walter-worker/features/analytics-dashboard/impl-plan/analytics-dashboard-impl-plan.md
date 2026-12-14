@@ -75,6 +75,16 @@ Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_th
 
 Status: done 2026-12-14
 
+## IMPL-L — Every session in the history
+
+The Session history asks for all sessions (`MOST_SESSIONS` in `queries_v2.py`), and a table keeps its opened rows (`table` in `ui.js`) (DSGN-B).
+
+Depends on: IMPL-B, IMPL-D. Blocks: nothing.
+
+Verify: `test_the_history_reaches_the_oldest_of_many_sessions` in `tests/browser/test_pages.py` passes.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Status: done 2026-12-14
 | 0.4 | 2026-12-13 | Linked the part on live sessions; added a status line to each task |
 | 0.5 | 2026-12-13 | Dependencies on lines of their own; IMPL-D points to the browser tests |
 | 0.6 | 2026-12-14 | IMPL-E added |
+| 0.7 | 2026-12-14 | IMPL-L added |

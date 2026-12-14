@@ -488,9 +488,9 @@ export async function livePage() {
 
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
-  const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
+  const data = await api("v2/sessions", { limit: 10000, sort }, { filtered: true });
   const root = h("div", null,
-    pageHead("Session history", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
+    pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
