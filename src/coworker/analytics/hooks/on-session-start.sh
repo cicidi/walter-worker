@@ -63,8 +63,29 @@ if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"
 else:
     wt_at = project.rstrip("/") + "-worktrees/<name>"
+# A folder outside any repo that holds checkouts, such as app-worktrees with
+# the original and its feature worktrees, is a container, not a project. Asking
+# for a feature there made the agent offer one for the container itself, with a
+# worktree path of app-worktrees-worktrees.
+held = []
+if not in_repo:
+    try:
+        entries = sorted(os.scandir(cwd), key=lambda e: e.name)
+    except OSError:
+        entries = []
+    held = [e.path for e in entries
+            if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 if name:
     msg = f"Session {sid}. Feature: {name} (from {local_md})."
+elif held:
+    shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
+    msg = (
+        f"Session {sid}. {cwd} is not a project: it is a folder that holds "
+        f"the checkouts {shown}. Do not ask to create a feature for it. "
+        "Each checkout has its own CLAUDE.md, CLAUDE.local.md and feature: "
+        "read them before working in it. Editing a file in a checkout that "
+        "has no feature is refused, and the refusal says what to do."
+    )
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
@@ -78,8 +99,9 @@ else:
         f"makes a worktree at {wt_at} with its own "
         "CLAUDE.local.md, and the next session belongs in that folder. On an "
         f"existing one run coworker feature activate <name> -p {project}, "
-        f"which writes {local_md}. Tell the user to restart the session "
-        "afterwards so the new context loads."
+        f"which writes {local_md}. A new name for this same folder takes "
+        "--create as well. Until the folder has a feature, editing its files is "
+        "refused. The session does not need a restart: read the file once it is written."
     )
 
 # Where the last session stopped. Three records, each optional: the wayfinder
