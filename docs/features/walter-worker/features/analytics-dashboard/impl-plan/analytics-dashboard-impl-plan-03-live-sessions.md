@@ -210,7 +210,7 @@ Depends on: IMPL-CQ. Blocks: nothing.
 
 Verify: the tests of TST-CT and TST-DR pass, and the column is looked at in a wide and a narrow window.
 
-Status: done 2026-12-14 (PR #86)
+Status: done 2026-12-14 (PR #87)
 
 ## Change Log
 
