@@ -12,13 +12,16 @@ the one the events led to.
 
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
-that put a choice before the user, and both give the question. And a
+that put a choice before the user, and both give the question. A session whose
+reply said the work is finished, or asked to merge, commit or review it, is
+ready: what is left is the user's word (analytics/hooks/question.py). And a
 session left open with no event for two days is taken as closed: it is a
 window that was forgotten, and it is no longer listed.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
@@ -36,10 +39,13 @@ WATCHED_S = 10  # the list was asked this recently: a session that left it close
 NEW_S = 5  # a record with an event this recent is believed: the list may not hold a new session yet
 
 PROMPT_CHARS = 200  # of the user's last prompt
-REPLY_CHARS = 300  # of the paragraph Claude's last reply ends with
-OPEN = ("working", "waiting", "idle")
+TAIL_BYTES = 512 * 1024  # of a transcript, read from its end to find its last reply's size
+# Tokens a model's context holds. Measured: the percentage Claude Code's status line shows is of this.
+WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
+OPEN = ("working", "waiting", "idle")  # the states a hook records
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
+_sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
 
 
@@ -150,10 +156,68 @@ def _close(path: Path, record: dict[str, str], since: int) -> None:
         pass  # shown as closed all the same; the next request tries again
 
 
-def _closing(reply: str | None) -> str | None:
-    """The paragraph a reply from the database ends with, on one line."""
-    text = " ".join((reply or "").strip().split("\n\n")[-1].split())
-    return (text if len(text) <= REPLY_CHARS else "…" + text[1 - REPLY_CHARS:]) or None
+def _reader():
+    """The Stop hook's script that reads how a reply ends. None when the package came without its hooks."""
+    path = Path(__file__).parent.parent / "analytics" / "hooks" / "question.py"
+    if not path.is_file():
+        return None
+    spec = importlib.util.spec_from_file_location("coworker_hook_question", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+_question = _reader()
+
+
+def _ending(reply: str | None) -> dict[str, str]:
+    """What the Stop hook would have recorded of a reply from the database."""
+    if not reply or not _question:
+        return {}
+    asked, said = _question.ending(reply)
+    return {"question": asked, "reply": said, "ready": _question.ready(reply)}
+
+
+def _context(sid: str) -> dict | None:
+    """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
+
+    The share is left out for a model whose window is not known. Nothing is
+    given after the context was compacted, until the next reply.
+    """
+    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    try:
+        size = path.stat().st_size if path else 0
+        if not size:
+            return None
+        if _sizes.get(path, (None,))[0] == size:
+            return _sizes[path][1]
+        with path.open("rb") as file:
+            file.seek(max(0, size - TAIL_BYTES))
+            lines = file.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    found = None
+    for line in reversed(lines):
+        if '"usage"' not in line and '"compactMetadata"' not in line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # the first line of the tail is cut, the last one may be half written
+        if entry.get("compactMetadata"):
+            break
+        if entry.get("type") != "assistant" or entry.get("isSidechain"):
+            continue
+        message = entry.get("message") or {}
+        usage = message.get("usage") or {}
+        tokens = sum(_int(usage.get(key)) for key in
+                     ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        if tokens:
+            window = next((w for model, w in WINDOWS.items() if str(message.get("model")).startswith(model)), None)
+            found = {"tokens": tokens, "percent": min(100, tokens * 100 // window) if window else None}
+            break
+    _sizes[path] = (size, found)
+    return found
 
 
 def live_sessions(now: float | None = None) -> dict:
@@ -209,12 +273,18 @@ def live_sessions(now: float | None = None) -> dict:
             # Otherwise the last event is the latest it is known to have run.
             state, since = "ended", int(now) if watched else last
             _close(files[sid], record, since)
-        question = record.get("question") or None
-        if state == "idle" and question:
+        db = totals.get(sid, {})
+        if "ready" not in record:
+            # No Stop since the hooks that record it were installed: the database has the last reply.
+            known = _ending(db.get("last_reply"))
+            record = {**record, **known} if state == "idle" else {**record, "reply": record.get("reply") or known.get("reply")}
+        question, ready = record.get("question") or None, None
+        if state == "idle" and record.get("ready"):
+            state, ready = "ready", record["ready"]
+        elif state == "idle" and question:
             state = "waiting"  # the reply ended with a question; since is when it was asked
         elif record.get("tool") == "AskUserQuestion":
             question = record.get("detail") or None  # a choice the session has put before the user
-        db = totals.get(sid, {})
         active = db.get("duration_min")
         turn = _int(record.get("turn"))
         if state == "working" and turn:
@@ -228,10 +298,11 @@ def live_sessions(now: float | None = None) -> dict:
             "tmux": entry.get("tmux") or record.get("tmux") or None,
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
-            "question": question if state == "waiting" else None,
-            # What Claude said last: what it asks now, else how its last reply ended. A session
-            # with no Stop since the hooks were installed has that reply in the database only.
-            "reply": (question if state == "waiting" else None) or record.get("reply") or _closing(db.get("last_reply")),
+            "question": question if state in ("waiting", "ready") else None,
+            "ready_for": ready,  # merge, pr, commit, review or done
+            "context": _context(sid) if state != "ended" else None,
+            # What Claude said last: what it asks now, else how its last reply ended.
+            "reply": (question if state == "waiting" else None) or record.get("reply") or None,
             # The record has the prompt of the turn that runs; the database, the one before the last Stop.
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,

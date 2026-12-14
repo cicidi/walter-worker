@@ -439,7 +439,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
 
 
 def session_totals(ids: list[str]) -> dict[str, dict]:
-    """Project, prompts, tool calls, active minutes, last prompt and end of the last reply of the given sessions, by id."""
+    """Project, prompts, tool calls, active minutes, last prompt and last reply of the given sessions, by id."""
     if not ids:
         return {}
     conn = get_db()
@@ -449,7 +449,7 @@ def session_totals(ids: list[str]) -> dict[str, dict]:
                    (SELECT COUNT(*) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}) AS prompts,
                    (SELECT SUBSTR(m.content, 1, 1000) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
                     ORDER BY m.seq DESC LIMIT 1) AS last_prompt,
-                   (SELECT SUBSTR(m.content, -1000) FROM messages m WHERE m.session_id = s.id
+                   (SELECT m.content FROM messages m WHERE m.session_id = s.id
                       AND m.type = 'assistant' AND TRIM(m.content) != ''
                     ORDER BY m.seq DESC LIMIT 1) AS last_reply
             FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id

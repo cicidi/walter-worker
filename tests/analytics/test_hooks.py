@@ -405,13 +405,13 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
 
 
 def _ending(reply) -> list[str]:
-    """The two lines question.py prints: the question a reply ends with, if any, and what it ends with."""
+    """The first two lines question.py prints: the question a reply ends with, if any, and what it ends with."""
     proc = subprocess.run(
         ["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
         text=True, capture_output=True, timeout=30, check=True,
     )
     lines = proc.stdout.split("\n")
-    assert len(lines) == 3 and lines[2] == "", "two lines, whatever the reply holds"
+    assert len(lines) == 4 and lines[3] == "", "three lines, whatever the reply holds"
     return lines[:2]
 
 
@@ -442,7 +442,7 @@ def test_a_reply_that_reports_gives_no_question():
     assert _question("Done:\n\n- tests pass\n- lint is clean") == ""
     assert _question("") == "" and _question(None) == ""
     proc = subprocess.run(["python3", str(HOOKS / "question.py")], input="not json", text=True, capture_output=True)
-    assert (proc.returncode, proc.stdout) == (0, "\n\n")
+    assert (proc.returncode, proc.stdout) == (0, "\n\n\n")
 
 
 def test_a_reply_that_reports_gives_the_paragraph_it_ends_with():
@@ -455,6 +455,45 @@ def test_a_reply_that_reports_gives_the_paragraph_it_ends_with():
     assert _ending("Merged.\n\n> ❓ **Deploy now**") == ["> ❓ **Deploy now**"] * 2
     said = _ending("word " * 100 + "and it is done.")[1]
     assert len(said) == 300 and said.startswith("…") and said.endswith("and it is done.")
+
+
+def _ready(reply) -> str:
+    proc = subprocess.run(["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
+                          text=True, capture_output=True, timeout=30, check=True)
+    return proc.stdout.split("\n")[2]
+
+
+def test_a_reply_that_finishes_the_work_says_what_it_is_ready_for():
+    """The page shows such a session as ready: what is left is the user's word. The replies are real ones, shortened."""
+    # A question about the last step of the work.
+    assert _ready("## 🟢 已推到 PR，CI 全绿\n\n要我现在合并 PR #74 到 master 并运行升级吗？") == "merge"
+    assert _ready("🟢 整理完成。\n\n要不要我更新分支、跑测试,然后开一个 pull request?") == "pr"
+    assert _ready("文档写好了。\n\n❓ 要我把改动提交到 `feat/x` 分支吗（只提交，不推送）？") == "commit"
+    assert _ready("Fixed.\n\nWant me to run a code review?") == "review"
+    # The question is in the middle of the last paragraph.
+    assert _ready("All 🟢.\n\n❓ 要我合并 PR #13 吗？安装会更新三处的 skill。") == "merge"
+    # Any other question comes before the end of the work.
+    assert _ready("🟢 Research 已完成。\n\n❓ 先做哪个：看板，还是时间线？") == ""
+    assert _ready("计划如下。\n\n要我按这个计划改 design 文档吗？不提交、不推送。") == ""
+    # With no question, the reply itself says that the work is finished.
+    assert _ready("> `[PromptClean]` 合并\n\n## 🟢 已合并并升级完成\n\n还剩一个旧分支。") == "done"
+    assert _ready("🎉 全部上线。") == "done"
+    assert _ready("## 🟢 四个项目的 spec 已补完,等你 review") == "review"
+    for going_on in ("## 🟢 GoPro 已识别，真实导入正在跑", "🔵 已改完,正在写测试。", "🟢 没有删，相机里的内容都还在",
+                     "⏳ 还没完成。", "The port was taken.", "", None):
+        assert _ready(going_on) == "", going_on
+
+
+def test_what_the_work_is_ready_for_is_recorded_until_the_next_turn(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    payload = {"session_id": "s1", "prompt": "yes", "cwd": str(tmp_path), "tool_name": "Bash", "tool_input": {},
+               "last_assistant_message": "CI is green.\n\nShall I merge it?"}
+    for script in ("on-user-prompt.sh", "on-pre-tool.sh"):
+        _run_hook("on-stop.sh", payload, home, tmp_path)
+        assert (_live(home)["ready"], _live(home)["question"]) == ("merge", "Shall I merge it?")
+        _run_hook(script, payload, home, tmp_path)
+        assert _live(home)["ready"] == ""
 
 
 def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_path):

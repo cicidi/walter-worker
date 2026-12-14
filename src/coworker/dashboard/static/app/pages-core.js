@@ -142,11 +142,16 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 // The hook scripts record each session's state at every Claude Code event. The
 // page asks for the states every few seconds and redraws the clocks every
 // second, so a working session is seen to move without a reload. Above the
-// table the running sessions stand in one group per project: a session that
-// opens comes in with a movement, and one that closes greys and later leaves.
+// table the running sessions stand in one group per project, or in one column
+// per state: a session that opens comes in with a movement, and one that closes
+// greys and later leaves.
 
-const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", unknown: "unknown", ended: "closed" };
+const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
+const READY_FOR = { merge: " to merge", pr: " for a PR", commit: " to commit", review: " for review", done: "" };
+const COLUMNS = ["idle", "working", "waiting", "ready"]; // from left to right: the nearer to its end, the further right
+const VIEWS = [["project", "By project"], ["state", "By state"]];
+const VIEW_KEY = "coworker.sessions.view";
 const POLL_S = 3;
 const LINGER_S = 600; // a closed session stays in its group this long
 const ENTER_MS = 3000, LEAVE_MS = 400; // the lengths of the two movements in app.css
@@ -158,7 +163,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, tmux, prompt, reply, doing, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, tmux, prompt, reply, doing, context, prompts, tool_count or active_min.
 const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -195,33 +200,37 @@ function sync(parent, kids, keys, make, quiet) {
 }
 
 const liveItem = (id) => h("li", { class: "live-item" },
-  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("tmux", id)),
+  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
-    h("span", { class: "live-nums" }, "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
+    h("span", { class: "live-nums" }, liveSlot("context", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
-const liveGroup = (project) => h("section", { class: "live-project" },
-  h("h3", null, project, " ", h("span", { class: "live-count" })), h("ul", null));
+const liveGroup = (key) => h("section", { class: "live-project" },
+  h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
 
 function watchLive(root) {
   let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false;
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
-  const groups = new Map(), items = new Map(); // project → its group; project → (session id → its row)
+  const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
+  let view = "project";
+  try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
 
   const fill = (el, s, now) => {
     const field = el.dataset.live;
     if (field === "state") {
       // Rebuilt only when the state changes: redrawing it would restart the blink.
-      if (el.dataset.state !== s.state) {
+      const label = (LIVE_LABEL[s.state] || s.state) + (READY_FOR[s.ready_for] || "");
+      if (el.dataset.state !== s.state || el.dataset.label !== label) {
         const host = el.closest("tr, .live-item");
         if (el.dataset.state && host) replay(host, "is-changed");
         el.dataset.state = s.state;
+        el.dataset.label = label;
         el.className = "live live-" + s.state;
-        el.replaceChildren(h("span", { class: "live-dot", "aria-hidden": "true" }), LIVE_LABEL[s.state] || s.state, " ", h("span", { class: "live-age" }));
+        el.replaceChildren(h("span", { class: "live-label" }, h("span", { class: "live-dot", "aria-hidden": "true" }), label), " ", h("span", { class: "live-age" }));
         host?.classList.toggle("is-working", s.state === "working");
         host?.classList.toggle("is-closed", s.state === "ended");
       }
@@ -229,6 +238,12 @@ function watchLive(root) {
     } else if (field === "name") {
       if (s.name) names.set(s.id, s.name);
       el.textContent = names.get(s.id) || "session " + s.id.slice(0, 8);
+    } else if (field === "project") {
+      el.textContent = s.project || "no project";
+    } else if (field === "context") {
+      const c = s.context;
+      el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
+      el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
     } else if (field === "tmux") {
       el.textContent = s.tmux ? "tmux " + s.tmux : "";
     } else if (field === "prompt") {
@@ -265,27 +280,34 @@ function watchLive(root) {
 
   const draw = () => {
     const now = Date.now() / 1000 - ahead;
-    const byProject = new Map();
+    const byState = view === "state";
+    // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
+    const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
+    let shown = 0;
     for (const s of data.sessions) {
-      if (s.state === "ended" && !(now - s.since < LINGER_S)) continue;
-      const project = s.project || "no project";
-      byProject.set(project, [...(byProject.get(project) || []), s]);
+      if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
+      const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      grouped.set(key, [...(grouped.get(key) || []), s]);
+      shown++;
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
-    sync(board, groups, [...byProject.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
-    for (const project of items.keys()) if (!byProject.has(project)) items.delete(project);
-    for (const [project, sessions] of byProject) {
+    sync(board, groups, byState ? COLUMNS : [...grouped.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
+    for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
+    for (const [key, sessions] of grouped) {
       // Closed sessions go last; the rest go by name, so a row does not jump when its state changes.
       const called = (s) => s.name || names.get(s.id) || "";
-      sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || called(a).localeCompare(called(b)) || a.id.localeCompare(b.id));
-      if (!items.has(project)) items.set(project, new Map());
-      const group = groups.get(project);
-      sync(group.lastChild, items.get(project), sessions.map((s) => s.id), liveItem, quiet);
-      group.querySelector(".live-count").textContent = Object.keys(LIVE_SHORT)
+      // In a column the session that came to the state last stands first.
+      if (byState) sessions.sort((a, b) => (b.since || 0) - (a.since || 0) || a.id.localeCompare(b.id));
+      else sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || called(a).localeCompare(called(b)) || a.id.localeCompare(b.id));
+      if (!items.has(key)) items.set(key, new Map());
+      const group = groups.get(key);
+      sync(group.lastChild, items.get(key), sessions.map((s) => s.id), liveItem, quiet);
+      if (byState) group.dataset.column = key;
+      group.querySelector(".live-count").textContent = byState ? String(sessions.length) : Object.keys(LIVE_SHORT)
         .map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
         .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
     }
-    none.hidden = byProject.size > 0;
+    none.hidden = shown > 0;
     drawn = loaded;
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {
@@ -293,6 +315,21 @@ function watchLive(root) {
       if (s && !el.closest(".is-leaving")) fill(el, s, now);
     }
   };
+
+  const show = (key) => {
+    if (key !== view) {
+      view = key;
+      try { localStorage.setItem(VIEW_KEY, key); } catch { /* storage is off: kept until the page is left */ }
+      board.replaceChildren();
+      groups.clear();
+      items.clear();
+      drawn = false; // the same sessions in another order are no news
+    }
+    board.classList.toggle("by-state", view === "state");
+    for (const button of root.querySelectorAll(".live-views button")) button.setAttribute("aria-pressed", String(button.value === view));
+    draw();
+  };
+  for (const button of root.querySelectorAll(".live-views button")) button.addEventListener("click", () => show(button.value));
 
   const load = async () => {
     try {
@@ -307,6 +344,7 @@ function watchLive(root) {
     if (!root.isConnected) return clearInterval(timer); // the user left the page
     if (++ticks % POLL_S === 0) load(); else draw();
   }, 1000);
+  show(view);
   return load();
 }
 
@@ -315,6 +353,8 @@ export async function sessionsPage(extra) {
   const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
   const root = h("div", null,
     pageHead("Sessions", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
+    h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
+      h("button", { type: "button", value: key }, label))),
     h("div", { class: "live-board", "aria-label": "Sessions running now" }),
     h("p", { class: "note live-none", hidden: true }, "No session is running."),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>

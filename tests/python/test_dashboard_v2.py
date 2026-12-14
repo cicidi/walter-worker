@@ -491,6 +491,61 @@ def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_
     assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
 
 
+def test_a_session_whose_work_is_finished_is_ready(db, tmp_path, monkeypatch):
+    from coworker.analytics.db import get_db
+
+    now = 2_000_000_000
+    alive = {sid: {"sessionId": sid, "status": status} for sid, status in
+             (("merge", "idle"), ("done", "idle"), ("busy", "busy"), ("a", "idle"))}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    common = {"state": "idle", "since": now - 300, "last": now - 300, "cwd": "/p/alpha"}
+    _live_record(folder, "merge", **common, question="Shall I merge it?", reply="Shall I merge it?", ready="merge")
+    _live_record(folder, "done", **common, question="", reply="All deployed.", ready="done")
+    _live_record(folder, "busy", **common, question="Shall I merge it?", reply="Shall I merge it?", ready="merge")
+    # Its last Stop was before the hooks recorded this: the reply is read from the database.
+    _live_record(folder, "a", **common, question="")
+    conn = get_db()
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('a', 9, 'assistant', ?, 'x')",
+                 ("Tests pass.\n\n❓ Shall I commit it?",))
+    conn.commit()
+    conn.close()
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    got = {sid: (s["state"], s["ready_for"], s["question"], s["reply"]) for sid, s in by_id.items()}
+    assert got == {
+        "merge": ("ready", "merge", "Shall I merge it?", "Shall I merge it?"),
+        "done": ("ready", "done", None, "All deployed."),
+        "busy": ("working", None, None, "Shall I merge it?"),
+        "a": ("ready", "commit", "❓ Shall I commit it?", "❓ Shall I commit it?"),
+    }
+
+
+def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_path, monkeypatch):
+    """The status line's number: the tokens of the last reply's request, as a share of the model's window."""
+    from coworker.dashboard import live
+
+    monkeypatch.setattr(live.Path, "home", lambda: tmp_path)
+    folder = tmp_path / ".claude" / "projects" / "-p-alpha"
+    folder.mkdir(parents=True)
+
+    def reply(read, model="claude-opus-5-5", **more):
+        return {"type": "assistant", "message": {"model": model, "usage": {
+            "input_tokens": 2, "cache_read_input_tokens": read, "cache_creation_input_tokens": 1000, "output_tokens": 9}}, **more}
+
+    def context(*lines):
+        with (folder / "s1.jsonl").open("a") as file:
+            file.writelines(json.dumps(line) + "\n" for line in lines)
+        return live._context("s1")
+
+    assert live._context("s1") is None  # no transcript
+    assert context({"type": "user", "message": {"content": "x" * live.TAIL_BYTES}}) is None  # no reply yet
+    assert context(reply(100_000), reply(223_738)) == {"tokens": 224_740, "percent": 22}
+    # A subagent's reply and a message with no request behind it are not the session's context.
+    assert context(reply(5, isSidechain=True), {"type": "assistant", "message": {"usage": {"input_tokens": 0}}})["tokens"] == 224_740
+    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) is None  # compacted, no reply since
+    assert context(reply(9_000, model="some-model")) == {"tokens": 10_002, "percent": None}
+
+
 def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, tmp_path, monkeypatch):
     now = 2_000_000_000
     alive = {"a": {"sessionId": "a", "status": "waiting", "waitingFor": "input needed"},
@@ -513,9 +568,7 @@ def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, t
     again = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     assert again["a"]["prompt"] == "不对，还是失败"  # injected and empty messages are not prompts
     assert again["c"]["reply"] is None  # nothing is known of what it said
-    assert live._closing("Looked at it.\n\nAll\nfixed.\n") == "All fixed." and live._closing(None) is None
-    long = live._closing("word " * 100 + "done.")
-    assert len(long) == 300 and long.startswith("…") and long.endswith("done.")
+
 
 
 def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypatch):
@@ -601,6 +654,12 @@ def test_the_sessions_page_watches_the_live_states():
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
     assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude); }" in css
     assert 'classList.toggle("is-answered", s.state === "working")' in page
+    # Two views: one group per project, or one column per state whatever the project; the choice is kept.
+    assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
+    assert ".live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr))" in css
+    assert 'liveSlot("context", id)' in page and 'liveSlot("project", id)' in page
+    for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
+        assert f".live-{state} {{ color: var(--{color}); }}" in css
     # The page shows a question and its answers; it sends nothing to a session.
     assert "post(" not in page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves

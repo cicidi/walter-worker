@@ -160,21 +160,36 @@ th.num, td.num { text-align: right; padding-right: 0; padding-left: 0.9rem; }
 th[aria-sort] .th-btn { color: var(--clay); }
 th[aria-sort="ascending"] .th-btn::after { content: " ▲"; font-size: 0.7em; }
 th[aria-sort="descending"] .th-btn::after { content: " ▼"; font-size: 0.7em; }
-/* Live session states. The dot of a working session blinks; a waiting one blinks slowly. */
+/* Live session states, each a label in its color. The dot of a working session blinks; a waiting one blinks slowly. */
 .live { color: var(--ink-3); }
 td > [data-live] { white-space: nowrap; }
 .live-dot { display: inline-block; width: 0.55rem; height: 0.55rem; margin-right: 0.4rem; border-radius: 50%; background: var(--ink-3); }
+.live-label { display: inline-block; padding: 0 0.5rem; border: 1px solid currentColor; border-radius: 1rem; background: color-mix(in srgb, currentColor 14%, transparent); font-size: 0.84rem; font-weight: 600; white-space: nowrap; }
 .live-age { font-variant-numeric: tabular-nums; }
-.live-working { color: var(--forest); }
-.live-working .live-dot { background: var(--forest); animation: live-blink 1s ease-in-out infinite; }
+.live-working { color: var(--sky); }
+.live-working .live-dot { background: var(--sky); animation: live-blink 1s ease-in-out infinite; }
 .live-waiting { color: var(--crayon); }
 .live-waiting .live-dot { background: var(--crayon); animation: live-blink 2s ease-in-out infinite; }
-.live-idle { color: var(--sky); }
-.live-idle .live-dot { background: var(--sky); }
-tr.is-working > td { background: rgba(134, 181, 115, 0.08); }
+.live-idle { color: var(--ink-3); }
+.live-ready { color: var(--forest); }
+.live-ready .live-dot { background: var(--forest); }
+tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 @keyframes live-blink { 50% { opacity: 0.15; box-shadow: 0 0 0.5rem currentColor; } }
 /* The running sessions, one group per project, drawn with a hairline like the rest of the page. */
 .live-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
+.live-views { display: flex; width: max-content; margin: 0 0 1rem; }
+/* One column per state, whatever the project: the row then says which project it is of. */
+.live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
+@media (max-width: 70rem) { .live-board.by-state { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 40rem) { .live-board.by-state { grid-template-columns: minmax(0, 1fr); } }
+.live-board:not(.by-state) [data-live="project"] { display: none; }
+.by-state .live-project { border-top-width: 3px; }
+.by-state .live-project > h3 { text-transform: capitalize; }
+.by-state [data-column="working"] { border-top-color: var(--sky); }
+.by-state [data-column="waiting"] { border-top-color: var(--crayon); }
+.by-state [data-column="ready"] { border-top-color: var(--forest); }
+.by-state .live-item { margin: 0 0 0.6rem; padding: 0.5rem 0.6rem; border: 1px solid var(--line); }
+.by-state .live-sub { flex-wrap: wrap; row-gap: 0.1rem; }
 .live-board:empty { display: none; }
 .live-project { min-width: 0; padding-top: 0.55rem; border-top: 1px solid var(--line-strong); }
 .live-project > h3 { margin: 0 0 0.25rem; font-family: var(--serif); font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
