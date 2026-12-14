@@ -86,6 +86,7 @@ def test_the_left_column_leads_to_every_page(page, board):
 def test_the_left_column_is_drawn_as_a_tree(page, board):
     """A group looks like a folder: larger, with a band; its pages are moved in below it and hang on a line (DSGN-CN)."""
     go(page, board, "files", "Files")
+    page.wait_for_load_state("networkidle")  # the column is drawn again when the server has said what it offers
     expect(page.locator("#nav h2")).to_have_text(["Session", "Analysis", "Insight"])
     css = "(e, [part, name]) => getComputedStyle(e, part)[name]"
 

@@ -39,7 +39,7 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 The read endpoints, including one session's detail and timeline, and the WebSocket (DSGN-C).
 
-Depends on: IMPL-A. Blocks: IMPL-D.
+Depends on: IMPL-A. Blocks: IMPL-D, IMPL-E.
 
 Verify: `tests/python/test_dashboard.py` `test_no_get_route_returns_5xx`, `test_returns_200_with_null_session_for_missing_id`, `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, and `test_websocket_returns_overview_on_refresh` pass. The WebSocket test checks the `/ws` endpoint only; the page does not use it.
 
@@ -59,7 +59,7 @@ Status: done 2026-11-24 (`a0f4ce0`)
 
 The static pages with their filters, session view, and error panels (DSGN-B). The first front end was replaced later; its pages are those of DSGN-CN.
 
-Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
+Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: IMPL-E.
 
 Verify: `tests/python/test_dashboard.py` `test_the_dashboards_own_js_sends_the_header` passes; it checks that every POST in the page's script carries the header. `tests/browser/` passes (IMPL-CN).
 
@@ -73,7 +73,7 @@ Depends on: IMPL-B, IMPL-D. Blocks: nothing.
 
 Verify: `tests/python/test_resume.py` passes, and so do `test_a_session_gives_the_command_that_resumes_it` and `test_the_command_is_copied_without_a_clipboard_object` in `tests/browser/test_pages.py`.
 
-Status: done 2026-12-14
+Status: done 2026-12-14 (PR #86)
 
 ## Change Log
 
