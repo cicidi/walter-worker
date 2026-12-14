@@ -79,6 +79,32 @@ def _no_real_graph(request, monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _isolate_backup_root(tmp_path, monkeypatch):
+    """Keep snapshots out of the real ~/.coworker/backups.
+
+    snapshot() mirrors files into the user's own backup directory, and several
+    commands take one as ordinary operation — `init`, `upgrade`, `sync`, and
+    `memory init --force`. So any test that runs one deposits a real,
+    timestamped directory in the user's home: a memory-init test left one
+    behind before this existed.
+
+    Tests that assert on backups patch coworker.backup.BACKUP_ROOT or
+    coworker.backup.snapshot themselves; their patch runs after this one and
+    wins, so they are unaffected.
+    """
+    monkeypatch.setattr("coworker.backup.BACKUP_ROOT", tmp_path / "backups")
+
+
+@pytest.fixture(autouse=True)
+def _no_real_circuit_breaker(monkeypatch, tmp_path):
+    """The breaker allows three automatic skills in 24 hours. A test of the dashboard's reset button set the
+    developer's own count back to zero, twice a day through the scheduled harness check."""
+    from coworker.memory import safety
+
+    monkeypatch.setattr(safety, "_circuit_state_path", lambda: tmp_path / "breaker" / "circuit_state.json")
+
+
+@pytest.fixture(autouse=True)
 def _no_dashboard_password_from_the_shell(monkeypatch):
     """No test sees the developer's own dashboard password.
 

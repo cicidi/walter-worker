@@ -8,6 +8,16 @@ from unittest.mock import MagicMock
 from coworker.memory.train import run_training_pipeline
 
 
+@pytest.fixture(autouse=True)
+def _own_home(monkeypatch, tmp_path):
+    """The pipeline ends by writing a report under the home folder.
+
+    Every run of these tests left one in the developer's own memory folder: 85
+    reports of "0 sessions processed" by 2026-12-14.
+    """
+    monkeypatch.setenv("HOME", str(tmp_path))
+
+
 class TestTrainingPipeline:
     def test_empty_db_returns_zero(self):
         mock_mem0 = MagicMock()
