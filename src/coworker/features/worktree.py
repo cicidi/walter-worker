@@ -19,7 +19,6 @@ own CLAUDE.local.md, while paths that point at the original keep working.
 """
 from __future__ import annotations
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -113,12 +112,24 @@ def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
     if made.returncode != 0:
         raise RuntimeError(made.stderr.strip() or "git worktree add failed")
 
-    # CLAUDE.local.md is not tracked, so git does not carry it over. Start the
-    # worktree from the original's copy to keep the project notes it holds.
-    local_md = main / "CLAUDE.local.md"
-    if local_md.exists() and not (target / "CLAUDE.local.md").exists():
-        shutil.copy2(local_md, target / "CLAUDE.local.md")
+    copy_notes(target)
     return target, f"created worktree {target} on branch {branch}"
+
+
+def copy_notes(target: Path) -> None:
+    """Give a worktree the project notes of the original checkout.
+
+    CLAUDE.local.md is not tracked, so git does not carry it over. The feature
+    block stays behind: the original's feature is not the worktree's.
+    """
+    from ..templates.local_claude_md import drop_feature_blocks
+
+    main = main_checkout(target)
+    if main is None or main == Path(target).resolve():
+        return
+    source, copy = main / "CLAUDE.local.md", target / "CLAUDE.local.md"
+    if source.exists() and not copy.exists():
+        copy.write_text(drop_feature_blocks(source.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 def current_branch(path: Path) -> str | None:

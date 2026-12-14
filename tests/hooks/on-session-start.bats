@@ -252,3 +252,71 @@ _system() {
   [[ "$ctx" == *"worktree at $HOME/project/demo-worktrees/demo-<name>"* ]]
   [[ "$ctx" != *"demo-worktrees/demo-worktrees"* ]]
 }
+
+@test "a folder that only holds checkouts is not taken for a project" {
+  box="$HOME/project/demo-worktrees"
+  mkdir -p "$box/demo" "$box/demo-fix-a" "$box/notes"
+  git -C "$box/demo" init -q
+  printf 'gitdir: %s\n' "$box/demo/.git/worktrees/x" > "$box/demo-fix-a/.git"
+  _run_hook "$box"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"not a project"* ]]
+  [[ "$ctx" == *"$box/demo"* ]]
+  [[ "$ctx" == *"$box/demo-fix-a"* ]]
+  [[ "$ctx" != *"$box/notes"* ]]
+  [[ "$ctx" != *"coworker feature start"* ]]
+  [[ "$ctx" != *"demo-worktrees-worktrees"* ]]
+}
+
+@test "a plain folder with no checkouts inside is still asked for a feature" {
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"coworker feature start <name> -p $PROJ"* ]]
+}
+
+# A coworker that answers `handoff show` and records every call.
+_mock_coworker() {
+  mkdir -p "$TEST_TMP/bin"
+  cat > "$TEST_TMP/bin/coworker" <<MOCK
+#!/usr/bin/env bash
+echo "\$*" >> "$TEST_TMP/calls"
+[[ "\$1 \$2" == "handoff show" ]] && echo "LAST HANDOFF OF \$3"
+exit 0
+MOCK
+  chmod +x "$TEST_TMP/bin/coworker"
+  export PATH="$TEST_TMP/bin:$PATH"
+}
+
+@test "gives the session the handoff of its feature and its own session mark" {
+  _mock_coworker
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  ctx="$(_context)"
+  [[ "$ctx" == *"LAST HANDOFF OF demo-feature"* ]]
+  [[ "$ctx" == *"<!-- session:sess1 -->"* ]]
+  grep -q "handoff show demo-feature -p $PROJ --session sess1" "$TEST_TMP/calls"
+}
+
+@test "a folder with no feature asks for no handoff, and killed sessions are still looked for" {
+  _mock_coworker
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"LAST HANDOFF"* ]]
+  for _ in $(seq 30); do grep -q "handoff sweep" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
+  grep -q "handoff sweep" "$TEST_TMP/calls"
+  ! grep -q "handoff show" "$TEST_TMP/calls"
+}
+
+@test "gives the fixed facts before the handoff, and searches notes by the repo, not the worktree" {
+  _mock_coworker
+  sed -i 's/^exit 0/[[ "$1 $2" == "feature facts" ]] \&\& echo "FACTS OF $3"\nexit 0/' "$TEST_TMP/bin/coworker"
+  git -C "$PROJ" init -q 2>/dev/null
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$TEST_TMP/elsewhere"
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$TEST_TMP/elsewhere/CLAUDE.local.md"
+  mkdir -p "$HOME/.coworker/memory" && touch "$HOME/.coworker/memory/audit.log"
+  _run_hook "$TEST_TMP/elsewhere"
+  ctx="$(_context)"
+  [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
+  [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
+}

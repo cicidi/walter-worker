@@ -1683,7 +1683,7 @@ class TestDeprecatedInitiativeAlias:
         assert set(main.commands["initiative"].commands) == set(
             main.commands["feature"].commands
         )
-        assert len(main.commands["feature"].commands) == 8
+        assert len(main.commands["feature"].commands) == 9
 
     def test_alias_warns_on_use(self):
         result = runner.invoke(main, ["initiative", "list"])

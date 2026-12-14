@@ -40,7 +40,17 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><strong id="ARD-F"><a class="id-ref" href="#ARD-F">ARD-F</a></strong></td>
+<td><strong><a class="id-ref" href="#ARD-H">ARD-H</a></strong></td>
+<td>2026-12-14</td>
+<td>A new session is given fixed facts next to the handoff, as the-super-lab&#x27;s ARD-DD decides. Notes are kept under one name for a repository.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-G">ARD-G</a></strong></td>
+<td>2026-12-14</td>
+<td>The hooks enforce a feature before an edit, and read and write the handoff in the tracker, as the-super-lab&#x27;s ARD-DB and ARD-DC decide.</td>
+</tr>
+<tr>
+<td><strong id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></strong></td>
 <td>2026-12-07</td>
 <td>Old <code>INITIATIVE</code> markers in known <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> / <code>CLAUDE.local.md</code> files are migrated to <code>FEATURE</code> by <code>coworker upgrade</code>, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends <a class="id-ref" href="#ARD-C">ARD-C</a>.</td>
 </tr>
@@ -71,15 +81,21 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
-<h4 id="ARD-E"><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
+<h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
+<p>Five new sessions were asked ten questions on 2026-12-14. None knew the people, the dependencies or every project&#x27;s path, and a note search from a worktree found 6 notes where the repository had 1277.</p>
+<p>Two of the five features had no main issue, so no handoff was ever written for them. The first handoff now opens one.</p>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>The owner decided this on 2026-12-14 after 70 of 84 checkouts turned out to have no feature. The rules and the rejected options are in the-super-lab&#x27;s spec-driven-development decision history.</p>
+<p>Here: the gate fails open, and <code>CLAUDE.local.md</code> stays the only record of the active feature (<a class="id-ref" href="#ARD-B">ARD-B</a>).</p>
+<h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
 <p>The 2026-11-24 adversarial review of this backfill found one critical, five important, and two worth-discussing findings that touch most sections of the design and the test plan. Applying them as one coherent pass keeps each document consistent with the others at every commit. Rejected: splitting the pass into many edits of at most 10 lines and 200 characters each, which would leave the documents contradicting each other between edits. Evidence: the review report <code>raw/review/2026-11-24-spec-review-feature-system-gaps.md</code> (local, not committed).</p>
-<h4 id="ARD-D"><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
 <p>The 2026-11-24 fact pass found six places where the code falls short of the requirements (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-D">QUES-D</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-F">QUES-F</a>) and one standard mismatch (<a class="id-ref" href="../design/feature-system-design.html#QUES-E">QUES-E</a>). The spec standard&#x27;s conflict rule is to report and ask, never to pick the spec side or the code side silently. Rejected: lowering the requirements to match the code. Evidence: the design&#x27;s Open Questions, each citing the code at <code>a0f4ce0</code>.</p>
-<h4 id="ARD-A"><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
+<h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
 <p>The drafts claimed a migration command that does not exist, used digit IDs such as <code>PRD-F1</code>, and carried the old name that the code had already dropped. Rejected: keeping the old directory name, because every command, marker, and folder in the code now says &quot;feature&quot;. Evidence: the drafts in the shared checkout at <code>docs/features/walter-worker/features/initiative-system/</code>; <code>coworker feature --help</code> at <code>a0f4ce0</code>.</p>
-<h4 id="ARD-C"><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
+<h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
 <p>The rename touched the commands, the storage folder, the markers, and the documentation tree. Machines installed earlier hold records under <code>~/.coworker/initiatives/</code> and blocks with <code>INITIATIVE</code> markers. Reading them in place keeps those machines working without a one-time step the user could miss. Rejected: a forced migration on first run, which would rewrite user files without asking. Evidence: walter-worker commits <code>4a62aeb</code> and <code>4ef6e43</code>, merged in PR #12 (<code>ee8c321</code>).</p>
-<h4 id="ARD-B"><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
+<h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
 <p>The active feature is personal working state: two people on one repository may work on different features. <code>CLAUDE.local.md</code> is uncommitted and read by Claude Code at the start of each session, so it is where that state belongs. A separate marker file was rejected because it could disagree with the instruction file the AI actually reads. Evidence: walter-worker commit <code>4a62aeb</code>; the <code>FeatureManager</code> docstring at <code>a0f4ce0</code> (&quot;No global .active marker — single source of truth&quot;).</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -97,13 +113,23 @@
 <td>2026-11-24</td>
 <td>Review fixes: <a class="id-ref" href="#ARD-E">ARD-E</a> added for the size of the review-fix pass</td>
 </tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a>: the feature gate and the handoff</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#ARD-H">ARD-H</a>: the fixed facts and one name for notes</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../test-plan/feature-system-test-plan.html"><span class="label">Previous</span>Feature System — Test Plan</a><a class="next" href="../../setup-deploy/prd/setup-deploy-prd.html"><span class="label">Next</span>Setup and Deploy — PRD</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../../assets/app.js"></script>

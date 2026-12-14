@@ -11,3 +11,9 @@ doing=$(echo "$raw" | python3 "${0%/*}/record.py" before "$SEQ_FILE" "$SESSIONS/
 tool="" detail="" spec=""
 { IFS= read -r tool; IFS= read -r detail; IFS= read -r spec; } <<< "$doing" || true
 record_state tool-start "$tool" "$detail" "$spec"
+
+# The calls that change files: refused in a checkout with no feature. What it
+# prints is the reply to Claude Code (see feature_gate.py).
+if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit)$ || ( "$tool" == Bash && "$raw" == *commit* ) ]]; then
+  printf '%s' "$raw" | python3 "${0%/*}/feature_gate.py" 2>/dev/null || true
+fi

@@ -34,7 +34,7 @@ class FeatureManager:
 
     # ── CRUD ────────────────────────────────────────────────────────────
 
-    def create(self, name: str, description: str = "") -> FeatureConfig:
+    def create(self, name: str, description: str = "", docs: bool = True) -> FeatureConfig:
         if feature_exists(name):
             raise FileExistsError(f"Feature '{name}' already exists.")
         # The shared rule, and its message. This had its own copy of the
@@ -49,7 +49,8 @@ class FeatureManager:
         )
         save_feature(config)
 
-        self._scaffold_docs(name)
+        if docs:
+            self._scaffold_docs(name)
         return config
 
     def _scaffold_docs(self, name: str) -> None:
@@ -100,6 +101,8 @@ class FeatureManager:
             raise FileNotFoundError(f"Feature '{name}' not found.")
 
         actions = []
+        from .worktree import copy_notes
+        copy_notes(self.project_dir)
         self.deactivate()
 
         # Claude injects into CLAUDE.local.md; OpenCode reads the same file.

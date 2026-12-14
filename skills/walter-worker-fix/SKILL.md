@@ -63,6 +63,8 @@ directly (CLAUDE.md, Mandatory Guardrails).
 WW=$(python3 -c 'import coworker, pathlib; print(pathlib.Path(coworker.__file__).resolve().parents[2])')
 cd "$WW" && git fetch origin
 git worktree add -b fix/{short-desc} "${WW%-worktrees/*}-worktrees/{short-desc}" origin/master
+# A checkout with no feature refuses edits. `coworker feature list` shows the names.
+coworker feature activate {feature} -p "${WW%-worktrees/*}-worktrees/{short-desc}"
 # ... edit, test ...
 git add {each changed path}
 git diff --cached --stat

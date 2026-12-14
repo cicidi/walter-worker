@@ -27,6 +27,9 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
+# With a feature, it gives the latest handoff from the tracker. In the background it
+# writes the handoffs of sessions that were killed before they could.
+#
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
@@ -38,6 +41,11 @@ ensure_session "$raw"
 # working; every other start leaves it at the prompt.
 compact='"source"[[:space:]]*:[[:space:]]*"compact"'
 [[ "$raw" =~ $compact ]] || record_state start
+
+if command -v coworker >/dev/null 2>&1; then
+  mkdir -p "$HOME/.coworker/logs"
+  nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
@@ -58,13 +66,39 @@ if os.path.isfile(local_md):
         m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
     name = m.group(1) if m else None
 sid = os.environ["SID"]
+# Notes are kept under one name for a repo and all its worktrees (coworker.facts.memory_project).
+common = subprocess.run(["git", "-C", project, "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                        capture_output=True, text=True).stdout.strip()
+memory_project = os.path.basename(os.path.dirname(common) if common.endswith("/.git") else project)
 parent, base = os.path.split(project.rstrip("/"))
 if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"
 else:
     wt_at = project.rstrip("/") + "-worktrees/<name>"
+# A folder outside any repo that holds checkouts, such as app-worktrees with
+# the original and its feature worktrees, is a container, not a project. Asking
+# for a feature there made the agent offer one for the container itself, with a
+# worktree path of app-worktrees-worktrees.
+held = []
+if not in_repo:
+    try:
+        entries = sorted(os.scandir(cwd), key=lambda e: e.name)
+    except OSError:
+        entries = []
+    held = [e.path for e in entries
+            if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
 if name:
-    msg = f"Session {sid}. Feature: {name} (from {local_md})."
+    msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
+           "CLAUDE.local.md of a parent folder belongs to other work.")
+elif held:
+    shown = ", ".join(held[:12]) + (", and more" if len(held) > 12 else "")
+    msg = (
+        f"Session {sid}. {cwd} is not a project: it is a folder that holds "
+        f"the checkouts {shown}. Do not ask to create a feature for it. "
+        "Each checkout has its own CLAUDE.md, CLAUDE.local.md and feature: "
+        "read them before working in it. Editing a file in a checkout that "
+        "has no feature is refused, and the refusal says what to do."
+    )
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
@@ -78,9 +112,25 @@ else:
         f"makes a worktree at {wt_at} with its own "
         "CLAUDE.local.md, and the next session belongs in that folder. On an "
         f"existing one run coworker feature activate <name> -p {project}, "
-        f"which writes {local_md}. Tell the user to restart the session "
-        "afterwards so the new context loads."
+        f"which writes {local_md}. A new name for this same folder takes "
+        "--create as well. Until the folder has a feature, editing its files is "
+        "refused. The session does not need a restart: read the file once it is written."
     )
+
+# The fixed facts of the feature: places, people, documents, decisions (SDD
+# PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
+# seconds for the network at most, and falls back to the copy saved last time.
+if name:
+    for command, limit in ((["feature", "facts", name, "-p", project], 3100),
+                           (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
+        try:
+            shown = subprocess.run(["coworker", *command], capture_output=True, text=True, timeout=8).stdout.strip()
+        except (OSError, subprocess.TimeoutExpired):
+            shown = ""
+        if shown:
+            msg += f"\n{shown[:limit]}\n"
+    msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
+            "files and wrote none gets an automatic one when it closes.")
 
 # Where the last session stopped. Three records, each optional: the wayfinder
 # map (spec work), the local tickets (implementation), and todo.md (the rest).
@@ -137,7 +187,7 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
         " Notes from earlier sessions can be searched. Before you ask the user for "
         "background on this project, or work out again what an earlier session may "
         "have decided or fixed, run: coworker memory search \"<question>\" --project "
-        f"{os.path.basename(project)} --limit 10. If the command reports an error, "
+        f"{memory_project} --limit 10. If the command reports an error, "
         "say so; do not take it to mean there are no notes."
     )
 # The scheduled harness check. Quick checks run every half hour, tests twice a

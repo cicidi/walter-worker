@@ -43,9 +43,10 @@ A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the na
 |---|---|
 | `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `spec`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
 | `start NAME [-d] [-p DIR] [--role] [-b BRANCHES]` | The role defaults to `peer` and the branches to `main`. Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
-| `activate NAME [-p DIR]` / `deactivate [-p DIR]` | See DSGN-D. |
+| `activate NAME [-p DIR] [--create]` / `deactivate [-p DIR]` | See DSGN-D. `--create` registers a new name without making documentation folders. |
 | `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`, the format its `--help` documents; QUES-D says how it is stored today), or a reference document (`Title\|path`), or archives. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
 | `list [-p DIR] [-v]` / `show NAME [-p DIR]` | `list` prints every feature with its status and marks the one active in the project. A record file that cannot be read appears as a row whose description is `[error: ...]`, and the command still succeeds. `show` prints the record as YAML; it accepts `-p DIR` but ignores it. Neither changes a record or a project file. Both create the empty folder `~/.coworker/features/` when neither it nor the old `initiatives/` folder exists, even when the name is invalid (QUES-I). Implements PRD-G. |
+| `facts NAME [-p DIR]` | See DSGN-I. |
 | `remove NAME [-p DIR] [--force]` | See DSGN-E. |
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
@@ -59,6 +60,8 @@ Deactivating removes the block named by the first feature marker in the file and
 Text outside the markers is not kept byte for byte today, so PRD-E does not fully hold. When the file has the `<!-- FEATURE_PLACEHOLDER -->` marker, which the default template has, activation writes the block followed by a blank line, but removing a block takes away only the line break after its end marker. Each activation therefore leaves one more blank line before the block, and deactivation leaves one more after it (QUES-G). Deactivation, and activation in a file without the placeholder, also trim trailing whitespace at the end of the file.
 
 Two hand-edited marker cases are not handled (QUES-K). A start marker without its end marker is never removed, so activation adds a second block while the active-feature lookup still reports the old name. Deactivation finds a marker only when it is written with single spaces, while the active-feature lookup accepts any whitespace, so a marker can read as active yet not be removable by `deactivate`.
+
+In a worktree with no `CLAUDE.local.md`, activation first copies the original checkout's file without its feature block. The block shows `Tracker issue:` when the record has one.
 
 ### DSGN-E — Removal
 
@@ -74,6 +77,32 @@ This implements PRD-H and PRD-J. Activation and deactivation in the current proj
 ### DSGN-F — The old "initiative" name
 
 When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `coworker upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the `FEATURE` form in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `coworker initiative` group are deprecated and go after 0.2.0 (ARD-F). `coworker initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
+
+### DSGN-G — The feature gate
+
+The rules are PIPE-H-I to PIPE-H-K in the-super-lab's pipeline design part "feature context". `on-pre-tool.sh` hands each edit and each `git commit` to `feature_gate.py`. This implements PRD-K.
+
+The gate finds the checkout of the file, not of the session. It refuses when `CLAUDE.local.md` there does not hold exactly one feature block. Any error in the gate lets the call through.
+
+Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.jsonl`. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.
+
+`COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `coworker memory validate` set it, because nobody is there to answer.
+
+### DSGN-H — The handoff
+
+The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
+
+The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
+
+`redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`.
+
+### DSGN-I — The fixed facts
+
+The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N.
+
+People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
+
+A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -141,3 +170,6 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.2 | 2026-11-24 | Renamed and rewritten from the code at `a0f4ce0`; the false migration claim removed; gaps recorded as QUES-A to QUES-F (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: DSGN-D no longer claims outside text is kept; QUES-A, QUES-C, QUES-D corrected; role is free text; missing command behavior added; removal steps spelled out; QUES-G to QUES-K added (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | DSGN-F: marker migration in `coworker upgrade` and the removal point of the old-name shims (ARD-F, issue #60) |
+| 0.5 | 2026-12-14 | DSGN-G and DSGN-H: the feature gate and the handoff; `activate --create` (ARD-G) |
+| 0.6 | 2026-12-14 | DSGN-I: the fixed facts, one name for notes (ARD-H) |
+| 0.7 | 2026-12-14 | DSGN-H: the first handoff opens the main issue; DSGN-I: other checkouts (ARD-H) |
