@@ -32,7 +32,7 @@ from pathlib import Path
 import click
 
 HOOKS_MARK = "/.coworker/analytics/hooks/"
-#: Messages are stored when a reply ends, so a long turn lags by its own length.
+#: A finished reply is stored within seconds; one still missing after this long will not come.
 MAX_LAG_HOURS = 2
 TEST_TIMEOUT = 600
 
@@ -93,12 +93,34 @@ def check_hooks(home: Path) -> Result:
     return True, f"{len(ours)} hooks listed, every file is there"
 
 
+def _finished_replies(transcript: Path):
+    """When the last text of each finished reply was written. Opening a session writes to the file too, but ends no reply.
+
+    A session a script started is left out: it can have its hooks off.
+    """
+    said = None
+    with transcript.open(encoding="utf-8", errors="replace") as lines:
+        for line in lines:
+            if '"turn_duration"' not in line and '"text"' not in line:
+                continue
+            try:
+                entry = json.loads(line)
+            except ValueError:
+                continue
+            if entry.get("entrypoint") != "cli" or not entry.get("timestamp"):
+                continue
+            if entry.get("subtype") == "turn_duration" and said:
+                yield said
+                said = None
+            elif entry.get("type") == "assistant" and any(b.get("type") == "text" for b in entry["message"]["content"]):
+                said = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00"))
+
+
 def check_session_data(home: Path) -> Result:
     """Do finished replies still reach analytics.db."""
     transcripts = list((home / ".claude" / "projects").glob("*/*.jsonl"))
     if not transcripts:
         return None
-    newest = max(t.stat().st_mtime for t in transcripts)
     db = Path(os.environ.get("COWORKER_ANALYTICS_DB",
                              str(home / ".coworker" / "analytics" / "analytics.db")))
     if not db.is_file():
@@ -114,9 +136,10 @@ def check_session_data(home: Path) -> Result:
             stored = stored.replace(tzinfo=timezone.utc)
     except (sqlite3.Error, AttributeError, TypeError, ValueError):
         return False, "analytics.db holds no readable message time"
-    lag = (newest - stored.timestamp()) / 3600
+    missing = [at for t in transcripts if t.stat().st_mtime > stored.timestamp() for at in _finished_replies(t) if at > stored]
+    lag = (time.time() - min(missing).timestamp()) / 3600 if missing else 0
     if lag > MAX_LAG_HOURS:
-        return False, f"the newest transcript is {lag:.0f} hours newer than the newest stored message"
+        return False, f"no message was stored since a reply that ended {lag:.0f} hours ago"
     return True, "session messages are reaching analytics.db"
 
 

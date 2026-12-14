@@ -499,6 +499,7 @@
 </tr>
 </tbody></table></div>
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CT">PRD-CT</a>.</p>
+<p>No test touches the developer&#x27;s own files. <a href="../../../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer&#x27;s open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.</p>
 <h3 id="DSGN-CQ"><a id="dsgn-cq"></a><a class="id-ref" href="#DSGN-CQ">DSGN-CQ</a> — Files as tiles, progress as bars</h3>
 <p>A row shows the files of a session as tiles, in the way a game shows its items: each kind has a color and a sign of its own, so that it is found by its looks and not by reading. From top to bottom stand the rule file, the spec documents, the counts of decisions and questions, the bar of the tasks, and the bar of the tests. A tile gives the number of lines and opens the file itself (<a class="id-ref" href="#DSGN-CR">DSGN-CR</a>).</p>
 <div class="table-wrap"><table><thead><tr>
@@ -898,6 +899,11 @@
 <td>0.27</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-CX">DSGN-CX</a>: a resumed session keeps the cost of its earlier runs</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-CP">DSGN-CP</a>: no test touches the developer&#x27;s live records</td>
 </tr>
 <tr>
 <td>0.29</td>
