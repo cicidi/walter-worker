@@ -656,6 +656,31 @@ def test_the_file_tree_opens_down_to_a_file(page, board):
     expect(page.locator(".tree .leaf").filter(has_text="x.py")).to_contain_text("2 edits")
 
 
+def test_the_checkouts_of_a_project_stand_in_one_group(page, board):
+    """A session no import has seen yet is named by its folder; the folder of checkouts is not a project."""
+    root = board.home / "project"
+    for sid, folder in (("new-1", "shop"), ("new-2", "shop-worktrees/shop-fix"), ("new-3", "shop-worktrees")):
+        (root / folder).mkdir(parents=True, exist_ok=True)
+        board.live.put(sid, cwd=str(root / folder))
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-project h3")).to_have_count(1)
+    expect(page.locator(".live-project h3")).to_contain_text("shop")
+    expect(page.locator(".live-item")).to_have_count(3)
+
+
+def test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree(page, board):
+    """Two checkouts hold the same file; neither may take the place of the other."""
+    rows = [{"path": f"/h/project/shop-worktrees/{checkout}/src/x.py", "project": "shop", "reads": n, "writes": 0, "sessions": 1,
+             "last_touched": "2026-12-01T00:00:00.000Z"} for n, checkout in ((1, "shop"), (2, "fix-cart"))]
+    page.route("**/api/v2/files*", lambda r: r.fulfill(json={"totals": {"files": 2, "reads": 3, "writes": 0}, "rows": rows}))
+    go(page, board, "files", "Files")
+    expect(page.locator(".tree .disc-btn")).to_have_count(1)
+    page.locator(".tree .disc-btn").filter(has_text="shop").click()
+    for checkout, reads in (("shop/src", 1), ("fix-cart/src", 2)):
+        page.locator(".tree .disc-btn").filter(has_text=checkout).click()
+        expect(page.locator(".tree .leaf").filter(has_text=f"{reads} read")).to_have_count(1)
+
+
 def test_a_project_opens_its_sessions_and_filters_every_page(page, board):
     go(page, board, "projects", "Projects")
     line = row(page.locator("#main"), "oldies")

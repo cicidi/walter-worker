@@ -232,6 +232,16 @@ Verify: the tests of TST-DW pass, and on the real data a session is shown with t
 
 Status: done 2026-12-14
 
+## IMPL-CT — One project per repository
+
+Name a session's project by its repository also when it runs in `<repo>-worktrees`, rename the sessions and files recorded under that folder's name, and keep each checkout's folder in the file tree (DSGN-CE).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DT pass, and no project on the pages of the real data ends in `-worktrees`.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -243,3 +253,4 @@ Status: done 2026-12-14
 | 0.5 | 2026-12-14 | IMPL-CV added |
 | 0.6 | 2026-12-14 | IMPL-CS added |
 | 0.7 | 2026-12-14 | IMPL-CW added |
+| 0.8 | 2026-12-14 | IMPL-CT added |

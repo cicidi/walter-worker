@@ -31,6 +31,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from ..analytics.normalize import project_from_cwd
 from . import queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
@@ -362,7 +363,7 @@ def live_sessions(now: float | None = None) -> dict:
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
-            "project": db.get("project") or Path(record.get("cwd") or "").name or None,
+            "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,

@@ -7,11 +7,11 @@ record. A part that cannot be read is left out.
 """
 from __future__ import annotations
 
-import os
 import re
 import subprocess
 from pathlib import Path
 
+from .analytics.normalize import without_container
 from .config import load_feature, load_project_catalog
 
 LIMIT = 3000        # characters given to a session
@@ -180,5 +180,17 @@ def facts(feature: str, root: str) -> str:
 
 
 def memory_project(root: str) -> str:
-    """The project name notes are kept under: one name for a repo and all its worktrees."""
-    return main_folder(root).name if os.path.isdir(root) else Path(root).name
+    """The project name notes are kept under: one name for a repo, its worktrees, and the folder that holds them.
+
+    A session can end after its worktree was removed. The folder that held it
+    still names the repo; for another folder, the nearest one that is left does.
+    """
+    at = Path(root)
+    there = next(p for p in (at, *at.parents) if p.is_dir())
+    main = main_folder(there)
+    in_repo = (main / ".git").exists()
+    if not (there == at and in_repo):
+        for part in at.parts:
+            if (repo := without_container(part)) != part:
+                return repo
+    return without_container(main.name if in_repo else at.name)

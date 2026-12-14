@@ -89,7 +89,9 @@ The rules were set against 110 real replies on 2026-12-13, and the reading by se
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. "By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+
+"By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
@@ -285,3 +287,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.5 | 2026-12-14 | Read against the code: DSGN-CB, CG, CK, and CM follow it; a compaction is named, and every spec file is kept apart |
 | 0.6 | 2026-12-14 | DSGN-CC and DSGN-CD: a statement can wait for the user, and only the sentences that ask are read |
 | 0.7 | 2026-12-14 | DSGN-CH: the last change names the feature before the folder does; `spec` documents; replies without Markdown marks |
+| 0.8 | 2026-12-14 | DSGN-CE: the checkouts of a repository are one project |

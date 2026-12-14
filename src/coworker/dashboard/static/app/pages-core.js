@@ -657,7 +657,9 @@ function splitPath(path, project) {
     }
     return null;
   }
-  const at = parts.indexOf(project);
+  // The checkouts of a project can stand side by side in <project>-worktrees; each keeps its own folder in the tree.
+  const held = parts.findIndex((p) => p === project + "-worktrees" || p === project + "-worktree");
+  const at = held >= 0 ? held : parts.indexOf(project);
   return { name: project, rel: at >= 0 ? parts.slice(at + 1) : parts };
 }
 
