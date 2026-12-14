@@ -98,7 +98,7 @@
 <td><strong id="TST-J"><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/setup-deploy-prd.html#PRD-G">PRD-G</a></td>
 <td>A path claimed earlier and no longer produced is removed; a path never claimed is left alone</td>
-<td><code>test_install.bats</code> &quot;retires a path an earlier install claimed and this one does not&quot;, &quot;leaves a skill this installer never wrote alone&quot;</td>
+<td><code>test_install.bats</code> &quot;retires a path an earlier install claimed and this one does not&quot;, &quot;leaves a skill this installer never wrote alone&quot;, &quot;a claimed link that became a folder is not pruned with the folder&quot;</td>
 </tr>
 <tr>
 <td><strong id="TST-K"><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
@@ -215,6 +215,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-E">TST-E</a> covers a link whose source has moved</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a> covers a claimed link that became a folder</td>
 </tr>
 </tbody></table></div>
       </div>
