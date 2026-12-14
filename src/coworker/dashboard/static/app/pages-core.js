@@ -141,10 +141,10 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 // ── Live states ──────────────────────────────────────────────────────────────
 // The hook scripts record each session's state at every Claude Code event. The
 // page asks for the states every few seconds and redraws the clocks every
-// second, so a working session is seen to move without a reload. Above the
-// table the running sessions stand in one group per project, or in one column
+// second, so a working session is seen to move without a reload. On the Live
+// page the running sessions stand in one group per project, or in one column
 // per state: a session that opens comes in with a movement, and one that closes
-// greys and later leaves.
+// greys and later leaves. The Session history table shows the same states.
 
 const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
@@ -163,7 +163,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, project, tmux, prompt, reply, doing, context, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -199,11 +199,43 @@ function sync(parent, kids, keys, make, quiet) {
   }
 }
 
+// What the board says of a session's feature: where its spec is, how long each
+// document is, and what is decided, done and passed (analytics-dashboard DSGN-CJ).
+const DOC_LABEL = { prd: "PRD", "impl-plan": "plan", "test-plan": "tests", "decision-history": "decision log", "judgment-log": "judgment log", "monitoring-plan": "monitoring" };
+const lines = (n) => (n == null ? "–" : fmt.n(n));
+
+// A count with its bar. What carries no mark is named, not taken as undone.
+const progressBar = (label, done, total, word, ...rest) => total ? h("div", { class: "spec-bar" },
+  h("span", null, `${label} `, h("b", null, `${done}/${total}`), ` ${word}`, rest.filter(Boolean).map((r) => " · " + r)),
+  h("span", { class: "spec-track" }, h("i", { style: `width:${(100 * done) / total}%` }))) : null;
+
+function specParts(s) {
+  const p = s.spec, rules = s.rules || {};
+  const ruled = h("div", { class: "spec-line" }, "CLAUDE.md ", h("b", null, lines(rules.claude)), " · CLAUDE.local.md ", h("b", null, lines(rules.local)), " lines");
+  if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
+  if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
+  const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
+  return [
+    h("div", { class: "spec-head" },
+      p.url ? h("a", { href: p.url, title: p.path }, p.feature) : h("strong", { title: p.path }, p.feature),
+      h("span", { class: "spec-stage" }, p.stage),
+      p.stale ? h("span", { class: "spec-stale", title: "A document was changed after its page was built" }, "pages out of date") : null),
+    h("div", { class: "spec-line" }, p.documents.map((d, i) => [i ? " · " : "",
+      d.url ? h("a", { href: d.url }, DOC_LABEL[d.type] || d.type) : DOC_LABEL[d.type] || d.type, " ", h("b", null, lines(d.lines))]), " lines"),
+    h("div", { class: "spec-line" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions",
+      q.total ? [" · questions: ", h("b", null, fmt.n(q.answered)), " confirmed, ", h("b", null, fmt.n(q.total - q.answered)), " not confirmed",
+        q.blocking ? [", ", h("b", { class: "spec-blocking" }, `${q.blocking} blocking`)] : null] : " · no open questions listed"),
+    progressBar("tasks", t.done, t.total, "done", t.doing && `${t.doing} in progress`, t.unmarked && `${t.unmarked} without a mark`),
+    progressBar("tests", c.passed, c.total, "passed", c.failed && `${c.failed} failed`, c.unmarked && `${c.unmarked} without a result`),
+    ruled].filter(Boolean);
+}
+
 const liveItem = (id) => h("li", { class: "live-item" },
   h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
+  h("div", { class: "live-spec", "data-live": "spec", "data-sid": id }),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
     h("span", { class: "live-nums" }, liveSlot("context", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
@@ -244,6 +276,12 @@ function watchLive(root) {
       const c = s.context;
       el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
       el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
+    } else if (field === "spec") {
+      // Rebuilt only when something in it changes, so a link is not pulled away under the pointer.
+      const sign = JSON.stringify([s.spec, s.rules]);
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
       el.textContent = s.tmux ? "tmux " + s.tmux : "";
     } else if (field === "prompt") {
@@ -278,8 +316,7 @@ function watchLive(root) {
     }
   };
 
-  const draw = () => {
-    const now = Date.now() / 1000 - ahead;
+  const drawBoard = (now) => {
     const byState = view === "state";
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
@@ -309,6 +346,11 @@ function watchLive(root) {
     }
     none.hidden = shown > 0;
     drawn = loaded;
+  };
+
+  const draw = () => {
+    const now = Date.now() / 1000 - ahead;
+    if (board) drawBoard(now); // the Session history page has the table only
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {
       const s = byId.get(el.dataset.sid);
@@ -325,7 +367,7 @@ function watchLive(root) {
       items.clear();
       drawn = false; // the same sessions in another order are no news
     }
-    board.classList.toggle("by-state", view === "state");
+    board?.classList.toggle("by-state", view === "state");
     for (const button of root.querySelectorAll(".live-views button")) button.setAttribute("aria-pressed", String(button.value === view));
     draw();
   };
@@ -348,15 +390,22 @@ function watchLive(root) {
   return load();
 }
 
+export async function livePage() {
+  const root = h("div", { class: "live-page" },
+    pageHead("Live", "The sessions running now, with the feature each one works on."),
+    h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
+      h("button", { type: "button", value: key }, label))),
+    h("div", { class: "live-board", "aria-label": "Sessions running now" }),
+    h("p", { class: "note live-none", hidden: true }, "No session is running."));
+  await watchLive(root);
+  return root;
+}
+
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
   const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
   const root = h("div", null,
-    pageHead("Sessions", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
-    h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
-      h("button", { type: "button", value: key }, label))),
-    h("div", { class: "live-board", "aria-label": "Sessions running now" }),
-    h("p", { class: "note live-none", hidden: true }, "No session is running."),
+    pageHead("Session history", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
@@ -402,7 +451,8 @@ export async function toolsPage() {
   const d = await api("v2/tools", {}, { filtered: true });
   const groups = {};
   for (const t of d.tools) (groups[t.family] ||= []).push(t);
-  const names = Object.keys(groups).sort((a, b) => (a === "Built-in" ? -1 : b === "Built-in" ? 1 : groups[b].reduce((s, t) => s + t.calls, 0) - groups[a].reduce((s, t) => s + t.calls, 0)));
+  const callsOf = (name) => groups[name].reduce((sum, t) => sum + t.calls, 0);
+  const servers = Object.keys(groups).filter((n) => n !== "Built-in").sort((a, b) => callsOf(b) - callsOf(a));
   const maxCalls = Math.max(...d.tools.map((t) => t.calls), 1);
   const toolTable = (rows) => table({
     cols: [
@@ -411,27 +461,29 @@ export async function toolsPage() {
       { key: "sessions", label: "Sessions", num: true, render: (t) => fmt.n(t.sessions) },
       { key: "rate", label: "Failure rate", num: true, title: "Failures divided by calls with a known outcome", render: (t) => (t.known ? fmt.pct(t.rate) : null) },
       { key: "avg_ms", label: "Average time", num: true, render: (t) => fmt.ms(t.avg_ms) },
-      { key: "last_used", label: "Last used", render: (t) => fmt.ago(t.last_used) },
+      { key: "last_used", label: "Last used", render: (t) => h("span", { title: fmt.date(t.last_used) }, fmt.ago(t.last_used)) },
     ],
     rows, expand: toolDetail,
   });
   return h("div", null,
-    pageHead("Tools and skills", `${fmt.n(d.tools.length)} different tools were called, in ${names.length} groups.`),
-    names.map((n) => {
-      const calls = groups[n].reduce((s, t) => s + t.calls, 0);
-      return disclosure(h("span", null, strong(n), ` ${groups[n].length} tools, ${fmt.n(calls)} calls`), () => toolTable(groups[n]), { open: n === "Built-in" });
-    }),
-    section("Skills", "Loaded through the Skill tool. A skill that is never loaded is not earning its place.",
+    pageHead("Tools and skills", `${fmt.n(d.skills.length)} skills were used, and ${fmt.n(d.tools.length)} different tools were called.`),
+    section("Skills", "Loaded by the agent through the Skill tool, or typed by you as /name. A skill that is never used is not earning its place.",
       table({
         limit: 25,
         cols: [
           { key: "skill", label: "Skill" },
-          { key: "calls", label: "Loads", num: true, render: (s) => fmt.n(s.calls) },
+          { key: "calls", label: "Uses", num: true, render: (s) => fmt.n(s.calls) },
+          { key: "typed", label: "Typed by you", num: true, render: (s) => fmt.n(s.typed) },
+          { key: "loaded", label: "Loaded by the agent", num: true, render: (s) => fmt.n(s.loaded) },
           { key: "sessions", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions) },
-          { key: "last_used", label: "Last used", render: (s) => fmt.ago(s.last_used) },
+          { key: "last_used", label: "Last used", render: (s) => h("span", { title: fmt.date(s.last_used) }, fmt.ago(s.last_used)) },
         ],
         rows: d.skills,
-      })));
+      }),
+      note("What a subagent loads is not recorded and not counted here.")),
+    servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
+      servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
+    groups["Built-in"] ? section("Tools", `${groups["Built-in"].length} built-in tools, ${fmt.n(callsOf("Built-in"))} calls.`, toolTable(groups["Built-in"])) : null);
 }
 
 // ── Files (project → folder → file) ──────────────────────────────────────────

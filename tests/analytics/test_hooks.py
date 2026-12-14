@@ -524,6 +524,27 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
     assert _live(home)["reply"] == "It is done = now."
 
 
+def test_the_live_state_keeps_the_spec_written_last(tmp_path):
+    """The page names the feature a session works on by the spec document it wrote last."""
+    home = tmp_path / "home"
+    home.mkdir()
+    spec = "/p/repo/docs/features/shop/features/login"
+
+    def call(tool, path):
+        _run_hook("on-pre-tool.sh", {"session_id": "s1", "cwd": str(tmp_path), "tool_name": tool, "tool_use_id": "t",
+                                     "tool_input": {"file_path": path}}, home, tmp_path)
+        return _live(home)
+
+    assert call("Read", spec + "/prd/login-prd.md")["spec"] == ""  # reading is not working on it
+    record = call("Edit", spec + "/design/login-design.md")
+    assert record["spec"] == spec and (record["tool"], record["detail"]) == ("Edit", "login-design.md")
+    assert call("Write", "/p/repo/src/a.py")["spec"] == spec  # code for it; the feature stays
+    assert call("Write", spec + "/raw/notes.md")["spec"] == spec
+    _run_hook("on-stop.sh", {"session_id": "s1", "cwd": str(tmp_path), "last_assistant_message": "Done."}, home, tmp_path)
+    assert _live(home)["spec"] == spec
+    assert call("Write", "/p/repo/docs/features/cart/prd/cart-prd.md")["spec"] == "/p/repo/docs/features/cart"
+
+
 def test_the_live_state_keeps_the_last_prompt(tmp_path):
     """The page shows what the user last asked of each session, on one line."""
     home = tmp_path / "home"

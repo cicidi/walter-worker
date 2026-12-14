@@ -1,21 +1,23 @@
 // Shell: navigation, the global filter bar, routing and data access.
 import { h, empty } from "./ui.js";
-import { overview, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
+import { overview, livePage, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
 
+// In the order of the left column. Pages of one group stand under its name.
 const PAGES = [
   { path: "", label: "Overview", render: overview, filtered: true },
-  { path: "sessions", label: "Sessions", render: sessionsPage, filtered: true },
-  { path: "insights", label: "Insights", render: insightsPage, filtered: true },
-  { path: "memory", label: "Memory", render: memoryPage, filtered: false },
-  { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true },
-  { path: "files", label: "Files", render: filesPage, filtered: true },
-  { path: "projects", label: "Projects", render: projectsPage, filtered: true },
-  { path: "rules", label: "Rules", render: rulesPage, filtered: false },
-  { path: "evolution", label: "Evolution", render: evolutionPage, filtered: false },
-  { path: "health", label: "Data health", render: healthPage, filtered: false },
+  { path: "live", label: "Live", render: livePage, filtered: false, group: "Session" },
+  { path: "sessions", label: "Session history", render: sessionsPage, filtered: true, group: "Session" },
+  { path: "memory", label: "Memory", render: memoryPage, filtered: false, group: "Analysis" },
+  { path: "tools", label: "Tools and skills", render: toolsPage, filtered: true, group: "Analysis" },
+  { path: "files", label: "Files", render: filesPage, filtered: true, group: "Analysis" },
+  { path: "projects", label: "Projects", render: projectsPage, filtered: true, group: "Analysis" },
+  { path: "rules", label: "Rules", render: rulesPage, filtered: false, group: "Analysis" },
+  { path: "health", label: "Data health", render: healthPage, filtered: false, group: "Analysis" },
+  { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
+  { path: "evolution", label: "Evolution", render: evolutionPage, filtered: false, group: "Insight" },
 ];
 const RANGES = [[0, "All time"], [7, "7 days"], [30, "30 days"], [90, "90 days"]];
 const FILTER_KEYS = ["ide", "model", "project", "days"];
@@ -116,9 +118,11 @@ function drawNav(current) {
   nav.replaceChildren(
     h("a", { class: "up", href: "/" }, "← Home"),
     h("a", { class: "brand", href: href("") }, h("span", { class: "brand-mark", "aria-hidden": "true" }), "Coworker"),
-    h("ul", null, PAGES.map((p) =>
-      h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label))),
-      site?.specs ? h("li", null, h("a", { href: site.specs }, "Specs")) : null));
+    ...[...new Set(PAGES.map((p) => p.group))].map((group) => h("div", { class: "nav-group" },
+      group ? h("h2", null, group) : null,
+      h("ul", null, PAGES.filter((p) => p.group === group).map((p) =>
+        h("li", null, h("a", { href: href(p.path), "aria-current": p === current ? "page" : null }, p.label)))))),
+    site?.specs ? h("div", { class: "nav-group nav-last" }, h("ul", null, h("li", null, h("a", { href: site.specs }, "Spec")))) : "");
   if (site === null) {
     site = {};
     api("v2/site").then((s) => { site = s; drawNav(navPage); }, () => {});

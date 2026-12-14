@@ -29,8 +29,9 @@ import subprocess
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
-from . import queries_v2
+from . import queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -46,6 +47,7 @@ OPEN = ("working", "waiting", "idle")  # the states a hook records
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
 _sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
+checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
 
 
@@ -220,6 +222,29 @@ def _context(sid: str) -> dict | None:
     return found
 
 
+def _checkout_name(checkout: Path) -> str:
+    """The name a checkout has in the address of its spec pages: its folder's, with the one above it when two share it."""
+    for name in (checkout.name, f"{checkout.parent.name}-{checkout.name}"):
+        if checkouts.setdefault(name, checkout) == checkout:
+            return name
+    return ""
+
+
+def _work(edited: str | None, cwd: str | None) -> dict:
+    """The feature a session works on, with the addresses of its pages, and the length of its rule files."""
+    try:
+        spec, rules, checkout = spec_progress.of_session(edited, cwd)
+    except OSError:
+        return {"spec": None, "rules": {}}  # a document was removed while it was being read
+    if spec and spec.get("documents"):
+        name = _checkout_name(checkout)
+        documents = [{"type": d["type"], "lines": d["lines"],
+                      "url": f"/checkouts/{quote(name)}/{quote(d['page'])}" if name and d["page"] else None}
+                     for d in spec["documents"]]
+        spec = {**spec, "documents": documents, "url": next((d["url"] for d in documents if d["url"]), None)}
+    return {"spec": spec, "rules": rules}
+
+
 def live_sessions(now: float | None = None) -> dict:
     """Every session that had an event in the last two days: its state and its totals so far.
 
@@ -254,6 +279,8 @@ def live_sessions(now: float | None = None) -> dict:
         if not started or now - started <= RECENT_S:
             records[sid] = {"state": STATUS.get(entry.get("status"), "unknown"), "cwd": entry.get("cwd") or ""}
     totals = queries_v2.session_totals(list(records))
+    # The record has the spec written to since the hooks that keep it were installed; the database, the one before.
+    edited = queries_v2.edited_specs([sid for sid, r in records.items() if not r.get("spec")])
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -311,5 +338,6 @@ def live_sessions(now: float | None = None) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")),
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")),
             "active_min": active,
+            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
         })
     return {"now": now, "sessions": sessions}

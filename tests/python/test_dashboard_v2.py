@@ -9,6 +9,7 @@ as using it.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
@@ -291,6 +292,31 @@ def test_memory_routes_use_the_injected_store(db, memory_home, monkeypatch):
     assert client.get("/api/v2/memories?q=retries").json()["total"] == 1
 
 
+def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
+    monkeypatch.setattr(v2, "_installed_skills", lambda: {"feature"})
+    conn = db()
+    typed = "<command-message>{0}</command-message>\n<command-name>/{0}</command-name>"
+    conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?,?,?,?,?)", [
+        ("a", 11, "user", typed.format("feature"), "2026-12-01T00:00:01Z"),  # installed, never loaded by the agent
+        ("a", 12, "user", typed.format("commit"), "2026-12-01T00:00:02Z"),
+        ("c", 12, "user", typed.format("commit"), "2026-12-01T00:00:02Z"),  # the same one, in the resumed session
+        ("a", 13, "user", typed.format("plug:in"), "2026-12-01T00:00:03Z"),
+        ("a", 14, "user", typed.format("clear"), "2026-12-01T00:00:04Z"),  # Claude Code's own command
+        ("a", 15, "user", "What does <command-name>/commit</command-name> do?", "2026-12-01T00:00:05Z")])
+    conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, seq_before, ts) VALUES (?,?,?,?,?,?)", [
+        ("a", "s1", "Skill", '{"skill": "commit"}', 20, "2026-12-03T00:00:00Z"),
+        ("c", "s1", "Skill", '{"skill": "commit"}', 20, "2026-12-03T00:00:00Z"),  # the resumed session's copy
+        ("b", "s2", "Skill", '{"name": "commit"}', 20, "2026-12-02T00:00:00Z")])
+    conn.commit()
+    conn.close()
+    skills = {s.pop("skill"): s for s in v2.tools(Filters())["skills"]}
+    assert skills["commit"] == {"calls": 3, "loaded": 2, "typed": 1, "sessions": 2, "last_used": "2026-12-03T00:00:00Z"}
+    assert skills["feature"]["typed"] == 1 and skills["plug:in"]["typed"] == 1
+    assert set(skills) == {"commit", "feature", "plug:in"}
+    # The filters narrow what is counted, not what is known to be a skill.
+    assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
 class TestPageFiles:
     static = resource_files("coworker.dashboard") / "static"
 
@@ -301,12 +327,24 @@ class TestPageFiles:
         html = (self.static / "dashboard" / "index.html").read_text()
         assert 'type="module" src="/app/main.js' in html and "/app.css" in html
 
-    def test_sessions_is_the_second_page_in_the_navigation(self):
+    def test_the_navigation_groups_the_pages(self):
         main = (self.static / "app" / "main.js").read_text()
-        pages = main[main.index("const PAGES = ["):main.index("];", main.index("const PAGES = ["))]
-        labels = [part.split('"')[0] for part in pages.split('label: "')[1:]]
-        assert labels[:2] == ["Overview", "Sessions"]
-        assert (self.static / "app.css").is_file()
+        pages = main[main.index("const PAGES = ["):main.index("\n];", main.index("const PAGES = ["))]
+        rows = re.findall(r'path: "(\w*)", label: "([^"]+)".*?(?:group: "(\w+)")? }', pages)
+        groups = {}
+        for path, label, group in rows:
+            groups.setdefault(group, []).append(label)
+        assert list(groups.items()) == [
+            ("", ["Overview"]), ("Session", ["Live", "Session history"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Data health"]),
+            ("Insight", ["Insights", "Evolution"])]
+        paths = {label: path for path, label, _ in rows}
+        assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
+        assert main.index('href: site.specs }, "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
+
+    def test_a_figure_keeps_its_distance_from_the_next_column(self):
+        # 16 sessions, last used "5 mo ago", read as "165 mo ago" when the two touched.
+        assert "td.num + td:not(.num) { padding-left: 1.8rem; }" in (self.static / "app.css").read_text()
 
     def test_a_long_model_id_cannot_widen_the_session_tables(self):
         # A router-wrapped model id is one unbreakable word of 68 characters.
@@ -332,7 +370,6 @@ class TestPageFiles:
         assert "table.is-resized { table-layout: fixed; }" in css and ".col-grip {" in css
 
     def test_every_import_resolves(self):
-        import re
         src = self.sources()
         for name, text in src.items():
             for target in re.findall(r'from "\./([\w\-]+\.js)"', text):
@@ -632,6 +669,36 @@ def test_the_running_list_is_asked_once_for_several_pages(monkeypatch):
     assert live.running(1003.0) == ({"a": {}}, True) and len(asked) == 2
 
 
+def test_a_live_session_names_its_feature(db, tmp_path, monkeypatch):
+    """The spec in the state record, written since the last Stop, comes before the one the database knows."""
+    now = 1_000_000
+    live, folder = _live_folder(tmp_path, monkeypatch)
+    monkeypatch.setattr(live, "checkouts", {})
+    for feature in ("old", "new"):
+        path = tmp_path / "repo/docs/features" / feature / "design"
+        path.mkdir(parents=True)
+        (path / f"{feature}-design.md").write_text("# Design\n", encoding="utf-8")
+    (tmp_path / "repo/CLAUDE.md").write_text("one\ntwo\n", encoding="utf-8")
+    base = f"{tmp_path}/repo/docs/features"
+    conn = db()
+    conn.executemany("INSERT INTO file_ops (session_id, call_id, op, path, seq, ts) VALUES (?,?,?,?,?,?)", [
+        ("a", "e1", "edit", f"{base}/old/design/old-design.md", 31, "2026-12-01T00:00:01Z"),
+        ("a", "e2", "read", f"{base}/new/design/new-design.md", 32, "2026-12-01T00:00:02Z"),  # only read
+        ("a", "e3", "write", f"{base}/new/raw/notes.md", 33, "2026-12-01T00:00:03Z")])  # no spec document
+    conn.commit()
+    conn.close()
+    _live_record(folder, "a", state="idle", since=now - 9, last=now - 9, cwd="/p/alpha")
+    _live_record(folder, "c", state="idle", since=now - 9, last=now - 9, cwd="/p/alpha")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert (by_id["a"]["spec"]["feature"], by_id["a"]["spec"]["stage"]) == ("old", "design")
+    assert by_id["a"]["rules"] == {"claude": 2, "local": None}
+    assert by_id["c"]["spec"] is None
+    _live_record(folder, "a", state="working", since=now - 9, last=now - 9, cwd="/p/alpha", spec=f"{base}/new")
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert by_id["a"]["spec"]["feature"] == "new"
+
+
 def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatch):
     from coworker.dashboard import live
 
@@ -657,6 +724,7 @@ def test_the_sessions_page_watches_the_live_states():
     # Two views: one group per project, or one column per state whatever the project; the choice is kept.
     assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
     assert ".live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr))" in css
+    assert '"data-live": "spec"' in page  # the feature, its spec's counts, and the rule files' lengths
     assert 'liveSlot("context", id)' in page and 'liveSlot("project", id)' in page
     for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
         assert f".live-{state} {{ color: var(--{color}); }}" in css

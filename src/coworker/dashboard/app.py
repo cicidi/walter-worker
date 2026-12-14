@@ -11,11 +11,13 @@ from pathlib import Path
 from importlib.resources import files as resource_files
 
 
-from fastapi import Depends, FastAPI, Header, WebSocket, HTTPException
+from fastapi import Depends, FastAPI, Header, Request, WebSocket, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import live, queries, queries_memory_roi, queries_v2
+from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
 
@@ -793,6 +795,30 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
                                       check_dir=False), name="specs")
     # A mount answers only below its path; the bare address goes to its home page.
     target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
+
+
+CHECKOUTS_URL = "/checkouts"
+
+
+@app.get(CHECKOUTS_URL + "/{name}/{path:path}", include_in_schema=False)
+async def checkout_page(name: str, path: str, request: Request):
+    """A spec page of the checkout a session works in (DSGN-CK).
+
+    Only a checkout the board has named is served, and of it only the folder
+    of built pages. After a restart the board has named none yet, so it is
+    asked once.
+    """
+    if name not in live.checkouts:
+        await run_in_threadpool(live.live_sessions)
+    checkout = live.checkouts.get(name)
+    folder = checkout / PAGES if checkout else None
+    if not folder or not folder.is_dir():
+        raise HTTPException(status_code=404)
+    response = await StaticFiles(directory=str(folder), html=True).get_response(path or ".", request.scope)
+    if isinstance(response, FileResponse) and response.status_code == 200 and response.media_type == "text/html":
+        page = Path(response.path).read_text(encoding="utf-8", errors="replace")
+        return HTMLResponse(with_site_bar(page, name), headers={"Cache-Control": "no-cache"})
+    return response
 
 
 mount_specs(app, web_dir())

@@ -15,8 +15,10 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 
 from ..analytics.db import get_db
+from .spec_progress import spec_folder
 
 MODEL_SQL = """COALESCE(NULLIF(CASE WHEN s.model LIKE '{%}' THEN json_extract(s.model, '$.id')
                                     ELSE s.model END, ''), 'unknown')"""
@@ -459,6 +461,21 @@ def session_totals(ids: list[str]) -> dict[str, dict]:
         conn.close()
 
 
+def edited_specs(ids: list[str]) -> dict[str, str]:
+    """The spec document each of the given sessions wrote to last, by session id."""
+    if not ids:
+        return {}
+    conn = get_db()
+    try:
+        rows = _rows(conn, f"""
+            SELECT session_id, path FROM file_ops
+            WHERE session_id IN ({",".join("?" * len(ids))}) AND op IN ('write', 'edit')
+              AND path LIKE '%/docs/features/%.md' ORDER BY ts, id""", ids)
+    finally:
+        conn.close()
+    return {r["session_id"]: r["path"] for r in rows if spec_folder(r["path"])}
+
+
 # ── Tools ────────────────────────────────────────────────────────────────────
 
 def _family(tool: str) -> str:
@@ -471,6 +488,57 @@ def _family(tool: str) -> str:
     if tool.startswith(("github_", "memory-graph_")):
         return "MCP: " + tool.split("_", 1)[0]
     return "Built-in"
+
+
+_COMMAND = re.compile(r"\s*(?:<command-message>.*?</command-message>\s*)?<command-name>/?([^<\s]+)", re.S)
+
+
+def _installed_skills() -> set[str]:
+    try:
+        return {p.name for p in (Path.home() / ".claude" / "skills").iterdir() if p.is_dir()}
+    except OSError:
+        return set()
+
+
+def _skills(conn, where: str, params: list) -> list[dict]:
+    """How often each skill was used: loaded by the agent through the Skill tool, or typed by the user as /name.
+
+    A typed skill makes no tool call, so the two are added. A command counts
+    as a skill when it is installed as one, was loaded through the tool at
+    some time, or belongs to a plugin; /clear and /model are none of these. A
+    resumed session holds a copy of what came before, so a call or a command
+    seen in two sessions counts once.
+    """
+    loads = _rows(conn, f"""
+        SELECT COALESCE(json_extract(tc.args, '$.skill'), json_extract(tc.args, '$.name')) AS skill,
+               COALESCE(NULLIF(tc.call_id, ''), 'row ' || tc.id) AS use, tc.session_id, tc.ts
+        FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
+        WHERE tc.tool = 'Skill' AND json_valid(tc.args) AND {where} ORDER BY tc.id""", params)
+    ever = {r["skill"] for r in _rows(conn, """
+        SELECT DISTINCT COALESCE(json_extract(args, '$.skill'), json_extract(args, '$.name')) AS skill
+        FROM tool_calls WHERE tool = 'Skill' AND json_valid(args)""")}
+    known = ever | _installed_skills()
+    typed = []
+    for r in _rows(conn, f"""
+            SELECT m.content, m.session_id, m.ts FROM messages m JOIN sessions s ON s.id = m.session_id
+            WHERE m.type = 'user' AND m.content LIKE '%<command-name>%' AND {where} ORDER BY m.seq""", params):
+        found = _COMMAND.match(r["content"])
+        if found and (found[1] in known or ":" in found[1]):
+            typed.append({"skill": found[1], "use": (found[1], r["ts"]), "session_id": r["session_id"], "ts": r["ts"]})
+    skills: dict[str, dict] = {}
+    seen = set()
+    for kind, uses in (("loaded", loads), ("typed", typed)):
+        for use in uses:
+            if not use["skill"] or use["use"] in seen:
+                continue
+            seen.add(use["use"])
+            s = skills.setdefault(use["skill"], {"skill": use["skill"], "loaded": 0, "typed": 0, "in": set(), "last_used": ""})
+            s[kind] += 1
+            s["in"].add(use["session_id"])
+            s["last_used"] = max(s["last_used"], use["ts"] or "")
+    rows = [{"skill": s["skill"], "calls": s["loaded"] + s["typed"], "loaded": s["loaded"], "typed": s["typed"],
+             "sessions": len(s["in"]), "last_used": s["last_used"] or None} for s in skills.values()]
+    return sorted(rows, key=lambda r: (-r["calls"], r["skill"]))
 
 
 def tools(f: Filters) -> dict:
@@ -487,12 +555,7 @@ def tools(f: Filters) -> dict:
         for r in rows:
             r["family"] = _family(r["tool"])
             r["rate"] = _rate(r["errors"], r["known"])
-        skills = _rows(conn, f"""
-            SELECT COALESCE(json_extract(tc.args, '$.skill'), json_extract(tc.args, '$.name')) AS skill,
-                   COUNT(*) AS calls, COUNT(DISTINCT tc.session_id) AS sessions, MAX(tc.ts) AS last_used
-            FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
-            WHERE tc.tool = 'Skill' AND json_valid(tc.args) AND {w}
-            GROUP BY 1 HAVING skill IS NOT NULL ORDER BY calls DESC LIMIT 80""", p)
+        skills = _skills(conn, w, p)
         return {"tools": rows, "skills": skills}
     finally:
         conn.close()

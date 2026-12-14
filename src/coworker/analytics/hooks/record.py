@@ -1,8 +1,8 @@
 """Append one hook record to a session's JSONL file.
 
 Usage: record.py <before|after|prompt> <seq_file> <out_file>, payload on stdin.
-For `before` it prints two lines, the tool's name and what the call is for,
-for `prompt` the prompt on one line, and for `after` what the user answered in
+For `before` it prints three lines, the tool's name, what the call is for, and
+the spec folder of the document it writes; for `prompt` the prompt on one line, and for `after` what the user answered in
 a choice dialog. The hook puts them in the session's
 live state record (common.sh, record_state), which the Sessions page shows.
 
@@ -18,6 +18,7 @@ fcntl is in the standard library on Linux and macOS; flock(1) is not on macOS.
 import fcntl
 import json
 import os
+import re
 import sys
 import time
 
@@ -26,6 +27,11 @@ import time
 # page for as long as the call runs, and either can hold a secret.
 TELLING = ("description", "file_path", "pattern", "skill", "query", "url")
 PROMPT_LIMIT = 200  # characters of the user's last prompt the page shows
+# A document of a feature's spec, and the tools that write a file. The folder before the document type is
+# the feature's (dashboard/spec_progress.py reads the same folders).
+SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:prd|design|impl-plan|test-plan|decision-history|"
+                  r"proposal|synthesis|judgment-log|monitoring-plan|verification)/[^/]+\.md$")
+WRITERS = ("Edit", "Write", "MultiEdit")
 QUESTION_LIMIT = 600  # of a choice dialog: its questions and the answers they offer
 
 
@@ -40,6 +46,13 @@ def purpose(args) -> str:
                 value = os.path.basename(value)
             return " ".join(value.split())[:80]
     return ""
+
+
+def spec_written(tool, args) -> str:
+    """The spec folder of the document a call writes. Nothing for any other call."""
+    path = args.get("file_path") if tool in WRITERS and isinstance(args, dict) else None
+    found = SPEC.match(path) if isinstance(path, str) else None
+    return " ".join(found[1].split()) if found else ""
 
 
 def asked(args) -> str:
@@ -106,6 +119,7 @@ if kind == "before":
     print(" ".join(str(rec["tool"]).split()))
     # A choice dialog waits for the user, who has to know what it asks.
     print(asked(rec["args"]) if rec["tool"] == "AskUserQuestion" else purpose(rec["args"]))
+    print(spec_written(rec["tool"], rec["args"]))
 elif kind == "prompt":
     # Claude Code also sends this event for what it puts in itself, such as the
     # notice that a background task has ended. Those start with a tag, and are
