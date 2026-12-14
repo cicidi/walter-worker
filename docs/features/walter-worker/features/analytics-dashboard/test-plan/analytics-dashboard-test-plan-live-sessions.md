@@ -27,7 +27,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-CF** | PRD-CF | The window, the turn, and the counts of a running session are right | `tests/python/test_dashboard_v2.py` `test_a_running_session_says_which_tmux_pane_it_is_in`, `test_live_sessions_add_what_happened_since_the_last_stop` | pass 2026-12-13 |
 | **TST-CG** | PRD-CG | The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code's own does not replace the prompt | `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_last_prompt`, `test_a_choice_dialog_records_its_question_and_answers` | pass 2026-12-13 |
 | **TST-CH** | PRD-CH | The part of the page that draws the sessions holds no call that changes anything (the test reads the source text) | `tests/python/test_dashboard_v2.py` `test_the_sessions_page_watches_the_live_states` | pass 2026-12-13 |
-| **TST-CI** | PRD-CI | The context share follows the last reply, leaves subagents out, and is empty after a compaction | `tests/python/test_dashboard_v2.py` `test_the_context_of_a_session_is_read_from_the_end_of_its_transcript` | pass 2026-12-13 |
+| **TST-CI** | PRD-CI | The context share follows the last reply, leaves subagents out, and a compaction is named until the next reply | `tests/python/test_dashboard_v2.py` `test_the_context_of_a_session_is_read_from_the_end_of_its_transcript`, `tests/browser/test_pages.py` `test_a_row_says_when_the_context_was_just_compacted` | pass 2026-12-14 |
 | **TST-CJ** | PRD-CJ | The spec edited last wins over the folder's marker; with neither there is no feature | `tests/python/test_spec_progress.py` `test_the_spec_edited_last_names_the_feature`; `tests/analytics/test_hooks.py` `test_the_live_state_keeps_the_spec_written_last` | pass 2026-12-13 |
 | **TST-CK** | PRD-CK | The lines of both rule files are those of the checkout the session works in; a missing file is missing, not 0 | `tests/python/test_spec_progress.py` `test_the_rule_files_are_those_of_the_checkout` | pass 2026-12-13 |
 | **TST-CL** | PRD-CL | Documents, decisions, and questions are counted with struck rows, parts, and both languages | `tests/python/test_spec_progress.py` `test_documents_decisions_and_questions_are_counted` | pass 2026-12-13 |
@@ -62,6 +62,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DO** | PRD-CF | The tmux place is said as a screen counted from 1, with the window only when it is not the first | `tests/browser/test_pages.py` `test_the_tmux_place_is_said_in_words` | pass 2026-12-14 |
 | **TST-DP** | PRD-CV | Each tile opens its file from the disk with the full path at the top, also the rule files and also when no page is built; a missing file opens nothing | `tests/browser/test_pages.py` `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-14 |
 | **TST-DQ** | PRD-CV | The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link | `tests/python/test_local_files.py` | pass 2026-12-14 |
+| **TST-DV** | PRD-CO | No file under `/checkouts/` or `/specs/` reaches the dashboard, an SVG with a script included | `tests/browser/test_pages.py` `test_a_spec_page_cannot_reach_the_dashboard`, `tests/python/test_web_site.py` `test_every_file_of_a_spec_site_is_kept_apart` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -91,7 +92,7 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | PRD-CL | TST-CL, TST-CZ, TST-DA |
 | PRD-CM | TST-CM, TST-CZ, TST-DA, TST-DK, TST-DN |
 | PRD-CN | TST-CN, TST-CZ |
-| PRD-CO | TST-CO, TST-DB, TST-DC, TST-DL |
+| PRD-CO | TST-CO, TST-DB, TST-DC, TST-DL, TST-DV |
 | PRD-CP | TST-CP |
 | PRD-CQ | TST-CQ, TST-DD |
 | PRD-CR | TST-CR, TST-CT |
@@ -108,3 +109,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.2 | 2026-12-13 | TST-CT to TST-DL added; cases that only read the source text say so (ARD-CH) |
 | 0.3 | 2026-12-14 | TST-DM to TST-DO added; TST-DA reworded (ARD-CJ) |
 | 0.4 | 2026-12-14 | TST-DP and TST-DQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | TST-DV added; TST-CI follows DSGN-CG |

@@ -247,6 +247,18 @@ def test_the_tmux_place_is_said_in_words(page, board):
         expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
 
 
+def test_a_row_says_when_the_context_was_just_compacted(page, board):
+    """The share was left empty, as if it were not known at all."""
+    folder = board.home / ".claude/projects/shop"
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / "alpha-1.jsonl").write_text('{"type": "system", "compactMetadata": {"preTokens": 368000}}\n')
+    board.live.put("alpha-1", name="first")
+    page.goto(f"{board.url}/dashboard/#/live")
+    context = page.locator(".live-board [data-live=context]").first
+    expect(context).to_contain_text("context just compacted")
+    expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
+
+
 def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     """A page of a branch keeps its own script and style, and gets no data and no write (DSGN-CK)."""
     monkeypatch.setenv("COWORKER_DASHBOARD_PASSWORD", "only-for-this-test")
@@ -267,6 +279,13 @@ def test_a_spec_page_cannot_reach_the_dashboard(page, board, monkeypatch):
     expect(page.locator("h1")).to_have_css("color", "rgb(1, 2, 3)")
     page.wait_for_function("window.got")
     assert page.evaluate("window.got") == "refused"
+    # A picture opened by itself is a document too, and an SVG can hold a script.
+    (pages / "pic.svg").write_text("""<svg xmlns="http://www.w3.org/2000/svg"><script>
+      fetch("/api/v2/sessions/live").then(() => { window.got = "read"; }, () => { window.got = "refused"; });</script></svg>""")
+    page.goto(f"{board.url}/checkouts/shop/search/prd/pic.svg")
+    page.wait_for_function("window.got")
+    assert page.evaluate("window.got") == "refused"
+    page.goto(f"{board.url}/checkouts/shop/search/prd/search-prd.html")
     assert "enabled: false" in (board.home / ".coworker" / "rules.yaml").read_text()
     page.get_by_role("link", name="Dashboard").click()  # the way back works
     expect(page.locator("#main h1")).to_contain_text("sessions")

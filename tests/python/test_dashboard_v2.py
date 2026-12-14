@@ -592,7 +592,8 @@ def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_pat
     assert context(reply(100_000), reply(223_738)) == {"tokens": 224_740, "percent": 22}
     # A subagent's reply and a message with no request behind it are not the session's context.
     assert context(reply(5, isSidechain=True), {"type": "assistant", "message": {"usage": {"input_tokens": 0}}})["tokens"] == 224_740
-    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) is None  # compacted, no reply since
+    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) == {
+        "tokens": None, "percent": None, "compacted": 370_000}  # no reply since
     assert context(reply(9_000, model="some-model")) == {"tokens": 10_002, "percent": None}
 
 

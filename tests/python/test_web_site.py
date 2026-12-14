@@ -177,3 +177,17 @@ def test_the_page_is_told_whether_there_are_specs(tmp_path, monkeypatch):
 def test_no_spec_pages_are_committed_here():
     ignore = (REPO / "web" / ".gitignore").read_text(encoding="utf-8")
     assert "specs/" in ignore.split()
+
+
+@pytest.mark.parametrize("path", ["/specs/", "/specs/alpha/", "/specs/alpha/pic.svg", "/specs/alpha/data.xml"])
+def test_every_file_of_a_spec_site_is_kept_apart(tmp_path, path):
+    """An SVG opened by itself ran its script as a part of the dashboard, with the user's login."""
+    (tmp_path / "specs/alpha").mkdir(parents=True)
+    for name in ("index.html", "alpha/index.html", "alpha/pic.svg", "alpha/data.xml"):
+        (tmp_path / "specs" / name).write_text("<svg/>", encoding="utf-8")
+    site = FastAPI()
+    dashboard.mount_specs(site, tmp_path)
+    response = TestClient(site).get(path)
+    assert response.status_code == 200
+    assert response.headers["content-security-policy"].startswith("sandbox ")
+    assert "allow-same-origin" not in response.headers["content-security-policy"]

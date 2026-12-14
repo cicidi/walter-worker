@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-13
+last_verified: 2026-12-14
 ---
 
 # Analytics Dashboard — Design: live sessions and spec progress
@@ -48,7 +48,7 @@ Four sources are joined for each session. No source alone is enough, and the tab
 | tmux | The window and pane the process is in now | A session can be moved after its last event |
 | Analytics database | Totals up to the end of the last turn, and the last prompt and reply when the state record lacks them | The state record counts only the turn that runs |
 
-A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
+A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A record with an event in the last five seconds is believed, because the list may not hold a new session yet. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
 
 ## DSGN-CC — The states
 
@@ -109,7 +109,7 @@ The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (QUES-CD). Nothing is shown between a compaction, which is when Claude Code shortens a full conversation, and the next reply.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. For another model the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37% (QUES-CC). This implements PRD-CI.
 
@@ -165,7 +165,7 @@ A research feature has no such tasks or tests; its stage is "research". This imp
 
 The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
 
-A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every page under `/checkouts/` and `/specs/` with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
+A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under `/checkouts/` and `/specs/`, pictures included because an SVG can hold a script, with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
 When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
 
@@ -200,11 +200,11 @@ No skill calls the dashboard. A skill writes the documents and the pages, and th
 | `question`, `reply`, `prompt` | The open question with its answers, how the last reply ended, and the user's last words |
 | `tool`, `detail`, `waiting_for` | What the session does or waits for now |
 | `tmux`, `name`, `project` | Where the session is and what it is called |
-| `context` | The tokens in the context and the percentage, or nothing |
-| `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md` |
-| `spec` | The feature's name, its stage, its counts, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
+| `context` | The tokens in the context and the percentage; after a compaction only `compacted`, the tokens before it; or nothing |
+| `rules` | The number of lines of `CLAUDE.md` and `CLAUDE.local.md`, and the folder and the address they are in |
+| `spec` | The feature's name, its stage, its counts, its documents with their lines and addresses, the address of its pages, and whether they are out of date; only the name and no stage when the feature has no spec; or nothing |
 
-Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, anything that can reach the port reads the last words of every session, and so can a foreign site by DNS rebinding (QUES-G). There is no request that acts on a session.
+Times are in seconds since 1970. The request reads the documents and needs the dashboard's login when a password is set. Without a password, every program on this machine can read the last words of every session; a website cannot (DSGN-A). There is no request that acts on a session.
 
 ## DSGN-CN — The look and the left column
 
@@ -273,3 +273,4 @@ The server shows only the two rule files at the top of a checkout the board has 
 | 0.2 | 2026-12-13 | Review fixes in DSGN-CB to DSGN-CF, DSGN-CI to DSGN-CK, DSGN-CM to DSGN-CO; DSGN-CP added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | DSGN-CQ added; the tmux place is said in words (ARD-CJ) |
 | 0.4 | 2026-12-14 | DSGN-CR added; DSGN-CK and DSGN-CQ follow it (ARD-CK) |
+| 0.5 | 2026-12-14 | Read against the code: DSGN-CB, CG, CK, and CM follow it; a compaction is named, and every spec file is kept apart |

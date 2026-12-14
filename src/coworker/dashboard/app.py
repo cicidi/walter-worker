@@ -766,6 +766,7 @@ BODY_TAG = re.compile(r"<body\b[^>]*>", re.IGNORECASE)
 # A spec page can come from any branch of any project, and it may run scripts.
 # The sandbox gives it an origin of its own, so a script in it can neither read
 # the dashboard's data nor send a request the dashboard would take for its own.
+# Every file gets it, not only the pages: an SVG opened by itself runs scripts too.
 SPEC_HEADERS = {
     "Cache-Control": "no-cache",
     "Content-Security-Policy": "sandbox allow-scripts allow-popups allow-popups-to-escape-sandbox allow-downloads",
@@ -802,6 +803,7 @@ class SpecPages(StaticFiles):
 
     async def get_response(self, path, scope):
         response = await super().get_response(path, scope)
+        response.headers.update(SPEC_HEADERS)
         if not (isinstance(response, FileResponse) and response.status_code == 200
                 and response.media_type == "text/html"):
             return response
@@ -845,6 +847,7 @@ async def checkout_page(name: str, path: str, request: Request):
     if not folder or not folder.is_dir():
         raise HTTPException(status_code=404)
     response = await StaticFiles(directory=str(folder), html=True).get_response(path or ".", request.scope)
+    response.headers.update(SPEC_HEADERS)
     if isinstance(response, FileResponse) and response.status_code == 200 and response.media_type == "text/html":
         page = Path(response.path).read_text(encoding="utf-8", errors="replace")
         return HTMLResponse(with_site_bar(page, name), headers=SPEC_HEADERS)

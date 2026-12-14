@@ -77,11 +77,11 @@ Status: done 2026-12-14
 
 ## IMPL-I — Foreign pages are kept out
 
-Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so (DSGN-A, DSGN-C, DSGN-D).
+Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (DSGN-A, DSGN-C, DSGN-D, DSGN-CK).
 
 Depends on: IMPL-A, IMPL-B, IMPL-C. Blocks: nothing.
 
-Verify: the tests of TST-N and TST-O pass.
+Verify: the tests of TST-N, TST-O, and TST-DV pass.
 
 Status: done 2026-12-14
 

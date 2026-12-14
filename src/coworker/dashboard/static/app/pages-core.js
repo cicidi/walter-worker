@@ -357,6 +357,11 @@ function watchLive(root) {
       el.textContent = s.project || "no project";
     } else if (field === "context") {
       const c = s.context;
+      if (c && c.tokens == null) { // shortened, and no reply since: its size is not known yet
+        el.textContent = "context just compacted · ";
+        el.title = (c.compacted ? `It held ${fmt.n(c.compacted)} tokens. ` : "") + "The next reply gives its new size.";
+        return;
+      }
       el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
       el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
     } else if (field === "spec") {

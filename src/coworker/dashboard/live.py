@@ -191,8 +191,9 @@ def _ending(reply: str | None) -> dict[str, str]:
 def _context(sid: str) -> dict | None:
     """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
 
-    The share is left out for a model whose window is not known. Nothing is
-    given after the context was compacted, until the next reply.
+    The share is left out for a model whose window is not known. After a
+    compaction the new size is not known until the next reply, so only the
+    size before it is given.
     """
     path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
     try:
@@ -215,6 +216,7 @@ def _context(sid: str) -> dict | None:
         except ValueError:
             continue  # the first line of the tail is cut, the last one may be half written
         if entry.get("compactMetadata"):
+            found = {"tokens": None, "percent": None, "compacted": _int(entry["compactMetadata"].get("preTokens"))}
             break
         if entry.get("type") != "assistant" or entry.get("isSidechain"):
             continue

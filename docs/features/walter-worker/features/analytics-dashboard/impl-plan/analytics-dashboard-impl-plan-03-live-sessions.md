@@ -202,6 +202,16 @@ Verify: the tests of TST-CZ, TST-DP, and TST-DQ pass, and the files of real sess
 
 Status: done 2026-12-14 (PR #85)
 
+## IMPL-CV — A compaction is named
+
+After a compaction the row says so, in place of an empty context share (DSGN-CG).
+
+Depends on: IMPL-CB. Blocks: nothing.
+
+Verify: the tests of TST-CI pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -210,3 +220,4 @@ Status: done 2026-12-14 (PR #85)
 | 0.2 | 2026-12-13 | IMPL-CK done; IMPL-CN and IMPL-CO added (ARD-CH, ARD-CI) |
 | 0.3 | 2026-12-14 | IMPL-CP added (ARD-CJ) |
 | 0.4 | 2026-12-14 | IMPL-CQ added (ARD-CK) |
+| 0.5 | 2026-12-14 | IMPL-CV added |
