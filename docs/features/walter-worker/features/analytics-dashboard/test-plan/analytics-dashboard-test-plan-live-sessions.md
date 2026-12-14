@@ -68,6 +68,7 @@ The Result column has the form DSGN-CL of the [design part](../design/analytics-
 | **TST-DT** | PRD-CE | A repository and the checkouts beside it are one project on the board, in the recorded sessions, and in the file tree, where each checkout keeps its folder | `tests/browser/test_pages.py` `test_the_checkouts_of_a_project_stand_in_one_group`, `test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree`; `tests/python/test_analytics_normalize.py` `test_project_from_cwd`, `test_sessions_recorded_under_the_folder_of_checkouts_join_their_project` | pass 2026-12-14 |
 | **TST-DU** | PRD-CB | What a script ran, and a trial in a temporary folder, stands apart and can be shown; a conversation, a session the user took over, and one without a mark are never set apart; the figures of the pages count the user's sessions only | `tests/python/test_scripted.py`; `tests/python/test_dashboard_v2.py` `TestWhatAScriptRan`; `tests/browser/test_pages.py` `test_what_a_script_ran_stands_apart` | pass 2026-12-14 |
 | **TST-DX** | PRD-B | A session counts as lost only when every attempt to capture it failed; the page lists the notes each active feature hands to a new session, says why there are none, and says when it is switched off | `tests/python/test_dashboard_v2.py` `test_only_a_session_that_never_got_through_is_lost`, `test_the_notes_a_new_session_is_handed`; `tests/browser/test_pages.py` `test_memory_says_what_a_new_session_is_handed` | pass 2026-12-14 |
+| **TST-DY** | PRD-B | Only sessions that used a skill an agent wrote count as reuse, a skill nobody used adds nothing to the score, a decided draft does not wait, an active skill that is not installed is named, and a bar has the color of its tone | `tests/python/test_dashboard.py` `TestEvolutionCountsRealUse`; `tests/browser/test_pages.py` `test_evolution_tells_waiting_drafts_and_missing_skills`, `test_a_bar_has_the_color_of_its_tone` | pass 2026-12-14 |
 
 These functions have no test of their own yet: the knowledge graph page, "Show more" in long tables, the sort orders Longest, Most tool calls, and Highest cost, the State filter on Memory, the heat map on the Overview, and the end of a closed session's ten minutes.
 
@@ -122,3 +123,4 @@ Every case must pass. TST-CE, TST-CP, and TST-CQ are done by hand: TST-CE with r
 | 0.10 | 2026-12-14 | TST-DU covers the figures |
 | 0.11 | 2026-12-14 | TST-DX added |
 | 0.12 | 2026-12-14 | TST-DF and TST-DH extended |
+| 0.13 | 2026-12-14 | TST-DY added |

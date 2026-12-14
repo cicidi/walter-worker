@@ -262,6 +262,16 @@ Verify: the tests of TST-DX pass.
 
 Status: done 2026-12-14
 
+## IMPL-CY — The Evolution page counts real use
+
+Read the uses of agent-written skills from the sessions, count only undecided drafts, say which skills are not installed, and give the bars their colors back (DSGN-CU).
+
+Depends on: IMPL-CQ. Blocks: nothing.
+
+Verify: the tests of TST-DY pass.
+
+Status: done 2026-12-14
+
 ## Change Log
 
 | Version | Date | Description |
@@ -278,3 +288,4 @@ Status: done 2026-12-14
 | 0.10 | 2026-12-14 | IMPL-CU: the figures too |
 | 0.11 | 2026-12-14 | IMPL-CX added |
 | 0.12 | 2026-12-14 | IMPL-CM: the later parts of DSGN-CO |
+| 0.13 | 2026-12-14 | IMPL-CY added |

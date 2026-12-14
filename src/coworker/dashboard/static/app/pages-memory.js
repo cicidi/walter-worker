@@ -171,21 +171,32 @@ function actions(buttons, done) {
 
 export async function evolutionPage() {
   const [ov, skills, pending] = await Promise.all([api("evolution/overview"), api("evolution/skills", { status: "all" }), api("evolution/pending")]);
+  const waiting = pending.filter((p) => p.status === "pending"), expired = pending.filter((p) => p.status === "expired");
+  const away = skills.filter((s) => s.state === "active" && !s.installed).length;
+  const draftCols = [
+    { key: "name", label: "Draft" },
+    { key: "description", label: "What it does", render: (p) => h("span", { class: "clip" }, p.description) },
+    { key: "tool_call_count", label: "Steps", num: true, render: (p) => fmt.n(p.tool_call_count) },
+    { key: "staged_at", label: "Drafted", render: (p) => fmt.ago(p.staged_at), width: "7rem" },
+  ];
   return h("div", null,
     pageHead("Evolution", "Skills the system wrote for itself, and drafts waiting for your review."),
     ledger([
-      { label: "Evolution score", value: ov.evolution_score + " / 100" },
+      { label: "Evolution score", value: ov.evolution_score + " / 100", sub: "5 for each skill in use, up to 40 for reuse" },
       { label: "Skills written by agents", value: fmt.n(ov.auto_trained_skills) },
-      { label: "Sessions that reused one", value: fmt.pct(ov.skill_reuse_rate, 0) },
+      { label: "Sessions that reused one", value: fmt.pct(ov.skill_reuse_rate) },
       { label: "Lessons stored", value: fmt.n(ov.auto_trained_experiences) },
       { label: "Drafts awaiting review", value: fmt.n(ov.pending_review) },
     ]),
-    section("Skills", null, table({
+    section("Skills", null,
+      away ? finding("warn", `${fmt.n(away)} active skills are not installed in Claude Code, so no session can use them.`) : null,
+      table({
       cols: [
         { key: "name", label: "Skill" },
         { key: "provenance", label: "Written by", render: (s) => pill(s.provenance || "unknown") },
         { key: "state", label: "State", render: (s) => pill(s.state || "unknown", s.state === "active" ? "green" : null) },
-        { key: "total_calls", label: "Loads", num: true, render: (s) => fmt.n(s.total_calls) },
+        { key: "installed", label: "Installed", render: (s) => (s.installed ? "yes" : "no") },
+        { key: "total_calls", label: "Uses", num: true, render: (s) => fmt.n(s.total_calls) },
         { key: "sessions_invoked", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions_invoked) },
         { key: "last_used", label: "Last used", render: (s) => fmt.ago(s.last_used) },
       ],
@@ -199,15 +210,10 @@ export async function evolutionPage() {
           d.content ? disclosure("Skill text", () => pre(d.content)) : note("No SKILL.md was found for this skill."));
       },
     })),
-    section("Drafts awaiting review", `${fmt.n(pending.length)} drafts. Approving one installs it as a skill.`, table({
+    section("Drafts awaiting review", `${fmt.n(waiting.length)} drafts. Approving one installs it as a command that holds its name and description, without steps.`, table({
       limit: 20,
-      cols: [
-        { key: "name", label: "Draft" },
-        { key: "description", label: "What it does", render: (p) => h("span", { class: "clip" }, p.description) },
-        { key: "tool_call_count", label: "Steps", num: true, render: (p) => fmt.n(p.tool_call_count) },
-        { key: "staged_at", label: "Drafted", render: (p) => fmt.ago(p.staged_at) },
-      ],
-      rows: pending, emptyText: "Nothing is waiting for review.",
+      cols: draftCols,
+      rows: waiting, emptyText: "Nothing is waiting for review.",
       expand: (p) => h("div", { class: "detail-body" },
         h("p", null, p.description),
         actions([
@@ -215,7 +221,9 @@ export async function evolutionPage() {
           ["Reject", async () => "Rejected: " + (await post("evolution/reject/" + encodeURIComponent(p.id))).status + ".", "danger"],
         ]),
         p.source_session ? disclosure("The session it came from", () => sessionDetail({ id: p.source_session })) : null),
-    })),
+    }),
+      expired.length ? disclosure(`${fmt.n(expired.length)} more expired after 30 days without a decision`,
+        () => table({ limit: 20, cols: draftCols, rows: expired })) : null),
     section("Knowledge graph", "Code, documents, sessions and decisions, linked.",
       disclosure("Open the graph", () => h("iframe", { class: "graph", src: location.origin + "/graph.html", title: "Knowledge graph" }))));
 }

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import json
 import sqlite3
 
 import pytest
@@ -796,6 +797,43 @@ class TestSkillSessionIds:
         b = client.get("/api/skill-mentions", params={"name": "my-skill"}).json()
 
         assert sorted(a) == sorted(b)
+
+
+class TestEvolutionCountsRealUse:
+    """Any skill counted as reuse of an agent's own, so the page said 29% where it was 1%."""
+
+    def test_only_an_agents_own_skills_count(self, tmp_path, monkeypatch):
+        import sqlite3
+
+        from coworker.analytics.db import SCHEMA
+        monkeypatch.setenv("HOME", str(tmp_path))
+        for name, usage in (("mine", {"provenance": "manual"}), ("made", {"provenance": "agent", "state": "active"}),
+                            ("idle", {"provenance": "agent", "state": "active", "total_calls": 1})):
+            folder = tmp_path / ".coworker" / "skills" / name
+            folder.mkdir(parents=True)
+            (folder / "usage.json").write_text(json.dumps(usage))
+        commands = tmp_path / ".claude" / "commands"
+        commands.mkdir(parents=True)
+        (commands / "made.md").write_text("x")
+        path = tmp_path / "a.db"
+        conn = sqlite3.connect(path)
+        conn.executescript(SCHEMA)
+        conn.executemany("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude-code', '1')", [("a",), ("b",), ("c",), ("d",)])
+        conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES (?, ?, 'Skill', ?, ?)",
+                         [("a", "k1", '{"skill": "mine"}', "1"), ("b", "k2", '{"skill": "made"}', "2"),
+                          ("b", "k3", '{"name": "made"}', "3")])
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('c', 1, 'user', "
+                     "'<command-message>made</command-message>\n<command-name>/made</command-name>', '4')")
+        conn.commit()
+        conn.close()
+        monkeypatch.setattr(queries_evolution, "get_db", lambda *a, **k: sqlite3.connect(path))
+
+        assert queries_evolution.evolution_inputs()[1:] == (2, 4)
+        assert queries_evolution.query_evolution_overview()["evolution_score"] == 25  # half of 40, and one skill in use
+        rows = {s["name"]: s for s in queries_evolution.query_evolution_skills()}
+        assert (rows["made"]["total_calls"], rows["made"]["sessions_invoked"], rows["made"]["last_used"]) == (3, 2, "4")
+        assert (rows["idle"]["total_calls"], rows["idle"]["last_used"]) == (0, "")
+        assert rows["made"]["installed"] and not rows["idle"]["installed"]
 
 
 class TestEvolutionScoreCanBeZero:
