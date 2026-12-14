@@ -31,9 +31,9 @@
       </header>
       
       <div class="doc-body">
-        <h2>Self-Evolving Agent — PRD</h2>
+        <h2 id="self-evolving-agent--prd">Self-Evolving Agent — PRD</h2>
 <blockquote class="callout" data-label="NOTE"><p>目标：交付一个在持续循环中自演化以达成目标的自主智能体。该智能体是 Claude Code（及 OpenCode），由 walter-worker 驱动。智能体执行真实动作——监控、编排——基于真实信息源。</p></blockquote>
-<h3>状态</h3>
+<h3 id="状态">状态</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>状态</th>
 <th>日期</th>
@@ -45,7 +45,7 @@
 <td>cicidi + Claude</td>
 </tr>
 </tbody></table></div>
-<h3>变更记录</h3>
+<h3 id="变更记录">变更记录</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>日期</th>
 <th>变更</th>
@@ -73,11 +73,11 @@
 </tbody></table></div>
 <blockquote class="callout" data-label="NOTE"><p><strong>配套 spec：</strong> <a href="../spec/self-evolving-agent-spec.html"><a href="../spec/self-evolving-agent-spec.html"><code>../spec/self-evolving-agent-spec.md</code></a></a>——权威的「怎么做」（mem0 基座、Hermes loop 改造、双 IDE 采集、schema、错误处理）。PRD 阐述需求（R1–R7）；spec 满足之。</p></blockquote>
 <hr>
-<h3>1. 概览</h3>
-<h4>1.1 愿景</h4>
+<h3 id="1-概览">1. 概览</h3>
+<h4 id="11-愿景">1.1 愿景</h4>
 <p>一个通过做真实任务持续自我改进的 Claude Code / OpenCode 智能体。每个 session、每个 turn、每次犯错都反馈回系统——skill 自动创建、记忆持久化、行为演化。你用得越多，它越聪明。</p>
 <p><strong>你的体验：</strong> 你正常使用 Claude Code（或 OpenCode）。幕后，平台捕获发生的事，一个 background LLM 提取教训，智能体悄悄积累 skill 与记忆。一个 session 接一个 session，智能体积累知识——你喜欢的约定、踩过的坑、奏效的工作流。没有单独的「训练模式」。演化嵌入在日常使用中。</p>
-<h4>1.2 主体验：Hook 嵌入的隐式演化</h4>
+<h4 id="12-主体验hook-嵌入的隐式演化">1.2 主体验：Hook 嵌入的隐式演化</h4>
 <pre><code>你自然地使用 Claude Code / OpenCode
          │
          ▼
@@ -97,11 +97,11 @@
   下一个 session：更丰富的上下文、
   更好的 skill、更聪明的智能体</code></pre>
 <p><strong>没有单独的命令，没有外部驱动。</strong> 智能体在你工作时后台演化。这是主 UX。每个 IDE 的具体 hook/event 接线见 spec（§3）。</p>
-<h4>1.3 SDK 模式</h4>
+<h4 id="13-sdk-模式">1.3 SDK 模式</h4>
 <p>面向程序化场景（CI/CD、批处理、定时自主运行），以显式状态机驱动的 loop 暴露为 CLI，供脚本与自动化使用——不是主 human 体验。loop 行为见 §2.2。</p>
-<h4>1.4 实现选型</h4>
+<h4 id="14-实现选型">1.4 实现选型</h4>
 <p>实现选型（记忆基座、skill 提炼模式、hook 接线、LLM/embedder 选择、成本）<strong>不</strong>在本 PRD 指定。它们位于 <a href="../spec/self-evolving-agent-spec.html">spec</a>。PRD 刻意保持技术中立，以便基座可替换而无需改动需求。</p>
-<h4>1.5 关键决策</h4>
+<h4 id="15-关键决策">1.5 关键决策</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>决策</th>
 <th>选择</th>
@@ -148,7 +148,7 @@
 <td>务实，不教条</td>
 </tr>
 </tbody></table></div>
-<h4>1.6 知识分类</h4>
+<h4 id="16-知识分类">1.6 知识分类</h4>
 <p>智能体生成三类知识，各映射到一个记忆层：</p>
 <div class="table-wrap"><table><thead><tr>
 <th>类型</th>
@@ -181,8 +181,8 @@
 </tbody></table></div>
 <p><strong>SOP vs 经验 vs State：</strong> SOP 是「怎么做」（可复用流程，晋升到 skill-factory 共享），经验是「发生了什么/学到了什么」（长期记忆，跨项目持久化），State 是「当前在哪」（中期记忆，项目完成即归档）。</p>
 <hr>
-<h3>2. 演化如何发生</h3>
-<h4>2.1 隐式 Loop（主体验）</h4>
+<h3 id="2-演化如何发生">2. 演化如何发生</h3>
+<h4 id="21-隐式-loop主体验">2.1 隐式 Loop（主体验）</h4>
 <p>每个 session 就是一个演化周期。没有单独的「run」命令——演化在使用中自动发生：</p>
 <pre><code>Session N                            Session N+1
 ┌──────────────────────┐            ┌──────────────────────┐
@@ -224,7 +224,7 @@
 </tr>
 </tbody></table></div>
 <p><strong>关键洞察：</strong> 演化不是单独的模式。你做真实工作的每个 session 都成为训练数据。用得越多，skill 与记忆积累越多。</p>
-<h4>2.2 SDK 模式</h4>
+<h4 id="22-sdk-模式">2.2 SDK 模式</h4>
 <p>面向程序化使用，同一套基础设施以显式 loop 暴露为 CLI。默认最长运行：<strong>12 小时</strong>；到时优雅停止并保存状态。不带 loop 标志时，运行一个周期即退出。</p>
 <p><strong>一个周期</strong> = Observe → Decide → Spawn agent → Record。每个周期产出具体结果或一个刻意的 no-op。</p>
 <p><strong>终止条件</strong>（满足任一即停）：</p>
@@ -282,14 +282,14 @@
 </tbody></table></div>
 <blockquote class="callout" data-label="NOTE"><p>详细状态机图与 SDK 内部见 spec。</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>什么会被自动更新、什么不会：</strong> 自动演化只修改 <strong>CLAUDE.local.md</strong>（个人、不提交）、共享 skill 存储中的 skill、长期存储中的记忆。<strong>CLAUDE.md</strong>（共享、提交）<strong>绝不</strong>被自动修改——自演化规则由人工一次性写入。此分离确保智能体演化个人上下文而不改变团队约定。</p></blockquote>
-<h4>2.3 不做 Publish / Transact（MVP）</h4>
+<h4 id="23-不做-publish--transactmvp">2.3 不做 Publish / Transact（MVP）</h4>
 <ul>
 <li><code>publish</code> 与 <code>transact</code> 在 MVP 范围外</li>
 <li><code>orchestrate</code> 委派给智能体——walter-worker 不硬编码任务分解</li>
 </ul>
 <hr>
-<h3>3. 记忆——三层架构</h3>
-<h4>3.1 需求</h4>
+<h3 id="3-记忆三层架构">3. 记忆——三层架构</h3>
+<h4 id="31-需求">3.1 需求</h4>
 <p>智能体必须跨 session、项目、IDE 持久化所学：</p>
 <ul>
 <li><strong>R1 — IDE 无关（双 IDE）：</strong> 记忆由 <strong>Claude Code 与 OpenCode</strong> 共享，二者均为一等公民。本节每条需求都必须对每个 IDE 有可行方案。不锁定到任何单一 IDE 的配置目录。</li>
@@ -300,7 +300,7 @@
 <li><strong>R6 — 定期清理：</strong> 过期与未用条目自动归档。手写条目绝不触碰。</li>
 <li><strong>R7 — 轻量：</strong> 无强制常驻后台 server 进程。LLM 用于总结/检索，不持续运行。</li>
 </ul>
-<h4>3.2 三层记忆模型</h4>
+<h4 id="32-三层记忆模型">3.2 三层记忆模型</h4>
 <p>记忆按三层组织，从短命到永久：</p>
 <pre><code>┌─────────────────────────────────────────┐
 │  TIER 1 — Session 记忆                  │
@@ -367,7 +367,7 @@
 <td>session 结束总结、跨 session 搜索、定期策展</td>
 </tr>
 </tbody></table></div>
-<h4>3.3 Tier 1 — Session 记忆</h4>
+<h4 id="33-tier-1--session-记忆">3.3 Tier 1 — Session 记忆</h4>
 <p>智能体的工作记忆——session 中它「看到」的东西。</p>
 <ul>
 <li><strong>内容：</strong> 当前对话、tool-call 历史、session 开始时注入的长期知识冻结 snapshot（§3.8）。</li>
@@ -375,7 +375,7 @@
 <li><strong>生命周期：</strong> session 时长。session 结束时，原始内容保留在 transcript；background LLM 提取关键教训并晋升到 Tier 2 和 Tier 3。</li>
 <li><strong>约束：</strong> session 中向长期记忆的写入<strong>不</strong>刷新 session 的 snapshot。长 session（&gt;2h）有手动刷新。</li>
 </ul>
-<h4>3.4 Tier 2 — 项目状态记忆</h4>
+<h4 id="34-tier-2--项目状态记忆">3.4 Tier 2 — 项目状态记忆</h4>
 <p>跟踪当前 initiative「走到哪」。中期——详细、项目特定，initiative 完成时完整。</p>
 <ul>
 <li><strong>内容：</strong> 三维——做了什么（具体产出）、对/错（教训）、当前状态（done/not done/谁/何时/依赖）。</li>
@@ -383,7 +383,7 @@
 <li><strong>记录标准：</strong> 任一维变化时记录。见 §4。</li>
 <li><strong>生命周期：</strong> initiative 时长。完成时 state 文件成为历史；关键教训晋升到 Tier 3。</li>
 </ul>
-<h4>3.5 Tier 3 — 长期记忆</h4>
+<h4 id="35-tier-3--长期记忆">3.5 Tier 3 — 长期记忆</h4>
 <p>跨项目、跨 session、无限期持久的知识。这是让智能体「随时间变聪明」的东西。</p>
 <ul>
 <li><strong>内容：</strong> 学到的教训、可复用模式/工作流、项目约定、工具怪癖、用户偏好、已完成 initiative 的提炼经验。</li>
@@ -398,7 +398,7 @@
 <li><strong>生命周期：</strong> 永久，带自动维护（§3.7）。</li>
 <li><strong>检索：</strong> 脚本用 CLI，人类用 skill。智能体遇到与过往相似情境时可主动搜索记忆。</li>
 </ul>
-<h4>3.6 记忆同步流</h4>
+<h4 id="36-记忆同步流">3.6 记忆同步流</h4>
 <ul>
 <li><strong>每 turn 同步：</strong> 每个重要 tool call 后，关键信息提取到 Tier 2（state）和 Tier 3（长期）。轻量、非阻塞。覆盖缺口由 session 结束那次缓解。</li>
 <li><strong>session 结束同步：</strong> 完整 transcript 由 background LLM 总结；教训/模式写入 Tier 3。捕获每 turn 漏掉的（subagent 结果、丢弃的输出）。也触发 post-session 总结（§5.4）。</li>
@@ -406,14 +406,14 @@
 <li><strong>Audit trail：</strong> 每次同步写带时间戳的 audit 记录，便于缺口检测。</li>
 <li><strong>Subagent 内容：</strong> 由专门的 subagent 完成触发器捕获，session 结束总结作为次路径。</li>
 </ul>
-<h4>3.7 记忆维护（Curator）</h4>
+<h4 id="37-记忆维护curator">3.7 记忆维护（Curator）</h4>
 <p>定期维护保持长期存储健康：</p>
 <ul>
 <li><strong>触发：</strong> 定期，智能体空闲时。</li>
 <li><strong>动作：</strong> 跟踪每条目使用；标记未用（30 天 → <code>stale</code> → 90 天 → <code>archived</code>）；pin 高价值条目；合并重复；生成报告；重新生成人类可读导出。只动智能体创建的条目——绝不手写。</li>
 <li><strong>恢复：</strong> 归档条目可恢复。</li>
 </ul>
-<h4>3.8 上下文注入（Snapshot）</h4>
+<h4 id="38-上下文注入snapshot">3.8 上下文注入（Snapshot）</h4>
 <p>session 开始时，相关长期记忆的冻结 snapshot 注入 session 上下文。Claude Code 与 OpenCode 都在 session 开始时读取个人上下文文件，所以 snapshot 立即可用——无需 tool call。</p>
 <ul>
 <li><strong>开始时冻结：</strong> 一次性捕获。session 中写入不刷新活跃 snapshot。</li>
@@ -422,17 +422,17 @@
 <li><strong>智能体管理、人类可读：</strong> 由智能体写入，人类可读可编辑。</li>
 </ul>
 <hr>
-<h3>4. State 引擎</h3>
-<h4>4.1 触发</h4>
+<h3 id="4-state-引擎">4. State 引擎</h3>
+<h4 id="41-触发">4.1 触发</h4>
 <p>每个 turn → 捕获触发 → 平台写入 state 文件。无需手动——state 记录是使用 IDE 的副作用。</p>
-<h4>4.2 State 文件</h4>
+<h4 id="42-state-文件">4.2 State 文件</h4>
 <pre><code>docs/&lt;initiative&gt;/state/YYYY-MM-DD-state.md</code></pre>
 <ul>
 <li>持续更新的活文档（不只是每日 snapshot）</li>
 <li>追加新事件<strong>并</strong>修改先前条目（如 <code>🚧 → ✅</code>）</li>
 <li>phase 完成（PRD/spec/design/plan/test）强制一次 state 更新</li>
 </ul>
-<h4>4.3 记录标准</h4>
+<h4 id="43-记录标准">4.3 记录标准</h4>
 <p>三维——任一满足即记录：</p>
 <div class="table-wrap"><table><thead><tr>
 <th>维度</th>
@@ -454,8 +454,8 @@
 <p><strong>总是记录：</strong> 代码/文档/配置变更；系统事件（MCP 设置、模型配置、备份/恢复、compaction）；带结论的研究；失败尝试；subagent 结论。</p>
 <p><strong>绝不记录：</strong> 即时查询（只是看看）；单命令原子操作；纯聊天/好奇；瞬态状态检查。</p>
 <hr>
-<h3>5. 自演化引擎</h3>
-<h4>5.1 自动 Skill 创建</h4>
+<h3 id="5-自演化引擎">5. 自演化引擎</h3>
+<h4 id="51-自动-skill-创建">5.1 自动 Skill 创建</h4>
 <p><strong>触发（双）：</strong></p>
 <ol>
 <li><strong>Post-session 触发——主：</strong> 当 background LLM 总结 session 时（§5.4），它同时评估是否有工作流/模式可复用。是 → 以完整 session transcript 为上下文调用 <code>skill-create</code>。最强——有完整 session 全貌。</li>
@@ -486,7 +486,7 @@ When you complete a complex task using significant tool calls:
 <li>Skill 写入：总是暂存（太大，无法 inline 预览）</li>
 <li><strong>安全闸</strong>（见 §5.6）：circuit breaker、sandbox 测试、rollback。</li>
 </ul>
-<h4>5.2 Skill 生命周期与晋升</h4>
+<h4 id="52-skill-生命周期与晋升">5.2 Skill 生命周期与晋升</h4>
 <p>Skill <strong>先在本地创建</strong>，不直接进 skill-factory。它们靠自己挣上去。</p>
 <p><strong>规则：</strong></p>
 <ul>
@@ -497,9 +497,9 @@ When you complete a complex task using significant tool calls:
 <li><strong>生命周期：</strong> active → stale（30d 未用）→ archived（90d）。Pinned/高历史用量 skill 豁免。</li>
 <li><strong>Provenance：</strong> agent-created / bundled / skill-factory / hub。Curator 只动 agent-created。</li>
 </ul>
-<h4>5.3 自动 Skill Patching</h4>
+<h4 id="53-自动-skill-patching">5.3 自动 Skill Patching</h4>
 <p><strong>触发：</strong> 使用现有 skill 时发现它过时、不完整或错误 → 调用 <code>skill-edit</code>（外科式：<code>old_string → new_string</code>）。<code>patch_count</code> 喂给 curator 与晋升。与创建相同的审批模型 + 安全闸。可 rollback。</p>
-<h4>5.4 Post-Session 总结（核心演化机制）</h4>
+<h4 id="54-post-session-总结核心演化机制">5.4 Post-Session 总结（核心演化机制）</h4>
 <p><strong>触发：</strong> session 结束。</p>
 <p>这是隐式演化体验的核心机制。每个 session 在一次 LLM 过完整 transcript 的单遍中产出两个结果：</p>
 <ol>
@@ -510,10 +510,10 @@ When you complete a complex task using significant tool calls:
 <p><strong>隐私模型：</strong> session transcript 可能含专有代码与凭证。默认地，总结把 session 内容发送给配置的<strong>远程</strong> background LLM（项目所选 provider）。需要对敏感内容做本地处理的用户可 opt in 到本地模型。provider 回退链（§3.6）在配置 provider 不可用时适用。</p>
 <blockquote class="callout" data-label="NOTE"><p>v5 默认本地；v6 按业主决策反转为远程默认（默认使用配置的 provider；本地为敏感 session 的 opt-in）。</p></blockquote>
 <p><strong>这就是让演化感觉自动的东西。</strong> 你完成工作、关闭 IDE，下次智能体已从上个 session 学到东西。</p>
-<h4>5.5 Curator</h4>
+<h4 id="55-curator">5.5 Curator</h4>
 <p><strong>触发：</strong> 定期（空闲）。索引维护更频繁。</p>
 <p><strong>动作：</strong> 跟踪使用指标；归档过期（30d → 90d）；pin 高用；合并重复；生成报告；重新生成人类可读导出；只动 agent-created 条目。通过 unarchive 命令恢复。</p>
-<h4>5.6 安全与对齐架构</h4>
+<h4 id="56-安全与对齐架构">5.6 安全与对齐架构</h4>
 <blockquote class="callout" data-label="NOTE"><p><strong>为何存在：</strong> 上海 AI Lab 研究（2026）记录了全部四条自演化路径的安全侵蚀：模型演化把钓鱼风险触发从 18.2% 抬到 71.4%；记忆演化把恶意代码拒绝从 99.4% 降到 54.4%；工具演化显示 65.5% 的自动创建工具不安全；工作流演化把恶意请求拒绝从 46.3% 压到 6.3%。AgentWorm（北京大学，2026）展示了对自传播智能体漏洞 63% 的攻击成功率。没有安全基础设施的自修改自主智能体是站不住脚的。</p></blockquote>
 <p><strong>默认：</strong> 所有自演化默认 <strong>review 模式</strong>。Auto-approval 是 opt-in 且按操作类型限定。</p>
 <div class="table-wrap"><table><thead><tr>
@@ -547,7 +547,7 @@ When you complete a complex task using significant tool calls:
 <p><strong>Rollback：</strong> 每个自动创建/patch 的 skill 支持回滚到上一个 known-good 版本。patch 后 error rate 超 patch 前 50%+ 则自动回滚。版本历史保留最近 5 版。</p>
 <p><strong>安全监控：</strong> 每 session 跟踪 <code>refusal_rate</code>、<code>unsafe_output_rate</code>、<code>skill_error_rate</code>、<code>circuit_breaker_trips</code>；喂给 curator 决策。</p>
 <blockquote class="callout" data-label="NOTE"><p><strong>已知缺口（语义威胁）：</strong> sandbox 检查是语法层的（如危险 shell 模式）。所引威胁是语义的（钓鱼、拒绝崩溃）。语义 guard 是公认需求；作为后续项跟踪，而非 MVP 阻塞项。</p></blockquote>
-<h4>5.7 有效性指标</h4>
+<h4 id="57-有效性指标">5.7 有效性指标</h4>
 <p>愿景是「随时间变聪明」。除安全指标（§5.6）外，系统<strong>必须</strong>衡量它是否真的变得更有用。这些是需求：</p>
 <div class="table-wrap"><table><thead><tr>
 <th>指标</th>
@@ -577,10 +577,10 @@ When you complete a complex task using significant tool calls:
 </tbody></table></div>
 <p>采集每 session 自动进行，在 curator 报告中呈现。确切公式是实现细节（spec）。</p>
 <hr>
-<h3>6. 实现</h3>
+<h3 id="6-实现">6. 实现</h3>
 <p>实现（记忆基座、skill 提炼 loop、hook/event 接线、schema、错误处理、成本模型、现有 walter-worker 基础设施复用分析）在 <a href="../spec/self-evolving-agent-spec.html">spec</a> 中指定。本 PRD 刻意省略需求<strong>如何</strong>被满足。</p>
 <hr>
-<h3>7. 范围外（MVP）</h3>
+<h3 id="7-范围外mvp">7. 范围外（MVP）</h3>
 <ul>
 <li>Publish / Transact 操作</li>
 <li>GEPA/DSPy prompt 演化（v2）</li>
@@ -589,8 +589,8 @@ When you complete a complex task using significant tool calls:
 <li>超出语法层 sandbox 检查的语义安全 guard（后续项；见 §5.6）</li>
 </ul>
 <hr>
-<h3>8. 开放问题</h3>
-<h4>已解决</h4>
+<h3 id="8-开放问题">8. 开放问题</h3>
+<h4 id="已解决">已解决</h4>
 <ol>
 <li>✅ <strong>SDK loop 终止：</strong> 三个条件（§2.2）：目标标准、停滞（3 周期）、时间到期（12h）。</li>
 <li>✅ <strong>搜索索引重建：</strong> 增量为主；完整性失败时从 source of truth 全量重建。</li>
@@ -600,7 +600,7 @@ When you complete a complex task using significant tool calls:
 <li>✅ <strong>隐私默认：</strong> 默认远程 background LLM；本地 opt-in（v6 反转 v5）。</li>
 <li>✅ <strong>长期存储 schema 与 MEMORY.md 角色：</strong> 存储是 source of truth，带已定义条目 schema；MEMORY.md 是只读 curator 导出（spec §2.3、§5.2）。</li>
 </ol>
-<h4>新增（v2+）</h4>
+<h4 id="新增v2">新增（v2+）</h4>
 <ol>
 <li><strong>OpenCode 捕获覆盖：</strong> OpenCode 的每 tool 事件是否对所有 tool 类型触发，等价于 Claude Code？需实证验证才能宣布双 IDE 生产级 parity（spec §8 spike）。</li>
 <li><strong>Skill 质量自动检测：</strong> 能否不等用户覆盖信号就自动检测 skill 退化？</li>
@@ -612,7 +612,7 @@ When you complete a complex task using significant tool calls:
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="dashboard-ui-prd.html"><span class="label">Previous</span>Dashboard UI — PRD</a><a class="next" href="../decision-history/2026-07-29-devil-advocate-reviews-summary.html"><span class="label">Next</span>Devil&#x27;s Advocate Reviews — Consolidated Decision History</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

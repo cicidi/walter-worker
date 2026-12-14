@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>find-issues command always fails on code phase due to 120s test timeout</h2>
+        <h2 id="find-issues-command-always-fails-on-code-phase-due-to-120s-test-timeout">find-issues command always fails on code phase due to 120s test timeout</h2>
 <p><strong>What happened:</strong> find-issues run --phases all always crashed with TimeoutExpired before writing output file</p>
 <p><strong>Root cause:</strong> Hardcoded timeout=120 in subprocess.run for pytest, but full suite takes 300-370s</p>
 <p><strong>How it was discovered:</strong> auto-worker health check</p>
@@ -45,7 +45,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-28-file_ops-table-accumulated-47,933-duplicates-(96%)-due-to-mi.html"><span class="label">Previous</span>file_ops table accumulated 47,933 duplicates (96%) due to missing UNIQUE constraint</a><a class="next" href="2026-09-25-install.sh-re-run-on-a-live-machine-pruned-13-deployed-skill.html"><span class="label">Next</span>install.sh re-run on a live machine pruned 13 deployed skill mirrors</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

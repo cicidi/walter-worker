@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Design: Session Page · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-core-prd.html">Core CLI &amp; Initiative System PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-dashboard-prd.html">Dashboard PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-knowledge-skill-prd.html">Knowledge Skill PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/ai-coworker-prd.html">walter-worker PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.html">Decision Record — 2025-04-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.html">Decision Record — 2026-03-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.html">Decision Record — 2026-05-01</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.html">Decision Record — 2026-05-06</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.html">Decision Record — 2026-06-11</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-12-feat-add-opencode-context-injection-initiativema-decision.html">Decision Record — 2026-06-12</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.html">Decision Record — 2026-06-16</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-23-chore-remove-self-strain-decision.html">Decision Record — 2026-06-23</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.html">Decision Record — 2026-06-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.html">Decision Record — 2026-06-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.html">Decision Record — 2026-07-02</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.html">Decision Record — 2026-07-07</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.html">Decision Record — 2026-07-08</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.html">Decision Record — 2026-07-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.html">Decision Record — 2026-07-13</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.html">Decision Record — 2026-07-17</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.html">Decision Record — 2026-07-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-fixdashboard-restore-original-css-420442-line-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/unknown-remove-budget-related-features-from-prd-budget-fl-decision.html">Decision Record — unknown</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../design/ai-coworker-design.html">walter-worker Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-dashboard-superpowers.html">Analytics Listener + Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-listener-design.html">Analytics Listener — Design Document</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-core-architecture-design.html">Core Architecture Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-feature-tracker.html">Feature Tracker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-planning-hub.html">Planning Hub</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-09-25-deletion-list.html">Deletion List — 2026-09-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2-advocate.html">Advocate report: harness loop, batch 2</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2.html">Research: harness loop, batch 2 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3-advocate.html">Advocate report: harness loop, batch 3</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3.html">Research: harness loop, batch 3 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4-advocate.html">Advocate report: harness loop, batch 4</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4.html">Research: harness loop, batch 4 (config writes that can lose data)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5-advocate.html">Advocate report: harness loop, batch 5 (memory pointer in the SessionStart hook)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5.html">Research: harness loop, batch 5 (memory is written every session and never read)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6-advocate.html">Advocate report: harness loop, batch 6</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6.html">Research: harness loop, batch 6 (uninstall leaves MCP servers; the record is written in place; lint on tests)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7-advocate.html">Advocate report: harness loop, batch 7</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7.html">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json-advocate.html">Advocate report: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json.html">Research: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap-advocate.html">Advocate report: community-practices gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap.html">Community Claude Code practices vs walter-worker — gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/2026-06-12-initiative-project-level-design.html">Initiative — Global to Project-Level Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/ai-coworker-spec.html">walter-worker Technical Specification</a></li><li class="tree-leaf"><a class="tree-link" href="../../../state/2026-07-26-decision-timeline.html">Decision Timeline — walter-worker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/acceptance.html">Analytics Dashboard — Acceptance Review</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/report.html">Acceptance Report — Analytics Dashboard</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ai-coworker-test-plan.html">walter-worker Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design.html">analytics-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd-live-sessions.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd.html">Analytics Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history.html">Analytics Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design-live-sessions.html"><span class="tree-ord">3</span>Analytics Dashboard — Design: live sessions and spec progress</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-session-page.html" aria-current="page">Analytics Dashboard — Design: Session Page</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design.html">Analytics Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html">Analytics Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan: live sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan.html">Analytics Dashboard — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/prd/analytics-listener-prd.html"><span class="tree-ord">1</span>Analytics Listener — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/decision-history/analytics-listener-decision-history.html"><span class="tree-ord">2</span>Analytics Listener — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html"><span class="tree-ord">3</span>Analytics Listener — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html"><span class="tree-ord">4</span>Analytics Listener — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/test-plan/analytics-listener-test-plan.html"><span class="tree-ord">5</span>Analytics Listener — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../core-cli/design/core-cli-design.html">core-cli</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../core-cli/prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../feature-system/design/feature-system-design.html">feature-system</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../feature-system/prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html">setup-deploy</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/prd/setup-deploy-prd.html"><span class="tree-ord">1</span>Setup and Deploy — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/decision-history/setup-deploy-decision-history.html"><span class="tree-ord">2</span>Setup and Deploy — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html"><span class="tree-ord">3</span>Setup and Deploy — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/impl-plan/setup-deploy-impl-plan.html"><span class="tree-ord">4</span>Setup and Deploy — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/test-plan/setup-deploy-test-plan.html"><span class="tree-ord">5</span>Setup and Deploy — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>walter-worker</span> / <span>features</span> / <span>analytics-dashboard</span> / <span>design</span> / <span>Analytics Dashboard — Design: Session Page</span></nav>
+    <article class="doc" data-doc="walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-session-page">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Analytics Dashboard — Design: Session Page</h1>
+        <p class="source">Canonical: docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-session-page.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--design-session-page">Analytics Dashboard — Design: Session Page</h2>
+<p>This is a part of the <a href="analytics-dashboard-design.html">design</a>. It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a> in the <a href="../prd/analytics-dashboard-prd.html">PRD</a>. The decisions are <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-G">ARD-G</a> to <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-M">ARD-M</a> in the <a href="../decision-history/analytics-dashboard-decision-history.html">decision history</a>. The open questions are <a class="id-ref" href="analytics-dashboard-design.html#QUES-K">QUES-K</a> to <a class="id-ref" href="analytics-dashboard-design.html#QUES-S">QUES-S</a> in the entry design&#x27;s <a href="analytics-dashboard-design.html#open-questions">Open Questions</a>; this part explains each one where it arises and gives a proposal, but the tracker row is the authority on its status.</p>
+<p>None of the four additions is built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit <code>a9ea197</code>. Facts about recorded data were read from <code>~/.coworker/analytics/analytics.db</code> on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.</p>
+<h3 id="what-exists-today">What exists today</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Addition</th>
+<th>What exists at <code>a9ea197</code></th>
+<th>What is missing</th>
+</tr></thead><tbody>
+<tr>
+<td>Status line fields</td>
+<td>The <code>sessions</code> and <code>session_stats</code> tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (<code>analytics/db.py</code>).</td>
+<td>The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere.</td>
+</tr>
+<tr>
+<td>Outcome summary</td>
+<td><code>coworker knowledge summarize</code> writes a summary through DeepSeek into the <code>session_summaries</code> table (<code>analytics/knowledge.py</code>).</td>
+<td>The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button.</td>
+</tr>
+<tr>
+<td>Resume command</td>
+<td>The session id and the folder are recorded for 318 of the 321 Claude Code sessions.</td>
+<td>The page shows no command.</td>
+</tr>
+<tr>
+<td>Live state</td>
+<td>Seven Claude Code hook events are wired to walter-worker scripts (<code>analytics/hooks/</code>).</td>
+<td>No script records a state, and the <code>closed_at</code> value cannot stand in for one (<a class="id-ref" href="#DSGN-J">DSGN-J</a>).</td>
+</tr>
+</tbody></table></div>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-F"><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Status line fields</h4>
+<p>The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner&#x27;s script <code>~/.claude/statusline-command.sh</code>, which prints four lines. That script is not part of walter-worker: no file under <code>setup/</code> or <code>src/</code> refers to it at <code>a9ea197</code>.</p>
+<p>The page must show the fields in the table below for each session (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a>). The middle column says where the status line gets the value. The last column says whether the analytics database already has it.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Field</th>
+<th>Where the status line gets it</th>
+<th>In the database today</th>
+</tr></thead><tbody>
+<tr>
+<td>Project and folder</td>
+<td>The session&#x27;s working folder and its git root</td>
+<td>Yes: <code>sessions.project</code>, <code>sessions.cwd</code></td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>The <code>CLAUDE.local.md</code> of the folder or its git root</td>
+<td>Yes: <code>sessions.feature</code></td>
+</tr>
+<tr>
+<td>Branch</td>
+<td><code>git rev-parse</code> in the folder</td>
+<td>Yes: <code>sessions.branch</code>, as it was at import</td>
+</tr>
+<tr>
+<td>Model</td>
+<td>The JSON document</td>
+<td>Yes: <code>sessions.model</code></td>
+</tr>
+<tr>
+<td>Start time and elapsed time</td>
+<td>The JSON document and a counter file the script keeps</td>
+<td>Yes: <code>sessions.created_at</code>; duration is filled for 267 of 472 sessions</td>
+</tr>
+<tr>
+<td>Turns</td>
+<td>A counter file the script keeps</td>
+<td>Filled for 383 of 472 sessions (<code>session_stats.turn_count</code>)</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>The JSON document, recomputed by the script for models that are not Claude models</td>
+<td>Filled for 121 of 472 sessions; the column is an integer (<a class="id-ref" href="analytics-dashboard-design.html#QUES-C">QUES-C</a>)</td>
+</tr>
+<tr>
+<td>tmux session name</td>
+<td><code>tmux display-message -p &#x27;#S&#x27;</code></td>
+<td>No</td>
+</tr>
+<tr>
+<td>User and host</td>
+<td>The operating system</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Effort level</td>
+<td>The JSON document</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Context use</td>
+<td>The JSON document, as a share of the model&#x27;s context window</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Average API time</td>
+<td>The JSON document</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Lines changed by Claude</td>
+<td>The JSON document</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Uncommitted changes and last commit</td>
+<td><code>git diff --shortstat</code> and <code>git log -1</code> in the folder</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Session name and id</td>
+<td>The JSON document</td>
+<td>The id only</td>
+</tr>
+</tbody></table></div>
+<p>The fields in the lower half exist only while the status line script runs. To show them the dashboard needs a snapshot: one record per session that holds the latest value of every field in the table and the time it was written. The snapshot is replaced each time the status line is drawn, and the last one is kept after the session ends. The page reads a session&#x27;s fields from its snapshot when one exists and from the database otherwise.</p>
+<p>Three rules bound the snapshot. Writing it must not slow the status line or print anything, because Claude Code shows whatever the command prints. A field with no snapshot and no database value is shown as missing, not as zero (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>). An OpenCode session has no status line, so it shows only the fields the database has.</p>
+<p>Who writes the snapshot is open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-K">QUES-K</a>), because the script that has the data is outside walter-worker. The proposal is that walter-worker ships a command that reads the status line&#x27;s JSON document on standard input and stores the snapshot, and that the owner&#x27;s script calls it. Which cost figure the page shows is also open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-Q">QUES-Q</a>): the status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database&#x27;s.</p>
+<h4 id="DSGN-G"><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Outcome summary</h4>
+<p>Today <code>coworker knowledge summarize &lt;session-id&gt;</code> and <code>coworker knowledge analyze --since</code> summarise sessions. They send a prompt to the DeepSeek model <code>deepseek-v4-flash</code> at <code>https://api.deepseek.com</code>, using the key in the environment variable <code>DEEPSEEK_API_KEY</code> (<code>memory/llm.py</code>). The prompt holds the session&#x27;s messages and tool calls, cut to the first 12,000 characters (<code>MAX_PROMPT_CHARS</code> in <code>analytics/knowledge.py</code>). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.</p>
+<p>The summary must gain an outcome (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. Which language it is written in is open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-N">QUES-N</a>).</p>
+<p>The outcome is made from every prompt the user sent and the first sentence of every reply Claude gave, from the start of the session to its end (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-K">ARD-K</a>). The owner&#x27;s reasoning is that a prompt says what was asked and the first sentence of a reply says what was answered, while the rest of a reply explains and supports it. Tool calls and tool results are not sent. This answers <a class="id-ref" href="analytics-dashboard-design.html#QUES-R">QUES-R</a>, the question of how long sessions are summarised.</p>
+<p>This replaces the 12,000-character cut, which was added in commit <code>9ad28ac</code> so that the provider would not reject a long prompt. Of the 472 sessions, 194 are longer than 12,000 characters when messages and tool arguments are counted, so today&#x27;s cut drops the later part of four sessions in ten. The owner first asked for the whole session to be sent and then withdrew that, because a request that large takes long to answer. The table shows how much text each choice sends, in characters, across the 472 sessions.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What is sent</th>
+<th>Median</th>
+<th>90th percentile</th>
+<th>99th percentile</th>
+<th>Largest</th>
+</tr></thead><tbody>
+<tr>
+<td>Prompts and the first sentence of each reply</td>
+<td>263</td>
+<td>7,273</td>
+<td>72,420</td>
+<td>186,726</td>
+</tr>
+<tr>
+<td>All messages in full</td>
+<td>945</td>
+<td>31,506</td>
+<td>168,026</td>
+<td>256,566</td>
+</tr>
+<tr>
+<td>All messages and tool arguments</td>
+<td>5,556</td>
+<td>340,151</td>
+<td>2,492,239</td>
+<td>13,996,242</td>
+</tr>
+</tbody></table></div>
+<p>Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply&#x27;s first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply, so the short progress notes are sent too and trace what the session did. The input is sent in one request; DeepSeek&#x27;s <a href="https://api-docs.deepseek.com/quick_start/pricing">pricing page</a>, read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. If an input ever does not fit, it is summarised in consecutive parts and the part summaries are combined, so that no part of the session is skipped.</p>
+<p>One property of the owner&#x27;s sessions matters here. The owner&#x27;s global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session <code>b433a4a3</code>. Counting each piece as a reply is what keeps the answers in the input.</p>
+<p>The outcome is stored with the session&#x27;s existing summary, together with the time it was generated and the model that wrote it. The four existing values stay. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); it never shows an empty outcome as if the session did nothing.</p>
+<p>Two more points are open. Whether a summary is generated automatically when a session ends, or only on request, is not decided (<a class="id-ref" href="analytics-dashboard-design.html#QUES-L">QUES-L</a>); until it is, a summary exists only after the button or the command is used. The code names the model <code>deepseek-v4-flash</code>, which the pricing page calls a legacy name that is still accepted and is now served by a newer Flash model; the page says to use <code>deepseek-flash</code>. That setting belongs to the memory platform&#x27;s model client, not to the dashboard, so this design only notes it.</p>
+<h4 id="DSGN-H"><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Regenerate</h4>
+<p>The page shows a Regenerate button beside a session&#x27;s summary (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-H">ARD-H</a>). Pressing it sends <code>POST /api/sessions/{id}/summary</code>. This is a write action, so it follows the write interface&#x27;s rule in the entry design&#x27;s <a class="id-ref" href="analytics-dashboard-design.html#DSGN-D">DSGN-D</a>: a request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td>DeepSeek answers and the answer can be read</td>
+<td>The stored summary is replaced and the new one is returned</td>
+</tr>
+<tr>
+<td>The session id is unknown</td>
+<td>404; nothing is stored</td>
+</tr>
+<tr>
+<td><code>DEEPSEEK_API_KEY</code> is not set for the server</td>
+<td>503 with a message that names the missing key; nothing is stored</td>
+</tr>
+<tr>
+<td>DeepSeek fails, times out, or returns an answer that cannot be read</td>
+<td>502; the stored summary is unchanged</td>
+</tr>
+<tr>
+<td>A regeneration of the same session is still running</td>
+<td>409; the running one continues</td>
+</tr>
+</tbody></table></div>
+<p>The old summary is not kept; the owner chose overwrite (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.</p>
+<p>Each press sends the session&#x27;s text to DeepSeek, a service outside the machine, and costs one model call. The command-line path already does the same. DeepSeek&#x27;s pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (<a class="id-ref" href="#DSGN-G">DSGN-G</a>), so even at one token per character one press costs at most about $0.06 of input. The page&#x27;s table was read by column order, so the assignment of those figures to the Flash model is an inference.</p>
+<p>One side effect needs a decision. The function behind the command, <code>summarize_session</code>, also stores any knowledge cards the model returns. Whether Regenerate does that too is open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-M">QUES-M</a>).</p>
+<h4 id="DSGN-I"><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Resume command</h4>
+<p>For a Claude Code session with a recorded folder, the page shows this text and a Copy button (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-I">ARD-I</a>):</p>
+<pre><code>cd &#x27;&lt;folder&gt;&#x27; &amp;&amp; claude --resume &lt;session-id&gt;</code></pre>
+<p><code>claude --resume &lt;session-id&gt;</code> is Claude Code&#x27;s own option; <code>claude --help</code> on this machine lists it as &quot;Resume a conversation by session ID&quot; (checked 2026-12-12). The command changes folder first because Claude Code keeps each session&#x27;s transcript under <code>~/.claude/projects/</code> in a directory named after the folder the session ran in. Whether <code>claude --resume &lt;id&gt;</code> finds a session when it is run from a different folder is UNKNOWN; it was not tested.</p>
+<p>Four rules apply. The page only builds the text and never runs it (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-I">ARD-I</a>). The folder is written inside single quotes with any single quote in it escaped, so a folder name cannot add a second command. The text is always shown so that it can be selected by hand, because browsers allow a page to write to the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one. When the folder no longer exists, which happens after a git worktree is removed, the page says so beside the command.</p>
+<p>A session from another tool, or a session with no recorded folder, shows no command. The command that resumes an OpenCode session is UNKNOWN.</p>
+<h4 id="DSGN-J"><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Live state</h4>
+<p>The state is built. How it is decided now is in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>, <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a> and <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CC">DSGN-CC</a>.</p>
+<p>Claude Code gives no state value to read: the JSON document it hands the status line has no such field among those the owner&#x27;s script reads. It does run hook commands at the moments a state changes, and seven of those events already call walter-worker scripts (<code>~/.claude/settings.json</code>, read 2026-12-12). The state is therefore derived from the most recent event (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-J">ARD-J</a>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Event</th>
+<th>Meaning</th>
+<th>State after it</th>
+</tr></thead><tbody>
+<tr>
+<td><code>SessionStart</code></td>
+<td>The session opened</td>
+<td>idle</td>
+</tr>
+<tr>
+<td><code>UserPromptSubmit</code></td>
+<td>The user sent a prompt</td>
+<td>working</td>
+</tr>
+<tr>
+<td><code>PreToolUse</code>, <code>PostToolUse</code></td>
+<td>Claude is about to run a tool, or just ran one</td>
+<td>working</td>
+</tr>
+<tr>
+<td><code>Notification</code>, while working</td>
+<td>Claude needs the user, for example to allow a tool</td>
+<td>waiting</td>
+</tr>
+<tr>
+<td><code>Notification</code>, while idle</td>
+<td>A reminder that Claude is still at the prompt</td>
+<td>idle (unchanged)</td>
+</tr>
+<tr>
+<td><code>Stop</code></td>
+<td>Claude finished its turn</td>
+<td>idle</td>
+</tr>
+<tr>
+<td><code>SessionEnd</code></td>
+<td>The session closed</td>
+<td>ended</td>
+</tr>
+</tbody></table></div>
+<p>Each event replaces a small state record for the session: the state, the time the state began, the time of the last event, the tmux session name, and the folder. The page shows the state, how long the session has been in it, and the tmux session name, so the user can tell which terminal to go to.</p>
+<p>The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say &quot;working&quot; for ever. A record whose last event is older than a limit is shown as &quot;unknown&quot; with its age; the limit, and how often the page asks for fresh states, are open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-O">QUES-O</a>). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show &quot;waiting&quot;. This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.</p>
+<p>The existing <code>closed_at</code> value must not be used as the state. The <code>Stop</code> script writes the <code>closed</code> time at the end of every turn, not at the end of the session (<code>analytics/hooks/on-stop.sh</code>), so a running session already has one; session <code>b433a4a3</code> had a <code>closed_at</code> of 2026-12-13T01:59:57Z while it was still in use.</p>
+<p>Writing the state record follows the rule the existing hook scripts state for themselves: a hook never fails and never prints, so it cannot get in the way of the session.</p>
+<h4 id="DSGN-K"><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Placement on the page</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Place</th>
+<th>What is added</th>
+</tr></thead><tbody>
+<tr>
+<td>A row of the session list</td>
+<td>The live state, the tmux session name, the summary&#x27;s headline, and the Copy button for the resume command</td>
+</tr>
+<tr>
+<td>The top of one session&#x27;s page</td>
+<td>The status line fields, laid out in the same four groups the status line uses</td>
+</tr>
+<tr>
+<td>Below that</td>
+<td>The outcome summary with its generation time, model, and the Regenerate button, then any offers (<a class="id-ref" href="#DSGN-L">DSGN-L</a>), then the resume command as text</td>
+</tr>
+<tr>
+<td>Below that</td>
+<td>The existing timeline, unchanged</td>
+</tr>
+</tbody></table></div>
+<h4 id="DSGN-L"><a class="id-ref" href="#DSGN-L">DSGN-L</a> — Offers of reusable methods</h4>
+<p>A session often contains a method worth using again, such as a sequence of steps that solved a problem likely to return. The summary lists each such method as an offer (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-M">ARD-M</a>). An offer has a short name and one sentence that says what the method is, written as a question to the user. An example is: &quot;This session also worked out how to check a login without printing the password. Keep it as a skill?&quot;</p>
+<p>Three rules apply. A session with nothing worth keeping shows no offer, and the model is told that no offer is a valid answer, so that it does not invent one. Offers are made from the same input as the outcome (<a class="id-ref" href="#DSGN-G">DSGN-G</a>). That input leaves out tool calls and the body of each reply, where the steps of a method usually are, so an offer can name a method that the prompts and first sentences mention but may miss one that they do not. Offers are stored with the summary and are replaced when it is regenerated (<a class="id-ref" href="#DSGN-H">DSGN-H</a>).</p>
+<p>Two related things exist today, and an offer is neither of them yet. <code>summarize_session</code> already asks the model for knowledge cards and stores them in the analytics database (<code>analytics/knowledge.py</code>). The memory loop separately stages candidate skills in <code>~/.coworker/pending/skills/</code> for approval, as the entry design&#x27;s Terms describe. What the page does when the user accepts an offer is open (<a class="id-ref" href="analytics-dashboard-design.html#QUES-S">QUES-S</a>). The proposal is that accepting stages the method as a proposed skill on that existing path, so it is reviewed like any other proposed skill, and that ignoring an offer does nothing. Until <a class="id-ref" href="analytics-dashboard-design.html#QUES-S">QUES-S</a> is decided, the page shows offers as text only.</p>
+<h3 id="differences-from-the-entry-design">Differences from the entry design</h3>
+<p>The entry design was read from the code at <code>a0f4ce0</code>. Three of its statements no longer match <code>a9ea197</code>, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when <code>COWORKER_DASHBOARD_PASSWORD</code> is set (<code>BasicAuthMiddleware</code> in <code>dashboard/app.py</code>), and the command refuses to listen beyond the loopback address without a password (<code>cli_analytics.py</code>). The entry cites <code>dashboard.js</code>; the front end now lives in <code>dashboard/static/app/</code>. The entry lists <code>/api/sessions</code> as the session list; the page&#x27;s list now also has <code>/api/v2/sessions</code>. This part does not correct the entry. Whether to refresh it is <a class="id-ref" href="analytics-dashboard-design.html#QUES-P">QUES-P</a>.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Status line</td>
+<td>The text Claude Code prints under the prompt, produced by a command the user configures</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>A command Claude Code runs when a named event happens in a session, such as <code>Stop</code> when a turn ends</td>
+</tr>
+<tr>
+<td>tmux</td>
+<td>A terminal program that keeps several named terminal sessions running in one window</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>One record per session with the latest value of each status line field</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>The company whose language model walter-worker calls to write summaries</td>
+</tr>
+<tr>
+<td>Turn</td>
+<td>One prompt from the user and everything Claude does before it stops and waits again</td>
+</tr>
+<tr>
+<td>Secure origin</td>
+<td>A page address that browsers trust for sensitive features: HTTPS, or the machine&#x27;s own <code>localhost</code></td>
+</tr>
+<tr>
+<td>Git worktree</td>
+<td>A second working folder of the same git repository, on its own branch</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-12</td>
+<td>Created with <a class="id-ref" href="#DSGN-F">DSGN-F</a> to <a class="id-ref" href="#DSGN-L">DSGN-L</a> for the Sessions page additions (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-G">ARD-G</a> to <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-design-live-sessions.html"><span class="label">Previous</span>Analytics Dashboard — Design: live sessions and spec progress</a><a class="next" href="analytics-dashboard-design.html"><span class="label">Next</span>Analytics Dashboard — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

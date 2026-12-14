@@ -31,31 +31,31 @@
       </header>
       
       <div class="doc-body">
-        <h2>Self-Evolving Agent — Current State</h2>
+        <h2 id="self-evolving-agent--current-state">Self-Evolving Agent — Current State</h2>
 <p><strong>Date:</strong> 2026-07-29 <strong>Initiative:</strong> self-evolving-agent <strong>Status:</strong> <strong>Steady state</strong> -- Memory platform Waves 1-4 complete. Auto-worker operational. Waves 5-7 (Dashboard, Auto-Worker full, Hooks) deferred.</p>
 <hr>
-<h3>1. Current Status</h3>
-<h4>Delivered</h4>
+<h3 id="1-current-status">1. Current Status</h3>
+<h4 id="delivered">Delivered</h4>
 <ul>
 <li><strong>Memory platform</strong> (Waves 1-4): 9 modules, 143 tests passing</li>
 <li><strong>Auto-worker</strong> (Round 1-19 + loop mode): Bug-fix loop operational, 101 issues found, 47 fixed</li>
 <li><strong>Dashboard</strong> (basic): 21 API endpoints / 200, frontend JS 566 lines / CSS 443 lines, up on port 8099</li>
 <li><strong>Design docs</strong>: PRD v4, spec, design (Guild-aligned), impl-plan, dependency-and-sequencing decision</li>
 </ul>
-<h4>In Progress / Deferred</h4>
+<h4 id="in-progress--deferred">In Progress / Deferred</h4>
 <ul>
 <li>Waves 5-7: Dashboard full frontend, Auto-Worker state/rules/engine, Hook configuration + E2E -- deferred</li>
 <li>Memory training pipeline backfill: summaries at 9.3% coverage (needs <code>coworker memory train</code>)</li>
 <li>Validate.py test coverage: untested module (T-4 gap)</li>
 </ul>
-<h4>Blocked / Risk</h4>
+<h4 id="blocked--risk">Blocked / Risk</h4>
 <ul>
 <li>Guild OSS + Jam.dev MCP not installed (Path 1b foundation never done -- design chose Guild but never spiked it)</li>
 <li>Execution-model ambiguity: QA orchestrator as Python pipeline vs. Claude Code agent skill never resolved</li>
 <li>Spec still references FTS5 in 3 spots (never aligned to Guild)</li>
 </ul>
 <hr>
-<h3>2. Architecture Delivered (Waves 1-4)</h3>
+<h3 id="2-architecture-delivered-waves-1-4">2. Architecture Delivered (Waves 1-4)</h3>
 <pre><code>src/coworker/memory/
 ├── __init__.py       # Module init, public exports
 ├── llm.py            # DeepSeek-v4-Flash + Gemini fallback, reasoning token handling
@@ -77,7 +77,7 @@
 ├── engine.py         # Auto-worker fix loop engine
 ├── rules.py          # Auto-worker rules (24 tests)
 └── state.py          # Auto-worker state tracking (24 tests)</code></pre>
-<h4>Wave Summary</h4>
+<h4 id="wave-summary">Wave Summary</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Wave</th>
 <th>Scope</th>
@@ -128,15 +128,15 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>3. Key Metrics</h3>
-<h4>Test Coverage</h4>
+<h3 id="3-key-metrics">3. Key Metrics</h3>
+<h4 id="test-coverage">Test Coverage</h4>
 <ul>
 <li><strong>143 tests</strong> (119 core memory + 24 autoworker)</li>
 <li>Tier 1 (deterministic fixed-scenario): 143/143 passed</li>
 <li>Tier 2 (simulated LLM): Deferred -- requires session simulation infra</li>
 <li>Tier 3 (quality judge Agent-D): Not yet applied</li>
 </ul>
-<h4>Test File Breakdown</h4>
+<h4 id="test-file-breakdown">Test File Breakdown</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Test File</th>
 <th>Tests</th>
@@ -218,14 +218,14 @@
 <td></td>
 </tr>
 </tbody></table></div>
-<h4>Dashboard Health</h4>
+<h4 id="dashboard-health">Dashboard Health</h4>
 <ul>
 <li>Sessions: 569, Messages: 6,897, Tools: 12,110, Skills: 28</li>
 <li>Projects: 17, Models: 22, Project coverage: 28.3%</li>
 <li>All 21 API endpoints return 200</li>
 <li>Frontend: JS 566 lines (55 functions), CSS 443 lines, init+expand OK</li>
 </ul>
-<h4>Data Quality</h4>
+<h4 id="data-quality">Data Quality</h4>
 <ul>
 <li>Project coverage: 28.3% (&lt;50% threshold)</li>
 <li>Summaries: 53 (9.3% coverage -- LOW, needs <code>coworker memory train</code>)</li>
@@ -234,24 +234,24 @@
 <li>Cache hit rate: DeepSeek 97.8%, GPT 75.1%</li>
 </ul>
 <hr>
-<h3>4. Active Issues (remaining)</h3>
-<h4>HIGH</h4>
+<h3 id="4-active-issues-remaining">4. Active Issues (remaining)</h3>
+<h4 id="high">HIGH</h4>
 <ul>
 <li><strong>S-2</strong>: Validate harness (memory/engine input validation)</li>
 <li><strong>S-3</strong>: Skill patching (auto-apply skill updates)</li>
 <li><strong>W-6</strong>: Benchmark (performance benchmarks for memory ops)</li>
 </ul>
-<h4>MEDIUM</h4>
+<h4 id="medium">MEDIUM</h4>
 <ul>
 <li><strong>S-1</strong>: Training dashboard (UI for training pipeline)</li>
 <li><strong>W-3</strong>: Spend alerts (cost monitoring)</li>
 </ul>
-<h4>LOW</h4>
+<h4 id="low">LOW</h4>
 <ul>
 <li><strong>W-4</strong>: OTel config (OpenTelemetry integration)</li>
 <li><strong>P-2</strong>: Dashboard completeness (full frontend for Waves 5-7)</li>
 </ul>
-<h4>Design-Level (not auto-fixable)</h4>
+<h4 id="design-level-not-auto-fixable">Design-Level (not auto-fixable)</h4>
 <ul>
 <li>Guild feasibility spike never done (Path 1b foundation risk)</li>
 <li>Spec Guild alignment (3 FTS5 references need migration)</li>
@@ -260,7 +260,7 @@
 <li>PRD hook architecture: 5 technical errors to fix before engine use</li>
 </ul>
 <hr>
-<h3>5. Historical Timeline</h3>
+<h3 id="5-historical-timeline">5. Historical Timeline</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Milestone</th>
@@ -287,7 +287,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>6. Key Design Decisions</h3>
+<h3 id="6-key-design-decisions">6. Key Design Decisions</h3>
 <ol>
 <li><strong>fastembed over HuggingFace</strong>: Avoids PyTorch DTensor compatibility issues. ONNX runtime, no GPU needed.</li>
 <li><strong>Embedded Qdrant</strong>: <code>embedding_model_dims=384</code> explicitly configured. Session-scoped MEM0_DIR for test isolation.</li>
@@ -299,7 +299,7 @@
 <li><strong>Wrong-history auto-recording</strong>: Engine instructs agents to record after each fix via <code>wrong_history.py</code>.</li>
 </ol>
 <hr>
-<h3>7. Wrong-History Rules Active (3 critical)</h3>
+<h3 id="7-wrong-history-rules-active-3-critical">7. Wrong-History Rules Active (3 critical)</h3>
 <p>From 2026-07-25/26 incidents:</p>
 <ol>
 <li><strong>NEVER use Write tool on existing files</strong> -- always use Edit with old_string/new_string</li>
@@ -307,7 +307,7 @@
 <li><strong>Never claim dashboard data is OK just because API returns non-empty</strong> -- trace to source of truth</li>
 </ol>
 <hr>
-<h3>8. Commits</h3>
+<h3 id="8-commits">8. Commits</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Commit</th>
 <th>Message</th>
@@ -342,7 +342,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Dependencies</h3>
+<h3 id="dependencies">Dependencies</h3>
 <pre><code>openai&gt;=2.0
 mem0ai&gt;=2.0
 fastembed
@@ -352,7 +352,7 @@ qdrant-client</code></pre>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../spec/self-evolving-agent-spec.html"><span class="label">Previous</span>Self-Evolving Agent — Memory Platform Spec</a><a class="next" href="../wrong-history/INDEX.html"><span class="label">Next</span>Wrong History — Index</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

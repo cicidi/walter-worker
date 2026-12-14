@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="memory-platform-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="memory-platform-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-memory-on-feature-advocate.html">Advocate report: memory written into CLAUDE.local.md on feature activation</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-memory-on-feature.html">Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -31,9 +31,9 @@
       </header>
       
       <div class="doc-body">
-        <h2>Memory Platform — Decision History</h2>
+        <h2 id="memory-platform--decision-history">Memory Platform — Decision History</h2>
 <p>Decisions about memory capture, storage, and curation. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.</p>
-<h3>Decision Log</h3>
+<h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Date</th>
@@ -80,7 +80,7 @@
 <td>Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback.</td>
 </tr>
 </tbody></table></div>
-<h3>Evidence Appendix</h3>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
 <h4 id="ARD-H"><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
 <p>The owner decided on 2026-11-24: &quot;stop hook 只记录chat history 不做summary&quot;. The owner then chose to run the summary once per session (&quot;run once&quot;). The code states why: Stop fires after every reply, so capture made one 15-20 s model call per reply (<code>on-session-end.sh:4-7</code> at <code>a91ebbd</code>). The hook detaches the run because, as its comment says, Claude Code cancels a SessionEnd hook after 1.5 s (<code>on-session-end.sh:9-12</code>); newer Claude Code releases may differ. Rejected: keeping capture and close on Stop. Evidence: walter-worker PR #22, merged as <code>a91ebbd</code>; the owner&#x27;s words of 2026-11-24.</p>
 <h4 id="ARD-G"><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
@@ -97,7 +97,7 @@
 <p>An unattended loop that writes skills could flood the user&#x27;s skill list. A small daily cap and a human approval step keep that bounded. Rejected: automatic promotion. Evidence: walter-worker commit <code>bde0ac9</code>.</p>
 <h4 id="ARD-B"><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
 <p>Local embeddings keep stored vectors on the machine and cost nothing per call; the language model is needed only for extraction. DeepSeek was chosen as the primary provider for cost. Rejected: a hosted vector service. Evidence: walter-worker commits <code>fb7018b</code> and <code>3eab5b8</code>.</p>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -124,7 +124,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/memory-platform-prd.html"><span class="label">Previous</span>Memory Platform — PRD</a><a class="next" href="../design/memory-platform-design.html"><span class="label">Next</span>Memory Platform — Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

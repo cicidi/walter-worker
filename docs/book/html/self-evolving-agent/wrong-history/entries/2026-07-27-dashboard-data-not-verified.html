@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>Dashboard data was present but WRONG — never validated against source of truth</h2>
+        <h2 id="dashboard-data-was-present-but-wrong--never-validated-against-source-of-truth">Dashboard data was present but WRONG — never validated against source of truth</h2>
 <p><strong>What happened:</strong> The auto-worker checked 37 dashboard API endpoints and reported &quot;all OK&quot; because every endpoint returned non-empty data. But the Initiatives tab showed 5 initiatives, and <strong><code>self-evolving-agent</code> was NOT among them</strong> — despite this entire session running on the <code>feat/self-evolving-agent</code> branch. 0 sessions in analytics.db had <code>initiative=&#x27;self-evolving-agent&#x27;</code> because the session import pipeline doesn&#x27;t auto-detect initiative from git branch names.</p>
 <p><strong>Root cause:</strong> I verified data <strong>quantity</strong> (&quot;API returns 5 items ✅&quot;) but never verified data <strong>correctness</strong> (&quot;should it be 6? is the data accurate?&quot;). The verification methodology was:</p>
 <ol>
@@ -69,7 +69,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-27-adversarial-review-pro-agent-must-not-surrender.html"><span class="label">Previous</span>Adversarial review&#x27;s PRO agent surrendered 12/12 — review became a 1-agent monologue, missed a HIGH bug</a><a class="next" href="2026-07-28-file_ops-table-accumulated-47,933-duplicates-(96%)-due-to-mi.html"><span class="label">Next</span>file_ops table accumulated 47,933 duplicates (96%) due to missing UNIQUE constraint</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

@@ -31,14 +31,14 @@
       </header>
       
       <div class="doc-body">
-        <h2>Dashboard UI — PRD</h2>
+        <h2 id="dashboard-ui--prd">Dashboard UI — PRD</h2>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: PRD | Status: draft v1.0 | Date: 2026-07-28</p></blockquote>
-<h3>1. Overview</h3>
+<h3 id="1-overview">1. Overview</h3>
 <p>Analytics dashboard for walter-worker. Displays session data, skill usage, tool metrics, cost analytics, memory health, and self-evolution metrics.</p>
 <p><strong>Current state:</strong> v2 redesign deployed (3-tab nav), partially complete.</p>
 <hr>
-<h3>2. Requirements</h3>
-<h4>R1: Information Architecture — 3-Tab Top Nav</h4>
+<h3 id="2-requirements">2. Requirements</h3>
+<h4 id="r1-information-architecture--3-tab-top-nav">R1: Information Architecture — 3-Tab Top Nav</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Tab</th>
 <th>Sub-nav items</th>
@@ -64,7 +64,7 @@
 <li>[x] Tab bar visual distinction — fixed (gap 8px, border-bottom, larger padding)</li>
 <li>[ ] Evolution lazy loading (mem0 dependency isolation)</li>
 </ul>
-<h4>R2: Info Tooltips — Every Number Explained</h4>
+<h4 id="r2-info-tooltips--every-number-explained">R2: Info Tooltips — Every Number Explained</h4>
 <p>Every stat card value and table header must have a clickable ℹ icon. Clicking shows a tooltip card with:</p>
 <ul>
 <li><strong>Name</strong>: What is this metric?</li>
@@ -83,7 +83,7 @@
 <li>[ ] Click-away dismissal</li>
 <li>[ ] Some pages still use fallback (add more entries to INFO_MAP)</li>
 </ul>
-<h4>R3: Skill Detail Page — Content + Review</h4>
+<h4 id="r3-skill-detail-page--content--review">R3: Skill Detail Page — Content + Review</h4>
 <p>When clicking a skill in Evolution, show:</p>
 <ul>
 <li>Skill metadata (source, status, calls, sessions, reuse rate)</li>
@@ -100,7 +100,7 @@
 <li>[ ] Description and When-to-Use sometimes empty (frontmatter key format mismatch: <code>when_to_use</code> vs <code>when-to-use</code>)</li>
 <li>[ ] Approve/Reject buttons don&#x27;t show for pending skills that were auto-promoted (state was &quot;active&quot; not &quot;pending&quot; before fix)</li>
 </ul>
-<h4>R4: Data Correctness — No Broken Pages</h4>
+<h4 id="r4-data-correctness--no-broken-pages">R4: Data Correctness — No Broken Pages</h4>
 <p>All pages must display correct data. Zero tolerance for field name mismatches.</p>
 <p><strong>Bugs found and fixed:</strong></p>
 <ul>
@@ -117,7 +117,7 @@
 <li>[ ] <code>total_sessions</code> vs <code>session_count</code> vs <code>sessions</code> — three names for same concept across APIs</li>
 <li>[ ] <code>active_sessions</code> means different things in <code>/api/overview</code> vs <code>/api/activity</code></li>
 </ul>
-<h4>R5: No Duplicate Data Display</h4>
+<h4 id="r5-no-duplicate-data-display">R5: No Duplicate Data Display</h4>
 <p><strong>Duplications to eliminate:</strong></p>
 <ul>
 <li>[ ] Skills stats appear on both Skills page and Evolution page → single source in Insights &gt; Usage</li>
@@ -135,7 +135,7 @@
 <li>[ ] <code>/api/memory-stats</code> + <code>/api/data-quality</code> → <code>/api/quality</code></li>
 <li>[ ] <code>/api/daily-sessions</code> merge into <code>/api/overview</code></li>
 </ul>
-<h4>R6: Panel-Level Resilience</h4>
+<h4 id="r6-panel-level-resilience">R6: Panel-Level Resilience</h4>
 <p>Each panel loads independently. One panel failure must not break other panels.</p>
 <p><strong>Status:</strong></p>
 <ul>
@@ -144,7 +144,7 @@
 <li>[ ] Per-panel retry button: ❌ not implemented</li>
 <li>[ ] Per-panel timeout (10s): ❌ not implemented</li>
 </ul>
-<h4>R7: Database Integrity</h4>
+<h4 id="r7-database-integrity">R7: Database Integrity</h4>
 <p>Tables that use <code>INSERT OR IGNORE</code> must have UNIQUE constraints.</p>
 <p><strong>Status:</strong></p>
 <ul>
@@ -155,7 +155,7 @@
 <li>[x] file_ops import: DELETE before re-import</li>
 <li>[ ] messages/tool_calls import: still use INSERT OR IGNORE without cleanup (safer but needs monitoring)</li>
 </ul>
-<h4>R8: Skill Installation</h4>
+<h4 id="r8-skill-installation">R8: Skill Installation</h4>
 <p>Project skills in <code>skills/</code> directory must be installed to <code>.claude/commands/</code>.</p>
 <p><strong>Status:</strong></p>
 <ul>
@@ -164,7 +164,7 @@
 <li>[x] <code>walter-worker-upgrade</code> Phase 4 includes skill installation step</li>
 <li>[x] <code>_promote_to_active()</code> installs to <code>~/.claude/commands/</code></li>
 </ul>
-<h4>R9: Wrong-History Auto-Creation</h4>
+<h4 id="r9-wrong-history-auto-creation">R9: Wrong-History Auto-Creation</h4>
 <p>Auto-worker must create wrong-history entries when fixing bugs.</p>
 <p><strong>Status:</strong></p>
 <ul>
@@ -174,7 +174,7 @@
 <li>[x] INDEX.md auto-rebuilt after new entries</li>
 <li>[x] 5 total entries (2 auto-created this session)</li>
 </ul>
-<h4>R10: Responsive Design</h4>
+<h4 id="r10-responsive-design">R10: Responsive Design</h4>
 <p>Dashboard must work at 1024px+.</p>
 <p><strong>Status:</strong></p>
 <ul>
@@ -184,8 +184,8 @@
 <li>[ ] Stat grid doesn&#x27;t adapt column count</li>
 </ul>
 <hr>
-<h3>3. Current Issues (from Audit)</h3>
-<h4>Visual</h4>
+<h3 id="3-current-issues-from-audit">3. Current Issues (from Audit)</h3>
+<h4 id="visual">Visual</h4>
 <ol>
 <li><strong>&quot;FilesHotspots&quot; mashed together</strong> — sub-nav item needs separator or toggle indicator</li>
 <li><strong>Tab bar visual</strong> — &quot;◉ Activity◎ Insights⚙ System&quot; runs together, needs spacing/separators</li>
@@ -193,7 +193,7 @@
 <li><strong>Stat card tooltips show raw keys</strong> — e.g. &quot;overview.total_sessions&quot; instead of &quot;Total Sessions&quot;</li>
 <li><strong>No page subtitle</strong> on some pages — inconsistent metadata display</li>
 </ol>
-<h4>Functional</h4>
+<h4 id="functional">Functional</h4>
 <ol>
 <li><strong>Evolution page hangs</strong> when mem0 is unreachable (blocks entire page)</li>
 <li><strong>No breadcrumb</strong> — can&#x27;t see where you are in drill-down hierarchy</li>
@@ -201,14 +201,14 @@
 <li><strong>No search/filter</strong> on Skills, Tools, Knowledge pages</li>
 <li><strong>Auto-refresh only on Summary</strong> — other pages don&#x27;t auto-refresh</li>
 </ol>
-<h4>Data Quality</h4>
+<h4 id="data-quality">Data Quality</h4>
 <ol>
 <li><strong>Skills: 35 disk vs 28 DB</strong> — project-local skills not in DB (by design but unclear)</li>
 <li><strong>Summaries: 9.3% coverage</strong> — needs <code>coworker memory train</code> call-to-action</li>
 <li><strong>Model names stored as raw JSON</strong> from OpenCode — should normalize</li>
 </ol>
 <hr>
-<h3>4. Implementation Priority</h3>
+<h3 id="4-implementation-priority">4. Implementation Priority</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Priority</th>
 <th>Item</th>
@@ -279,7 +279,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>5. Non-Goals (for v2)</h3>
+<h3 id="5-non-goals-for-v2">5. Non-Goals (for v2)</h3>
 <ul>
 <li>Mobile support (&lt; 768px)</li>
 <li>Real-time WebSocket updates</li>
@@ -292,7 +292,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="self-evolving-agent-prd.html"><span class="label">Previous</span>Self-Evolving Agent — PRD</a><a class="next" href="self-evolving-agent-prd-zh.html"><span class="label">Next</span>Self-Evolving Agent — PRD</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

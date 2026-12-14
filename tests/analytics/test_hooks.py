@@ -404,12 +404,19 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
     assert (state["tool"], state["detail"]) == ("", "")  # a new turn has called no tool yet
 
 
-def _question(reply) -> str:
+def _ending(reply) -> list[str]:
+    """The first two lines question.py prints: the question a reply ends with, if any, and what it ends with."""
     proc = subprocess.run(
         ["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
         text=True, capture_output=True, timeout=30, check=True,
     )
-    return proc.stdout.rstrip("\n")
+    lines = proc.stdout.split("\n")
+    assert len(lines) == 4 and lines[3] == "", "three lines, whatever the reply holds"
+    return lines[:2]
+
+
+def _question(reply) -> str:
+    return _ending(reply)[0]
 
 
 def test_a_reply_that_ends_with_a_question_gives_the_question():
@@ -417,9 +424,13 @@ def test_a_reply_that_ends_with_a_question_gives_the_question():
     assert _question("Both checks passed.\n\nShould I merge\nPR #76 and PR #77?") == "Should I merge PR #76 and PR #77?"
     assert _question("改好了。\n\n要不要我合并 PR #76，然后重启服务？") == "要不要我合并 PR #76，然后重启服务？"
     assert _question("Done.\n\n**Want me to push it?**  \n") == "**Want me to push it?**"
-    # The answers to choose from can follow the question as a list.
-    assert _question("Two ways.\n\nWhich one do you want?\n\n- the fast one\n- the safe one") == "Which one do you want?"
-    assert _question("Which one do you want?\n1. the fast one\n2. the safe one") == "Which one do you want?"
+    # The answers to choose from can follow the question as a list: they are shown with it, under their own numbers.
+    assert _question("Two ways.\n\nWhich one do you want?\n\n- the fast one\n- the safe one") == (
+        "Which one do you want? — the fast one / the safe one")
+    assert _question("Which one do you want?\n1. the fast one\n2. the safe one") == (
+        "Which one do you want? — 1. the fast one / 2. the safe one")
+    listed = _question("Which one?\n" + "\n".join(f"{n}. " + "word " * 10 for n in range(1, 10)))
+    assert listed.startswith("Which one? — 1. word") and listed.endswith("…") and len(listed) < 320
     assert _question("Next:\n\n- Merge it?") == "- Merge it?"
     # A long paragraph keeps its end, where the question is, on one line.
     long = _question("word " * 100 + "shall I go on?")
@@ -431,7 +442,58 @@ def test_a_reply_that_reports_gives_no_question():
     assert _question("Done:\n\n- tests pass\n- lint is clean") == ""
     assert _question("") == "" and _question(None) == ""
     proc = subprocess.run(["python3", str(HOOKS / "question.py")], input="not json", text=True, capture_output=True)
-    assert (proc.returncode, proc.stdout.strip()) == (0, "")
+    assert (proc.returncode, proc.stdout) == (0, "\n\n\n")
+
+
+def test_a_reply_that_reports_gives_the_paragraph_it_ends_with():
+    """The page shows what Claude said last, so the user sees whether a session needs them."""
+    assert _ending("Why did it fail? The port was taken.\n\nFixed and\nverified.") == ["", "Fixed and verified."]
+    assert _ending("Done:\n\n- tests pass\n- lint is clean") == ["", "- tests pass - lint is clean"]
+    assert _ending("Merged.\n\nShall I deploy it?") == ["Shall I deploy it?"] * 2
+    # The user's output style marks a question for the user with ❓, whatever it ends with.
+    assert _ending("Merged.\n\n❓ Deploy now, or wait for the review") == ["❓ Deploy now, or wait for the review"] * 2
+    assert _ending("Merged.\n\n> ❓ **Deploy now**") == ["> ❓ **Deploy now**"] * 2
+    said = _ending("word " * 100 + "and it is done.")[1]
+    assert len(said) == 300 and said.startswith("…") and said.endswith("and it is done.")
+
+
+def _ready(reply) -> str:
+    proc = subprocess.run(["python3", str(HOOKS / "question.py")], input=json.dumps({"last_assistant_message": reply}),
+                          text=True, capture_output=True, timeout=30, check=True)
+    return proc.stdout.split("\n")[2]
+
+
+def test_a_reply_that_finishes_the_work_says_what_it_is_ready_for():
+    """The page shows such a session as ready: what is left is the user's word. The replies are real ones, shortened."""
+    # A question about the last step of the work.
+    assert _ready("## 🟢 已推到 PR，CI 全绿\n\n要我现在合并 PR #74 到 master 并运行升级吗？") == "merge"
+    assert _ready("🟢 整理完成。\n\n要不要我更新分支、跑测试,然后开一个 pull request?") == "pr"
+    assert _ready("文档写好了。\n\n❓ 要我把改动提交到 `feat/x` 分支吗（只提交，不推送）？") == "commit"
+    assert _ready("Fixed.\n\nWant me to run a code review?") == "review"
+    # The question is in the middle of the last paragraph.
+    assert _ready("All 🟢.\n\n❓ 要我合并 PR #13 吗？安装会更新三处的 skill。") == "merge"
+    # Any other question comes before the end of the work.
+    assert _ready("🟢 Research 已完成。\n\n❓ 先做哪个：看板，还是时间线？") == ""
+    assert _ready("计划如下。\n\n要我按这个计划改 design 文档吗？不提交、不推送。") == ""
+    # With no question, the reply itself says that the work is finished.
+    assert _ready("> `[PromptClean]` 合并\n\n## 🟢 已合并并升级完成\n\n还剩一个旧分支。") == "done"
+    assert _ready("🎉 全部上线。") == "done"
+    assert _ready("## 🟢 四个项目的 spec 已补完,等你 review") == "review"
+    for going_on in ("## 🟢 GoPro 已识别，真实导入正在跑", "🔵 已改完,正在写测试。", "🟢 没有删，相机里的内容都还在",
+                     "⏳ 还没完成。", "The port was taken.", "", None):
+        assert _ready(going_on) == "", going_on
+
+
+def test_what_the_work_is_ready_for_is_recorded_until_the_next_turn(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    payload = {"session_id": "s1", "prompt": "yes", "cwd": str(tmp_path), "tool_name": "Bash", "tool_input": {},
+               "last_assistant_message": "CI is green.\n\nShall I merge it?"}
+    for script in ("on-user-prompt.sh", "on-pre-tool.sh"):
+        _run_hook("on-stop.sh", payload, home, tmp_path)
+        assert (_live(home)["ready"], _live(home)["question"]) == ("merge", "Shall I merge it?")
+        _run_hook(script, payload, home, tmp_path)
+        assert _live(home)["ready"] == ""
 
 
 def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_path):
@@ -453,7 +515,34 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
     assert _live(home)["question"] == ""
 
     _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Restarted."}, home, tmp_path)
-    assert (_live(home)["state"], _live(home)["question"]) == ("idle", "")
+    assert (_live(home)["state"], _live(home)["question"], _live(home)["reply"]) == ("idle", "", "Restarted.")
+
+    # What Claude said last stays through the next turn, so the page can show it with the user's answer to it.
+    _run_hook("on-stop.sh", {**payload, "last_assistant_message": "Why = so?\n\nIt is\ndone = now."}, home, tmp_path)
+    assert (_live(home)["question"], _live(home)["reply"]) == ("", "It is done = now.")
+    _run_hook("on-user-prompt.sh", payload, home, tmp_path)
+    assert _live(home)["reply"] == "It is done = now."
+
+
+def test_the_live_state_keeps_the_spec_written_last(tmp_path):
+    """The page names the feature a session works on by the spec document it wrote last."""
+    home = tmp_path / "home"
+    home.mkdir()
+    spec = "/p/repo/docs/features/shop/features/login"
+
+    def call(tool, path):
+        _run_hook("on-pre-tool.sh", {"session_id": "s1", "cwd": str(tmp_path), "tool_name": tool, "tool_use_id": "t",
+                                     "tool_input": {"file_path": path}}, home, tmp_path)
+        return _live(home)
+
+    assert call("Read", spec + "/prd/login-prd.md")["spec"] == ""  # reading is not working on it
+    record = call("Edit", spec + "/design/login-design.md")
+    assert record["spec"] == spec and (record["tool"], record["detail"]) == ("Edit", "login-design.md")
+    assert call("Write", "/p/repo/src/a.py")["spec"] == spec  # code for it; the feature stays
+    assert call("Write", spec + "/raw/notes.md")["spec"] == spec
+    _run_hook("on-stop.sh", {"session_id": "s1", "cwd": str(tmp_path), "last_assistant_message": "Done."}, home, tmp_path)
+    assert _live(home)["spec"] == spec
+    assert call("Write", "/p/repo/docs/features/cart/prd/cart-prd.md")["spec"] == "/p/repo/docs/features/cart"
 
 
 def test_the_live_state_keeps_the_last_prompt(tmp_path):
@@ -474,6 +563,15 @@ def test_the_live_state_keeps_the_last_prompt(tmp_path):
     _run_hook("on-user-prompt.sh", {**payload, "prompt": "now the tests"}, home, tmp_path)
     assert _live(home)["prompt"] == "now the tests"
 
+    # Claude Code sends the same event for a message of its own, such as the end of a background task.
+    # The session works again; the user's prompt and the count of prompts stay as they were.
+    _run_hook("on-stop.sh", payload, home, tmp_path)
+    _run_hook("on-user-prompt.sh", {**payload, "prompt": "now the tests"}, home, tmp_path)
+    notice = "<task-notification>\n<task-id>b1</task-id>\n</task-notification>"
+    _run_hook("on-user-prompt.sh", {**payload, "prompt": notice}, home, tmp_path)
+    state = _live(home)
+    assert (state["state"], state["prompt"], state["prompts"], state["reply"]) == ("working", "now the tests", "1", "Fixed.")
+
 
 def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
     home = tmp_path / "home"
@@ -484,39 +582,17 @@ def test_a_choice_dialog_records_its_question_and_answers(tmp_path):
     payload = {"session_id": "s1", "tool_name": "AskUserQuestion", "tool_use_id": "t1", "tool_input": dialog}
     _run_hook("on-pre-tool.sh", payload, home, tmp_path)
     state = _live(home)
-    assert (state["tool"], state["detail"]) == ("AskUserQuestion", "Which port should the server use? — 8099 / 8100")
-    assert state["choices"] == ""  # two questions take more than one key: answered in the terminal
+    assert (state["tool"], state["detail"]) == ("AskUserQuestion", "Which port should the server use? — 1. 8099 / 2. 8100 · And the host?")
+
+    # The answer is what the user said last, and the question what Claude said last.
+    _run_hook("on-post-tool.sh", {**payload, "tool_response": {**dialog, "answers": {
+        "Which port should\nthe server use?": "8100", "And the host?": "my own = host"}}}, home, tmp_path)
+    after = _live(home)
+    assert (after["state"], after["reply"], after["prompt"]) == ("working", state["detail"], "8100 · my own = host")
+    # No other tool, and no dialog the user left without an answer, changes them.
+    _run_hook("on-post-tool.sh", {**payload, "tool_name": "Bash", "tool_response": {"answers": {"a": "b"}}}, home, tmp_path)
+    _run_hook("on-post-tool.sh", {**payload, "tool_response": "The user declined."}, home, tmp_path)
+    assert _live(home)["prompt"] == "8100 · my own = host"
 
     _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": "broken"}}, home, tmp_path)
-    assert (_live(home)["detail"], _live(home)["choices"]) == ("", "")
-
-
-def test_a_single_choice_records_the_answers_the_page_can_give(tmp_path):
-    """One question with one answer: the key of an answer's number gives it (measured on Claude Code 2.1.346)."""
-    home = tmp_path / "home"
-    home.mkdir()
-    one = {"question": "Which fruit = best?", "header": "Fruit", "multiSelect": False,
-           "options": [{"label": "Apple", "description": "x"}, {"label": "Banana\nsplit"}, {"label": "Cherry"}]}
-    payload = {"session_id": "s1", "tool_name": "AskUserQuestion", "tool_use_id": "t1",
-               "tool_input": {"questions": [one]}, "cwd": str(tmp_path), "message": "Claude needs your permission"}
-
-    def choices(**changed):
-        _run_hook("on-pre-tool.sh", {**payload, "tool_input": {"questions": [{**one, **changed}]}}, home, tmp_path)
-        return _live(home)["choices"]
-
-    assert choices(multiSelect=True) == ""
-    assert choices(options=[{"label": "Only"}]) == "" and choices(options=[{"label": "A"}, {"nolabel": 1}]) == ""
-    assert json.loads(choices()) == ["Apple", "Banana split", "Cherry"]
-    assert _live(home)["detail"] == "Which fruit = best? — Apple / Banana split / Cherry"
-
-    # The reminder Claude Code sends while the dialog is open leaves them; the answer ends them.
-    subprocess.run(["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
-                   env={**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
-                   capture_output=True, timeout=60)
-    assert (_live(home)["state"], json.loads(_live(home)["choices"])) == ("waiting", ["Apple", "Banana split", "Cherry"])
-    _run_hook("on-post-tool.sh", payload, home, tmp_path)
-    assert _live(home)["choices"] == ""
-
-    # Another tool's call records none.
-    _run_hook("on-pre-tool.sh", {**payload, "tool_name": "Bash", "tool_input": {"description": "List"}}, home, tmp_path)
-    assert (_live(home)["detail"], _live(home)["choices"]) == ("List", "")
+    assert _live(home)["detail"] == ""

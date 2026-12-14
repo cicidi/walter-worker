@@ -3,9 +3,11 @@ source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
 # A reply that ends with a question leaves the session waiting for the user,
-# though Claude Code calls it idle. The Sessions page shows the question.
-asked=$(printf '%s' "$raw" | python3 "${0%/*}/question.py" 2>/dev/null) || asked=""
-record_state stop "$asked"
+# though Claude Code calls it idle. The Sessions page shows the question, or
+# for any other reply the paragraph it ends with, and whether the work is ready.
+asked="" said="" ready=""
+{ IFS= read -r asked; IFS= read -r said; IFS= read -r ready; } < <(printf '%s' "$raw" | python3 "${0%/*}/question.py" 2>/dev/null) || true
+record_state stop "$asked" "$said" "$ready"
 
 # Idempotently write the closed: line (replace if present, don't append per turn).
 #

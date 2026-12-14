@@ -15,6 +15,8 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
+The running sessions and their spec progress, PRD-CA to PRD-CS, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
+
 ## Goals and Success Metrics
 
 | Goal | Success metric |
@@ -22,6 +24,7 @@ This document states what the dashboard must do. The [design](../design/analytic
 | See recent work at a glance | The summary page shows session totals, active sessions, recent sessions, top tools, and a 14-day activity chart |
 | Drill into one session | A session's page shows its messages, tool calls, files, summary, and statistics in time order |
 | Safe by default | A fresh start listens only on the loopback address (`127.0.0.1`, reachable only from the same machine), and a write request from another site is refused |
+| Return to an earlier session | A session's row shows its live state, its outcome, and a command that resumes it |
 
 ## User Stories
 
@@ -30,6 +33,8 @@ As a developer, I want a dashboard of my recent sessions, so that I can see whic
 As a developer, I want to open one session and read what happened in order, so that I can understand a long session after the fact.
 
 As a developer reviewing skills the memory loop proposed, I want to approve or reject them from the page, so that I do not need the command line for it.
+
+As a developer who runs several sessions at once, I want each session's state, outcome, and a resume command on one page, so that I can return to any of them quickly.
 
 ## Functional Requirements
 
@@ -42,6 +47,12 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-E** | Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero. |
 | **PRD-F** | The summary refreshes itself while the page is open. |
 | **PRD-G** | The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order. |
+| **PRD-H** | For each session the page shows the fields of the Claude Code status line (the text under its prompt), such as model, cost, context use, and branch. |
+| **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. |
+| **PRD-J** | A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
+| **PRD-K** | Each Claude Code session offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
+| **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. |
+| **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. |
 
 ## Out of Scope
 
@@ -49,7 +60,7 @@ Recording and importing sessions is the [analytics listener](../../analytics-lis
 
 ## Resources Needed
 
-Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests/python/` and `tests/analytics/`.
+Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests/python/` and `tests/analytics/`. PRD-J needs a DeepSeek API key in the environment variable `DEEPSEEK_API_KEY`.
 
 ## Change Log
 
@@ -58,3 +69,5 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false Flask, read-only, waterfall, replay, and heatmap claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the Overview states requirements, not current behavior; terms explained; memory platform linked; PRD-G added for viewing one session (ARD-E) |
+| 0.4 | 2026-12-12 | Sessions page additions: PRD-H to PRD-M, one goal, and one user story (ARD-G to ARD-M) |
+| 0.5 | 2026-12-13 | Linked the part on live sessions |

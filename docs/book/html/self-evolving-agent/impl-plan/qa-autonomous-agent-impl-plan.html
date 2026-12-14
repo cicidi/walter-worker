@@ -31,13 +31,13 @@
       </header>
       
       <div class="doc-body">
-        <h2>QA Autonomous Agent Implementation Plan ⚠️ DEFERRED</h2>
+        <h2 id="qa-autonomous-agent-implementation-plan--deferred">QA Autonomous Agent Implementation Plan ⚠️ DEFERRED</h2>
 <blockquote class="callout" data-label="NOTE"><p><strong>Status: DEFERRED (2026-07-25)</strong>  This document has been renamed conceptually to <strong>auto-worker</strong> — a self-discovering, self-fixing agent. It will be rewritten after the memory platform (PRD v4) is built.  This document is preserved as-is for reference. Do NOT implement from it.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p></blockquote>
 <p class="impl-goal"><strong>Goal:</strong> Implement the QA autonomous agent pipeline — 7 skills that autonomously find gaps between PRD and reality, fix them, and continuously discover optimizations. Built on MEMORY.md (content) + sqlite-vec + fastembed (semantic KNN search, 384-dim, in-process).</p>
 <p><strong>Architecture:</strong> New <code>src/coworker/qa/</code> module with 7 files. sqlite-vec (in-process SQLite extension) + fastembed (ONNX, <code>BAAI/bge-small-en-v1.5</code>) provide semantic KNN search — replacing FTS5 from v1. Lightweight SQLite <code>knowledge_index</code> retained for exact structured queries (<code>WHERE project=? AND topic=? AND problem=?</code>). Task tracking and session continuity via state files (<code>docs/&lt;initiative&gt;/state/</code>). Discovery uses grep/coverage/deps/perf/security scans — no third-party MCP required.</p>
 <p><strong>Tech Stack:</strong> Python 3.12+, Click, SQLite3 (stdlib), pytest, sqlite-vec (Python package, pip install, in-process), fastembed (ONNX, pip install, zero GPU), DeepSeek API, Claude/GLM API</p>
-<h3>Global Constraints</h3>
+<h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Follow existing project patterns: <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> for DB, <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a> for Click commands</li>
 <li>DB path: <code>~/.coworker/qa/knowledge.db</code> (exact-match queries only — semantic search is vec0)</li>
@@ -48,7 +48,7 @@
 <li>Run tests after every code change before marking task complete</li>
 </ul>
 <hr>
-<h3>Architecture: What sqlite-vec replaces</h3>
+<h3 id="architecture-what-sqlite-vec-replaces">Architecture: What sqlite-vec replaces</h3>
 <pre><code>v1 (纯自建)                              v2 (sqlite-vec + fastembed)
 ──────────                              ──────────────────────────────
 
@@ -66,7 +66,7 @@ state 文件 • 进度快照                     → state 文件 (保留，pha
   test plan 生成 + discussion            orchestrator 循环
   7 个 skill 的业务逻辑                   LLM 模型路由</code></pre>
 <hr>
-<h3>File Structure</h3>
+<h3 id="file-structure">File Structure</h3>
 <pre><code>src/coworker/qa/
 ├── __init__.py              # Module init, version
 ├── errors.py                # QA error codes (QA_E001 - QA_E010)
@@ -93,7 +93,7 @@ qa-continuous-discovery/SKILL.md</code></pre>
 <li><code>~/.claude/settings.json</code> — add git push hook</li>
 </ul>
 <hr>
-<h4>Task 0: sqlite-vec + fastembed Setup</h4>
+<h4 id="task-0-sqlite-vec--fastembed-setup">Task 0: sqlite-vec + fastembed Setup</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>docs/self-evolving-agent/how-to/sqlite-vec-setup-how-to.md</code></li>
@@ -145,7 +145,7 @@ print(f&quot;✅ Self-match: rowid={result[0]}, dist={result[1]:.6f} (expect ~0.
 git commit -m &quot;chore(qa): add sqlite-vec + fastembed setup guide&quot;</code></pre>
 <blockquote class="callout" data-label="NOTE"><p>✅ Spike validated 2026-07-24: 6/6 semantic queries correctly retrieved on real knowledge entries in analytics.db.</p></blockquote>
 <hr>
-<h4>Task 1: QA Error Codes</h4>
+<h4 id="task-1-qa-error-codes">Task 1: QA Error Codes</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/__init__.py</code></li>
@@ -284,7 +284,7 @@ error_registry: dict[int, type[QAError]] = {
 <pre><code>git add src/coworker/qa/__init__.py src/coworker/qa/errors.py tests/qa/test_errors.py
 git commit -m &quot;feat(qa): add error codes QA_E001-E012 &quot;</code></pre>
 <hr>
-<h4>Task 2: Knowledge Index — SQLite Exact-Match Only</h4>
+<h4 id="task-2-knowledge-index--sqlite-exact-match-only">Task 2: Knowledge Index — SQLite Exact-Match Only</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/knowledge_index.py</code></li>
@@ -377,7 +377,7 @@ class TestKnowledgeIndex:
 <pre><code>git add src/coworker/qa/knowledge_index.py tests/qa/test_knowledge_index.py
 git commit -m &quot;feat(qa): add knowledge_index SQLite for exact (project,topic,problem) queries&quot;</code></pre>
 <hr>
-<h4>Task 3: Knowledge Extraction — SQLite + MEMORY.md + vec0</h4>
+<h4 id="task-3-knowledge-extraction--sqlite--memorymd--vec0">Task 3: Knowledge Extraction — SQLite + MEMORY.md + vec0</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/knowledge_extract.py</code></li>
@@ -425,7 +425,7 @@ except QA_E011_EmbeddingUnavailable:
 <pre><code>git add src/coworker/qa/knowledge_extract.py tests/qa/test_knowledge_extract.py
 git commit -m &quot;feat(qa): add knowledge extraction pipeline with vec0 integration&quot;</code></pre>
 <hr>
-<h4>Task 4: Knowledge Search — SQLite Exact + vec0 Semantic</h4>
+<h4 id="task-4-knowledge-search--sqlite-exact--vec0-semantic">Task 4: Knowledge Search — SQLite Exact + vec0 Semantic</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/knowledge_search.py</code></li>
@@ -572,7 +572,7 @@ class TestSearchKnowledge:
 <pre><code>git add src/coworker/qa/knowledge_search.py tests/qa/test_knowledge_search.py
 git commit -m &quot;feat(qa): add two-layer search (SQLite exact + vec0 semantic)&quot;</code></pre>
 <hr>
-<h4>Task 5: Test Plan — Research → Discussion → Plan (unchanged)</h4>
+<h4 id="task-5-test-plan--research--discussion--plan-unchanged">Task 5: Test Plan — Research → Discussion → Plan (unchanged)</h4>
 <p>Same as v1 Task 5. No sqlite-vec dependency — test plan logic is pure filesystem + LLM.</p>
 <ul>
 <li>[ ] <strong>Step 1-4: Same as v1 Task 5</strong></li>
@@ -581,7 +581,7 @@ git commit -m &quot;feat(qa): add two-layer search (SQLite exact + vec0 semantic
 <pre><code>git add src/coworker/qa/test_plan.py tests/qa/test_test_plan.py
 git commit -m &quot;feat(qa): add test plan research, coverage mapping, and scenario generation&quot;</code></pre>
 <hr>
-<h4>Task 6: Gap Check + state-driven gap tracking</h4>
+<h4 id="task-6-gap-check--state-driven-gap-tracking">Task 6: Gap Check + state-driven gap tracking</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/gap_check.py</code></li>
@@ -703,7 +703,7 @@ def _state_file_append(title: str, declarations: list[str],
 <pre><code>git add src/coworker/qa/gap_check.py tests/qa/test_gap_check.py
 git commit -m &quot;feat(qa): add three-layer gap detection with Gap item creation&quot;</code></pre>
 <hr>
-<h4>Task 7: Fix, Discovery , Orchestrator, CLI</h4>
+<h4 id="task-7-fix-discovery--orchestrator-cli">Task 7: Fix, Discovery , Orchestrator, CLI</h4>
 <p><strong>Files:</strong></p>
 <ul>
 <li>Create: <code>src/coworker/qa/fix.py</code></li>
@@ -716,7 +716,7 @@ git commit -m &quot;feat(qa): add three-layer gap detection with Gap item creati
 <li>Create: <code>tests/qa/test_cli.py</code></li>
 <li>Modify: <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a></li>
 </ul>
-<h4>7a: fix.py — Quest-Driven Fix Execution</h4>
+<h4 id="7a-fixpy--quest-driven-fix-execution">7a: fix.py — Quest-Driven Fix Execution</h4>
 <pre><code># src/coworker/qa/fix.py
 from dataclasses import dataclass
 
@@ -774,7 +774,7 @@ def _state_file_mark_done(quest_id: str) -&gt; bool:
     &quot;&quot;&quot;Mark Quest complete. Only succeeds if all declarations verified.&quot;&quot;&quot;
     # TODO: Wire to MCP tool: sqlite_vec.state_mark_done
     return True</code></pre>
-<h4>7b: discovery.py — 7 Dimensions</h4>
+<h4 id="7b-discoverypy--7-dimensions">7b: discovery.py — 7 Dimensions</h4>
 <pre><code># src/coworker/qa/discovery.py
 
 DISCOVERY_DIMENSIONS = [
@@ -839,7 +839,7 @@ def _scan_error_handling_with_jam(context: dict) -&gt; list[DiscoveryFinding]:
 def _jam_get_console_logs(url: str) -&gt; dict: ...
 def _jam_get_network_logs(url: str) -&gt; dict: ...
 def _jam_get_video_transcript(url: str) -&gt; str: ...</code></pre>
-<h4>7c: orchestrator.py — Quest-Driven Loop</h4>
+<h4 id="7c-orchestratorpy--quest-driven-loop">7c: orchestrator.py — Quest-Driven Loop</h4>
 <pre><code># src/coworker/qa/orchestrator.py
 import time
 from dataclasses import dataclass, field
@@ -933,7 +933,7 @@ def run(task_name: str, max_hours: float = MAX_DEFAULT_HOURS,
         &quot;time_remaining&quot;: max(0, max_seconds - elapsed),
     })
     yield OrchestratorEvent(&quot;done&quot;, {&quot;elapsed_seconds&quot;: elapsed})</code></pre>
-<h4>7d: cli.py (same as v1, minor updates)</h4>
+<h4 id="7d-clipy-same-as-v1-minor-updates">7d: cli.py (same as v1, minor updates)</h4>
 <pre><code># src/coworker/qa/cli.py — same as v1 Task 7</code></pre>
 <ul>
 <li>[ ] <strong>Step 1-7: Write all 4 files + tests</strong> (follow same TDD pattern as prior tasks)</li>
@@ -950,7 +950,7 @@ def run(task_name: str, max_hours: float = MAX_DEFAULT_HOURS,
         tests/qa/test_orchestrator.py tests/qa/test_cli.py
 git commit -m &quot;feat(qa): add state-driven fix,  discovery, state-driven orchestrator, CLI&quot;</code></pre>
 <hr>
-<h4>Task 8: 7 SKILL.md Files</h4>
+<h4 id="task-8-7-skillmd-files">Task 8: 7 SKILL.md Files</h4>
 <p>Same as v1 Task 8. Each skill&#x27;s description updated to mention sqlite-vec/fastembed where relevant.</p>
 <pre><code>---
 name: qa-orchestrator
@@ -966,10 +966,10 @@ description: Scan for optimizations across 7 dimensions. Uses state file for bug
 <li>[ ] <strong>Step 3: Commit</strong></li>
 </ul>
 <hr>
-<h4>Task 9: Git Push Hook + Verification</h4>
+<h4 id="task-9-git-push-hook--verification">Task 9: Git Push Hook + Verification</h4>
 <p>Same as v1 Task 9.</p>
 <hr>
-<h3>v1 → v2 Changes Summary</h3>
+<h3 id="v1--v2-changes-summary">v1 → v2 Changes Summary</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Component</th>
 <th>v1</th>
@@ -1026,7 +1026,7 @@ description: Scan for optimizations across 7 dimensions. Uses state file for bug
 <td>~12 (removed FTS5 code, state management code)</td>
 </tr>
 </tbody></table></div>
-<h3>Plan Summary</h3>
+<h3 id="plan-summary">Plan Summary</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Task</th>
 <th>Files</th>
@@ -1105,7 +1105,7 @@ description: Scan for optimizations across 7 dimensions. Uses state file for bug
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="dependency-and-sequencing-impl-plan.html"><span class="label">Previous</span>Dependency &amp; Sequencing — QA Skill vs Self-Evolution Engine</a><a class="next" href="../test-plan/self-evolving-agent-test-plan.html"><span class="label">Next</span>Self-Evolving Agent — Test Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

@@ -31,10 +31,10 @@
       </header>
       
       <div class="doc-body">
-        <h2>Dashboard — Evolution Page Design</h2>
+        <h2 id="dashboard--evolution-page-design">Dashboard — Evolution Page Design</h2>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: design | Status: <strong>draft v1</strong>  Builds on: <a href="../prd/self-evolving-agent-prd.html">PRD v6</a> (requirements), <a href="../spec/self-evolving-agent-spec.html">Spec v1.1</a> (technical detail), <a href="memory-platform-design.html">Memory Platform Design</a>  Design for a new &quot;Evolution&quot; page in the existing Coworker Analytics Dashboard. The page shows auto-trained skills and experiences with their session traceability and reuse metrics — the primary surface for answering &quot;is this thing working?&quot;</p></blockquote>
 <hr>
-<h3>1. Page Layout</h3>
+<h3 id="1-page-layout">1. Page Layout</h3>
 <pre><code>┌──────────────────────────────────────────────────────────────┐
 │  ⧩ Coworker                      ┌──────────────────────────┐│
 │                                   │                          ││
@@ -60,7 +60,7 @@
 └──────────────────────────────────────────────────────────────┘</code></pre>
 <p>New sidebar item: <code>◉ Evolution</code> under Monitoring section (between Skills and Tools).</p>
 <hr>
-<h3>2. Stat Cards (Top Row)</h3>
+<h3 id="2-stat-cards-top-row">2. Stat Cards (Top Row)</h3>
 <p>Four metrics at a glance:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Card</th>
@@ -89,7 +89,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>3. Skills Table</h3>
+<h3 id="3-skills-table">3. Skills Table</h3>
 <p>Each row = one skill. Key columns:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Column</th>
@@ -140,7 +140,7 @@
 <p><strong>Default filter:</strong> <code>Auto-Train = true</code> — show auto-trained skills first.</p>
 <p><strong>Click behavior:</strong> Click skill name → expand row showing sessions that invoked it, with links to session detail.</p>
 <hr>
-<h3>4. Experiences Table</h3>
+<h3 id="4-experiences-table">4. Experiences Table</h3>
 <p>Each row = one experience/lesson. Key columns:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Column</th>
@@ -191,7 +191,7 @@
 <p><strong>Default filter:</strong> <code>Auto-Train = true</code>.</p>
 <p><strong>Click behavior:</strong> Click summary → expand row showing full memory text + related sessions.</p>
 <hr>
-<h3>5. Filters &amp; Controls</h3>
+<h3 id="5-filters--controls">5. Filters &amp; Controls</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Filter</th>
 <th>Type</th>
@@ -230,7 +230,7 @@
 <li>Export as CSV</li>
 </ul>
 <hr>
-<h3>6. API Endpoints</h3>
+<h3 id="6-api-endpoints">6. API Endpoints</h3>
 <p>New endpoints to add to <code>app.py</code>:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
@@ -270,7 +270,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>7. Integration Points</h3>
+<h3 id="7-integration-points">7. Integration Points</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Data Source</th>
 <th>What the page reads</th>
@@ -293,7 +293,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>8. Visual Spec</h3>
+<h3 id="8-visual-spec">8. Visual Spec</h3>
 <ul>
 <li>Matches existing dashboard style: sidebar nav, stat-grid, panel + table</li>
 <li>Auto-train badge: green pill <code>🟢 Auto</code> vs grey pill <code>⚪ Manual</code></li>
@@ -302,7 +302,7 @@
 <li>Default view: auto-train skills first, then auto-train experiences below</li>
 </ul>
 <hr>
-<h3>9. States</h3>
+<h3 id="9-states">9. States</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>State</th>
 <th>What shows</th>
@@ -329,7 +329,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -344,7 +344,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="auto-worker-design.html"><span class="label">Previous</span>Auto-Worker — Design</a><a class="next" href="memory-platform-design.html"><span class="label">Next</span>Memory Platform — Design</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

@@ -31,50 +31,50 @@
       </header>
       
       <div class="doc-body">
-        <h2>Guild.ai — Reference Documentation</h2>
+        <h2 id="guildai--reference-documentation">Guild.ai — Reference Documentation</h2>
 <blockquote class="callout" data-label="NOTE"><p>Source: https://www.guild.ai/platform, https://github.com/mathomhaus/guild Commercial: guild.ai | Open Source: github.com/mathomhaus/guild Founded by James Everingham (ex-VP Eng at Meta) | $44M Series A</p></blockquote>
-<h3>Positioning</h3>
+<h3 id="positioning">Positioning</h3>
 <p>&quot;The control plane for AI agents&quot; — centralized infrastructure layer for managing full lifecycle of AI agents in production. &quot;Think Kubernetes, but for AI agents.&quot;</p>
-<h3>Architecture</h3>
-<h4>Managed Agent Hub</h4>
+<h3 id="architecture">Architecture</h3>
+<h4 id="managed-agent-hub">Managed Agent Hub</h4>
 <p>Centralized inventory: ownership, version history, access controls, reusable components.</p>
-<h4>Mediated Gateway / Proxy Layer</h4>
+<h4 id="mediated-gateway--proxy-layer">Mediated Gateway / Proxy Layer</h4>
 <p>All agent → LLM traffic routed through <code>https://gateway.guild.ai</code>. Agents never see raw API keys. Gateway intercepts calls, verifies identity, applies token tracking, injects scoped credentials.</p>
-<h4>Credential Vault</h4>
+<h4 id="credential-vault">Credential Vault</h4>
 <p>Hardware-isolated, encrypted vault. Short-lived, scoped, ephemeral credentials per agent. Central rotation with zero downtime. Each agent gets unique identity principal with per-endpoint permissions.</p>
-<h4>Identity &amp; Auth (KYA — &quot;Know Your Agent&quot;)</h4>
+<h4 id="identity--auth-kya--know-your-agent">Identity &amp; Auth (KYA — &quot;Know Your Agent&quot;)</h4>
 <p>Zero-trust: every agent is an independent security principal. Cryptographically signed token handshakes, mTLS, centralized OAuth. Agent identities decoupled from human employee accounts.</p>
-<h4>Gateway-Level Traffic Management</h4>
+<h4 id="gateway-level-traffic-management">Gateway-Level Traffic Management</h4>
 <p>Automated failover across providers, concurrent request distribution, token throttling.</p>
-<h3>Capabilities</h3>
-<h4>Governance</h4>
+<h3 id="capabilities">Capabilities</h3>
+<h4 id="governance">Governance</h4>
 <ul>
 <li>Scoped credential management with per-endpoint permissions</li>
 <li>Full audit trails (every version, change, author)</li>
 <li>Git-backed versioning</li>
 <li>Access controls and ownership tracking</li>
 </ul>
-<h4>Observability</h4>
+<h4 id="observability">Observability</h4>
 <ul>
 <li>Real-time token usage and session traces</li>
 <li>Dashboards: tokens consumed, cost per agent/model, top users</li>
 <li>Incident tracking with session traces</li>
 </ul>
-<h4>Deployment</h4>
+<h4 id="deployment">Deployment</h4>
 <ul>
 <li>Model-agnostic (OpenAI, Anthropic, Google, OpenAI-compatible)</li>
 <li>Framework-agnostic (LangChain, CrewAI, etc.)</li>
 <li>BYOK — no vendor lock-in</li>
 <li>Cost-aware routing</li>
 </ul>
-<h4>Build</h4>
+<h4 id="build">Build</h4>
 <ul>
 <li>Open-source TypeScript SDK</li>
 <li>Sandboxed runtime</li>
 <li>Agent sharing and reusable components</li>
 <li>Integrations: GitHub, Jira, Slack, Confluence, Linear</li>
 </ul>
-<h3>Open Source: mathomhaus/guild</h3>
+<h3 id="open-source-mathomhausguild">Open Source: mathomhaus/guild</h3>
 <p>A separate open-source project (314 stars):</p>
 <ul>
 <li>Single Go binary + embedded MCP server + local SQLite</li>
@@ -88,7 +88,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="guild-agent-README.html"><span class="label">Previous</span>The Agent Guild</a><a class="next" href="hermes-agent-README.html"><span class="label">Next</span>Hermes Agent ☤</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

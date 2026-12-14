@@ -31,12 +31,12 @@
       </header>
       
       <div class="doc-body">
-        <h2>QA Autonomous Agent — Spec ⚠️ DEFERRED</h2>
+        <h2 id="qa-autonomous-agent--spec--deferred">QA Autonomous Agent — Spec ⚠️ DEFERRED</h2>
 <blockquote class="callout" data-label="NOTE"><p><strong>Status: DEFERRED (2026-07-25)</strong>  This document has been renamed conceptually to <strong>auto-worker</strong> — a self-discovering, self-fixing agent. It will be rewritten after the memory platform (PRD v4) is built.  This document is preserved as-is for reference. Do NOT implement from it.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: spec | Status: <strong>DEFERRED</strong>  Derived from: <a href="../prd/self-evolving-agent-prd-zh.html">PRD</a> | <a href="../design/qa-autonomous-agent-design.html">Design</a></p></blockquote>
 <hr>
-<h3>§1 CLI Interface &amp; Entry Points</h3>
-<h4>1.1 Slash Command</h4>
+<h3 id="1-cli-interface--entry-points">§1 CLI Interface &amp; Entry Points</h3>
+<h4 id="11-slash-command">1.1 Slash Command</h4>
 <pre><code>/qa-run &lt;task-name&gt; [options]
 
 Options:
@@ -51,7 +51,7 @@ Options:
 <li>当前目录匹配不到 project.yaml → <code>QA_E001</code> 退出</li>
 <li><code>--dry-run</code> → 执行到 gap report 即停止，不进入 fix/continuous-discovery</li>
 </ul>
-<h4>1.2 Git Push Hook</h4>
+<h4 id="12-git-push-hook">1.2 Git Push Hook</h4>
 <pre><code>{
   &quot;hooks&quot;: {
     &quot;PostToolUse&quot;: [
@@ -71,8 +71,8 @@ Options:
 <li>Execution: sync if &lt;60s, async if &gt;60s (don&#x27;t block push)</li>
 </ol>
 <hr>
-<h3>§2 Data Schemas</h3>
-<h4>2.1 SQLite knowledge_index DDL</h4>
+<h3 id="2-data-schemas">§2 Data Schemas</h3>
+<h4 id="21-sqlite-knowledge_index-ddl">2.1 SQLite knowledge_index DDL</h4>
 <pre><code>CREATE TABLE knowledge_index (
     id              TEXT PRIMARY KEY,  -- SHA256(project||topic||problem||source)
     project         TEXT NOT NULL,
@@ -93,12 +93,12 @@ Options:
 CREATE INDEX idx_exact ON knowledge_index(project, topic, problem);
 CREATE INDEX idx_time  ON knowledge_index(project, topic, problem, timestamp);
 CREATE INDEX idx_hash  ON knowledge_index(source_type, source_hash);</code></pre>
-<h4>2.2 MEMORY.md Entry Format (QA-skill extension; PRD §3.2 specifies only the § delimiter, not this shape)</h4>
+<h4 id="22-memorymd-entry-format-qa-skill-extension-prd-32-specifies-only-the--delimiter-not-this-shape">2.2 MEMORY.md Entry Format (QA-skill extension; PRD §3.2 specifies only the § delimiter, not this shape)</h4>
 <pre><code>§ {2-3 sentence summary}
   → reasoning: {why this decision was made}
   → decision: {what was decided}
   → evidence: {source_ref, date}</code></pre>
-<h4>2.3 Ingestion I/O</h4>
+<h4 id="23-ingestion-io">2.3 Ingestion I/O</h4>
 <pre><code>collect(source_type, source_path) → {raw_text, timestamp, project}
     │
     ▼
@@ -114,7 +114,7 @@ standardize(raw_text, existing_topics) → {
     ├──→ INSERT INTO knowledge_index (metadata only)
     ├──→ UPSERT MEMORY.md § entry (full content)
     └──→ embed(standardize_output) → INSERT INTO knowledge_vec (384-dim vector via fastembed)</code></pre>
-<h4>2.4 Query Output</h4>
+<h4 id="24-query-output">2.4 Query Output</h4>
 <pre><code>{
   &quot;exact_matches&quot;: [
     {
@@ -130,7 +130,7 @@ standardize(raw_text, existing_topics) → {
   &quot;conflicts&quot;: [],
   &quot;relevance&quot;: &quot;exact&quot;
 }</code></pre>
-<h4>2.5 Semantic Search (sqlite-vec)</h4>
+<h4 id="25-semantic-search-sqlite-vec">2.5 Semantic Search (sqlite-vec)</h4>
 <p><strong>Backend:</strong> sqlite-vec + fastembed on <code>analytics.db</code> (Path 1b, decided 2026-07-24). Replaces the now-removed FTS5.</p>
 <pre><code>-- vec0 virtual table for KNN semantic search
 -- coexists with knowledge_index (B-tree, for exact WHERE queries)
@@ -160,8 +160,8 @@ VALUES (knowledge_index_row_id, normalized_384d_vector)</code></pre>
 </ul>
 <p><strong>Spike validated:</strong> 2026-07-24 — 6/6 semantically matched queries returned correct #1 result on 6 knowledge entries in <code>analytics.db</code>.</p>
 <hr>
-<h3>§3 Gap Detection</h3>
-<h4>3.1 Test Plan Schema</h4>
+<h3 id="3-gap-detection">§3 Gap Detection</h3>
+<h4 id="31-test-plan-schema">3.1 Test Plan Schema</h4>
 <pre><code>{
   &quot;module&quot;: &quot;auth&quot;,
   &quot;version&quot;: 1,
@@ -189,7 +189,7 @@ VALUES (knowledge_index_row_id, normalized_384d_vector)</code></pre>
 <li>Version must match PRD version; mismatch → re-discuss</li>
 <li>P0 not all pass → don&#x27;t enter fix phase</li>
 </ul>
-<h4>3.2 Research → Discussion → Test Plan Flow</h4>
+<h4 id="32-research--discussion--test-plan-flow">3.2 Research → Discussion → Test Plan Flow</h4>
 <pre><code>PRD + Spec
     │
     ▼
@@ -207,7 +207,7 @@ Discussion Phase
     │
     ▼
 State: record test plan path + progress only (not test plan content)</code></pre>
-<h4>3.3 Verification Output</h4>
+<h4 id="33-verification-output">3.3 Verification Output</h4>
 <pre><code>{
   &quot;run_id&quot;: &quot;qa-run-2026-07-24-001&quot;,
   &quot;prd_item&quot;: {
@@ -259,7 +259,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
 <li><code>medium</code>: 2 layers, or 1 layer with <code>partial</code></li>
 <li><code>low</code>: only static check, no test coverage</li>
 </ul>
-<h4>3.4 Gap Report</h4>
+<h4 id="34-gap-report">3.4 Gap Report</h4>
 <pre><code>{
   &quot;report_id&quot;: &quot;gap-report-2026-07-24-001&quot;,
   &quot;project&quot;: &quot;mfangdai&quot;,
@@ -283,8 +283,8 @@ State: record test plan path + progress only (not test plan content)</code></pre
   }
 }</code></pre>
 <hr>
-<h3>§4 Continuous Discovery &amp; State</h3>
-<h4>4.1 Discovery I/O</h4>
+<h3 id="4-continuous-discovery--state">§4 Continuous Discovery &amp; State</h3>
+<h4 id="41-discovery-io">4.1 Discovery I/O</h4>
 <pre><code>// Input (all 7 dimensions share this)
 {
   &quot;project&quot;: &quot;mfangdai&quot;,
@@ -321,7 +321,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
     &quot;by_severity&quot;: {&quot;low&quot;: 1, &quot;medium&quot;: 3, &quot;high&quot;: 1, &quot;critical&quot;: 0}
   }
 }</code></pre>
-<h4>4.2 Severity Classification</h4>
+<h4 id="42-severity-classification">4.2 Severity Classification</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Severity</th>
 <th>Condition</th>
@@ -348,7 +348,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
 <td>Fix if time permits</td>
 </tr>
 </tbody></table></div>
-<h4>4.3 Mini Test Plan</h4>
+<h4 id="43-mini-test-plan">4.3 Mini Test Plan</h4>
 <pre><code>{
   &quot;optimization_id&quot;: &quot;O-2026-07-24-001&quot;,
   &quot;test_plan&quot;: [
@@ -373,7 +373,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
 <li><code>rollback</code> must be explicit — no unrecoverable changes</li>
 <li><code>auto_fixable: false</code> → add <code>manual_check: true</code></li>
 </ul>
-<h4>4.4 State Write (extends PRD §4)</h4>
+<h4 id="44-state-write-extends-prd-4">4.4 State Write (extends PRD §4)</h4>
 <pre><code>{
   &quot;initiative&quot;: &quot;self-evolving-agent&quot;,
   &quot;task&quot;: &quot;qa-run-mfangdai-2026-07-24&quot;,
@@ -400,7 +400,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
 
   &quot;next&quot;: &quot;continue discovery — external-reference done, starting code-pattern-consistency&quot;
 }</code></pre>
-<h4>4.5 Time Budget</h4>
+<h4 id="45-time-budget">4.5 Time Budget</h4>
 <pre><code>Each loop iteration start:
 
   if elapsed_seconds &gt; max_duration_seconds:
@@ -413,8 +413,8 @@ State: record test plan path + progress only (not test plan content)</code></pre
       → enter &quot;wrap_up&quot;: fix queued P0 gaps only
       → exit code 0 when P0 gaps resolved</code></pre>
 <hr>
-<h3>§5 Hook Config &amp; Error Handling</h3>
-<h4>5.1 Git Push Hook Config</h4>
+<h3 id="5-hook-config--error-handling">§5 Hook Config &amp; Error Handling</h3>
+<h4 id="51-git-push-hook-config">5.1 Git Push Hook Config</h4>
 <pre><code>{
   &quot;hooks&quot;: {
     &quot;PostToolUse&quot;: [
@@ -425,7 +425,7 @@ State: record test plan path + progress only (not test plan content)</code></pre
     ]
   }
 }</code></pre>
-<h4>5.2 Error Codes</h4>
+<h4 id="52-error-codes">5.2 Error Codes</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Code</th>
 <th>Fault</th>
@@ -507,8 +507,8 @@ State: record test plan path + progress only (not test plan content)</code></pre
 <li>Never commit incomplete work</li>
 </ul>
 <hr>
-<h3>§6 Skill Contracts</h3>
-<h4>6.1 <code>qa-orchestrator</code></h4>
+<h3 id="6-skill-contracts">§6 Skill Contracts</h3>
+<h4 id="61-qa-orchestrator">6.1 <code>qa-orchestrator</code></h4>
 <pre><code>Input:
   task_name: str
   max_hours: float          // default 12, range 1-72
@@ -529,7 +529,7 @@ Exit codes:
   0 — completed (may have remaining gaps)
   1 — error
   2 — timeout (state saved, resumable)</code></pre>
-<h4>6.2 <code>qa-knowledge-extract</code></h4>
+<h4 id="62-qa-knowledge-extract">6.2 <code>qa-knowledge-extract</code></h4>
 <pre><code>Input:
   sources: [{source_type, source_path, project}]
 
@@ -543,7 +543,7 @@ Output:
 
 Model: DeepSeek Pro (two-step: classify topic → extract fields)
 Writes: SQLite knowledge_index (metadata) + MEMORY.md (full content) + knowledge_vec (384-dim embedding via fastembed)</code></pre>
-<h4>6.3 <code>qa-knowledge-search</code></h4>
+<h4 id="63-qa-knowledge-search">6.3 <code>qa-knowledge-search</code></h4>
 <pre><code>Input:
   project: str
   topic: str
@@ -559,7 +559,7 @@ Output:
   }
 
 Model: no model (SQLite exact + vec0 KNN) + DeepSeek Pro (semantic filter: one question per candidate)</code></pre>
-<h4>6.4 <code>qa-test-plan</code></h4>
+<h4 id="64-qa-test-plan">6.4 <code>qa-test-plan</code></h4>
 <pre><code>Input:
   prd_path: str
   spec_path: str
@@ -570,7 +570,7 @@ Output:
   Phase 2 → docs/&lt;initiative&gt;/test-plan/&lt;module&gt;-test-plan.md
 
 Model: Claude/GLM (user discussion) + DeepSeek Pro (scenario generation)</code></pre>
-<h4>6.5 <code>qa-gap-check</code></h4>
+<h4 id="65-qa-gap-check">6.5 <code>qa-gap-check</code></h4>
 <pre><code>Input:
   prd_items: [{id, description}]
   project: str
@@ -583,7 +583,7 @@ Output:
   }
 
 Model: DeepSeek Pro (per-item yes/no) + Claude/GLM (final report)</code></pre>
-<h4>6.6 <code>qa-fix</code></h4>
+<h4 id="66-qa-fix">6.6 <code>qa-fix</code></h4>
 <pre><code>Input:
   gaps_or_optimizations: [{id, title, suggested_change, evidence, auto_fixable}]
 
@@ -600,7 +600,7 @@ Constraints:
   - rollback instructions must be explicit
 
 Model: DeepSeek Flash</code></pre>
-<h4>6.7 <code>qa-continuous-discovery</code></h4>
+<h4 id="67-qa-continuous-discovery">6.7 <code>qa-continuous-discovery</code></h4>
 <pre><code>Input:
   project: str
   tech_stack: {framework, lang, package_manager, test_framework}
@@ -624,8 +624,8 @@ Dimensions (parallelizable):
 
 Model: DeepSeek Pro (per-dimension) + Claude/GLM (external-reference only)</code></pre>
 <hr>
-<h3>§7 Spec Meta</h3>
-<h4>7.1 Document Relationships</h4>
+<h3 id="7-spec-meta">§7 Spec Meta</h3>
+<h4 id="71-document-relationships">7.1 Document Relationships</h4>
 <pre><code>Global CLAUDE.md §0.5 (Autonomous Job Guardrail)
   &quot;自主任务必须先 Research + Advocate&quot;
        │
@@ -636,7 +636,7 @@ Design §1-7
        ▼
 Spec §1-7 (this document)
   &quot;CLI 签名、JSON schema、错误码、skill I/O 契约&quot;</code></pre>
-<h4>7.2 Section Index</h4>
+<h4 id="72-section-index">7.2 Section Index</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>§</th>
 <th>Content</th>
@@ -671,7 +671,7 @@ Spec §1-7 (this document)
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -690,7 +690,7 @@ Spec §1-7 (this document)
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="memory-graph-spec.html"><span class="label">Previous</span>Memory Graph — Spec</a><a class="next" href="self-evolving-agent-spec.html"><span class="label">Next</span>Self-Evolving Agent — Memory Platform Spec</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

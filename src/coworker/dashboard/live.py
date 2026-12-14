@@ -12,17 +12,16 @@ the one the events led to.
 
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
-that put a choice before the user, and both give the question. And a
+that put a choice before the user, and both give the question. A session whose
+reply said the work is finished, or asked to merge, commit or review it, is
+ready: what is left is the user's word (analytics/hooks/question.py). And a
 session left open with no event for two days is taken as closed: it is a
 window that was forgotten, and it is no longer listed.
-
-The page can also give one answer: to a choice a session has put before the
-user, by pressing the key of the answer's number in the session's tmux pane
-(`answer`). Nothing else is ever typed into a pane.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import shutil
@@ -30,8 +29,9 @@ import subprocess
 import time
 from collections import Counter
 from pathlib import Path
+from urllib.parse import quote
 
-from . import queries_v2
+from . import queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -40,9 +40,14 @@ WATCHED_S = 10  # the list was asked this recently: a session that left it close
 NEW_S = 5  # a record with an event this recent is believed: the list may not hold a new session yet
 
 PROMPT_CHARS = 200  # of the user's last prompt
-OPEN = ("working", "waiting", "idle")
+TAIL_BYTES = 512 * 1024  # of a transcript, read from its end to find its last reply's size
+# Tokens a model's context holds. Measured: the percentage Claude Code's status line shows is of this.
+WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
+OPEN = ("working", "waiting", "idle")  # the states a hook records
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
+_sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
+checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
 
 
@@ -87,22 +92,20 @@ def _run(*command: str) -> str:
         return ""
 
 
-def _panes() -> dict[int, tuple[str, str]]:
-    """Where each tmux pane is and its id, by the id of the process tmux started in it.
+def _panes() -> dict[int, str]:
+    """Where each tmux pane is, by the id of the process tmux started in it.
 
     The place is the tmux session's name. When the session has several panes
     the window and pane follow, as tmux itself writes a target: `name:0.1`.
-    The id, `%7`, is what tmux takes to send a key to that pane and no other.
     """
     rows = [line.split("\t") for line in _run(
-        "tmux", "list-panes", "-a", "-F",
-        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}").splitlines()]
-    rows = [row for row in rows if len(row) == 4 and row[0].isdigit()]
-    panes = Counter(name for _, name, _, _ in rows)
-    return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane) for pid, name, at, pane in rows}
+        "tmux", "list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}").splitlines()]
+    rows = [row for row in rows if len(row) == 3 and row[0].isdigit()]
+    panes = Counter(name for _, name, _ in rows)
+    return {int(pid): name if panes[name] == 1 else f"{name}:{at}" for pid, name, at in rows}
 
 
-def _place(pid, panes: dict[int, tuple[str, str]], parents: dict[int, int]) -> tuple[str, str] | tuple[None, None]:
+def _place(pid, panes: dict[int, str], parents: dict[int, int]) -> str | None:
     """The tmux pane a process runs in: the one tmux started it in, or started a process above it in."""
     for _ in range(20):  # a shell or two lie between the pane and the session
         if pid in panes:
@@ -110,7 +113,7 @@ def _place(pid, panes: dict[int, tuple[str, str]], parents: dict[int, int]) -> t
         pid = parents.get(pid)
         if not pid:
             break
-    return None, None
+    return None
 
 
 def _ask_claude() -> dict[str, dict] | None:
@@ -132,7 +135,7 @@ def _ask_claude() -> dict[str, dict] | None:
         pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
         parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
         for entry in alive.values():
-            entry["tmux"], entry["pane"] = _place(entry["pid"], panes, parents)
+            entry["tmux"] = _place(entry["pid"], panes, parents)
     return alive
 
 
@@ -155,41 +158,91 @@ def _close(path: Path, record: dict[str, str], since: int) -> None:
         pass  # shown as closed all the same; the next request tries again
 
 
-def _choices(record: dict[str, str]) -> list[str] | None:
-    """The answers of the choice a record holds, as the hook wrote them."""
-    try:
-        labels = json.loads(record.get("choices") or "null")
-    except ValueError:
+def _reader():
+    """The Stop hook's script that reads how a reply ends. None when the package came without its hooks."""
+    path = Path(__file__).parent.parent / "analytics" / "hooks" / "question.py"
+    if not path.is_file():
         return None
-    if isinstance(labels, list) and labels and all(isinstance(label, str) for label in labels):
-        return labels
-    return None
+    spec = importlib.util.spec_from_file_location("coworker_hook_question", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
-def answer(sid: str, choice: int, question: str) -> str:
-    """Gives one answer of the choice a session waits on. Returns what stopped it, or nothing.
+_question = _reader()
 
-    The key of the answer's number is pressed in the session's pane; in the
-    dialog of a single choice that key alone gives the answer. The question
-    the user saw must be the one the session still waits on, so a click that
-    comes late answers nothing else.
+
+def _ending(reply: str | None) -> dict[str, str]:
+    """What the Stop hook would have recorded of a reply from the database."""
+    if not reply or not _question:
+        return {}
+    asked, said = _question.ending(reply)
+    return {"question": asked, "reply": said, "ready": _question.ready(reply)}
+
+
+def _context(sid: str) -> dict | None:
+    """How full a session's context is: the tokens of its last reply's request, as a share of the model's window.
+
+    The share is left out for a model whose window is not known. Nothing is
+    given after the context was compacted, until the next reply.
     """
-    _list["at"] = 0.0  # ask again: a key must not go to a session that has moved on
-    now = time.time()
-    session = next((s for s in live_sessions(now)["sessions"] if s["id"] == sid), None)
-    pane = ((running(now)[0] or {}).get(sid) or {}).get("pane")
-    if not session or not session["choices"] or not pane:
-        return "This session is not waiting on a choice."
-    if session["question"] != question:
-        return "The session has moved on to another question."
-    if not 0 <= choice < len(session["choices"]):
-        return "The choice has no such answer."
+    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
     try:
-        sent = subprocess.run(["tmux", "send-keys", "-t", pane, "-l", str(choice + 1)],
-                              capture_output=True, timeout=5, stdin=subprocess.DEVNULL)
-    except (OSError, subprocess.SubprocessError):
-        return "tmux could not be run."
-    return "" if sent.returncode == 0 else "tmux could not reach the session's pane."
+        size = path.stat().st_size if path else 0
+        if not size:
+            return None
+        if _sizes.get(path, (None,))[0] == size:
+            return _sizes[path][1]
+        with path.open("rb") as file:
+            file.seek(max(0, size - TAIL_BYTES))
+            lines = file.read().decode("utf-8", errors="replace").splitlines()
+    except OSError:
+        return None
+    found = None
+    for line in reversed(lines):
+        if '"usage"' not in line and '"compactMetadata"' not in line:
+            continue
+        try:
+            entry = json.loads(line)
+        except ValueError:
+            continue  # the first line of the tail is cut, the last one may be half written
+        if entry.get("compactMetadata"):
+            break
+        if entry.get("type") != "assistant" or entry.get("isSidechain"):
+            continue
+        message = entry.get("message") or {}
+        usage = message.get("usage") or {}
+        tokens = sum(_int(usage.get(key)) for key in
+                     ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
+        if tokens:
+            window = next((w for model, w in WINDOWS.items() if str(message.get("model")).startswith(model)), None)
+            found = {"tokens": tokens, "percent": min(100, tokens * 100 // window) if window else None}
+            break
+    _sizes[path] = (size, found)
+    return found
+
+
+def _checkout_name(checkout: Path) -> str:
+    """The name a checkout has in the address of its spec pages: its folder's, with the one above it when two share it."""
+    for name in (checkout.name, f"{checkout.parent.name}-{checkout.name}"):
+        if checkouts.setdefault(name, checkout) == checkout:
+            return name
+    return ""
+
+
+def _work(edited: str | None, cwd: str | None) -> dict:
+    """The feature a session works on, with the addresses of its pages, and the length of its rule files."""
+    try:
+        spec, rules, checkout = spec_progress.of_session(edited, cwd)
+    except OSError:
+        return {"spec": None, "rules": {}}  # a document was removed while it was being read
+    if spec and spec.get("documents"):
+        name = _checkout_name(checkout)
+        documents = [{"type": d["type"], "lines": d["lines"],
+                      "url": f"/checkouts/{quote(name)}/{quote(d['page'])}" if name and d["page"] else None}
+                     for d in spec["documents"]]
+        spec = {**spec, "documents": documents, "url": next((d["url"] for d in documents if d["url"]), None)}
+    return {"spec": spec, "rules": rules}
 
 
 def live_sessions(now: float | None = None) -> dict:
@@ -226,6 +279,8 @@ def live_sessions(now: float | None = None) -> dict:
         if not started or now - started <= RECENT_S:
             records[sid] = {"state": STATUS.get(entry.get("status"), "unknown"), "cwd": entry.get("cwd") or ""}
     totals = queries_v2.session_totals(list(records))
+    # The record has the spec written to since the hooks that keep it were installed; the database, the one before.
+    edited = queries_v2.edited_specs([sid for sid, r in records.items() if not r.get("spec")])
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -245,14 +300,18 @@ def live_sessions(now: float | None = None) -> dict:
             # Otherwise the last event is the latest it is known to have run.
             state, since = "ended", int(now) if watched else last
             _close(files[sid], record, since)
-        question = record.get("question") or None
-        if state == "idle" and question:
+        db = totals.get(sid, {})
+        if "ready" not in record:
+            # No Stop since the hooks that record it were installed: the database has the last reply.
+            known = _ending(db.get("last_reply"))
+            record = {**record, **known} if state == "idle" else {**record, "reply": record.get("reply") or known.get("reply")}
+        question, ready = record.get("question") or None, None
+        if state == "idle" and record.get("ready"):
+            state, ready = "ready", record["ready"]
+        elif state == "idle" and question:
             state = "waiting"  # the reply ended with a question; since is when it was asked
         elif record.get("tool") == "AskUserQuestion":
             question = record.get("detail") or None  # a choice the session has put before the user
-        # A key can be pressed only in a pane, and only while the dialog is open.
-        choices = _choices(record) if state == "waiting" and question and entry.get("pane") else None
-        db = totals.get(sid, {})
         active = db.get("duration_min")
         turn = _int(record.get("turn"))
         if state == "working" and turn:
@@ -266,8 +325,11 @@ def live_sessions(now: float | None = None) -> dict:
             "tmux": entry.get("tmux") or record.get("tmux") or None,
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
-            "question": question if state == "waiting" else None,
-            "choices": choices,
+            "question": question if state in ("waiting", "ready") else None,
+            "ready_for": ready,  # merge, pr, commit, review or done
+            "context": _context(sid) if state != "ended" else None,
+            # What Claude said last: what it asks now, else how its last reply ended.
+            "reply": (question if state == "waiting" else None) or record.get("reply") or None,
             # The record has the prompt of the turn that runs; the database, the one before the last Stop.
             "prompt": record.get("prompt") or " ".join((db.get("last_prompt") or "").split())[:PROMPT_CHARS] or None,
             "tool": record.get("tool") or None,
@@ -276,5 +338,6 @@ def live_sessions(now: float | None = None) -> dict:
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")),
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")),
             "active_min": active,
+            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd")),
         })
     return {"now": now, "sessions": sessions}

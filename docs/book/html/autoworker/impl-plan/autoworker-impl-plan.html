@@ -31,13 +31,13 @@
       </header>
       
       <div class="doc-body">
-        <h2>Auto-worker — Implementation Plan</h2>
+        <h2 id="auto-worker--implementation-plan">Auto-worker — Implementation Plan</h2>
 <p>This plan was written after the code shipped. Each task records a unit of work that exists at commit <code>a0f4ce0</code>, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the <a href="../design/autoworker-design.html">design</a>.</p>
-<h3>Global Constraints</h3>
+<h3 id="global-constraints">Global Constraints</h3>
 <p>A loop must stop on its time budget and its round cap. A missing or failing agent is never reported as success (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). The Python code itself does not create commits, branches, or issues.</p>
-<h3>Acceptance Criteria</h3>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The feature is not done while the blocking open question <a class="id-ref" href="../design/autoworker-design.html#QUES-A">QUES-A</a> is open. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
-<h3>Execution order</h3>
+<h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the loop starts the agent through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> depends on nothing and can proceed in parallel.</p>
 <h3 id="IMPL-A"><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Agent start</h3>
 <p>Start a headless <code>claude</code> session with a time limit and report a missing command as a failure (<a class="id-ref" href="../design/autoworker-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-B">ARD-B</a>, <a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). Depends on nothing. Blocks <a class="id-ref" href="#IMPL-B">IMPL-B</a>.</p>
@@ -48,7 +48,7 @@
 <h3 id="IMPL-C"><a class="id-ref" href="#IMPL-C">IMPL-C</a> — <code>find-issues</code></h3>
 <p>The phases, the report, and the exit statuses (<a class="id-ref" href="../design/autoworker-design.html#DSGN-D">DSGN-D</a>). Depends on nothing. Blocks nothing.</p>
 <p>Verify: <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_unknown_phases_are_an_error</code>, <code>test_failing_tests_exit_non_zero</code>, <code>test_a_clean_run_exits_zero</code>, <code>test_a_different_project_reads_its_own_docs</code>, and <code>test_an_unknown_project_says_so_rather_than_reading_another</code> pass.</p>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -75,7 +75,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../design/autoworker-design.html"><span class="label">Previous</span>Auto-worker — Design</a><a class="next" href="../test-plan/autoworker-test-plan.html"><span class="label">Next</span>Auto-worker — Test Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

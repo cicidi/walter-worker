@@ -31,10 +31,10 @@
       </header>
       
       <div class="doc-body">
-        <h2>QA Autonomous Agent — Design ⚠️ DEFERRED</h2>
+        <h2 id="qa-autonomous-agent--design--deferred">QA Autonomous Agent — Design ⚠️ DEFERRED</h2>
 <blockquote class="callout" data-label="NOTE"><p><strong>Status: DEFERRED (2026-07-25)</strong>  This document has been renamed conceptually to <strong>auto-worker</strong> — a self-discovering, self-fixing agent that depends on the three-tier memory system. It will be rewritten after the memory platform (PRD v4) is built.  For now, focus is on the memory infrastructure: Session → Project State → Long-Term (see PRD §3).  This document is preserved as-is for reference. Do NOT implement from it until it is rewritten.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: design | Status: <strong>DEFERRED</strong>  Builds on: <a href="../prd/self-evolving-agent-prd-zh.html">self-evolving-agent PRD v3</a> Backend (Path 1b, chosen 2026-07-24): MEMORY.md (content) + <strong>sqlite-vec + fastembed</strong> (semantic search, 384-dim, in-process) + slimmed SQLite <code>knowledge_index</code> (exact queries only). Task tracking + session continuity via state files. Self-contained — does <strong>not</strong> depend on the unbuilt self-evolution-engine modules. See the &quot;v2 Backend&quot; section below and <a href="../impl-plan/dependency-and-sequencing-impl-plan.html">dependency-and-sequencing-impl-plan.md</a>.</p></blockquote>
-<h3>Overview</h3>
+<h3 id="overview">Overview</h3>
 <p>A skill pipeline within self-evolving-agent that autonomously:</p>
 <ol>
 <li>Reads scattered PRD/goal/context docs</li>
@@ -49,9 +49,9 @@
 <p><strong>Target model constraint:</strong> Primary execution uses DeepSeek v4 Pro/Flash — not a frontier model. Architecture compensates via decomposition, structured schemas, multi-pass verification, and leveraging the vec0 index as a pre-filter (avoid asking the model to &quot;remember&quot; or &quot;understand&quot; raw documents in one shot).</p>
 <p><strong>Time constraint:</strong> Each run starts by asking the user for max duration (default 12 hours). When time expires, loop gracefully stops and saves state via the State Engine.</p>
 <hr>
-<h3>v2 Backend: sqlite-vec + fastembed (Path 1b)</h3>
+<h3 id="v2-backend-sqlite-vec--fastembed-path-1b">v2 Backend: sqlite-vec + fastembed (Path 1b)</h3>
 <blockquote class="callout" data-label="NOTE"><p><strong>Decision (2026-07-24):</strong> sqlite-vec (in-process SQLite extension) + fastembed (ONNX, <code>BAAI/bge-small-en-v1.5</code>, 384-dim) on the existing <code>analytics.db</code>. Zero new services, zero API keys, zero external binaries. Spike validated 6/6 semantic queries on real knowledge entries (2026-07-24). See <a href="../impl-plan/dependency-and-sequencing-impl-plan.html">dependency-and-sequencing-impl-plan.md</a>.</p></blockquote>
-<h4>What sqlite-vec replaces (v1 → v2)</h4>
+<h4 id="what-sqlite-vec-replaces-v1--v2">What sqlite-vec replaces (v1 → v2)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>v1 (self-built)</th>
 <th>v2 (sqlite-vec + fastembed)</th>
@@ -74,7 +74,7 @@
 </tr>
 </tbody></table></div>
 <blockquote class="callout" data-label="NOTE"><p>Task tracking and session continuity are handled by the existing state file pattern (<code>docs/&lt;initiative&gt;/state/</code>) — no external task board or &quot;principles engine&quot; needed for a single-skill QA pipeline.</p></blockquote>
-<h4>Storage (same database, one file)</h4>
+<h4 id="storage-same-database-one-file">Storage (same database, one file)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Surface</th>
 <th>Holds</th>
@@ -97,13 +97,13 @@
 </tr>
 </tbody></table></div>
 <blockquote class="callout" data-label="NOTE"><p>All three share <code>analytics.db</code> — <strong>one file, no new service.</strong> The existing analytics dashboard reads the same database unchanged.</p></blockquote>
-<h4>Data flow</h4>
+<h4 id="data-flow">Data flow</h4>
 <pre><code>Ingestion:  source → standardizer → SQLite + MEMORY.md + fastembed.encode() → knowledge_vec
 Query:      PRD item → SQLite exact → (miss?) vec0 KNN → LLM semantic filter
 Gap tracking: state file (docs/self-evolving-agent/state/) — per-gap status: pending/fixing/done
 Run continuity: state file — reads prior run&#x27;s section → resume where left off
 Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handling)</code></pre>
-<h4>Module roles (<code>src/coworker/qa/</code>)</h4>
+<h4 id="module-roles-srccoworkerqa">Module roles (<code>src/coworker/qa/</code>)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>File</th>
 <th>Role</th>
@@ -133,19 +133,19 @@ Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handl
 <td>state-driven phase management, time budget</td>
 </tr>
 </tbody></table></div>
-<h4>Dependencies</h4>
+<h4 id="dependencies">Dependencies</h4>
 <ul>
 <li><strong><code>sqlite-vec</code></strong> — Python package (<code>pip install sqlite-vec</code>), loads as SQLite extension in-process. No server, no config.</li>
 <li><strong><code>fastembed</code></strong> — ONNX runtime, <code>BAAI/bge-small-en-v1.5</code>, 384-dim. <code>pip install fastembed</code>. First run downloads ~50MB model. No API key, no GPU. Already validated in this environment.</li>
 <li><strong><code>onnxruntime</code></strong> — already installed.</li>
 </ul>
-<h4>Why not Guild OSS / Mem0</h4>
+<h4 id="why-not-guild-oss--mem0">Why not Guild OSS / Mem0</h4>
 <ul>
 <li><strong>Guild OSS</strong> — adds a Go binary, MCP server, and external state dir (<code>~/.guild/</code>). Its Quests/Briefs/Oaths primitives overlap with existing state files. Go binary ≠ Python-callable API (execution-model ambiguity). Overkill for single-skill, single-agent use.</li>
 <li><strong>Mem0</strong> — requires a vector DB backend (Qdrant/Chroma) plus an extraction LLM. Heavier than needed.</li>
 <li><strong>sqlite-vec</strong> — extends the existing <code>analytics.db</code>; zero new services; Python-native API (no MCP proxying); dashboard reads the same file unchanged.</li>
 </ul>
-<h4>Error handling (spec §5.2)</h4>
+<h4 id="error-handling-spec-52">Error handling (spec §5.2)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Code</th>
 <th>Fault</th>
@@ -163,7 +163,7 @@ Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handl
 </tr>
 </tbody></table></div>
 <hr>
-<h3>Core Loop (extends PRD §2.2 — SDK mode)</h3>
+<h3 id="core-loop-extends-prd-22--sdk-mode">Core Loop (extends PRD §2.2 — SDK mode)</h3>
 <blockquote class="callout" data-label="NOTE"><p><strong>Mode: SDK.</strong> This loop runs via <code>coworker run --skill qa-orchestrator</code> — the SDK mode execution path. In SDK mode, the agent operates without an interactive conversation context; all user interaction (time budget prompt, test plan confirmation) goes through the State Engine and skill hooks. The loop is also triggerable post-session via SessionStop hook, where it reads the just-completed session&#x27;s context and runs discovery/repair on that scope.</p></blockquote>
 <pre><code>Run:
   0. Ask user: &quot;这次跑多久？&quot; (default: 12h)
@@ -184,7 +184,7 @@ Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handl
   7. Each optimization → mini test plan → execute → result → State Engine
   8. If time remains → loop back to step 6 (continue discovering)
   9. Time up → final state snapshot → session post-summary (PRD §5.4) → done</code></pre>
-<h4>Model Routing</h4>
+<h4 id="model-routing">Model Routing</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Task</th>
 <th>Model</th>
@@ -237,10 +237,10 @@ Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handl
 </tr>
 </tbody></table></div>
 <hr>
-<h3>1. Knowledge Retrieval (extends PRD §3)</h3>
+<h3 id="1-knowledge-retrieval-extends-prd-3">1. Knowledge Retrieval (extends PRD §3)</h3>
 <blockquote class="callout" data-label="NOTE"><p><strong>ℹ️ v2-aligned (Path 1b).</strong> §1.1 shows the storage model (MEMORY.md content + SQLite exact + knowledge_vec semantic). §1.2&#x27;s SQLite schema applies for exact queries only (<strong>FTS5 removed</strong>). §1.5&#x27;s query flow uses vec0 KNN for semantic search. See &quot;v2 Backend&quot; above.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>Tools used (v2):</strong> <code>sqlite_vec</code> + <code>fastembed</code> — Python APIs. <code>fastembed.encode(text)</code> produces 384-dim embeddings. <code>vec0</code> virtual table provides KNN search (<code>ORDER BY embedding &lt;-&gt; query</code>). The QA orchestrator calls these directly in-process — no MCP proxying needed.</p></blockquote>
-<h4>1.1 Architecture: Content + Exact + Semantic (v2)</h4>
+<h4 id="11-architecture-content--exact--semantic-v2">1.1 Architecture: Content + Exact + Semantic (v2)</h4>
 <p>Three surfaces sharing <code>analytics.db</code> (see v2 Backend). Zero new services.</p>
 <pre><code>MEMORY.md              SQLite knowledge_index        knowledge_vec (analytics.db)
 ─────────              ──────────────────────        ─────────────────────────────
@@ -266,7 +266,7 @@ Discovery:  7 dimensions (grep / coverage / deps / perf / security / error-handl
                               ▼
                     合并 → memory_ref → 读 MEMORY.md 原文 → 给 LLM</code></pre>
 <p><strong>类比</strong>: SQLite = 图书馆目录（精确定位），knowledge_vec = 语义索引（按意思找），MEMORY.md = 书架上的书（内容）。三者同在 <code>analytics.db</code> 一个文件。</p>
-<h4>1.2 SQLite Metadata Schema</h4>
+<h4 id="12-sqlite-metadata-schema">1.2 SQLite Metadata Schema</h4>
 <pre><code>-- 知识条目元数据表（只存导航信息，不存正文）
 CREATE TABLE knowledge_index (
     id              TEXT PRIMARY KEY,  -- hash(project + topic + problem + source)
@@ -291,7 +291,7 @@ CREATE INDEX idx_hash_check ON knowledge_index(source_type, source_hash);</code>
   → reasoning: localStorage 在 iOS Safari private mode 不可用
   → decision: sessionStorage + 5min pre-expiry refresh
   → evidence: git:abc123, 2026-07-20</code></pre>
-<h4>1.3 Source Types</h4>
+<h4 id="13-source-types">1.3 Source Types</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>source_type</th>
 <th>Mutable?</th>
@@ -340,7 +340,7 @@ CREATE INDEX idx_hash_check ON knowledge_index(source_type, source_hash);</code>
 </tbody></table></div>
 <p><strong>Mutable source handling:</strong> At start of each run, SELECT all <code>source_type IN (&#x27;prd&#x27;,&#x27;claude-md&#x27;,&#x27;spec&#x27;,&#x27;state&#x27;)</code> → compute current SHA-256 → compare with stored <code>source_hash</code> → different? → re-extract → update SQLite row + update MEMORY.md entry.</p>
 <p><strong>Immutable sources</strong> (session, git, issue): indexed once, source_hash never rechecked.</p>
-<h4>1.4 Ingestion Pipeline</h4>
+<h4 id="14-ingestion-pipeline">1.4 Ingestion Pipeline</h4>
 <pre><code>Source → Collector (extract raw_text) → Standardizer (LLM)
                                             │
                               ┌─────────────┼─────────────┐
@@ -358,7 +358,7 @@ Step 2: Structured extraction (given topic from step 1)
   &quot;Extract per schema:
    { problem: stable-slug, type: decision|knowledge|requirement|bug-fix,
      summary: 2-3 sentences, key_points: string[] }&quot;</code></pre>
-<h4>1.5 Query Flow</h4>
+<h4 id="15-query-flow">1.5 Query Flow</h4>
 <pre><code>PRD item → extract topic + problem keywords
     │
     ▼
@@ -377,7 +377,7 @@ Step 2: Structured extraction (given topic from step 1)
     └── LLM filter (minimal tokens):
         &quot;Does this result discuss the same problem as the PRD item?&quot;
         → {relevant: bool, reason: one sentence}</code></pre>
-<h4>1.6 Conflict Resolution</h4>
+<h4 id="16-conflict-resolution">1.6 Conflict Resolution</h4>
 <pre><code>Same (project, topic, problem), multiple rows:
 
   v1 (2026-01): &quot;use Redux&quot;
@@ -390,14 +390,14 @@ Step 2: Structured extraction (given topic from step 1)
 
   Old rows NOT deleted. Set superseded_by → v3.id.</code></pre>
 <hr>
-<h3>2. Gap Detection (new)</h3>
-<h4>2.0 Time Budget</h4>
+<h3 id="2-gap-detection-new">2. Gap Detection (new)</h3>
+<h4 id="20-time-budget">2.0 Time Budget</h4>
 <pre><code>Ask user: &quot;这次任务最多跑多久？&quot; (default: 12h)
 Store in state.max_duration_seconds
 Start timer.
 Each loop iteration: check elapsed &lt; max → continue; else → graceful stop.</code></pre>
 <p>Extends PRD §2.2.2 termination condition #3 (time expired, default 12h).</p>
-<h4>2.1 Test Plan Gate</h4>
+<h4 id="21-test-plan-gate">2.1 Test Plan Gate</h4>
 <p>Before any gap detection or fixing, a test plan must exist. If missing, STOP and discuss:</p>
 <pre><code>1. Parse PRD → list modules
 2. For each module, propose test scenarios:
@@ -407,7 +407,7 @@ Each loop iteration: check elapsed &lt; max → continue; else → graceful stop
 4. User confirms → generate test-plan.md → write to docs/ → begin execution
 5. Store test plan path in state file (State Engine §4)</code></pre>
 <p>Agent does 80% of the work (scenario identification), user provides 20% (prioritization + acceptance criteria).</p>
-<h4>2.2 Three-Layer Verification</h4>
+<h4 id="22-three-layer-verification">2.2 Three-Layer Verification</h4>
 <p>For each PRD item:</p>
 <pre><code>Layer 1 — Static Evidence (fast, cheap)
   grep/code search for implementation
@@ -435,13 +435,13 @@ Layer 3 — Dynamic Verification (slowest, most reliable)
   &quot;reasoning&quot;: &quot;Implementation exists + test covers it + test passes&quot;
 }</code></pre>
 <p><strong>Weak-model compensation:</strong> Each layer asks the model a single yes/no question with evidence already provided by grep/test runner. The model never &quot;remembers&quot; or &quot;understands&quot; the full codebase — it judges one piece of evidence at a time.</p>
-<h4>2.3 Repair</h4>
+<h4 id="23-repair">2.3 Repair</h4>
 <pre><code>Gaps collected → Claude/GLM narrative report → user reviews
   → each confirmed gap → DeepSeek Flash fix → verification → State Engine update</code></pre>
 <hr>
-<h3>3. Continuous Discovery (new)</h3>
+<h3 id="3-continuous-discovery-new">3. Continuous Discovery (new)</h3>
 <p>After gaps are fixed, the loop continues discovering optimization opportunities. This is the &quot;never truly done&quot; engine — the agent doesn&#x27;t stop at &quot;tests pass.&quot;</p>
-<h4>3.1 Discovery Dimensions</h4>
+<h4 id="31-discovery-dimensions">3.1 Discovery Dimensions</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Dimension</th>
 <th>Check</th>
@@ -483,14 +483,14 @@ Layer 3 — Dynamic Verification (slowest, most reliable)
 <td>Static analysis</td>
 </tr>
 </tbody></table></div>
-<h4>3.2 Optimization Workflow</h4>
+<h4 id="32-optimization-workflow">3.2 Optimization Workflow</h4>
 <pre><code>Discovery → classify by dimension
   → for each finding: mini test plan
   → fix (DeepSeek Flash)
   → run mini test plan
   → result → State Engine update
   → continue to next finding (while time remains)</code></pre>
-<h4>3.3 Mini Test Plan Format</h4>
+<h4 id="33-mini-test-plan-format">3.3 Mini Test Plan Format</h4>
 <pre><code>## Optimization: migrate API routes to Server Actions
 **ID:** O-2026-07-24-001
 **Priority:** medium
@@ -506,7 +506,7 @@ Layer 3 — Dynamic Verification (slowest, most reliable)
 ### Result
 - 2026-07-24: migrated 3 routes, all tests pass, perf unchanged</code></pre>
 <hr>
-<h3>4. State Integration (uses PRD §4)</h3>
+<h3 id="4-state-integration-uses-prd-4">4. State Integration (uses PRD §4)</h3>
 <blockquote class="callout" data-label="NOTE"><p><strong>ℹ️ v2 (Path 1b):</strong> gap tracking and progress snapshots use <strong>state files</strong> (see &quot;v2 Backend&quot; above). The markdown state file below is the primary artifact for run-to-run continuity and fallback.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>Safety gate (PRD §5.6):</strong> All <code>qa-fix</code> outputs (code changes, config edits, generated files) must pass sandbox testing before being committed or applied. The sandbox runs the generated fix in an isolated environment and verifies: tests pass, no new security issues introduced, and no regression in existing functionality. Failed sandbox results are discarded and the orchestrator re-enters the repair phase with the failure context.</p></blockquote>
 <p>QA pipeline state writes through the PRD&#x27;s State Engine. State file location: <code>docs/self-evolving-agent/state/YYYY-MM-DD-qa-run-{task}.md</code></p>
@@ -542,7 +542,7 @@ discovery (step 6: finding optimizations)
   (source: MEMORY.md entry decision/auth-token-storage-2026-07-20)</code></pre>
 <p>State file is also ingested back into MEMORY.md as a <code>state</code> entry for future vec0 semantic search.</p>
 <hr>
-<h3>5. Skill Architecture</h3>
+<h3 id="5-skill-architecture">5. Skill Architecture</h3>
 <p>Skills to create. Each follows the PRD&#x27;s self-evolution patterns (§5):</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Skill</th>
@@ -593,7 +593,7 @@ discovery (step 6: finding optimizations)
 <td>Implements §2.1 loop state machine</td>
 </tr>
 </tbody></table></div>
-<h4>Triggers</h4>
+<h4 id="triggers">Triggers</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Trigger</th>
 <th>Mechanism</th>
@@ -612,7 +612,7 @@ discovery (step 6: finding optimizations)
 </tr>
 </tbody></table></div>
 <hr>
-<h3>6. Key Design Decisions</h3>
+<h3 id="6-key-design-decisions">6. Key Design Decisions</h3>
 <ol>
 <li><strong>sqlite-vec on analytics.db (v2).</strong> MEMORY.md stores full content (LLM reads this); SQLite <code>knowledge_index</code> stores metadata for exact <code>WHERE project/topic/problem</code> queries (<strong>FTS5 removed</strong>); <code>knowledge_vec</code> provides KNN semantic search via sqlite-vec + fastembed (384-dim). All three surfaces share one <code>analytics.db</code> file — no new service, no external binary. See v2 Backend.</li>
 </ol>
@@ -635,7 +635,7 @@ discovery (step 6: finding optimizations)
 <li><strong>State continuity.</strong> Every run reads prior state, knows what was done, and continues. State feeds back into MEMORY.md for future retrieval.</li>
 </ol>
 <hr>
-<h3>7. Out of Scope (Phase 2+)</h3>
+<h3 id="7-out-of-scope-phase-2">7. Out of Scope (Phase 2+)</h3>
 <ul>
 <li>Adversarial multi-agent review</li>
 <li>Custom vector search implementation — sqlite-vec vec0 already provides in-process KNN on analytics.db; no external vector index or service needed.</li>
@@ -643,7 +643,7 @@ discovery (step 6: finding optimizations)
 <li>Cross-project knowledge transfer (single-project scope)</li>
 </ul>
 <hr>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Change</th>
@@ -682,7 +682,7 @@ discovery (step 6: finding optimizations)
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="memory-platform-design.html"><span class="label">Previous</span>Memory Platform — Design</a><a class="next" href="../INDEX.html"><span class="label">Next</span>self-evolving-agent — Document Index</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

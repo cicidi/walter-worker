@@ -12,10 +12,12 @@ from importlib.resources import files as resource_files
 
 
 from fastapi import Depends, FastAPI, Header, Request, WebSocket, HTTPException
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import live, queries, queries_memory_roi, queries_v2
+from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
 
@@ -154,26 +156,6 @@ async def require_dashboard_header(
 
 #: Attach to every route that mutates anything.
 RequireDashboard = Depends(require_dashboard_header)
-
-LOOPBACK = ("127.0.0.1", "::1", "localhost")
-FORWARDED = ("forwarded", "x-forwarded-for", "x-forwarded-host", "x-real-ip")
-
-
-def from_this_machine(request: Request) -> bool:
-    """Whether a request was made on this machine, to this machine's own name.
-
-    The server listens on every network interface, and one request reaches a
-    session's terminal: the answer to a choice. That one is taken only from a
-    browser on this machine. The sender's address must be the loopback one;
-    a request a proxy passed on has that address too, so one that carries a
-    proxy's headers is refused; and the name it was sent to must be the
-    loopback one, so a foreign name pointed at this machine is refused.
-    """
-    name = request.headers.get("host", "")
-    # localhost:8099, 127.0.0.1:8099 or [::1]:8099
-    host = name[1:].split("]")[0] if name.startswith("[") else name.split(":")[0]
-    return (bool(request.client) and request.client.host in LOOPBACK and host in LOOPBACK
-            and not any(name in request.headers for name in FORWARDED))
 
 
 @app.get("/api/overview")
@@ -663,23 +645,8 @@ def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
 
 
 @app.get("/api/v2/sessions/live")
-def api_v2_sessions_live(request: Request):
-    body = live.live_sessions()
-    if not from_this_machine(request):
-        for session in body["sessions"]:
-            session["choices"] = None  # shown as text; answered only on this machine
-    return body
-
-
-@app.post("/api/v2/sessions/{session_id}/answer", dependencies=[RequireDashboard])
-def api_v2_session_answer(session_id: str, choice: int, question: str, request: Request):
-    """Give one answer of the choice a session waits on. No text can be sent, only an answer's number."""
-    if not from_this_machine(request):
-        raise HTTPException(status_code=403, detail="A choice is answered only from a browser on this machine.")
-    stopped = live.answer(session_id, choice, question)
-    if stopped:
-        raise HTTPException(status_code=409, detail=stopped)
-    return {"sent": True}
+def api_v2_sessions_live():
+    return live.live_sessions()
 
 
 @app.get("/api/v2/tools")
@@ -828,6 +795,30 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
                                       check_dir=False), name="specs")
     # A mount answers only below its path; the bare address goes to its home page.
     target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
+
+
+CHECKOUTS_URL = "/checkouts"
+
+
+@app.get(CHECKOUTS_URL + "/{name}/{path:path}", include_in_schema=False)
+async def checkout_page(name: str, path: str, request: Request):
+    """A spec page of the checkout a session works in (DSGN-CK).
+
+    Only a checkout the board has named is served, and of it only the folder
+    of built pages. After a restart the board has named none yet, so it is
+    asked once.
+    """
+    if name not in live.checkouts:
+        await run_in_threadpool(live.live_sessions)
+    checkout = live.checkouts.get(name)
+    folder = checkout / PAGES if checkout else None
+    if not folder or not folder.is_dir():
+        raise HTTPException(status_code=404)
+    response = await StaticFiles(directory=str(folder), html=True).get_response(path or ".", request.scope)
+    if isinstance(response, FileResponse) and response.status_code == 200 and response.media_type == "text/html":
+        page = Path(response.path).read_text(encoding="utf-8", errors="replace")
+        return HTMLResponse(with_site_bar(page, name), headers={"Cache-Control": "no-cache"})
+    return response
 
 
 mount_specs(app, web_dir())

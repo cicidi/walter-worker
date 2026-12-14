@@ -9,6 +9,7 @@ as using it.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from datetime import datetime, timedelta, timezone
 from importlib.resources import files as resource_files
@@ -291,6 +292,31 @@ def test_memory_routes_use_the_injected_store(db, memory_home, monkeypatch):
     assert client.get("/api/v2/memories?q=retries").json()["total"] == 1
 
 
+def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
+    monkeypatch.setattr(v2, "_installed_skills", lambda: {"feature"})
+    conn = db()
+    typed = "<command-message>{0}</command-message>\n<command-name>/{0}</command-name>"
+    conn.executemany("INSERT INTO messages (session_id, seq, type, content, ts) VALUES (?,?,?,?,?)", [
+        ("a", 11, "user", typed.format("feature"), "2026-12-01T00:00:01Z"),  # installed, never loaded by the agent
+        ("a", 12, "user", typed.format("commit"), "2026-12-01T00:00:02Z"),
+        ("c", 12, "user", typed.format("commit"), "2026-12-01T00:00:02Z"),  # the same one, in the resumed session
+        ("a", 13, "user", typed.format("plug:in"), "2026-12-01T00:00:03Z"),
+        ("a", 14, "user", typed.format("clear"), "2026-12-01T00:00:04Z"),  # Claude Code's own command
+        ("a", 15, "user", "What does <command-name>/commit</command-name> do?", "2026-12-01T00:00:05Z")])
+    conn.executemany("INSERT INTO tool_calls (session_id, call_id, tool, args, seq_before, ts) VALUES (?,?,?,?,?,?)", [
+        ("a", "s1", "Skill", '{"skill": "commit"}', 20, "2026-12-03T00:00:00Z"),
+        ("c", "s1", "Skill", '{"skill": "commit"}', 20, "2026-12-03T00:00:00Z"),  # the resumed session's copy
+        ("b", "s2", "Skill", '{"name": "commit"}', 20, "2026-12-02T00:00:00Z")])
+    conn.commit()
+    conn.close()
+    skills = {s.pop("skill"): s for s in v2.tools(Filters())["skills"]}
+    assert skills["commit"] == {"calls": 3, "loaded": 2, "typed": 1, "sessions": 2, "last_used": "2026-12-03T00:00:00Z"}
+    assert skills["feature"]["typed"] == 1 and skills["plug:in"]["typed"] == 1
+    assert set(skills) == {"commit", "feature", "plug:in"}
+    # The filters narrow what is counted, not what is known to be a skill.
+    assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
 class TestPageFiles:
     static = resource_files("coworker.dashboard") / "static"
 
@@ -301,12 +327,24 @@ class TestPageFiles:
         html = (self.static / "dashboard" / "index.html").read_text()
         assert 'type="module" src="/app/main.js' in html and "/app.css" in html
 
-    def test_sessions_is_the_second_page_in_the_navigation(self):
+    def test_the_navigation_groups_the_pages(self):
         main = (self.static / "app" / "main.js").read_text()
-        pages = main[main.index("const PAGES = ["):main.index("];", main.index("const PAGES = ["))]
-        labels = [part.split('"')[0] for part in pages.split('label: "')[1:]]
-        assert labels[:2] == ["Overview", "Sessions"]
-        assert (self.static / "app.css").is_file()
+        pages = main[main.index("const PAGES = ["):main.index("\n];", main.index("const PAGES = ["))]
+        rows = re.findall(r'path: "(\w*)", label: "([^"]+)".*?(?:group: "(\w+)")? }', pages)
+        groups = {}
+        for path, label, group in rows:
+            groups.setdefault(group, []).append(label)
+        assert list(groups.items()) == [
+            ("", ["Overview"]), ("Session", ["Live", "Session history"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Data health"]),
+            ("Insight", ["Insights", "Evolution"])]
+        paths = {label: path for path, label, _ in rows}
+        assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
+        assert main.index('href: site.specs }, "Spec"') > main.index("PAGES.filter((p) => p.group === group)")
+
+    def test_a_figure_keeps_its_distance_from_the_next_column(self):
+        # 16 sessions, last used "5 mo ago", read as "165 mo ago" when the two touched.
+        assert "td.num + td:not(.num) { padding-left: 1.8rem; }" in (self.static / "app.css").read_text()
 
     def test_a_long_model_id_cannot_widen_the_session_tables(self):
         # A router-wrapped model id is one unbreakable word of 68 characters.
@@ -332,7 +370,6 @@ class TestPageFiles:
         assert "table.is-resized { table-layout: fixed; }" in css and ".col-grip {" in css
 
     def test_every_import_resolves(self):
-        import re
         src = self.sources()
         for name, text in src.items():
             for target in re.findall(r'from "\./([\w\-]+\.js)"', text):
@@ -474,16 +511,76 @@ def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_
     live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
     _live_record(folder, "asked", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha",
                  question="Should I merge PR #76 = and restart?")
-    _live_record(folder, "done", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="")
-    _live_record(folder, "busy", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="An old one?")
+    _live_record(folder, "done", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="",
+                 reply="Merged and deployed.")
+    _live_record(folder, "busy", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="An old one?",
+                 reply="Said before this turn.")
     _live_record(folder, "gone", state="idle", since=now - 300, last=now - 300, cwd="/p/alpha", question="Too late?")
 
     by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     asked = by_id["asked"]
     assert (asked["state"], asked["since"], asked["question"]) == ("waiting", now - 300, "Should I merge PR #76 = and restart?")
     assert (by_id["done"]["state"], by_id["done"]["question"]) == ("idle", None)
+    # What Claude said last: the question, or how its reply ended, also while the next turn runs.
+    assert (by_id["done"]["reply"], asked["reply"]) == ("Merged and deployed.", asked["question"])
+    assert by_id["busy"]["reply"] == "Said before this turn."
     assert (by_id["busy"]["state"], by_id["busy"]["question"]) == ("working", None)  # it is at work again
     assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
+
+
+def test_a_session_whose_work_is_finished_is_ready(db, tmp_path, monkeypatch):
+    from coworker.analytics.db import get_db
+
+    now = 2_000_000_000
+    alive = {sid: {"sessionId": sid, "status": status} for sid, status in
+             (("merge", "idle"), ("done", "idle"), ("busy", "busy"), ("a", "idle"))}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    common = {"state": "idle", "since": now - 300, "last": now - 300, "cwd": "/p/alpha"}
+    _live_record(folder, "merge", **common, question="Shall I merge it?", reply="Shall I merge it?", ready="merge")
+    _live_record(folder, "done", **common, question="", reply="All deployed.", ready="done")
+    _live_record(folder, "busy", **common, question="Shall I merge it?", reply="Shall I merge it?", ready="merge")
+    # Its last Stop was before the hooks recorded this: the reply is read from the database.
+    _live_record(folder, "a", **common, question="")
+    conn = get_db()
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('a', 9, 'assistant', ?, 'x')",
+                 ("Tests pass.\n\n❓ Shall I commit it?",))
+    conn.commit()
+    conn.close()
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    got = {sid: (s["state"], s["ready_for"], s["question"], s["reply"]) for sid, s in by_id.items()}
+    assert got == {
+        "merge": ("ready", "merge", "Shall I merge it?", "Shall I merge it?"),
+        "done": ("ready", "done", None, "All deployed."),
+        "busy": ("working", None, None, "Shall I merge it?"),
+        "a": ("ready", "commit", "❓ Shall I commit it?", "❓ Shall I commit it?"),
+    }
+
+
+def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_path, monkeypatch):
+    """The status line's number: the tokens of the last reply's request, as a share of the model's window."""
+    from coworker.dashboard import live
+
+    monkeypatch.setattr(live.Path, "home", lambda: tmp_path)
+    folder = tmp_path / ".claude" / "projects" / "-p-alpha"
+    folder.mkdir(parents=True)
+
+    def reply(read, model="claude-opus-5-5", **more):
+        return {"type": "assistant", "message": {"model": model, "usage": {
+            "input_tokens": 2, "cache_read_input_tokens": read, "cache_creation_input_tokens": 1000, "output_tokens": 9}}, **more}
+
+    def context(*lines):
+        with (folder / "s1.jsonl").open("a") as file:
+            file.writelines(json.dumps(line) + "\n" for line in lines)
+        return live._context("s1")
+
+    assert live._context("s1") is None  # no transcript
+    assert context({"type": "user", "message": {"content": "x" * live.TAIL_BYTES}}) is None  # no reply yet
+    assert context(reply(100_000), reply(223_738)) == {"tokens": 224_740, "percent": 22}
+    # A subagent's reply and a message with no request behind it are not the session's context.
+    assert context(reply(5, isSidechain=True), {"type": "assistant", "message": {"usage": {"input_tokens": 0}}})["tokens"] == 224_740
+    assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) is None  # compacted, no reply since
+    assert context(reply(9_000, model="some-model")) == {"tokens": 10_002, "percent": None}
 
 
 def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, tmp_path, monkeypatch):
@@ -507,100 +604,8 @@ def test_a_live_session_gives_the_last_prompt_and_the_question_of_a_choice(db, t
     (folder / "a").unlink()
     again = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
     assert again["a"]["prompt"] == "不对，还是失败"  # injected and empty messages are not prompts
+    assert again["c"]["reply"] is None  # nothing is known of what it said
 
-
-def _choice(tmp_path, monkeypatch, **entry):
-    """A session waiting on a choice of three answers, and the tmux commands that were run."""
-    now = 2_000_000_000
-    alive = {"ask": {"sessionId": "ask", "status": "waiting", "pid": 9, "tmux": "main", "pane": "%7", **entry}}
-    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
-    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, cwd="/p/alpha", tool="AskUserQuestion",
-                 detail="Which fruit? — Apple / Banana / Cherry", choices='["Apple", "Banana", "Cherry"]')
-    monkeypatch.setattr(live.time, "time", lambda: now)
-    sent = []
-
-    def run(command, **_):
-        sent.append(command)
-        return type("Done", (), {"returncode": 0})()
-
-    monkeypatch.setattr(live.subprocess, "run", run)
-    return live, folder, sent, now
-
-
-def test_the_answers_of_a_choice_are_listed_while_its_dialog_is_open(db, tmp_path, monkeypatch):
-    live, folder, _, now = _choice(tmp_path, monkeypatch)
-    ask = live.live_sessions(now=now)["sessions"][0]
-    assert (ask["state"], ask["question"], ask["choices"]) == (
-        "waiting", "Which fruit? — Apple / Banana / Cherry", ["Apple", "Banana", "Cherry"])
-
-    # Several questions, or several answers to one: the hook records no answers, and none are offered.
-    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, tool="AskUserQuestion",
-                 detail="Which fruit?", choices="")
-    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None
-    _live_record(folder, "ask", state="waiting", since=now - 30, last=now - 30, tool="AskUserQuestion",
-                 detail="Which fruit?", choices="not json")
-    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None
-
-
-def test_a_choice_is_not_offered_outside_a_tmux_pane(db, tmp_path, monkeypatch):
-    live, _, sent, now = _choice(tmp_path, monkeypatch, tmux=None, pane=None)
-    assert live.live_sessions(now=now)["sessions"][0]["choices"] is None  # there is no pane to press a key in
-    assert live.answer("ask", 1, "Which fruit? — Apple / Banana / Cherry") and not sent
-
-
-def test_an_answer_presses_the_key_of_its_number_and_nothing_else(db, tmp_path, monkeypatch):
-    live, folder, sent, now = _choice(tmp_path, monkeypatch)
-    question = "Which fruit? — Apple / Banana / Cherry"
-
-    # What is refused: another question than the one on the page, a number with no answer, another session.
-    assert live.answer("ask", 1, "Which port?") == "The session has moved on to another question."
-    assert live.answer("ask", 3, question) == "The choice has no such answer."
-    assert live.answer("ask", -1, question) == "The choice has no such answer."
-    assert live.answer("other", 1, question) == "This session is not waiting on a choice."
-    assert not sent
-
-    assert live.answer("ask", 1, question) == ""
-    assert sent == [["tmux", "send-keys", "-t", "%7", "-l", "2"]]  # Banana: one literal key, and no Enter
-
-    # Answered: the hook ends the choice, and a second click reaches nothing.
-    _live_record(folder, "ask", state="working", since=now, last=now, tool="AskUserQuestion", detail=question, choices="")
-    assert live.answer("ask", 1, question) == "This session is not waiting on a choice."
-    assert len(sent) == 1
-
-
-def test_a_choice_is_answered_only_from_this_machine(db, tmp_path, monkeypatch):
-    """The server listens on every interface; the one request that reaches a terminal is taken from loopback only."""
-    live, _, sent, now = _choice(tmp_path, monkeypatch)
-    question = "Which fruit? — Apple / Banana / Cherry"
-    mark = {"X-Coworker-Dashboard": "1"}
-    url, params = "/api/v2/sessions/ask/answer", {"choice": 0, "question": question}
-
-    def answers(client, **headers):
-        return client.get("/api/v2/sessions/live", headers=headers).json()["sessions"][0]["choices"]
-
-    here = TestClient(app, base_url="http://127.0.0.1:8099", client=("127.0.0.1", 50000))
-    away = TestClient(app, base_url="http://192.168.1.20:8099", client=("192.168.1.77", 50000))
-    assert answers(here) == ["Apple", "Banana", "Cherry"]
-    assert answers(away) is None  # another machine reads the question and cannot answer it
-    assert away.post(url, params=params, headers=mark).status_code == 403
-    # Passed on by a proxy on this machine, or sent to a foreign name that points here.
-    assert here.post(url, params=params, headers={**mark, "X-Forwarded-For": "203.0.113.9"}).status_code == 403
-    assert answers(here, **{"X-Forwarded-For": "203.0.113.9"}) is None
-    renamed = TestClient(app, base_url="http://evil.example:8099", client=("127.0.0.1", 50000))
-    assert renamed.post(url, params=params, headers=mark).status_code == 403
-    # A page of another site, in this machine's browser, cannot set the header.
-    assert here.post(url, params=params).status_code == 403
-    assert not sent
-
-    assert here.post(url, params={"choice": 9, "question": question}, headers=mark).status_code == 409
-    assert here.post(url, params={"choice": "ls; rm", "question": question}, headers=mark).status_code == 422
-    assert not sent
-    done = here.post(url, params=params, headers=mark)
-    assert (done.status_code, done.json()) == (200, {"sent": True})
-    assert sent == [["tmux", "send-keys", "-t", "%7", "-l", "1"]]
-    local = TestClient(app, base_url="http://localhost:8099", client=("::1", 50000))
-    assert local.post(url, params=params, headers=mark).status_code == 200
-    assert local.post(url, params=params, headers={**mark, "Host": "[::1]:8099"}).status_code == 200
 
 
 def test_a_session_silent_for_two_days_is_taken_as_closed(db, tmp_path, monkeypatch):
@@ -631,8 +636,8 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
                               {"sessionId": "bare", "pid": 500}]),
-        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id`.
-        "tmux": "100\tmain\t0.0\t%1\n200\twork\t0.0\t%2\n400\twork\t0.1\t%3\n",
+        # One tmux session with one pane, one with two, as `pane_pid name window.pane`.
+        "tmux": "100\tmain\t0.0\n200\twork\t0.0\n400\twork\t0.1\n",
         # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
         "ps": "  100     1\n  250   100\n  300   250\n  400     1\n  410   400\n  500     1\n",
     }
@@ -640,7 +645,6 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])
     alive = live._ask_claude()
     assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
-    assert {sid: e["pane"] for sid, e in alive.items()} == {"solo": "%1", "paired": "%3", "bare": None}
 
     _, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
     # The last event recorded another name: the tmux session was renamed since.
@@ -665,6 +669,36 @@ def test_the_running_list_is_asked_once_for_several_pages(monkeypatch):
     assert live.running(1003.0) == ({"a": {}}, True) and len(asked) == 2
 
 
+def test_a_live_session_names_its_feature(db, tmp_path, monkeypatch):
+    """The spec in the state record, written since the last Stop, comes before the one the database knows."""
+    now = 1_000_000
+    live, folder = _live_folder(tmp_path, monkeypatch)
+    monkeypatch.setattr(live, "checkouts", {})
+    for feature in ("old", "new"):
+        path = tmp_path / "repo/docs/features" / feature / "design"
+        path.mkdir(parents=True)
+        (path / f"{feature}-design.md").write_text("# Design\n", encoding="utf-8")
+    (tmp_path / "repo/CLAUDE.md").write_text("one\ntwo\n", encoding="utf-8")
+    base = f"{tmp_path}/repo/docs/features"
+    conn = db()
+    conn.executemany("INSERT INTO file_ops (session_id, call_id, op, path, seq, ts) VALUES (?,?,?,?,?,?)", [
+        ("a", "e1", "edit", f"{base}/old/design/old-design.md", 31, "2026-12-01T00:00:01Z"),
+        ("a", "e2", "read", f"{base}/new/design/new-design.md", 32, "2026-12-01T00:00:02Z"),  # only read
+        ("a", "e3", "write", f"{base}/new/raw/notes.md", 33, "2026-12-01T00:00:03Z")])  # no spec document
+    conn.commit()
+    conn.close()
+    _live_record(folder, "a", state="idle", since=now - 9, last=now - 9, cwd="/p/alpha")
+    _live_record(folder, "c", state="idle", since=now - 9, last=now - 9, cwd="/p/alpha")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert (by_id["a"]["spec"]["feature"], by_id["a"]["spec"]["stage"]) == ("old", "design")
+    assert by_id["a"]["rules"] == {"claude": 2, "local": None}
+    assert by_id["c"]["spec"] is None
+    _live_record(folder, "a", state="working", since=now - 9, last=now - 9, cwd="/p/alpha", spec=f"{base}/new")
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert by_id["a"]["spec"]["feature"] == "new"
+
+
 def test_the_live_route_answers_before_any_hook_has_run(db, tmp_path, monkeypatch):
     from coworker.dashboard import live
 
@@ -682,11 +716,20 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
     assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
-    assert 's.question ? [s.question, s.choices ? liveChoices(s) : ""]' in page
-    assert ".is-question { white-space: normal" in css
-    # A click sends the number of an answer and the question it answers, and nothing the user typed.
-    assert 'post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question })' in page
-    assert "<input" not in page and "textarea" not in page
+    # What each side said last, each in its own color, with the one who spoke last below.
+    assert 'liveSlot("reply", id)' in page and '"claude: " + s.reply' in page and '"you: " + s.prompt' in page
+    assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
+    assert ".live-claude { -webkit-line-clamp: 3; color: var(--claude); }" in css
+    assert 'classList.toggle("is-answered", s.state === "working")' in page
+    # Two views: one group per project, or one column per state whatever the project; the choice is kept.
+    assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
+    assert ".live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr))" in css
+    assert '"data-live": "spec"' in page  # the feature, its spec's counts, and the rule files' lengths
+    assert 'liveSlot("context", id)' in page and 'liveSlot("project", id)' in page
+    for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
+        assert f".live-{state} {{ color: var(--{color}); }}" in css
+    # The page shows a question and its answers; it sends nothing to a session.
+    assert "post(" not in page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
     assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.

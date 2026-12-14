@@ -1,0 +1,176 @@
+---
+feature: analytics-dashboard
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-12
+---
+
+# Analytics Dashboard — Design: Session Page
+
+This is a part of the [design](analytics-dashboard-design.md). It specifies four additions to the Sessions page that the owner asked for on 2026-12-12: the status line fields, an outcome summary with a Regenerate button and offers of reusable methods, a command that resumes a session, and a live state. The requirements are PRD-H to PRD-M in the [PRD](../prd/analytics-dashboard-prd.md). The decisions are ARD-G to ARD-M in the [decision history](../decision-history/analytics-dashboard-decision-history.md). The open questions are QUES-K to QUES-S in the entry design's [Open Questions](analytics-dashboard-design.md#open-questions); this part explains each one where it arises and gives a proposal, but the tracker row is the authority on its status.
+
+None of the four additions is built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit `a9ea197`. Facts about recorded data were read from `~/.coworker/analytics/analytics.db` on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.
+
+## What exists today
+
+| Addition | What exists at `a9ea197` | What is missing |
+|---|---|---|
+| Status line fields | The `sessions` and `session_stats` tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (`analytics/db.py`). | The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere. |
+| Outcome summary | `coworker knowledge summarize` writes a summary through DeepSeek into the `session_summaries` table (`analytics/knowledge.py`). | The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button. |
+| Resume command | The session id and the folder are recorded for 318 of the 321 Claude Code sessions. | The page shows no command. |
+| Live state | Seven Claude Code hook events are wired to walter-worker scripts (`analytics/hooks/`). | No script records a state, and the `closed_at` value cannot stand in for one (DSGN-J). |
+
+## Design
+
+### DSGN-F — Status line fields
+
+The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner's script `~/.claude/statusline-command.sh`, which prints four lines. That script is not part of walter-worker: no file under `setup/` or `src/` refers to it at `a9ea197`.
+
+The page must show the fields in the table below for each session (PRD-H). The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
+
+| Field | Where the status line gets it | In the database today |
+|---|---|---|
+| Project and folder | The session's working folder and its git root | Yes: `sessions.project`, `sessions.cwd` |
+| Feature | The `CLAUDE.local.md` of the folder or its git root | Yes: `sessions.feature` |
+| Branch | `git rev-parse` in the folder | Yes: `sessions.branch`, as it was at import |
+| Model | The JSON document | Yes: `sessions.model` |
+| Start time and elapsed time | The JSON document and a counter file the script keeps | Yes: `sessions.created_at`; duration is filled for 267 of 472 sessions |
+| Turns | A counter file the script keeps | Filled for 383 of 472 sessions (`session_stats.turn_count`) |
+| Cost | The JSON document, recomputed by the script for models that are not Claude models | Filled for 121 of 472 sessions; the column is an integer (QUES-C) |
+| tmux session name | `tmux display-message -p '#S'` | No |
+| User and host | The operating system | No |
+| Effort level | The JSON document | No |
+| Context use | The JSON document, as a share of the model's context window | No |
+| Average API time | The JSON document | No |
+| Lines changed by Claude | The JSON document | No |
+| Uncommitted changes and last commit | `git diff --shortstat` and `git log -1` in the folder | No |
+| Session name and id | The JSON document | The id only |
+
+The fields in the lower half exist only while the status line script runs. To show them the dashboard needs a snapshot: one record per session that holds the latest value of every field in the table and the time it was written. The snapshot is replaced each time the status line is drawn, and the last one is kept after the session ends. The page reads a session's fields from its snapshot when one exists and from the database otherwise.
+
+Three rules bound the snapshot. Writing it must not slow the status line or print anything, because Claude Code shows whatever the command prints. A field with no snapshot and no database value is shown as missing, not as zero (PRD-E). An OpenCode session has no status line, so it shows only the fields the database has.
+
+Who writes the snapshot is open (QUES-K), because the script that has the data is outside walter-worker. The proposal is that walter-worker ships a command that reads the status line's JSON document on standard input and stores the snapshot, and that the owner's script calls it. Which cost figure the page shows is also open (QUES-Q): the status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database's.
+
+### DSGN-G — Outcome summary
+
+Today `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
+
+The summary must gain an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. Which language it is written in is open (QUES-N).
+
+The outcome is made from every prompt the user sent and the first sentence of every reply Claude gave, from the start of the session to its end (ARD-K). The owner's reasoning is that a prompt says what was asked and the first sentence of a reply says what was answered, while the rest of a reply explains and supports it. Tool calls and tool results are not sent. This answers QUES-R, the question of how long sessions are summarised.
+
+This replaces the 12,000-character cut, which was added in commit `9ad28ac` so that the provider would not reject a long prompt. Of the 472 sessions, 194 are longer than 12,000 characters when messages and tool arguments are counted, so today's cut drops the later part of four sessions in ten. The owner first asked for the whole session to be sent and then withdrew that, because a request that large takes long to answer. The table shows how much text each choice sends, in characters, across the 472 sessions.
+
+| What is sent | Median | 90th percentile | 99th percentile | Largest |
+|---|---|---|---|---|
+| Prompts and the first sentence of each reply | 263 | 7,273 | 72,420 | 186,726 |
+| All messages in full | 945 | 31,506 | 168,026 | 256,566 |
+| All messages and tool arguments | 5,556 | 340,151 | 2,492,239 | 13,996,242 |
+
+Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply's first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply, so the short progress notes are sent too and trace what the session did. The input is sent in one request; DeepSeek's [pricing page](https://api-docs.deepseek.com/quick_start/pricing), read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. If an input ever does not fit, it is summarised in consecutive parts and the part summaries are combined, so that no part of the session is skipped.
+
+One property of the owner's sessions matters here. The owner's global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session `b433a4a3`. Counting each piece as a reply is what keeps the answers in the input.
+
+The outcome is stored with the session's existing summary, together with the time it was generated and the model that wrote it. The four existing values stay. A session with no outcome shows "No summary yet" and the Regenerate button (DSGN-H); it never shows an empty outcome as if the session did nothing.
+
+Two more points are open. Whether a summary is generated automatically when a session ends, or only on request, is not decided (QUES-L); until it is, a summary exists only after the button or the command is used. The code names the model `deepseek-v4-flash`, which the pricing page calls a legacy name that is still accepted and is now served by a newer Flash model; the page says to use `deepseek-flash`. That setting belongs to the memory platform's model client, not to the dashboard, so this design only notes it.
+
+### DSGN-H — Regenerate
+
+The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pressing it sends `POST /api/sessions/{id}/summary`. This is a write action, so it follows the write interface's rule in the entry design's DSGN-D: a request without the header `X-Coworker-Dashboard: 1` is refused with 403.
+
+| Case | Result |
+|---|---|
+| DeepSeek answers and the answer can be read | The stored summary is replaced and the new one is returned |
+| The session id is unknown | 404; nothing is stored |
+| `DEEPSEEK_API_KEY` is not set for the server | 503 with a message that names the missing key; nothing is stored |
+| DeepSeek fails, times out, or returns an answer that cannot be read | 502; the stored summary is unchanged |
+| A regeneration of the same session is still running | 409; the running one continues |
+
+The old summary is not kept; the owner chose overwrite (ARD-H). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.
+
+Each press sends the session's text to DeepSeek, a service outside the machine, and costs one model call. The command-line path already does the same. DeepSeek's pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (DSGN-G), so even at one token per character one press costs at most about $0.06 of input. The page's table was read by column order, so the assignment of those figures to the Flash model is an inference.
+
+One side effect needs a decision. The function behind the command, `summarize_session`, also stores any knowledge cards the model returns. Whether Regenerate does that too is open (QUES-M).
+
+### DSGN-I — Resume command
+
+For a Claude Code session with a recorded folder, the page shows this text and a Copy button (PRD-K, ARD-I):
+
+```
+cd '<folder>' && claude --resume <session-id>
+```
+
+`claude --resume <session-id>` is Claude Code's own option; `claude --help` on this machine lists it as "Resume a conversation by session ID" (checked 2026-12-12). The command changes folder first because Claude Code keeps each session's transcript under `~/.claude/projects/` in a directory named after the folder the session ran in. Whether `claude --resume <id>` finds a session when it is run from a different folder is UNKNOWN; it was not tested.
+
+Four rules apply. The page only builds the text and never runs it (ARD-I). The folder is written inside single quotes with any single quote in it escaped, so a folder name cannot add a second command. The text is always shown so that it can be selected by hand, because browsers allow a page to write to the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one. When the folder no longer exists, which happens after a git worktree is removed, the page says so beside the command.
+
+A session from another tool, or a session with no recorded folder, shows no command. The command that resumes an OpenCode session is UNKNOWN.
+
+### DSGN-J — Live state
+
+The state is built. How it is decided now is in the part [live sessions](analytics-dashboard-design-live-sessions.md), DSGN-CB and DSGN-CC.
+
+Claude Code gives no state value to read: the JSON document it hands the status line has no such field among those the owner's script reads. It does run hook commands at the moments a state changes, and seven of those events already call walter-worker scripts (`~/.claude/settings.json`, read 2026-12-12). The state is therefore derived from the most recent event (PRD-L, ARD-J).
+
+| Event | Meaning | State after it |
+|---|---|---|
+| `SessionStart` | The session opened | idle |
+| `UserPromptSubmit` | The user sent a prompt | working |
+| `PreToolUse`, `PostToolUse` | Claude is about to run a tool, or just ran one | working |
+| `Notification`, while working | Claude needs the user, for example to allow a tool | waiting |
+| `Notification`, while idle | A reminder that Claude is still at the prompt | idle (unchanged) |
+| `Stop` | Claude finished its turn | idle |
+| `SessionEnd` | The session closed | ended |
+
+Each event replaces a small state record for the session: the state, the time the state began, the time of the last event, the tmux session name, and the folder. The page shows the state, how long the session has been in it, and the tmux session name, so the user can tell which terminal to go to.
+
+The state has three known limits. First, no event fires when a terminal is killed or the machine restarts, so a record can say "working" for ever. A record whose last event is older than a limit is shown as "unknown" with its age; the limit, and how often the page asks for fresh states, are open (QUES-O). Second, after the user allows a tool, no event fires until the tool finishes, so a long tool run can still show "waiting". This is an inference from the order of the events and was not measured. Third, an OpenCode session fires no Claude Code hook, so it shows no state.
+
+The existing `closed_at` value must not be used as the state. The `Stop` script writes the `closed` time at the end of every turn, not at the end of the session (`analytics/hooks/on-stop.sh`), so a running session already has one; session `b433a4a3` had a `closed_at` of 2026-12-13T01:59:57Z while it was still in use.
+
+Writing the state record follows the rule the existing hook scripts state for themselves: a hook never fails and never prints, so it cannot get in the way of the session.
+
+### DSGN-K — Placement on the page
+
+| Place | What is added |
+|---|---|
+| A row of the session list | The live state, the tmux session name, the summary's headline, and the Copy button for the resume command |
+| The top of one session's page | The status line fields, laid out in the same four groups the status line uses |
+| Below that | The outcome summary with its generation time, model, and the Regenerate button, then any offers (DSGN-L), then the resume command as text |
+| Below that | The existing timeline, unchanged |
+
+### DSGN-L — Offers of reusable methods
+
+A session often contains a method worth using again, such as a sequence of steps that solved a problem likely to return. The summary lists each such method as an offer (PRD-M, ARD-M). An offer has a short name and one sentence that says what the method is, written as a question to the user. An example is: "This session also worked out how to check a login without printing the password. Keep it as a skill?"
+
+Three rules apply. A session with nothing worth keeping shows no offer, and the model is told that no offer is a valid answer, so that it does not invent one. Offers are made from the same input as the outcome (DSGN-G). That input leaves out tool calls and the body of each reply, where the steps of a method usually are, so an offer can name a method that the prompts and first sentences mention but may miss one that they do not. Offers are stored with the summary and are replaced when it is regenerated (DSGN-H).
+
+Two related things exist today, and an offer is neither of them yet. `summarize_session` already asks the model for knowledge cards and stores them in the analytics database (`analytics/knowledge.py`). The memory loop separately stages candidate skills in `~/.coworker/pending/skills/` for approval, as the entry design's Terms describe. What the page does when the user accepts an offer is open (QUES-S). The proposal is that accepting stages the method as a proposed skill on that existing path, so it is reviewed like any other proposed skill, and that ignoring an offer does nothing. Until QUES-S is decided, the page shows offers as text only.
+
+## Differences from the entry design
+
+The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry lists `/api/sessions` as the session list; the page's list now also has `/api/v2/sessions`. This part does not correct the entry. Whether to refresh it is QUES-P.
+
+## Terms
+
+| Term | Meaning |
+|---|---|
+| Status line | The text Claude Code prints under the prompt, produced by a command the user configures |
+| Hook | A command Claude Code runs when a named event happens in a session, such as `Stop` when a turn ends |
+| tmux | A terminal program that keeps several named terminal sessions running in one window |
+| Snapshot | One record per session with the latest value of each status line field |
+| DeepSeek | The company whose language model walter-worker calls to write summaries |
+| Turn | One prompt from the user and everything Claude does before it stops and waits again |
+| Secure origin | A page address that browsers trust for sensitive features: HTTPS, or the machine's own `localhost` |
+| Git worktree | A second working folder of the same git repository, on its own branch |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-12 | Created with DSGN-F to DSGN-L for the Sessions page additions (ARD-G to ARD-M) |
+| 0.2 | 2026-12-13 | Linked the part on live sessions |

@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>Adversarial Review Report — computer-config-spec.md</h2>
+        <h2 id="adversarial-review-report--computer-config-specmd">Adversarial Review Report — computer-config-spec.md</h2>
 <ul>
 <li><strong>Date</strong>: 2026-08-01</li>
 <li><strong>Document under review</strong>: <code>docs/computer-config/spec/computer-config-spec.md</code></li>
@@ -39,8 +39,8 @@
 <li><strong>Result</strong>: 9 rulings — <strong>8 con-wins, 1 pro-wins, 0 deferred</strong></li>
 </ul>
 <hr>
-<h3>1. Consensus Findings</h3>
-<h4>🔴 Critical (must fix before implementation)</h4>
+<h3 id="1-consensus-findings">1. Consensus Findings</h3>
+<h4 id="-critical-must-fix-before-implementation">🔴 Critical (must fix before implementation)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Finding</th>
@@ -78,7 +78,7 @@
 <td>Confirmed</td>
 </tr>
 </tbody></table></div>
-<h4>🟡 Minor (factual errors — fix in spec)</h4>
+<h4 id="-minor-factual-errors--fix-in-spec">🟡 Minor (factual errors — fix in spec)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Finding</th>
@@ -104,7 +104,7 @@
 <td>12</td>
 </tr>
 </tbody></table></div>
-<h4>🟡 Design contradiction</h4>
+<h4 id="-design-contradiction">🟡 Design contradiction</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Finding</th>
@@ -117,7 +117,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>2. Pro-Wins (validated, no change needed)</h3>
+<h3 id="2-pro-wins-validated-no-change-needed">2. Pro-Wins (validated, no change needed)</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Claim</th>
 <th>Reason</th>
@@ -128,7 +128,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>3. Unresolved Items</h3>
+<h3 id="3-unresolved-items">3. Unresolved Items</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>#</th>
 <th>Item</th>
@@ -161,7 +161,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>4. Recommendations</h3>
+<h3 id="4-recommendations">4. Recommendations</h3>
 <ol>
 <li><strong>Resolve C1/U1 first</strong>: determine the actual routing model (flash vs pro). Check CCR config, running session transcript, or <code>claude</code> CLI. If flash, update spec cost table + env vars to be consistent, and fix statusline <code>compute_real_cost</code> rate selection.</li>
 <li><strong>Define atomic write mechanism</strong>: specify temp-file + <code>fsync</code> + <code>os.rename</code> in the spec; reference walter-worker&#x27;s existing <code>_write_json_atomic</code> in <a href="../../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> (it already implements this correctly — cite it).</li>
@@ -171,7 +171,7 @@
 <li><strong>Fix factual errors</strong> (C6/C7/C8): correct line/key/plugin counts to match live state, or explicitly note &quot;describes target state after migration.&quot;</li>
 </ol>
 <hr>
-<h3>5. Top Risks (ranked)</h3>
+<h3 id="5-top-risks-ranked">5. Top Risks (ranked)</h3>
 <ol>
 <li><strong>Model ambiguity (C1)</strong> — wrong model in spec cascades into wrong cost numbers and potentially wrong statusline pricing</li>
 <li><strong>Cross-project manifest conflict (C4/U2)</strong> — data-loss risk: walter-worker uninstall deletes claude-tmux-config files</li>
@@ -186,7 +186,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="glm52-report.html"><span class="label">Previous</span>GLM-5.2 Independent Review Report — computer-config-spec.md</a><a class="next" href="../../spec/computer-config-spec.html"><span class="label">Next</span>computer-config — Complete Technical Specification</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

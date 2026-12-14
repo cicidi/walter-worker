@@ -31,8 +31,8 @@
       </header>
       
       <div class="doc-body">
-        <h2>computer-config — Product Requirements Document (PRD)</h2>
-<h3>Change Log</h3>
+        <h2 id="computer-config--product-requirements-document-prd">computer-config — Product Requirements Document (PRD)</h2>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Version</th>
@@ -55,7 +55,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>1. Background &amp; Goals</h3>
+<h3 id="1-background--goals">1. Background &amp; Goals</h3>
 <p>The user has a highly customized development environment: a Claude Code statusline (4-line colored dashboard) + a tmux Benjamin Blue theme + the walter-worker framework. These assets are <strong>scattered in the home directory, under no version control</strong>, and walter-worker&#x27;s install script deploys a simple tmux theme to ALL users who install it (pollution).</p>
 <p><strong>Goals</strong>:</p>
 <ol>
@@ -73,7 +73,7 @@
 <li>❌ Do NOT do macOS adaptation (Linux-only)</li>
 </ul>
 <hr>
-<h3>2. User Stories</h3>
+<h3 id="2-user-stories">2. User Stories</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>As a...</th>
@@ -118,8 +118,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>3. Requirements</h3>
-<h4>3.1 Functional Requirements</h4>
+<h3 id="3-requirements">3. Requirements</h3>
+<h4 id="31-functional-requirements">3.1 Functional Requirements</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Requirement</th>
@@ -191,7 +191,7 @@
 <td>P0</td>
 </tr>
 </tbody></table></div>
-<h4>3.2 Non-functional Requirements</h4>
+<h4 id="32-non-functional-requirements">3.2 Non-functional Requirements</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Requirement</th>
@@ -218,11 +218,11 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>4. Scope</h3>
+<h3 id="4-scope">4. Scope</h3>
 <p><strong>In scope</strong>: claude-tmux-config project creation, adoption of 4 assets, install confirmation, walter-worker strip of Step 16 + status_info.sh.</p>
 <p><strong>Out of scope</strong>: claude-tmux binary install, macOS support, rich status_info.sh deployment (optional enhancement), walter-worker dashboard extraction (future, separate effort).</p>
 <hr>
-<h3>5. Acceptance Criteria</h3>
+<h3 id="5-acceptance-criteria">5. Acceptance Criteria</h3>
 <ol>
 <li><code>claude-tmux-config</code> repo created, assets complete, paths parameterized</li>
 <li><code>install.sh</code> runs: 0/1/2/3 menu + y/N confirm, default 0</li>
@@ -232,7 +232,7 @@
 <li>After walter-worker strip: install.sh no longer touches tmux, core tests all green</li>
 </ol>
 <hr>
-<h3>6. Milestones</h3>
+<h3 id="6-milestones">6. Milestones</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Milestone</th>
 <th>Content</th>
@@ -264,7 +264,7 @@
     <nav class="pager" aria-label="Previous and next"><span></span><a class="next" href="../devil-advocate/2026-08-01-computer-config-spec/discussion.html"><span class="label">Next</span>Adversarial Review — computer-config-spec.md</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

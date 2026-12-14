@@ -1,0 +1,76 @@
+---
+feature: analytics-dashboard
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-13
+---
+
+# Analytics Dashboard — Decision History, part 03 (live sessions)
+
+This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-12 and 2026-12-13 about the site and the board of running sessions. Choices the AI made and the owner has not confirmed are not here; they are open questions in the [entry design](../design/analytics-dashboard-design.md#open-questions).
+
+**Identifiers in this part start at `CA`.** The entry file uses one-letter identifiers, and the parts written for tracker ticket 30 use the block that starts at `BA`. An identifier with one letter, such as ARD-J, refers to the entry file.
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-CG | 2026-12-13 | The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages. |
+| ARD-CE | 2026-12-13 | Each session shows its feature, with a link to the feature's spec pages, and the progress of that feature's spec, read from the documents as they are now. The SDD skills keep the marks that make progress countable. |
+| ARD-CD | 2026-12-13 | Each session shows how full its context is and how long its `CLAUDE.md` and `CLAUDE.local.md` are. |
+| ARD-CC | 2026-12-13 | A session is idle (grey), working (blue), waiting (yellow), or ready (green). The board can be read by project or in four columns by state. |
+| ARD-CB | 2026-12-13 | The page shows a question and its answers and offers no way to answer. |
+| ARD-CA | 2026-12-12 | A session open in a tmux window is on the board; one that has exited leaves it; one without activity for 48 hours counts as exited. |
+| ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
+
+## Evidence Appendix
+
+### ARD-CG
+
+The owner liked CodeBurn's screenshots, asked for its black ground, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.
+
+Rejected: CodeBurn's black ground and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner's three instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CN; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).
+
+### ARD-CE
+
+The owner wants to see on the monitor what stage each session's feature has reached, while the spec is still being written. Published pages are always older than that work, so progress cannot be read from them.
+
+Rejected: showing only a link to the published pages. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; DSGN-CH to DSGN-CL.
+
+### ARD-CD
+
+A long rule file and a full context both make a session slower and less exact, and neither can be seen without opening the session.
+
+Rejected: nothing was weighed against it. Evidence: the owner's two instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CG and DSGN-CI.
+
+### ARD-CC
+
+The owner first asked for one column per state, then for labels on the sessions of each project, because columns alone pull the sessions of one project apart, and settled on having both views. "In review" got no state of its own: while an agent reviews, the session works, and when the owner has to review, the session is ready.
+
+Rejected: a state for errors, which the owner has never met; the colors of the day before, with working green and idle blue. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; DSGN-CC to DSGN-CE.
+
+### ARD-CB
+
+A version with buttons was merged on 2026-12-13 in PR #80. A click pressed the key of the answer in the session's tmux pane, and only a browser on the same machine could do it. The owner then decided that showing the question and its answers is enough. Without the buttons no request of the dashboard can act on a session, which matters because the dashboard can be reached from other machines with a password over plain HTTP.
+
+Rejected: the buttons of PR #80, removed in PR #81; fixed Yes and No buttons for questions asked in plain text. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; DSGN-CF.
+
+### ARD-CA
+
+A session can be forgotten in an open window. The owner set the limit after which it no longer counts.
+
+Rejected: leaving a session on the board for as long as its process lives. Evidence: the owner's instruction of 2026-12-12 in session `7e0f5b0a`; DSGN-CB.
+
+### ARD-CF
+
+The owner does not remember the paths of the pages and wants to move between them by links.
+
+Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2026-12-12 in session `7e0f5b0a`; DSGN-CA.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-13 | Created with ARD-CA to ARD-CG |

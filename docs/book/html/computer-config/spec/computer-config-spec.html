@@ -31,8 +31,8 @@
       </header>
       
       <div class="doc-body">
-        <h2>computer-config — Complete Technical Specification</h2>
-<h3>Change Log</h3>
+        <h2 id="computer-config--complete-technical-specification">computer-config — Complete Technical Specification</h2>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Date</th>
 <th>Version</th>
@@ -55,7 +55,7 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>1. Overview</h3>
+<h3 id="1-overview">1. Overview</h3>
 <p>This specification describes the user&#x27;s complete development environment customizations: the <strong>Claude Code statusline</strong>, the <strong>tmux terminal theme</strong>, and the <strong>walter-worker role boundary</strong>. Goals:</p>
 <ol>
 <li>Consolidate the Claude + tmux presentation assets (currently scattered in the</li>
@@ -67,13 +67,13 @@
 <p>   framework (context/skills/analytics/memory).</p>
 <blockquote class="callout" data-label="NOTE"><p>This document is the <strong>spec</strong> (defines &quot;what it is&quot;). Companion docs: - <code>docs/computer-config/prd/computer-config-prd.md</code> — requirements (what we want) - <code>docs/computer-config/impl-plan/computer-config-impl-plan.md</code> — implementation plan (how to build) - <code>docs/computer-config/test-plan/computer-config-test-plan.md</code> — test strategy (how to verify)</p></blockquote>
 <hr>
-<h3>2. Claude Code Complete Configuration</h3>
-<h4>2.1 Architecture Overview: CCR Proxy Routing</h4>
+<h3 id="2-claude-code-complete-configuration">2. Claude Code Complete Configuration</h3>
+<h4 id="21-architecture-overview-ccr-proxy-routing">2.1 Architecture Overview: CCR Proxy Routing</h4>
 <p>Claude Code natively talks only to the Anthropic API. <strong>claude-code-router (CCR)</strong> is a local proxy (<code>127.0.0.1:3456</code>) that presents an Anthropic-compatible API surface while routing requests to non-Anthropic models (DeepSeek V4 Pro).</p>
 <p><strong>Why</strong>: DeepSeek V4 Pro output costs ~<code>$0.87/1M</code> tokens vs Claude Sonnet&#x27;s <code>$15/1M</code> (~17x cheaper); DeepSeek also offers a 1M-token context window (5x Claude&#x27;s 200k). The user has a DeepSeek subscription and wants to keep Claude Code&#x27;s full feature set (thinking/tool-use/streaming) while using DeepSeek as the primary model.</p>
 <p><strong>How</strong>: Three env vars (<code>ANTHROPIC_BASE_URL</code> / <code>ANTHROPIC_API_BASE_URL</code> / <code>CLAUDE_AGENT_API_BASE_URL</code>) all point at CCR; <code>apiKeyHelper</code> points at CCR&#x27;s key helper. Claude Code sees a standard Anthropic endpoint; CCR does the internal request translation (Anthropic Messages → OpenAI-compatible → DeepSeek, and back).</p>
 <blockquote class="callout" data-label="NOTE"><p><strong>Port-as-is note</strong>: the CCR proxy + <code>settings.json</code> model/env configuration is the user&#x27;s existing, working setup. This project PORTS the statusline + tmux assets; it does NOT re-configure CCR, re-route models, or modify the <code>settings.json</code> <code>model</code> field. The statusline&#x27;s <code>compute_real_cost</code> reads the transcript&#x27;s per-message model dynamically, so it adapts to whatever model CCR routes to — no static model assumption is needed. (The <code>model</code> field is CCR-managed and changes on each <code>/model</code> switch; it is intentionally not touched by the installer.)</p></blockquote>
-<h4>2.2 settings.json Complete Fields</h4>
+<h4 id="22-settingsjson-complete-fields">2.2 settings.json Complete Fields</h4>
 <p>Main config at <code>~/.claude/settings.json</code>, 10 top-level keys:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Key</th>
@@ -168,11 +168,11 @@
 </tbody></table></div>
 <p><strong>Key semantics</strong>: <code>bypassPermissions</code> means all file/browser/bash operations are pre-approved. The real safety model relies on hook infrastructure logging everything for audit, not the permission prompt system.</p>
 <hr>
-<h3>3. Claude Code Statusline</h3>
+<h3 id="3-claude-code-statusline">3. Claude Code Statusline</h3>
 <blockquote class="callout" data-label="NOTE"><p><strong>Port-as-is</strong>: this section DOCUMENTS the existing <code>statusline-command.sh</code> behavior so the spec is complete. The script is a working, in-production asset that is PORTED UNCHANGED. Its internal logic (cost calc, context detection, thresholds, pricing tables) is existing behavior — not requirements to implement or re-audit. Only the 3 hardcoded paths (§3.11) are parameterized.</p></blockquote>
-<h4>3.1 Mechanism</h4>
+<h4 id="31-mechanism">3.1 Mechanism</h4>
 <p><code>statusLine.type: command</code> → on each refresh, invokes <code>bash ~/.claude/statusline-command.sh</code>, piping session JSON to stdin. The script computes real costs (bypassing CCR&#x27;s wrong pricing), context percentage (using the actual model window, not Anthropic&#x27;s 200k), turn count, git diff stats, initiative detection, and ccusage integration. Output is piped through <code>wrap-statusline.py</code> for terminal-width-aware wrapping.</p>
-<h4>3.2 Four Output Lines</h4>
+<h4 id="32-four-output-lines">3.2 Four Output Lines</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Line</th>
 <th>Content</th>
@@ -199,7 +199,7 @@
 <td>forest-green 📂</td>
 </tr>
 </tbody></table></div>
-<h4>3.3 Benjamin Blue Palette (256-color approximations)</h4>
+<h4 id="33-benjamin-blue-palette-256-color-approximations">3.3 Benjamin Blue Palette (256-color approximations)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Color</th>
 <th>Hex</th>
@@ -238,7 +238,7 @@
 </tr>
 </tbody></table></div>
 <p>Supplementary (variable values): lavender <code>183</code>, peach <code>216</code>, mint <code>121</code>, sky <code>117</code>, rose <code>211</code>, gold <code>214</code>, coral <code>209</code>, grape <code>141</code>, teal <code>43</code>, silver <code>250</code>.</p>
-<h4>3.4 Threshold Logic</h4>
+<h4 id="34-threshold-logic">3.4 Threshold Logic</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Metric</th>
 <th>Green</th>
@@ -276,7 +276,7 @@
 <td>&gt;8s</td>
 </tr>
 </tbody></table></div>
-<h4>3.5 Real Cost Calculation (compute_real_cost)</h4>
+<h4 id="35-real-cost-calculation-compute_real_cost">3.5 Real Cost Calculation (compute_real_cost)</h4>
 <p><strong>Why</strong>: CCR wraps non-Claude models under ids it cannot price, so <code>.cost.total_cost_usd</code> is wrong by up to ~35x (CCR bills at Claude rates <code>$3/$15</code>, but actually routes DeepSeek tokens at <code>$0.87/1M</code>).</p>
 <p><strong>How</strong>:</p>
 <ol>
@@ -322,7 +322,7 @@
 <td>15.0</td>
 </tr>
 </tbody></table></div>
-<h4>3.6 Context Window Detection</h4>
+<h4 id="36-context-window-detection">3.6 Context Window Detection</h4>
 <p><strong>Why</strong>: Claude Code always reports 200k (Anthropic&#x27;s window), but DeepSeek is 1M.</p>
 <p><strong>How</strong>: Parse <code>model_id</code>:</p>
 <ul>
@@ -332,22 +332,22 @@
 <li>Contains claude → 200,000</li>
 <li>Other → 200,000 (fallback)</li>
 </ul>
-<h4>3.7 Turn Counter</h4>
+<h4 id="37-turn-counter">3.7 Turn Counter</h4>
 <p>Persists in <code>~/.claude/turn-counter-{session_id}.json</code> (<code>{prompt_id, count, start_time}</code>). Seeds from transcript on first run (to catch already-happened turns). Increments only when <code>prompt_id</code> changes (new user message).</p>
-<h4>3.8 ccusage Cache</h4>
+<h4 id="38-ccusage-cache">3.8 ccusage Cache</h4>
 <p><code>~/.claude/ccusage-cache.json</code>, refreshed every 120s via <code>ccusage blocks --json</code>, as a secondary cost source. Avoids spawning ccusage on every statusline tick.</p>
-<h4>3.9 Initiative Detection</h4>
+<h4 id="39-initiative-detection">3.9 Initiative Detection</h4>
 <p>Searches <code>CLAUDE.local.md</code> for <code>&lt;!-- INITIATIVE:&lt;name&gt; START --&gt;</code>, walking up from workspace to project root to <code>$HOME</code>.</p>
-<h4>3.10 wrap-statusline.py</h4>
+<h4 id="310-wrap-statuslinepy">3.10 wrap-statusline.py</h4>
 <p>Python 3, no dependencies. Detects terminal width (<code>$COLUMNS</code> → <code>tput cols</code> → fallback 120), wraps at word boundaries preserving ANSI SGR escape sequences. Hard-breaks at width if no space found.</p>
-<h4>3.11 Hardcoded Paths (to parameterize)</h4>
+<h4 id="311-hardcoded-paths-to-parameterize">3.11 Hardcoded Paths (to parameterize)</h4>
 <pre><code>:150  turn_counter_file=&quot;$HOME/.claude/turn-counter-${session_id}.json&quot;
 :199  cache_file=&quot;$HOME/.claude/ccusage-cache.json&quot;
 :370  printf ... | python3 ~/.claude/wrap-statusline.py</code></pre>
 <p>Dependencies: <code>jq</code>, <code>bc</code>, <code>python3</code>, <code>git</code>, <code>tmux</code> (<code>ccusage</code> optional, degrades gracefully). Contains Linux-specific commands <code>stat -c %W</code>, <code>hostname -s</code> (macOS-incompatible).</p>
 <hr>
-<h3>4. tmux Complete Configuration</h3>
-<h4>4.1 .tmux.conf (36 lines)</h4>
+<h3 id="4-tmux-complete-configuration">4. tmux Complete Configuration</h3>
+<h4 id="41-tmuxconf-36-lines">4.1 .tmux.conf (36 lines)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Section</th>
 <th>Config</th>
@@ -419,14 +419,14 @@
 <td>Session persistence</td>
 </tr>
 </tbody></table></div>
-<h4>4.2 status_info.sh (currently-running version = simple)</h4>
+<h4 id="42-status_infosh-currently-running-version--simple">4.2 status_info.sh (currently-running version = simple)</h4>
 <p>15 lines, displays only the current folder path (<code>$HOME</code> shortened to <code>~</code>). Reads via <code>tmux display-message -p -F &#x27;#{pane_current_path}&#x27;</code>.</p>
 <p><strong>⚠️ Version divergence</strong>: the user currently runs the 303B simple version (folder path only). The 3KB rich version in walter-worker (session/project/worktree/ branch/ahead-behind/staged/initiative) was <strong>never deployed</strong> to this machine. The spec uses the simple version; the rich version is an optional enhancement.</p>
-<h4>4.3 git_branch.sh</h4>
+<h4 id="43-git_branchsh">4.3 git_branch.sh</h4>
 <p>Legacy file, not referenced by the current <code>.tmux.conf</code>. The rich status_info.sh already embeds git info; this file is redundant and not ported.</p>
-<h4>4.4 claude-tmux</h4>
+<h4 id="44-claude-tmux">4.4 claude-tmux</h4>
 <p>Third-party Rust TUI (github.com/nielsgroen/claude-tmux), binary at <code>~/.cargo/bin/</code>. install.sh is bash-only with no Rust build step → <strong>does NOT auto-install the binary</strong>, only documents the binding.</p>
-<h4>4.5 Benjamin Blue Palette (tmux side)</h4>
+<h4 id="45-benjamin-blue-palette-tmux-side">4.5 Benjamin Blue Palette (tmux side)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Use</th>
 <th>Hex</th>
@@ -457,8 +457,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>5. walter-worker Role Boundary</h3>
-<h4>5.1 Core Layer (keep)</h4>
+<h3 id="5-walter-worker-role-boundary">5. walter-worker Role Boundary</h3>
+<h4 id="51-core-layer-keep">5.1 Core Layer (keep)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Module</th>
 <th>Role</th>
@@ -492,7 +492,7 @@
 <td>Declarative permission model</td>
 </tr>
 </tbody></table></div>
-<h4>5.2 Presentation Layer (strip → claude-tmux-config)</h4>
+<h4 id="52-presentation-layer-strip--claude-tmux-config">5.2 Presentation Layer (strip → claude-tmux-config)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Location</th>
 <th>Content</th>
@@ -518,7 +518,7 @@
 <td>Benjamin Blue theme (scattered)</td>
 </tr>
 </tbody></table></div>
-<h4>5.3 Migration Matrix</h4>
+<h4 id="53-migration-matrix">5.3 Migration Matrix</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Asset</th>
 <th>From</th>
@@ -555,7 +555,7 @@
 <td>delete (or fold into claude-tmux-config as optional enhancement)</td>
 </tr>
 </tbody></table></div>
-<h4>5.4 Deploy Targets (after claude-tmux-config install)</h4>
+<h4 id="54-deploy-targets-after-claude-tmux-config-install">5.4 Deploy Targets (after claude-tmux-config install)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Asset</th>
 <th>Deploy To</th>
@@ -582,8 +582,8 @@
 </tr>
 </tbody></table></div>
 <hr>
-<h3>6. claude-tmux-config Independent Project</h3>
-<h4>6.1 Repo Structure</h4>
+<h3 id="6-claude-tmux-config-independent-project">6. claude-tmux-config Independent Project</h3>
+<h4 id="61-repo-structure">6.1 Repo Structure</h4>
 <pre><code>claude-tmux-config/
 ├── README.md                     # usage, install, uninstall, screenshots
 ├── install.sh                    # main install script (with confirm prompts)
@@ -595,7 +595,7 @@
 │   └── benjamin-blue.tmux        # tmux theme file
 └── docs/
     └── claude-tmux.md            # claude-tmux binding docs</code></pre>
-<h4>6.2 Install Confirmation Mechanism</h4>
+<h4 id="62-install-confirmation-mechanism">6.2 Install Confirmation Mechanism</h4>
 <p>Reuses walter-worker install.sh interaction style (0/1/2/3 menu + y/N confirm, default 0). Supports one-click install of both components (satisfies PRD US-4):</p>
 <pre><code>claude-tmux-config install
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -625,8 +625,8 @@ Choose [0]:</code></pre>
 </ul>
 <p>  walter-worker marker <code># walter-worker status bar</code> (the grey <code>bg=colour236,fg=white</code>   block that walter-worker&#x27;s removed Step 16 used to append), prompt the user:   *&quot;Detected old walter-worker grey theme. Replace with Benjamin Blue? [y/N]&quot;*.   On <code>y</code>: strip the old <code># walter-worker status bar</code> block, then deploy the full   Benjamin Blue theme + <code>source</code> + marker. On <code>n</code>: deploy only <code>status_info.sh</code>.</p>
 <blockquote class="callout" data-label="NOTE"><p>Hex-matching alone was rejected as unreliable (false-positives on any dark blue). The marker comment is the primary gate; hex-matching is the fallback for pre-existing manual themes. The legacy grey-theme check is a distinct migration path for existing walter-worker users (including this user).</p></blockquote>
-<h4>6.3 Idempotency &amp; Safety</h4>
-<h5>settings.json atomic write (defined)</h5>
+<h4 id="63-idempotency--safety">6.3 Idempotency &amp; Safety</h4>
+<h5 id="settingsjson-atomic-write-defined">settings.json atomic write (defined)</h5>
 <p>The install/uninstall edits <code>settings.json</code> via an inline <code>python3 -c</code> block (only stdlib is available inside bash — no walter-worker imports). Use a stdlib-only atomic write: copy to <code>.bak</code> → write temp → <code>os.replace</code> (rename is atomic on POSIX). Do NOT call walter-worker&#x27;s <code>backup.snapshot()</code> (it lives in an internal Python module a bash script cannot import) and do NOT use plain <code>json.dump(fp)</code> (non-atomic):</p>
 <pre><code># inline in install.sh / uninstall.sh — stdlib only
 import json, os, tempfile, shutil
@@ -636,12 +636,12 @@ with os.fdopen(fd, &quot;w&quot;) as f:
     json.dump(cfg, f, indent=2)
     f.flush(); os.fsync(f.fileno())
 os.replace(tmp, path)                            # atomic rename</code></pre>
-<h5>.tmux.conf mutation safety</h5>
+<h5 id="tmuxconf-mutation-safety">.tmux.conf mutation safety</h5>
 <ul>
 <li>Backup <code>~/.tmux.conf.bak</code> before any mutation.</li>
 <li>Marker check (<code># claude-tmux-config theme</code>) prevents duplicate appends.</li>
 </ul>
-<h5>uninstall manifest (defined)</h5>
+<h5 id="uninstall-manifest-defined">uninstall manifest (defined)</h5>
 <p>Manifest at <code>~/.coworker/statusline-manifest.json</code> (scoped to claude-tmux-config owned paths only — <strong>NOT</strong> recursively claiming <code>~/.claude/</code>):</p>
 <pre><code>{
   &quot;install_mode&quot;: &quot;global&quot;,
@@ -667,10 +667,10 @@ os.replace(tmp, path)                            # atomic rename</code></pre>
 <li><strong>Missing/partial manifest handling</strong>: <code>uninstall.sh</code> refuses to run if the</li>
 </ul>
 <p>  manifest is absent (logs a warning, lists what to remove manually); if   partial, it removes only the files listed and reports the rest as manual.</p>
-<h4>6.4 Dependency Check</h4>
+<h4 id="64-dependency-check">6.4 Dependency Check</h4>
 <p>Before component 1 install: <code>command -v jq &amp;&amp; command -v bc &amp;&amp; command -v python3</code>; warn + explain if missing.</p>
 <hr>
-<h3>7. Explicitly Not Done</h3>
+<h3 id="7-explicitly-not-done">7. Explicitly Not Done</h3>
 <ul>
 <li>❌ No auto-install of the <code>claude-tmux</code> Rust binary (third-party, documented only)</li>
 <li>❌ No porting of <code>git_branch.sh</code> (redundant)</li>
@@ -678,7 +678,7 @@ os.replace(tmp, path)                            # atomic rename</code></pre>
 <li>❌ No stripping of walter-worker core (hooks/skills/MCP/context/memory) — that is its soul</li>
 </ul>
 <hr>
-<h3>8. Risks &amp; Mitigations</h3>
+<h3 id="8-risks--mitigations">8. Risks &amp; Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
 <th>Mitigation</th>
@@ -717,7 +717,7 @@ os.replace(tmp, path)                            # atomic rename</code></pre>
 </tr>
 </tbody></table></div>
 <hr>
-<h3>9. Acceptance Criteria</h3>
+<h3 id="9-acceptance-criteria">9. Acceptance Criteria</h3>
 <ol>
 <li><code>claude-tmux-config</code> repo created, assets complete, paths parameterized</li>
 <li><code>install.sh</code> runs: 0/1/2/3 menu + y/N confirm, default 0</li>
@@ -731,7 +731,7 @@ os.replace(tmp, path)                            # atomic rename</code></pre>
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../devil-advocate/2026-08-01-computer-config-spec/report.html"><span class="label">Previous</span>Adversarial Review Report — computer-config-spec.md</a><a class="next" href="../impl-plan/computer-config-impl-plan.html"><span class="label">Next</span>computer-config — Implementation Plan (Impl Plan)</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

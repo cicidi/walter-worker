@@ -1,5 +1,5 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
-import { api, href, post, state } from "./main.js";
+import { api, href, state } from "./main.js";
 import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
@@ -141,12 +141,17 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 // ── Live states ──────────────────────────────────────────────────────────────
 // The hook scripts record each session's state at every Claude Code event. The
 // page asks for the states every few seconds and redraws the clocks every
-// second, so a working session is seen to move without a reload. Above the
-// table the running sessions stand in one group per project: a session that
-// opens comes in with a movement, and one that closes greys and later leaves.
+// second, so a working session is seen to move without a reload. On the Live
+// page the running sessions stand in one group per project, or in one column
+// per state: a session that opens comes in with a movement, and one that closes
+// greys and later leaves. The Session history table shows the same states.
 
-const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", unknown: "unknown", ended: "closed" };
+const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
+const READY_FOR = { merge: " to merge", pr: " for a PR", commit: " to commit", review: " for review", done: "" };
+const COLUMNS = ["idle", "working", "waiting", "ready"]; // from left to right: the nearer to its end, the further right
+const VIEWS = [["project", "By project"], ["state", "By state"]];
+const VIEW_KEY = "coworker.sessions.view";
 const POLL_S = 3;
 const LINGER_S = 600; // a closed session stays in its group this long
 const ENTER_MS = 3000, LEAVE_MS = 400; // the lengths of the two movements in app.css
@@ -158,7 +163,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, tmux, doing, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -194,48 +199,70 @@ function sync(parent, kids, keys, make, quiet) {
   }
 }
 
-// The answers of a choice a session waits on, one button each. A click presses
-// that answer's key in the session's terminal and nothing else; the server
-// gives the answers, and takes the click, only for a browser on its own machine.
-const liveChoices = (s) => h("span", { class: "live-choices" }, s.choices.map((label, i) =>
-  h("button", { type: "button", onclick: async (event) => {
-    const row = event.currentTarget.parentNode, said = h("span", { class: "live-sent" });
-    for (const button of row.querySelectorAll("button")) button.disabled = true;
-    row.append(said);
-    try {
-      await post("v2/sessions/" + encodeURIComponent(s.id) + "/answer", { choice: String(i), question: s.question });
-      said.textContent = "sent: " + label;
-    } catch (err) {
-      said.textContent = "Not sent: " + err.message;
-    }
-  } }, `${i + 1}. ${label}`)));
+// What the board says of a session's feature: where its spec is, how long each
+// document is, and what is decided, done and passed (analytics-dashboard DSGN-CJ).
+const DOC_LABEL = { prd: "PRD", "impl-plan": "plan", "test-plan": "tests", "decision-history": "decision log", "judgment-log": "judgment log", "monitoring-plan": "monitoring" };
+const lines = (n) => (n == null ? "–" : fmt.n(n));
+
+// A count with its bar. What carries no mark is named, not taken as undone.
+const progressBar = (label, done, total, word, ...rest) => total ? h("div", { class: "spec-bar" },
+  h("span", null, `${label} `, h("b", null, `${done}/${total}`), ` ${word}`, rest.filter(Boolean).map((r) => " · " + r)),
+  h("span", { class: "spec-track" }, h("i", { style: `width:${(100 * done) / total}%` }))) : null;
+
+function specParts(s) {
+  const p = s.spec, rules = s.rules || {};
+  const ruled = h("div", { class: "spec-line" }, "CLAUDE.md ", h("b", null, lines(rules.claude)), " · CLAUDE.local.md ", h("b", null, lines(rules.local)), " lines");
+  if (!p) return [h("div", { class: "spec-head" }, h("span", { class: "spec-none" }, "no feature")), ruled];
+  if (!p.documents) return [h("div", { class: "spec-head" }, h("strong", null, p.feature), h("span", { class: "spec-none" }, "no spec")), ruled];
+  const q = p.questions, t = p.tasks, c = p.tests, research = p.stage === "research";
+  return [
+    h("div", { class: "spec-head" },
+      p.url ? h("a", { href: p.url, title: p.path }, p.feature) : h("strong", { title: p.path }, p.feature),
+      h("span", { class: "spec-stage" }, p.stage),
+      p.stale ? h("span", { class: "spec-stale", title: "A document was changed after its page was built" }, "pages out of date") : null),
+    h("div", { class: "spec-line" }, p.documents.map((d, i) => [i ? " · " : "",
+      d.url ? h("a", { href: d.url }, DOC_LABEL[d.type] || d.type) : DOC_LABEL[d.type] || d.type, " ", h("b", null, lines(d.lines))]), " lines"),
+    h("div", { class: "spec-line" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions",
+      q.total ? [" · questions: ", h("b", null, fmt.n(q.answered)), " confirmed, ", h("b", null, fmt.n(q.total - q.answered)), " not confirmed",
+        q.blocking ? [", ", h("b", { class: "spec-blocking" }, `${q.blocking} blocking`)] : null] : " · no open questions listed"),
+    progressBar("tasks", t.done, t.total, "done", t.doing && `${t.doing} in progress`, t.unmarked && `${t.unmarked} without a mark`),
+    progressBar("tests", c.passed, c.total, "passed", c.failed && `${c.failed} failed`, c.unmarked && `${c.unmarked} without a result`),
+    ruled].filter(Boolean);
+}
 
 const liveItem = (id) => h("li", { class: "live-item" },
-  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("tmux", id)),
-  h("div", { class: "live-said" }, liveSlot("prompt", id)),
+  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id)),
+  h("div", { class: "live-talk" },
+    h("div", { class: "live-you" }, liveSlot("prompt", id)),
+    h("div", { class: "live-claude" }, liveSlot("reply", id))),
+  h("div", { class: "live-spec", "data-live": "spec", "data-sid": id }),
   h("div", { class: "live-sub" }, liveSlot("doing", id),
-    h("span", { class: "live-nums" }, "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
+    h("span", { class: "live-nums" }, liveSlot("context", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
 
-const liveGroup = (project) => h("section", { class: "live-project" },
-  h("h3", null, project, " ", h("span", { class: "live-count" })), h("ul", null));
+const liveGroup = (key) => h("section", { class: "live-project" },
+  h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
 
 function watchLive(root) {
   let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false;
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
-  const groups = new Map(), items = new Map(); // project → its group; project → (session id → its row)
+  const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
+  let view = "project";
+  try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
 
   const fill = (el, s, now) => {
     const field = el.dataset.live;
     if (field === "state") {
       // Rebuilt only when the state changes: redrawing it would restart the blink.
-      if (el.dataset.state !== s.state) {
+      const label = (LIVE_LABEL[s.state] || s.state) + (READY_FOR[s.ready_for] || "");
+      if (el.dataset.state !== s.state || el.dataset.label !== label) {
         const host = el.closest("tr, .live-item");
         if (el.dataset.state && host) replay(host, "is-changed");
         el.dataset.state = s.state;
+        el.dataset.label = label;
         el.className = "live live-" + s.state;
-        el.replaceChildren(h("span", { class: "live-dot", "aria-hidden": "true" }), LIVE_LABEL[s.state] || s.state, " ", h("span", { class: "live-age" }));
+        el.replaceChildren(h("span", { class: "live-label" }, h("span", { class: "live-dot", "aria-hidden": "true" }), label), " ", h("span", { class: "live-age" }));
         host?.classList.toggle("is-working", s.state === "working");
         host?.classList.toggle("is-closed", s.state === "ended");
       }
@@ -243,23 +270,39 @@ function watchLive(root) {
     } else if (field === "name") {
       if (s.name) names.set(s.id, s.name);
       el.textContent = names.get(s.id) || "session " + s.id.slice(0, 8);
+    } else if (field === "project") {
+      el.textContent = s.project || "no project";
+    } else if (field === "context") {
+      const c = s.context;
+      el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
+      el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
+    } else if (field === "spec") {
+      // Rebuilt only when something in it changes, so a link is not pulled away under the pointer.
+      const sign = JSON.stringify([s.spec, s.rules]);
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
       el.textContent = s.tmux ? "tmux " + s.tmux : "";
     } else if (field === "prompt") {
-      // The user's last prompt, on one line; the whole of what is kept shows on hover.
       el.textContent = s.prompt ? "you: " + s.prompt : "";
-      el.title = s.prompt || "";
+      el.title = s.prompt || ""; // the whole of what is kept shows on hover
+    } else if (field === "reply") {
+      el.textContent = s.reply ? "claude: " + s.reply : "";
+      el.title = s.reply || "";
+      // A question is read whole, with its answers; another reply keeps to a few lines.
+      el.parentNode.classList.toggle("is-question", !!s.question);
+      // Who spoke last stands last: the user while Claude works, else Claude.
+      el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";
-      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question, ...(s.choices || [])].join("\n") : "";
+      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       // A running session no hook has recorded has no last event, and nothing is known of its turn.
-      // A question is read whole, so it may take several lines; the rest keeps to one.
-      el.classList.toggle("is-question", open && !!s.question);
-      el.replaceChildren(...(!open ? [] : s.question ? [s.question, s.choices ? liveChoices(s) : ""]
-        : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
+      // A question stands above, as what Claude said last.
+      el.replaceChildren(...(!open || s.question ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
     } else if (field === "active_min") {
@@ -273,35 +316,62 @@ function watchLive(root) {
     }
   };
 
-  const draw = () => {
-    const now = Date.now() / 1000 - ahead;
-    const byProject = new Map();
+  const drawBoard = (now) => {
+    const byState = view === "state";
+    // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
+    const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
+    let shown = 0;
     for (const s of data.sessions) {
-      if (s.state === "ended" && !(now - s.since < LINGER_S)) continue;
-      const project = s.project || "no project";
-      byProject.set(project, [...(byProject.get(project) || []), s]);
+      if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
+      const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      grouped.set(key, [...(grouped.get(key) || []), s]);
+      shown++;
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
-    sync(board, groups, [...byProject.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
-    for (const project of items.keys()) if (!byProject.has(project)) items.delete(project);
-    for (const [project, sessions] of byProject) {
-      // Closed sessions go last; the rest keep one order, so a row does not jump when its state changes.
-      sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || a.id.localeCompare(b.id));
-      if (!items.has(project)) items.set(project, new Map());
-      const group = groups.get(project);
-      sync(group.lastChild, items.get(project), sessions.map((s) => s.id), liveItem, quiet);
-      group.querySelector(".live-count").textContent = Object.keys(LIVE_SHORT)
+    sync(board, groups, byState ? COLUMNS : [...grouped.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
+    for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
+    for (const [key, sessions] of grouped) {
+      // Closed sessions go last; the rest go by name, so a row does not jump when its state changes.
+      const called = (s) => s.name || names.get(s.id) || "";
+      // In a column the session that came to the state last stands first.
+      if (byState) sessions.sort((a, b) => (b.since || 0) - (a.since || 0) || a.id.localeCompare(b.id));
+      else sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || called(a).localeCompare(called(b)) || a.id.localeCompare(b.id));
+      if (!items.has(key)) items.set(key, new Map());
+      const group = groups.get(key);
+      sync(group.lastChild, items.get(key), sessions.map((s) => s.id), liveItem, quiet);
+      if (byState) group.dataset.column = key;
+      group.querySelector(".live-count").textContent = byState ? String(sessions.length) : Object.keys(LIVE_SHORT)
         .map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
         .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
     }
-    none.hidden = byProject.size > 0;
+    none.hidden = shown > 0;
     drawn = loaded;
+  };
+
+  const draw = () => {
+    const now = Date.now() / 1000 - ahead;
+    if (board) drawBoard(now); // the Session history page has the table only
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {
       const s = byId.get(el.dataset.sid);
       if (s && !el.closest(".is-leaving")) fill(el, s, now);
     }
   };
+
+  const show = (key) => {
+    if (key !== view) {
+      view = key;
+      try { localStorage.setItem(VIEW_KEY, key); } catch { /* storage is off: kept until the page is left */ }
+      board.replaceChildren();
+      groups.clear();
+      items.clear();
+      drawn = false; // the same sessions in another order are no news
+    }
+    board?.classList.toggle("by-state", view === "state");
+    for (const button of root.querySelectorAll(".live-views button")) button.setAttribute("aria-pressed", String(button.value === view));
+    draw();
+  };
+  for (const button of root.querySelectorAll(".live-views button")) button.addEventListener("click", () => show(button.value));
 
   const load = async () => {
     try {
@@ -316,16 +386,26 @@ function watchLive(root) {
     if (!root.isConnected) return clearInterval(timer); // the user left the page
     if (++ticks % POLL_S === 0) load(); else draw();
   }, 1000);
+  show(view);
   return load();
+}
+
+export async function livePage() {
+  const root = h("div", { class: "live-page" },
+    pageHead("Live", "The sessions running now, with the feature each one works on."),
+    h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
+      h("button", { type: "button", value: key }, label))),
+    h("div", { class: "live-board", "aria-label": "Sessions running now" }),
+    h("p", { class: "note live-none", hidden: true }, "No session is running."));
+  await watchLive(root);
+  return root;
 }
 
 export async function sessionsPage(extra) {
   const sort = extra.sort || "recent";
   const data = await api("v2/sessions", { limit: 200, sort }, { filtered: true });
   const root = h("div", null,
-    pageHead("Sessions", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
-    h("div", { class: "live-board", "aria-label": "Sessions running now" }),
-    h("p", { class: "note live-none", hidden: true }, "No session is running."),
+    pageHead("Session history", `${fmt.n(data.total)} sessions match. `, data.total > data.rows.length ? `The first ${data.rows.length} are listed; narrow the filters to reach the rest.` : null),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
@@ -371,7 +451,8 @@ export async function toolsPage() {
   const d = await api("v2/tools", {}, { filtered: true });
   const groups = {};
   for (const t of d.tools) (groups[t.family] ||= []).push(t);
-  const names = Object.keys(groups).sort((a, b) => (a === "Built-in" ? -1 : b === "Built-in" ? 1 : groups[b].reduce((s, t) => s + t.calls, 0) - groups[a].reduce((s, t) => s + t.calls, 0)));
+  const callsOf = (name) => groups[name].reduce((sum, t) => sum + t.calls, 0);
+  const servers = Object.keys(groups).filter((n) => n !== "Built-in").sort((a, b) => callsOf(b) - callsOf(a));
   const maxCalls = Math.max(...d.tools.map((t) => t.calls), 1);
   const toolTable = (rows) => table({
     cols: [
@@ -380,27 +461,29 @@ export async function toolsPage() {
       { key: "sessions", label: "Sessions", num: true, render: (t) => fmt.n(t.sessions) },
       { key: "rate", label: "Failure rate", num: true, title: "Failures divided by calls with a known outcome", render: (t) => (t.known ? fmt.pct(t.rate) : null) },
       { key: "avg_ms", label: "Average time", num: true, render: (t) => fmt.ms(t.avg_ms) },
-      { key: "last_used", label: "Last used", render: (t) => fmt.ago(t.last_used) },
+      { key: "last_used", label: "Last used", render: (t) => h("span", { title: fmt.date(t.last_used) }, fmt.ago(t.last_used)) },
     ],
     rows, expand: toolDetail,
   });
   return h("div", null,
-    pageHead("Tools and skills", `${fmt.n(d.tools.length)} different tools were called, in ${names.length} groups.`),
-    names.map((n) => {
-      const calls = groups[n].reduce((s, t) => s + t.calls, 0);
-      return disclosure(h("span", null, strong(n), ` ${groups[n].length} tools, ${fmt.n(calls)} calls`), () => toolTable(groups[n]), { open: n === "Built-in" });
-    }),
-    section("Skills", "Loaded through the Skill tool. A skill that is never loaded is not earning its place.",
+    pageHead("Tools and skills", `${fmt.n(d.skills.length)} skills were used, and ${fmt.n(d.tools.length)} different tools were called.`),
+    section("Skills", "Loaded by the agent through the Skill tool, or typed by you as /name. A skill that is never used is not earning its place.",
       table({
         limit: 25,
         cols: [
           { key: "skill", label: "Skill" },
-          { key: "calls", label: "Loads", num: true, render: (s) => fmt.n(s.calls) },
+          { key: "calls", label: "Uses", num: true, render: (s) => fmt.n(s.calls) },
+          { key: "typed", label: "Typed by you", num: true, render: (s) => fmt.n(s.typed) },
+          { key: "loaded", label: "Loaded by the agent", num: true, render: (s) => fmt.n(s.loaded) },
           { key: "sessions", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions) },
-          { key: "last_used", label: "Last used", render: (s) => fmt.ago(s.last_used) },
+          { key: "last_used", label: "Last used", render: (s) => h("span", { title: fmt.date(s.last_used) }, fmt.ago(s.last_used)) },
         ],
         rows: d.skills,
-      })));
+      }),
+      note("What a subagent loads is not recorded and not counted here.")),
+    servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
+      servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
+    groups["Built-in"] ? section("Tools", `${groups["Built-in"].length} built-in tools, ${fmt.n(callsOf("Built-in"))} calls.`, toolTable(groups["Built-in"])) : null);
 }
 
 // ── Files (project → folder → file) ──────────────────────────────────────────

@@ -31,7 +31,7 @@
       </header>
       
       <div class="doc-body">
-        <h2>Adversarial review&#x27;s PRO agent surrendered 12/12 — review became a 1-agent monologue, missed a HIGH bug</h2>
+        <h2 id="adversarial-reviews-pro-agent-surrendered-1212--review-became-a-1-agent-monologue-missed-a-high-bug">Adversarial review&#x27;s PRO agent surrendered 12/12 — review became a 1-agent monologue, missed a HIGH bug</h2>
 <p><strong>What happened:</strong> The v1 devil-advocate review of <a href="../../spec/memory-graph-spec.html"><code>memory-graph-spec.md</code></a> (2026-07-27, prior model) ran a 3-agent CON/PRO/JUDGE debate. The PRO agent accepted all 12 CON findings unconditionally — <strong>zero refutes, zero &quot;partial&quot;</strong>. With no dispute to adjudicate, the JUDGE rubber-stamped CON and declared the spec &quot;ready for implementation&quot; after marking 5 items &quot;fixed.&quot;</p>
 <p><strong>Root cause:</strong> The PRO agent was never made to internalize that its job is to *find counter-evidence and argue* — not to concede. A PRO that defaults to ACCEPT collapses a 3-agent debate into a 1-agent monologue: CON asserts, PRO agrees, JUDGE has nothing to rule on. The adversarial structure delivered zero adversarial value.</p>
 <p><strong>How it was discovered:</strong> Independent v2 re-review (new model, same day). The v2 PRO was explicitly forced to verify CON&#x27;s evidence (re-run the Python string compares, re-check codebase files) and to attempt REFUTE before ACCEPT. It then:</p>
@@ -57,7 +57,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="2026-07-25-dashboard-init-call-lost.html"><span class="label">Previous</span>Dashboard INIT call overwritten during Edit insertion</a><a class="next" href="2026-07-27-dashboard-data-not-verified.html"><span class="label">Next</span>Dashboard data was present but WRONG — never validated against source of truth</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../../assets/app.js"></script>

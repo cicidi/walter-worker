@@ -31,17 +31,17 @@
       </header>
       
       <div class="doc-body">
-        <h2>Auto-worker — Design</h2>
+        <h2 id="auto-worker--design">Auto-worker — Design</h2>
 <p>Requirements are in the <a href="../prd/autoworker-prd.html">PRD</a>. Decisions are in the <a href="../decision-history/autoworker-decision-history.html">decision history</a>. Behavior below was read from the code at commit <code>a0f4ce0</code>; where it does not meet a requirement, the gap is an Open Question.</p>
-<h3>Problem Statement</h3>
+<h3 id="problem-statement">Problem Statement</h3>
 <p>Specifications and code drift apart faster than a maintainer can audit them by hand. An AI agent can do the audit, but an unattended agent loop that hides its failures, runs forever, or reports success it did not have is worse than no loop.</p>
-<h3>Solution</h3>
+<h3 id="solution">Solution</h3>
 <p>The Python side is a thin supervisor. It builds a prompt, starts a headless Claude Code session per round with a time limit, appends the session&#x27;s output to a dated state file, and stops on a time budget or a round cap. The audit itself (reading specifications, comparing them with code, fixing, and classifying findings) is done by the agent following the prompt.</p>
-<h3>User Stories</h3>
+<h3 id="user-stories">User Stories</h3>
 <p>The user stories are in the <a href="../prd/autoworker-prd.html#user-stories">PRD</a>.</p>
-<h3>Implementation Decisions</h3>
+<h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The agent runs as <code>claude -p &lt;prompt&gt; --output-format json</code> so the supervisor can read a structured result (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-B">ARD-B</a>). A missing <code>claude</code> command is a failed round, never a silent fallback to a tool-less mode (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>). There is no <code>coworker autoworker</code> command; the two commands are <code>coworker run</code> and <code>coworker find-issues run</code>.</p>
-<h3>Design</h3>
+<h3 id="design">Design</h3>
 <h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>coworker run</code></h4>
 <p><code>coworker run [--loop] [--max-hours 12] [--project walter-worker]</code> prints a hint and exits 0 without <code>--loop</code>, which implements <a class="id-ref" href="../prd/autoworker-prd.html#PRD-A">PRD-A</a>. <code>--max-hours</code> accepts whole hours only. <code>--max-hours 0</code> runs no round, still writes a completed summary, and exits 0.</p>
 <p>With <code>--loop</code>, the command first imports the memory client, the language-model client, and the analytics database module. The language-model module imports the <code>openai</code> package at load time, and <code>openai</code> is installed only with the <code>memory</code> optional extra in <code>pyproject.toml</code>. Without that extra, the command stops with <code>ModuleNotFoundError: No module named &#x27;openai&#x27;</code> and exit status 1 before any round runs (<a class="id-ref" href="#QUES-G">QUES-G</a>). When the imports succeed, the command tries to set the three up. If any setup step fails, it prints &quot;Running in reduced mode&quot; and continues. None of the three is used by the loop. Setup creates <code>~/.coworker/memory/vector</code> and the analytics database (by default <code>~/.coworker/analytics/analytics.db</code>) only when the <code>mem0</code> package is installed and <code>DEEPSEEK_API_KEY</code> is set. Otherwise the first setup step fails and the later steps are skipped.</p>
@@ -79,7 +79,7 @@
 </tbody></table></div>
 <p>Failing tests make the command write the report and then exit 1; otherwise it exits 0, including when the requirement or specification folders are missing. A test run that exceeds the limit ends the command with an uncaught error before the report is written (<a class="id-ref" href="#QUES-B">QUES-B</a>). An empty <code>--phases</code> value, such as <code>--phases &quot;&quot;</code> or only commas, is accepted. No phase runs, the report holds only its title line, and the command exits 0 (<a class="id-ref" href="#QUES-J">QUES-J</a>).</p>
 <p>The <code>prd</code> and <code>spec</code> phases follow conventions older than the current spec standard (<a class="id-ref" href="#QUES-E">QUES-E</a>). The <code>prd</code> phase reports 0 for a PRD that uses <code>PRD-A</code>-style ids, including this feature&#x27;s own PRD. The <code>spec</code> phase looks for a <code>spec/</code> folder, which the spec standard now calls <code>design/</code>. These rules implement <a class="id-ref" href="../prd/autoworker-prd.html#PRD-E">PRD-E</a>. No phase calls a language model.</p>
-<h4>Sub-problem ownership (子问题归属)</h4>
+<h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
 <th>归属</th>
@@ -101,17 +101,17 @@
 <td><a class="id-ref" href="#QUES-D">QUES-D</a></td>
 </tr>
 </tbody></table></div>
-<h3>Testing Decisions</h3>
+<h3 id="testing-decisions">Testing Decisions</h3>
 <p>The supervisor&#x27;s agent start is tested with the subprocess replaced; <code>find-issues</code> is tested through the command line. The cases are in the <a href="../test-plan/autoworker-test-plan.html">test plan</a>, which notes that the loop itself has no test.</p>
-<h3>Out of Scope</h3>
+<h3 id="out-of-scope">Out of Scope</h3>
 <p>The wrong-history commands are specified in the <a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a>. The self-evolving-agent feature&#x27;s documents are specified in that feature.</p>
-<h3>Further Notes</h3>
+<h3 id="further-notes">Further Notes</h3>
 <p><a href="../../../../../src/coworker/autoworker/rules.py"><code>src/coworker/autoworker/rules.py</code></a> and <code>state.py</code> define gap checks, a requirement auditor, a dead-code detector, and state helpers that have unit tests but no caller in either command. One of them still reads the documentation path from before the move to <code>docs/features/</code>.</p>
-<h3>Alternatives Considered</h3>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Doing the audit in Python with the rule classes was the earlier direction; the shipped commands delegate it to the agent instead, which can read any document and edit code. Running the agent through an API client without tools was rejected, because an audit that cannot read files or run tests reports nothing real (<a class="id-ref" href="../decision-history/autoworker-decision-history.html#ARD-C">ARD-C</a>).</p>
-<h3>Drawbacks</h3>
+<h3 id="drawbacks">Drawbacks</h3>
 <p>Because the audit lives in a prompt, its quality cannot be tested, and the supervisor&#x27;s &quot;fixed&quot; count is a guess from words in the output. Every round costs a full agent session.</p>
-<h3>Risks and Mitigations</h3>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Risk</th>
 <th>Mitigation</th>
@@ -133,7 +133,7 @@
 <td>Not mitigated. A headless session cannot ask for permission, so any edit or shell command that the user&#x27;s settings do not already allow is refused, and the round may change nothing while still counting as successful.</td>
 </tr>
 </tbody></table></div>
-<h3>Open Questions</h3>
+<h3 id="open-questions">Open Questions</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Question</th>
@@ -212,9 +212,9 @@
 <td>no</td>
 </tr>
 </tbody></table></div>
-<h3>Reversibility</h3>
+<h3 id="reversibility">Reversibility</h3>
 <p>Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final summary, so the state file keeps the status <code>in_progress</code> and has no summary. The state and report files can be deleted. Changes the agent made are ordinary repository changes, reversible through version control. The block written to <code>~/CLAUDE.local.md</code> must be removed by hand. Setup may also create <code>~/.coworker/memory/vector</code> and the analytics database outside the repository (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). The memory and analytics commands share them, so deleting them affects those commands too.</p>
-<h3>Terms</h3>
+<h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
 <th>Meaning</th>
@@ -232,7 +232,7 @@
 <td>A folder of recorded past mistakes and the rules learned from them</td>
 </tr>
 </tbody></table></div>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -259,7 +259,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/autoworker-decision-history.html"><span class="label">Previous</span>Auto-worker — Decision History</a><a class="next" href="../impl-plan/autoworker-impl-plan.html"><span class="label">Next</span>Auto-worker — Implementation Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

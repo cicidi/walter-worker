@@ -1,8 +1,9 @@
 """Append one hook record to a session's JSONL file.
 
 Usage: record.py <before|after|prompt> <seq_file> <out_file>, payload on stdin.
-For `before` it prints the tool's name, what the call is for and, for a choice
-the page can answer, its answers; for `prompt` the prompt on one line. The hook puts them in the session's
+For `before` it prints three lines, the tool's name, what the call is for, and
+the spec folder of the document it writes; for `prompt` the prompt on one line, and for `after` what the user answered in
+a choice dialog. The hook puts them in the session's
 live state record (common.sh, record_state), which the Sessions page shows.
 
 The hooks used to print one field per line from Python and read them back with
@@ -17,6 +18,7 @@ fcntl is in the standard library on Linux and macOS; flock(1) is not on macOS.
 import fcntl
 import json
 import os
+import re
 import sys
 import time
 
@@ -25,7 +27,12 @@ import time
 # page for as long as the call runs, and either can hold a secret.
 TELLING = ("description", "file_path", "pattern", "skill", "query", "url")
 PROMPT_LIMIT = 200  # characters of the user's last prompt the page shows
-QUESTION_LIMIT = 300
+# A document of a feature's spec, and the tools that write a file. The folder before the document type is
+# the feature's (dashboard/spec_progress.py reads the same folders).
+SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:prd|design|impl-plan|test-plan|decision-history|"
+                  r"proposal|synthesis|judgment-log|monitoring-plan|verification)/[^/]+\.md$")
+WRITERS = ("Edit", "Write", "MultiEdit")
+QUESTION_LIMIT = 600  # of a choice dialog: its questions and the answers they offer
 
 
 def purpose(args) -> str:
@@ -41,34 +48,32 @@ def purpose(args) -> str:
     return ""
 
 
+def spec_written(tool, args) -> str:
+    """The spec folder of the document a call writes. Nothing for any other call."""
+    path = args.get("file_path") if tool in WRITERS and isinstance(args, dict) else None
+    found = SPEC.match(path) if isinstance(path, str) else None
+    return " ".join(found[1].split()) if found else ""
+
+
 def asked(args) -> str:
-    """The first question of a choice dialog and the answers it offers, on one line."""
+    """The questions of a choice dialog, each with the answers it offers, numbered as the dialog numbers them."""
     questions = args.get("questions") if isinstance(args, dict) else None
-    first = questions[0] if isinstance(questions, list) and questions else None
-    if not isinstance(first, dict) or not isinstance(first.get("question"), str):
-        return ""
-    options = first.get("options") if isinstance(first.get("options"), list) else []
-    labels = [o["label"] for o in options if isinstance(o, dict) and isinstance(o.get("label"), str)]
-    text = first["question"] + (" — " + " / ".join(labels) if labels else "")
-    return " ".join(text.split())[:QUESTION_LIMIT]
+    texts = []
+    for q in questions if isinstance(questions, list) else []:
+        if not isinstance(q, dict) or not isinstance(q.get("question"), str):
+            continue
+        options = q.get("options") if isinstance(q.get("options"), list) else []
+        labels = [o["label"] for o in options if isinstance(o, dict) and isinstance(o.get("label"), str)]
+        offered = " / ".join(f"{n}. {label}" for n, label in enumerate(labels, 1))
+        texts.append(q["question"] + (" — " + offered if offered else ""))
+    return " ".join(" · ".join(texts).split())[:QUESTION_LIMIT]
 
 
-def choices(args) -> str:
-    """The answers of a choice the Sessions page can give with one key, as a JSON list; else nothing.
-
-    That is one question that takes one answer: in its dialog the key of an
-    answer's number gives the answer. Several questions, or several answers to
-    one, take more keys, and are answered in the terminal.
-    """
-    questions = args.get("questions") if isinstance(args, dict) else None
-    if not isinstance(questions, list) or len(questions) != 1 or not isinstance(questions[0], dict):
-        return ""
-    only = questions[0]
-    options = only.get("options") if isinstance(only.get("options"), list) else []
-    labels = [o.get("label") if isinstance(o, dict) else None for o in options]
-    if only.get("multiSelect") or not 2 <= len(labels) <= 9 or not all(isinstance(x, str) and x.strip() for x in labels):
-        return ""
-    return json.dumps([" ".join(x.split()) for x in labels], ensure_ascii=False)
+def answered(response) -> str:
+    """What the user answered in a choice dialog, on one line."""
+    answers = response.get("answers") if isinstance(response, dict) else None
+    given = [a for a in answers.values() if isinstance(a, str)] if isinstance(answers, dict) else []
+    return " ".join(" · ".join(given).split())[:PROMPT_LIMIT]
 
 
 kind, seq_file, out_file = sys.argv[1:4]
@@ -114,6 +119,12 @@ if kind == "before":
     print(" ".join(str(rec["tool"]).split()))
     # A choice dialog waits for the user, who has to know what it asks.
     print(asked(rec["args"]) if rec["tool"] == "AskUserQuestion" else purpose(rec["args"]))
-    print(choices(rec["args"]) if rec["tool"] == "AskUserQuestion" else "")
+    print(spec_written(rec["tool"], rec["args"]))
 elif kind == "prompt":
-    print(" ".join(str(rec["content"]).split())[:PROMPT_LIMIT])
+    # Claude Code also sends this event for what it puts in itself, such as the
+    # notice that a background task has ended. Those start with a tag, and are
+    # not what the user asked: nothing is printed for them.
+    said = " ".join(str(rec["content"]).split())
+    print("" if said.startswith("<") else said[:PROMPT_LIMIT])
+elif rec["tool"] == "AskUserQuestion":
+    print(answered(d.get("tool_response")))

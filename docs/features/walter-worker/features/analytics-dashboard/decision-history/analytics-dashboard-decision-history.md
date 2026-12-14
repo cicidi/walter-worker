@@ -11,10 +11,19 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
+ARD-CA to ARD-CG are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-M** | 2026-12-12 | A summary also offers any method in the session worth keeping as a skill, as a question the user can accept or ignore. |
+| **ARD-L** | 2026-12-12 | The outcome summary is one paragraph of 100 to 200 characters. |
+| **ARD-K** | 2026-12-12 | A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies. |
+| **ARD-J** | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
+| **ARD-I** | 2026-12-12 | Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it. |
+| **ARD-H** | 2026-12-12 | A session's summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary. |
+| **ARD-G** | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
 | **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
@@ -23,6 +32,48 @@ Decisions about the dashboard. Newest first. Each decision has an entry in the E
 | ~~**ARD-B**~~ | ~~2026-07-26~~ | ~~The server binds to `127.0.0.1` by default and warns when told to bind elsewhere.~~ Superseded by [ARD-F](#ard-f). |
 
 ## Evidence Appendix
+
+### ARD-M
+
+A short overview leaves out reusable methods. The owner wants the summary to point them out and ask whether to keep each one, so that nothing of value is lost.
+
+Rejected: turning every such method into a skill without asking. What accepting an offer does is still open (QUES-S). Evidence: the owner's instruction in session `b433a4a3`; DSGN-L.
+
+### ARD-L
+
+The owner wants an overview short enough to read at a glance in a list of sessions, and gave the length as 100 to 200 Chinese characters.
+
+Rejected: a summary in five separate parts with a headline, which the first draft of DSGN-G proposed. Evidence: the owner's instruction in session `b433a4a3`; DSGN-G.
+
+### ARD-K
+
+The cut was a guard against a provider rejecting long prompts (commit `9ad28ac`), and 194 of 472 recorded sessions exceed it. Prompts and first sentences span a whole session and stay small.
+
+Rejected: the first 12,000 characters only; and the whole session, which the owner asked for first and withdrew as too slow. Evidence: the owner's instructions in session `b433a4a3`; DSGN-G.
+
+### ARD-J
+
+The owner runs many sessions in tmux and wants to see on one page which are working, which wait for input, and which are idle.
+
+Rejected: reading the state from `closed_at`, which is written at the end of every turn. Evidence: the owner's instruction in session `b433a4a3`; DSGN-J.
+
+### ARD-I
+
+The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.
+
+Rejected: a button that runs the command on the machine. A command for OpenCode sessions is left out because it is unknown. Evidence: the owner's instruction in session `b433a4a3`; DSGN-I.
+
+### ARD-H
+
+The existing summary scores efficiency but does not say what a session achieved. The owner wants that, and wants to replace a summary that is missing or poor.
+
+Rejected: keeping earlier summaries as versions; the owner chose to overwrite. Evidence: the owner's instruction in session `b433a4a3`; DSGN-G and DSGN-H.
+
+### ARD-G
+
+The owner watches these fields in the terminal and wants the same ones on the page, so that a session reads the same in both places.
+
+Rejected: showing only what the database records, which lacks the tmux session name, effort level, and context use, among others. Evidence: the owner's instruction in session `b433a4a3`; DSGN-F.
 
 ### ARD-E
 
@@ -54,3 +105,5 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 |---|---|---|
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: added ARD-E (edit-size authorization) and ARD-F, which supersedes ARD-B with the correct date and commit `b9f9e85` |
+| 0.3 | 2026-12-12 | Added ARD-G to ARD-M for the Sessions page additions |
+| 0.4 | 2026-12-13 | Linked the part on live sessions |

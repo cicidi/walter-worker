@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="memory-platform-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-memory-on-feature-advocate.html">Advocate report: memory written into CLAUDE.local.md on feature activation</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-memory-on-feature.html">Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="memory-platform-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -31,9 +31,9 @@
       </header>
       
       <div class="doc-body">
-        <h2>Memory Platform — Test Plan</h2>
+        <h2 id="memory-platform--test-plan">Memory Platform — Test Plan</h2>
 <p>Each case names the requirement from the <a href="../prd/memory-platform-prd.html">PRD</a> it covers and the test that implements it at commit <code>634adf1</code>. The tests named below are mocked: the language model and mem0 are replaced, so they make no outside call and need no key. Some of the same files also hold key-gated tests. Tests marked <code>real</code> call DeepSeek when <code>DEEPSEEK_API_KEY</code> is set and are skipped otherwise. Tests marked <code>integration</code> use the real mem0 store under the user&#x27;s home folder and are skipped when mem0 is not configured. No case below relies on a key-gated test.</p>
-<h3>Test Cases</h3>
+<h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Covers</th>
@@ -44,7 +44,7 @@
 <td><strong id="TST-A"><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
 <td>Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project</td>
-<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_unconfigured_mem0_skips_quietly</code>, <code>test_empty_stdin_is_an_error_not_a_silent_pass</code>; <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestSkillThresholdIsConfigurable</code>, <code>TestMemoriesAreTaggedWithTheRealProject</code>; <code>tests/hooks/on-session-end.bats</code> &quot;runs capture with the payload, then close&quot;, &quot;returns before the summary finishes&quot;</td>
+<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_unconfigured_mem0_skips_quietly</code>, <code>test_empty_stdin_is_an_error_not_a_silent_pass</code>; <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestSkillThresholdIsConfigurable</code>, <code>TestMemoriesAreTaggedWithTheRealProject</code>; <a href="../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a> &quot;runs capture with the payload, then close&quot;, &quot;returns before the summary finishes&quot;</td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
@@ -102,11 +102,11 @@
 </tr>
 </tbody></table></div>
 <p>Not covered today: a dump with invalid values (<a class="id-ref" href="../design/memory-platform-design.html#QUES-A">QUES-A</a>), concurrent merges (<a class="id-ref" href="../design/memory-platform-design.html#QUES-B">QUES-B</a>), a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: edges of a folded node (<a class="id-ref" href="../design/memory-platform-design.html#QUES-J">QUES-J</a>), a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
-<h3>Test Execution Order</h3>
+<h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> and <a href="../../../../../tests/python/test_mem0_client.py"><code>tests/python/test_mem0_client.py</code></a> first, because the stores underlie everything else. Then capture, curator, injection, safety, and knowledge tests, then the memory classes in <code>test_cli.py</code>.</p>
-<h3>Expected Pass Threshold</h3>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every mocked test named in a case must pass; the threshold is 100%. A skipped test counts as not run: it neither passes nor fails a case, and it never counts toward the 100%. So a run without a key verifies nothing about the key-gated tests. A run with a key and a configured mem0 should also pass them, but no case depends on that. <a class="id-ref" href="#TST-H">TST-H</a> has no test, so <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> is not verified.</p>
-<h3>Traceability</h3>
+<h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
 <th>Test cases</th>
@@ -152,7 +152,7 @@
 <td><a class="id-ref" href="#TST-J">TST-J</a></td>
 </tr>
 </tbody></table></div>
-<h3>Change Log</h3>
+<h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
 <th>Date</th>
@@ -184,7 +184,7 @@
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/memory-platform-impl-plan.html"><span class="label">Previous</span>Memory Platform — Implementation Plan</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>

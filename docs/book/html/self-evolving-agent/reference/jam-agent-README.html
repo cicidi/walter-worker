@@ -35,16 +35,16 @@
 <p>&lt;h1 align=&quot;center&quot;&gt;Jam&lt;/h1&gt;</p>
 <p>&lt;p align=&quot;center&quot;&gt;Autonomous AI Agent Orchestrator — build, run, and coordinate a team of autonomous coding agents from your desktop with voice control.&lt;/p&gt;</p>
 <p><a href="https://img.shields.io/github/v/release/Dag7/jam?label=Download&amp;style=flat-square">![Release</a>](https://github.com/Dag7/jam/releases/latest) <a href="https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-blue?style=flat-square">![Platform</a>]() <a href="https://img.shields.io/github/license/Dag7/jam?style=flat-square">![License</a>]()</p>
-<h3>Preview</h3>
+<h3 id="preview">Preview</h3>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;a href=&quot;https://youtu.be/sXrvp5j5U6s&quot;&gt;     &lt;img src=&quot;https://img.youtube.com/vi/sXrvp5j5U6s/maxresdefault.jpg&quot; alt=&quot;Jam Preview&quot; width=&quot;600&quot; /&gt;   &lt;/a&gt; &lt;/p&gt;</p>
-<h3>Quick Start</h3>
+<h3 id="quick-start">Quick Start</h3>
 <pre><code>git clone https://github.com/Dag7/jam.git
 cd jam
 ./scripts/setup.sh
 yarn dev</code></pre>
 <p>The setup script handles everything: Node version, Yarn 4 via Corepack, dependencies, and verification. Just clone and run.</p>
 <blockquote class="callout" data-label="NOTE"><p><strong>Requires</strong>: Node.js &gt;= 22 (the script will install it via nvm/fnm if needed)</p></blockquote>
-<h3>Download</h3>
+<h3 id="download">Download</h3>
 <p>Pre-built binaries — no setup needed:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Platform</th>
@@ -64,9 +64,9 @@ yarn dev</code></pre>
 </tr>
 </tbody></table></div>
 <blockquote class="callout" data-label="NOTE"><p>macOS builds are signed and notarized with Apple Developer ID — no Gatekeeper warnings.</p></blockquote>
-<h3>What is Jam?</h3>
+<h3 id="what-is-jam">What is Jam?</h3>
 <p>Jam is an <strong>autonomous agent orchestration system</strong>. It lets you spin up a team of AI coding agents that work independently — each with its own terminal, personality, voice, memory, and workspace. Agents execute tasks autonomously, learn from their interactions, evolve their personalities over time, and coordinate with each other. You interact through text or voice; Jam handles the routing, context, and lifecycle.</p>
-<h4>Features</h4>
+<h4 id="features">Features</h4>
 <ul>
 <li><strong>Autonomous agent orchestration</strong> — Agents work independently with their own PTY, memory, and evolving personality</li>
 <li><strong>Voice control</strong> — Talk to your agents hands-free with STT/TTS (Whisper + ElevenLabs/OpenAI)</li>
@@ -84,7 +84,7 @@ yarn dev</code></pre>
 <li><strong>Team coordination</strong> — Task scheduling, smart assignment, trust scoring</li>
 <li><strong>Auto-update</strong> — Built-in update mechanism via GitHub Releases</li>
 </ul>
-<h4>Architecture</h4>
+<h4 id="architecture">Architecture</h4>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;img src=&quot;docs/images/architecture-overview.png&quot; alt=&quot;Architecture Overview&quot; width=&quot;800&quot; /&gt; &lt;/p&gt;</p>
 <p>The system is a Yarn 4 monorepo with 10 packages:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -132,7 +132,7 @@ yarn dev</code></pre>
 <td>Electron + React desktop app</td>
 </tr>
 </tbody></table></div>
-<h4>Agent Runtimes</h4>
+<h4 id="agent-runtimes">Agent Runtimes</h4>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;img src=&quot;docs/images/runtime-pattern.png&quot; alt=&quot;Agent Runtime Pattern&quot; width=&quot;800&quot; /&gt; &lt;/p&gt;</p>
 <p>All runtimes extend <code>BaseAgentRuntime</code> using the Template Method pattern:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -171,7 +171,7 @@ yarn dev</code></pre>
 <td>—</td>
 </tr>
 </tbody></table></div>
-<h4>Voice Providers</h4>
+<h4 id="voice-providers">Voice Providers</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Type</th>
 <th>Provider</th>
@@ -198,7 +198,7 @@ yarn dev</code></pre>
 <td>48 voices, stability + similarity tuning</td>
 </tr>
 </tbody></table></div>
-<h4>Sandboxing</h4>
+<h4 id="sandboxing">Sandboxing</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Tier</th>
 <th>Method</th>
@@ -220,7 +220,7 @@ yarn dev</code></pre>
 <td>Auto-create worktrees, merge status tracking</td>
 </tr>
 </tbody></table></div>
-<h4>Virtual Computer &amp; Computer Use</h4>
+<h4 id="virtual-computer--computer-use">Virtual Computer &amp; Computer Use</h4>
 <p>Each agent can be given its own virtual desktop — a full X11 display running inside a Docker container. When &quot;Allow Computer Use&quot; is enabled on an agent, Jam spins up a complete desktop stack:</p>
 <pre><code>┌─────────────────────────────────────────────┐
 │  Docker Container                           │
@@ -278,14 +278,14 @@ yarn dev</code></pre>
 </tr>
 </tbody></table></div>
 <p>The noVNC viewer is embedded directly in the Jam dashboard, so you can watch your agent interact with GUIs in real time.</p>
-<h3>How It Works</h3>
-<h4>Prompt Flow</h4>
+<h3 id="how-it-works">How It Works</h3>
+<h4 id="prompt-flow">Prompt Flow</h4>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;img src=&quot;docs/images/prompt-flow.png&quot; alt=&quot;Prompt Flow&quot; width=&quot;700&quot; /&gt; &lt;/p&gt;</p>
 <p>When you send a message: React UI captures input, invokes IPC to the main process, which parses the command, resolves the target agent, enqueues it, enriches context (SOUL.md + conversation history + skills), and executes via the agent&#x27;s runtime. The response is recorded and returned to the UI.</p>
-<h4>Voice Pipeline</h4>
+<h4 id="voice-pipeline">Voice Pipeline</h4>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;img src=&quot;docs/images/voice-pipeline.png&quot; alt=&quot;Voice Pipeline&quot; width=&quot;700&quot; /&gt; &lt;/p&gt;</p>
 <p>Voice flows through: audio capture → STT transcription → command parsing &amp; agent routing → agent execution → TTS response → audio playback. Progress phrases provide real-time voice feedback during execution.</p>
-<h4>Conversation Context</h4>
+<h4 id="conversation-context">Conversation Context</h4>
 <p>&lt;p align=&quot;center&quot;&gt;   &lt;img src=&quot;docs/images/conversation-context.png&quot; alt=&quot;Conversation Context&quot; width=&quot;700&quot; /&gt; &lt;/p&gt;</p>
 <p>Agents maintain context through three mechanisms:</p>
 <ol>
@@ -294,22 +294,22 @@ yarn dev</code></pre>
 <li><strong>SOUL.md + Skills</strong> — Persistent personality and auto-matched skill files</li>
 </ol>
 <p>For detailed architecture documentation, see <a href="../../../../features/self-evolving-agent/reference/docs/architecture.md">docs/architecture.md</a>.</p>
-<h3>Configuration</h3>
-<h4>Prerequisites</h4>
+<h3 id="configuration">Configuration</h3>
+<h4 id="prerequisites">Prerequisites</h4>
 <ul>
 <li>At least one agent runtime CLI installed: <a href="https://docs.anthropic.com/en/docs/claude-code">Claude Code</a>, <a href="https://opencode.ai">OpenCode</a>, <a href="https://github.com/openai/codex">Codex CLI</a>, or <a href="https://cursor.com">Cursor</a></li>
 <li>API keys for your preferred voice providers (optional, for voice features):</li>
 <li>OpenAI API key (for Whisper STT and/or OpenAI TTS)</li>
 <li>ElevenLabs API key (for ElevenLabs STT and/or TTS)</li>
 </ul>
-<h4>First Launch</h4>
+<h4 id="first-launch">First Launch</h4>
 <ol>
 <li>Launch Jam</li>
 <li>Open <strong>Settings</strong> (gear icon in sidebar)</li>
 <li>Add your API keys for voice providers</li>
 <li>Create an agent — pick a name, runtime, model, and voice</li>
 </ol>
-<h4>Agent Workspace</h4>
+<h4 id="agent-workspace">Agent Workspace</h4>
 <p>Each agent gets a directory at <code>~/.jam/agents/&lt;name&gt;/</code>:</p>
 <pre><code>~/.jam/agents/sue/
 ├── SOUL.md              # Living personality file
@@ -317,13 +317,13 @@ yarn dev</code></pre>
 │   └── 2026-04-04.jsonl
 └── skills/              # Agent-created skill files
     └── react-patterns.md</code></pre>
-<h3>Development</h3>
-<h4>Requirements</h4>
+<h3 id="development">Development</h3>
+<h4 id="requirements">Requirements</h4>
 <ul>
 <li>Node.js &gt;= 22 (Vite 7 requires 22.12+)</li>
 <li>Yarn 4 (managed automatically via Corepack)</li>
 </ul>
-<h4>Commands</h4>
+<h4 id="commands">Commands</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Command</th>
 <th>Description</th>
@@ -349,7 +349,7 @@ yarn dev</code></pre>
 <td>Run tests with coverage</td>
 </tr>
 </tbody></table></div>
-<h4>Project Structure</h4>
+<h4 id="project-structure">Project Structure</h4>
 <pre><code>packages/
   core/             # Domain models, port interfaces, events
   eventbus/         # In-process EventBus + HookRegistry
@@ -363,7 +363,7 @@ yarn dev</code></pre>
   brain/            # Brain client, memory store
 apps/
   desktop/          # Electron + React desktop app</code></pre>
-<h4>Design Principles</h4>
+<h4 id="design-principles">Design Principles</h4>
 <ul>
 <li><strong>SOLID</strong> — Depend on abstractions (port interfaces in <code>@jam/core</code>); inject narrow deps</li>
 <li><strong>Template Method</strong> — <code>BaseAgentRuntime</code> owns shared lifecycle; runtimes override hooks</li>
@@ -377,7 +377,7 @@ apps/
     <nav class="pager" aria-label="Previous and next"><a class="prev" href="hermes-agent-docs.html"><span class="label">Previous</span>Hermes Agent — Reference Documentation</a><a class="next" href="jam-docs.html"><span class="label">Next</span>Jam.dev MCP — Reference Documentation</a></nav>
   </main>
 </div>
-<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view. · build 0</div></footer>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
 <script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
 <script src="../../assets/app.js"></script>
