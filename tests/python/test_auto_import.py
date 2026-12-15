@@ -1643,3 +1643,16 @@ def test_import_claude_jsonl_assistant_model_wins_over_api_request(auto_db, tmp_
     import_claude_jsonl(jsonl_file, auto_db)
 
     assert auto_db.execute("SELECT model FROM sessions").fetchone()["model"] == "answered-model"
+
+
+@pytest.mark.parametrize("enabled", [False, True])
+def test_run_once_imports_opencode_only_when_enabled(monkeypatch, tmp_path, enabled):
+    from coworker.analytics import auto_import as ai_mod
+
+    conn = _fresh_conn()
+    monkeypatch.setattr(ai_mod, "get_db", lambda: conn)
+    monkeypatch.setattr(ai_mod, "CLAUDE_PROJECTS", tmp_path / "none")
+    monkeypatch.setattr(ai_mod, "SESSIONS", tmp_path / "none")
+    monkeypatch.setattr(ai_mod, "OPCODE_DB", _oc_fixture(tmp_path))
+    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: enabled)
+    assert ai_mod.run_once()["opencode"] == (1 if enabled else 0)

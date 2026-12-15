@@ -390,6 +390,9 @@ def sync(tool, is_project, is_global):
     """Sync config to Claude Code, Gemini, and/or OpenCode."""
     config = merged_config()
     tools = list(ADAPTERS.keys()) if tool == "all" else [tool]
+    if "opencode" in tools and not config.opencode.enabled:
+        tools.remove("opencode")
+        console.print("\n[dim]opencode: off (set opencode.enabled: true in coworker.yaml to sync it)[/dim]")
 
     project_dir = Path.cwd() if is_project else None
 

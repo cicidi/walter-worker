@@ -41,10 +41,16 @@ class TestLLMResponse:
 
 class TestLLMClientInit:
     def test_default_config(self):
+        """Claude Haiku through the claude command is the default."""
         client = LLMClient()
-        assert client._primary["provider"] == "deepseek"
+        assert client._primary == {"provider": "claude", "model": "haiku"}
+        assert [c["provider"] for c in client._fallback] == ["deepseek", "gemini"]
+
+    def test_deepseek_as_primary(self):
+        client = LLMClient(provider="deepseek")
         assert client._primary["model"] == "deepseek-v4-flash"
         assert client._primary["base_url"] == "https://api.deepseek.com"
+        assert [c["provider"] for c in client._fallback] == ["gemini"]
 
     def test_custom_config(self):
         client = LLMClient(
@@ -64,7 +70,7 @@ class TestLLMClientInit:
 
     def test_api_key_from_env(self, monkeypatch):
         monkeypatch.setenv("DEEPSEEK_API_KEY", "env-key")
-        client = LLMClient()
+        client = LLMClient(provider="deepseek")
         assert client._primary["api_key"] == "env-key"
 
 
@@ -169,7 +175,7 @@ class TestLLMClientFallback:
         monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-ds-key")
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)
         monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient()
+        client = LLMClient(provider="deepseek")
         # With fake keys, providers will fail at API level → all exhausted
         with pytest.raises(RuntimeError, match="All LLM providers exhausted"):
             client.chat(messages=[{"role": "user", "content": "hi"}])
@@ -187,7 +193,7 @@ class TestLLMClientBuildProviderList:
         monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
         client = LLMClient()
         providers = client._build_provider_list()
-        assert len(providers) == 1
+        assert len(providers) == 1  # no claude command in unit tests (conftest)
         assert providers[0]["provider"] == "deepseek"
 
     def test_primary_plus_gemini_when_gemini_key_set(self, monkeypatch):
@@ -196,15 +202,15 @@ class TestLLMClientBuildProviderList:
         monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
         client = LLMClient()
         providers = client._build_provider_list()
-        assert len(providers) == 2
-        assert providers[1]["provider"] == "gemini"
+        assert [p["provider"] for p in providers] == ["deepseek", "gemini"]
 
     def test_all_providers_when_keys_set(self, monkeypatch):
         monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
         monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
+        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
         client = LLMClient()
         providers = client._build_provider_list()
-        assert len(providers) == 2  # primary (deepseek) + gemini fallback
+        assert [p["provider"] for p in providers] == ["claude", "deepseek", "gemini"]
 
     def test_primary_skipped_when_api_key_empty(self, monkeypatch):
         """Inference: empty primary key + fallback keys → primary skipped."""
@@ -271,7 +277,7 @@ class TestTheErrorMessageNamesRealProviders:
             pytest.fail("expected a RuntimeError when no provider is configured")
 
         named = set(re.findall(r"\b[A-Z][A-Z_]*_API_KEY\b", message))
-        known = {"DEEPSEEK_API_KEY"} | {
+        known = {
             str(c["api_key_env"]) for c in FALLBACK_CHAIN
         }
 
@@ -280,3 +286,60 @@ class TestTheErrorMessageNamesRealProviders:
             f"the message names {sorted(named - known)}, which no provider reads. "
             f"Configured: {sorted(known)}"
         )
+
+
+class TestClaudeCli:
+    """Claude Haiku is asked through `claude -p`, on the user's own login."""
+
+    def _run(self, monkeypatch, stdout, returncode=0):
+        import subprocess
+
+        seen = {}
+
+        def fake_run(cmd, **kw):
+            seen.update(cmd=cmd, **kw)
+            return subprocess.CompletedProcess(cmd, returncode, stdout=stdout, stderr="boom")
+
+        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.setattr("coworker.memory.llm.subprocess.run", fake_run)
+        return seen
+
+    def test_asks_haiku_with_the_system_prompt_and_no_routing(self, monkeypatch):
+        import json
+
+        monkeypatch.setenv("ANTHROPIC_BASE_URL", "https://api.deepseek.com/anthropic")
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "routed")
+        seen = self._run(monkeypatch, json.dumps({
+            "is_error": False, "result": '```json\n{"n": 5}\n```',
+            "usage": {"input_tokens": 3, "cache_creation_input_tokens": 10, "output_tokens": 4},
+            "modelUsage": {"claude-haiku-5-5": {}}}))
+        resp = LLMClient(max_retries=1).chat(
+            [{"role": "system", "content": "Be terse."}, {"role": "user", "content": "2+3"}],
+            response_format={"type": "json_object"})
+        assert (resp.provider, resp.model, resp.content) == ("claude", "claude-haiku-5-5", '{"n": 5}')
+        assert resp.usage == {"prompt_tokens": 13, "completion_tokens": 4, "total_tokens": 17}
+        cmd = seen["cmd"]
+        assert cmd[:2] == ["claude", "-p"] and "--safe-mode" in cmd and "--no-session-persistence" in cmd
+        assert cmd[cmd.index("--model") + 1] == "haiku"
+        assert cmd[cmd.index("--system-prompt") + 1].startswith("Be terse.")
+        assert seen["input"] == "2+3"
+        assert "ANTHROPIC_BASE_URL" not in seen["env"] and "ANTHROPIC_API_KEY" not in seen["env"]
+
+    def test_a_failed_call_falls_back_to_deepseek(self, monkeypatch):
+        from types import SimpleNamespace
+
+        self._run(monkeypatch, '{"is_error": true, "result": "Not logged in"}', returncode=1)
+        monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+        used = []
+
+        def fake_openai(self, cfg, *a):
+            used.append(cfg["provider"])
+            return SimpleNamespace(content="ok", provider=cfg["provider"])
+
+        client = LLMClient(max_retries=1)
+        real = client._call_provider
+        monkeypatch.setattr(client, "_call_provider",
+                            lambda cfg, *a: real(cfg, *a) if cfg["provider"] == "claude" else fake_openai(None, cfg, *a))
+        assert client.chat([{"role": "user", "content": "hi"}]).provider == "deepseek"
+        assert used == ["deepseek"]

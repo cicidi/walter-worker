@@ -36,15 +36,7 @@ def _levenshtein(a: str, b: str) -> int:
 
 def _ask_llm_is_duplicate(new_card: dict, candidates: list[dict]) -> bool:
     try:
-        import os
-        import openai
-        api_key = os.environ.get("DEEPSEEK_API_KEY")
-        if not api_key:
-            return False
-        client = openai.OpenAI(
-            api_key=api_key,
-            base_url="https://api.deepseek.com/v1",
-        )
+        from ..memory.llm import LLMClient
 
         old_text = "\n---\n".join(
             f"Title: {e.get('title', '')}\nType: {e.get('type', '')}\nSummary: {e.get('summary', '')}"
@@ -56,8 +48,7 @@ def _ask_llm_is_duplicate(new_card: dict, candidates: list[dict]) -> bool:
             f"Summary: {new_card.get('summary', '')}"
         )
 
-        resp = client.chat.completions.create(
-            model="deepseek-chat",
+        resp = LLMClient(max_retries=1).chat(
             max_tokens=10,
             messages=[{
                 "role": "user",
@@ -69,7 +60,7 @@ def _ask_llm_is_duplicate(new_card: dict, candidates: list[dict]) -> bool:
                 ),
             }],
         )
-        answer = (resp.choices[0].message.content or "").strip().upper()
+        answer = (resp.content or "").strip().upper()
         return answer.startswith("YES")
     except Exception:
         return False

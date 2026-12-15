@@ -182,6 +182,22 @@ else
   OPENCODE_DIR="$PROJECT_PATH/.opencode/instructions"
 fi
 
+# OpenCode support is off unless coworker.yaml says `opencode: {enabled: true}`.
+# Off, nothing is written under OpenCode's folders or config (steps 6, 11, 11b,
+# 12, 14); `coworker sync` and the session import read the same setting.
+OPENCODE_ENABLED=0
+if python3 - "$HOME/.coworker/coworker.yaml" <<'PY' 2>/dev/null
+import sys, yaml
+cfg = yaml.safe_load(open(sys.argv[1])) or {}
+sys.exit(0 if (cfg.get("opencode") or {}).get("enabled") is True else 1)
+PY
+then
+  OPENCODE_ENABLED=1
+else
+  OPENCODE_DIR=""
+  log "OpenCode support is off (opencode.enabled in ~/.coworker/coworker.yaml) — skipping OpenCode."
+fi
+
 # Ensure Claude directory exists (Claude Code is primary)
 mkdir -p "$CLAUDE_DIR"
 ok "Claude Code skills dir: $CLAUDE_DIR"
@@ -201,11 +217,12 @@ _hash_file() {
 # Step 6 — Deploy walter-worker skills to OpenCode skill directory
 # =============================================================================
 OPENCODE_SKILLS_DIR="$HOME/.config/opencode/skills/walter-worker"
-log "Deploying walter-worker skills to OpenCode skill directory..."
-
-if [[ ! -d "$REPO_ROOT/skills" ]]; then
+if [[ "$OPENCODE_ENABLED" != 1 ]]; then
+  :
+elif [[ ! -d "$REPO_ROOT/skills" ]]; then
   warn "No skills/ directory found in walter-worker repo — skipping"
 else
+  log "Deploying walter-worker skills to OpenCode skill directory..."
   mkdir -p "$OPENCODE_SKILLS_DIR"
 
   # Save old skill content hashes before sync
@@ -583,6 +600,7 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
       deploy_skill_copy "${skill_dir%/}" "$CURSOR_SKILLS_DIR" "$name"
 
       # OpenCode — symlink the whole directory to the source
+      [[ "$OPENCODE_ENABLED" == 1 ]] || continue
       if [[ -e "$opencode_dir/$name" && ! -L "$opencode_dir/$name" ]]; then
         rm -rf "${opencode_dir:?}/$name"
       fi
@@ -591,8 +609,10 @@ if [[ -d "$THE_SUPER_LAB_DIR" ]]; then
     ok "Deployed $deployed $label skill(s) and $shared shared folder(s) to Claude, Cursor, and OpenCode."
   }
 
-  mkdir -p "$HOME/.claude/skills" "$CURSOR_SKILLS_DIR" \
-           "$THE_SUPER_LAB_OPENCODE_DIR" "$THE_SUPER_LAB_OPENCODE_PERSONAL_DIR"
+  mkdir -p "$HOME/.claude/skills" "$CURSOR_SKILLS_DIR"
+  if [[ "$OPENCODE_ENABLED" == 1 ]]; then
+    mkdir -p "$THE_SUPER_LAB_OPENCODE_DIR" "$THE_SUPER_LAB_OPENCODE_PERSONAL_DIR"
+  fi
 
   deploy_superlab_tree "$THE_SUPER_LAB_DIR/skills" \
                        "$THE_SUPER_LAB_OPENCODE_DIR" "the-super-lab"
@@ -607,7 +627,7 @@ fi
 # =============================================================================
 # Step 12 — Symlink CLAUDE.md for OpenCode
 # =============================================================================
-if [[ "$INSTALL_MODE" == "project" ]]; then
+if [[ "$INSTALL_MODE" == "project" && "$OPENCODE_ENABLED" == 1 ]]; then
   CLAUDE_MD="$PROJECT_PATH/CLAUDE.md"
   OPENCODE_AGENTS="$PROJECT_PATH/AGENTS.md"
   if [[ -f "$CLAUDE_MD" ]]; then
@@ -747,7 +767,9 @@ with open('$CLAUDE_SETTINGS', 'w') as f: json.dump(cfg, f, indent=2)
 # which OpenCode then failed to load. Only claim a plugin that is really there.
 OPENCODE_CONFIG="$HOME/.config/opencode/config.json"
 OPENCODE_PLUGIN="$REPO_ROOT/.opencode/coworker-analytics"
-if [[ -f "$OPENCODE_CONFIG" && -d "$OPENCODE_PLUGIN" ]]; then
+if [[ "$OPENCODE_ENABLED" != 1 ]]; then
+  :
+elif [[ -f "$OPENCODE_CONFIG" && -d "$OPENCODE_PLUGIN" ]]; then
   python3 -c "
 import json
 with open('$OPENCODE_CONFIG') as f: cfg = json.load(f)

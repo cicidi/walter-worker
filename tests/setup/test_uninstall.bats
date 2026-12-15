@@ -28,7 +28,8 @@ setup() {
   # The user's own data under ~/.coworker; install.sh never writes these.
   mkdir -p "$HOME/.coworker/memory"
   echo 'ANTHROPIC_API_KEY=user-secret' > "$HOME/.coworker/.env"
-  echo 'install_mode: global' > "$HOME/.coworker/coworker.yaml"
+  # opencode on: these tests cover the OpenCode steps, which run only where it is turned on.
+  printf 'install_mode: global\nopencode:\n  enabled: true\n' > "$HOME/.coworker/coworker.yaml"
   echo '{"nodes":[]}' > "$HOME/.coworker/memory/graph.json"
 
   python3 -c "

@@ -1,7 +1,7 @@
 """Memory platform module — mem0 substrate, capture hooks, and self-evolution engine.
 
 Public API:
-    LLMClient — DeepSeek Flash wrapper with provider fallback chain.
+    LLMClient — Claude Haiku (claude -p) wrapper with provider fallback chain.
     Mem0Client — mem0 wrapper: add, search, update, delete, get.
     audit — Audit trail (write records, check gaps, rebuild index).
     capture — Per-turn and session-end capture (process_turn, process_session_end).

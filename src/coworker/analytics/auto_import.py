@@ -735,8 +735,10 @@ def run_once(verbose: bool = False, force: bool = False) -> dict:
                 if verbose:
                     print(f"  [claude-hooks] fail {sid}: {e}")
 
-    # --- OpenCode ---
-    stats["opencode"] = import_opencode(conn, force=force)
+    # --- OpenCode (only where this machine turned it on) ---
+    from ..config import opencode_enabled
+    if opencode_enabled():
+        stats["opencode"] = import_opencode(conn, force=force)
 
     conn.close()
     return stats

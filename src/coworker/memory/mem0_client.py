@@ -58,7 +58,9 @@ class Mem0Client:
 
         Args:
             llm_provider: mem0 provider key for the extraction LLM.
-            llm_model: Model name (DeepSeek Flash).
+            llm_model: Model name (DeepSeek Flash). mem0 calls it only for an
+                add with infer=True; walter-worker stores finished lessons with
+                infer=False, so the key is optional.
             llm_base_url: Base URL for the OpenAI-compatible API.
             embedder_provider: mem0 provider key for embeddings (fastembed = local ONNX).
             embedder_model: Model ID for fastembed (BGE-small, 384-dim).
@@ -72,13 +74,12 @@ class Mem0Client:
             Configured Mem0Client ready for use.
 
         Raises:
-            ConfigError: DEEPSEEK_API_KEY is missing or mem0 init fails.
+            ConfigError: mem0 init fails.
         """
         from mem0 import Memory
 
-        api_key = os.environ.get("DEEPSEEK_API_KEY", "")
-        if not api_key:
-            raise ConfigError("DEEPSEEK_API_KEY environment variable is required")
+        # Without a key the client still builds; only an infer=True add fails.
+        api_key = os.environ.get("DEEPSEEK_API_KEY", "") or "unset"
 
         url = os.environ.get("COWORKER_QDRANT_URL", "") if vector_store_path is None else ""
         vector_store: dict = {"embedding_model_dims": 384}  # BGE-small embedding dimension

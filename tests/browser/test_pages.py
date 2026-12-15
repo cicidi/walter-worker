@@ -603,13 +603,14 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
 
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # a machine without Claude
     go(page, board, "sessions", "Session history")
     line = page.locator("#main tbody > tr").filter(has_text="alpha").last
     line.click()
     box = page.locator(".outcome")
     expect(box).to_contain_text("No summary yet.")
     box.get_by_role("button", name="Write a summary").click()
-    expect(box).to_contain_text("no DEEPSEEK_API_KEY")  # the reason, and the button works again
+    expect(box).to_contain_text("nor DEEPSEEK_API_KEY")  # the reason, and the button works again
     expect(box.get_by_role("button", name="Write a summary")).to_be_enabled()
     page.errors.clear()  # the 503 was asked for
 

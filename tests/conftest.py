@@ -52,6 +52,10 @@ def installed_home(tmp_path_factory) -> Path:
         if sibling:
             (d / sibling).write_text("sibling content\n", encoding="utf-8")
 
+    # The OpenCode tests below need it on; it is off by default.
+    (home / ".coworker").mkdir()
+    (home / ".coworker" / "coworker.yaml").write_text("opencode:\n  enabled: true\n", encoding="utf-8")
+
     env = {**os.environ, "HOME": str(home)}
     # install.sh reads mode/skill-selection interactively; pipe '1' on stdin.
     proc = subprocess.run(

@@ -36,15 +36,27 @@ under `~/.claude/`, `~/.config/opencode/` and `~/.cursor/`. It only rewrites the
 regions it manages between its own markers, and `bash setup/uninstall.sh`
 reverses it.
 
+OpenCode support is off by default: nothing is written under `~/.config/opencode/`
+or `~/.opencode/`, `coworker sync` skips it, and OpenCode sessions are not
+imported. Turn it on in `~/.coworker/coworker.yaml`, then re-run the installer:
+
+```yaml
+opencode:
+  enabled: true
+```
+
 ### Configure memory
 
-`/memory` and `/knowledge` need an LLM key. Without one they stop with
-`No LLM provider configured`. Set at least one:
+`/memory`, `/knowledge` and the session summaries ask Claude Haiku through the
+`claude` command (`claude -p --model haiku`), on your own Claude login: no key
+needed. When `claude` is missing or fails, they fall back to a key, if set:
 
 ```bash
-export DEEPSEEK_API_KEY=...     # preferred
-# fallback: GEMINI_API_KEY (the only one implemented)
+export DEEPSEEK_API_KEY=...     # first backup
+# then: GEMINI_API_KEY (not used for session summaries)
 ```
+
+With neither, they stop with `No LLM provider configured`.
 
 Put it in `~/.coworker/.env` to make it persistent. Memory search also uses
 [graphify](https://github.com/cicidi/graphify) for scoring when present; it has
