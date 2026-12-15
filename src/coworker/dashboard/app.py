@@ -238,7 +238,7 @@ def api_session_summary(session_id: str):
 
 @app.post("/api/sessions/{session_id}/summary", dependencies=[RequireDashboard])
 def api_session_summary_write(session_id: str):
-    """Ask DeepSeek for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
+    """Ask Claude Haiku (DeepSeek as backup) for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
     try:
         return outcome.generate(session_id)
     except outcome.Unknown:
@@ -246,9 +246,9 @@ def api_session_summary_write(session_id: str):
     except outcome.Busy:
         raise HTTPException(status_code=409, detail="A summary of this session is already being written.")
     except outcome.NoKey:
-        raise HTTPException(status_code=503, detail="The server has no DEEPSEEK_API_KEY, so it cannot ask for a summary.")
+        raise HTTPException(status_code=503, detail="The server has neither the claude command nor DEEPSEEK_API_KEY, so it cannot ask for a summary.")
     except outcome.Failed as e:
-        raise HTTPException(status_code=502, detail=f"DeepSeek gave no usable summary ({e}). The stored one is unchanged.")
+        raise HTTPException(status_code=502, detail=f"The model gave no usable summary ({e}). The stored one is unchanged.")
 
 
 @app.post("/api/sessions/{session_id}/offers", dependencies=[RequireDashboard])

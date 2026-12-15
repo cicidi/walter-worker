@@ -134,13 +134,15 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
     assert outcome.read("s1")["outcome"] == "Fixed the cart."
 
 
-def test_only_deepseek_is_asked(monkeypatch):
+def test_only_claude_then_deepseek_are_asked(monkeypatch):
+    """The owner approved Claude Haiku and DeepSeek for summaries, not Gemini (2026-12-14)."""
     from coworker.memory.llm import LLMClient
 
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
     monkeypatch.setenv("GEMINI_API_KEY", "k")
-    names = [p["provider"] for p in LLMClient(fallback=False)._build_provider_list()]
-    assert names == ["deepseek"] and len(LLMClient()._build_provider_list()) == 2
+    names = [p["provider"] for p in LLMClient(fallback=("deepseek",))._build_provider_list()]
+    assert names == ["claude", "deepseek"]
 
 
 # ── Written when a session ends (DSGN-CY) ────────────────────────────────────
@@ -188,7 +190,7 @@ def test_the_chosen_model_is_asked(db, monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
     monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **kw: made.update(kw) or Model(GOOD))
     outcome.generate("s1")
-    assert (made["model"], made["fallback"]) == ("deepseek-flash", False)
+    assert "model" not in made and made["fallback"] == ("deepseek",)
 
 
 def test_a_killed_session_gets_its_summary_when_another_ends(ended, tmp_path):

@@ -156,94 +156,52 @@ def test_is_duplicate_llm_fallback_no(monkeypatch):
 # ── LLM dedup tests ────────────────────────────────────────────────────────────
 
 
-def test_ask_llm_no_api_key(monkeypatch):
-    """When DEEPSEEK_API_KEY is empty, returns False without calling API."""
-    import sys
+def _fake_llm(monkeypatch, reply):
+    """Stand in for LLMClient: answer `reply`, or raise it when it is an exception."""
+    from types import SimpleNamespace
+
+    class FakeLLM:
+        def __init__(self, **kwargs):
+            pass
+
+        def chat(self, **kwargs):
+            if isinstance(reply, Exception):
+                raise reply
+            return SimpleNamespace(content=reply)
+
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", FakeLLM)
+
+
+def test_ask_llm_no_provider(monkeypatch):
+    """With neither the claude command nor DEEPSEEK_API_KEY, returns False."""
     from coworker.analytics.knowledge import _ask_llm_is_duplicate
 
-    # Inject a fake openai module so the import inside the function succeeds
-    fake_mod = type(sys)("openai")
-    monkeypatch.setitem(sys.modules, "openai", fake_mod)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "")
-    result = _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
-    assert not result
+    monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    assert not _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
 
 
 def test_ask_llm_yes_response(monkeypatch):
     """When LLM returns YES, function returns True."""
-    import sys
     from coworker.analytics.knowledge import _ask_llm_is_duplicate
 
-    class FakeChoice:
-        def __init__(self, content):
-            self.message = type("msg", (), {"content": content})()
-
-    class FakeCompletions:
-        @staticmethod
-        def create(**kw):
-            return type("resp", (), {"choices": [FakeChoice("YES")]})()
-
-    class FakeChat:
-        completions = FakeCompletions()
-
-    class FakeOpenAI:
-        def __init__(self, **kwargs):
-            pass
-        chat = FakeChat()
-
-    fake_mod = type(sys)("openai")
-    fake_mod.OpenAI = FakeOpenAI
-    monkeypatch.setitem(sys.modules, "openai", fake_mod)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-key")
+    _fake_llm(monkeypatch, "YES")
     assert _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
 
 
 def test_ask_llm_no_response(monkeypatch):
     """When LLM returns NO, function returns False."""
-    import sys
     from coworker.analytics.knowledge import _ask_llm_is_duplicate
 
-    class FakeChoice:
-        def __init__(self, content):
-            self.message = type("msg", (), {"content": content})()
-
-    class FakeCompletions:
-        @staticmethod
-        def create(**kw):
-            return type("resp", (), {"choices": [FakeChoice("NO")]})()
-
-    class FakeChat:
-        completions = FakeCompletions()
-
-    class FakeOpenAI:
-        def __init__(self, **kwargs):
-            pass
-        chat = FakeChat()
-
-    fake_mod = type(sys)("openai")
-    fake_mod.OpenAI = FakeOpenAI
-    monkeypatch.setitem(sys.modules, "openai", fake_mod)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-key")
+    _fake_llm(monkeypatch, "NO")
     assert not _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
 
 
 def test_ask_llm_exception_returns_false(monkeypatch):
-    """When OpenAI client crashes, function returns False."""
-    import sys
+    """When the LLM call fails, function returns False."""
     from coworker.analytics.knowledge import _ask_llm_is_duplicate
 
-    class CrashOpenAI:
-        def __init__(self, **kwargs):
-            pass
-
-        @property
-        def chat(self):
-            raise RuntimeError("API crash")
-
-    fake_mod = type(sys)("openai")
-    fake_mod.OpenAI = CrashOpenAI
-    monkeypatch.setitem(sys.modules, "openai", fake_mod)
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-key")
+    _fake_llm(monkeypatch, RuntimeError("API crash"))
     assert not _ask_llm_is_duplicate({"title": "X"}, [{"title": "Y"}])
 
 
