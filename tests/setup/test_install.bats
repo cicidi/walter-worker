@@ -7,6 +7,8 @@ setup() {
   export HOME="$TEST_TMP/home"
   mkdir -p "$HOME/.claude"
   mkdir -p "$HOME/.config/opencode/skills"
+  # These tests cover the OpenCode steps, which run only where it is turned on.
+  mkdir -p "$HOME/.coworker" && printf 'opencode:\n  enabled: true\n' > "$HOME/.coworker/coworker.yaml"
 
   # the-super-lab is the skill source install.sh reads; it no longer clones
   # anything, so a fake checkout at the default location stands in for it.
@@ -115,6 +117,16 @@ SKEOF
 # =============================================================================
 # Test: skill source
 # =============================================================================
+@test "with OpenCode off, nothing is written for OpenCode" {
+  rm "$HOME/.coworker/coworker.yaml"
+  run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.claude/skills/skill-create/SKILL.md" ]
+  [ ! -e "$HOME/.config/opencode/skills/the-super-lab" ]
+  [ ! -e "$HOME/.config/opencode/skills/walter-worker" ]
+  [ ! -e "$HOME/.opencode/instructions" ]
+}
+
 @test "deploys the-super-lab skills to the three harnesses" {
   run bash "$REPO_ROOT/setup/install.sh" --global <<< $'0'
   [ "$status" -eq 0 ]

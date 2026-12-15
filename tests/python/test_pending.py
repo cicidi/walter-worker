@@ -190,7 +190,19 @@ class TestPromoteKeepsIdeDirsInStep:
     def _ide_dirs(self, tmp_path, monkeypatch):
         dirs = (str(tmp_path / "commands"), str(tmp_path / "instructions"))
         monkeypatch.setattr(pending, "DEFAULT_IDE_COMMAND_DIRS", dirs)
+        monkeypatch.setattr("coworker.config.opencode_enabled", lambda: True)
         return dirs
+
+    def test_with_opencode_off_only_the_claude_dir_gets_it(self, tmp_path, monkeypatch, _ide_dirs):
+        import pathlib
+
+        monkeypatch.setattr("coworker.config.opencode_enabled", lambda: False)
+        monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
+        monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))
+        pending.stage_skill("Claude Only", "d", 10, "s")
+        assert pending.approve("claude-only") is True
+        assert (pathlib.Path(_ide_dirs[0]) / "claude-only.md").exists()
+        assert not pathlib.Path(_ide_dirs[1]).exists()
 
     def test_promote_writes_to_both(self, tmp_path, monkeypatch, _ide_dirs):
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))

@@ -35,6 +35,12 @@ def load_global_config() -> CoworkerConfig | None:
     return None
 
 
+def opencode_enabled() -> bool:
+    """Whether this machine turned on OpenCode support (opencode.enabled in the global coworker.yaml)."""
+    config = load_global_config()
+    return bool(config and config.opencode.enabled)
+
+
 def load_project_config() -> CoworkerConfig | None:
     path = find_project_config()
     if path:

@@ -628,6 +628,24 @@ class TestSyncCommand:
         assert result.exit_code == 0
         assert "Done." in result.output
 
+    @pytest.mark.parametrize("enabled", [False, True])
+    def test_sync_touches_opencode_only_when_enabled(self, temp_coworker_dir, monkeypatch, enabled):
+        """opencode.enabled is off by default; off, `coworker sync` leaves OpenCode alone."""
+        import coworker.adapters.claude as claude
+        import coworker.adapters.gemini as gemini
+        import coworker.adapters.opencode as opencode
+
+        if enabled:
+            (temp_coworker_dir / "coworker.yaml").write_text("opencode:\n  enabled: true\n")
+        monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", temp_coworker_dir / "coworker.yaml")
+        called = []
+        monkeypatch.setattr(claude, "sync", lambda config, project_dir=None: [])
+        monkeypatch.setattr(gemini, "sync", lambda config, project_dir=None: [])
+        monkeypatch.setattr(opencode, "sync", lambda config, project_dir=None: called.append(1) or [])
+        result = runner.invoke(main, ["sync"])
+        assert result.exit_code == 0
+        assert bool(called) is enabled
+
     def test_sync_specific_tool(self, temp_coworker_dir, monkeypatch):
         """Sync a single tool."""
         import coworker.adapters.claude as claude

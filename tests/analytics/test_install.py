@@ -135,6 +135,8 @@ def test_install_prunes_stale_opencode_symlinks(tmp_path):
     opencode = home / ".opencode" / "instructions"
     claude.mkdir(parents=True)
     opencode.mkdir(parents=True)
+    (home / ".coworker").mkdir()
+    (home / ".coworker" / "coworker.yaml").write_text("opencode:\n  enabled: true\n", encoding="utf-8")
 
     # A current skill and its working link.
     (claude / "kept.md").write_text("---\nname: kept\n---\n", encoding="utf-8")
