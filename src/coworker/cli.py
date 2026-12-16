@@ -36,6 +36,7 @@ from .cli_self_install import register_self_install
 from .cli_tracker import register_tracker
 from .cli_service import register_service
 from .cli_llm_queue import register_llm_queue
+from .cli_purge import register_purge
 
 console = Console()
 
@@ -1545,3 +1546,4 @@ register_self_install(main)
 register_tracker(main)
 register_service(main)
 register_llm_queue(main)
+register_purge(main)

@@ -9,11 +9,12 @@
 # no notifier (SSH, headless, cron) means nothing happens.
 
 source "${0%/*}/common.sh"
+[[ -n "$CW" ]] || exit 0
 
 # Session id on the first line, title on the second, message on the rest.
 # The values reach the notifier as arguments, never through the shell, so
 # quotes or $( ) in a message stay text.
-parsed=$(python3 -c '
+parsed=$("$PY" -c '
 import json, os, sys
 try:
     d = json.load(sys.stdin)

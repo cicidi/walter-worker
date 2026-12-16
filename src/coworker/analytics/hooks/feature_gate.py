@@ -17,8 +17,8 @@ features the session worked on and when it last changed something; the automatic
 handoff (coworker/handoff.py) and the choice of a feature for a new worktree
 read it.
 
-Only the standard library: the installed copy runs under whatever python3 is on
-the PATH. Any error lets the call through, because a broken script must not stop
+Only the standard library: until the old install is gone, a copy of it runs under
+whatever python3 is on the PATH. Any error lets the call through, because a broken script must not stop
 all work.
 """
 import json
@@ -32,6 +32,8 @@ import time
 
 HOME = os.path.realpath(os.path.expanduser("~"))
 SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
+# The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
+COWORKER = os.environ.get("CW") or "coworker"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
 # git, its options, then commit. An option such as -C or -c takes a value.
@@ -190,7 +192,7 @@ def main():
     if not feature and repo != root:
         known = [r["feature"] for r in rows if r.get("repo") == repo]
         if known:
-            subprocess.run(["coworker", "feature", "activate", known[-1], "-p", root],
+            subprocess.run([COWORKER, "feature", "activate", known[-1], "-p", root],
                            capture_output=True, timeout=20)
             feature = feature_of(root)
             filled = bool(feature)
@@ -219,7 +221,7 @@ def main():
         shown = os.path.join(folder, "handoff-shown") if folder else ""
         seen = open(shown, encoding="utf-8").read().split() if shown and os.path.isfile(shown) else []
         if feature not in seen:
-            r = subprocess.run(["coworker", "handoff", "show", feature, "-p", root, "--session", sid],
+            r = subprocess.run([COWORKER, "handoff", "show", feature, "-p", root, "--session", sid],
                                capture_output=True, text=True, timeout=8)
             note += "\n" + r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else ""
     reply(additionalContext=note[:9000])
