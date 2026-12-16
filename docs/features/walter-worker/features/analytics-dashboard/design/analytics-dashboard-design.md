@@ -212,6 +212,7 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Built on 2026-12-14 as PRD-F asks: once a minute (DSGN-B). | cicidi | no |
 | QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
+| QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model of its session, also when it ran on another one. | cicidi | no |
 
 ## Reversibility

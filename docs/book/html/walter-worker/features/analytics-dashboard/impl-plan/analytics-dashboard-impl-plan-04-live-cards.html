@@ -70,6 +70,24 @@
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DF">IMPL-DF</a>, <a class="id-ref" href="#IMPL-DG">IMPL-DG</a></p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EM">TST-EM</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EN">TST-EN</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EO">TST-EO</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ER">TST-ER</a> pass, the changed tests above pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EG">TST-EG</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a> pass by hand on port 8099, and the change is deployed there.</p>
+<h3 id="IMPL-DI"><a id="impl-di"></a><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> — The way back on spec pages</h3>
+<p><strong>状态：</strong> 进行中（tracker #75）</p>
+<p>The server puts a thin bar at the top of every page it serves from a project&#x27;s spec pages, a checkout&#x27;s pages, and a file of a tile (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a>), in place of the links in the lower right corner. It makes the list at <code>/specs/</code> each time the list is asked for, with <a href="../../../../../../../web/link_specs.py"><code>web/link_specs.py</code></a>, so a project that got pages, moved, or went away shows as it is now.</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DK">IMPL-DK</a></p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ES">TST-ES</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ET">TST-ET</a> pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> still passes, and on port 8099 every kind of spec page has the bar and the list shows every project.</p>
+<h3 id="IMPL-DJ"><a id="impl-dj"></a><a class="id-ref" href="#IMPL-DJ">IMPL-DJ</a> — The tmux label</h3>
+<p><strong>状态：</strong> 进行中（tracker #75）</p>
+<p>The card shows the tmux session&#x27;s name as a label whose ground color is worked out from the name (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CZ">ARD-CZ</a>); the window and screen follow as plain text. The tests that read &quot;tmux main&quot; read the label instead.</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EU">TST-EU</a> passes, and the contrast test <code>test_the_row_of_a_session_can_be_read_on_its_ground</code> still passes.</p>
+<h3 id="IMPL-DK"><a id="impl-dk"></a><a class="id-ref" href="#IMPL-DK">IMPL-DK</a> — The file panel</h3>
+<p><strong>状态：</strong> 进行中（tracker #75）</p>
+<p>A plain click on a tile opens its file in the side panel of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a>, in a frame that may run nothing; the server leaves the bar of <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> out of a file page asked for the panel. The tests that waited for a new window look in the panel.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DI">IMPL-DI</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EV">TST-EV</a> passes, and on port 8099 the panel opens and closes on real cards with no error in the console.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -80,6 +98,16 @@
 <td>0.1</td>
 <td>2026-12-15</td>
 <td>Created with <a class="id-ref" href="#IMPL-DE">IMPL-DE</a> to <a class="id-ref" href="#IMPL-DH">IMPL-DH</a>, with the owner&#x27;s answers to the spec review (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#IMPL-DI">IMPL-DI</a>: the way back on spec pages (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#IMPL-DJ">IMPL-DJ</a>, the tmux label (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CZ">ARD-CZ</a>), and <a class="id-ref" href="#IMPL-DK">IMPL-DK</a>, the file panel (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -94,7 +94,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h3>
-<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds three links to each page as it sends it: Home, Specs, and Dashboard, in the lower right corner of the window. An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a>.</p>
+<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a>.</p>
 <h3 id="DSGN-CB"><a id="dsgn-cb"></a><a class="id-ref" href="#DSGN-CB">DSGN-CB</a> — Where the live data comes from</h3>
 <p>Four sources are joined for each session. No source alone is enough, and the table says what each one adds.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -541,7 +541,8 @@
 <p>How a file stands is shown by the edge of its tile and not by its color. A full edge means that the file exists. A dashed, colorless tile with &quot;none&quot; means that it does not, so a missing document is seen as an empty place. A yellow dot means that the document was changed after its page was built. The five places of a software spec are always drawn; a research feature shows only the documents it has, and a <code>spec</code> document has a tile of its own with the look of the design.</p>
 <p>Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme&#x27;s other colors do not tell this many kinds apart. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>.</p>
 <h3 id="DSGN-CR"><a id="dsgn-cr"></a><a class="id-ref" href="#DSGN-CR">DSGN-CR</a> — The tiles open the files on the disk</h3>
-<p>A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: <code>CLAUDE.local.md</code> and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.</p>
+<p>A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>): <code>CLAUDE.local.md</code> and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.</p>
+<p>The panel drifts in from the right edge, has a half see-through ground, takes the height of the window and half its width (nearly all of a narrow one), and scrolls the file inside it. Escape, its close button, or a click beside it closes it, and the focus goes back to the tile. A click with a key held, or a middle click, still opens the file in a window of its own; there the page has the bar of <a class="id-ref" href="#DSGN-CA">DSGN-CA</a>, and in the panel it has none.</p>
 <p>A browser does not open a <code>file://</code> address from a page that came over <code>http://</code>. The server therefore reads the file and shows it formatted at <code>/local/&lt;name&gt;/&lt;path&gt;</code>, where the name is that of the checkout as in <a class="id-ref" href="#DSGN-CK">DSGN-CK</a>. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.</p>
 <p>The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its <code>docs</code> folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>.</p>
 <h3 id="DSGN-CS"><a id="dsgn-cs"></a><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h3>
@@ -909,6 +910,16 @@
 <td>0.29</td>
 <td>2026-12-15</td>
 <td><a class="id-ref" href="#DSGN-CE">DSGN-CE</a>, CG, and CX point to the live cards part, which holds the order and the status block (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CT">ARD-CT</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CU">ARD-CU</a>)</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#DSGN-CA">DSGN-CA</a>: the bar on top of spec and file pages, and the list of every project (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>)</td>
+</tr>
+<tr>
+<td>0.31</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#DSGN-CR">DSGN-CR</a>: a tile opens its file in a side panel (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

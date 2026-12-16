@@ -284,7 +284,7 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     go(page, board, "live", "Live")
     live = item(page, "build search")
     expect(live.locator("[data-live=state]")).to_contain_text("working")
-    expect(live).to_contain_text("tmux main")
+    expect(live.locator(".tmux-tag")).to_have_text("main")
     expect(live).to_contain_text("you: add the index")
     expect(live).to_contain_text("claude: I am adding it.")
     expect(live.locator("[data-live=doing]")).to_contain_text("Edit index.py")
@@ -297,9 +297,8 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     opened(page, "build search").locator(".live-spec").get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    with page.expect_popup() as popup:
-        opened(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
-    expect(popup.value.locator("h1")).to_have_text("Tests")
+    opened(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
+    expect(page.frame_locator(".file-panel iframe").locator("h1")).to_have_text("Tests")
 
 
 def test_what_has_no_mark_is_not_shown_as_undone(page, board):
@@ -349,15 +348,38 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
     go(page, board, "live")
     tiles = opened(page, "first").locator("a.tile")
     expect(tiles).to_have_count(6)
+    box, shown = page.locator(".file-panel"), page.frame_locator(".file-panel iframe")
     for tile in tiles.all():
         path = tile.get_attribute("title").split("\n")[0]
-        with page.expect_popup() as popup:
-            tile.click()
-        expect(popup.value.locator("header code")).to_have_text(path)
+        tile.click()
+        expect(box).to_have_class(re.compile("is-open"))
+        expect(shown.locator("header code")).to_have_text(path)
         first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
-        expect(popup.value.locator("h1")).to_have_text(first.lstrip("# "))
-        assert popup.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        popup.value.close()
+        expect(shown.locator("h1")).to_have_text(first.lstrip("# "))
+        expect(shown.locator("nav[aria-label=Site]")).to_have_count(0)  # no way home inside the panel
+        frame = box.locator("iframe").element_handle().content_frame()
+        assert frame.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.keyboard.press("Escape")
+        expect(box).to_be_hidden()
+        expect(tile).to_be_focused()  # back where the user was
+
+    # TST-EV: it drifts in over the right half, a click beside it or its button closes it, and a key held opens a window.
+    tile = tiles.first
+    tile.click()
+    expect(box).to_have_class(re.compile("is-open"))
+    page.wait_for_timeout(600)
+    at = box.bounding_box()
+    assert at["x"] >= 1600 / 2 - 20 and at["x"] + at["width"] <= 1600 and at["height"] > 900
+    page.mouse.click(200, 500)
+    expect(box).to_be_hidden()
+    tile.click()
+    box.get_by_role("button", name="Close").click()
+    expect(box).to_be_hidden()
+    with page.context.expect_page() as popup:
+        tile.click(modifiers=["Control"])
+    expect(popup.value.locator("header code")).to_have_text(tile.get_attribute("title").split("\n")[0])
+    expect(popup.value.locator("nav[aria-label=Site]")).to_have_count(1)  # a window of its own leads home
+    popup.value.close()
 
 
 def test_the_bar_has_a_stretch_for_each_state(page, board):
@@ -371,11 +393,15 @@ def test_the_bar_has_a_stretch_for_each_state(page, board):
 
 
 def test_the_tmux_place_is_said_in_words(page, board):
-    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0")):
+    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0"), ("d", "shop:0.0")):
         board.live.put(sid, name=f"in {sid}", tmux=at)
     go(page, board, "live")
-    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · screen 2"), ("c", "tmux lab · window 3 screen 1")):
+    for sid, text in (("a", "lab"), ("b", "lab · screen 2"), ("c", "lab · window 3 screen 1"), ("d", "shop · screen 1")):
         expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
+    # TST-EU: the name of the tmux session is a label of its own color, the same on every card of that session.
+    color = {sid: item(page, f"in {sid}").locator(".tmux-tag").evaluate("(el) => getComputedStyle(el).backgroundColor")
+             for sid in "abcd"}
+    assert color["a"] == color["b"] == color["c"] != color["d"]
 
 
 def test_a_row_says_when_the_context_was_just_compacted(page, board):
@@ -660,7 +686,7 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
     go(page, board, "live")
     shown = item(page, "first").locator(".live-status")
     # The status line's items with its signs; the user, the uncommitted change and the last commit are left out.
-    expect(item(page, "first").locator(".live-head [data-live=tmux]")).to_have_text("tmux main")  # beside the name
+    expect(item(page, "first").locator(".live-head [data-live=tmux]")).to_have_text("main")  # beside the name
     for text in ("🎯 feature: none", "🔧 tool calls: 37", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
                  "🔄 turns: 4", "⏱️ elapsed: 45m", "⚡ avg_api: 5.0s", "🌿 branch: main", "✏️ claude_change: +12/−3",
                  f"📂 {board.repo}", "🪪 session: first#alpha-1"):
@@ -799,9 +825,8 @@ def test_a_card_opens_by_pointer_keyboard_and_touch(page, board, chromium):
         phone.locator("#main h1").tap()  # a tap elsewhere folds it
         expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "false")
         card.locator("[data-live=doing]").tap()
-        with phone.expect_popup() as popup:
-            card.locator("a.tile").first.tap()  # a link of an open card is followed
-        popup.value.close()
+        card.locator("a.tile").first.tap()  # a link of an open card is followed, into the side panel
+        expect(phone.locator(".file-panel")).to_have_class(re.compile("is-open"))
         expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
     finally:
         context.close()

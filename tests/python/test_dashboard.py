@@ -738,9 +738,13 @@ class TestEveryRouteAnswers:
     *within queries.py*, and nothing hit the routes to notice.
     """
 
-    def test_no_get_route_returns_5xx(self, client):
+    def test_no_get_route_returns_5xx(self, client, tmp_path, monkeypatch):
         from coworker.dashboard.app import app
 
+        # /specs/ links every project of the home folder into the spec folder: not into this checkout.
+        for route in app.routes:
+            if getattr(route, "name", "") == "specs":
+                monkeypatch.setattr(route.app, "directory", str(tmp_path / "specs"))
         routes = [
             r.path for r in app.routes
             if "GET" in getattr(r, "methods", set()) and "{" not in r.path

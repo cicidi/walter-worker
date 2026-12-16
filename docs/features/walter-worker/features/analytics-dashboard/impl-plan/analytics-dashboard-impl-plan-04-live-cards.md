@@ -78,8 +78,46 @@ The folded card hides the files of a card, so these existing browser tests open 
 
 **完成标准：** TST-EM, TST-EN, TST-EO, and TST-ER pass, the changed tests above pass, TST-EG and TST-EP pass by hand on port 8099, and the change is deployed there.
 
+## IMPL-DI — The way back on spec pages
+
+**状态：** 进行中（tracker #75）
+
+The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `web/link_specs.py`, so a project that got pages, moved, or went away shows as it is now.
+
+**依赖：** 无
+
+**挡住：** IMPL-DK
+
+**完成标准：** TST-ES and TST-ET pass, TST-CA still passes, and on port 8099 every kind of spec page has the bar and the list shows every project.
+
+## IMPL-DJ — The tmux label
+
+**状态：** 进行中（tracker #75）
+
+The card shows the tmux session's name as a label whose ground color is worked out from the name (DSGN-DB, ARD-CZ); the window and screen follow as plain text. The tests that read "tmux main" read the label instead.
+
+**依赖：** 无
+
+**挡住：** 无
+
+**完成标准：** TST-EU passes, and the contrast test `test_the_row_of_a_session_can_be_read_on_its_ground` still passes.
+
+## IMPL-DK — The file panel
+
+**状态：** 进行中（tracker #75）
+
+A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame that may run nothing; the server leaves the bar of DSGN-CA out of a file page asked for the panel. The tests that waited for a new window look in the panel.
+
+**依赖：** IMPL-DI
+
+**挡住：** 无
+
+**完成标准：** TST-EV passes, and on port 8099 the panel opens and closes on real cards with no error in the console.
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-15 | Created with IMPL-DE to IMPL-DH, with the owner's answers to the spec review (ARD-CX) |
+| 0.2 | 2026-12-15 | IMPL-DI: the way back on spec pages (ARD-CY) |
+| 0.3 | 2026-12-15 | IMPL-DJ, the tmux label (ARD-CZ), and IMPL-DK, the file panel (ARD-DA) |

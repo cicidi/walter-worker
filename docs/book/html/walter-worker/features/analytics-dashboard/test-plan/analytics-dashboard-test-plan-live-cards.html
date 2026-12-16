@@ -140,6 +140,34 @@
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, <code>test_an_open_card_holds_its_place</code></td>
 <td>pass 2026-12-15</td>
 </tr>
+<tr>
+<td><strong id="TST-ES"><a id="tst-es"></a><a class="id-ref" href="#TST-ES">TST-ES</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
+<td>A project&#x27;s spec page, a checkout&#x27;s page, and a file page each have the bar at the top with Home, All specs, and Dashboard</td>
+<td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>, a new test</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-ET"><a id="tst-et"></a><a class="id-ref" href="#TST-ET">TST-ET</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
+<td><code>/specs/</code> lists a project that got pages after the server started and drops one that is gone, and its card opens</td>
+<td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>, a new test</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-EU"><a id="tst-eu"></a><a class="id-ref" href="#TST-EU">TST-EU</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-DA">PRD-DA</a></td>
+<td>The tmux session&#x27;s name is a label; the cards of one tmux session share its color and another session has another</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, <code>test_the_tmux_place_is_said_in_words</code></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-EV"><a id="tst-ev"></a><a class="id-ref" href="#TST-EV">TST-EV</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
+<td>A tile opens its file in a panel over the right half; Escape, its button, or a click beside it closes it and the focus goes back; a click with Ctrl opens a window</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, <code>test_each_tile_opens_the_file_on_the_disk</code></td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The automated cases run with the rest: <code>python -m pytest tests/python tests/browser</code>. <a class="id-ref" href="#TST-EG">TST-EG</a> and <a class="id-ref" href="#TST-EP">TST-EP</a> are tried by hand last, after the change is deployed to port 8099.</p>
@@ -151,6 +179,14 @@
 <th>Cases</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a></td>
+<td><a class="id-ref" href="#TST-ES">TST-ES</a>, <a class="id-ref" href="#TST-ET">TST-ET</a> (and <a class="id-ref" href="analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> in the part live sessions)</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a></td>
+<td><a class="id-ref" href="#TST-EV">TST-EV</a> (and the cases of the part live sessions)</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a></td>
 <td><a class="id-ref" href="#TST-EF">TST-EF</a>, <a class="id-ref" href="#TST-EG">TST-EG</a>, <a class="id-ref" href="#TST-EO">TST-EO</a>, <a class="id-ref" href="#TST-EP">TST-EP</a>, <a class="id-ref" href="#TST-ER">TST-ER</a></td>
 </tr>
@@ -160,7 +196,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-DA">PRD-DA</a></td>
-<td><a class="id-ref" href="#TST-EH">TST-EH</a>, <a class="id-ref" href="#TST-EI">TST-EI</a>, <a class="id-ref" href="#TST-EJ">TST-EJ</a>, <a class="id-ref" href="#TST-EK">TST-EK</a>, <a class="id-ref" href="#TST-EP">TST-EP</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a></td>
+<td><a class="id-ref" href="#TST-EH">TST-EH</a>, <a class="id-ref" href="#TST-EI">TST-EI</a>, <a class="id-ref" href="#TST-EJ">TST-EJ</a>, <a class="id-ref" href="#TST-EK">TST-EK</a>, <a class="id-ref" href="#TST-EP">TST-EP</a>, <a class="id-ref" href="#TST-EQ">TST-EQ</a>, <a class="id-ref" href="#TST-EU">TST-EU</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-DB">PRD-DB</a></td>
@@ -181,6 +217,16 @@
 <td>0.1</td>
 <td>2026-12-15</td>
 <td>Created with <a class="id-ref" href="#TST-EE">TST-EE</a> to <a class="id-ref" href="#TST-ER">TST-ER</a>, with the owner&#x27;s answers to the spec review (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#TST-ES">TST-ES</a> and <a class="id-ref" href="#TST-ET">TST-ET</a> for the way back on spec pages (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#TST-EU">TST-EU</a>, the tmux label, and <a class="id-ref" href="#TST-EV">TST-EV</a>, the file panel</td>
 </tr>
 </tbody></table></div>
       </div>
