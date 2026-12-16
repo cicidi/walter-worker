@@ -244,7 +244,13 @@ try:
     with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
         uptime = float(f.read().split()[0])
 except (OSError, ValueError, IndexError):
-    uptime = float("inf")  # no such file on this system
+    # macOS has no /proc: the boot time is "{ sec = 1765870000, usec = 0 } ..."
+    try:
+        boot = subprocess.run(["sysctl", "-n", "kern.boottime"],
+                              capture_output=True, text=True, timeout=2).stdout
+        uptime = time.time() - int(re.search(r"sec = (\d+)", boot).group(1))
+    except (OSError, AttributeError, ValueError, subprocess.TimeoutExpired):
+        uptime = float("inf")  # neither on this system
 try:
     failed, stale, when = [], "", ""
     for fname, max_hours in (("harness-check.json", 2), ("harness-tests.json", 36)):

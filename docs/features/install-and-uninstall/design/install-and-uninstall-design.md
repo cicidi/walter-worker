@@ -182,8 +182,10 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | macOS ships Python 3.9; the package needs 3.11 or later (`pyproject.toml:10`) | uv installs a suitable Python into `~/.coworker/python/` (DSGN-B) |
 | Hooks call the system `python3`; `src/coworker/analytics/hooks/on-correction.py:43` uses syntax 3.9 rejects | every hook uses `~/.coworker/bin/python` (DSGN-B) |
 | The dashboard is kept running only by a systemd unit | `coworker service` uses a LaunchAgent on macOS (DSGN-G) |
-| Qdrant has no macOS service and listens on all interfaces by default | optional, by hand; the steps set `QDRANT__SERVICE__HOST=127.0.0.1` and keep its data under `~/.coworker/` (PRD-O) |
-| macOS has no `setsid` command, which the session-end hook uses to keep its work running after the hook returns | QUES-A |
+| Qdrant has no macOS service and listens on all interfaces by default | optional, by hand; `coworker memory qdrant-steps` prints the steps for the system it runs on (`src/coworker/qdrant_steps.py`); they set `QDRANT__SERVICE__HOST=127.0.0.1`, publish Docker ports on `127.0.0.1` only and keep the data in `~/.coworker/memory/qdrant-server/` (PRD-O) |
+| macOS has no `setsid` command, which the session-end hook uses to keep its work running after the hook returns | the hook starts its work with `~/.coworker/bin/python -m coworker.detach`, which forks and calls `os.setsid()`; the `setsid` command, then `nohup`, remain as fallbacks when that Python is missing (QUES-A) |
+| GNU-only `md5sum` and `find -xtype l`, and `/proc/uptime`, which macOS lacks | POSIX `cksum`; `find -type l ! -exec test -e {} \;`; the session-start hook reads the boot time from `sysctl -n kern.boottime` when `/proc/uptime` is missing |
+| Hooks that still run under the system `python3` until they move to `~/.coworker/bin/python` | `on-correction.py` evaluates no `X \| None` annotation (`from __future__ import annotations`); the hook tests pass with Python 3.9 as `python3` |
 | Queries match home folders with `/home/%`, so macOS paths under `/Users` are labelled wrongly | the query uses the user's real home folder |
 
 ### DSGN-J Ownership of sub-problems
@@ -261,7 +263,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| QUES-A | On macOS, without `setsid`, does Claude Code stop the session-end work when it cancels the hook? | UNKNOWN; the research proposes starting it with Python `os.setsid()`, or marking the hook as asynchronous | agent | no |
+| QUES-A | On macOS, without `setsid`, does Claude Code stop the session-end work when it cancels the hook? | Partly answered 2026-12-16 (IMPL-L): the work is detached with `os.setsid()` through `coworker.detach`, so it leaves the hook's process group and session; tested on Linux only. Confirm on a Mac: end a session, then check `~/.coworker/logs/summaries.log` | agent | no |
 | QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
@@ -274,6 +276,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-16 | DSGN-I after IMPL-L: `coworker.detach` for the session-end work, portable commands, `coworker memory qdrant-steps`; QUES-A partly answered |
 | 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |
 | 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |

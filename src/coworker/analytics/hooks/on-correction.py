@@ -14,6 +14,10 @@ Precision guards:
   unless a high-confidence pattern matches.
 - Minimum confidence threshold before writing a trace.
 """
+# The hook runs under the system python3, which is 3.9 on macOS: annotations
+# like `dict | None` must not be evaluated there.
+from __future__ import annotations
+
 import json
 import re
 import sys

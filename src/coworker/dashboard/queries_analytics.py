@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pathlib import Path
 from ..analytics.db import get_db
 
 
@@ -298,7 +299,7 @@ _CWD_PROJECT_SQL = """
           CASE
             WHEN cwd GLOB '*/project/*' THEN
               REPLACE(SUBSTR(cwd, INSTR(cwd, '/project/') + 9), '/', '')
-            WHEN cwd LIKE '/home/%' AND LENGTH(cwd) - LENGTH(REPLACE(cwd,'/','')) <= 2 THEN
+            WHEN cwd = :home THEN
               'home'
             ELSE REPLACE(TRIM(cwd,'/'), '/', '-')
           END as cwd_proj
@@ -323,7 +324,8 @@ def query_projects():
                LEFT JOIN session_stats ss ON s.id = ss.session_id
                LEFT JOIN ({_CWD_PROJECT_SQL}) ss2 ON s.id = ss2.id
                GROUP BY project_name
-               ORDER BY session_count DESC"""
+               ORDER BY session_count DESC""",
+            {"home": str(Path.home())},
         ).fetchall()
 
         # ide_list records only which IDEs appear for a project, not how many
@@ -335,7 +337,8 @@ def query_projects():
                        COUNT(*) as n
                 FROM sessions s
                 LEFT JOIN ({_CWD_PROJECT_SQL}) ss2 ON s.id = ss2.id
-                GROUP BY project_name, ide"""
+                GROUP BY project_name, ide""",
+            {"home": str(Path.home())},
         ).fetchall():
             ide_counts[(r["project_name"], r["ide"])] = r["n"]
 

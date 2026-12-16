@@ -372,6 +372,29 @@ class TestQueryProjectsIdeBreakdown:
             )
 
 
+class TestQueryProjectsHomeFolder:
+    """A session started in the home folder is project "home" on any system.
+
+    The query matched '/home/%', so on macOS, where home is /Users/<name>, such
+    sessions were labelled "Users-<name>" (DSGN-I).
+    """
+
+    @pytest.mark.parametrize("mod", [queries, queries_analytics])
+    def test_the_real_home_folder_is_home(self, test_db, monkeypatch, mod):
+        monkeypatch.setattr(mod.Path, "home", lambda: mod.Path("/Users/alice"))
+        test_db.executemany(
+            """INSERT INTO sessions (id, ide, project, cwd, model, feature, branch, created_at, closed_at)
+               VALUES (?, 'claude', '', ?, 'm', NULL, 'main', '2025-02-01T00:00:00', NULL)""",
+            [("h1", "/Users/alice"), ("h2", "/home/bob")],
+        )
+        test_db.commit()
+
+        names = {r["project_name"] for r in mod.query_projects()}
+        assert "home" in names
+        assert "Users-alice" not in names
+        assert "home-bob" in names, "another folder is not this user's home"
+
+
 class TestQueryFeatures:
     def test_returns_features_with_counts(self, test_db):
         result = queries.query_features()
