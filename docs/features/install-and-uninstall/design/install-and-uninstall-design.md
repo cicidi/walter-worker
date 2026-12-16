@@ -125,7 +125,7 @@ Where tracker items go is decided in this order (ARD-G, PRD-I):
 
 **Machine name.** It is stored in `~/.coworker/machine.yaml` with a random machine id. The name defaults to `scutil --get LocalHostName` on macOS and to the hostname on Linux, and the user may change it. A stored name stays the same when the network changes the Mac's hostname (review finding R20).
 
-**Local folder.** `~/.coworker/tracker/<feature>/` holds `map.md` (the feature's planning map) and one `issues/NN-<slug>.md` file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository's `.scratch/` folder to this one place; the-super-lab's wayfinder and spec-ticket change to match (IMPL-J).
+**Local folder.** `~/.coworker/tracker/<feature>/` holds `map.md` (the feature's planning map) and one `issues/NN-<slug>.md` file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository's `.scratch/` folder to this one place; the-super-lab's wayfinder and spec-ticket change to match (IMPL-J). spec-ticket's local tickets keep their own file names (`_feature.md`, `IMPL-X-<slug>.md`) in the same `issues/` folder, because the file name is how spec-ticket finds a ticket.
 
 ### DSGN-F CLAUDE.md files
 
