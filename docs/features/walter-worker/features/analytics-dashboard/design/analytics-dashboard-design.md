@@ -112,6 +112,7 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/memory/refresh-snapshot` | Rewrites the memory snapshot in `~/CLAUDE.local.md`; 500 on failure |
 | `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
+| `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (ARD-CR). This implements PRD-D.

@@ -53,7 +53,7 @@ The question finder also takes a reply that asks the owner to pick (DSGN-DJ). Th
 
 **状态：** 未开始
 
-`POST /api/v2/sessions/<id>/answer` does the steps of DSGN-DH after the checks of DSGN-DI, and logs only the kind of answer and the session. The test of the page's source that found no call that changes anything (TST-CH) is changed to allow this one call.
+`POST /api/v2/sessions/{id}/answer` does the steps of DSGN-DH after the checks of DSGN-DI, and logs only the kind of answer and the session. The test of the page's source that found no call that changes anything (TST-CH) is changed to allow this one call.
 
 **依赖：** IMPL-DL
 

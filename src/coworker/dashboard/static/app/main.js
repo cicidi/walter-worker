@@ -56,8 +56,10 @@ export function api(path, params = {}, { filtered = false } = {}) {
 }
 
 // State-changing calls carry the header the server requires on every POST.
-export function post(path, params = {}) {
-  return fetch(API + path + query(params), { method: "POST", headers: { "X-Coworker-Dashboard": "1" } }).then(read);
+// A `body` goes as JSON.
+export function post(path, params = {}, body = undefined) {
+  const headers = { "X-Coworker-Dashboard": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) };
+  return fetch(API + path + query(params), { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) }).then(read);
 }
 
 // ── Routing ──────────────────────────────────────────────────────────────────

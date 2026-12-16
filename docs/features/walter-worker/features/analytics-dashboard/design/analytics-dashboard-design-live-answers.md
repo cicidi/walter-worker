@@ -52,16 +52,16 @@ After a click the buttons are disabled and the box says "sent". When the session
 
 ## DSGN-DH — How an answer is sent
 
-The page posts to `/api/v2/sessions/<id>/answer` the mark of what it saw, and either the numbers of the answers or a line of text. The server then:
+The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and either the numbers of the answers or a line of text. The server then:
 
 1. refuses the request unless it comes from this machine (DSGN-DI) and carries the header the page sends with every change (`X-Coworker-Dashboard`, which another site's page cannot set);
 2. asks Claude Code again which sessions run, and reads the session's pane again;
 3. refuses with 409 when the session no longer waits, or the dialog on its screen has another mark;
-4. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of each answer, and after the last of several questions `1` for "Submit answers"; for text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter.
+4. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter.
 
 A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.
 
-Text is at most 2,000 characters. It goes to tmux as an argument, never through a shell, and it is pasted, so its new lines stay part of the answer. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (PRD-DJ).
+Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer; measured on 2026-12-16. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (PRD-DJ).
 
 ## DSGN-DI — Only from this machine
 
@@ -86,7 +86,7 @@ A reply counts as a question when its last paragraph ends with a question mark, 
 | Who may send an answer | 人决定 | ARD-DD |
 | Which keys answer each dialog | AI 查 | DSGN-DE, measured on Claude Code 2.1.348 |
 | Reading the pane's screen rather than the hooks | AI 查完人决定 | DSGN-DF; the owner has not judged it yet, open question QUES-CM |
-| Whether a new line inside pasted text reaches Claude as part of the answer | AI 查 | UNKNOWN until measured by hand in TST-FE; TST-FB measures it on a stand-in |
+| Whether a new line inside pasted text reaches Claude as part of the answer | AI 查 | Yes with bracketed paste, measured 2026-12-16 on Claude Code 2.1.348 (session 6aa508bf); TST-FE checks it again |
 | What a later Claude Code version draws | AI 查 | UNKNOWN; the card then offers no buttons, and TST-FE is run again after an update |
 
 ## Change Log

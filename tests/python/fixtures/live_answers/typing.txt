@@ -1,0 +1,49 @@
+
+● The demo will use SQLite.
+
+✻ Crunched for 2s · done 12:14 AM
+
+❯ Now use AskUserQuestion once with two questions in the same call: "Which language?" (options Python Recommended, Go) and "Which test tool?" (options pytest, unittest). Nothing else.
+
+● Answered Claude's questions:
+  ⎿  · Which language? → Python (Recommended)
+     · Which test tool? → unittest
+
+● Language: Python. Test tool: unittest.
+
+✻ Churned for 2s · done 12:15 AM
+
+❯ Run this bash command: touch probe-file.txt && echo SECRET_TOKEN=abc123
+
+  Ran 1 shell command
+
+● I ran the command. It created probe-file.txt in the working directory and printed SECRET_TOKEN=abc123.
+
+✻ Worked for 3s · done 12:15 AM
+
+❯ Run this bash command: touch probe-two.txt && echo SECRET_TOKEN=abc123
+
+  Did not run 1 call
+  ⎿  $ touch probe-two.txt && echo SECRET_TOKEN=abc123
+  ⎿  Interrupted · What should Claude do instead?
+
+❯ Reply only with the word count of this message.
+  Second line with "quotes" and $(echo hi) here.
+
+● 17
+
+✻ Worked for 1s · done 12:16 AM
+
+❯ Use AskUserQuestion to ask "Pick a color?" with options Red, Blue. Then tell me exactly what I answered.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Color
+
+  Pick a color?
+    1. Red
+       Choose red.
+    2. Blue
+       Choose blue.
+  ❯ 3. Type something else
+
+  ↑/↓ to navigate · enter to submit · ctrl+g to edit in Vim · esc to cancel
