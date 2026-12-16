@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DD are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md).
+ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DF are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md).
 
 ## Decision Log
 

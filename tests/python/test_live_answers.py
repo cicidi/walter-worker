@@ -216,3 +216,33 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
         assert data.startswith(b"13\x1b[200~Green, \"light\" $(echo hi)") and b"second line\x1b[201~\r" in data
     finally:
         subprocess.run(["tmux", "kill-server"], capture_output=True)
+
+
+# ---- TST-FF: the prompt Claude Code suggests ---------------------------------------------------
+
+
+def at_prompt(prompt_line: str) -> str:
+    """The captured prompt screen, with another prompt line."""
+    lines = screen("textq").splitlines()
+    at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
+    return "\n".join(lines[:at] + [prompt_line] + lines[at + 1:])
+
+
+def test_the_suggested_prompt_is_read_from_its_dim_text():
+    # As Claude Code 2.1.348 draws it: the sign, a no-break space, then the suggestion dim.
+    assert answers.suggestion(at_prompt("\x1b[39m❯\xa0\x1b[2mset up the SQLite database\x1b[0m")) == "set up the SQLite database"
+    assert answers.suggestion(at_prompt("\x1b[39m❯\xa0abc")) is None  # typed, not suggested
+    assert answers.suggestion(at_prompt("❯")) is None
+    assert answers.suggestion(screen("choice1")) is None
+
+
+def test_a_session_at_its_empty_prompt_takes_a_prompt_and_offers_the_suggestion(waiting, monkeypatch):
+    monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
+    waiting.shown = at_prompt("\x1b[39m❯\xa0\x1b[2mrun the tests\x1b[0m")
+    monkeypatch.setattr(live, "running", lambda now: ({"s1": {"status": "idle", "pid": 1, "tmux": "main", "pane": "%9"}}, True))
+    ask = client().get("/api/v2/sessions/live").json()["sessions"][0]["ask"]
+    assert ask["kind"] == "prompt" and ask["answers"] == [] and ask["free"] == "" and ask["suggestion"] == "run the tests"
+    sent = client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "text": "run the tests"}, headers=HEADER)
+    assert sent.status_code == 200
+    assert [args[0] for args, _ in waiting.sent] == ["load-buffer", "paste-buffer", "send-keys"]
+    assert waiting.sent[0][1] == b"run the tests" and waiting.sent[2][0][-1] == "Enter"

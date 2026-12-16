@@ -134,7 +134,7 @@ The average number of tool calls per model is over the sessions that made one. T
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DJ, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md).
+DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md).
 
 ### Sub-problem ownership (子问题归属)
 

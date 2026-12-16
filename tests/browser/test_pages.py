@@ -1282,12 +1282,13 @@ class StandInTmux:
     """Shows a screen captured from Claude Code and keeps the keys the page sends."""
 
     def __init__(self, name):
-        self.name, self.sent = name, []
+        self.name, self.sent, self.text = name, [], None  # text: a screen of the test's own
 
     def __call__(self, *args, data=None):
         import subprocess
         if args[0] == "capture-pane":
-            return subprocess.CompletedProcess(args, 0, (ANSWER_SCREENS / f"{self.name}.txt").read_bytes(), b"")
+            shown = self.text.encode() if self.text else (ANSWER_SCREENS / f"{self.name}.txt").read_bytes()
+            return subprocess.CompletedProcess(args, 0, shown, b"")
         self.sent.append(args)
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
@@ -1363,3 +1364,38 @@ def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, 
     assert [a[0] for a in asking.sent] == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
     board.live.put("ask-1", "busy", name="asks")
     expect(box).to_be_hidden(timeout=10_000)
+
+
+def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
+    """TST-FG: a session at its empty prompt shows the prompt Claude Code suggests; a click puts it in the box to send."""
+    from coworker.dashboard import answers
+    lines = (ANSWER_SCREENS / "textq.txt").read_text().splitlines()
+    at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
+    tmux = StandInTmux("textq")
+    tmux.text = "\n".join(lines[:at] + ["\x1b[39m❯\xa0\x1b[2mrun the tests\x1b[0m"] + lines[at + 1:])
+    monkeypatch.setattr(answers, "_tmux", tmux)
+    board.live.put("idle-1", "idle", name="rests")
+    board.live.alive["idle-1"]["pane"] = "%9"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="rests").locator(".live-ask")
+    expect(box.locator(".live-suggestion")).to_have_text("💡 run the tests")
+    # The state's little figure: a farmer at work for idle, and it moves (TST-FH).
+    figure = page.locator(".live-item", has_text="rests").locator(".live-figure")
+    expect(figure).to_have_text("🧑‍🌾")
+    assert figure.evaluate("e => getComputedStyle(e).animationName") == "live-hoe"
+    board.live.put("ask-2", "waiting", name="asks too")
+    expect(page.locator(".live-item", has_text="asks too").locator(".live-figure")).to_have_text("🙋")
+    expect(box.locator(".live-ask-q")).to_have_count(0)
+    free = box.locator(".live-free")
+    expect(free).to_have_attribute("placeholder", "Send a prompt")
+    free.click()
+    free.press("ArrowRight")  # as → takes it in the terminal
+    expect(free).to_have_value("run the tests")
+    free.fill("")
+    box.locator(".live-suggestion").click()
+    expect(free).to_have_value("run the tests")
+    assert tmux.sent == []  # nothing goes until Send
+    free.fill("run the tests, then stop")
+    box.get_by_role("button", name="Send").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert [a[0] for a in tmux.sent] == ["load-buffer", "paste-buffer", "send-keys"]

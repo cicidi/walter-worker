@@ -115,6 +115,19 @@ def prompt_is_empty(screen: str) -> bool:
     return len(inside) == 1 and inside[0].strip() == "❯"
 
 
+def suggestion(screen: str) -> str | None:
+    """The prompt Claude Code suggests at an empty prompt line, drawn dim; → takes it in the terminal (DSGN-DK)."""
+    lines = [line for line in screen.splitlines() if plain(line).strip()]
+    rules = [i for i, line in enumerate(lines) if RULE.match(plain(line))]
+    if len(rules) < 2 or rules[-1] - rules[-2] != 2:
+        return None
+    line = lines[rules[-2] + 1]
+    dim = DIM.search(line)
+    if not dim or plain(line[:dim.start()]).strip() != "❯":
+        return None
+    return " ".join(plain(dim.group()).split()) or None
+
+
 def text_answers(question: str) -> list[dict]:
     """The answers a reply offers in its own words, in order: "A. …", "1) …", or table rows.
 
@@ -186,7 +199,9 @@ def read(pane: str, question: str | None) -> dict | None:
     if dialog:
         return dialog
     if prompt_is_empty(shown):
-        return ask_from_text(question or "")
+        ask = ask_from_text(question) if question else {
+            "kind": "prompt", "question": "", "answers": [], "free": "", "mark": mark("prompt", "", [])}
+        return {**ask, "suggestion": suggestion(shown)}
     return None
 
 
