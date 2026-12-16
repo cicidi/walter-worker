@@ -274,15 +274,21 @@ def build(home: Path, uv: str, source: Path, key: str,
 
 
 def ensure_local_link(home: Path) -> str | None:
-    """Link ~/.local/bin/coworker to ~/.coworker/bin/coworker; a message if a real file is there."""
+    """Link ~/.local/bin/coworker to ~/.coworker/bin/coworker when nothing is there (DSGN-B, DSGN-L).
+
+    Anything else already there, a real file or a link to another place, is the
+    user's: it is left alone and the message says how to make room.
+    """
     target = home / ".coworker" / "bin" / "coworker"
     link = home / ".local" / "bin" / "coworker"
     if not target.exists():
         return None
     if link.is_symlink():
-        if os.readlink(link) != str(target):
-            _replace_link(link, target)
-        return None
+        if os.readlink(link) == str(target):
+            return None
+        return (f"{link} is a link to {os.readlink(link)}, so terminals, cron and opencode "
+                f"run that instead of {target}. Delete it (rm {link}) if it is not yours to "
+                "keep; the next fresh session links it.")
     if link.exists():
         return (f"{link} is a real file, probably an old pip install, so terminals, cron "
                 f"and opencode run it instead of {target}. Delete it (rm {link}); the next "
