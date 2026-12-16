@@ -42,7 +42,7 @@ The cards glide to a new place (DSGN-DA) and are ordered by name (DSGN-CZ). Each
 
 ## IMPL-DF — Long values stay inside the card, and times count every run
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-15（PR #125）
 
 An item of the status block may wrap and break inside a word, so that no folder path, branch, or name reaches past the card (DSGN-DB). The status line hook adds the elapsed time and the model time of earlier runs, as it does for the cost (ARD-CX). Add the unit test of the branch reader that IMPL-DE left out.
 
@@ -54,7 +54,7 @@ An item of the status block may wrap and break inside a word, so that no folder 
 
 ## IMPL-DG — The two sunken boxes
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-15（PR #125）
 
 The prompt and the reply each get a box with its own ground and an inner shadow (DSGN-DC).
 
@@ -66,7 +66,7 @@ The prompt and the reply each get a box with its own ground and an inner shadow 
 
 ## IMPL-DH — The folded card and the open card
 
-**状态：** 未开始
+**状态：** 进行中：代码与自动测试在 PR #125，待部署到 8099 后跑 TST-EP
 
 The status block takes the order of DSGN-DB, with the tool calls on its first line, and the tmux place moves to the name line. The card folds and opens as DSGN-DD says: the name becomes a disclosure button, a resting pointer opens it after 200 milliseconds and leaving folds it after 300, a tap opens and folds it on a touch screen, Escape folds it, and an open card is not moved by a redraw.
 

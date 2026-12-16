@@ -52,19 +52,19 @@
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DF">IMPL-DF</a>, <a class="id-ref" href="#IMPL-DG">IMPL-DG</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EE">TST-EE</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EF">TST-EF</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EH">TST-EH</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EI">TST-EI</a> pass.</p>
 <h3 id="IMPL-DF"><a id="impl-df"></a><a class="id-ref" href="#IMPL-DF">IMPL-DF</a> — Long values stay inside the card, and times count every run</h3>
-<p><strong>状态：</strong> 未开始</p>
+<p><strong>状态：</strong> 已完成 2026-12-15（PR #125）</p>
 <p>An item of the status block may wrap and break inside a word, so that no folder path, branch, or name reaches past the card (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>). The status line hook adds the elapsed time and the model time of earlier runs, as it does for the cost (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>). Add the unit test of the branch reader that <a class="id-ref" href="#IMPL-DE">IMPL-DE</a> left out.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DE">IMPL-DE</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DH">IMPL-DH</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EJ">TST-EJ</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EK">TST-EK</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EQ">TST-EQ</a> pass.</p>
 <h3 id="IMPL-DG"><a id="impl-dg"></a><a class="id-ref" href="#IMPL-DG">IMPL-DG</a> — The two sunken boxes</h3>
-<p><strong>状态：</strong> 未开始</p>
+<p><strong>状态：</strong> 已完成 2026-12-15（PR #125）</p>
 <p>The prompt and the reply each get a box with its own ground and an inner shadow (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DC">DSGN-DC</a>).</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DE">IMPL-DE</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DH">IMPL-DH</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EL">TST-EL</a> passes.</p>
 <h3 id="IMPL-DH"><a id="impl-dh"></a><a class="id-ref" href="#IMPL-DH">IMPL-DH</a> — The folded card and the open card</h3>
-<p><strong>状态：</strong> 未开始</p>
+<p><strong>状态：</strong> 进行中：代码与自动测试在 PR #125，待部署到 8099 后跑 <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a></p>
 <p>The status block takes the order of <a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, with the tool calls on its first line, and the tmux place moves to the name line. The card folds and opens as <a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DD">DSGN-DD</a> says: the name becomes a disclosure button, a resting pointer opens it after 200 milliseconds and leaving folds it after 300, a tap opens and folds it on a touch screen, Escape folds it, and an open card is not moved by a redraw.</p>
 <p>The folded card hides the files of a card, so these existing browser tests open the card before they look at the files: <code>test_each_file_is_a_tile_of_its_own_look</code>, <code>test_each_tile_opens_the_file_on_the_disk</code>, <code>test_the_bar_has_a_stretch_for_each_state</code>, <code>test_what_has_no_mark_is_not_shown_as_undone</code>, <code>test_a_running_session_shows_its_figures_and_its_feature</code>, and <code>test_a_row_shows_what_the_status_line_shows</code>. The cases of the <a href="../test-plan/analytics-dashboard-test-plan-live-sessions.html">live sessions test plan</a> that run them go back to <code>not run</code> in the same pull request and are run again.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DF">IMPL-DF</a>, <a class="id-ref" href="#IMPL-DG">IMPL-DG</a></p>
