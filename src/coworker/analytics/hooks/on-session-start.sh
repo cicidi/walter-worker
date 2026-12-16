@@ -41,6 +41,12 @@
 # ~/.coworker/coworker.yaml with coworker options sync, which also gives the
 # first-session message once per machine. Messages for the user go in
 # systemMessage, one per line; additionalContext goes to the model.
+#
+# Everything for the model, and the tracker and handoff lookups, are only for
+# projects in the coworker catalog and their worktrees, or a folder that holds a
+# checkout of one (feature_gate.catalogued, install-and-uninstall DSGN-L). In any
+# other folder the session is recorded and the user messages are shown, and the
+# model is told nothing: walter-worker must not change how Claude works there.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
@@ -79,8 +85,8 @@ fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
-RAW="$raw" SID="$SESSION_ID" python3 -c '
-import glob, json, os, re, subprocess, time
+RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" python3 -c '
+import glob, json, os, re, subprocess, sys, time
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 # systemMessage is shown to the user, not to the model; each message is one line of it.
 def tell_user(text):
@@ -140,8 +146,8 @@ elif held:
         f"Session {sid}. {cwd} is not a project: it is a folder that holds "
         f"the checkouts {shown}. Do not ask to create a feature for it. "
         "Each checkout has its own CLAUDE.md, CLAUDE.local.md and feature: "
-        "read them before working in it. Editing a file in a checkout that "
-        "has no feature is refused, and the refusal says what to do."
+        "read them before working in it. Editing a file in a checkout of a "
+        "catalog project that has no feature is refused, and the refusal says what to do."
     )
 else:
     msg = (
@@ -160,11 +166,17 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
+try:
+    sys.path.insert(0, os.environ["HOOKS"])
+    from feature_gate import catalogued
+    opted = catalogued(project) or any(catalogued(h) for h in held)
+except Exception:  # an error tells the model nothing, as outside the catalog
+    opted = False
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
 # PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
-if name:
+if name and opted:
     # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
     try:
         where = subprocess.run(["coworker", "tracker", "resolve", "--project", project],
@@ -305,6 +317,7 @@ if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists
             "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
                 name, saved, "\n".join(picked))
         )
-out["hookSpecificOutput"]["additionalContext"] = msg
+if opted:
+    out["hookSpecificOutput"]["additionalContext"] = msg
 print(json.dumps(out))
 '
