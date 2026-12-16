@@ -116,16 +116,19 @@ Where tracker items go is decided in this order (ARD-G, PRD-I):
 | Condition | Where items go |
 |---|---|
 | The project's `CLAUDE.local.md` has its own `tracker:` line | where that line says, as today |
+| Else `~/.claude/CLAUDE.md` has a `tracker:` line | where that line says, as today (the owner's existing machines name their tracker there) |
 | `tracker_repo` is set, the repository is private, and `gh` is logged in | GitHub issues in that repository |
 | `tracker_repo` is set but the repository is public, or its visibility cannot be read | the local folder; the user is told that a public repository is refused |
 | `tracker_repo` is set but `gh` is not logged in | the local folder for this session; the user is told, and the items stay local |
 | `tracker_repo` is empty | the local folder |
 
-**GitHub.** Every item a machine creates carries the label `host:<machine name>`, created when missing, and queries filter by both `feature:<f>` and that label. Each machine therefore has its own main issue for a feature. The visibility check result is kept in `~/.coworker/` for a day, so a session start does not always wait on the network.
+A `tracker:` line takes `github` (the checkout's own repository, from `gh repo view`), `github:<owner>/<repo>`, `jira` or `local`. `coworker tracker resolve [--project <dir>]` prints the decision as one JSON object, `{"kind", "repo", "path", "host_label", "source", "message"}`, for the skills; `source` is `project`, `global-claude-md`, `option` or `default`. When the answer is local by default, no `gh` command runs. The SessionStart hook shows `message` to the user through `systemMessage`.
+
+**GitHub.** Every item a machine creates carries the label `host:<machine name>`, created when missing, and queries filter by both `feature:<f>` and that label. Each machine therefore has its own main issue for a feature. Issues that carry no `host:` label at all, made before this feature, are still found by every machine, so existing planning maps keep working; issues with another machine's `host:` label are not. A private result of the visibility check is kept in `~/.coworker/tracker-visibility.json` for a day, so a session start does not always wait on the network; a public or unreadable result is asked again next time, so a repository made private is used at once. A handoff hook checks the visibility of a repository named by a `tracker:` line too and writes nothing to one that is not private, as before.
 
 **Machine name.** It is stored in `~/.coworker/machine.yaml` with a random machine id. The name defaults to `scutil --get LocalHostName` on macOS and to the hostname on Linux, and the user may change it. A stored name stays the same when the network changes the Mac's hostname (review finding R20).
 
-**Local folder.** `~/.coworker/tracker/<feature>/` holds `map.md` (the feature's planning map) and one `issues/NN-<slug>.md` file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository's `.scratch/` folder to this one place; the-super-lab's wayfinder and spec-ticket change to match (IMPL-J). spec-ticket's local tickets keep their own file names (`_feature.md`, `IMPL-X-<slug>.md`) in the same `issues/` folder, because the file name is how spec-ticket finds a ticket.
+**Local folder.** `~/.coworker/tracker/<feature>/` holds `map.md` (the feature's planning map) and one `issues/NN-<slug>.md` file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository's `.scratch/` folder to this one place; the-super-lab's wayfinder and spec-ticket change to match (IMPL-J). A handoff is appended to `map.md` as a `## Handoff` block, as it would be commented on the map issue, and `coworker handoff show` reads the last one from there. With a local tracker the handoff code runs no `gh` command at all, so it does not look up open pull requests either. spec-ticket's local tickets keep their own file names (`_feature.md`, `IMPL-X-<slug>.md`) in the same `issues/` folder, because the file name is how spec-ticket finds a ticket.
 
 ### DSGN-F CLAUDE.md files
 
