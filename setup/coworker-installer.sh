@@ -32,7 +32,7 @@ for place in "$HOME/.local/bin/uv" "$HOME/.cargo/bin/uv" /opt/homebrew/bin/uv; d
   [ -z "$uv" ] && [ -x "$place" ] && uv=$place
 done
 if [ -z "$uv" ]; then
-  echo '{"status": "no-uv", "message": "walter-worker needs uv to build coworker. Install it with: curl -LsSf https://astral.sh/uv/install.sh | sh - then start a new session."}'
+  echo '{"status": "no-uv", "message": "walter-worker needs uv to build coworker. Install uv with `curl -LsSf https://astral.sh/uv/install.sh | sh`, then start a new session."}'
   exit 1
 fi
 

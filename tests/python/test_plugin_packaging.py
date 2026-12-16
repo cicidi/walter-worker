@@ -32,17 +32,19 @@ def _commands():
                 yield event, group.get("matcher", ""), hook
 
 
-def _install_sh_hooks():
-    """(event, command, matcher, timeout) of every hook setup/install.sh registers."""
-    text = (REPO / "setup" / "install.sh").read_text()
-    found = []
-    for m in re.finditer(r"_merge_hook\('(\w+)',\s*'([^']+)'(.*?)\)\n", text, re.S):
-        event, command, rest = m.groups()
-        matcher = re.search(r"matcher='([^']*)'", rest)
-        timeout = re.search(r"timeout=(\d+)", rest)
-        found.append((event, command, matcher.group(1) if matcher else "",
-                      int(timeout.group(1)) if timeout else None))
-    return found
+#: (event, command, matcher, timeout) of every hook the old setup/install.sh registered,
+#: frozen when IMPL-K deleted it: the plugin must still do all of their work.
+OLD_INSTALL_HOOKS = [
+    ("UserPromptSubmit", "$HOME/.coworker/analytics/hooks/on-user-prompt.sh", "", None),
+    ("UserPromptSubmit", "python3 $HOME/.coworker/analytics/hooks/on-correction.py", "", None),
+    ("PreToolUse", "$HOME/.coworker/analytics/hooks/on-pre-tool.sh", "", None),
+    ("PostToolUse", "$HOME/.coworker/analytics/hooks/on-post-tool.sh", "", None),
+    ("Stop", "$HOME/.coworker/analytics/hooks/on-stop.sh", "", None),
+    ("SessionEnd", "$HOME/.coworker/analytics/hooks/on-session-end.sh", "", None),
+    ("SessionStart", "$HOME/.coworker/analytics/hooks/on-session-start.sh", "", None),
+    ("Notification", "$HOME/.coworker/analytics/hooks/on-notification.sh",
+     "idle_prompt|permission_prompt|elicitation_dialog|elicitation_url_dialog|agent_needs_input", 10),
+]
 
 
 def _plugin_paths(command: str) -> list[Path]:
@@ -53,9 +55,7 @@ def _plugin_paths(command: str) -> list[Path]:
 
 
 def test_every_hook_install_sh_registered_is_in_the_plugin():
-    old = _install_sh_hooks()
-    assert len(old) == 8, old  # the parser must still see install.sh's list
-    for event, command, matcher, timeout in old:
+    for event, command, matcher, timeout in OLD_INSTALL_HOOKS:
         script = command.split("/")[-1]
         if script == "on-session-start.sh":
             # Runs inside hooks/session-start.sh, after the installer.

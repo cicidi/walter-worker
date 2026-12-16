@@ -19,49 +19,69 @@
 
 ## Install
 
+**Prerequisite:** [uv](https://docs.astral.sh/uv/). walter-worker uses it to build its
+`coworker` command under `~/.coworker/` on the first session start.
+
 ```bash
-git clone https://github.com/cicidi/walter-worker.git ~/walter-worker
-cd ~/walter-worker
-pipx install ".[memory]"      # [memory] pulls the vector-memory dependencies
-bash setup/install.sh --global
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-Without the `[memory]` extra the CLI installs and `/dashboard`, `/project`,
-`/feature` and `/status` work, but `/memory` and `/knowledge` fail at import
-with `No module named 'openai'`.
+### Claude Code
 
-`setup/install.sh` edits your global AI-tool configuration: it merges hooks into
-`~/.claude/settings.json`, writes `~/.claude/CLAUDE.md`, and installs skills
-under `~/.claude/`, `~/.config/opencode/` and `~/.cursor/`. It only rewrites the
-regions it manages between its own markers, and `bash setup/uninstall.sh`
-reverses it.
+| Step | Command |
+|---|---|
+| Install | `claude plugin marketplace add cicidi/walter-worker` then `claude plugin install walter-worker@walter-worker` |
+| Update | `claude plugin update walter-worker@walter-worker`, then start a new session |
+| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` |
 
-OpenCode support is off by default: nothing is written under `~/.config/opencode/`
-or `~/.opencode/`, `coworker sync` skips it, and OpenCode sessions are not
-imported. Turn it on in `~/.coworker/coworker.yaml`, then re-run the installer:
+Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it.
+The owner's personal skills are a separate plugin:
+`claude plugin install the-super-lab-personal@walter-worker`.
 
-```yaml
-opencode:
-  enabled: true
+Two options, set with `/plugin configure walter-worker@walter-worker` in a session:
+
+| Option | Meaning |
+|---|---|
+| `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.coworker/tracker/` |
+| `cloud_llm` | `off` (default), `deepseek`, `gemini` or `zai`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
+
+### OpenCode and Cursor
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
+sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh update
+sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall
 ```
+
+`install` takes `--tracker-repo OWNER/REPO`, `--cloud-llm VALUE` and `--personal`.
+A skill name you already have is skipped, never replaced.
+
+### What it leaves alone
+
+walter-worker never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
+its hooks come with the plugin, and its own data lives in `~/.coworker/`. The SDD
+steering (refusing an edit in a checkout with no feature, feature context at session
+start) acts only in projects of the coworker catalog (`coworker project add`). To have
+it in every git checkout, add the line `sdd_scope: all` to `~/.coworker/coworker.yaml`.
+
+Uninstalling keeps `~/.coworker/` (sessions, memory, settings). `coworker purge` deletes
+it after the plugins are gone; issues in a GitHub tracker stay there.
+
+**Moving from the old `setup/install.sh`:** while that install is on the machine, the
+plugin stays off and every new session says how to remove it (`bash setup/uninstall.sh`
+from the plugin's folder; the message gives the full path).
 
 ### Configure memory
 
 `/memory`, `/knowledge` and the session summaries ask Claude Haiku through the
 `claude` command (`claude -p --model haiku`), on your own Claude login: no key
-needed. When `claude` is missing or fails, they fall back to a key, if set:
+needed. A cloud model is used only when `cloud_llm` names one, and then only with
+its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
+`GEMINI_API_KEY`). When no allowed model answers, the job waits in
+`~/.coworker/llm-queue/` and runs again at a later session end
+(`coworker llm-queue retry`).
 
-```bash
-export DEEPSEEK_API_KEY=...     # first backup
-# then: GEMINI_API_KEY (not used for session summaries)
-```
-
-With neither, they stop with `No LLM provider configured`.
-
-Put it in `~/.coworker/.env` to make it persistent. Memory search also uses
-[graphify](https://github.com/cicidi/graphify) for scoring when present; it has
-no PyPI distribution, is optional, and search falls back to a simpler ranking
-without it.
+Memory needs no server. To run the Qdrant server instead: `coworker memory qdrant-steps`.
 
 ## Usage
 

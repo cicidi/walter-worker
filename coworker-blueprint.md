@@ -215,10 +215,12 @@ walter-worker/
 │   └── spec/
 │       └── 2026-07-01-claude-md-design.md           # Design spec
 │       └── 2026-07-01-claude-md-best-practices-paper.md  # Research paper
+├── .claude-plugin/        # Claude Code plugin + marketplace (install-and-uninstall)
+├── hooks/                 # hooks.json + session-start.sh (builds coworker, then the hooks)
 ├── setup/
-│   ├── install.sh         # Global CLAUDE.md + skills + analytics hooks
-│   ├── update.sh          # Pull + re-install
-│   └── uninstall.sh
+│   ├── coworker-installer.sh  # Builds ~/.coworker/bin/coworker with uv
+│   ├── opencode-cursor.sh     # Install / update / uninstall for OpenCode and Cursor
+│   └── uninstall.sh           # Removes the old setup/install.sh install
 └── tests/python/          # 86 tests (templates, semantic merge, models, CLI, injection)
 ```
 

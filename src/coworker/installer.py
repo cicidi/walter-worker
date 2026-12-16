@@ -79,8 +79,8 @@ class Result:
 
 
 def no_uv_message() -> str:
-    return ("walter-worker needs uv to build coworker. Install it with: "
-            f"{UV_INSTALL_COMMAND} - then start a new session.")
+    return ("walter-worker needs uv to build coworker. Install uv with "
+            f"`{UV_INSTALL_COMMAND}`, then start a new session.")
 
 
 def find_uv(home: Path) -> str | None:

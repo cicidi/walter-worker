@@ -112,7 +112,7 @@ def extract_and_store(
                 user_id="default",
                 agent_id="walter-worker",
                 run_id=session_id,
-                infer=False,  # the lesson is already written; mem0's own model would send it to DeepSeek
+                infer=False,  # the lesson is already written; mem0's own model would send it to a cloud LLM
                 metadata={
                     "type": lesson.get("type", "lesson"),
                     "project": project,

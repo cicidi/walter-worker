@@ -1,13 +1,9 @@
-"""Top-level test config: import paths + the hermetic install fixture.
+"""Top-level test config: import paths and hermetic fixtures.
 
-Every test that needs an "installed" coworker uses `installed_home`, which runs
-setup/install.sh against a throwaway HOME (never touches the network). No test
-may read the developer's real ~/.claude or ~/.coworker.
+No test may read the developer's real ~/.claude or ~/.coworker.
 """
 from __future__ import annotations
 
-import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -27,45 +23,6 @@ def _test_client_is_local():
     from coworker.dashboard import app
 
     app.LOCAL_HOSTS.add("testserver")
-
-
-@pytest.fixture(scope="session")
-def installed_home(tmp_path_factory) -> Path:
-    """Run setup/install.sh --global into a throwaway HOME.
-
-    Seeds a minimal the-super-lab source under the temp HOME so the skill
-    deployment path runs offline: the directory is deliberately not a git
-    repo, so install.sh skips its pull. Yields the temp HOME.
-    """
-    home = tmp_path_factory.mktemp("home")
-
-    # One skill carries a sibling file, to prove sibling files travel.
-    source = home / "project" / "the-super-lab" / "skills"
-    for skill, sibling in (("alpha-skill", "REFERENCE.md"), ("beta-skill", None)):
-        d = source / skill
-        d.mkdir(parents=True)
-        (d / "SKILL.md").write_text(
-            f"---\nname: {skill}\ndescription: |\n  Use when testing.\n---\n"
-            f"\n# {skill}\n",
-            encoding="utf-8",
-        )
-        if sibling:
-            (d / sibling).write_text("sibling content\n", encoding="utf-8")
-
-    # The OpenCode tests below need it on; it is off by default.
-    (home / ".coworker").mkdir()
-    (home / ".coworker" / "coworker.yaml").write_text("opencode:\n  enabled: true\n", encoding="utf-8")
-
-    env = {**os.environ, "HOME": str(home)}
-    # install.sh reads mode/skill-selection interactively; pipe '1' on stdin.
-    proc = subprocess.run(
-        ["bash", str(_REPO_ROOT / "setup" / "install.sh"), "--global"],
-        input="1\n", text=True, env=env, cwd=str(_REPO_ROOT),
-        capture_output=True, timeout=90,
-    )
-    # install.sh should succeed; surface stderr if it didn't.
-    assert proc.returncode == 0, f"install.sh failed:\n{proc.stderr}"
-    yield home
 
 
 @pytest.fixture(autouse=True)

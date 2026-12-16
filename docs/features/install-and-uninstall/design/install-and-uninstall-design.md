@@ -145,7 +145,7 @@ The global rules template stays in the repository as a reference file that a use
 
 | Action | The one step | What happens |
 |---|---|---|
-| Install | `claude plugin install walter-worker --marketplace cicidi/walter-worker`, or `/plugin install` in a session | `walter-worker` and `the-super-lab` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
+| Install | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker`, or `/plugin install` in a session | `walter-worker` and `the-super-lab` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
 | Update | none with automatic updates on, otherwise `claude plugin update walter-worker@walter-worker` | the next fresh session rebuilds `coworker` when its build key changed and restarts the dashboard service |
 | Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, the `the-super-lab` dependency and the plugin's data folder; `~/.coworker/` stays |
 

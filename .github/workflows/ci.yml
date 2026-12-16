@@ -78,7 +78,7 @@ jobs:
       - uses: ludeeus/action-shellcheck@master
         with:
           severity: warning
-          additional_files: "setup/install.sh setup/update.sh setup/uninstall.sh"
+          additional_files: "setup/uninstall.sh"
 
   bats:
     strategy:
@@ -88,10 +88,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      # tests/setup/*.bats are the only coverage of install.sh's install modes,
-      # CLAUDE.md handling and skill selection. Nothing ran them - pytest does
-      # not collect .bats - so nine of the sixteen had been failing on stale
-      # assertions with no sign of it anywhere.
+      # tests/setup/*.bats cover uninstall.sh (the old install's remover).
+      # pytest does not collect .bats, so nothing else runs them.
       #
       # tests/hooks/*.bats cover the hooks the same way. That directory did not
       # exist, and the hooks had no test at all, which is how a GNU-only sed -i
