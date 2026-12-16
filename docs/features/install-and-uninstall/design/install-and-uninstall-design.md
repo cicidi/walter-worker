@@ -50,21 +50,21 @@ The `walter-worker` plugin also holds the hooks, the option schema and the sessi
 | Path | Holds |
 |---|---|
 | `~/.coworker/tools/<build>/` | one built environment of `coworker`, named by its build key |
-| `~/.coworker/bin/coworker`, `~/.coworker/bin/python` | links to the program and the Python of the current build |
+| `~/.coworker/bin/coworker`, `~/.coworker/bin/python` | links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build's Python, because a link straight to a virtual environment's Python starts it outside that environment |
 | `~/.coworker/python/`, `~/.coworker/cache/uv/` | the Python that uv downloads and uv's download cache (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`) |
 | `~/.coworker/build.json` | the current build key, the source it was built from, and the walter-worker commit when known |
 | `~/.local/bin/coworker` | a link to `~/.coworker/bin/coworker`, so terminals, cron and opencode find it (ARD-R) |
 
-**Build key.** The build key is a hash of `pyproject.toml` and the `src/` tree. A commit that changes only documents or tests does not cause a rebuild.
+**Build key.** The build key is a hash of `pyproject.toml` and the `src/` tree (without `__pycache__`, `*.pyc` and `*.egg-info`). A commit that changes only documents or tests does not cause a rebuild.
 
-**Who installs it.** One installer program in the walter-worker repository does every build. The `walter-worker` plugin runs it at session start, and the opencode/cursor script runs it on `install` and `update`. It installs when `~/.coworker/bin/coworker` is missing and rebuilds when the build key differs, with these rules:
+**Who installs it.** One installer program in the walter-worker repository does every build: `setup/coworker-installer.sh` finds uv and runs `src/coworker/installer.py` (standard library only) with a Python 3.11 or later from uv; the top of that file defines its calls and its output. The `walter-worker` plugin runs it at session start, and the opencode/cursor script runs it on `install` and `update`. It installs when `~/.coworker/bin/coworker` is missing and rebuilds when the build key differs, with these rules:
 
 - It takes a file lock (`~/.coworker/install.lock`) and checks the build key again after taking it, so two sessions that start together build once.
 - It builds into a new `tools/<build>/` folder and switches the links only after the build succeeds; on failure the old build keeps working, and nothing is written to `build.json`.
 - It keeps the previous build until the next successful build, so running hooks and the dashboard never lose their files.
 - The plugin side runs only when a session starts fresh (the `startup` case of SessionStart), not on resume, clear or compact. It builds from the plugin version Claude Code currently has installed, read from `~/.claude/plugins/installed_plugins.json`, and not from the session's own copy. An old session therefore cannot put an old build back.
-- The script side rebuilds on `update` only when the fetched commit is newer than the one in `build.json` (`git merge-base --is-ancestor`).
-- A development install, made with `coworker self-install --editable <checkout>`, is marked in `build.json`; the plugin then never rebuilds over it (review finding R16).
+- The script side rebuilds on `update` only when the build key changed and the fetched commit is not older than the one in `build.json` (`git merge-base --is-ancestor`; when git cannot tell, it rebuilds). The plugin side applies the same check when a git checkout holds both commits, so a plugin version older than a build the script made does not replace it.
+- A development install, made with `coworker self-install --editable <checkout>`, is marked in `build.json`; neither the plugin nor the script then rebuilds over it (review finding R16). `coworker self-install <checkout>` without `--editable` makes a normal build, which ends the development install.
 
 **How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement.
 
@@ -74,7 +74,7 @@ The `walter-worker` plugin also holds the hooks, the option schema and the sessi
 
 **Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5).
 
-**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it (ARD-R).
+**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is pointed at `~/.coworker/bin/coworker`.
 
 ### DSGN-C Options and messages
 
@@ -271,5 +271,6 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |
 | 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
