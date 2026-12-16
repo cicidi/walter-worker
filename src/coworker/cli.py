@@ -34,6 +34,7 @@ from .cli_check import register_check
 from .cli_options import register_options
 from .cli_self_install import register_self_install
 from .cli_tracker import register_tracker
+from .cli_service import register_service
 
 console = Console()
 
@@ -1541,3 +1542,4 @@ register_check(main)
 register_options(main)
 register_self_install(main)
 register_tracker(main)
+register_service(main)

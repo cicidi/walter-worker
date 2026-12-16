@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import os
+import plistlib
 import re
 import sqlite3
 import subprocess
@@ -44,9 +45,19 @@ def status_dir(home: Path) -> Path:
 
 
 def dashboard_port(home: Path) -> int | None:
-    """The port in the dashboard unit, or None when there is no unit."""
-    unit = home / ".config" / "systemd" / "user" / "coworker-dashboard.service"
-    if not unit.is_file():
+    """The port in the dashboard service, or None when there is none.
+
+    The service of `coworker service install` comes first, then the old hand-made unit.
+    """
+    from . import service
+    plist = service.launchd_dir(home) / f"{service.LD_DASHBOARD}.plist"
+    if plist.is_file():
+        args = plistlib.loads(plist.read_bytes()).get("ProgramArguments", [])
+        return int(args[args.index("--port") + 1]) if "--port" in args[:-1] else 8099
+    units = service.systemd_dir(home)
+    unit = next((u for u in (units / service.SD_DASHBOARD, units / service.HANDMADE_UNIT)
+                 if u.is_file()), None)
+    if unit is None:
         return None
     port = 8099
     files = [unit, *sorted(Path(str(unit) + ".d").glob("*.conf"))]

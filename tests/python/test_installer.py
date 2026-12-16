@@ -32,7 +32,7 @@ if [ -n "${FAKE_UV_FAIL:-}" ]; then echo "error: network unreachable"; exit 2; f
 for last in "$@"; do :; done
 venv="$UV_TOOL_DIR/walter-worker/bin"
 mkdir -p "$venv" "$UV_TOOL_BIN_DIR"
-printf '#!/bin/sh\necho "coworker from %s"\n' "${last#*@ }" > "$venv/coworker"
+printf '#!/bin/sh\n[ -n "$FAKE_COWORKER_LOG" ] && echo "$*" >> "$FAKE_COWORKER_LOG"\n[ -n "$FAKE_COWORKER_FAIL" ] && exit 3\necho "coworker from %s"\n' "${last#*@ }" > "$venv/coworker"
 chmod +x "$venv/coworker"
 ln -s "$FAKE_PYTHON" "$venv/python"
 ln -s "$venv/coworker" "$UV_TOOL_BIN_DIR/coworker"
@@ -73,7 +73,8 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_UV_LOG", str(log))
     monkeypatch.setenv("FAKE_PYTHON", sys.executable)
     monkeypatch.setenv("COWORKER_UV", str(uv))
-    for name in ("CLAUDE_CONFIG_DIR", "FAKE_UV_FAIL", "FAKE_UV_SLEEP"):
+    monkeypatch.setenv("FAKE_COWORKER_LOG", str(tmp_path / "coworker-calls.log"))
+    for name in ("CLAUDE_CONFIG_DIR", "FAKE_UV_FAIL", "FAKE_UV_SLEEP", "FAKE_COWORKER_FAIL"):
         monkeypatch.delenv(name, raising=False)
 
     class Env:
@@ -399,6 +400,34 @@ def test_find_uv_looks_in_local_and_cargo_bin(env, monkeypatch):
     cargo.parent.mkdir(parents=True)
     shutil.copy(env.uv, cargo)
     assert installer.find_uv(env.home) == str(cargo)
+
+
+# ── services after a rebuild (DSGN-G) ───────────────────────────────────────
+
+def coworker_calls(e) -> list[str]:
+    f = e.tmp / "coworker-calls.log"
+    return f.read_text().splitlines() if f.exists() else []
+
+
+def test_a_build_restarts_the_services_and_no_build_does_not(env):
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    assert startup(env, self_root=env.tmp).status == "built"
+    assert coworker_calls(env) == ["service restart"]
+    assert startup(env, self_root=env.tmp).status == "unchanged"
+    assert coworker_calls(env) == ["service restart"]
+
+
+def test_a_failing_restart_never_fails_the_build(env, monkeypatch):
+    monkeypatch.setenv("FAKE_COWORKER_FAIL", "1")
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    res = startup(env, self_root=env.tmp)
+    assert res.status == "built" and res.code == 0 and res.line() == '{"status": "built"}'
+    assert coworker_calls(env) == ["service restart"]
+
+
+def test_restart_without_coworker_does_nothing(tmp_path):
+    (tmp_path / ".coworker").mkdir()
+    installer.restart_services(tmp_path)
 
 
 # ── the sh entry ─────────────────────────────────────────────────────────────
