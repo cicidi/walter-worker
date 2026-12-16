@@ -9,10 +9,10 @@ from pathlib import Path
 HOOK = Path(__file__).resolve().parents[2] / "src" / "coworker" / "analytics" / "hooks" / "on-correction.py"
 
 
-def _run(prompt: str, tmp_path) -> str | None:
+def _call(prompt: str, tmp_path, cwd=None):
     home = tmp_path / "home"
-    home.mkdir(parents=True)
-    payload = json.dumps({"prompt": prompt})  # hook payloads are flat
+    home.mkdir(parents=True, exist_ok=True)
+    payload = json.dumps({"prompt": prompt, **({"cwd": str(cwd)} if cwd else {})})  # hook payloads are flat
     env = {"HOME": str(home), "PATH": os.environ.get("PATH", "/usr/bin"),
            "PYTHONPATH": str(Path(__file__).resolve().parents[2] / "src")}
     r = subprocess.run(
@@ -21,7 +21,12 @@ def _run(prompt: str, tmp_path) -> str | None:
         cwd=str(tmp_path),
     )
     assert r.returncode == 0, r.stderr
-    td = home / ".coworker" / "analytics" / "traces"
+    return r
+
+
+def _run(prompt: str, tmp_path) -> str | None:
+    _call(prompt, tmp_path)
+    td = tmp_path / "home" / ".coworker" / "analytics" / "traces"
     traces = list(td.glob("correction-*.md")) if td.is_dir() else []
     return traces[0].read_text() if traces else None
 
@@ -42,3 +47,16 @@ def test_slash_command_skipped(tmp_path):
 
 def test_normal_prompt_no_trace(tmp_path):
     assert _run("please add a login page", tmp_path) is None
+
+
+def test_the_model_hears_of_the_trace_only_in_a_catalog_project(tmp_path):
+    """install-and-uninstall DSGN-L: what this hook prints goes to the model."""
+    home = tmp_path / "home"
+    ours, theirs = home / "project" / "ours", home / "project" / "theirs"
+    ours.mkdir(parents=True)
+    theirs.mkdir(parents=True)
+    (home / ".coworker").mkdir()
+    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: ours\n  local_path: {ours}\n")
+    assert _call("no, that's wrong", tmp_path, cwd=theirs).stdout == ""
+    assert "correction trace written" in _call("you should have asked", tmp_path, cwd=ours).stdout
+    assert len(list((home / ".coworker" / "analytics" / "traces").glob("correction-*.md"))) >= 1

@@ -7,6 +7,11 @@ editing tools and for shell commands that commit.
 What counts is the checkout of the file, not the folder the session started in:
 sessions start in folders that hold many checkouts, and move between worktrees.
 
+Only projects the user put in the coworker catalog (~/.coworker/project.yaml) are
+checked, and the worktrees of their repos (install-and-uninstall DSGN-L). In any
+other folder the hook does nothing: installing walter-worker must not change how
+Claude Code works in a project the user never gave it.
+
 Each call let through is logged in the session's edits.jsonl. The log says which
 features the session worked on and when it last changed something; the automatic
 handoff (coworker/handoff.py) and the choice of a feature for a new worktree
@@ -80,6 +85,27 @@ def registered(path):
         return ""
     tops = [os.path.realpath(os.path.expanduser(p.strip("\"'"))) for p in paths]
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
+
+
+def everywhere():
+    """Whether `sdd_scope: all` in ~/.coworker/coworker.yaml asks for SDD steering in every git checkout."""
+    try:
+        with open(os.path.join(HOME, ".coworker", "coworker.yaml"), encoding="utf-8") as f:
+            return bool(re.search(r"(?m)^sdd_scope:\s*[\"']?all[\"']?\s*(?:#.*)?$", f.read()))
+    except OSError:
+        return False
+
+
+def catalogued(path):
+    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one.
+
+    With `sdd_scope: all` every git checkout counts, as before DSGN-L.
+    """
+    path = os.path.realpath(path)
+    root = checkout_of(path)
+    if root and everywhere():
+        return True
+    return bool(registered(path) or (root and registered(repo_of(root))))
 
 
 def exempt(path):
@@ -168,7 +194,7 @@ def main():
     if not target or exempt(target):
         return
     root = checkout_of(target) or registered(target)
-    if not root:
+    if not root or not catalogued(target):
         return
     sid = payload.get("session_id") or ""
     folder = os.path.join(SESSIONS, sid) if sid else ""

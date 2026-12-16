@@ -1,4 +1,8 @@
-"""The gate that refuses an edit in a checkout with no feature (SDD ARD-DB), run as the hook runs it."""
+"""The gate that refuses an edit in a checkout with no feature (SDD ARD-DB), run as the hook runs it.
+
+It acts only in catalog projects and their worktrees (install-and-uninstall DSGN-L): the box puts
+the repo in the catalog, and the tests of other folders leave theirs out.
+"""
 import json
 import os
 import subprocess
@@ -19,6 +23,8 @@ def box(tmp_path):
     git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
     subprocess.run([*git, "init", "-q"], check=True)
     subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    (home / ".coworker").mkdir()
+    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
     tools = tmp_path / "bin"
     tools.mkdir()
     # `feature activate F -p DIR` writes the block; `handoff show` prints a line.
@@ -95,8 +101,8 @@ def test_a_commit_is_checked_where_it_runs(box, command):
 def test_a_catalog_project_that_is_no_repo_is_checked(box):
     photos = box.home / "project" / "photos"
     photos.mkdir()
-    (box.home / ".coworker").mkdir()
-    (box.home / ".coworker/project.yaml").write_text(f"projects:\n- name: photos\n  local_path: {photos}\n")
+    with open(box.home / ".coworker/project.yaml", "a") as f:
+        f.write(f"- name: photos\n  local_path: {photos}\n")
     assert denied(box.call("Write", file_path=photos / "sub/a.md"))
 
 
@@ -111,6 +117,48 @@ def test_a_new_worktree_takes_the_feature_the_session_used_in_that_repo(box):
     assert "FEATURE:pay" in (tree / "CLAUDE.local.md").read_text()
     (tree / "CLAUDE.local.md").unlink()
     assert denied(box.call("Edit", session="other", file_path=tree / "a.py")), "another session knows nothing"
+
+
+def test_a_repo_outside_the_catalog_is_left_alone(box):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    assert box.call("Write", file_path=other / "a.py") == {}
+    assert box.call("Bash", command="git commit -m x", cwd=other) == {}
+    assert not (box.home / ".coworker/analytics/sessions/s1/edits.jsonl").exists(), "nothing is logged"
+    assert not (other / "CLAUDE.local.md").exists()
+
+
+def test_a_repo_in_the_catalog_without_a_feature_is_refused(box):
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+def test_a_worktree_outside_the_catalog_counts_as_its_repo(box):
+    tree = box.home / "work" / "elsewhere"
+    subprocess.run(["git", "-C", str(box.repo), "worktree", "add", "-q", str(tree)], check=True)
+    assert denied(box.call("Edit", file_path=tree / "a.py"))
+
+
+@pytest.mark.parametrize("line", ["sdd_scope: all\n", "sdd_scope: 'all'  # every repo\n"])
+def test_sdd_scope_all_steers_every_checkout(box, line):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (box.home / ".coworker/coworker.yaml").write_text("options:\n  cloud_llm: off\n" + line)
+    assert denied(box.call("Write", file_path=other / "a.py"))
+
+
+def test_sdd_scope_other_values_keep_the_catalog(box):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (box.home / ".coworker/coworker.yaml").write_text("sdd_scope: catalog\n")
+    assert box.call("Write", file_path=other / "a.py") == {}
+
+
+def test_no_catalog_means_no_refusal(box):
+    (box.home / ".coworker/project.yaml").unlink()
+    assert box.call("Edit", file_path=box.repo / "a.py") == {}
 
 
 def test_a_subagent_is_told_to_report_not_to_ask(box):

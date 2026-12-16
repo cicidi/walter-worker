@@ -1,6 +1,7 @@
 #!/usr/bin/env bats
 
-# on-pre-tool.sh — records the call, and refuses an edit in a checkout with no feature.
+# on-pre-tool.sh — records the call, and refuses an edit in a checkout with no feature
+# when the project is in the coworker catalog (install-and-uninstall DSGN-L).
 
 setup() {
   TEST_TMP="$(mktemp -d)"
@@ -12,6 +13,7 @@ setup() {
   mkdir -p "$HOME/.coworker/bin"
   printf '#!/bin/sh\nexit 0\n' > "$HOME/.coworker/bin/coworker"
   chmod +x "$HOME/.coworker/bin/coworker"
+  printf 'projects:\n- name: demo\n  local_path: %s\n' "$PROJ" > "$HOME/.coworker/project.yaml"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-pre-tool.sh"
 }
 
@@ -39,6 +41,15 @@ _call() {
   [ "$status" -eq 0 ] && [ -z "$output" ]
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls\"}}"
   [ "$status" -eq 0 ] && [ -z "$output" ]
+}
+
+@test "an edit in a repo outside the catalog prints nothing and is still recorded" {
+  other="$HOME/project/theirs"
+  mkdir -p "$other" && git -C "$other" init -q
+  _call "{\"session_id\":\"s1\",\"cwd\":\"$other\",\"tool_name\":\"Edit\",\"tool_input\":{\"file_path\":\"$other/a.py\"}}"
+  [ "$status" -eq 0 ] && [ -z "$output" ]
+  grep -q '"tool": "Edit"' "$HOME/.coworker/analytics/sessions/s1/tools.jsonl"
+  [ ! -e "$other/CLAUDE.local.md" ]
 }
 
 @test "with no coworker built and none on the PATH, does nothing" {

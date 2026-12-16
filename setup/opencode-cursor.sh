@@ -69,6 +69,8 @@ elif cmd in ("plugin-add", "plugin-remove"):
     if os.path.exists(config):
         with open(config) as f:
             cfg = json.load(f)
+    # Only this entry changes; a file that already says the same is not rewritten (DSGN-L).
+    before = list(cfg.get("plugin", []))
     plugins = cfg.setdefault("plugin", [])
     if cmd == "plugin-add":
         # An entry an earlier checkout left points at a folder that is gone; other plugins stay.
@@ -80,8 +82,12 @@ elif cmd in ("plugin-add", "plugin-remove"):
         if plugin not in plugins:
             sys.exit(0)
         plugins.remove(plugin)
+        if not plugins:
+            del cfg["plugin"]
+    if "plugin" in cfg and plugins == before:
+        sys.exit(0)
     with open(config, "w") as f:
-        json.dump(cfg, f, indent=2)
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
 '
 
 py() {

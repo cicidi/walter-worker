@@ -307,11 +307,26 @@ def test_tst_t_real_file_at_local_bin_is_left_with_message(env):
     assert os.readlink(real) == str(env.cw / "bin" / "coworker")
 
 
-def test_stale_link_at_local_bin_is_repointed(env):
+def test_a_link_elsewhere_at_local_bin_is_left_with_message(env):
+    """DSGN-L: a link the user made, or another install made, is not ours to move."""
     link = env.home / ".local" / "bin" / "coworker"
     link.parent.mkdir(parents=True)
     link.symlink_to("/old/pipx/coworker")
-    installer.run("script", env.home, source=make_source(env.tmp / "src"))
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    res = startup(env, self_root=env.tmp)
+    assert os.readlink(link) == "/old/pipx/coworker"
+    assert f"rm {link}" in res.message and "/old/pipx/coworker" in res.message
+    link.unlink()
+    assert startup(env, self_root=env.tmp).line() is None
+    assert os.readlink(link) == str(env.cw / "bin" / "coworker")
+
+
+def test_our_link_at_local_bin_is_kept_without_a_message(env):
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    link = env.home / ".local" / "bin" / "coworker"
+    assert os.readlink(link) == str(env.cw / "bin" / "coworker")
+    assert installer.ensure_local_link(env.home) is None
     assert os.readlink(link) == str(env.cw / "bin" / "coworker")
 
 

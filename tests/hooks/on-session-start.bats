@@ -11,6 +11,9 @@ setup() {
   printf '<!-- FEATURE:parent-feature START -->\n' > "$HOME/CLAUDE.local.md"
   PROJ="$HOME/project/demo"
   mkdir -p "$PROJ"
+  # The model is told things only in catalog projects (install-and-uninstall DSGN-L).
+  mkdir -p "$HOME/.coworker"
+  printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$HOME/.coworker/project.yaml"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-start.sh"
 }
 
@@ -405,4 +408,29 @@ MOCK
   [ "$status" -eq 0 ]
   for _ in $(seq 30); do grep -q "llm-queue retry" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
   grep -q "llm-queue retry" "$TEST_TMP/calls"
+}
+
+# install-and-uninstall DSGN-L: outside the catalog the model is told nothing.
+@test "a folder outside the catalog is recorded, and the model is told nothing" {
+  _mock_coworker
+  other="$HOME/theirs"
+  mkdir -p "$other" && git -C "$other" init -q
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$other/CLAUDE.local.md"
+  mkdir -p "$HOME/.coworker/memory" && touch "$HOME/.coworker/memory/audit.log"
+  _run_hook "$other"
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.coworker/analytics/sessions/sess1/session.yaml" ]
+  echo "$output" | python3 -c "import sys,json; assert 'additionalContext' not in json.load(sys.stdin)['hookSpecificOutput']"
+  ! grep -q "handoff show\|feature facts\|tracker resolve" "$TEST_TMP/calls"
+  [ ! -e "$other/docs" ]
+}
+
+@test "a folder that holds a checkout of a catalog project is told about its checkouts" {
+  box="$HOME/work"
+  mkdir -p "$box"
+  git -C "$PROJ" init -q
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$box/demo-fix"
+  _run_hook "$box"
+  [[ "$(_context)" == *"not a project"* ]]
 }
