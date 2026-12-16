@@ -32,6 +32,7 @@ from .analytics.cli_knowledge import register_knowledge_commands
 from .cli_autoworker import register_autoworker
 from .cli_check import register_check
 from .cli_options import register_options
+from .cli_self_install import register_self_install
 
 console = Console()
 
@@ -1537,3 +1538,4 @@ register_knowledge_commands(main)
 register_autoworker(main)
 register_check(main)
 register_options(main)
+register_self_install(main)
