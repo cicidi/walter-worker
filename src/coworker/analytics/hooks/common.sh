@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# While the old install is on this machine (install-and-uninstall DSGN-H), its hooks in
+# settings.json do this work, so the plugin's hooks stop here. The plugin's session
+# start sets and clears the flag. The old install's own copies, under ~/.coworker/,
+# always go on.
+case "${BASH_SOURCE[0]}" in
+  "$HOME"/.coworker/*) ;;
+  *) [[ -f "$HOME/.coworker/old-install-present" ]] && exit 0 ;;
+esac
 BASE="$HOME/.coworker/analytics"
 SESSIONS="$BASE/sessions"
 

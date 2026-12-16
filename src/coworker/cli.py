@@ -37,6 +37,7 @@ from .cli_tracker import register_tracker
 from .cli_service import register_service
 from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
+from .cli_migrate import register_migrate
 
 console = Console()
 
@@ -1547,3 +1548,4 @@ register_tracker(main)
 register_service(main)
 register_llm_queue(main)
 register_purge(main)
+register_migrate(main)

@@ -81,7 +81,7 @@ class TestShippedGlobalTemplate:
 class TestTemplateSkillReferences:
     """Section 9 of the template sends the agent to skills by name.
 
-    walter-worker-fix and walter-worker-upgrade were dropped from skills/ in a
+    walter-worker-fix and the upgrade skill were dropped from skills/ in a
     consolidation pass, and the template went on promising them — so on every
     install the instruction pointed at a skill nobody had. Reinstating the
     skills is only half the fix; this is the half that notices next time.

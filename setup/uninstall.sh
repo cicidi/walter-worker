@@ -29,30 +29,62 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 RESTORE_PRIS=false
 [[ "${1:-}" == "--restore-pristine" ]] && RESTORE_PRIS=true
 
-if [[ ! -f "$MANIFEST" ]]; then
-  error "No install manifest found at $MANIFEST"
-  echo "  This may be a pre-manifest install. To clean up manually:"
-  echo "    - ~/.claude/skills/<name>/ for each skill install.sh deployed"
-  echo "    - ~/.claude/commands/<name>.md for the bundle skills"
-  echo "    - ~/.cursor/skills/<name>/ and ~/.opencode/instructions/<name>.md"
-  echo "  Keep ~/.coworker/analytics/ and ~/.coworker/backups/ — this"
-  echo "  script preserves both, and there is no manifest-free way to tell"
-  echo "  your data from its own scripts."
-  echo "  Also remove coworker hook entries from ~/.claude/settings.json hooks.*"
-  exit 1
-fi
+CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+MIGRATE="$ROOT/src/coworker/migrate.py"
 
-# A manifest without schema_version predates the fix that stopped it claiming
-# files walter-worker never wrote. The refusal used to sit inside the file pass
-# only, so the hook and directory passes below still ran on such a manifest:
-# it stripped hooks and emptied ~/.coworker while saying nothing was removed.
-# Checked here, before the prompt and the backup, so nothing at all changes.
-if ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$MANIFEST')).get('schema_version') == 2 else 1)" 2>/dev/null; then
-  error "SKIPPED: $MANIFEST has no schema_version, so it predates the fix that"
-  echo "  stopped it claiming files walter-worker never wrote, and may list files"
-  echo "  belonging to other tools. Nothing was changed. Run setup/install.sh to"
-  echo "  regenerate the manifest, then uninstall again."
-  exit 1
+# What the user should check by hand: skill folders that the plugins now provide too,
+# an old ~/.local/bin/coworker, hand-made services, the status line (DSGN-H).
+by_hand() {
+  local steps
+  steps=$(python3 -I "$MIGRATE" by-hand "$ROOT" 2>/dev/null) || steps=""
+  if [[ -n "$steps" ]]; then
+    echo ""
+    log "Check by hand:"
+    echo "$steps"
+  fi
+}
+
+# Without a manifest, or with one written before schema_version, nothing proves which
+# files are walter-worker's, so no file is removed. Only the old hooks are: a hook whose
+# command runs a script in ~/.coworker/analytics/hooks/ or starts with `coworker `
+# (src/coworker/migrate.py, the same rule the plugin uses to find the old install).
+# Everything else in settings.json stays, and the file is rewritten only when a hook
+# goes. .env, coworker.yaml and the user's data are never touched.
+if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$MANIFEST')).get('schema_version') == 2 else 1)" 2>/dev/null; then
+  if [[ -f "$MANIFEST" ]]; then
+    warn "$MANIFEST has no schema_version: it predates the fix that stopped it"
+    echo "  claiming files walter-worker never wrote, so no file it lists is removed."
+  else
+    warn "No install manifest at $MANIFEST, so no file is removed."
+  fi
+  $RESTORE_PRIS && warn "--restore-pristine is not used without a manifest; nothing is restored."
+  echo "  Only walter-worker's old hooks are removed from $CLAUDE_SETTINGS."
+  read -rp "Continue? (y/n) [n]: " CONFIRM || CONFIRM=""
+  [[ "${CONFIRM:-n}" != "y" && "${CONFIRM:-n}" != "Y" ]] && echo "Aborted." && exit 0
+  BACKUP_DIR="$HOME/.coworker/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
+  if [[ -f "$CLAUDE_SETTINGS" ]]; then
+    mkdir -p "$BACKUP_DIR"
+    cp -p "$CLAUDE_SETTINGS" "$BACKUP_DIR/settings.json"
+    ok "Backup saved to $BACKUP_DIR"
+    echo ""
+    log "Removing hook entries..."
+    REMOVED=$(python3 -I "$MIGRATE" strip-hooks "$CLAUDE_SETTINGS") || { error "Could not read $CLAUDE_SETTINGS; nothing was changed."; exit 1; }
+    if [[ -n "$REMOVED" ]]; then echo "$REMOVED"; else echo "  no old hook found; settings.json was not changed"; fi
+  fi
+  # The manifest is install.sh's own file, kept beside the backup: while it is here,
+  # the plugin takes this machine for one with the old install.
+  if [[ -f "$MANIFEST" ]]; then
+    mkdir -p "$BACKUP_DIR"
+    mv "$MANIFEST" "$BACKUP_DIR/install-manifest.json"
+    ok "Old manifest moved to $BACKUP_DIR/install-manifest.json"
+  fi
+  by_hand
+  echo ""
+  echo "  The old hook scripts in ~/.coworker/analytics/hooks/ were left in place; delete"
+  echo "  them by hand once you no longer need them. Your data in ~/.coworker/ stays."
+  ok "Old hooks removed. Start a new session to use the plugin."
+  exit 0
 fi
 
 echo ""
@@ -67,7 +99,6 @@ CONFIRM="${CONFIRM:-n}"
 [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]] && echo "Aborted." && exit 0
 
 # Backup settings.json before mutation
-CLAUDE_SETTINGS="$HOME/.claude/settings.json"
 if [[ -f "$CLAUDE_SETTINGS" ]]; then
   BACKUP_DIR="$HOME/.coworker/backups/uninstall-$(date +%Y%m%d-%H%M%S)"
   mkdir -p "$BACKUP_DIR"
@@ -132,7 +163,9 @@ OUR_PATH = '/.coworker/analytics/hooks/'
 OUR_CMDS = {'coworker state-update', 'coworker memory capture', 'coworker memory close'}
 
 def is_ours(cmd):
-    return bool(cmd) and (cmd in recorded or cmd in OUR_CMDS or OUR_PATH in cmd)
+    # startswith: the rule the plugin uses to find the old install (src/coworker/migrate.py).
+    return bool(cmd) and (cmd in recorded or cmd in OUR_CMDS or OUR_PATH in cmd
+                          or cmd.startswith('coworker '))
 
 cfg = json.load(open('$CLAUDE_SETTINGS'))
 hooks = cfg.get('hooks', {})
@@ -251,6 +284,7 @@ for d in reversed(sorted(m.get('owned_dirs', []))):
 # The manifest is install.sh's own file. It used to go with the rest of
 # ~/.coworker; now that the directory is kept, remove it by name.
 rm -f "$MANIFEST"
+by_hand
 
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 ok "Uninstall complete!"

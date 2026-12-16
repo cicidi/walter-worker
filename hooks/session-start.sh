@@ -26,11 +26,46 @@ if [[ -z "$CW" ]]; then
   exit 0
 fi
 
-# Call point of the old-install check (DSGN-H; IMPL-G of cicidi/agent-job-tracker#62).
-# While the old install is on this machine, it prints its moving message here, merged
-# with the installer's, and the hook stops.
-
 PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
+
+# The old-install check (DSGN-H; IMPL-G of cicidi/agent-job-tracker#62). While the old
+# install is on this machine its hooks in settings.json keep running, so the plugin's
+# do nothing: the flag below makes the other hooks exit at once (common.sh), and this
+# one only shows the moving message, at each fresh session, with a failed build's
+# message in front. A coworker too old to know `migrate check` gives no answer; the
+# manifest or an old hook path in settings.json then counts as the old install.
+flag="$HOME/.coworker/old-install-present"
+finding=$("$CW" migrate check --plugin-root "$root" 2>/dev/null)
+if [[ "$finding" != *'"old": '* ]]; then
+  finding=
+  settings="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
+  [[ -f "$HOME/.coworker/install-manifest.json" ]] || grep -qF '/.coworker/analytics/hooks/' "$settings" 2>/dev/null || finding='{"old": false}'
+fi
+if [[ "$finding" == *'"old": false'* ]]; then
+  rm -f "$flag"
+else
+  mkdir -p "${flag%/*}" && : > "$flag"
+  source=$(printf '%s' "$raw" | tr -d '\n' | sed -n 's/.*"source"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p')
+  [[ "$source" == startup ]] || exit 0
+  INSTALLED="$installed" FINDING="$finding" ROOT="$root" "$PY" -c '
+import json, os
+try:
+    message = json.loads(os.environ["FINDING"])["message"]
+except (ValueError, KeyError, TypeError):
+    message = ("walter-worker: the old install (setup/install.sh) is still on this machine, so the "
+               "plugin hooks are off. Remove it with: bash " + os.environ["ROOT"] + "/setup/uninstall.sh "
+               "(without --restore-pristine), then start a new session.")
+try:
+    built = json.loads(os.environ["INSTALLED"] or "{}")
+except ValueError:
+    built = {}
+if isinstance(built, dict) and built.get("status") == "failed" and built.get("message"):
+    message = built["message"] + "\n" + message
+print(json.dumps({"systemMessage": message}))
+'
+  exit 0
+fi
+
 reply=$(printf '%s' "$raw" | bash "$root/src/coworker/analytics/hooks/on-session-start.sh")
 INSTALLED="$installed" REPLY="$reply" "$PY" -c '
 import json, os

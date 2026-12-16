@@ -82,26 +82,58 @@ def check_dashboard(home: Path) -> Result:
     return True, f"answers on port {port}"
 
 
+def plugin_hooks(home: Path) -> tuple[int, list[str]] | None:
+    """The walter-worker plugin's hooks: how many its hooks/hooks.json lists, and the files they name that are missing.
+
+    The plugin is found through installed_plugins.json; None when it is not installed.
+    """
+    from . import migrate
+    roots = migrate.installed_paths(home, "walter-worker")
+    if not roots:
+        return None
+    root = roots[0]
+    try:
+        data = json.loads((root / "hooks" / "hooks.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return 0, ["hooks/hooks.json"]
+    commands = [h.get("command") or "" for _, _, h in migrate.hook_entries(data)]
+    missing = [tok.strip('"\'') for c in commands for tok in c.split()
+               if "${CLAUDE_PLUGIN_ROOT}/" in tok
+               and not Path(tok.strip('"\'').replace("${CLAUDE_PLUGIN_ROOT}", str(root))).is_file()]
+    return len(commands), missing
+
+
 def check_hooks(home: Path) -> Result:
+    """The plugin's hooks (installed_plugins.json) and the old install's hooks in settings.json."""
     settings = home / ".claude" / "settings.json"
     installed = (home / ".coworker" / "install-manifest.json").is_file()
-    if not settings.is_file():
-        return (False, "~/.claude/settings.json is missing") if installed else None
-    try:
-        hooks = json.loads(settings.read_text(encoding="utf-8")).get("hooks") or {}
-        commands = [h.get("command") or "" for groups in hooks.values()
-                    for g in groups for h in (g.get("hooks") or [])]
-    except (ValueError, AttributeError, TypeError):
-        return False, "~/.claude/settings.json could not be read"
-    ours = [c for c in commands if HOOKS_MARK in c]
-    if not ours:
+    plugin = plugin_hooks(home)
+    ours: list[str] = []
+    missing: list[str] = []
+    if settings.is_file():
+        try:
+            hooks = json.loads(settings.read_text(encoding="utf-8")).get("hooks") or {}
+            commands = [h.get("command") or "" for groups in hooks.values()
+                        for g in groups for h in (g.get("hooks") or [])]
+        except (ValueError, AttributeError, TypeError):
+            return False, "~/.claude/settings.json could not be read"
+        ours = [c for c in commands if HOOKS_MARK in c]
+        missing = [tok for c in ours for tok in c.split()
+                   if HOOKS_MARK in tok and not Path(os.path.expanduser(tok)).is_file()]
+    elif installed and plugin is None:
+        return False, "~/.claude/settings.json is missing"
+    if plugin is not None:
+        missing += plugin[1]
+    if not ours and not (plugin and plugin[0]):
         # An empty list is what a wiped settings.json looks like.
-        return (False, "no coworker hook is listed in settings.json") if installed else None
-    missing = [tok for c in ours for tok in c.split()
-               if HOOKS_MARK in tok and not Path(os.path.expanduser(tok)).is_file()]
+        if installed or plugin is not None:
+            return False, "no coworker hook is listed in settings.json or the plugin"
+        return None
     if missing:
         return False, "hook file missing: " + ", ".join(Path(m).name for m in missing)
-    return True, f"{len(ours)} hooks listed, every file is there"
+    found = ([f"{plugin[0]} plugin hooks"] if plugin and plugin[0] else []) + \
+        ([f"{len(ours)} hooks in settings.json"] if ours else [])
+    return True, ", ".join(found) + " listed, every file is there"
 
 
 def _finished_replies(transcript: Path):

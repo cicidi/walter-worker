@@ -83,8 +83,9 @@ After the pull request is merged:
 
 - A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
   The `coworker` command is an editable install of that checkout, so this is enough.
-- A change under `setup/`, `skills/` or `src/coworker/templates/`: invoke the
-  `walter-worker-upgrade` skill, which runs the installer and syncs configs.
+- A change under `setup/`, `skills/`, `hooks/` or `src/coworker/templates/`: update the
+  plugin (`claude plugin update walter-worker@walter-worker`, or nothing with automatic
+  updates on); the next fresh session rebuilds `coworker` and restarts the dashboard.
 
 Then run the real command that was broken and confirm it now works.
 
