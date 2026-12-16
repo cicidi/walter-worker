@@ -109,7 +109,7 @@ mkdir -p "$B"
 cp ~/.claude/settings.json ~/.claude/CLAUDE.md ~/.coworker/coworker.yaml "$B"/ 2>/dev/null
 cp -r ~/.coworker/analytics/hooks "$B"/hooks 2>/dev/null
 ( cd ~/.claude/skills && for d in */; do
-    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | md5sum | cut -c1-8) ${d%/}"
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | cksum | cut -d' ' -f1) ${d%/}"
   done ) > "$B/skills-before.txt"
 echo "$B"
 ```
@@ -174,7 +174,7 @@ Run the paths lines, set `B` to the backup folder from Phase 2, then:
 git -C "$WW" log --oneline -1
 git -C "$WW" status --short      # must print nothing new
 ( cd ~/.claude/skills && for d in */; do
-    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | md5sum | cut -c1-8) ${d%/}"
+    [ -L "${d%/}" ] && echo "LINK ${d%/} -> $(readlink "${d%/}")" || echo "$(cat "$d"* 2>/dev/null | cksum | cut -d' ' -f1) ${d%/}"
   done ) > "$B/skills-after.txt"
 diff "$B/skills-before.txt" "$B/skills-after.txt"
 diff -q ~/.claude/settings.json "$B/settings.json"

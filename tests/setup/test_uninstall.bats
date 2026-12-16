@@ -261,8 +261,8 @@ print('kept' if 'echo MY-OWN-HOOK' in cmds else 'GONE')
   run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
   [ "$status" -eq 0 ]
 
-  run bash -c "find '$PROJ/.opencode/instructions' -xtype l 2>/dev/null | wc -l"
-  [ "$output" = "0" ]
+  run bash -c "find '$PROJ/.opencode/instructions' -type l ! -exec test -e {} \\; -print 2>/dev/null | wc -l"
+  [ "$(echo $output)" = "0" ]
 }
 
 @test "the-super-lab's OpenCode symlinks are claimed, so they can be retired" {

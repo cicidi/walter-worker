@@ -503,11 +503,13 @@ if [[ -n "$OPENCODE_DIR" ]]; then
   # Recurses, because an earlier release symlinked whole directories in here, so
   # a dangling link can sit below the top level. Directories the prune empties
   # go too, or it would trade dangling links for a tree of empty shells.
+  # A link whose target is gone: `-xtype l` says that on GNU find only, and on
+  # BSD find (macOS) it is an error, so the test is spelled out.
   pruned=0
   while IFS= read -r existing; do
     rm -f "$existing"
     pruned=$((pruned + 1))
-  done < <(find "$OPENCODE_DIR" -xtype l 2>/dev/null)
+  done < <(find "$OPENCODE_DIR" -type l ! -exec test -e {} \; -print 2>/dev/null)
   find "$OPENCODE_DIR" -mindepth 1 -type d -empty -delete 2>/dev/null || true
 
   # Retire the pre-2026 layout: an earlier release symlinked each skill as

@@ -264,6 +264,30 @@ _system() {
   [ -z "$(_system)" ]
 }
 
+# macOS has no /proc/uptime; there the boot time comes from sysctl.
+_booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
+  export COWORKER_UPTIME_FILE="$HOME/no-such-file"
+  mkdir -p "$TEST_TMP/bin"
+  boot=$(( $(date +%s) - $1 ))
+  printf '#!/bin/sh\n[ "$2" = kern.boottime ] && echo "{ sec = %s, usec = 0 } Wed Dec 16 00:00:00 2026"\n' "$boot" > "$TEST_TMP/bin/sysctl"
+  chmod +x "$TEST_TMP/bin/sysctl"
+  export PATH="$TEST_TMP/bin:$PATH"
+}
+
+@test "without /proc/uptime a Mac that was off is no harness check that stopped" {
+  _result harness-check.json 400000 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  _booted_ago 600
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
+}
+
+@test "without /proc/uptime a harness check that stopped is still reported" {
+  _result harness-check.json 10800 '{"ok": true, "checks": []}'
+  _booted_ago 900000
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+}
+
 @test "an unreadable harness result does not lose the rest of the message" {
   mkdir -p "$HOME/.coworker/status"
   echo '{ half' > "$HOME/.coworker/status/harness-check.json"
