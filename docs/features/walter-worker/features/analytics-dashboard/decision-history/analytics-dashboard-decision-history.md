@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CL are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-CX are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md).
 
 ## Decision Log
 
@@ -122,3 +122,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.4 | 2026-12-13 | Linked the part on live sessions |
 | 0.5 | 2026-12-13 | Added ARD-N, a decision of 2026-11-26 that had no record |
 | 0.6 | 2026-12-14 | ARD-M points to ARD-CP |
+| 0.7 | 2026-12-15 | Part 04 on live cards is linked |

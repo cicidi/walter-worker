@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows.
 
-TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md).
+TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md). TST-EE to TST-ER are in the part [live cards](analytics-dashboard-test-plan-live-cards.md).
 
 ## Test Cases
 
@@ -82,3 +82,4 @@ Every case with a test must pass; the threshold is 100%.
 | 0.13 | 2026-12-14 | TST-F has a test |
 | 0.14 | 2026-12-14 | TST-E has tests |
 | 0.15 | 2026-12-14 | PRD-H has a test; TST-M covers an accepted offer |
+| 0.16 | 2026-12-15 | The live cards part is linked |

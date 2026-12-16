@@ -70,6 +70,11 @@ As a developer, I want to see how long the `CLAUDE.local.md` of a session's fold
 | **PRD-CV** | Each file on a session's row opens the local Markdown file as it is now, also before its HTML page is built, and shows the file's full path. |
 | **PRD-CW** | The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to. |
 | **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
+| **PRD-CY** | A card that changes its place on the board moves there slowly, along a path the eye can follow (ARD-CW). |
+| **PRD-CZ** | In every group the cards are in the order of the alphabet by session name (ARD-CT). |
+| **PRD-DA** | Each card shows what its status line shows, signs and colors too, but not the user, the uncommitted change, or the last commit. Nothing runs past its edge (ARD-CU). |
+| **PRD-DB** | What the user and Claude said last each stand in a small sunken box, so both are easy to read (ARD-CV). |
+| **PRD-DC** | A card is folded to what tells where to go next. Hover, keyboard focus, or a tap opens it with a movement; it folds when left (ARD-CV). |
 
 ## Out of Scope
 
@@ -96,3 +101,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.7 | 2026-12-14 | PRD-CX added: asked for on 2026-07-28, and until now only in the older graph spec |
 | 0.8 | 2026-12-14 | PRD-CX: tokens |
 | 0.9 | 2026-12-14 | PRD-CK: only `CLAUDE.local.md` (ARD-CQ) |
+| 0.10 | 2026-12-15 | PRD-CY to PRD-DC added: the live card (ARD-CT to ARD-CW) |
