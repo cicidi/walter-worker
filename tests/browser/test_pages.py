@@ -359,6 +359,10 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
         expect(shown.locator("nav[aria-label=Site]")).to_have_count(0)  # no way home inside the panel
         frame = box.locator("iframe").element_handle().content_frame()
         assert frame.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # The panel's dark glass shows through: a page whose color scheme differs from the frame's gets an
+        # opaque light canvas, under which the file's light text could not be read.
+        assert frame.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+        assert frame.evaluate("getComputedStyle(document.body).backgroundColor") == "rgba(0, 0, 0, 0)"
         page.keyboard.press("Escape")
         expect(box).to_be_hidden()
         expect(tile).to_be_focused()  # back where the user was
