@@ -262,7 +262,7 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
 // The owner's choice of 2026-12-16: a farmer at work for idle, a raised hand for waiting, OK for ready.
-const LIVE_FIGURE = { idle: "🧑‍🌾", waiting: "🙋", ready: "🙆" };
+const LIVE_FIGURE = { working: "🧑‍💻", idle: "🧑‍🌾", waiting: "🙋", ready: "🙆" };
 const READY_FOR = { merge: " to merge", pr: " for a PR", commit: " to commit", review: " for review", done: "" };
 const COLUMNS = ["idle", "working", "waiting", "ready"]; // from left to right: the nearer to its end, the further right
 const VIEWS = [["project", "By project"], ["state", "By state"]];

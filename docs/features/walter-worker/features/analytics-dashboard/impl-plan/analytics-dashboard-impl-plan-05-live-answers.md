@@ -81,7 +81,7 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 **依赖：** IMPL-DO
 
-**挡住：** 无
+**挡住：** IMPL-DR
 
 **完成标准：** TST-FF, TST-FG and TST-FH pass, and the change is deployed on port 8099.
 
@@ -97,6 +97,18 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 
 **完成标准：** TST-FI passes, and the change is deployed on port 8099.
 
+## IMPL-DR — Working's figure
+
+**状态：** 已完成 2026-12-16（PR #136）
+
+Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, ARD-DH).
+
+**依赖：** IMPL-DP
+
+**挡住：** 无
+
+**完成标准：** TST-FH passes, and the change is deployed on port 8099.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -105,3 +117,5 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 | 0.2 | 2026-12-16 | Added IMPL-DP |
 | 0.3 | 2026-12-16 | Added IMPL-DQ |
 | 0.4 | 2026-12-16 | IMPL-DQ done (PR #132) |
+| 0.5 | 2026-12-16 | Added IMPL-DR |
+| 0.6 | 2026-12-16 | IMPL-DR done (PR #136) |

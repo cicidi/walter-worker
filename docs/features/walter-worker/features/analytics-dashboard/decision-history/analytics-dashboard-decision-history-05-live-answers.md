@@ -17,6 +17,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DH | 2026-12-16 | Working is marked by a moving figure too: 🧑‍💻, typing. |
 | ARD-DG | 2026-12-16 | Each skill on the Tools and skills page has a wave of its weekly uses over the last 13 weeks, after Last used. |
 | ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
 | ARD-DE | 2026-12-16 | Every session at its empty prompt takes a new prompt from this machine, with the prompt Claude Code suggests; a click fills the box. |
@@ -25,6 +26,12 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DH
+
+The owner saw that working was the one state without a figure and asked for one. A person at a laptop, 🧑‍💻, rocks a little as if typing. It changes ARD-DF's list of states; closed and unknown keep their dot.
+
+Rejected: 👷 and 🏃, which do not say the work is at a keyboard. Evidence: the owner's message of 2026-12-16 in session 6aa508bf.
 
 ### ARD-DG
 
@@ -35,6 +42,8 @@ Rejected: days as points, too ragged for skills used a few times a month; calend
 ### ARD-DF
 
 The owner asked for a farmer at work for idle, then picked 🙋 for waiting and 🙆 for ready from the AI's proposals, and asked for figures that move, best as GIFs. Google's animated Noto emoji (881 icons, CC BY 4.0) have no animated 🧑‍🌾, 🙋 or 🙆, so the emoji themselves move by CSS: the farmer hoes, the hand waves, OK bounces. Under reduced motion they stand still.
+
+**后来的修改。** ARD-DH adds working, 🧑‍💻.
 
 Rejected: GIFs of other figures (🌱, 👋, 🙌), which are not the ones chosen; 🤷 or 🛎️ for waiting; 💁 or 🧑‍🍳 for ready. Evidence: the owner's messages and answers of 2026-12-16 in session 6aa508bf; https://googlefonts.github.io/noto-emoji-animation/data/api.json read 2026-12-16.
 
@@ -69,3 +78,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.1 | 2026-12-16 | Created with ARD-DB to ARD-DD |
 | 0.2 | 2026-12-16 | Added ARD-DE and ARD-DF |
 | 0.3 | 2026-12-16 | Added ARD-DG |
+| 0.4 | 2026-12-16 | Added ARD-DH |

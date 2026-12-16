@@ -1385,6 +1385,10 @@ def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
     assert figure.evaluate("e => getComputedStyle(e).animationName") == "live-hoe"
     board.live.put("ask-2", "waiting", name="asks too")
     expect(page.locator(".live-item", has_text="asks too").locator(".live-figure")).to_have_text("🙋")
+    board.live.put("work-3", "working", name="types")  # working has its figure too, typing (ARD-DH)
+    typing = page.locator(".live-item", has_text="types").locator(".live-figure")
+    expect(typing).to_have_text("🧑‍💻")
+    assert typing.evaluate("e => getComputedStyle(e).animationName") == "live-type"
     expect(box.locator(".live-ask-q")).to_have_count(0)
     free = box.locator(".live-free")
     expect(free).to_have_attribute("placeholder", "Send a prompt")

@@ -83,7 +83,7 @@ A session in tmux that is waiting, idle, or ready, whose screen ends with an emp
 
 ## DSGN-DL — The figure of a state
 
-In place of the dot before the state's name, idle shows 🧑‍🌾, waiting 🙋, and ready 🙆 (ARD-DF). Each moves by a CSS animation: the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Working, closed and unknown keep their dot. Under `prefers-reduced-motion` the figures stand still.
+In place of the dot before the state's name, working shows 🧑‍💻, idle 🧑‍🌾, waiting 🙋, and ready 🙆 (ARD-DF, ARD-DH). Each moves by a CSS animation: the typist rocks, the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Closed and unknown keep their dot. Under `prefers-reduced-motion` the figures stand still.
 
 ## 子问题归属
 
@@ -103,3 +103,4 @@ In place of the dot before the state's name, idle shows 🧑‍🌾, waiting �
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with DSGN-DE to DSGN-DJ, from tracker ticket 76 |
 | 0.2 | 2026-12-16 | DSGN-DK, the suggested prompt, and DSGN-DL, the figures |
+| 0.3 | 2026-12-16 | DSGN-DL adds working (ARD-DH) |
