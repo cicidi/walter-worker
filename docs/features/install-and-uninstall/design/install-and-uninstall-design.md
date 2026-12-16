@@ -259,7 +259,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-A | On macOS, without `setsid`, does Claude Code stop the session-end work when it cancels the hook? | UNKNOWN; the research proposes starting it with Python `os.setsid()`, or marking the hook as asynchronous | agent | no |
-| QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Proposal: a new ARD in memory-platform that points to this feature's ARD-E | cicidi | no |
+| QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
 

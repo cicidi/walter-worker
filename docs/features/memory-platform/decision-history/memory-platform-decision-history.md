@@ -4,7 +4,7 @@ type: decision-history
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-11-24
+last_verified: 2026-12-16
 ---
 
 # Memory Platform — Decision History
@@ -15,6 +15,7 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
+| **ARD-J** | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
 | **ARD-I** | 2026-07-28 | The code part of the graph is read again every week, and the facts of sessions are not linked to it: facts, lessons, and code are searched each on their own. |
 | **ARD-H** | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
 | **ARD-G** | 2026-11-24 | This feature's documents describe the memory code as it behaves at `a0f4ce0` and are the authority for current behavior; the older memory design and memory-graph-spec.md under docs/features/self-evolving-agent/ remain as design history and are not edited here. |
@@ -26,6 +27,10 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | **ARD-B** | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
 
 ## Evidence Appendix
+
+### ARD-J
+
+An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default ([install-and-uninstall ARD-E](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md), its design DSGN-D). Recorded here so this feature's history no longer states the old chain as current (install-and-uninstall QUES-B). Rejected: editing ARD-B in place, because the log is append-only.
 
 ### ARD-I
 
@@ -71,3 +76,4 @@ Local embeddings keep stored vectors on the machine and cost nothing per call; t
 | 0.2 | 2026-11-24 | Review fixes: ARD-F (edit-size authorization for the review-fix pass) and ARD-G (this feature is the authority for current behavior) added |
 | 0.3 | 2026-11-24 | ARD-H added: the summary runs once per session from a SessionEnd hook; the 1.5 s limit attributed to the hook's comment |
 | 0.4 | 2026-12-14 | ARD-I added: two decisions of 2026-07-28 that stood only in the session and the older spec |
+| 0.5 | 2026-12-16 | ARD-J added: Haiku first, a cloud model only when `cloud_llm` names it (install-and-uninstall QUES-B) |
