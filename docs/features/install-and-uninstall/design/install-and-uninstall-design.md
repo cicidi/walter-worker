@@ -150,9 +150,17 @@ Automatic updates are off by default for third-party marketplaces and are turned
 
 **opencode and cursor** (ARD-C): one script with `install`, `update` and `uninstall`.
 
-- **Install** clones walter-worker and the-super-lab from `master` into `~/.coworker/src/`, runs the installer (DSGN-B), asks for the two options when there is no Claude Code plugin (DSGN-C), links the walter-worker skills and the the-super-lab `skills/` and `import-skills/` into `~/.config/opencode/skills/` and `~/.cursor/skills/` (personal skills only on request), and registers the analytics plugin in opencode's `config.json` (today's logic: `setup/install.sh:763-786`). Running the script is itself the user's choice, so the old `opencode.enabled` switch is dropped.
-- **Update** pulls both clones, runs the installer, and refreshes the links.
-- **Uninstall** removes the links, the `config.json` entry and `~/.coworker/src/`, and leaves the rest of `~/.coworker/`.
+- **Install** clones walter-worker and the-super-lab from `master` into `~/.coworker/src/`, runs the installer (DSGN-B), asks for the two options when there is no Claude Code plugin (DSGN-C), links the walter-worker skills and the the-super-lab `skills/` and `import-skills/` into `~/.config/opencode/skills/` and `~/.cursor/skills/` (personal skills only on request), and registers the analytics plugin in opencode's `config.json` (today's logic: `setup/install.sh:763-786`; the file is created when it is missing). Running the script is itself the user's choice, so the user no longer sets the old `opencode.enabled` switch by hand: install sets it to `true` when opencode is present, and uninstall sets it to `false`. A skill folder that is already there and is not the script's own link (an old install copied skills) is left alone and named in the output.
+- **Update** pulls both clones, runs the installer, and refreshes the links: new skills are linked, links to skills that are gone are removed, and personal skills stay linked when they were.
+- **Uninstall** removes the links that point into `~/.coworker/src/`, the `config.json` entry and `~/.coworker/src/`, and leaves the rest of `~/.coworker/`.
+
+The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and macOS). It needs no checkout:
+
+| Action | The one step |
+|---|---|
+| Install | `curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh \| sh -s -- install` (add `--personal` for personal skills; `--tracker-repo` and `--cloud-llm` answer the two questions without a terminal) |
+| Update | `sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh update` |
+| Uninstall | `sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall` |
 
 **Services** (ARD-S): `coworker service install`, `restart` and `remove` manage the dashboard and the scheduled `coworker check`. On Linux they are a systemd user unit and a systemd timer; on macOS they are LaunchAgents. Both run `~/.coworker/bin/coworker`. A rebuild restarts the dashboard.
 
@@ -271,6 +279,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-16 | DSGN-G after IMPL-H: the script name and its three commands, `opencode.enabled` set by install and uninstall, `config.json` created when missing, existing folders left alone |
 | 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |
 | 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
