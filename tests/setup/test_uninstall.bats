@@ -149,18 +149,17 @@ teardown() {
   [ -f "$HOME/.coworker/analytics/analytics.db" ]
 }
 
-@test "refuses to remove files from a pre-schema_version manifest" {
+@test "a pre-schema_version manifest: no file is removed, only the old hooks (DSGN-H)" {
   # A manifest with no schema_version stands in for every machine that
   # installed before the fix: the file on disk still claims ~/.claude/plugins,
-  # session transcripts and the analytics database, so running this script
-  # would delete them. Nothing may change — not files, not hooks, not
-  # ~/.coworker. The refusal used to cover only the file list.
+  # session transcripts and the analytics database, so no file it lists may go.
+  # The old hooks are walter-worker's by their command alone, so they do go:
+  # install.sh, which the old message sent the user to, no longer exists.
   mkdir -p "$HOME/.claude/skills/foreign-tool"
   echo 'foreign' > "$HOME/.claude/skills/foreign-tool/SKILL.md"
   cat > "$HOME/.claude/settings.json" << 'JSONEOF'
-{"hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "coworker memory capture"}]}]}}
+{"hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "coworker memory capture"}, {"type": "command", "command": "echo MY-OWN"}]}]}}
 JSONEOF
-  cp "$HOME/.claude/settings.json" "$TEST_TMP/settings.before"
   python3 -c "
 import json, os
 json.dump({'files': [os.path.expanduser('~/.claude/skills/foreign-tool/SKILL.md')],
@@ -170,15 +169,23 @@ json.dump({'files': [os.path.expanduser('~/.claude/skills/foreign-tool/SKILL.md'
 "
 
   run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh'"
-  [ "$status" -eq 1 ]
-  [[ "$output" == *"SKIPPED"* ]]
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"removed hook: coworker memory capture"* ]]
+  [[ "$output" != *"install.sh to"* ]]
 
   [ -f "$HOME/.claude/skills/foreign-tool/SKILL.md" ]
-  cmp -s "$HOME/.claude/settings.json" "$TEST_TMP/settings.before"
+  run python3 -c "
+import json, os
+cfg = json.load(open(os.path.expanduser('~/.claude/settings.json')))
+print([h['command'] for g in cfg['hooks']['Stop'] for h in g['hooks']])
+"
+  [ "$output" = "['echo MY-OWN']" ]
   [ -f "$HOME/.coworker/analytics/analytics.db" ]
   [ -f "$HOME/.coworker/.env" ]
   [ -f "$HOME/.coworker/scripts/thing.sh" ]
-  [ -f "$HOME/.coworker/install-manifest.json" ]
+  # The manifest is kept, beside the settings.json backup, out of the plugin's way.
+  [ ! -f "$HOME/.coworker/install-manifest.json" ]
+  ls "$HOME"/.coworker/backups/uninstall-*/install-manifest.json
 }
 
 @test "uninstall keeps the user's data in ~/.coworker" {
