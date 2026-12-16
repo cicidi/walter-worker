@@ -941,7 +941,9 @@ def local_file(name: str, path: str, panel: bool = False):
         raise HTTPException(status_code=404)
     page = local_files.page(file)
     if panel:  # the panel's own glass shows through
-        see_through = "<style>body { background: transparent; } header { background: rgba(16, 45, 70, 0.75); }</style>"
+        # A frame whose page has another color scheme than the frame gets an opaque light canvas: say dark.
+        see_through = ("<style>:root { color-scheme: dark; } body { background: transparent; }"
+                       " header { background: rgba(16, 45, 70, 0.75); }</style>")
         return HTMLResponse(page.replace("</head>", see_through + "</head>", 1), headers=local_files.HEADERS)
     return HTMLResponse(with_site_bar(page, name), headers=local_files.HEADERS)
 
