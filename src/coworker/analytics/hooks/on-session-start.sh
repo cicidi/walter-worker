@@ -27,7 +27,8 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
-# With a feature, it gives the latest handoff from the tracker. In the background it
+# With a feature, it gives the latest handoff from the tracker, and tells the user when
+# the tracker_repo option was refused (coworker tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could.
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
@@ -159,6 +160,13 @@ else:
 # PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
 if name:
+    # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
+    try:
+        where = subprocess.run(["coworker", "tracker", "resolve", "--project", project],
+                               capture_output=True, text=True, timeout=8)
+        tell_user(json.loads(where.stdout or "{}").get("message"))
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        pass
     for command, limit in ((["feature", "facts", name, "-p", project], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
         try:

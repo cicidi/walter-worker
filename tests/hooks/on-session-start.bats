@@ -350,3 +350,21 @@ MOCK
   [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
   [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
 }
+
+@test "tells the user when the tracker option was refused, and the model nothing of it" {
+  _mock_coworker
+  sed -i 's/^exit 0/[[ "$1 $2" == "tracker resolve" ]] \&\& echo "{\\"kind\\": \\"local\\", \\"message\\": \\"REFUSED $4\\"}"\nexit 0/' "$TEST_TMP/bin/coworker"
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_system)" == *"REFUSED $PROJ"* ]]
+  [[ "$(_context)" != *"REFUSED"* ]]
+}
+
+@test "a tracker with nothing to say adds no message" {
+  _mock_coworker
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" != *"REFUSED"* ]]
+  grep -q "tracker resolve --project $PROJ" "$TEST_TMP/calls"
+}
