@@ -26,6 +26,9 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-FC** | PRD-DF, PRD-DG | The card shows the box with the recommended answer marked; a click sends and shows "sent"; a refused answer says why; another machine sees no buttons | `tests/browser/test_pages.py`, new | pass 2026-12-16 |
 | **TST-FD** | PRD-DD | The box stays open on a folded card and goes when the session moves on | `tests/browser/test_pages.py`, new | pass 2026-12-16 |
 | **TST-FE** | PRD-DD to PRD-DJ | On a local port that runs the branch, a throwaway Claude session in tmux is answered from its card by a choice, a permission refused with a line of text, a text question, and free text; a request to another name gets no right to send | By hand with Playwright | pass 2026-12-16 |
+| **TST-FF** | PRD-DK | The suggestion is read from dim text after the prompt sign and not from typed text; an idle session at its empty prompt gives `ask` of kind `prompt` with it, and a prompt sent to it is pasted and entered | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
+| **TST-FG** | PRD-DK | An idle card shows the suggestion with 💡; → in the empty box or a click fills the box and sends nothing; Send sends | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
+| **TST-FH** | PRD-DL | The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋 | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
 
 ## Test Execution Order
 
@@ -46,9 +49,12 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DH | TST-FA, TST-FE |
 | PRD-DI | TST-EY, TST-FE |
 | PRD-DJ | TST-FA, TST-FB, TST-FE |
+| PRD-DK | TST-FF, TST-FG |
+| PRD-DL | TST-FH |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with TST-EW to TST-FE |
+| 0.2 | 2026-12-16 | Added TST-FF to TST-FH |

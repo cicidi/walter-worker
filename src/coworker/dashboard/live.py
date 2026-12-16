@@ -397,8 +397,10 @@ def live_sessions(now: float | None = None) -> dict:
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state in ("waiting", "ready") else None,
-            # What it waits on as its screen shows it, with the answers to send (DSGN-DF).
-            "ask": answers.read(entry["pane"], question) if state == "waiting" and entry.get("pane") else None,
+            # What it waits on as its screen shows it, with the answers to send (DSGN-DF); a session at
+            # its empty prompt takes a new prompt, and the one Claude Code suggests (DSGN-DK).
+            "ask": answers.read(entry["pane"], question if state == "waiting" else None)
+            if state in ("waiting", "idle", "ready") and entry.get("pane") else None,
             "ready_for": ready,  # merge, pr, commit, review or done
             "context": context if state != "ended" else None,
             "status": status,

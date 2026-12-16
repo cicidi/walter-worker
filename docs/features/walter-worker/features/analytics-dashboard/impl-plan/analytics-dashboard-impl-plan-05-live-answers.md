@@ -69,12 +69,25 @@ The card draws the box of DSGN-DG, open also on a folded card, sends a click or 
 
 **依赖：** IMPL-DL, IMPL-DM, IMPL-DN
 
-**挡住：** 无
+**挡住：** IMPL-DP
 
 **完成标准：** TST-FC and TST-FD pass, TST-FE passes by hand on port 8099, and the change is deployed there.
+
+## IMPL-DP — The suggested prompt and the figures
+
+**状态：** 未开始
+
+The live states read the pane of an idle or ready session too, and give `ask` of kind `prompt` with its `suggestion` (DSGN-DK); the card shows the suggestion and fills the box with it. The state's badge shows the figures of DSGN-DL.
+
+**依赖：** IMPL-DO
+
+**挡住：** 无
+
+**完成标准：** TST-FF, TST-FG and TST-FH pass, and the change is deployed on port 8099.
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with IMPL-DL to IMPL-DO |
+| 0.2 | 2026-12-16 | Added IMPL-DP |

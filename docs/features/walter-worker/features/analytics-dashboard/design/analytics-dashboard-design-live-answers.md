@@ -77,6 +77,14 @@ The live states tell the page whether this request could send, so that the butto
 
 A reply counts as a question when its last paragraph ends with a question mark, as before, or when it asks the owner to pick among answers it lists: "Reply with A or B", "Pick one", "回复 A 或 B", "选 A 还是 B", and the same with numbers (PRD-DI).
 
+## DSGN-DK — The suggested prompt and a new prompt
+
+A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page; the box has no question and the placeholder "Send a prompt" (ARD-DE). Claude Code may show a suggested prompt in that line, drawn dim (the terminal's faint style); the server reads the screen with its colors (`tmux capture-pane -e`), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.
+
+## DSGN-DL — The figure of a state
+
+In place of the dot before the state's name, idle shows 🧑‍🌾, waiting 🙋, and ready 🙆 (ARD-DF). Each moves by a CSS animation: the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Working, closed and unknown keep their dot. Under `prefers-reduced-motion` the figures stand still.
+
 ## 子问题归属
 
 | 子问题 | 归属 | 依据 |
@@ -94,3 +102,4 @@ A reply counts as a question when its last paragraph ends with a question mark, 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with DSGN-DE to DSGN-DJ, from tracker ticket 76 |
+| 0.2 | 2026-12-16 | DSGN-DK, the suggested prompt, and DSGN-DL, the figures |

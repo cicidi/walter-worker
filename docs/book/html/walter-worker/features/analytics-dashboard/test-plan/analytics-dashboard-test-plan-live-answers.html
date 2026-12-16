@@ -105,6 +105,27 @@
 <td>By hand with Playwright</td>
 <td>pass 2026-12-16</td>
 </tr>
+<tr>
+<td><strong id="TST-FF"><a id="tst-ff"></a><a class="id-ref" href="#TST-FF">TST-FF</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DK">PRD-DK</a></td>
+<td>The suggestion is read from dim text after the prompt sign and not from typed text; an idle session at its empty prompt gives <code>ask</code> of kind <code>prompt</code> with it, and a prompt sent to it is pasted and entered</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new</td>
+<td>pass 2026-12-16</td>
+</tr>
+<tr>
+<td><strong id="TST-FG"><a id="tst-fg"></a><a class="id-ref" href="#TST-FG">TST-FG</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DK">PRD-DK</a></td>
+<td>An idle card shows the suggestion with 💡; → in the empty box or a click fills the box and sends nothing; Send sends</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_an_idle_card_offers_the_suggested_prompt</code></td>
+<td>pass 2026-12-16</td>
+</tr>
+<tr>
+<td><strong id="TST-FH"><a id="tst-fh"></a><a class="id-ref" href="#TST-FH">TST-FH</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a></td>
+<td>The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_an_idle_card_offers_the_suggested_prompt</code></td>
+<td>pass 2026-12-16</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FE">TST-FE</a> runs last, on the branch&#x27;s dashboard before the merge.</p>
@@ -143,6 +164,14 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a></td>
 <td><a class="id-ref" href="#TST-FA">TST-FA</a>, <a class="id-ref" href="#TST-FB">TST-FB</a>, <a class="id-ref" href="#TST-FE">TST-FE</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DK">PRD-DK</a></td>
+<td><a class="id-ref" href="#TST-FF">TST-FF</a>, <a class="id-ref" href="#TST-FG">TST-FG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a></td>
+<td><a class="id-ref" href="#TST-FH">TST-FH</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -154,6 +183,11 @@
 <td>0.1</td>
 <td>2026-12-16</td>
 <td>Created with <a class="id-ref" href="#TST-EW">TST-EW</a> to <a class="id-ref" href="#TST-FE">TST-FE</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-16</td>
+<td>Added <a class="id-ref" href="#TST-FF">TST-FF</a> to <a class="id-ref" href="#TST-FH">TST-FH</a></td>
 </tr>
 </tbody></table></div>
       </div>

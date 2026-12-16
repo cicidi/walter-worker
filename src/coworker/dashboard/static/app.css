@@ -191,6 +191,14 @@ td > [data-live] { white-space: nowrap; }
 .live-ready .live-dot { background: var(--forest); }
 tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 @keyframes live-blink { 50% { opacity: 0.15; box-shadow: 0 0 0.5rem currentColor; } }
+/* A little figure in place of the dot: the farmer hoes, the raised hand waves, OK bounces. */
+.live-figure { display: inline-block; margin-right: 0.3rem; font-size: 1.05em; line-height: 1; transform-origin: 50% 90%; }
+.live-idle .live-figure { animation: live-hoe 1.8s ease-in-out infinite; }
+.live-waiting .live-figure { animation: live-wave 1.6s ease-in-out infinite; transform-origin: 30% 90%; }
+.live-ready .live-figure { animation: live-bounce 1.4s ease-in-out infinite; }
+@keyframes live-hoe { 0%, 100% { transform: rotate(-10deg); } 40% { transform: rotate(12deg) translateY(1px); } 55% { transform: rotate(8deg) translateY(1px); } }
+@keyframes live-wave { 0%, 60%, 100% { transform: rotate(0); } 10%, 30% { transform: rotate(-14deg); } 20%, 40% { transform: rotate(10deg); } }
+@keyframes live-bounce { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-3px) scale(1.08); } 50% { transform: translateY(0) scale(0.96); } }
 /* The running sessions, one group per project, drawn with a hairline like the rest of the page. */
 .live-board { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
 .live-views { display: flex; width: max-content; margin: 0 0 1rem; }
@@ -241,6 +249,11 @@ button.live-answer:hover:not(:disabled), button.live-answer:focus-visible { bord
   background: var(--ocean-800); color: inherit; font: inherit; }
 .live-free-line button { padding: 0.2rem 0.7rem; border: 1px solid #D98A3A; border-radius: 6px; background: none; color: #D98A3A; font: inherit; cursor: pointer; }
 .live-ask-note { color: var(--ink-3); font-size: 0.8rem; }
+/* The prompt Claude Code suggests, as dim as it is in the terminal (DSGN-DK). */
+.live-suggestion { align-self: flex-start; padding: 0.15rem 0.5rem; border: 1px dashed rgba(255, 255, 255, 0.22); border-radius: 6px;
+  background: none; color: var(--ink-3); font: inherit; font-style: italic; text-align: left; overflow-wrap: anywhere; }
+button.live-suggestion { cursor: pointer; }
+button.live-suggestion:hover, button.live-suggestion:focus-visible { border-color: #F2C94C; color: var(--ink-2); }
 .live-ask-note:empty { display: none; }
 /* The name opens and folds the card; it looks like the name it was. */
 .live-toggle { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
@@ -347,7 +360,7 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color
 .live-status [data-stage="high"] { color: var(--clay); }
 .live-status [data-stage="full"] { color: var(--rose); }
 .live-status [data-stage="max"] { color: var(--lilac); }
-@media (prefers-reduced-motion: reduce) { .live-dot, .is-new, .is-changed, .is-fresh, .is-bumped, .is-leaving { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .live-dot, .live-figure, .is-new, .is-changed, .is-fresh, .is-bumped, .is-leaving { animation: none; } }
 
 /* The file of a tile, in a panel that drifts in over the right half of the window (DSGN-CR). It sizes itself
    to the window; on a narrow one it takes nearly the whole width. The file scrolls inside it. */

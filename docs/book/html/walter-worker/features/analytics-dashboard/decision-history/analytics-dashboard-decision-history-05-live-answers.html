@@ -41,6 +41,16 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-DF">ARD-DF</a></td>
+<td>2026-12-16</td>
+<td>Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-DE">ARD-DE</a></td>
+<td>2026-12-16</td>
+<td>Every session at its empty prompt takes a new prompt from this machine, with the prompt Claude Code suggests; a click fills the box.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-DD">ARD-DD</a></td>
 <td>2026-12-16</td>
 <td>An answer is taken only from a browser on the machine the sessions run on, checked on each request of the one port; other machines see the question without a way to send.</td>
@@ -57,6 +67,12 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DF"><a id="ard-df"></a><a class="id-ref" href="#ARD-DF">ARD-DF</a></h4>
+<p>The owner asked for a farmer at work for idle, then picked 🙋 for waiting and 🙆 for ready from the AI&#x27;s proposals, and asked for figures that move, best as GIFs. Google&#x27;s animated Noto emoji (881 icons, CC BY 4.0) have no animated 🧑‍🌾, 🙋 or 🙆, so the emoji themselves move by CSS: the farmer hoes, the hand waves, OK bounces. Under reduced motion they stand still.</p>
+<p>Rejected: GIFs of other figures (🌱, 👋, 🙌), which are not the ones chosen; 🤷 or 🛎️ for waiting; 💁 or 🧑‍🍳 for ready. Evidence: the owner&#x27;s messages and answers of 2026-12-16 in session 6aa508bf; https://googlefonts.github.io/noto-emoji-animation/data/api.json read 2026-12-16.</p>
+<h4 id="ARD-DE"><a id="ard-de"></a><a class="id-ref" href="#ARD-DE">ARD-DE</a></h4>
+<p>Claude Code shows a suggested prompt, dim, in an empty prompt line, and → takes it. The owner wants it on the card too. It appears mostly on sessions that are idle or ready, so the owner chose that every session at its empty prompt takes a new prompt from the page, with the checks of <a class="id-ref" href="#ARD-DD">ARD-DD</a>, and that a click on the suggestion puts it in the box rather than sending it. This widens <a class="id-ref" href="#ARD-DB">ARD-DB</a>, which answered only a waiting session.</p>
+<p>Rejected: the suggestion on waiting cards only; sending the suggestion with one click. Evidence: the owner&#x27;s message and answers of 2026-12-16 in session 6aa508bf.</p>
 <h4 id="ARD-DD"><a id="ard-dd"></a><a class="id-ref" href="#ARD-DD">ARD-DD</a></h4>
 <p>The owner first chose &quot;logged in, with the page&#x27;s header&quot; and then, the same day, said that answering is for this machine only, and asked whether the server can tell that a request comes from this machine or proposed a second port for it. The server can tell, from the address the request came from and the name it was sent to, so one port does it (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DI">DSGN-DI</a>). PR #80 of 2026-12-13 used the same checks.</p>
 <p>Rejected: any logged-in browser with the page&#x27;s header; a second dashboard that listens only on this machine, because it is one more service to run and gives the same protection; port 5432, which PostgreSQL already uses here. Evidence: the owner&#x27;s answers of 2026-12-16 in session 6aa508bf; <code>ss -ltn</code> showed <code>127.0.0.1:5432</code> in use.</p>
@@ -76,6 +92,11 @@
 <td>0.1</td>
 <td>2026-12-16</td>
 <td>Created with <a class="id-ref" href="#ARD-DB">ARD-DB</a> to <a class="id-ref" href="#ARD-DD">ARD-DD</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-16</td>
+<td>Added <a class="id-ref" href="#ARD-DE">ARD-DE</a> and <a class="id-ref" href="#ARD-DF">ARD-DF</a></td>
 </tr>
 </tbody></table></div>
       </div>

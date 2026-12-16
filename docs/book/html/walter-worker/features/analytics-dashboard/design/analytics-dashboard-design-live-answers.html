@@ -107,6 +107,10 @@
 <p>The live states tell the page whether this request could send, so that the buttons are drawn only where they work. Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened.</p>
 <h3 id="DSGN-DJ"><a id="dsgn-dj"></a><a class="id-ref" href="#DSGN-DJ">DSGN-DJ</a> — The question finder</h3>
 <p>A reply counts as a question when its last paragraph ends with a question mark, as before, or when it asks the owner to pick among answers it lists: &quot;Reply with A or B&quot;, &quot;Pick one&quot;, &quot;回复 A 或 B&quot;, &quot;选 A 还是 B&quot;, and the same with numbers (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DI">PRD-DI</a>).</p>
+<h3 id="DSGN-DK"><a id="dsgn-dk"></a><a class="id-ref" href="#DSGN-DK">DSGN-DK</a> — The suggested prompt and a new prompt</h3>
+<p>A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page; the box has no question and the placeholder &quot;Send a prompt&quot; (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DE">ARD-DE</a>). Claude Code may show a suggested prompt in that line, drawn dim (the terminal&#x27;s faint style); the server reads the screen with its colors (<code>tmux capture-pane -e</code>), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.</p>
+<h3 id="DSGN-DL"><a id="dsgn-dl"></a><a class="id-ref" href="#DSGN-DL">DSGN-DL</a> — The figure of a state</h3>
+<p>In place of the dot before the state&#x27;s name, idle shows 🧑‍🌾, waiting 🙋, and ready 🙆 (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DF">ARD-DF</a>). Each moves by a CSS animation: the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Working, closed and unknown keep their dot. Under <code>prefers-reduced-motion</code> the figures stand still.</p>
 <h3 id="子问题归属">子问题归属</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -159,6 +163,11 @@
 <td>0.1</td>
 <td>2026-12-16</td>
 <td>Created with <a class="id-ref" href="#DSGN-DE">DSGN-DE</a> to <a class="id-ref" href="#DSGN-DJ">DSGN-DJ</a>, from tracker ticket 76</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-DK">DSGN-DK</a>, the suggested prompt, and <a class="id-ref" href="#DSGN-DL">DSGN-DL</a>, the figures</td>
 </tr>
 </tbody></table></div>
       </div>

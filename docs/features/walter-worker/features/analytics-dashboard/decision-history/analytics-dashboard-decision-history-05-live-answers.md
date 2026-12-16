@@ -17,11 +17,25 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
+| ARD-DE | 2026-12-16 | Every session at its empty prompt takes a new prompt from this machine, with the prompt Claude Code suggests; a click fills the box. |
 | ARD-DD | 2026-12-16 | An answer is taken only from a browser on the machine the sessions run on, checked on each request of the one port; other machines see the question without a way to send. |
 | ARD-DC | 2026-12-16 | The answers of a text question are read from the text of the reply, on this machine, with no model. |
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DF
+
+The owner asked for a farmer at work for idle, then picked 🙋 for waiting and 🙆 for ready from the AI's proposals, and asked for figures that move, best as GIFs. Google's animated Noto emoji (881 icons, CC BY 4.0) have no animated 🧑‍🌾, 🙋 or 🙆, so the emoji themselves move by CSS: the farmer hoes, the hand waves, OK bounces. Under reduced motion they stand still.
+
+Rejected: GIFs of other figures (🌱, 👋, 🙌), which are not the ones chosen; 🤷 or 🛎️ for waiting; 💁 or 🧑‍🍳 for ready. Evidence: the owner's messages and answers of 2026-12-16 in session 6aa508bf; https://googlefonts.github.io/noto-emoji-animation/data/api.json read 2026-12-16.
+
+### ARD-DE
+
+Claude Code shows a suggested prompt, dim, in an empty prompt line, and → takes it. The owner wants it on the card too. It appears mostly on sessions that are idle or ready, so the owner chose that every session at its empty prompt takes a new prompt from the page, with the checks of ARD-DD, and that a click on the suggestion puts it in the box rather than sending it. This widens ARD-DB, which answered only a waiting session.
+
+Rejected: the suggestion on waiting cards only; sending the suggestion with one click. Evidence: the owner's message and answers of 2026-12-16 in session 6aa508bf.
 
 ### ARD-DD
 
@@ -46,3 +60,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with ARD-DB to ARD-DD |
+| 0.2 | 2026-12-16 | Added ARD-DE and ARD-DF |

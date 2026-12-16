@@ -62,8 +62,14 @@
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #130）</p>
 <p>The card draws the box of <a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DG">DSGN-DG</a>, open also on a folded card, sends a click or the line of text, and shows &quot;sent&quot; or why it was refused.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DL">IMPL-DL</a>, <a class="id-ref" href="#IMPL-DM">IMPL-DM</a>, <a class="id-ref" href="#IMPL-DN">IMPL-DN</a></p>
-<p><strong>挡住：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DP">IMPL-DP</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FC">TST-FC</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FD">TST-FD</a> pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FE">TST-FE</a> passes by hand on port 8099, and the change is deployed there.</p>
+<h3 id="IMPL-DP"><a id="impl-dp"></a><a class="id-ref" href="#IMPL-DP">IMPL-DP</a> — The suggested prompt and the figures</h3>
+<p><strong>状态：</strong> 未开始</p>
+<p>The live states read the pane of an idle or ready session too, and give <code>ask</code> of kind <code>prompt</code> with its <code>suggestion</code> (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DK">DSGN-DK</a>); the card shows the suggestion and fills the box with it. The state&#x27;s badge shows the figures of <a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DO">IMPL-DO</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FF">TST-FF</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FG">TST-FG</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FH">TST-FH</a> pass, and the change is deployed on port 8099.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -74,6 +80,11 @@
 <td>0.1</td>
 <td>2026-12-16</td>
 <td>Created with <a class="id-ref" href="#IMPL-DL">IMPL-DL</a> to <a class="id-ref" href="#IMPL-DO">IMPL-DO</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-16</td>
+<td>Added <a class="id-ref" href="#IMPL-DP">IMPL-DP</a></td>
 </tr>
 </tbody></table></div>
       </div>
