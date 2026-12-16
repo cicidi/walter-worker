@@ -148,3 +148,26 @@ def _no_real_project_catalog(tmp_path, monkeypatch):
 
     (tmp_path / "_catalog").mkdir(exist_ok=True)
     monkeypatch.setattr(config, "PROJECT_CATALOG_PATH", tmp_path / "_catalog" / "project.yaml")
+
+
+@pytest.fixture(autouse=True)
+def _isolate_options(tmp_path, monkeypatch):
+    """Read the plugin options (cloud_llm, tracker_repo) from a temp coworker.yaml.
+
+    Which models may be asked depends on cloud_llm (DSGN-D); left alone, a test
+    would follow whatever the developer chose in ~/.coworker/coworker.yaml.
+    Tests that point GLOBAL_CONFIG elsewhere still win: they patch it later.
+    """
+    monkeypatch.setattr("coworker.config.GLOBAL_CONFIG", tmp_path / "options" / "coworker.yaml")
+
+
+@pytest.fixture
+def set_cloud_llm():
+    """Write the cloud_llm option into the coworker.yaml the test reads."""
+    from coworker import config
+
+    def set_(value: str) -> None:
+        config.GLOBAL_CONFIG.parent.mkdir(parents=True, exist_ok=True)
+        config.GLOBAL_CONFIG.write_text(f"options:\n  cloud_llm: {value}\n", encoding="utf-8")
+
+    return set_

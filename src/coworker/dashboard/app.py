@@ -239,7 +239,9 @@ def api_session_summary(session_id: str):
 
 @app.post("/api/sessions/{session_id}/summary", dependencies=[RequireDashboard])
 def api_session_summary_write(session_id: str):
-    """Ask Claude Haiku (DeepSeek as backup) for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
+    """Ask Claude Haiku (the cloud model cloud_llm allows as backup) for a new summary and overwrite the stored one; a failure leaves it (DSGN-H)."""
+    from coworker.memory.llm import ModelUnavailable
+
     try:
         return outcome.generate(session_id)
     except outcome.Unknown:
@@ -247,7 +249,11 @@ def api_session_summary_write(session_id: str):
     except outcome.Busy:
         raise HTTPException(status_code=409, detail="A summary of this session is already being written.")
     except outcome.NoKey:
-        raise HTTPException(status_code=503, detail="The server has neither the claude command nor DEEPSEEK_API_KEY, so it cannot ask for a summary.")
+        raise HTTPException(status_code=503, detail="The model is not available: the server has no claude command, "
+                            "and cloud_llm allows no cloud model with its key set.")
+    except ModelUnavailable:
+        raise HTTPException(status_code=503, detail="The model is not available: Claude Haiku did not answer, and "
+                            "cloud_llm allows no other model. The stored summary is unchanged.")
     except outcome.Failed as e:
         raise HTTPException(status_code=502, detail=f"The model gave no usable summary ({e}). The stored one is unchanged.")
 

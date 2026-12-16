@@ -29,7 +29,8 @@
 #
 # With a feature, it gives the latest handoff from the tracker, and tells the user when
 # the tracker_repo option was refused (coworker tracker resolve). In the background it
-# writes the handoffs of sessions that were killed before they could.
+# writes the handoffs of sessions that were killed before they could, and redoes
+# the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry).
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
@@ -70,6 +71,10 @@ record_process() {
 if command -v coworker >/dev/null 2>&1; then
   mkdir -p "$HOME/.coworker/logs"
   nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+  # Model jobs that wait because Haiku failed and cloud_llm is off (DSGN-D).
+  if ls "$HOME"/.coworker/llm-queue/*.json >/dev/null 2>&1; then
+    nohup coworker llm-queue retry </dev/null >> "$HOME/.coworker/logs/llm-queue.log" 2>&1 &
+  fi
 fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).

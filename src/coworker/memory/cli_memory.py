@@ -323,9 +323,11 @@ def register_memory_commands(main_group: click.Group) -> None:
             pass  # process_session_end reports a transcript it cannot read
 
         from coworker.memory.capture import process_session_end
-        from coworker.memory.llm import LLMClient
+        from coworker.memory.llm import LLMClient, model_available
         from coworker.memory.mem0_client import ConfigError, Mem0Client
 
+        if not model_available():
+            return  # no `claude` command and no cloud model allowed: model features are off (DSGN-D)
         try:
             mem0 = Mem0Client.from_config()
         except ConfigError:
@@ -349,6 +351,14 @@ def register_memory_commands(main_group: click.Group) -> None:
         except Exception as exc:
             raise click.ClickException(f"{session_id}: {exc}")
 
+        if result.unavailable is not None:
+            if result.unavailable.retry_later:
+                from coworker.llm_queue import put
+
+                put("capture", session_id, {"session_id": session_id, "transcript_path": transcript_path,
+                                            "cwd": payload.get("cwd") or ""})
+                console.print("Queued: Haiku did not answer and cloud_llm is off; retried at the next session start or end.")
+            return
         if result.error:
             raise click.ClickException(result.error)
 
@@ -602,9 +612,13 @@ def register_memory_commands(main_group: click.Group) -> None:
         """Batch-train mem0 from all past sessions in analytics.db."""
         from coworker.memory.train import run_training_pipeline
         from coworker.memory.mem0_client import Mem0Client
-        from coworker.memory.llm import LLMClient
+        from coworker.memory.llm import LLMClient, model_available
         from coworker.analytics.db import get_db
 
+        if not model_available():
+            console.print("[red]The model is not available: there is no `claude` command and "
+                          "cloud_llm allows no cloud model with its key set.[/red]")
+            return
         try:
             mem0 = Mem0Client.from_config()
             llm = LLMClient()

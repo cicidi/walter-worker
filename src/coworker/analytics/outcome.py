@@ -1,19 +1,20 @@
 """What a session was for, what it did, what it finished, and what is left (dashboard DSGN-G, DSGN-H, DSGN-L, DSGN-CY).
 
 The model reads every prompt and the first sentence of every reply. Claude Haiku is
-asked through the `claude` command; DeepSeek is the backup when DEEPSEEK_API_KEY is set.
-The owner approved both (2026-12-14), so there is no fallback to any other service.
+asked through the `claude` command; the only backup is the cloud model the `cloud_llm`
+option allows (install-and-uninstall DSGN-D). When Haiku fails and none is allowed, the
+summary of a session that ended waits in ~/.coworker/llm-queue/.
 """
 from __future__ import annotations
 
 import fcntl
 import json
-import os
 import re
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ..memory.llm import ModelUnavailable
 from ..redact import redact
 from .db import get_db
 from .knowledge import _parse_summary
@@ -46,7 +47,7 @@ class Unknown(Exception):
 
 
 class NoKey(Exception):
-    """The server can reach neither Claude (the `claude` command) nor DeepSeek (DEEPSEEK_API_KEY)."""
+    """No model may be asked: no `claude` command, and no cloud model allowed with its key set."""
 
 
 class Busy(Exception):
@@ -185,6 +186,13 @@ def _one(session_id: str, transcript: Path, llm) -> str:
         return f"{session_id}: summarised by {generate(session_id, llm)['model']}"
     except (Unknown, NoKey, Busy, Failed) as e:
         return f"{session_id}: no summary, {type(e).__name__} {e}".rstrip()
+    except ModelUnavailable as e:
+        if not e.retry_later:
+            return f"{session_id}: no summary, the model is not available"
+        from ..llm_queue import put
+
+        put("summary", session_id, {"session_id": session_id, "transcript": str(transcript)})
+        return f"{session_id}: no summary yet, Haiku did not answer; queued"
 
 
 def generate(session_id: str, llm=None) -> dict:
@@ -211,15 +219,17 @@ def _generate(session_id: str, llm) -> dict:
     if not text:
         raise Unknown
     if llm is None:
-        from ..memory.llm import LLMClient, claude_cli
+        from ..memory.llm import LLMClient, model_available
 
-        if not claude_cli() and not os.environ.get("DEEPSEEK_API_KEY"):
+        if not model_available():
             raise NoKey
 
-        llm = LLMClient(timeout=120, max_retries=1, fallback=("deepseek",))  # Gemini was not approved
+        llm = LLMClient(timeout=120, max_retries=1)
     try:
         answer = llm.chat([{"role": "system", "content": TASK}, {"role": "user", "content": text}],
                           max_tokens=4000, response_format={"type": "json_object"})
+    except ModelUnavailable:
+        raise
     except Exception as e:  # noqa: BLE001 - the provider's library raises many kinds; each is one failed request
         raise Failed(type(e).__name__) from e
     result = _parse_summary(answer.content)

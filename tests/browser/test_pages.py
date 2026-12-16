@@ -650,12 +650,12 @@ def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     box = page.locator(".outcome")
     expect(box).to_contain_text("No summary yet.")
     box.get_by_role("button", name="Write a summary").click()
-    expect(box).to_contain_text("nor DEEPSEEK_API_KEY")  # the reason, and the button works again
+    expect(box).to_contain_text("model is not available")  # the reason, and the button works again
     expect(box.get_by_role("button", name="Write a summary")).to_be_enabled()
     page.errors.clear()  # the 503 was asked for
 
     answer = {"outcome": "Fixed the retry.", "offers": [{"name": "Retry", "question": "Keep it?"}]}
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: SimpleNamespace(
         chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
     box.get_by_role("button", name="Write a summary").click()

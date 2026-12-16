@@ -105,9 +105,9 @@ After this feature, each outbound path found by the [outbound research](../raw/r
 | `scripts/polish-loop-driver.sh` | the repository to Z.ai's GLM model through opencode | stops with a message unless `cloud_llm` is `zai`; the user sets up the Z.ai key in opencode (ARD-U) |
 | Embedding model download (fastembed) | to `/tmp/fastembed_cache`, again after every reboot | once, to `~/.coworker/models/`; no user data is sent |
 
-**When Haiku fails** and `cloud_llm` is `off` (ARD-F): the job is written to `~/.coworker/llm-queue/` and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait.
+**When Haiku fails** and `cloud_llm` is `off` (ARD-F): the job is written to `~/.coworker/llm-queue/` and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in for another reason: `zai` (Z.ai is used only by the polish loop, never for these jobs) or a named model whose key is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). `coworker llm-queue retry` does the retry; the session hooks run it in the background only when a job file exists, and it writes to `~/.coworker/logs/llm-queue.log`. The dashboard button and the `knowledge` commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.
 
-**Without the `claude` command** (an opencode-only machine): Haiku is never available. When `cloud_llm` is `off`, model features are switched off rather than queued, and the opencode script's install message says so (review finding R14).
+**Without the `claude` command** (an opencode-only machine): Haiku is never available. When `cloud_llm` is `off` (or allows no model whose key is set), model features are switched off rather than queued, and the opencode script's install message says so (review finding R14).
 
 ### DSGN-E Tracker
 
@@ -284,6 +284,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-16 | DSGN-D after IMPL-D: the queue also takes jobs when `cloud_llm` is `zai` or the named model has no key; how the retry is run and where it logs |
 | 0.5 | 2026-12-16 | DSGN-G after IMPL-H: the script name and its three commands, `opencode.enabled` set by install and uninstall, `config.json` created when missing, existing folders left alone |
 | 0.4 | 2026-12-16 | DSGN-I after IMPL-L: `coworker.detach` for the session-end work, portable commands, `coworker memory qdrant-steps`; QUES-A partly answered |
 | 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |

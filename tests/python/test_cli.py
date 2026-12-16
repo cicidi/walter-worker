@@ -1654,6 +1654,7 @@ class TestKnowledgeCommands:
         monkeypatch.setattr(
             "coworker.analytics.cli_knowledge.summarize_session", summarize
         )
+        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
         if sessions is not None:
             monkeypatch.setattr(
                 "coworker.analytics.cli_knowledge.get_all_sessions_since",
@@ -1825,6 +1826,7 @@ class TestMemoryCaptureCommand:
             lambda **kw: object(),
         )
         monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda *a, **k: object())
+        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
         return seen
 
     def test_summarises_the_session_named_on_stdin(self, monkeypatch, tmp_path):
@@ -1929,6 +1931,7 @@ class TestMemoryCaptureUnderTheStopHook:
             raise RuntimeError("vector store is corrupt")
 
         monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", boom)
+        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
 
         result = runner.invoke(
             main, ["memory", "capture"],

@@ -100,7 +100,7 @@ def test_a_new_one_replaces_the_old_with_its_offers(db):
 @pytest.mark.parametrize("reply", [TimeoutError(), "no json", {"outcome": " "}, {"outcome": ["x"]}])
 def test_a_failure_leaves_the_stored_summary(db, monkeypatch, reply):
     before = outcome.generate("s1", Model(GOOD))
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: Model(reply))
     assert TestClient(app).post("/api/sessions/s1/summary", headers=HEADER).status_code == 502
     assert outcome.read("s1") == before
@@ -113,7 +113,7 @@ def test_the_answers_of_the_endpoint(db):
     for sid in ("nobody", "empty"):
         assert web.post(f"/api/sessions/{sid}/summary", headers=HEADER).status_code == 404
     r = web.post("/api/sessions/s1/summary", headers=HEADER)
-    assert r.status_code == 503 and "DEEPSEEK_API_KEY" in r.json()["detail"]
+    assert r.status_code == 503 and "model is not available" in r.json()["detail"]
 
 
 def test_a_second_press_is_refused_while_the_first_runs(db):
@@ -134,15 +134,17 @@ def test_a_second_press_is_refused_while_the_first_runs(db):
     assert outcome.read("s1")["outcome"] == "Fixed the cart."
 
 
-def test_only_claude_then_deepseek_are_asked(monkeypatch):
-    """The owner approved Claude Haiku and DeepSeek for summaries, not Gemini (2026-12-14)."""
+@pytest.mark.parametrize("cloud, asked", [("off", ["claude"]), ("zai", ["claude"]),
+                                          ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
+def test_only_claude_then_the_allowed_cloud_model_are_asked(monkeypatch, set_cloud_llm, cloud, asked):
+    """Keys alone turn nothing on: the cloud_llm option names the one backup (install-and-uninstall DSGN-D)."""
     from coworker.memory.llm import LLMClient
 
     monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
     monkeypatch.setenv("GEMINI_API_KEY", "k")
-    names = [p["provider"] for p in LLMClient(fallback=("deepseek",))._build_provider_list()]
-    assert names == ["claude", "deepseek"]
+    set_cloud_llm(cloud)
+    assert [p["provider"] for p in LLMClient()._build_provider_list()] == asked
 
 
 # ── Written when a session ends (DSGN-CY) ────────────────────────────────────
@@ -187,10 +189,10 @@ def test_without_a_key_the_end_of_a_session_only_says_so(ended):
 
 def test_the_chosen_model_is_asked(db, monkeypatch):
     made = {}
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **kw: made.update(kw) or Model(GOOD))
     outcome.generate("s1")
-    assert "model" not in made and made["fallback"] == ("deepseek",)
+    assert "model" not in made and "fallback" not in made  # the cloud_llm rule decides the backup
 
 
 def test_a_killed_session_gets_its_summary_when_another_ends(ended, tmp_path):

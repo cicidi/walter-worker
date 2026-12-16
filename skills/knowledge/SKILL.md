@@ -77,7 +77,9 @@ ALL processing runs locally via Ollama — no session content leaves the machine
 ## Branch B: SQLite Analytics — Knowledge Cards
 
 Read session data, feed to LLM for structured analysis, write back to
-`session_summaries` and `knowledge` tables. Supports batch mode.
+`session_summaries` and `knowledge` tables. Supports batch mode. The model is
+Claude Haiku through the `claude` command; session content goes to a cloud
+model (DeepSeek or Gemini) only when the plugin option `cloud_llm` names it.
 
 ### Single Session
 

@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .llm import ModelUnavailable
+
 logger = logging.getLogger(__name__)
 
 
@@ -151,6 +153,9 @@ class SessionEndResult:
     graph_nodes: int = 0
     graph_edges: int = 0
     error: str | None = None
+    # Set when no allowed model answered (DSGN-D): not a capture failure. The
+    # caller queues the job when unavailable.retry_later, and leaves it otherwise.
+    unavailable: ModelUnavailable | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -390,6 +395,8 @@ def process_session_end(
             graph_edges=graph_edges_count,
         )
 
+    except ModelUnavailable as exc:
+        return SessionEndResult(error=str(exc), unavailable=exc)
     except Exception as exc:
         ms = int((time.time() - start) * 1000)
         logger.error("process_session_end failed: %s", exc)

@@ -16,6 +16,9 @@
 # Then it has the summary the dashboard shows written (analytics/outcome.py).
 # After that it writes the handoff in the tracker, when the session
 # changed files and left none (coworker/handoff.py, SDD PIPE-H-L).
+# Before all that it redoes the model jobs that wait in ~/.coworker/llm-queue/
+# because Haiku failed and cloud_llm is off (coworker/llm_queue.py, DSGN-D);
+# with an empty queue it costs one directory listing.
 payload=$(mktemp "${TMPDIR:-/tmp}/coworker-session-end.XXXXXX") || exit 0
 cat > "$payload"
 
@@ -23,8 +26,10 @@ cat > "$payload"
 source "${0%/*}/common.sh"
 ensure_session "$(cat "$payload")"
 record_state end
-run='coworker analytics import-session < "$1" >/dev/null 2>&1; coworker memory capture < "$1"; coworker memory close
-mkdir -p "$HOME/.coworker/logs"; coworker analytics summarize-session < "$1" >> "$HOME/.coworker/logs/summaries.log" 2>&1
+run='mkdir -p "$HOME/.coworker/logs"
+ls "$HOME"/.coworker/llm-queue/*.json >/dev/null 2>&1 && coworker llm-queue retry >> "$HOME/.coworker/logs/llm-queue.log" 2>&1
+coworker analytics import-session < "$1" >/dev/null 2>&1; coworker memory capture < "$1"; coworker memory close
+coworker analytics summarize-session < "$1" >> "$HOME/.coworker/logs/summaries.log" 2>&1
 coworker handoff auto < "$1" >> "$HOME/.coworker/logs/handoff.log" 2>&1
 rm -f "$1"'
 # coworker.detach calls os.setsid(), which macOS has without the command.

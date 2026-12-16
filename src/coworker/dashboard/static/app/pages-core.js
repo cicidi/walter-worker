@@ -70,13 +70,13 @@ function offer(at, o) {
 }
 
 // What the session did. It is written when the session ends; the button writes it at once.
-// Either way the prompts and the first sentence of each reply go to Claude Haiku (DeepSeek as backup).
+// Either way the prompts and the first sentence of each reply go to Claude Haiku (with the cloud model cloud_llm allows as backup).
 function summaryBlock(at, summary) {
   const box = h("div", { class: "outcome" });
   const draw = (s) => {
     const msg = h("span", { class: "note", role: "status" });
     const label = s ? "Regenerate" : "Write a summary";
-    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to Claude Haiku (DeepSeek as backup)", onclick: async () => {
+    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to Claude Haiku (and to the cloud model cloud_llm allows, if any)", onclick: async () => {
       button.disabled = true;
       button.textContent = "Writing…";
       msg.textContent = "";
