@@ -89,21 +89,21 @@ The rules were set against 110 real replies on 2026-12-13, and the reading by se
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the cards of a group are ordered as [DSGN-CZ](analytics-dashboard-design-live-cards.md#dsgn-cz--the-order-of-the-cards) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
 
-"By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
+"By state" has four columns: idle, working, waiting, ready. A column is ordered by DSGN-CZ too, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
 | tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
-| Feature, files, and progress | DSGN-CQ |
+| Feature, files, and progress | DSGN-CQ; hidden while the card is folded (DSGN-DD, ARD-CV) |
 | What Claude said last | clay |
 | What the user said last | white |
-| Context, turn, and tool calls | dimmed |
+| Context, turn, tool calls, and the rest of the status line | [DSGN-DB](analytics-dashboard-design-live-cards.md#dsgn-db--the-status-block) |
 
-A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, and a session that closes fades. None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
+A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, a session that closes fades, and a card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
 
 ## DSGN-CF — What was said last
 
@@ -117,7 +117,7 @@ The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "just compacted" and shows the size before it on hover.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
 
@@ -376,7 +376,7 @@ The script is the owner's and not part of walter-worker, so the installer does n
 
 | Figure | Where it comes from | Where it is shown |
 |---|---|---|
-| Model and effort | The JSON document | The Live page, beside the tmux place |
+| Model and effort | The JSON document | The Live page, in the status block of DSGN-DB |
 | Cost | The script, which prices models other than Claude's with their own rates; else the JSON document | The Live page; the Session history and the Overview |
 | Context window | The script; else the JSON document | The share of DSGN-CG is worked out with it, for every model |
 | Lines added and removed | The JSON document | The Live page |
@@ -396,7 +396,7 @@ A run is told by the process that the `SessionStart` hook records. A run that be
 
 The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
 
-Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements PRD-H.
+Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. The Live page reads the branch from the folder itself (DSGN-DB). This implements PRD-H.
 
 ## DSGN-CY — The summary is written when a session ends
 
@@ -446,3 +446,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
 | 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
+| 0.29 | 2026-12-15 | DSGN-CE, CG, and CX point to the live cards part, which holds the order and the status block (ARD-CT, ARD-CU) |

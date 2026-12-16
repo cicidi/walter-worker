@@ -400,22 +400,84 @@ const plain = (text) => text.replace(/(^|\s)#{1,6}\s+/g, "$1").replace(/\[([^\]]
 
 // The card ends with what the session's status line shows, in its three lines, with its signs and its colors.
 // The user, the uncommitted change and the last commit are left out. An item with nothing to show is hidden.
+// The first line is what a folded card keeps (analytics-dashboard DSGN-DB, DSGN-DD).
 const STATUS_LINES = [
-  [["📁", "project", "project"], ["🎯", "feature", "feature"], ["🖥️", "", "tmux"], ["🕐", "start", "start"]],
   [["🤖", "model", "model"], ["🧠", "effort", "effort"], ["💭", "ctx", "context"], ["💰", "cost", "cost"],
-    ["🔄", "turns", "prompts"], ["⏱️", "elapsed", "elapsed"], ["⚡", "avg_api", "avg_api"]],
+    ["🔄", "turns", "prompts"], ["🔧", "tool calls", "tool_count"]],
+  [["📁", "project", "project"], ["🎯", "feature", "feature"], ["🕐", "start", "start"], ["⏱️", "elapsed", "elapsed"], ["⚡", "avg_api", "avg_api"]],
   [["🌿", "branch", "branch"], ["✏️", "claude_change", "changed"], ["📂", "", "folder"], ["🪪", "session", "session"]],
 ];
 
+const statusLine = (id, line) => h("div", { class: "sl-line" }, line.map(([sign, label, field]) =>
+  h("span", { class: "sl-item" }, h("span", { class: "sl-label" }, sign + (label ? " " + label + ":" : "")), " ", liveSlot(field, id))));
+
+// A part a folded card hides. While folded it is inert: Tab does not reach it and a screen reader does not read it.
+const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-more-${id}-${n}`, inert: "" }, h("div", null, ...parts));
+
+// The name is the button that opens and folds the card (the W3C disclosure pattern, DSGN-DD).
 const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
-  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id))),
+  h("div", { class: "live-head" }, liveSlot("state", id), " ",
+    h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("tmux", id), " ", liveSlot("project", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
-  h("div", { class: "live-spec", "data-live": "spec", "data-sid": id }),
-  h("div", { class: "live-sub" }, liveSlot("doing", id), h("span", { class: "live-nums" }, "tool calls ", liveSlot("tool_count", id))),
-  h("div", { class: "live-status" }, STATUS_LINES.map((line) => h("div", { class: "sl-line" }, line.map(([sign, label, field]) =>
-    h("span", { class: "sl-item" }, h("span", { class: "sl-label" }, sign + (label ? " " + label + ":" : "")), " ", liveSlot(field, id)))))));
+  folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
+  h("div", { class: "live-sub" }, liveSlot("doing", id)),
+  h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
+
+// Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
+function unfold(li, open) {
+  if (!li || li.classList.contains("is-open") === open) return;
+  li.classList.toggle("is-open", open);
+  li.querySelector(".live-toggle").setAttribute("aria-expanded", String(open));
+  for (const part of li.querySelectorAll(".live-more")) part.inert = !open;
+}
+
+// A resting pointer opens a card and leaving folds it, each after a moment, so a pointer that passes opens nothing.
+// On a touch screen, where a tapped element stays hovered, taps decide instead. Keyboard: the name button, and Escape.
+const REST_MS = 200, GRACE_MS = 300;
+function watchCards(board) {
+  const timers = new WeakMap();
+  let pointer = "mouse";
+  const later = (li, ms, fn) => { clearTimeout(timers.get(li)); timers.set(li, setTimeout(fn, ms)); };
+  const card = (e) => e.target.closest?.(".live-item:not(.is-leaving)");
+  // The page is left without notice, so the listeners on the document take themselves away once the board is gone.
+  const seen = (e) => { if (!board.isConnected) return void document.removeEventListener("pointerdown", seen, true); pointer = e.pointerType; };
+  const away = (e) => {
+    if (!board.isConnected) return void document.removeEventListener("click", away, true);
+    if (pointer === "touch" && !board.contains(e.target)) for (const li of board.querySelectorAll(".live-item.is-open")) unfold(li, false);
+  };
+  document.addEventListener("pointerdown", seen, true);
+  document.addEventListener("click", away, true);
+  board.addEventListener("pointerover", (e) => {
+    const li = card(e);
+    if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
+    later(li, REST_MS, () => unfold(li, true));
+  });
+  board.addEventListener("pointerout", (e) => {
+    const li = card(e);
+    if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
+    later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+  });
+  board.addEventListener("click", (e) => {
+    const li = card(e), touch = pointer === "touch";
+    if (touch) for (const other of board.querySelectorAll(".live-item.is-open")) if (other !== li) unfold(other, false);
+    if (!li) return;
+    if (e.target.closest(".live-toggle")) return void unfold(li, !li.classList.contains("is-open"));
+    if (touch && !(li.classList.contains("is-open") && e.target.closest("a"))) unfold(li, !li.classList.contains("is-open"));
+  });
+  board.addEventListener("keydown", (e) => {
+    const li = card(e);
+    if (e.key !== "Escape" || !li?.classList.contains("is-open")) return;
+    unfold(li, false);
+    li.querySelector(".live-toggle").focus();
+  });
+  board.addEventListener("focusout", (e) => {
+    const li = card(e);
+    if (li && !li.contains(e.relatedTarget) && !li.matches(":hover")) unfold(li, false);
+  });
+}
 
 // A value in one of the status line's colors: low green, mid yellow, high orange, full red.
 const staged = (text, stage) => h("span", { class: "sl-stage", "data-stage": stage }, text);
@@ -485,6 +547,8 @@ function watchLive(root) {
   let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
   const laid = new Map(); // session id → where the layout last put its card
+  const placed = new Map(), order = new Map(); // session id → its group; group → its cards in the order last drawn
+  if (board) watchCards(board);
   let view = "project";
   try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
 
@@ -607,10 +671,14 @@ function watchLive(root) {
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
     let shown = 0, ran = 0;
+    // An open card is held: it keeps its group and its place in it until it folds (DSGN-DD).
+    const held = new Set([...board.querySelectorAll(".live-item.is-open:not(.is-leaving)")].map((li) => li.dataset.sid));
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
       if (s.by_script && ++ran && !scripts) continue;
-      const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      const due = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      const key = held.has(s.id) && placed.has(s.id) ? placed.get(s.id) : due;
+      placed.set(s.id, key);
       grouped.set(key, [...(grouped.get(key) || []), s]);
       shown++;
     }
@@ -621,10 +689,19 @@ function watchLive(root) {
     for (const [key, sessions] of grouped) {
       // In every group the sessions go by the name the card shows, A to Z, so a card is found where the alphabet puts it.
       const called = (s) => s.name || names.get(s.id) || "session " + s.id.slice(0, 8);
-      sessions.sort((a, b) => called(a).localeCompare(called(b), undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id));
+      const ids = sessions.filter((s) => !held.has(s.id))
+        .sort((a, b) => called(a).localeCompare(called(b), undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id))
+        .map((s) => s.id);
+      const before = order.get(key) || [];
+      for (const id of sessions.filter((s) => held.has(s.id)).map((s) => s.id)
+        .sort((a, b) => before.indexOf(a) - before.indexOf(b))) {
+        const at = before.indexOf(id);
+        ids.splice(at < 0 ? ids.length : Math.min(at, ids.length), 0, id);
+      }
+      order.set(key, ids);
       if (!items.has(key)) items.set(key, new Map());
       const group = groups.get(key);
-      sync(group.lastChild, items.get(key), sessions.map((s) => s.id), liveItem, quiet);
+      sync(group.lastChild, items.get(key), ids, liveItem, quiet);
       if (byState) group.dataset.column = key;
       group.querySelector(".live-count").textContent = byState ? String(sessions.length) : Object.keys(LIVE_SHORT)
         .map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])

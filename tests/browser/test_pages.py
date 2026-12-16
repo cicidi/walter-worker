@@ -238,7 +238,9 @@ def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
     assert (line[heads.index("Output tokens")], line[heads.index("Cost")]) == ("–", "–")
 
     go(page, board, "live", "Live")
-    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("tool calls –")
+    new = page.locator(".live-item").filter(has_text="new")
+    expect(new.locator("[data-live=tool_count]")).to_have_text("–")
+    expect(new.locator("[data-live=prompts]")).to_have_text("–")
 
 
 def test_a_total_that_only_some_sessions_have_says_so(page, board):
@@ -268,6 +270,14 @@ def item(page, name):
     return page.locator(".live-item").filter(has=page.locator("[data-live=name]", has_text=name))
 
 
+def opened(page, name):
+    """The card, opened as a mouse opens it: the pointer rests on it (DSGN-DD)."""
+    card = item(page, name)
+    card.locator(".live-toggle").hover()
+    expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+    return card
+
+
 def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.",
                    tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
@@ -284,12 +294,12 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     for text in ("search", "building", "1 decisions", "1 not confirmed", "1 blocking", "tasks 1/3 1 done 1 in progress 1 to do",
                  "tests 1/2 1 passed 1 failed"):
         expect(spec).to_contain_text(text)
-    spec.get_by_role("link", name="search", exact=True).click()
+    opened(page, "build search").locator(".live-spec").get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    with page.expect_popup() as opened:
-        item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
-    expect(opened.value.locator("h1")).to_have_text("Tests")
+    with page.expect_popup() as popup:
+        opened(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
+    expect(popup.value.locator("h1")).to_have_text("Tests")
 
 
 def test_what_has_no_mark_is_not_shown_as_undone(page, board):
@@ -337,17 +347,17 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
     shutil.rmtree(board.repo / "docs/book")
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
-    tiles = item(page, "first").locator("a.tile")
+    tiles = opened(page, "first").locator("a.tile")
     expect(tiles).to_have_count(6)
     for tile in tiles.all():
         path = tile.get_attribute("title").split("\n")[0]
-        with page.expect_popup() as opened:
+        with page.expect_popup() as popup:
             tile.click()
-        expect(opened.value.locator("header code")).to_have_text(path)
+        expect(popup.value.locator("header code")).to_have_text(path)
         first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
-        expect(opened.value.locator("h1")).to_have_text(first.lstrip("# "))
-        assert opened.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        opened.value.close()
+        expect(popup.value.locator("h1")).to_have_text(first.lstrip("# "))
+        assert popup.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        popup.value.close()
 
 
 def test_the_bar_has_a_stretch_for_each_state(page, board):
@@ -650,7 +660,8 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
     go(page, board, "live")
     shown = item(page, "first").locator(".live-status")
     # The status line's items with its signs; the user, the uncommitted change and the last commit are left out.
-    for text in ("🎯 feature: none", "🖥️ tmux main", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
+    expect(item(page, "first").locator(".live-head [data-live=tmux]")).to_have_text("tmux main")  # beside the name
+    for text in ("🎯 feature: none", "🔧 tool calls: 37", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
                  "🔄 turns: 4", "⏱️ elapsed: 45m", "⚡ avg_api: 5.0s", "🌿 branch: main", "✏️ claude_change: +12/−3",
                  f"📂 {board.repo}", "🪪 session: first#alpha-1"):
         expect(shown).to_contain_text(text)
@@ -686,6 +697,144 @@ def test_cards_go_by_name_and_glide_to_a_new_place(page, board):
     expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
     expect(page.locator(".live-ghost")).not_to_have_count(0)
     expect(page.locator(".live-ghost")).to_have_count(0, timeout=5_000)  # the trail fades and is taken away
+
+
+def test_long_values_stay_inside_the_card(page, board):
+    """TST-EK: a long folder path, branch and name wrap in a narrow window instead of running past the card."""
+    deep = board.repo / ("a-rather-long-folder-name/" * 6).strip("/")
+    deep.mkdir(parents=True)
+    (board.repo / ".git/HEAD").write_text("ref: refs/heads/feat/74-a-branch-name-that-goes-on-and-on-without-end\n")
+    board.live.put("alpha-1", name="a-session-name-that-is-much-too-long-for-one-line-of-a-card", cwd=str(deep))
+    page.set_viewport_size({"width": 420, "height": 900})
+    go(page, board, "live")
+    card = opened(page, "a-session-name")
+    expect(card.locator("[data-live=folder]")).to_contain_text("a-rather-long-folder-name")
+    page.wait_for_timeout(600)  # the opening has finished
+    out = card.evaluate("""(li) => { const edge = li.getBoundingClientRect().right + 0.5;
+      return [...li.querySelectorAll('*')].filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > edge)
+        .map((el) => el.dataset.live || el.className || el.tagName); }""")
+    assert out == []
+
+
+def test_each_side_of_the_talk_is_a_sunken_box(page, board):
+    """TST-EL: a ground darker than the card and a shadow inside the edge; a side with nothing said has no box."""
+    board.live.put("alpha-1", name="first", prompt="add the index", reply="I am adding it.")
+    board.live.put("alpha-2", name="second", prompt="only asked")
+    go(page, board, "live")
+    looks = item(page, "first").evaluate("""(li) => [li, ...li.querySelectorAll('.live-talk > div')].map((el) => {
+      const s = getComputedStyle(el), [r, g, b] = s.backgroundColor.match(/\\d+/g).map(Number);
+      return { light: r + g + b, shadow: s.boxShadow }; })""")
+    card, *boxes = looks
+    assert len(boxes) == 2
+    for box in boxes:
+        assert box["light"] < card["light"] and "inset" in box["shadow"]
+    expect(item(page, "second").locator(".live-claude")).to_be_hidden()
+    expect(item(page, "second").locator(".live-you")).to_be_visible()
+
+
+def test_a_folded_card_shows_where_to_go_next(page, board):
+    """TST-EM: folded, the card keeps the state, the name, the tmux place, the talk, what it does and status line 1."""
+    board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.",
+                   tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    card = item(page, "build search")
+    for at in ("[data-live=state]", "[data-live=name]", ".live-head [data-live=tmux]", ".live-you", ".live-claude",
+               "[data-live=doing]", "[data-live=prompts]", "[data-live=tool_count]"):
+        expect(card.locator(at).first).to_be_in_viewport()
+    first = card.locator(".live-status > .sl-line")  # model, effort, context, cost, turns, tool calls: never folded
+    expect(first.locator("[data-live]")).to_have_count(6)
+    assert [x.get_attribute("data-live") for x in first.locator("[data-live]").all()] == [
+        "model", "effort", "context", "cost", "prompts", "tool_count"]
+    expect(card.locator("[data-live=state]")).to_contain_text(re.compile(r"\d+[smh]"))  # how long in the state
+    for at in (".live-spec", "[data-live=folder]", "[data-live=branch]", "[data-live=start]"):
+        assert card.locator(at).evaluate("(el) => el.closest('.live-more').getBoundingClientRect().height") == 0
+    expect(card.locator(".live-head [data-live=project]")).to_be_hidden()  # the group already says it
+    page.get_by_role("button", name="By state").click()
+    expect(item(page, "build search").locator(".live-head [data-live=project]")).to_be_visible()
+
+
+def test_a_card_opens_by_pointer_keyboard_and_touch(page, board, chromium):
+    """TST-EN: rest and leave, a pointer that passes, the disclosure button with Enter, Space and Escape, and taps."""
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    board.live.put("alpha-2", name="second")
+    go(page, board, "live")
+    card, toggle = item(page, "first"), item(page, "first").locator(".live-toggle")
+    box = toggle.bounding_box()
+    page.mouse.move(box["x"] + 5, box["y"] + 5)
+    page.mouse.move(1590, 990)  # passes within the rest
+    page.wait_for_timeout(500)
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.hover()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(card.locator("a.tile").first).to_be_visible()
+    page.mouse.move(1590, 990)
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+    toggle.focus()
+    page.keyboard.press("Tab")  # the files of a folded card are not reached
+    assert not page.evaluate("document.activeElement.closest('.live-more')")
+    toggle.focus()
+    page.keyboard.press("Enter")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Tab")
+    assert page.evaluate("!!document.activeElement.closest('.live-more')")
+    page.keyboard.press("Escape")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(toggle).to_be_focused()
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+    context = chromium.new_context(viewport={"width": 800, "height": 1000}, has_touch=True, is_mobile=True)
+    phone = context.new_page()
+    try:
+        go(phone, board, "live")
+        card = item(phone, "first")
+        card.locator("[data-live=doing]").tap()
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+        card.locator("[data-live=doing]").tap()  # a second tap folds it
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "false")
+        card.locator("[data-live=doing]").tap()
+        phone.locator("#main h1").tap()  # a tap elsewhere folds it
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "false")
+        card.locator("[data-live=doing]").tap()
+        with phone.expect_popup() as popup:
+            card.locator("a.tile").first.tap()  # a link of an open card is followed
+        popup.value.close()
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+    finally:
+        context.close()
+
+
+def test_with_reduced_motion_a_card_opens_at_once(page, board):
+    """TST-EO: no growing and no glide when the system asks for fewer movements."""
+    page.emulate_media(reduced_motion="reduce")
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live")
+    card = opened(page, "zeta")
+    assert card.locator(".live-more").first.evaluate("(el) => getComputedStyle(el).transitionDuration") == "0s"
+    page.mouse.move(1590, 990)
+    board.live.put("alpha-1", name="alpha")
+    expect(page.locator(".live-item [data-live=name]")).to_have_text(["alpha", "Beta"], timeout=10_000)
+    expect(page.locator(".live-item.is-moving, .live-ghost")).to_have_count(0)
+
+
+def test_an_open_card_holds_its_place(page, board):
+    """TST-ER: renamed while open, the card stays where it is; once left, it glides to its new place."""
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live")
+    opened(page, "zeta")
+    board.live.put("alpha-1", name="alpha")
+    names = page.locator(".live-item [data-live=name]")
+    expect(names).to_have_text(["Beta", "alpha"], timeout=10_000)  # the new name, in the old place
+    page.wait_for_timeout(4_000)  # a whole round of the page: still held
+    expect(names).to_have_text(["Beta", "alpha"])
+    page.mouse.move(1590, 990)
+    expect(names).to_have_text(["alpha", "Beta"], timeout=5_000)
+    expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
 
 
 def test_what_a_script_ran_stands_apart(page, board):

@@ -49,15 +49,15 @@ def fields(data, extra):
     }
 
 
-COUNTERS = ("cost", "added", "removed")
+COUNTERS = ("cost", "added", "removed", "elapsed", "api")
 
 
 def add_earlier_runs(new, old, run):
-    """Claude Code counts cost and lines for one run; a resumed session can start again from zero.
+    """Claude Code counts cost, lines and times for one run; a resumed session can start again from zero.
 
     `counted` is what this run says, `earlier` the sum of the runs before it. A run is told by
-    the process its SessionStart hook recorded. A resumed session whose counter went on
-    counts no run twice.
+    the process its SessionStart hook recorded. Each counter is judged alone: one that went on
+    after a resume counts no run twice, also when another started again.
     """
     counted = {key: new[key] for key in COUNTERS}
     before, earlier = old.get("counted") or {}, old.get("earlier") or {}
@@ -65,8 +65,8 @@ def add_earlier_runs(new, old, run):
     def fell(key):
         return (counted[key] or 0) < (before.get(key) or 0)
 
-    if run != old.get("run") and any(fell(key) for key in COUNTERS):
-        earlier = {key: (earlier.get(key) or 0) + (before.get(key) or 0) for key in COUNTERS}
+    if run != old.get("run"):
+        earlier = {key: (earlier.get(key) or 0) + ((before.get(key) or 0) if fell(key) else 0) for key in COUNTERS}
     elif run == old.get("run"):
         # Within a run it only grows. A lower figure is an older drawing that finished late, or a
         # new run whose process is not recorded yet.
