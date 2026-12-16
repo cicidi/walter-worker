@@ -1,0 +1,25 @@
+{
+  "name": "walter-worker",
+  "description": "Session hooks, analytics, memory and the coworker tool for Claude Code. Its data stays in ~/.coworker/ on this machine.",
+  "author": {
+    "name": "cicidi"
+  },
+  "repository": "https://github.com/cicidi/walter-worker",
+  "license": "MIT",
+  "dependencies": ["the-super-lab"],
+  "userConfig": {
+    "tracker_repo": {
+      "type": "string",
+      "title": "Tracker repository",
+      "description": "owner/repo of your GitHub tracker. It must be a private repository; a public one is refused. Leave empty to keep the tracker in a local folder (~/.coworker/tracker/).",
+      "default": ""
+    },
+    "cloud_llm": {
+      "type": "string",
+      "title": "Cloud model when Haiku is unavailable",
+      "description": "off keeps every model call on Anthropic. deepseek, gemini or zai sends session content to that provider whenever Haiku is unavailable.",
+      "options": ["off", "deepseek", "gemini", "zai"],
+      "default": "off"
+    }
+  }
+}
