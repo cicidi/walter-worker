@@ -98,6 +98,21 @@ def test_a_resumed_session_keeps_what_its_earlier_runs_cost(draw):
     assert draw(3, 1.0, 1) == (63.0, 106)
 
 
+def test_the_times_of_earlier_runs_are_kept(show, tmp_path):
+    """TST-EQ: a resumed run whose times start again from zero keeps those of the run before; the cost that went on is not added twice."""
+    process = tmp_path / ".coworker/analytics/sessions/s1/process"
+    process.parent.mkdir(parents=True)
+
+    def once(run, cost, elapsed, api):
+        process.write_text(f"{run} Mon Dec 14 10:00:00 2026\n")
+        kept = show({"session_id": "s1", "cost": {"total_cost_usd": cost, "total_duration_ms": elapsed, "total_api_duration_ms": api}})
+        return kept["cost"], kept["elapsed"], kept["api"]
+
+    assert once(1, 5.0, 600_000, 60_000) == (5.0, 600_000, 60_000)
+    assert once(2, 5.5, 1_000, 500) == (5.5, 601_000, 60_500)  # the cost went on, the times started again
+    assert once(2, 6.0, 2_000, 900) == (6.0, 602_000, 60_900)
+
+
 def test_a_counter_that_goes_on_after_a_resume_is_not_added_twice(draw):
     draw(1, 60.0, 100)
     assert draw(2, 60.0, 100) == (60.0, 100)

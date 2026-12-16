@@ -214,8 +214,21 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 /* The tmux place is read as one word: it wraps whole, never in the middle. */
 .live-where, .live-item [data-live="tmux"] { white-space: nowrap; color: var(--bark); }
 /* The last words of each side, each in its own color. Who spoke last stands last. */
-.live-talk { display: flex; flex-direction: column; }
-.live-talk > div { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+.live-talk { display: flex; flex-direction: column; gap: 0.35rem; margin: 0.45rem 0; }
+/* Each side in a small sunken box: a darker ground and a shadow on the inner edge (DSGN-DC). The box's top and
+   bottom are transparent borders rather than padding, so a cut-off line cannot show through below the last one. */
+.live-talk > div { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  padding: 0 0.6rem; border-block: 0.35rem solid transparent; border-radius: 8px; background: var(--ocean-800);
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
+.live-talk > div:has(> [data-live]:empty) { display: none; }
+/* The name opens and folds the card; it looks like the name it was. */
+.live-toggle { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.live-board:not(.by-state) .live-head [data-live="project"] { display: none; }
+/* What a folded card hides grows to its height and fades in when the card opens (DSGN-DD). */
+.live-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.45s ease, opacity 0.35s ease; }
+.live-more > div { min-height: 0; overflow: hidden; }
+.live-item.is-open .live-more { grid-template-rows: 1fr; opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .live-more { transition: none; } }
 .live-you { -webkit-line-clamp: 2; color: var(--you); }
 .live-claude { -webkit-line-clamp: 3; color: var(--claude); }
 .live-claude.is-question { -webkit-line-clamp: none; }
@@ -297,7 +310,8 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color
 /* What the status line shows, in its lines: a sign and a dim label, then the value in its color. */
 .live-status { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed var(--line); font-size: 0.84rem; color: var(--ink-2); }
 .sl-line { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; }
-.sl-item { white-space: nowrap; }
+/* An item never reaches past the card: a value too long for the line wraps, inside a word if it must (DSGN-DB). */
+.sl-item { min-width: 0; overflow-wrap: anywhere; }
 .sl-item:has(> [data-live]:empty) { display: none; }
 .sl-label { color: var(--ink-3); }
 .sl-item [data-live="project"] { color: var(--sky); font-weight: 600; }

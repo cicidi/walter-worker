@@ -975,3 +975,25 @@ def test_the_sessions_page_watches_the_live_states():
     for cls, frames in moves.items():
         assert f'"{cls}"' in page and f"animation: {frames} " in css and f"@keyframes {frames} " in css
         assert f".{cls}" in still
+
+
+def test_the_branch_is_read_from_the_checkout(tmp_path):
+    """TST-EJ: a plain checkout, a worktree, a checkout on no branch, and a folder outside git."""
+    from coworker.dashboard.live import _branch
+
+    plain = tmp_path / "repo"
+    (plain / ".git").mkdir(parents=True)
+    (plain / ".git/HEAD").write_text("ref: refs/heads/feat/74-card\n")
+    (plain / "src/deep").mkdir(parents=True)
+    assert _branch(str(plain / "src/deep")) == "feat/74-card"  # read from the folder above
+    other = plain / ".git/worktrees/other"
+    other.mkdir(parents=True)
+    (other / "HEAD").write_text("ref: refs/heads/fix/path\n")
+    tree = tmp_path / "other"
+    tree.mkdir()
+    (tree / ".git").write_text(f"gitdir: {other}\n")
+    assert _branch(str(tree)) == "fix/path"
+    (other / "HEAD").write_text("0123456789abcdef0123456789abcdef01234567\n")
+    assert _branch(str(tree)) == "01234567"  # no branch: the start of the commit
+    assert _branch(str(tmp_path / "nowhere")) is None
+    assert _branch(None) is None
