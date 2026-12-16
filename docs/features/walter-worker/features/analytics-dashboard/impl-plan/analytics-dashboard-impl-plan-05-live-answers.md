@@ -99,7 +99,7 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 
 ## IMPL-DR — Working's figure
 
-**状态：** 进行中（tracker #76）
+**状态：** 已完成 2026-12-16（PR #136）
 
 Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, ARD-DH).
 
@@ -118,3 +118,4 @@ Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, AR
 | 0.3 | 2026-12-16 | Added IMPL-DQ |
 | 0.4 | 2026-12-16 | IMPL-DQ done (PR #132) |
 | 0.5 | 2026-12-16 | Added IMPL-DR |
+| 0.6 | 2026-12-16 | IMPL-DR done (PR #136) |
