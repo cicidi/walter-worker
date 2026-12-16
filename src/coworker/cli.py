@@ -31,6 +31,7 @@ from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
 from .cli_autoworker import register_autoworker
 from .cli_check import register_check
+from .cli_self_install import register_self_install
 
 console = Console()
 
@@ -1535,3 +1536,4 @@ register_knowledge_commands(main)
 # --max-hours (default 12), so the first run is worth watching.
 register_autoworker(main)
 register_check(main)
+register_self_install(main)
