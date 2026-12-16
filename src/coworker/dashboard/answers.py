@@ -34,6 +34,15 @@ LABEL = re.compile(r"(?:(?<=\s)|^|(?<=—))[*_`]*([A-H]|\d{1,2})[*_`]*[.):：][*
 TAIL = re.compile(r"\s*(?:[—/|]\s*)*(?:reply|answer|pick|choose|回复|回我|选)\b.*$|\s+—\s.*$|\s*[/|—]+\s*$", re.I)
 
 
+ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]")
+DIM = re.compile(r"\x1b\[2m[^\x1b]*(?:\x1b\[(?:0|22)?m|$)")  # dim text, up to where it ends
+
+
+def plain(screen: str) -> str:
+    """A screen without its colors."""
+    return ANSI.sub("", screen)
+
+
 def mark(kind: str, question: str, answers: list[dict]) -> str:
     """A short fingerprint of what the owner saw: it changes when the question or an answer does."""
     text = "\n".join([kind, question, *(f"{a['key']}={a['label']}" for a in answers)])
@@ -94,8 +103,11 @@ def read_dialog(screen: str) -> dict | None:
 
 
 def prompt_is_empty(screen: str) -> bool:
-    """Whether a screen ends with the session's prompt line, and nothing is typed in it."""
-    lines = [line for line in screen.splitlines() if line.strip()]
+    """Whether a screen ends with the session's prompt line, and nothing is typed in it.
+
+    Claude Code may show a suggested prompt there, drawn dim; it is not typed text.
+    """
+    lines = [line for line in plain(DIM.sub("", screen)).splitlines() if line.strip()]
     rules = [i for i, line in enumerate(lines) if RULE.match(line)]
     if len(rules) < 2:
         return False
@@ -128,7 +140,7 @@ def text_answers(question: str) -> list[dict]:
             named = RECOMMENDS.search(label)
             label = TAIL.sub("", label[:named.start()] if named else label)
         label = label.split(" | ")[0] if "|" in label else label
-        label = label.strip(" |/—*_`.。;；")
+        label = label.strip(" |/—*_`.。;；?？")
         answers.append({"key": key, "label": label, "hint": None, "recommended": bool(RECOMMENDED.search(label))})
     named = RECOMMENDS.search(question)
     if named and not any(a["recommended"] for a in answers):
@@ -160,8 +172,8 @@ def _tmux(*args: str, data: bytes | None = None) -> subprocess.CompletedProcess 
 
 
 def screen(pane: str) -> str | None:
-    """The text on a pane's screen now. None when tmux cannot read it."""
-    done = _tmux("capture-pane", "-p", "-t", pane)
+    """The text on a pane's screen now, with its colors. None when tmux cannot read it."""
+    done = _tmux("capture-pane", "-p", "-e", "-t", pane)
     return done.stdout.decode("utf-8", "replace") if done and done.returncode == 0 else None
 
 
@@ -170,7 +182,7 @@ def read(pane: str, question: str | None) -> dict | None:
     shown = screen(pane)
     if shown is None:
         return None
-    dialog = read_dialog(shown)
+    dialog = read_dialog(plain(shown))
     if dialog:
         return dialog
     if prompt_is_empty(shown):

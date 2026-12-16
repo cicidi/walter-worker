@@ -1350,6 +1350,13 @@ def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, 
     expect(box).to_contain_text("permission")
     expect(box).not_to_contain_text("SECRET_TOKEN")
     expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Claude what to do instead")
+    asking.name = "textq"  # a reply that asks, at an empty prompt: no header of its own, and no stray words
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box.locator(".live-ask-q")).to_have_count(0, timeout=10_000)
+    expect(box).not_to_contain_text("null")
+    asking.name = "perm"
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box).to_contain_text("permission", timeout=10_000)
     box.locator(".live-free").fill("Use a temp folder instead")
     box.get_by_role("button", name="Send").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")

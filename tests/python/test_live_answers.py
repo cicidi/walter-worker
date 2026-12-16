@@ -63,6 +63,10 @@ def test_a_screen_with_no_dialog_to_answer_gives_none():
     at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
     typed = "\n".join(lines[:at] + ["❯ half typed"] + lines[at + 1:])
     assert not answers.prompt_is_empty(typed)  # the owner has begun to type in the terminal
+    # A suggested prompt, drawn dim, is not typed text (seen on Claude Code 2.1.348).
+    suggested = "\n".join(lines[:at] + ["\x1b[39m❯\xa0\x1b[2mset up the SQLite database\x1b[0m"] + lines[at + 1:])
+    assert answers.prompt_is_empty(suggested)
+    assert not answers.prompt_is_empty("\n".join(lines[:at] + ["\x1b[39m❯\xa0abc"] + lines[at + 1:]))
 
 
 # ---- TST-EZ: answers in the words of a reply ---------------------------------------------------

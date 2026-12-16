@@ -25,7 +25,7 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-FB** | PRD-DF | In a pane of a throwaway tmux server that runs a stand-in dialog, a number answers it, and pasted text with quotes, `$( )`, and a new line arrives whole and runs nothing | `tests/python/test_live_answers.py`, new, skipped without tmux | pass 2026-12-16 |
 | **TST-FC** | PRD-DF, PRD-DG | The card shows the box with the recommended answer marked; a click sends and shows "sent"; a refused answer says why; another machine sees no buttons | `tests/browser/test_pages.py`, new | pass 2026-12-16 |
 | **TST-FD** | PRD-DD | The box stays open on a folded card and goes when the session moves on | `tests/browser/test_pages.py`, new | pass 2026-12-16 |
-| **TST-FE** | PRD-DD to PRD-DJ | On port 8099, a throwaway Claude session in tmux is answered from its card by a choice, a permission, a text question, and free text with a new line; from another address no button shows | By hand with Playwright, screenshots kept with the pull request | not run |
+| **TST-FE** | PRD-DD to PRD-DJ | On a local port that runs the branch, a throwaway Claude session in tmux is answered from its card by a choice, a permission refused with a line of text, a text question, and free text; a request to another name gets no right to send | By hand with Playwright, screenshots kept with the pull request | not run |
 
 ## Test Execution Order
 

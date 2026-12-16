@@ -517,7 +517,7 @@ function askParts(s, canSend) {
   }
   const asked = ask.kind === "text" ? null : h("div", { class: "live-ask-q" },
     h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
-  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, line, said];
+  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, line, said].filter(Boolean);
 }
 
 // Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
