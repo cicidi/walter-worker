@@ -237,7 +237,7 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 
 Other people who install walter-worker already have Claude Code, often with many skills, hooks and rules of their own. Installing walter-worker must not change how their Claude Code behaves (ARD-V). The plugin serves four purposes: it records sessions (monitoring), brings the owner's skills, helps users follow SDD, and organizes memory. A user who installs the plugin and does nothing else gets the first, second and fourth. SDD steering, meaning anything that refuses a tool call, or puts instructions or text in front of the model, applies only to projects the user opted in.
 
-**Opted in** means the folder is in a project of the coworker catalog (a `local_path:` in `~/.coworker/project.yaml`), or is a worktree whose original repo is in one. A session that starts in a folder that holds such checkouts counts too. One function decides it for every hook: `catalogued()` in `src/coworker/analytics/hooks/feature_gate.py`. The owner's machine has its projects in the catalog, so they keep today's behavior; a repo that is not in the catalog (on 2026-12-16 the owner's `~/project` held 42 such checkouts) gets no steering until it is added with `coworker project add`.
+**Opted in** means the folder is in a project of the coworker catalog (a `local_path:` in `~/.coworker/project.yaml`), or is a worktree whose original repo is in one. A session that starts in a folder that holds such checkouts counts too. One function decides it for every hook: `catalogued()` in `src/coworker/analytics/hooks/feature_gate.py`. The owner's machine has its projects in the catalog, so they keep today's behavior; a repo that is not in the catalog (on 2026-12-16 the owner's `~/project` held 42 such checkouts) gets no steering until it is added with `coworker project add`. A user who wants SDD steering in every git checkout, as before this feature, puts the line `sdd_scope: all` in `~/.coworker/coworker.yaml`; any other value, or none, keeps the catalog rule.
 
 What each hook does outside the catalog:
 
@@ -312,6 +312,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-16 | DSGN-L: `sdd_scope: all` keeps SDD steering in every git checkout for a user who wants it |
 | 0.8 | 2026-12-16 | DSGN-L added (non-interference, ARD-V): SDD steering only in catalog projects; DSGN-B shadowing: a link that points elsewhere is left too |
 | 0.7 | 2026-12-16 | DSGN-B and DSGN-C after IMPL-F: where hooks find coworker and Python during the move, the session-start program and its one reply, the `cloud_llm` picker |
 | 0.6 | 2026-12-16 | DSGN-D after IMPL-D: the queue also takes jobs when `cloud_llm` is `zai` or the named model has no key; how the retry is run and where it logs |

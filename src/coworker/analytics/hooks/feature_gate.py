@@ -87,10 +87,24 @@ def registered(path):
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 
+def everywhere():
+    """Whether `sdd_scope: all` in ~/.coworker/coworker.yaml asks for SDD steering in every git checkout."""
+    try:
+        with open(os.path.join(HOME, ".coworker", "coworker.yaml"), encoding="utf-8") as f:
+            return bool(re.search(r"(?m)^sdd_scope:\s*[\"']?all[\"']?\s*(?:#.*)?$", f.read()))
+    except OSError:
+        return False
+
+
 def catalogued(path):
-    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one."""
+    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one.
+
+    With `sdd_scope: all` every git checkout counts, as before DSGN-L.
+    """
     path = os.path.realpath(path)
     root = checkout_of(path)
+    if root and everywhere():
+        return True
     return bool(registered(path) or (root and registered(repo_of(root))))
 
 

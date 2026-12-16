@@ -139,6 +139,23 @@ def test_a_worktree_outside_the_catalog_counts_as_its_repo(box):
     assert denied(box.call("Edit", file_path=tree / "a.py"))
 
 
+@pytest.mark.parametrize("line", ["sdd_scope: all\n", "sdd_scope: 'all'  # every repo\n"])
+def test_sdd_scope_all_steers_every_checkout(box, line):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (box.home / ".coworker/coworker.yaml").write_text("options:\n  cloud_llm: off\n" + line)
+    assert denied(box.call("Write", file_path=other / "a.py"))
+
+
+def test_sdd_scope_other_values_keep_the_catalog(box):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (box.home / ".coworker/coworker.yaml").write_text("sdd_scope: catalog\n")
+    assert box.call("Write", file_path=other / "a.py") == {}
+
+
 def test_no_catalog_means_no_refusal(box):
     (box.home / ".coworker/project.yaml").unlink()
     assert box.call("Edit", file_path=box.repo / "a.py") == {}
