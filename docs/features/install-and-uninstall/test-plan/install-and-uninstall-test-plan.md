@@ -1,0 +1,77 @@
+---
+feature: install-and-uninstall
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-15
+---
+
+# Install and Uninstall — Test Plan
+
+Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md). "A clean machine" means a fresh user account, or a container, with `uv` installed, no `~/.coworker/` and no walter-worker plugin.
+
+## Test Cases
+
+| ID | Covers | Given | Expect | How it runs | 结果 |
+|---|---|---|---|---|---|
+| TST-A | PRD-A, PRD-D, PRD-M | a clean Linux machine with Claude Code | `claude plugin install walter-worker --marketplace cicidi/walter-worker` is the only command; after the first session start `~/.coworker/bin/coworker` and the `~/.local/bin/coworker` link exist, the-super-lab skills including wayfinder and implement are listed, no personal skill is listed | CI job in a container, plus by hand once | 未跑 |
+| TST-B | PRD-A, PRD-O | the same on macOS, Apple Silicon and Intel, with only the built-in Python | install succeeds and every hook exits 0 during one scripted session | CI macOS jobs | 未跑 |
+| TST-C | PRD-J | four orders: plugin only, script only, plugin then script, script then plugin | `~/.coworker/bin/coworker` is the only `coworker` that hooks, skills and the script call; no second copy is installed | automated shell test per order | 未跑 |
+| TST-D | PRD-J | an installed build; then a session of an older plugin version starts; then the build key changes | the older session does not rebuild; a fresh session of the installed version rebuilds once; resume, clear and compact never rebuild; an editable install is never rebuilt | pytest on the installer | 未跑 |
+| TST-E | PRD-C, PRD-H | `cloud_llm` is `off`, `DEEPSEEK_API_KEY` and `GEMINI_API_KEY` are set, `claude -p` is made to fail | no request goes to DeepSeek or Gemini from memory, mem0, summary, handoff or dashboard; the job is queued | pytest with the HTTP client and `claude` mocked | 未跑 |
+| TST-F | PRD-H | `cloud_llm` is `deepseek` and Haiku fails | the call goes to DeepSeek and never to Gemini | pytest with mocks | 未跑 |
+| TST-G | PRD-H | a queued job whose Haiku call keeps failing | it is retried at three later session events and then dropped with one log line | pytest | 未跑 |
+| TST-H | PRD-H | `cloud_llm` is `off`, keys set, a proxy variable that routes `claude` elsewhere is set | `scripts/decision_extractor.py` and `scripts/gap_filler.py` call Haiku and never DeepSeek; `scripts/polish-loop-driver.sh` stops without starting opencode; `autoworker` and `memory validate` call `claude` without the routing variables | pytest with mocks | 未跑 |
+| TST-I | PRD-I, PRD-C | `tracker_repo` names a private test repository; then the repository is made public; then `gh` is logged out | items carry `host:<machine name>` and queries return only this machine's items; a public repository gets nothing and the user is told; logged out, items go to the local folder with a message | by hand against a scratch GitHub repository | 未跑 |
+| TST-J | PRD-I, PRD-B | `tracker_repo` is empty; then a project's `CLAUDE.local.md` has its own `tracker:` line | a handoff writes `~/.coworker/tracker/<feature>/map.md` and `issues/NN-<slug>.md` and nothing is sent to GitHub; with the project line, the project line wins | pytest with `gh` mocked to fail if called | 未跑 |
+| TST-K | PRD-E | an installed plugin, then a new commit on `master` that changes `src/` | one `claude plugin update walter-worker@walter-worker` (or the automatic update) brings the new skills, the next fresh session rebuilds `coworker`, and the dashboard restarts | CI job, plus by hand once | 未跑 |
+| TST-L | PRD-F | an installed plugin with data in `~/.coworker/` | after `claude plugin uninstall walter-worker@walter-worker --prune -y`, a listing of `~/.coworker/` with hashes is unchanged except the plugin's options file, `~/.claude/settings.json` has no walter-worker hook, and the-super-lab is gone | automated shell test | 未跑 |
+| TST-M | PRD-G | `~/.coworker/` with data, a service, and a walter-worker block in a project's `CLAUDE.local.md` | with a plugin installed, `coworker purge` refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes deletes nothing; yes leaves no `~/.coworker/`, no link, no service and no block, and says GitHub issues remain | pytest with a temporary home | 未跑 |
+| TST-N | PRD-L | hashes of `~/.claude/CLAUDE.md` and of a project's `CLAUDE.md` taken before install | both are the same after install, `coworker init`, `coworker project sync`, a session with a feature active, update and uninstall | automated shell test | 未跑 |
+| TST-O | PRD-N | a machine set up with the old `install.sh`; a second one whose manifest was deleted | after installing the plugin, its hooks only show the migration message on both; after `bash setup/uninstall.sh` they work, no hook runs twice, and no skill is listed twice | by hand on the owner's Linux machine, the second case in a container | 未跑 |
+| TST-P | PRD-K, PRD-D, PRD-E, PRD-F | a clean machine with opencode and cursor but no Claude Code | the script's `install`, `update` and `uninstall` each work as one command; skills, including imported ones, appear and disappear in both tools; `~/.coworker/` survives uninstall; with `cloud_llm` off, model features are off | CI job in a container | 未跑 |
+| TST-Q | PRD-C, PRD-B | a clean machine with default options, one full session with memory, summary and handoff | the only outbound connections are to Anthropic through `claude -p`, to GitHub and PyPI at install, and to the embedding model host once | by hand, with outbound connections logged by a proxy or firewall | 未跑 |
+| TST-R | PRD-O | a macOS machine without Qdrant | the Qdrant steps the user asks for bind Qdrant to `127.0.0.1` and keep its data under `~/.coworker/` | by hand on macOS | 未跑 |
+| TST-S | PRD-P | a clean machine after install | the first fresh session shows one message naming both options, `/plugin configure walter-worker@walter-worker`, and that turning on a cloud model sends session content to DeepSeek or Gemini; the second session shows nothing; option values set through `/plugin configure` appear in `~/.coworker/coworker.yaml` at the next session start | pytest on the hook output, plus by hand once | 未跑 |
+| TST-T | PRD-J, PRD-A | two sessions start at once; then a rebuild runs with the network cut | one build happens; the failed rebuild leaves the old `coworker` working and `build.json` unchanged; with a real file at `~/.local/bin/coworker` it is left and the user is told | pytest on the installer | 未跑 |
+| TST-U | PRD-A | a clean Linux and a clean macOS machine | `coworker service install` starts the dashboard and schedules `coworker check`; `remove` stops and removes both | automated shell test on each system | 未跑 |
+
+## Test Execution Order
+
+1. Unit tests first: TST-D, TST-E, TST-F, TST-G, TST-H, TST-J, TST-M, TST-S, TST-T.
+2. Then the install cases on Linux: TST-A, TST-C, TST-K, TST-L, TST-N, TST-P, TST-U.
+3. Then macOS: TST-B, TST-R, TST-U.
+4. Then the by-hand cases on real machines: TST-I, TST-O, TST-Q.
+
+## Expected Pass Threshold
+
+Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pass on macOS, Apple Silicon and Intel. A privacy case (TST-E, TST-H, TST-I, TST-J, TST-Q) that fails blocks the release, with no exceptions.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-A | TST-A, TST-B, TST-T, TST-U |
+| PRD-B | TST-J, TST-Q |
+| PRD-C | TST-E, TST-I, TST-Q |
+| PRD-D | TST-A, TST-P |
+| PRD-E | TST-K, TST-P |
+| PRD-F | TST-L, TST-P |
+| PRD-G | TST-M |
+| PRD-H | TST-E, TST-F, TST-G, TST-H |
+| PRD-I | TST-I, TST-J |
+| PRD-J | TST-C, TST-D, TST-T |
+| PRD-K | TST-P |
+| PRD-L | TST-N |
+| PRD-M | TST-A |
+| PRD-N | TST-O |
+| PRD-O | TST-B, TST-R |
+| PRD-P | TST-S |
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2 | 2026-12-15 | After the spec review: TST-S, TST-T, TST-U added; TST-A, D, E, H, I, J, K, L, M, N, O, P, Q, R rewritten |
+| 0.1 | 2026-12-15 | First draft: TST-A to TST-R |

@@ -9,6 +9,8 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Design
 
+> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
+
 Requirements are in the [PRD](../prd/setup-deploy-prd.md). Decisions and their reasons are in the [decision history](../decision-history/setup-deploy-decision-history.md). Behavior below was read from the scripts at commit `a0f4ce0`; a later fix names its own commit.
 
 ## Problem Statement
@@ -124,6 +126,8 @@ Directory copies go stale until the next install or update; editing a skill in t
 | The prune removes a skill the user still wants | Only paths an earlier run claimed are pruned, and "None" carries commands forward (DSGN-E) |
 
 ## Open Questions
+
+Closed on 2026-12-15 by ARD-G: QUES-B moved to install-and-uninstall (its QUES-C); all others closed with the old scripts; QUES-D's lesson is kept in install-and-uninstall DSGN-G.
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|

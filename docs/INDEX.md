@@ -32,6 +32,14 @@
 
 - [computer-config — Test Plan](features/computer-config/test-plan/computer-config-test-plan.md)
 
+## Install And Uninstall
+
+- [Install and Uninstall — PRD](features/install-and-uninstall/prd/install-and-uninstall-prd.md)
+- [Install and Uninstall — Design](features/install-and-uninstall/design/install-and-uninstall-design.md)
+- [Install and Uninstall — Decision History](features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
+- [Install and Uninstall — Implementation Plan](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
+- [Install and Uninstall — Test Plan](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
+
 ## Self Evolving Agent
 
 ### decision-history
