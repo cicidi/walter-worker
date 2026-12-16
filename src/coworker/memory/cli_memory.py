@@ -694,3 +694,10 @@ def register_memory_commands(main_group: click.Group) -> None:
                 console.print(f"[green]Created wrong-history entry: {path.name}[/green]")
             else:
                 console.print("[red]Failed to create entry[/red]")
+
+    @memory.command("qdrant-steps")
+    def memory_qdrant_steps():
+        """Print the manual steps for an optional Qdrant server on this system."""
+        from coworker.qdrant_steps import steps
+
+        click.echo(steps(), nl=False)
