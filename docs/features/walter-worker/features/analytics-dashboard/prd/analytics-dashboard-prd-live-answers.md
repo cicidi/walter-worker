@@ -51,6 +51,7 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 | **PRD-DI** | A reply that ends by asking the owner to pick, such as "Reply with A or B", counts as waiting, like one that ends with a question mark. |
 | **PRD-DK** | A card whose session sits at its empty prompt, waiting or not, takes a new prompt from this machine, and shows the prompt Claude Code suggests there; a click puts that suggestion in the box to send or change (ARD-DE). |
 | **PRD-DL** | The state of a card is marked by a small moving figure: a farmer at work for idle, a raised hand for waiting, a person making OK for ready (ARD-DF). |
+| **PRD-DM** | The Tools and skills page shows, after a skill's last use, a line of how often it was used in each week of the last three months (ARD-DG). |
 | **PRD-DJ** | Text the owner types is sent as text and never run; neither the dashboard nor its logs keep it. |
 
 ## Out of Scope
@@ -71,3 +72,4 @@ A session that does not run in tmux cannot be answered from the page; the card s
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with PRD-DD to PRD-DJ, from tracker ticket 76 |
 | 0.2 | 2026-12-16 | PRD-DK, the suggested prompt, and PRD-DL, the moving figures (ARD-DE, ARD-DF) |
+| 0.3 | 2026-12-16 | PRD-DM, the wave of a skill's use, asked the same night |

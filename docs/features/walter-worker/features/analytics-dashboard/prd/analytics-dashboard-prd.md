@@ -15,7 +15,7 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DL, is in the part [live answers](analytics-dashboard-prd-live-answers.md).
+The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DM, is in the part [live answers](analytics-dashboard-prd-live-answers.md).
 
 ## Goals and Success Metrics
 

@@ -958,7 +958,7 @@ def test_a_figure_and_the_next_column_never_read_as_one(page, board):
       const box = (td) => { const r = document.createRange(); r.selectNodeContents(td); return r.getBoundingClientRect(); };
       return box(tr.cells[5]).left - box(tr.cells[4]).right;
     }""")
-    expect(row(section(page, "skills"), "brainstorming").locator("td").last).to_have_text("5 mo ago")
+    expect(row(section(page, "skills"), "brainstorming").locator("td").nth(5)).to_have_text("5 mo ago")  # the wave follows it
     assert gap >= 12
 
 
@@ -1399,3 +1399,14 @@ def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
     box.get_by_role("button", name="Send").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")
     assert [a[0] for a in tmux.sent] == ["load-buffer", "paste-buffer", "send-keys"]
+
+
+def test_each_skill_has_its_wave_of_the_last_three_months(page, board):
+    """The trend after "Last used": a line of the uses in each week of the last 13 weeks."""
+    go(page, board, "tools", "Tools and skills")
+    skills = page.locator("section", has_text="Loaded by the agent through the Skill tool").first
+    expect(skills.locator("th", has_text="Last 3 months")).to_be_visible()
+    rows = skills.locator("tbody tr")
+    expect(rows.first.locator(".skill-trend svg.spark polyline")).to_have_count(1)
+    assert rows.first.locator(".skill-trend").get_attribute("title").endswith("uses a week")
+    assert len(rows.first.locator(".skill-trend").get_attribute("title").split(" · ")) == 13

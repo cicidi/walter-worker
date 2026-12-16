@@ -126,6 +126,13 @@
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_an_idle_card_offers_the_suggested_prompt</code></td>
 <td>pass 2026-12-16</td>
 </tr>
+<tr>
+<td><strong id="TST-FI"><a id="tst-fi"></a><a class="id-ref" href="#TST-FI">TST-FI</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DM">PRD-DM</a></td>
+<td>A time falls in the right one of 13 rolling weeks, or none; each skill row has a wave of 13 points after Last used</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_trend_of_a_skill_goes_by_week</code>, <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_skill_has_its_wave_of_the_last_three_months</code></td>
+<td>pass 2026-12-16</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FE">TST-FE</a> runs last, on the branch&#x27;s dashboard before the merge.</p>
@@ -172,6 +179,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a></td>
 <td><a class="id-ref" href="#TST-FH">TST-FH</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DM">PRD-DM</a></td>
+<td><a class="id-ref" href="#TST-FI">TST-FI</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -188,6 +199,11 @@
 <td>0.2</td>
 <td>2026-12-16</td>
 <td>Added <a class="id-ref" href="#TST-FF">TST-FF</a> to <a class="id-ref" href="#TST-FH">TST-FH</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-16</td>
+<td>Added <a class="id-ref" href="#TST-FI">TST-FI</a></td>
 </tr>
 </tbody></table></div>
       </div>

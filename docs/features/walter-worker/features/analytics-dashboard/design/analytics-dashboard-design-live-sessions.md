@@ -242,6 +242,8 @@ The page has three parts, in this order: skills, MCP servers, and the built-in t
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
 
+After Last used, a small wave shows each skill's uses in each 7 days of the last 13 weeks, the latest at the right, and sorts by the last 4 (PRD-DM, ARD-DG).
+
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.
 
 A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
@@ -452,4 +454,5 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
 | 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |
 | 0.32 | 2026-12-16 | A waiting card can be answered (ARD-DB) |
-| 0.33 | 2026-12-16 | Flags joins the Analysis group (SDD ARD-DF) |
+| 0.33 | 2026-12-16 | DSGN-CO: the wave of a skill's last 3 months (ARD-DG) |
+| 0.34 | 2026-12-16 | Flags joins the Analysis group (SDD ARD-DF) |

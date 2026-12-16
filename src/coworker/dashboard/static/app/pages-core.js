@@ -974,6 +974,10 @@ export async function toolsPage() {
           { key: "loaded", label: "Loaded by the agent", num: true, render: (s) => fmt.n(s.loaded) },
           { key: "sessions", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions) },
           { key: "last_used", label: "Last used", render: (s) => h("span", { title: fmt.date(s.last_used) }, fmt.ago(s.last_used)) },
+          // Uses a week over the last 13 weeks, oldest on the left: whether a skill is used more or less.
+          { key: "trend", label: "Last 3 months", title: "Uses each week over the last 13 weeks, this week on the right",
+            sort: (s) => (s.trend || []).slice(-4).reduce((a, b) => a + b, 0),
+            render: (s) => h("span", { class: "skill-trend", title: (s.trend || []).join(" · ") + " uses a week" }, spark(s.trend || [])) },
         ],
         rows: d.skills,
       }),
