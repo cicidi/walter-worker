@@ -15,16 +15,16 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 
 | ID | Date | Decision |
 |---|---|---|
-| **ARD-J** | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
-| **ARD-I** | 2026-07-28 | The code part of the graph is read again every week, and the facts of sessions are not linked to it: facts, lessons, and code are searched each on their own. |
-| **ARD-H** | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
-| **ARD-G** | 2026-11-24 | This feature's documents describe the memory code as it behaves at `a0f4ce0` and are the authority for current behavior; the older memory design and memory-graph-spec.md under docs/features/self-evolving-agent/ remain as design history and are not edited here. |
-| **ARD-F** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
-| **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
-| **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
-| **ARD-C** | 2026-07-27 | Capture writes graph facts to a pending dump; a separate merge step folds dumps into `graph.json` with atomic writes. |
-| **ARD-E** | 2026-07-25 | Skill staging is limited to three per 24 hours by a circuit breaker, and promotion needs human approval. |
-| **ARD-B** | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
+| ARD-J | 2026-12-16 | Language-model calls go to Haiku through `claude -p`; DeepSeek or Gemini is used only when the plugin option `cloud_llm` names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of ARD-B; the local vector store and embeddings of ARD-B stay. |
+| ARD-I | 2026-07-28 | The code part of the graph is read again every week, and the facts of sessions are not linked to it: facts, lessons, and code are searched each on their own. |
+| ARD-H | 2026-11-24 | The session summary (memory capture, then close) runs once per session from a detached SessionEnd hook; the Stop hook no longer runs capture or close. |
+| ARD-G | 2026-11-24 | This feature's documents describe the memory code as it behaves at `a0f4ce0` and are the authority for current behavior; the older memory design and memory-graph-spec.md under docs/features/self-evolving-agent/ remain as design history and are not edited here. |
+| ARD-F | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
+| ARD-D | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
+| ARD-A | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
+| ARD-C | 2026-07-27 | Capture writes graph facts to a pending dump; a separate merge step folds dumps into `graph.json` with atomic writes. |
+| ARD-E | 2026-07-25 | Skill staging is limited to three per 24 hours by a circuit breaker, and promotion needs human approval. |
+| ARD-B | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
 
 ## Evidence Appendix
 
