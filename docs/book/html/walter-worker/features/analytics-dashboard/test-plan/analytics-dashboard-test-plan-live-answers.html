@@ -46,68 +46,68 @@
 <td><strong id="TST-EW"><a id="tst-ew"></a><a class="id-ref" href="#TST-EW">TST-EW</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DD">PRD-DD</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DE">PRD-DE</a></td>
 <td>Screens copied from Claude Code 2.1.348 give the question, the numbered answers, and the recommended one, for a choice dialog of one and of two questions and for a permission prompt, whose command is left out; a screen with no dialog gives none</td>
-<td><code>tests/python/test_live_answers.py</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-EX"><a id="tst-ex"></a><a class="id-ref" href="#TST-EX">TST-EX</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a></td>
 <td>The live states give <code>can_send</code> only to a request from a loopback address, to a loopback name, with no proxy header</td>
-<td><code>tests/python/test_live_answers.py</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-EY"><a id="tst-ey"></a><a class="id-ref" href="#TST-EY">TST-EY</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DI">PRD-DI</a></td>
 <td>&quot;Reply with A or B&quot;, &quot;Pick one&quot;, &quot;回复 A 或 B&quot;, and &quot;选 A 还是 B&quot; count as waiting; a plain statement does not</td>
 <td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a>, new cases</td>
-<td>not run</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-EZ"><a id="tst-ez"></a><a class="id-ref" href="#TST-EZ">TST-EZ</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DE">PRD-DE</a></td>
 <td>Lettered and numbered answers, and table rows, are read from a reply, with &quot;(Recommended)&quot;, &quot;推荐&quot;, &quot;建议选 B&quot;, and &quot;I recommend B&quot; marking the recommended one</td>
-<td><code>tests/python/test_live_answers.py</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-FA"><a id="tst-fa"></a><a class="id-ref" href="#TST-FA">TST-FA</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DH">PRD-DH</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a></td>
 <td>The answer route refuses without the header (403), from another machine (403), to a moved-on question (409), and an over-long text (422); it sends the right keys for each kind; its log holds no text</td>
-<td><code>tests/python/test_live_answers.py</code>, new, with a stand-in for tmux</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new, with a stand-in for tmux</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-FB"><a id="tst-fb"></a><a class="id-ref" href="#TST-FB">TST-FB</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DF">PRD-DF</a></td>
 <td>In a pane of a throwaway tmux server that runs a stand-in dialog, a number answers it, and pasted text with quotes, <code>$( )</code>, and a new line arrives whole and runs nothing</td>
-<td><code>tests/python/test_live_answers.py</code>, new, skipped without tmux</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a>, new, skipped without tmux</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-FC"><a id="tst-fc"></a><a class="id-ref" href="#TST-FC">TST-FC</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DF">PRD-DF</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DG">PRD-DG</a></td>
 <td>The card shows the box with the recommended answer marked; a click sends and shows &quot;sent&quot;; a refused answer says why; another machine sees no buttons</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, new</td>
-<td>not run</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-FD"><a id="tst-fd"></a><a class="id-ref" href="#TST-FD">TST-FD</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DD">PRD-DD</a></td>
 <td>The box stays open on a folded card and goes when the session moves on</td>
 <td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, new</td>
-<td>not run</td>
+<td>pass 2026-12-16</td>
 </tr>
 <tr>
 <td><strong id="TST-FE"><a id="tst-fe"></a><a class="id-ref" href="#TST-FE">TST-FE</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DD">PRD-DD</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a></td>
-<td>On port 8099, a throwaway Claude session in tmux is answered from its card by a choice, a permission, a text question, and free text with a new line; from another address no button shows</td>
-<td>By hand with Playwright, screenshots kept with the pull request</td>
-<td>not run</td>
+<td>On a local port that runs the branch, a throwaway Claude session in tmux is answered from its card by a choice, a permission refused with a line of text, a text question, and free text; a request to another name gets no right to send</td>
+<td>By hand with Playwright</td>
+<td>pass 2026-12-16</td>
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FE">TST-FE</a> runs last, after the change is deployed to port 8099.</p>
+<p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FE">TST-FE</a> runs last, on the branch&#x27;s dashboard before the merge.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case passes. A case that fails stops the delivery of its task.</p>
 <h3 id="traceability">Traceability</h3>

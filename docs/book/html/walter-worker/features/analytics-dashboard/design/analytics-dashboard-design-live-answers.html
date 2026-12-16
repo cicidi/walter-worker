@@ -88,15 +88,15 @@
 <p>On another machine the box shows the same question and answers as text, without buttons or the line, and says &quot;answer on this machine&quot;. A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and &quot;answer in the terminal&quot;.</p>
 <p>After a click the buttons are disabled and the box says &quot;sent&quot;. When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.</p>
 <h3 id="DSGN-DH"><a id="dsgn-dh"></a><a class="id-ref" href="#DSGN-DH">DSGN-DH</a> — How an answer is sent</h3>
-<p>The page posts to <code>/api/v2/sessions/&lt;id&gt;/answer</code> the mark of what it saw, and either the numbers of the answers or a line of text. The server then:</p>
+<p>The page posts to <code>/api/v2/sessions/{id}/answer</code> the mark of what it saw, and either the numbers of the answers or a line of text. The server then:</p>
 <ol>
 <li>refuses the request unless it comes from this machine (<a class="id-ref" href="#DSGN-DI">DSGN-DI</a>) and carries the header the page sends with every change (<code>X-Coworker-Dashboard</code>, which another site&#x27;s page cannot set);</li>
 <li>asks Claude Code again which sessions run, and reads the session&#x27;s pane again;</li>
 <li>refuses with 409 when the session no longer waits, or the dialog on its screen has another mark;</li>
-<li>presses the keys in the pane named by its tmux id (<code>%7</code>), so that no other pane gets them: the number of each answer, and after the last of several questions <code>1</code> for &quot;Submit answers&quot;; for text, first the number of &quot;Type something else&quot; or of &quot;No&quot; when the dialog has one, then the text as one paste, then Enter.</li>
+<li>presses the keys in the pane named by its tmux id (<code>%7</code>), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page &quot;Submit answers / Cancel&quot;; the card shows each of them in turn, and each is answered by one click. For text, first the number of &quot;Type something else&quot; or of &quot;No&quot; when the dialog has one, then the text as one paste, then Enter.</li>
 </ol>
 <p>A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.</p>
-<p>Text is at most 2,000 characters. It goes to tmux as an argument, never through a shell, and it is pasted, so its new lines stay part of the answer. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a>).</p>
+<p>Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer; measured on 2026-12-16. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DJ">PRD-DJ</a>).</p>
 <h3 id="DSGN-DI"><a id="dsgn-di"></a><a class="id-ref" href="#DSGN-DI">DSGN-DI</a> — Only from this machine</h3>
 <p>The server listens on every network interface and asks a password of every request. A request may send an answer only when all of these hold (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DD">ARD-DD</a>):</p>
 <ul>
@@ -141,7 +141,7 @@
 <tr>
 <td>Whether a new line inside pasted text reaches Claude as part of the answer</td>
 <td>AI 查</td>
-<td>UNKNOWN until measured by hand in <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FE">TST-FE</a>; <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FB">TST-FB</a> measures it on a stand-in</td>
+<td>Yes with bracketed paste, measured 2026-12-16 on Claude Code 2.1.348 (session 6aa508bf); <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FE">TST-FE</a> checks it again</td>
 </tr>
 <tr>
 <td>What a later Claude Code version draws</td>

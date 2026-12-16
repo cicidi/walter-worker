@@ -27,7 +27,7 @@ The read side goes first: IMPL-DL reads what a session waits on and IMPL-DM find
 
 ## IMPL-DL — Read the dialog from the pane
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-16（PR #130）
 
 The live states keep each pane's tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane's screen and finds the dialog at its foot (DSGN-DF): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of DSGN-DF. The live states carry it as `ask`, with `can_send` true only for a request from this machine (DSGN-DI).
 
@@ -39,7 +39,7 @@ The live states keep each pane's tmux id beside its place, as PR #80 did. For a 
 
 ## IMPL-DM — Text questions and their answers
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-16（PR #130）
 
 The question finder also takes a reply that asks the owner to pick (DSGN-DJ). The answers and the recommended one are read from the reply (DSGN-DF) and given in `ask` like those of a dialog.
 
@@ -51,7 +51,7 @@ The question finder also takes a reply that asks the owner to pick (DSGN-DJ). Th
 
 ## IMPL-DN — Send the answer
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-16（PR #130）
 
 `POST /api/v2/sessions/{id}/answer` does the steps of DSGN-DH after the checks of DSGN-DI, and logs only the kind of answer and the session. The test of the page's source that found no call that changes anything (TST-CH) is changed to allow this one call.
 
@@ -63,7 +63,7 @@ The question finder also takes a reply that asks the owner to pick (DSGN-DJ). Th
 
 ## IMPL-DO — The answer box on the card
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-16（PR #130）
 
 The card draws the box of DSGN-DG, open also on a folded card, sends a click or the line of text, and shows "sent" or why it was refused.
 

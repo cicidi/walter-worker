@@ -256,6 +256,10 @@
 <td>Resets the memory circuit breaker</td>
 </tr>
 <tr>
+<td><code>POST /api/v2/sessions/{id}/answer</code></td>
+<td>Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (<a class="id-ref" href="analytics-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a>)</td>
+</tr>
+<tr>
 <td>`POST /api/v2/rules/{id}?enabled=true\</td>
 <td>false`</td>
 <td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
