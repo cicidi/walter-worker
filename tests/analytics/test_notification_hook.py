@@ -22,6 +22,10 @@ def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
     script = bindir / "notify-send"
     script.write_text(f'#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done >> "{log}"\n')
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    # The hooks do nothing until a coworker exists (install-and-uninstall DSGN-B).
+    coworker = bindir / "coworker"
+    coworker.write_text("#!/bin/sh\nexit 0\n")
+    coworker.chmod(coworker.stat().st_mode | stat.S_IEXEC)
     return bindir, log
 
 

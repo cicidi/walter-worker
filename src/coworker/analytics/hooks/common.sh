@@ -2,6 +2,14 @@
 BASE="$HOME/.coworker/analytics"
 SESSIONS="$BASE/sessions"
 
+# The coworker and the Python every hook uses (install-and-uninstall DSGN-B): the
+# ones the plugin's session start builds in ~/.coworker/bin. Until the old install
+# is removed (IMPL-K), the coworker on the PATH and the system python3 stand in.
+# CW is empty when there is no coworker at all; the hooks then do nothing.
+CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=$(command -v coworker 2>/dev/null)
+PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
+export CW
+
 generate_session_id() {
   echo "$(date +%Y-%m-%d-T%H%M%S)-$(openssl rand -hex 3)"
 }
@@ -9,7 +17,7 @@ generate_session_id() {
 # Parse session_id from stdin JSON (is piped in via ensure_session's caller).
 # Claude Code never sets $SESSION_ID env var; the real id is in the hook JSON.
 _parse_session_id() {
-  echo "$1" | python3 -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || true
+  echo "$1" | "$PY" -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || true
 }
 
 ensure_session() {

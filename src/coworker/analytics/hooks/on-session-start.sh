@@ -67,15 +67,16 @@ record_process() {
 }
 [[ "$SESSION_ID" == "_unattributed" ]] || record_process
 
-if command -v coworker >/dev/null 2>&1; then
+if [[ -n "$CW" ]]; then
   mkdir -p "$HOME/.coworker/logs"
-  nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+  nohup "$CW" handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
 fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
-RAW="$raw" SID="$SESSION_ID" python3 -c '
+RAW="$raw" SID="$SESSION_ID" "$PY" -c '
 import glob, json, os, re, subprocess, time
+cw = os.environ.get("CW") or "coworker"
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 # systemMessage is shown to the user, not to the model; each message is one line of it.
 def tell_user(text):
@@ -84,7 +85,7 @@ def tell_user(text):
 # Copy the plugin options into ~/.coworker/coworker.yaml, and on the first
 # plugin session of this machine say what they are (DSGN-C).
 try:
-    synced = subprocess.run(["coworker", "options", "sync"], capture_output=True, text=True, timeout=8)
+    synced = subprocess.run([cw, "options", "sync"], capture_output=True, text=True, timeout=8)
     tell_user(json.loads(synced.stdout or "{}").get("systemMessage"))
 except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
     pass
@@ -162,7 +163,7 @@ else:
 if name:
     # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
     try:
-        where = subprocess.run(["coworker", "tracker", "resolve", "--project", project],
+        where = subprocess.run([cw, "tracker", "resolve", "--project", project],
                                capture_output=True, text=True, timeout=8)
         tell_user(json.loads(where.stdout or "{}").get("message"))
     except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
@@ -170,7 +171,7 @@ if name:
     for command, limit in ((["feature", "facts", name, "-p", project], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
         try:
-            shown = subprocess.run(["coworker", *command], capture_output=True, text=True, timeout=8).stdout.strip()
+            shown = subprocess.run([cw, *command], capture_output=True, text=True, timeout=8).stdout.strip()
         except (OSError, subprocess.TimeoutExpired):
             shown = ""
         if shown:
