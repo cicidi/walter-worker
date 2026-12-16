@@ -52,6 +52,8 @@ def test_tst_v_hooks_change_nothing_of_the_users_claude(tmp_path):
     for name in ("coworker", "gh", "claude"):
         (fakebin / name).write_text("#!/bin/sh\ncat >/dev/null 2>&1\nexit 0\n")
         (fakebin / name).chmod(0o755)
+    (home / ".coworker" / "bin").mkdir(parents=True, exist_ok=True)
+    (home / ".coworker" / "bin" / "coworker").symlink_to(fakebin / "coworker")  # the one the hooks call
     env = {"HOME": str(home), "PATH": f"{fakebin}:/usr/bin:/bin", "TMPDIR": str(tmp_path),
            "COWORKER_NOTIFY": "0", "LANG": os.environ.get("LANG", "C.UTF-8")}
     before = _snapshot(claude, repo)

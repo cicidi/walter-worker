@@ -13,6 +13,7 @@ sleep \${MOCK_SLEEP:-0}
 echo "\$* \$(cat)" >> "$TEST_TMP/calls"
 MOCK
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-end.sh"
 }

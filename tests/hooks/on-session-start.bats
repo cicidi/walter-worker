@@ -341,6 +341,7 @@ echo "\$*" >> "$TEST_TMP/calls"
 exit 0
 MOCK
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 }
 

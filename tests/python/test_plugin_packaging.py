@@ -97,7 +97,7 @@ def test_hook_commands_run_the_coworker_python_or_a_script():
         # An inline Python step: ~/.coworker/bin/python, python3 only as the fallback,
         # and nothing at all while no coworker exists.
         assert 'PY="$HOME/.coworker/bin/python"; [ -x "$PY" ] || PY=python3;' in command
-        assert '[ -x "$HOME/.coworker/bin/coworker" ] || command -v coworker >/dev/null 2>&1 || exit 0;' in command
+        assert '[ -x "$HOME/.coworker/bin/coworker" ] || exit 0;' in command
         assert not re.search(r"(^|[;&|]\s*)(python3|coworker)\s", command), command
 
 
@@ -126,8 +126,11 @@ def test_hook_scripts_call_no_bare_coworker_or_python3(script):
 
 
 def test_the_fallback_is_set_once_in_common_sh():
+    """Only the coworker the plugin built is called, never another one on the PATH (IMPL-K)."""
     text = (HOOKS_DIR / "common.sh").read_text()
-    assert 'CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=$(command -v coworker 2>/dev/null)' in text
+    assert 'CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=' in text
+    assert "command -v coworker" not in text
+    assert "command -v coworker" not in (REPO / "hooks" / "hooks.json").read_text()
     assert 'PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3' in text
 
 

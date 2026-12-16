@@ -11,10 +11,10 @@ BASE="$HOME/.coworker/analytics"
 SESSIONS="$BASE/sessions"
 
 # The coworker and the Python every hook uses (install-and-uninstall DSGN-B): the
-# ones the plugin's session start builds in ~/.coworker/bin. Until the old install
-# is removed (IMPL-K), the coworker on the PATH and the system python3 stand in.
-# CW is empty when there is no coworker at all; the hooks then do nothing.
-CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=$(command -v coworker 2>/dev/null)
+# ones the plugin's session start builds in ~/.coworker/bin. Another program named
+# coworker on the PATH is never called. CW is empty until the build exists; the
+# hooks then do nothing. The system python3 stands in for Python only.
+CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=
 PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
 export CW
 
