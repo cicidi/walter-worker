@@ -123,6 +123,11 @@
 <td>The standing rules and the path of their file</td>
 </tr>
 <tr>
+<td><code>/api/v2/flags</code></td>
+<td>Flags</td>
+<td>The feature flags and installed skills, each on or off, and the path of their file (SDD <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DF">ARD-DF</a>)</td>
+</tr>
+<tr>
 <td><code>/api/v2/health</code></td>
 <td>Data health</td>
 <td>For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran</td>
@@ -263,6 +268,11 @@
 <td>`POST /api/v2/rules/{id}?enabled=true\</td>
 <td>false`</td>
 <td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
+</tr>
+<tr>
+<td>`POST /api/v2/flags/{name}?on=true\</td>
+<td>false`</td>
+<td>Switches one flag on or off in <code>~/.coworker/flags.json</code>; 404 when no tool reads that name</td>
 </tr>
 </tbody></table></div>
 <p>Every write request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.  From the page a user can change a skill&#x27;s status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CR">ARD-CR</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a>.</p>
@@ -796,6 +806,11 @@
 <td>0.25</td>
 <td>2026-12-16</td>
 <td>The live answers part is linked; <a class="id-ref" href="#QUES-CM">QUES-CM</a> added</td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-16</td>
+<td>The Flags page and its two endpoints (SDD <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DF">ARD-DF</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -228,7 +228,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 |---|---|
 | (none) | Overview |
 | Session | Live, Session history |
-| Analysis | Memory, Tools and skills, Files, Projects, Rules, Data health |
+| Analysis | Memory, Tools and skills, Files, Projects, Rules, Flags, Data health |
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
@@ -452,3 +452,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
 | 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |
 | 0.32 | 2026-12-16 | A waiting card can be answered (ARD-DB) |
+| 0.33 | 2026-12-16 | Flags joins the Analysis group (SDD ARD-DF) |

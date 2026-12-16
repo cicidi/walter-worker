@@ -131,7 +131,7 @@
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
-<td>The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once</td>
+<td>The right handoff is shown, stale ones are marked, one is written per feature, the first opens the main issue, a dead process is found at once, a broken reply gets a skeleton</td>
 <td><code>test_handoff.py</code>; <code>on-session-start.bats</code>, <code>on-session-end.bats</code></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -155,6 +155,13 @@
 <td>Places, people, documents and decisions are given and cut at the limit; worktrees, the folder that holds them, and a removed worktree share one name for notes</td>
 <td><code>test_facts.py</code>, <code>on-session-start.bats</code></td>
 <td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
+<td>Flags keep their default, save at once, refuse an off skill; the start hook says a handoff was not loaded</td>
+<td><code>test_flags.py</code>; <code>on-session-start.bats</code></td>
+<td>pass 2026-12-16</td>
 </tr>
 </tbody></table></div>
 <p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
@@ -213,7 +220,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a></td>
-<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-R">TST-R</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a></td>
@@ -274,6 +281,11 @@
 <td>0.9</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-N">TST-N</a>: a dead process is found at once</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>: skeleton handoff; <a class="id-ref" href="#TST-R">TST-R</a>: feature flags</td>
 </tr>
 </tbody></table></div>
       </div>

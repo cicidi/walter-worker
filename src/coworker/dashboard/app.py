@@ -823,6 +823,27 @@ def api_v2_rule_set(rule_id: str, enabled: bool):
     return {**rule.model_dump(), "synced": sync_rules()}
 
 
+@app.get("/api/v2/flags")
+def api_v2_flags():
+    """The feature flags: new behaviours and installed skills, each on or off."""
+    from coworker.flags import flags_path, listing
+
+    rows = listing()
+    return {"path": str(flags_path()), "total": len(rows),
+            "on": sum(1 for r in rows if r["on"]), "flags": rows}
+
+
+@app.post("/api/v2/flags/{name}", dependencies=[RequireDashboard])
+def api_v2_flag_set(name: str, on: bool):
+    """Switch one flag on or off. Takes effect at the next call that reads it."""
+    from coworker.flags import set_flag
+
+    try:
+        return {"name": name, "on": set_flag(name, on)}
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
+
+
 class RevalidatedStatic(StaticFiles):
     """Static files the browser must revalidate before reuse.
 

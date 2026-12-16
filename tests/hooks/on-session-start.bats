@@ -350,3 +350,26 @@ MOCK
   [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
   [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
 }
+
+_stub_coworker() {
+  mkdir -p "$TEST_TMP/bin"
+  printf '#!/usr/bin/env bash\n%s\n' "$1" > "$TEST_TMP/bin/coworker"
+  chmod +x "$TEST_TMP/bin/coworker"
+  export PATH="$TEST_TMP/bin:$PATH"
+}
+
+@test "says the handoff was not loaded when reading it fails, instead of saying nothing" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _stub_coworker 'exit 1'
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *'NOT LOADED: `coworker handoff show demo-feature -p '*'--session sess1` failed or took too long'* ]]
+  [[ "$(_context)" == *'NOT LOADED: `coworker feature facts demo-feature -p '* ]]
+}
+
+@test "a handoff longer than the limit is cut with a note that says where the rest is" {
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _stub_coworker '[[ "$1" == handoff ]] && python3 -c "print(\"h\" * 6000)"; exit 0'
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *'[cut at 5500 characters; the rest: `coworker handoff show demo-feature'* ]]
+  [[ "$(_context)" != *"NOT LOADED"* ]]
+}
