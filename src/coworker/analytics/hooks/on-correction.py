@@ -13,8 +13,18 @@ Precision guards:
 - Skips slash-commands, one-word prompts, and very long prompts
   unless a high-confidence pattern matches.
 - Minimum confidence threshold before writing a trace.
+
+What a UserPromptSubmit hook prints goes to the model with the prompt. The line
+that names the trace is printed only in a catalog project or a worktree of one
+(feature_gate.catalogued, install-and-uninstall DSGN-L); elsewhere the trace is
+written and the model is told nothing.
 """
+# The hook runs under the system python3, which is 3.9 on macOS: annotations
+# like `dict | None` must not be evaluated there.
+from __future__ import annotations
+
 import json
+import os
 import re
 import sys
 from datetime import datetime
@@ -100,7 +110,18 @@ def main() -> None:
         f"## Fix applied\n",
         encoding="utf-8",
     )
-    print(f"correction trace written: {trace}")
+    if _catalogued(payload.get("cwd") or os.getcwd()):
+        print(f"correction trace written: {trace}")
+
+
+def _catalogued(path: str) -> bool:
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from feature_gate import catalogued
+
+        return catalogued(path)
+    except Exception:  # noqa: BLE001 - an error tells the model nothing
+        return False
 
 
 if __name__ == "__main__":

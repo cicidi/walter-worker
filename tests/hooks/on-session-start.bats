@@ -11,6 +11,9 @@ setup() {
   printf '<!-- FEATURE:parent-feature START -->\n' > "$HOME/CLAUDE.local.md"
   PROJ="$HOME/project/demo"
   mkdir -p "$PROJ"
+  # The model is told things only in catalog projects (install-and-uninstall DSGN-L).
+  mkdir -p "$HOME/.coworker"
+  printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$HOME/.coworker/project.yaml"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-start.sh"
 }
 
@@ -264,6 +267,30 @@ _system() {
   [ -z "$(_system)" ]
 }
 
+# macOS has no /proc/uptime; there the boot time comes from sysctl.
+_booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
+  export COWORKER_UPTIME_FILE="$HOME/no-such-file"
+  mkdir -p "$TEST_TMP/bin"
+  boot=$(( $(date +%s) - $1 ))
+  printf '#!/bin/sh\n[ "$2" = kern.boottime ] && echo "{ sec = %s, usec = 0 } Wed Dec 16 00:00:00 2026"\n' "$boot" > "$TEST_TMP/bin/sysctl"
+  chmod +x "$TEST_TMP/bin/sysctl"
+  export PATH="$TEST_TMP/bin:$PATH"
+}
+
+@test "without /proc/uptime a Mac that was off is no harness check that stopped" {
+  _result harness-check.json 400000 '{"ok": false, "checks": [{"name": "hooks", "ok": false, "detail": "x"}]}'
+  _booted_ago 600
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
+}
+
+@test "without /proc/uptime a harness check that stopped is still reported" {
+  _result harness-check.json 10800 '{"ok": true, "checks": []}'
+  _booted_ago 900000
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+}
+
 @test "an unreadable harness result does not lose the rest of the message" {
   mkdir -p "$HOME/.coworker/status"
   echo '{ half' > "$HOME/.coworker/status/harness-check.json"
@@ -314,6 +341,7 @@ echo "\$*" >> "$TEST_TMP/calls"
 exit 0
 MOCK
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 }
 
@@ -351,10 +379,68 @@ MOCK
   [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
 }
 
+@test "tells the user when the tracker option was refused, and the model nothing of it" {
+  _mock_coworker
+  sed -i 's/^exit 0/[[ "$1 $2" == "tracker resolve" ]] \&\& echo "{\\"kind\\": \\"local\\", \\"message\\": \\"REFUSED $4\\"}"\nexit 0/' "$TEST_TMP/bin/coworker"
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_system)" == *"REFUSED $PROJ"* ]]
+  [[ "$(_context)" != *"REFUSED"* ]]
+}
+
+@test "a tracker with nothing to say adds no message" {
+  _mock_coworker
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_system)" != *"REFUSED"* ]]
+  grep -q "tracker resolve --project $PROJ" "$TEST_TMP/calls"
+}
+
+# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D).
+@test "retries the waiting model jobs in the background, and starts nothing when none wait" {
+  _mock_coworker
+  _run_hook "$PROJ"
+  for _ in $(seq 30); do grep -q "handoff sweep" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
+  ! grep -q "llm-queue" "$TEST_TMP/calls"
+  mkdir -p "$HOME/.coworker/llm-queue"
+  echo '{}' > "$HOME/.coworker/llm-queue/summary-s0.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  for _ in $(seq 30); do grep -q "llm-queue retry" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
+  grep -q "llm-queue retry" "$TEST_TMP/calls"
+}
+
+# install-and-uninstall DSGN-L: outside the catalog the model is told nothing.
+@test "a folder outside the catalog is recorded, and the model is told nothing" {
+  _mock_coworker
+  other="$HOME/theirs"
+  mkdir -p "$other" && git -C "$other" init -q
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$other/CLAUDE.local.md"
+  mkdir -p "$HOME/.coworker/memory" && touch "$HOME/.coworker/memory/audit.log"
+  _run_hook "$other"
+  [ "$status" -eq 0 ]
+  [ -f "$HOME/.coworker/analytics/sessions/sess1/session.yaml" ]
+  echo "$output" | python3 -c "import sys,json; assert 'additionalContext' not in json.load(sys.stdin)['hookSpecificOutput']"
+  ! grep -q "handoff show\|feature facts\|tracker resolve" "$TEST_TMP/calls"
+  [ ! -e "$other/docs" ]
+}
+
+@test "a folder that holds a checkout of a catalog project is told about its checkouts" {
+  box="$HOME/work"
+  mkdir -p "$box"
+  git -C "$PROJ" init -q
+  git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
+  git -C "$PROJ" worktree add -q "$box/demo-fix"
+  _run_hook "$box"
+  [[ "$(_context)" == *"not a project"* ]]
+}
+
 _stub_coworker() {
   mkdir -p "$TEST_TMP/bin"
   printf '#!/usr/bin/env bash\n%s\n' "$1" > "$TEST_TMP/bin/coworker"
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 }
 

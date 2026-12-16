@@ -1,0 +1,138 @@
+---
+feature: install-and-uninstall
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-15
+---
+
+# Install and Uninstall — Decision History
+
+Decisions about how walter-worker is installed, updated and uninstalled. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. All were made on 2026-12-15 and 2026-12-16 in session `ecbbe90a`, while working through the planning map `cicidi/agent-job-tracker#62` (a GitHub issue in the owner's private tracker) and then the spec review whose report is `raw/review/2026-12-15-spec-review-install-and-uninstall.md`. The owner decided the data questions. For install mechanics the owner said "按照 best practice 做" (do it by best practice); decisions taken under that instruction say "decided by the agent".
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-V | 2026-12-16 | SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside `~/.coworker/`. |
+| ARD-U | 2026-12-16 | Every cloud model, including Z.ai in `scripts/polish-loop-driver.sh`, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode. |
+| ARD-T | 2026-12-15 | `uv` is a prerequisite that the user installs once; walter-worker does not download it. |
+| ARD-S | 2026-12-15 | A `coworker service` command installs, restarts and removes the dashboard service and the scheduled `coworker check` on Linux and macOS; the documented uninstall also removes `the-super-lab`. |
+| ARD-R | 2026-12-15 | `~/.local/bin/coworker` is a link to `~/.coworker/bin/coworker`; when it is a real file, walter-worker leaves it and asks the user to delete it. |
+| ARD-Q | 2026-12-15 | The first session after install shows one message that names both options, how to set them, and that turning on a cloud model sends session content off the machine. |
+| ARD-P | 2026-12-15 | This feature succeeds `walter-worker/features/setup-deploy`, whose decisions are struck and whose open questions are closed or moved here. |
+| ARD-O | 2026-12-15 | Windows, syncing knowledge between machines, and rewriting the memory feature are out of scope. |
+| ARD-N | 2026-12-15 | The Qdrant server stays optional; on Linux and macOS the user installs it by hand, and the installer says how. |
+| ARD-M | 2026-12-15 | Uninstall has two levels: by default it removes only the software; `coworker purge` deletes all data, and only when the user asks. |
+| ARD-L | 2026-12-15 | A machine with the old install is asked to run the old `uninstall.sh` once; until then the plugin's hooks stay inactive. `install.sh` and `update.sh` are removed; `uninstall.sh` stays for one release. |
+| ARD-K | 2026-12-15 | walter-worker writes no `CLAUDE.md` file, neither `~/.claude/CLAUDE.md` nor a project's; it writes only marked blocks in each project's `CLAUDE.local.md`. The global rules template is not distributed. |
+| ARD-J | 2026-12-15 | Plugins are named after their repositories: `walter-worker`, `the-super-lab`, `the-super-lab-personal`. |
+| ARD-I | 2026-12-15 | The plugins follow the `master` branch and carry no fixed version. |
+| ARD-H | 2026-12-15 | One marketplace, kept in the walter-worker repository, lists three plugins. `walter-worker` depends on `the-super-lab`, which holds `skills/` and `import-skills/`; `the-super-lab-personal` is installed separately. |
+| ARD-G | 2026-12-15 | The tracker is the user's own private GitHub repository, with each machine's items told apart by a `host:` label, or the local folder `~/.coworker/tracker/`; a public repository is refused. |
+| ARD-F | 2026-12-15 | When cloud models are off and a Haiku call fails, the work is queued on the machine and retried at the next session; after three failures it is dropped with a log line. |
+| ARD-E | 2026-12-15 | DeepSeek and Gemini are used only when the plugin option `cloud_llm` names one; the default is `off`, an API key alone does not count, and every path that calls a model obeys the same option. |
+| ARD-D | 2026-12-15 | A machine has one `coworker`, at `~/.coworker/bin/`, installed by whichever tool comes first; uninstalling a tool does not remove it. |
+| ARD-C | 2026-12-15 | opencode and cursor get a standalone script that can install everything on a machine without Claude Code, and reuses an existing `coworker`. |
+| ARD-B | 2026-12-15 | Install, update and uninstall are each one step per tool. A machine that uses both Claude Code and opencode takes one step for each. |
+| ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
+
+## Evidence Appendix
+
+### ARD-V
+
+The owner's requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner's skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design DSGN-L lists each hook). The catalog is the opt-in because it already lists the owner's projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner's machine and a new user's machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.
+
+### ARD-U
+
+The review found that `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode (review finding R13, design QUES-D). On 2026-12-16 (session ecbbe90a) the owner said all such models stay off by default, and that on opencode the user configures the API key themselves. `cloud_llm` therefore gains the value `zai`. Rejected: deleting the script.
+
+### ARD-T
+
+Decided by the agent. A hook that downloads and runs an installer from the internet runs code the user never saw, at a moment the user is not watching. uv is a single command to install and is already common for Python tools. The hook looks for `uv` on the PATH and in `~/.local/bin`, `~/.cargo/bin` and `/opt/homebrew/bin`, and when it finds none it shows the one-line install command. Rejected: bootstrapping uv from the hook.
+
+### ARD-S
+
+Decided by the agent. Today the dashboard's systemd unit and the cron line for `coworker check` are set up by hand, and nothing restarts the dashboard after an update or removes either one; after a purge, cron would keep calling a deleted program (review findings R8, R15). `claude plugin uninstall` removes a plugin that was installed as a dependency only with `--prune` ([Claude Code CLI reference](https://code.claude.com/docs/en/plugins/cli-reference)). Rejected: documenting manual setup, which every machine would repeat.
+
+### ARD-R
+
+The owner chose a link over editing the shell start-up file, and chose to be told rather than have an old real file replaced. `~/.coworker/bin` is on no PATH, and the plugin's own `bin/` folder comes after the user's PATH entries, so an old pip-installed `coworker` would win (review finding R7). Rejected: adding a PATH line to `~/.zshrc` or `~/.bashrc`; replacing a real file without asking.
+
+### ARD-Q
+
+Claude Code asks for a plugin option at install only when the option is required and has no default; the shell command never asks ([plugin research](../raw/research/plugin-capabilities.md) §2, review finding R3). The owner chose a one-time message at the first session and asked that it say plainly what a cloud model would receive. Rejected: making `tracker_repo` required, which would push users who want the local folder through a dialog and would still not show in a shell install.
+
+### ARD-P
+
+The feature `walter-worker/features/setup-deploy` already specified the three scripts this feature removes (review finding R2). The owner chose to make this feature its successor. Its ARD-A to ARD-F are struck there and point to its new ARD-G. Its open questions A, C and E to K are closed because they concern code that is removed; its QUES-B moves here as QUES-C; its QUES-D is closed, and its lesson (uninstall once deleted `.env` and other user files) is kept in the design's purge rules. Its ARD-F, that `import-skills/` installs beside `skills/`, carries over in ARD-H. Rejected: moving this feature under setup-deploy as a sub-feature.
+
+### ARD-O
+
+The owner accepted the out-of-scope list. Rejected: Windows support (the owner's machines are Linux and macOS); syncing knowledge, which contradicts PRD-B; changing what the memory feature does, which belongs to the memory-platform feature.
+
+### ARD-N
+
+Memory uses an embedded Qdrant store in `~/.coworker/` unless `COWORKER_QDRANT_URL` points to a server (`src/coworker/memory/mem0_client.py:84-90` at `44112ad`), so the server is optional. Today's server setup is Linux-only and manual (`setup/qdrant/README.md`). Qdrant publishes macOS builds and listens on all network interfaces by default ([macOS research](../raw/research/macos-gaps.md), row 5), so the printed steps bind it to `127.0.0.1`. Rejected: shipping a Qdrant service, which adds code for an optional part.
+
+### ARD-M
+
+The owner said uninstalling has two meanings, removing the software and removing all memory, and that the default is the first. Claude Code documents no hook that runs at plugin uninstall ([plugin research](../raw/research/plugin-capabilities.md) §6), so data could not be deleted there anyway. This machine's `~/.coworker/` holds 5.6 GB (`du -sh`, 2026-12-15). Rejected: documenting only `rm -rf ~/.coworker`, which is easy to forget and leaves API keys in `.env`.
+
+### ARD-L
+
+This machine's manifest lists 151 files and 8 hooks (`~/.coworker/install-manifest.json`, 2026-12-15), and `setup/uninstall.sh` removes exactly what a manifest lists. Rejected: the plugin cleaning the old install itself, which would edit `settings.json` and delete files unseen; a one-time `coworker migrate` command, which adds code that runs once per machine.
+
+### ARD-K
+
+The owner chose to keep each machine's `~/.claude/CLAUDE.md` as it is and let coworker write only `CLAUDE.local.md`, then chose not to distribute the 7,418-character rules template. The review found that coworker also writes a STATIC block into a project's `CLAUDE.md` (`src/coworker/adapters/claude.py:366` at `44112ad`) and that `coworker init` writes whole files (review finding R12); following the owner's rule, both move to `CLAUDE.local.md`. Rejected: injecting the template at each session start (it would live in no file) and a template block in every `CLAUDE.local.md` (copies in every project, with no uninstall hook to remove them).
+
+### ARD-J
+
+Plugin skills always carry the plugin name as a prefix, such as `/walter-worker:dashboard` ([plugin research](../raw/research/plugin-capabilities.md) §5). The owner preferred names that show which repository a skill comes from. Rejected: short names such as `ww` and `lab`.
+
+### ARD-I
+
+The owner wants a skill change pushed to `master` to reach every machine without touching another repository. Without a `version` field, Claude Code treats each commit as a new version ([plugin research](../raw/research/plugin-capabilities.md) §4). Rejected: pinning the-super-lab to a commit in the marketplace, which adds a step to every skill change.
+
+### ARD-H
+
+One marketplace can list several plugins, and a plugin listed under `dependencies` is installed with its parent ([plugin research](../raw/research/plugin-capabilities.md) §7). Keeping the personal plugin out of `dependencies` keeps it off work machines and other people's machines. Both repositories are public (`gh repo view`, 2026-12-15). The review found that the first draft left out `import-skills/`, which holds wayfinder, implement, prototype and domain-modeling, and that a plugin rooted at `skills/` loads nothing (review finding R1); the plugin is therefore rooted at the-super-lab repository and lists both folders. Rejected: two marketplaces (two installs) and one merged plugin (the-super-lab would stop being the single source of its skills, and personal skills could not be left out).
+
+### ARD-G
+
+A GitHub issue tracker has no folders, so the owner chose a label per machine, and a local folder under `~/.coworker/` when no repository is given. The owner also ruled that the repository must be private: a public one is refused with a message and the local folder is used, which keeps today's rule (`src/coworker/handoff.py:366-367` at `44112ad`). Following those rules, the agent decided that a project's own `tracker:` line still overrides the option, that each machine keeps its own main issue per feature, and that wayfinder and spec-ticket use the same local folder. Rejected: one repository per machine (more repositories to create and name), files in folders inside the repository (it would rewrite the tracker), and a warning without refusal for public repositories.
+
+### ARD-F
+
+The owner chose queue-and-retry over skipping, which silently loses memory when the network is unreliable, and over reporting the error, which interrupts the user and is not seen at session end. The owner set the limit at three; three session events usually fall within a day, so a job that still fails is unlikely to succeed later and the queue cannot grow without bound.
+
+### ARD-E
+
+At `44112ad` memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly ([outbound research](../raw/research/outbound-data-paths.md)). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in `~/.coworker/coworker.yaml` (design DSGN-C). Rejected: a setting edited only in `coworker.yaml` and two independent switches. This changes the model chain the memory platform records in memory-platform ARD-B (design QUES-B).
+
+### ARD-D
+
+The owner required one `coworker` per machine. The research recommended the plugin's own data folder, which uninstall removes ([CLI research](../raw/research/cli-with-plugin.md)); that fails when the opencode script installed first, or when Claude Code is removed while opencode still needs the tool. A fixed path that neither uninstall touches keeps one copy in every order. Rejected: the plugin's data folder with take-over logic in both installers.
+
+### ARD-C
+
+The owner said some machines use only opencode or cursor, so the script fetches both repositories and installs `coworker` when none exists. Rejected: a script that only links to what the Claude Code plugin installed, which would not work on those machines.
+
+### ARD-B
+
+The owner asked for each action to be one step. A plugin cannot install files for opencode or cursor that its own uninstall would remove, so a machine with both tools takes one step per tool. Rejected: letting the Claude Code plugin also copy skills for opencode and cursor, which brings back hand-written cleanup.
+
+### ARD-A
+
+The owner first chose an installer script, then switched to plugins so that maintenance stays simple. Claude Code's plugin system registers hooks and skills, updates them and removes them, which is most of what the 1,532 lines in `setup/*.sh` do today (`wc -l`, `44112ad`). Rejected: a prompt that tells Claude to install walter-worker (not repeatable, unreliable to uninstall) and the bash installer (its manifest and hook-merging code caused the data-loss bugs recorded in `setup/uninstall.sh`).
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.4 | 2026-12-16 | ARD-V added (SDD steering only in catalog projects) |
+| 0.3 | 2026-12-16 | ARD-U added (Z.ai off by default) |
+| 0.2 | 2026-12-15 | After the spec review: ARD-P to ARD-T added; ARD-E, ARD-F, ARD-G, ARD-H, ARD-K, ARD-N rewritten (never published, so rewritten in place) |
+| 0.1 | 2026-12-15 | ARD-A to ARD-O recorded from the planning map `cicidi/agent-job-tracker#62` |

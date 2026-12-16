@@ -49,10 +49,12 @@ def register_knowledge_commands(main_group: click.Group) -> None:
     @click.argument("session_id")
     def knowledge_summarize(session_id):
         """Summarise one session from analytics.db."""
-        from ..memory.llm import LLMClient
+        from ..memory.llm import LLMClient, ModelUnavailable
 
         try:
             result = summarize_session(session_id, llm=LLMClient())
+        except ModelUnavailable as exc:
+            raise click.ClickException(f"The model is not available: {exc}")
         except RuntimeError as exc:
             raise click.ClickException(str(exc))
         except Exception as exc:
@@ -72,7 +74,7 @@ def register_knowledge_commands(main_group: click.Group) -> None:
     @click.option("--all", "all_sessions", is_flag=True, help="Every session on record.")
     def knowledge_analyze(since, all_sessions):
         """Summarise every session in the window."""
-        from ..memory.llm import LLMClient
+        from ..memory.llm import LLMClient, model_available
 
         window = "all" if all_sessions else (since or "yesterday")
 
@@ -84,6 +86,9 @@ def register_knowledge_commands(main_group: click.Group) -> None:
         if not session_ids:
             click.echo(f"No sessions found since {window}.")
             return
+        if not model_available():
+            raise click.ClickException("The model is not available: there is no `claude` command, "
+                                       "and cloud_llm allows no cloud model with its key set.")
 
         # One client for the batch: constructing it per session rebuilds the
         # provider list every time for no gain.

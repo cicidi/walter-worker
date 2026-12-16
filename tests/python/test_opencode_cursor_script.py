@@ -1,0 +1,288 @@
+"""setup/opencode-cursor.sh (DSGN-G, IMPL-H): TST-P as far as it runs on Linux here.
+
+A temporary HOME, walter-worker and the-super-lab served from local bare repos
+(file:// URLs through WW_REPO_URL and TSL_REPO_URL), the fake `uv` of the installer
+tests, a fake `opencode`, a ~/.cursor folder and no `claude` on PATH. The script is
+fed to `sh -s --` on stdin, as `curl ... | sh -s -- install` does.
+"""
+import json
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import yaml
+
+from test_installer import FAKE_UV
+
+REPO = Path(__file__).resolve().parents[2]
+SCRIPT = REPO / "setup" / "opencode-cursor.sh"
+WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/coworker/installer.py",
+            "src/coworker/__init__.py", "skills", ".opencode")
+
+
+def git(*args, cwd=None):
+    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+
+
+def commit_and_push(work: Path, message: str) -> None:
+    git("add", "-A", cwd=work)
+    git("commit", "-qm", message, cwd=work)
+    git("push", "-q", "origin", "HEAD:master", cwd=work)
+
+
+def make_repo(tmp: Path, name: str, fill) -> Path:
+    """A bare repo `name`.git with master, plus a work clone to change it later."""
+    bare = tmp / f"{name}.git"
+    git("init", "-q", "--bare", str(bare))
+    work = tmp / f"{name}-work"
+    git("init", "-q", "-b", "master", str(work))
+    git("remote", "add", "origin", str(bare), cwd=work)
+    fill(work)
+    commit_and_push(work, "init")
+    return work
+
+
+def fill_ww(work: Path) -> None:
+    for rel in WW_FILES:
+        src, dst = REPO / rel, work / rel
+        if src.is_dir():
+            shutil.copytree(src, dst, ignore=shutil.ignore_patterns("__pycache__"))
+        else:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+
+
+def fill_tsl(work: Path) -> None:
+    write(work / "skills" / "alpha" / "SKILL.md", "---\nname: alpha\n---\n")
+    write(work / "skills" / "spec-html-standard" / "STANDARD.md", "standards\n")
+    write(work / "skills" / "notes.md", "a file, not a skill\n")
+    write(work / "skills" / "empty" / "data.txt", "no markdown, not a skill\n")
+    write(work / "import-skills" / "beta" / "SKILL.md", "---\nname: beta\n---\n")
+    write(work / "personal-skills" / "gamma" / "SKILL.md", "---\nname: gamma\n---\n")
+
+
+@pytest.fixture
+def env(tmp_path):
+    home = tmp_path / "home"
+    home.mkdir()
+    fakebin = tmp_path / "fakebin"
+    fakebin.mkdir()
+    # coworker's Python must find the test venv (and so `coworker`) through a link chain.
+    python = f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'
+    for name, body in (("uv", FAKE_UV), ("opencode", "#!/bin/sh\nexit 0\n"), ("python", python)):
+        (fakebin / name).write_text(body)
+        (fakebin / name).chmod(0o755)
+    log = tmp_path / "uv.log"
+    log.touch()
+    ww = make_repo(tmp_path, "walter-worker", fill_ww)
+    tsl = make_repo(tmp_path, "the-super-lab", fill_tsl)
+    for name in ("user.name", "user.email"):
+        git("config", name, "test", cwd=ww)
+        git("config", name, "test", cwd=tsl)
+    base = {k: v for k, v in os.environ.items()
+            if not k.startswith(("CLAUDE_", "XDG_", "FAKE_UV_", "COWORKER_"))}
+    run_env = {**base,
+               "HOME": str(home),
+               # No real `claude`, `opencode` or `uv` from the developer's PATH.
+               "PATH": f"{fakebin}{os.pathsep}/usr/bin{os.pathsep}/bin",
+               "FAKE_UV_LOG": str(log), "FAKE_PYTHON": str(fakebin / "python"),
+               "WW_REPO_URL": f"file://{tmp_path / 'walter-worker.git'}",
+               "TSL_REPO_URL": f"file://{tmp_path / 'the-super-lab.git'}",
+               "GIT_CONFIG_GLOBAL": str(tmp_path / "gitconfig")}
+    (tmp_path / "gitconfig").write_text("[user]\n\tname = test\n\temail = t@example.com\n")
+
+    class Env:
+        pass
+    e = Env()
+    e.home, e.tmp, e.ww, e.tsl, e.fakebin, e.env = home, tmp_path, ww, tsl, fakebin, run_env
+    e.cw = home / ".coworker"
+    e.src = e.cw / "src"
+    e.oc_skills = home / ".config" / "opencode" / "skills"
+    e.cursor_skills = home / ".cursor" / "skills"
+    e.oc_config = home / ".config" / "opencode" / "config.json"
+    e.plugin = str(e.src / "walter-worker" / ".opencode" / "coworker-analytics")
+    return e
+
+
+def run(e, *args):
+    """The script from a pipe, in its own session so it has no terminal to ask on."""
+    return subprocess.run(["sh", "-s", "--", *args], input=SCRIPT.read_text(), env=e.env,
+                          capture_output=True, text=True, start_new_session=True, timeout=120)
+
+
+def links(folder: Path) -> dict:
+    return {p.name: os.readlink(p) for p in folder.iterdir() if p.is_symlink()} if folder.is_dir() else {}
+
+
+def yaml_of(e) -> dict:
+    return yaml.safe_load((e.cw / "coworker.yaml").read_text())
+
+
+def test_install_update_uninstall_tst_p(env):
+    e = env
+    e.oc_config.parent.mkdir(parents=True)
+    e.oc_config.write_text(json.dumps({"theme": "x", "plugin": [
+        "other-plugin", "/old/checkout/.opencode/coworker-analytics"]}))
+    old_copy = e.cursor_skills / "alpha"  # an older install copied this skill
+    write(old_copy / "SKILL.md", "old copy\n")
+    write(e.cw / "coworker.yaml", "# my settings\nversion: '1'\n")
+    write(e.cw / "memory" / "keep.txt", "my data\n")
+
+    # install: one command
+    r = run(e, "install", "--tracker-repo", "me/tracker", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (e.src / "walter-worker" / ".git").is_dir() and (e.src / "the-super-lab" / ".git").is_dir()
+    build = json.loads((e.cw / "build.json").read_text())
+    head = subprocess.run(["git", "-C", str(e.src / "walter-worker"), "rev-parse", "HEAD"],
+                          capture_output=True, text=True, check=True).stdout.strip()
+    assert build["commit"] == head
+    assert (e.cw / "bin" / "coworker").exists()
+
+    tsl = e.src / "the-super-lab"
+    want = {"alpha": str(tsl / "skills" / "alpha"),
+            "spec-html-standard": str(tsl / "skills" / "spec-html-standard"),
+            "beta": str(tsl / "import-skills" / "beta"),
+            "dashboard": str(e.src / "walter-worker" / "skills" / "dashboard")}
+    oc = links(e.oc_skills)
+    for name, target in want.items():
+        assert oc[name] == target
+    assert "gamma" not in oc and "empty" not in oc and "notes.md" not in oc
+    cur = links(e.cursor_skills)
+    assert "alpha" not in cur and old_copy.is_dir() and (old_copy / "SKILL.md").read_text() == "old copy\n"
+    assert {k: v for k, v in want.items() if k != "alpha"}.items() <= cur.items()
+    assert str(old_copy) in r.stdout
+
+    cfg = yaml_of(e)
+    assert cfg["options"] == {"tracker_repo": "me/tracker", "cloud_llm": "off"}
+    assert cfg["opencode"] == {"enabled": True}
+    assert (e.cw / "coworker.yaml").read_text().startswith("# my settings\n")
+    assert not (e.cw / "first-session-message.shown").exists()
+    assert json.loads(e.oc_config.read_text()) == {"theme": "x", "plugin": ["other-plugin", e.plugin]}
+    assert "model features (memory extraction, summaries) are off" in r.stdout
+
+    # update: one command; a new skill appears, a removed one disappears
+    write(e.tsl / "import-skills" / "delta" / "SKILL.md", "---\nname: delta\n---\n")
+    shutil.rmtree(e.tsl / "import-skills" / "beta")
+    commit_and_push(e.tsl, "skills change")
+    write(e.ww / "src" / "coworker" / "__init__.py", "VERSION = 'v2'\n")
+    commit_and_push(e.ww, "code change")
+    r = run(e, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    new_head = subprocess.run(["git", "-C", str(e.src / "walter-worker"), "rev-parse", "HEAD"],
+                              capture_output=True, text=True, check=True).stdout.strip()
+    assert new_head != head
+    assert json.loads((e.cw / "build.json").read_text())["commit"] == new_head
+    for folder in (e.oc_skills, e.cursor_skills):
+        now = links(folder)
+        assert now["delta"] == str(tsl / "import-skills" / "delta")
+        assert "beta" not in now
+    assert yaml_of(e)["options"] == {"tracker_repo": "me/tracker", "cloud_llm": "off"}
+
+    # uninstall: one command; only this script's things go
+    stranger = e.oc_skills / "mine"
+    stranger.symlink_to(e.tmp)
+    r = run(e, "uninstall")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert not e.src.exists()
+    assert links(e.oc_skills) == {"mine": str(e.tmp)}
+    assert links(e.cursor_skills) == {}
+    assert old_copy.is_dir()
+    assert json.loads(e.oc_config.read_text()) == {"theme": "x", "plugin": ["other-plugin"]}
+    assert (e.cw / "memory" / "keep.txt").read_text() == "my data\n"
+    assert (e.cw / "bin" / "coworker").exists() and (e.cw / "build.json").exists()
+    cfg = yaml_of(e)
+    assert cfg["options"]["tracker_repo"] == "me/tracker"
+    assert cfg["opencode"] == {"enabled": False}
+    assert "Kept the rest of" in r.stdout
+
+
+def test_opencode_config_changes_only_by_our_entry(env):
+    """DSGN-L: an update leaves the file as it is; install then uninstall gives back the same content."""
+    e = env
+    e.oc_config.parent.mkdir(parents=True)
+    original = {"theme": "x", "model": "café"}
+    e.oc_config.write_text(json.dumps(original))
+    assert run(e, "install", "--tracker-repo", "", "--cloud-llm", "off").returncode == 0
+    assert json.loads(e.oc_config.read_text()) == {**original, "plugin": [e.plugin]}
+    mine = '{"theme":"x","model":"café","plugin":["%s"]}' % e.plugin
+    e.oc_config.write_text(mine)
+    assert run(e, "update").returncode == 0
+    assert e.oc_config.read_text() == mine, "nothing to change, so not rewritten"
+    assert run(e, "uninstall").returncode == 0
+    assert json.loads(e.oc_config.read_text()) == original
+
+
+def test_personal_skills_only_on_request_and_kept_by_update(env):
+    e = env
+    (e.home / ".cursor").mkdir()
+    assert run(e, "install", "--personal", "--cloud-llm", "deepseek").returncode == 0
+    personal = str(e.src / "the-super-lab" / "personal-skills" / "gamma")
+    assert links(e.oc_skills)["gamma"] == personal
+    assert links(e.cursor_skills)["gamma"] == personal
+    assert yaml_of(e)["options"] == {"tracker_repo": "", "cloud_llm": "deepseek"}
+    r = run(e, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert links(e.cursor_skills)["gamma"] == personal
+    assert "model features" not in r.stdout
+
+
+def test_install_twice_behaves_like_update_and_keeps_options(env):
+    e = env
+    assert run(e, "install", "--tracker-repo", "me/t").returncode == 0
+    r = run(e, "install")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "already in" in r.stdout
+    assert yaml_of(e)["options"] == {"tracker_repo": "me/t", "cloud_llm": "off"}
+
+
+def test_claude_code_plugin_present_means_no_options_asked(env):
+    e = env
+    write(e.home / ".claude" / "plugins" / "installed_plugins.json",
+          json.dumps({"version": 2, "plugins": {"walter-worker@walter-worker": [{}]}}))
+    r = run(e, "install", "--tracker-repo", "me/t")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "/plugin configure walter-worker@walter-worker" in r.stdout
+    assert "options" not in (yaml_of(e) if (e.cw / "coworker.yaml").exists() else {})
+
+
+def test_no_opencode_no_cursor_links_nothing(env):
+    e = env
+    (e.fakebin / "opencode").unlink()
+    r = run(e, "install")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "Neither opencode nor cursor" in r.stdout
+    assert not e.oc_skills.exists() and not e.cursor_skills.exists()
+    assert "opencode" not in yaml_of(e)
+
+
+@pytest.mark.parametrize("args", [["install", "--cloud-llm", "openai"], ["frobnicate"], []])
+def test_bad_arguments_exit_2(env, args):
+    r = run(env, *args)
+    assert r.returncode == 2
+    assert not env.src.exists()
+
+
+def test_help(env):
+    r = run(env, "--help")
+    assert r.returncode == 0 and "install" in r.stdout and "uninstall" in r.stdout
+
+
+def test_failed_clone_exits_non_zero(env):
+    e = env
+    e.env["TSL_REPO_URL"] = f"file://{e.tmp / 'missing.git'}"
+    r = run(e, "install")
+    assert r.returncode == 1
+    assert "could not clone" in r.stderr
+
+
+def test_update_before_install_exits_non_zero(env):
+    r = run(env, "update")
+    assert r.returncode == 1 and "Run install first" in r.stderr

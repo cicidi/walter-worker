@@ -6,8 +6,15 @@ on:
   pull_request:
 
 jobs:
+  # Linux, and macOS on Apple Silicon (macos-latest) and Intel (macos-15-intel:
+  # GitHub retired macos-13 in December 2025), so a GNU-only command or a
+  # Linux-only path fails here before it reaches a Mac (DSGN-I).
   test:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -71,22 +78,27 @@ jobs:
       - uses: ludeeus/action-shellcheck@master
         with:
           severity: warning
-          additional_files: "setup/install.sh setup/update.sh setup/uninstall.sh"
+          additional_files: "setup/uninstall.sh"
 
   bats:
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
-      # tests/setup/*.bats are the only coverage of install.sh's install modes,
-      # CLAUDE.md handling and skill selection. Nothing ran them - pytest does
-      # not collect .bats - so nine of the sixteen had been failing on stale
-      # assertions with no sign of it anywhere.
+      # tests/setup/*.bats cover uninstall.sh (the old install's remover).
+      # pytest does not collect .bats, so nothing else runs them.
       #
       # tests/hooks/*.bats cover the hooks the same way. That directory did not
       # exist, and the hooks had no test at all, which is how a GNU-only sed -i
       # and a redirection error survived in on-stop.sh: both fail silently, on
       # a supported platform and on every session respectively.
-      - run: sudo apt-get update && sudo apt-get install -y bats
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y bats
+      - if: runner.os == 'macOS'
+        run: brew install bats-core
       # opencode-session-end.bats runs the OpenCode plugin under bun, the
       # runtime OpenCode loads it with; without bun those tests skip.
       - uses: oven-sh/setup-bun@v2

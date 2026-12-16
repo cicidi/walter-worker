@@ -8,11 +8,12 @@ memory improves agent performance.
 from __future__ import annotations
 
 import json
-import os
 import logging
 import subprocess
 import time
 from pathlib import Path
+
+from .llm import claude_env
 
 logger = logging.getLogger(__name__)
 
@@ -30,8 +31,9 @@ def _run_agent(prompt: str, work_dir: str = ".", timeout_sec: int = 600) -> dict
         result = subprocess.run(
             ["claude", "-p", prompt, "--output-format", "json"],
             capture_output=True, text=True, cwd=work_dir, timeout=timeout_sec + 30,
-            # Nobody is there to say which feature the work is for (SDD PIPE-H-I).
-            env={**os.environ, "COWORKER_FEATURE_GATE": "off"},
+            # Nobody is there to say which feature the work is for (SDD PIPE-H-I). The
+            # variables that route `claude` to another provider are left out (DSGN-D).
+            env=claude_env({"COWORKER_FEATURE_GATE": "off"}),
         )
         if result.returncode == 0:
             try:

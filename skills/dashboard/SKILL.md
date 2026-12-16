@@ -84,10 +84,10 @@ Open http://localhost:8099 in a browser after starting. Pages:
 One filter bar (agent, model, project, time range) drives every page except
 Memory, Rules, Evolution and Data health.
 
-If the `coworker-dashboard` systemd user service is installed
-(`setup/dashboard/`), it already serves 8099 — check with
-`systemctl --user is-active coworker-dashboard` and open the URL instead of
-starting a second copy, which would fail with "address already in use".
+If the dashboard service is installed (`coworker service install`), it
+already serves 8099 — check with `coworker service status` and open the URL
+instead of starting a second copy, which would fail with "address already in
+use". `coworker service restart` restarts it after a change.
 
 ### import
 

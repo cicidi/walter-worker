@@ -1,0 +1,258 @@
+"""`coworker service` (DSGN-G, ARD-S): TST-U with fake systemctl, launchctl and crontab.
+
+Every test runs in a temporary HOME. The fakes on PATH record their arguments; the real
+systemctl and launchctl are never run, so a real systemd or launchd is NOT tested here.
+"""
+import configparser
+import os
+import plistlib
+import sys
+
+import pytest
+from click.testing import CliRunner
+
+from coworker import cli_check, service
+from coworker.cli import main as cli_main
+
+FAKE = r"""#!/bin/sh
+echo "$(basename "$0") $*" >> "$FAKE_CALLS"
+case "$(basename "$0") $1" in
+  "systemctl --user") [ "$2" = is-active ] && echo active ;;
+  "launchctl print") echo "	state = running" ;;
+  "crontab -l") [ -f "$FAKE_CRONTAB" ] && cat "$FAKE_CRONTAB" || exit 1 ;;
+esac
+exit 0
+"""
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    home = tmp_path / "home"
+    exe = home / ".coworker" / "bin" / "coworker"
+    exe.parent.mkdir(parents=True)
+    exe.write_text("#!/bin/sh\n")
+    exe.chmod(0o755)
+    fakebin = tmp_path / "fakebin"
+    fakebin.mkdir()
+    for name in ("systemctl", "launchctl", "crontab"):
+        (fakebin / name).write_text(FAKE)
+        (fakebin / name).chmod(0o755)
+    calls = tmp_path / "calls.log"
+    calls.touch()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("PATH", f"{fakebin}{os.pathsep}/usr/bin:/bin")
+    monkeypatch.setenv("FAKE_CALLS", str(calls))
+    monkeypatch.setenv("FAKE_CRONTAB", str(tmp_path / "crontab"))
+    monkeypatch.setenv("COWORKER_QDRANT_URL", "http://localhost:6333")
+
+    class Env:
+        pass
+    e = Env()
+    e.home, e.exe, e.tmp = home, exe, tmp_path
+    e.calls = lambda: calls.read_text().splitlines()
+    return e
+
+
+def cli(monkeypatch, platform, *args):
+    monkeypatch.setattr(sys, "platform", platform)
+    return CliRunner().invoke(cli_main, ["service", *args])
+
+
+def unit(text: str) -> configparser.ConfigParser:
+    p = configparser.ConfigParser(interpolation=None, strict=False)
+    p.read_string(text)
+    return p
+
+
+# ── the files ───────────────────────────────────────────────────────────────
+
+def test_systemd_units_run_the_absolute_coworker(env):
+    units = service.systemd_units(env.home)
+    assert set(units) == {"walter-worker-dashboard.service", "walter-worker-check.service",
+                          "walter-worker-check.timer"}
+    dash = unit(units["walter-worker-dashboard.service"])
+    assert dash["Service"]["ExecStart"] == (
+        f"{env.exe} analytics dashboard --host 127.0.0.1 --port 8099")
+    assert dash["Service"]["Restart"] == "on-failure"
+    assert dash["Install"]["WantedBy"] == "default.target"
+    assert str(env.home / ".coworker" / "logs" / "dashboard.log") in dash["Service"]["StandardOutput"]
+    check = unit(units["walter-worker-check.service"])
+    assert check["Service"]["ExecStart"] == f"{env.exe} check"
+    assert check["Service"]["Type"] == "oneshot"
+    assert "harness-check.log" in check["Service"]["StandardOutput"]
+    timer = unit(units["walter-worker-check.timer"])
+    assert timer["Timer"]["OnCalendar"] == "*:0/30"
+    assert timer["Install"]["WantedBy"] == "timers.target"
+
+
+def test_systemd_unit_quotes_and_escapes(tmp_path):
+    home = tmp_path / "a b%c"
+    text = service.systemd_units(home, environ={"PATH": "/x y:/z"})["walter-worker-dashboard.service"]
+    assert f'ExecStart="{tmp_path}/a b%%c/.coworker/bin/coworker" analytics' in text
+    assert 'Environment="PATH=/x y:/z"' in text
+
+
+def test_only_listed_variables_reach_the_files(env):
+    environ = {"PATH": "/p", "DEEPSEEK_API_KEY": "secret", "COWORKER_DASHBOARD_PASSWORD": "pw"}
+    text = "".join(service.systemd_units(env.home, environ).values())
+    blobs = b"".join(service.launchd_plists(env.home, environ).values())
+    for secret in ("secret", "pw"):
+        assert secret not in text and secret.encode() not in blobs
+    assert "Environment=PATH=/p" in text
+
+
+def test_launchd_plists_parse_and_run_the_absolute_coworker(env):
+    plists = {k: plistlib.loads(v) for k, v in service.launchd_plists(env.home).items()}
+    dash = plists["com.walter-worker.dashboard.plist"]
+    assert dash["Label"] == "com.walter-worker.dashboard"
+    assert dash["ProgramArguments"][0] == str(env.exe)
+    assert dash["ProgramArguments"][1:] == ["analytics", "dashboard", "--host", "127.0.0.1",
+                                            "--port", "8099"]
+    assert dash["KeepAlive"] == {"SuccessfulExit": False} and dash["RunAtLoad"] is True
+    assert dash["StandardOutPath"] == str(env.home / ".coworker" / "logs" / "dashboard.log")
+    assert dash["EnvironmentVariables"]["COWORKER_QDRANT_URL"] == "http://localhost:6333"
+    check = plists["com.walter-worker.check.plist"]
+    assert check["ProgramArguments"] == [str(env.exe), "check"]
+    assert check["StartInterval"] == 1800
+    assert check["StandardErrorPath"].endswith("/.coworker/logs/harness-check.log")
+
+
+# ── TST-U on Linux (fake systemctl) ─────────────────────────────────────────
+
+def test_tst_u_linux_install_starts_and_remove_removes(env, monkeypatch):
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 0, r.output
+    assert "http://127.0.0.1:8099" in r.output
+    folder = env.home / ".config" / "systemd" / "user"
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "walter-worker-check.service", "walter-worker-check.timer", "walter-worker-dashboard.service"]
+    assert (env.home / ".coworker" / "logs").is_dir()
+    assert env.calls() == [
+        "systemctl --user daemon-reload",
+        "systemctl --user enable walter-worker-dashboard.service walter-worker-check.timer",
+        "systemctl --user restart walter-worker-dashboard.service walter-worker-check.timer",
+        "crontab -l",
+    ]
+    assert service.installed_units(env.home, "linux") == [
+        folder / "walter-worker-dashboard.service", folder / "walter-worker-check.service",
+        folder / "walter-worker-check.timer"]
+
+    r = cli(monkeypatch, "linux", "status")
+    assert r.exit_code == 0
+    lines = r.output.splitlines()
+    assert lines[0].split()[:3] == ["dashboard", "installed", "active"]
+    assert lines[1].split()[:3] == ["check", "installed", "active"]
+
+    before = len(env.calls())
+    r = cli(monkeypatch, "linux", "remove")
+    assert r.exit_code == 0, r.output
+    assert env.calls()[before:] == [
+        "systemctl --user disable --now walter-worker-dashboard.service walter-worker-check.timer",
+        "systemctl --user stop walter-worker-check.service",
+        "systemctl --user daemon-reload",
+    ]
+    assert list(folder.iterdir()) == []
+    assert service.installed_units(env.home, "linux") == []
+
+
+def test_linux_restart_only_when_installed(env, monkeypatch):
+    r = cli(monkeypatch, "linux", "restart")
+    assert r.exit_code == 0 and r.output == "" and env.calls() == []
+    service.install(env.home, "linux")
+    before = len(env.calls())
+    r = cli(monkeypatch, "linux", "restart")
+    assert r.exit_code == 0 and r.output == ""
+    assert env.calls()[before:] == ["systemctl --user restart walter-worker-dashboard.service"]
+
+
+def test_remove_and_status_with_nothing_installed(env, monkeypatch):
+    r = cli(monkeypatch, "linux", "remove")
+    assert r.exit_code == 0 and "No walter-worker service is installed." in r.output
+    r = cli(monkeypatch, "linux", "status")
+    assert [ln.split()[:3] for ln in r.output.splitlines()] == [
+        ["dashboard", "not-installed", "-"], ["check", "not-installed", "-"]]
+    assert env.calls() == []
+
+
+def test_install_without_coworker_fails(env, monkeypatch):
+    env.exe.unlink()
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 1 and "does not exist" in r.output
+    assert env.calls() == []
+
+
+def test_failing_systemctl_fails_install(env, monkeypatch):
+    (env.tmp / "fakebin" / "systemctl").write_text("#!/bin/sh\necho 'Failed to connect to bus' >&2\nexit 1\n")
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 1 and "Failed to connect to bus" in r.output
+
+
+def test_install_names_handmade_services(env, monkeypatch):
+    old = env.home / ".config" / "systemd" / "user" / "coworker-dashboard.service"
+    old.parent.mkdir(parents=True)
+    old.write_text("[Service]\n")
+    (env.tmp / "crontab").write_text(
+        "# */30 * * * * coworker check\n*/30 * * * * /x/coworker check >> log 2>&1\n0 1 * * * other\n")
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 0
+    assert str(old) in r.output
+    assert "crontab: */30 * * * * /x/coworker check >> log 2>&1" in r.output
+    assert "other" not in r.output and "# */30" not in r.output
+
+
+def test_unsupported_platform(env, monkeypatch):
+    r = cli(monkeypatch, "win32", "install")
+    assert r.exit_code == 1 and "Linux and macOS" in r.output
+
+
+# ── TST-U on macOS (fake launchctl) ─────────────────────────────────────────
+
+def test_tst_u_macos_install_starts_and_remove_removes(env, monkeypatch):
+    uid = os.getuid()
+    r = cli(monkeypatch, "darwin", "install")
+    assert r.exit_code == 0, r.output
+    folder = env.home / "Library" / "LaunchAgents"
+    dash, check = folder / "com.walter-worker.dashboard.plist", folder / "com.walter-worker.check.plist"
+    assert dash.is_file() and check.is_file()
+    assert plistlib.loads(dash.read_bytes())["ProgramArguments"][0] == str(env.exe)
+    assert env.calls() == [
+        f"launchctl bootout gui/{uid}/com.walter-worker.dashboard",
+        f"launchctl bootstrap gui/{uid} {dash}",
+        f"launchctl bootout gui/{uid}/com.walter-worker.check",
+        f"launchctl bootstrap gui/{uid} {check}",
+        "crontab -l",
+    ]
+    assert "loginctl" not in r.output
+
+    r = cli(monkeypatch, "darwin", "status")
+    assert [ln.split()[:3] for ln in r.output.splitlines()] == [
+        ["dashboard", "installed", "running"], ["check", "installed", "running"]]
+
+    before = len(env.calls())
+    assert cli(monkeypatch, "darwin", "restart").exit_code == 0
+    assert env.calls()[before:] == [f"launchctl kickstart -k gui/{uid}/com.walter-worker.dashboard"]
+
+    before = len(env.calls())
+    r = cli(monkeypatch, "darwin", "remove")
+    assert r.exit_code == 0
+    assert env.calls()[before:] == [
+        f"launchctl bootout gui/{uid}/com.walter-worker.dashboard",
+        f"launchctl bootout gui/{uid}/com.walter-worker.check",
+    ]
+    assert list(folder.iterdir()) == []
+
+
+def test_macos_restart_silent_when_not_installed(env, monkeypatch):
+    r = cli(monkeypatch, "darwin", "restart")
+    assert r.exit_code == 0 and r.output == "" and env.calls() == []
+
+
+# ── coworker check finds the new dashboard ──────────────────────────────────
+
+def test_check_reads_the_port_of_the_new_services(env):
+    assert cli_check.dashboard_port(env.home) is None
+    service.install(env.home, "linux")
+    assert cli_check.dashboard_port(env.home) == 8099
+    service.remove(env.home, "linux")
+    service.install(env.home, "darwin")
+    assert cli_check.dashboard_port(env.home) == 8099

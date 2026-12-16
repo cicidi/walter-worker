@@ -1,6 +1,22 @@
 #!/usr/bin/env bash
+# While the old install is on this machine (install-and-uninstall DSGN-H), its hooks in
+# settings.json do this work, so the plugin's hooks stop here. The plugin's session
+# start sets and clears the flag. The old install's own copies, under ~/.coworker/,
+# always go on.
+case "${BASH_SOURCE[0]}" in
+  "$HOME"/.coworker/*) ;;
+  *) [[ -f "$HOME/.coworker/old-install-present" ]] && exit 0 ;;
+esac
 BASE="$HOME/.coworker/analytics"
 SESSIONS="$BASE/sessions"
+
+# The coworker and the Python every hook uses (install-and-uninstall DSGN-B): the
+# ones the plugin's session start builds in ~/.coworker/bin. Another program named
+# coworker on the PATH is never called. CW is empty until the build exists; the
+# hooks then do nothing. The system python3 stands in for Python only.
+CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=
+PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
+export CW
 
 generate_session_id() {
   echo "$(date +%Y-%m-%d-T%H%M%S)-$(openssl rand -hex 3)"
@@ -9,7 +25,7 @@ generate_session_id() {
 # Parse session_id from stdin JSON (is piped in via ensure_session's caller).
 # Claude Code never sets $SESSION_ID env var; the real id is in the hook JSON.
 _parse_session_id() {
-  echo "$1" | python3 -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || true
+  echo "$1" | "$PY" -c "import sys,json; print(json.load(sys.stdin).get('session_id',''))" 2>/dev/null || true
 }
 
 ensure_session() {
