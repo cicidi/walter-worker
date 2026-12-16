@@ -510,11 +510,22 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     conn.commit()
     conn.close()
     skills = {s.pop("skill"): s for s in v2.tools(Filters())["skills"]}
+    assert len(skills["commit"].pop("trend")) == v2.TREND_WEEKS  # the weeks are counted by test_the_trend_of_a_skill_goes_by_week
     assert skills["commit"] == {"calls": 3, "loaded": 2, "typed": 1, "sessions": 2, "last_used": "2026-12-03T00:00:00Z"}
     assert skills["feature"]["typed"] == 1 and skills["plug:in"]["typed"] == 1
     assert set(skills) == {"commit", "feature", "plug:in"}
     # The filters narrow what is counted, not what is known to be a skill.
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
+def test_the_trend_of_a_skill_goes_by_week():
+    """The wave after "Last used": uses in each 7 days over the last 13 weeks, the last 7 days last."""
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 16, 12, tzinfo=timezone.utc)
+    assert v2._week("2026-12-16T01:00:00Z", now) == 12 and v2._week("2026-12-09T00:00:00Z", now) == 11
+    assert v2._week("2026-09-17T00:00:00Z", now) == 0  # 13 weeks back, less a day
+    assert v2._week("2026-09-15T00:00:00Z", now) is None and v2._week("2027-01-01T00:00:00Z", now) is None
+    assert v2._week("", now) is None and v2._week("2026-12-16T01:00:00", now) == 12  # no zone: taken as UTC
 
 
 def test_a_call_of_another_agent_is_no_retry(db):

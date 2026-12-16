@@ -85,9 +85,22 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 **完成标准：** TST-FF, TST-FG and TST-FH pass, and the change is deployed on port 8099.
 
+## IMPL-DQ — The wave of a skill's use
+
+**状态：** 进行中（tracker #76）
+
+The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last 13 weeks, and the skills table draws it after Last used (DSGN-CO, ARD-DG).
+
+**依赖：** 无
+
+**挡住：** 无
+
+**完成标准：** TST-FI passes, and the change is deployed on port 8099.
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with IMPL-DL to IMPL-DO |
 | 0.2 | 2026-12-16 | Added IMPL-DP |
+| 0.3 | 2026-12-16 | Added IMPL-DQ |
