@@ -34,6 +34,11 @@
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
 # it concerns this machine, not the project the session is in.
+#
+# First of all it copies the plugin options (tracker_repo, cloud_llm) into
+# ~/.coworker/coworker.yaml with coworker options sync, which also gives the
+# first-session message once per machine. Messages for the user go in
+# systemMessage, one per line; additionalContext goes to the model.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
@@ -70,6 +75,18 @@ fi
 # The script is a single-quoted shell string: no single quote may appear in it.
 RAW="$raw" SID="$SESSION_ID" python3 -c '
 import glob, json, os, re, subprocess, time
+out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
+# systemMessage is shown to the user, not to the model; each message is one line of it.
+def tell_user(text):
+    if text:
+        out["systemMessage"] = out["systemMessage"] + "\n" + text if out.get("systemMessage") else text
+# Copy the plugin options into ~/.coworker/coworker.yaml, and on the first
+# plugin session of this machine say what they are (DSGN-C).
+try:
+    synced = subprocess.run(["coworker", "options", "sync"], capture_output=True, text=True, timeout=8)
+    tell_user(json.loads(synced.stdout or "{}").get("systemMessage"))
+except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+    pass
 try:
     cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
 except ValueError:
@@ -214,7 +231,6 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
 # machine was off: then cron gets as long after the start to run it.
-out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 status = os.path.expanduser("~/.coworker/status")
 try:
     with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
@@ -239,15 +255,16 @@ try:
         elif not res["ok"]:
             failed.append("tests")
     if failed:
-        out["systemMessage"] = "Harness check {} failed: {}.".format(when, ", ".join(failed))
-        msg += (" " + out["systemMessage"] + " This concerns the walter-worker installation "
+        failure = "Harness check {} failed: {}.".format(when, ", ".join(failed))
+        tell_user(failure)
+        msg += (" " + failure + " This concerns the walter-worker installation "
                 "on this machine, not this project. Tell the user in one line. Do not "
                 "investigate or fix it unless the user asks.")
     if stale:
         msg += (f" The scheduled harness check has not run since {stale}. Tell the user in "
                 "one line that it may have stopped.")
     if when and not failed and not stale:
-        out["systemMessage"] = f"Harness check {when}: all passed."
+        tell_user(f"Harness check {when}: all passed.")
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
