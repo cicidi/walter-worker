@@ -259,3 +259,38 @@ def test_unfinished_reads_git(tmp_path):
     text = handoff._unfinished(str(tmp_path))
     assert "1 个文件没提交" in text and "feat/x 没有推送过" in text
     assert handoff._unfinished(str(tmp_path / "gone")) == "工作目录已经不在"
+
+
+def broken_then(box, *answers):
+    """A model whose answers are taken in turn: text that may not be JSON."""
+    queue = list(answers)
+
+    def chat(messages, **_):
+        box.asked.append(messages[0]["content"])
+        return SimpleNamespace(content=queue.pop(0))
+    return SimpleNamespace(chat=chat)
+
+
+def test_auto_asks_again_once_when_the_answer_is_not_json(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    talk = box.edited()
+    llm = broken_then(box, '{"done": ["加了退', json.dumps({"done": ["加了退款"]}))
+    assert handoff.auto("s1", str(talk), llm=llm) == ["pay: posted"]
+    assert len(box.asked) == 2 and "- 本次做了: 加了退款" in box.posted[0][2]
+
+
+def test_auto_posts_what_git_knows_when_the_model_fails_twice(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    talk = box.edited()
+    assert handoff.auto("s1", str(talk), llm=broken_then(box, "{", "[1]")) == ["pay: posted"]
+    body = box.posted[0][2]
+    assert f"- 本次做了: 不知道：LLM 两次都没给出能读的回答，看会话记录 {talk}" in body
+    assert "a.py" in body and body.endswith("<!-- session:s1 -->")
+
+
+def test_with_the_flag_off_a_twice_broken_answer_is_a_failure_as_before(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    (tmp_path / "flags.json").write_text('{"handoff-skeleton": false}')
+    talk = box.edited()
+    (line,) = handoff.auto("s1", str(talk), llm=broken_then(box, "{", "{"))
+    assert line.startswith("pay: failed: ") and box.posted == []

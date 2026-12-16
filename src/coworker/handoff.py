@@ -24,6 +24,7 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import flags
 from .config import FEATURE_NAME_RE, load_feature, save_feature
 from .redact import redact
 from .tracker import Tracker, append_handoff, map_path, resolve, visibility
@@ -436,19 +437,31 @@ def _summary(feature: str, rows: list[dict], session: str, transcript: str, llm,
     if llm is None:
         llm = LLMClient(timeout=90)
     files = list(dict.fromkeys(r["path"] for r in rows))
-    try:
-        answer = llm.chat(
-            messages=[{"role": "user", "content": PROMPT.format(
-                feature=feature, checkout=rows[-1]["checkout"], files=redact("\n".join(files[-60:])), digest=text)}],
-            temperature=0.2, max_tokens=3000, response_format={"type": "json_object"})
-    except ModelUnavailable as exc:
-        if exc.retry_later:  # Haiku failed and cloud_llm is off: redo it later (DSGN-D)
-            from .llm_queue import put
-            put("handoff", session, {"session": session, "transcript": transcript or rows[-1]["transcript"]})
-        raise
-    data = json.loads(answer.content)
-    if not isinstance(data, dict):
-        raise ValueError("the model did not answer with an object")
+    question = PROMPT.format(
+        feature=feature, checkout=rows[-1]["checkout"], files=redact("\n".join(files[-60:])), digest=text)
+    data = None
+    for _ in range(2):  # a broken JSON answer is asked once more (PIPE-H-L)
+        try:
+            answer = llm.chat(messages=[{"role": "user", "content": question}],
+                              temperature=0.2, max_tokens=3000, response_format={"type": "json_object"})
+        except ModelUnavailable as exc:
+            if exc.retry_later:  # Haiku failed and cloud_llm is off: redo it later (install-and-uninstall DSGN-D)
+                from .llm_queue import put
+                put("handoff", session, {"session": session, "transcript": transcript or rows[-1]["transcript"]})
+            raise
+        try:
+            data = json.loads(answer.content)
+        except ValueError:
+            continue
+        if isinstance(data, dict):
+            break
+        data = None
+    if data is None:
+        if not flags.is_on("handoff-skeleton"):
+            raise ValueError("the model did not answer with a JSON object, twice")
+        # What git knows is still worth posting; say plainly what is missing.
+        gap = f"不知道：LLM 两次都没给出能读的回答，看会话记录 {rows[-1]['transcript']}"
+        data = {key: [gap] for key, _ in FIELDS}
     data = {k: v if isinstance(v, list) else [v] if v else [] for k, v in data.items()}
     return compose(feature, rows, session, data, github)
 

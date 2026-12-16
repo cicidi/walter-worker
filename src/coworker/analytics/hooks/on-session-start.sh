@@ -187,12 +187,19 @@ if name and opted:
         pass
     for command, limit in ((["feature", "facts", name, "-p", project], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
+        again = "coworker " + " ".join(command)
         try:
-            shown = subprocess.run([cw, *command], capture_output=True, text=True, timeout=8).stdout.strip()
+            run = subprocess.run([cw, *command], capture_output=True, text=True, timeout=8)
+            shown, failed = run.stdout.strip(), run.returncode != 0
         except (OSError, subprocess.TimeoutExpired):
-            shown = ""
-        if shown:
-            msg += f"\n{shown[:limit]}\n"
+            shown, failed = "", True
+        if failed and not shown:
+            # Silence here reads as "there is nothing", which is wrong (PIPE-H-L).
+            msg += f"\nNOT LOADED: `{again}` failed or took too long. Run it yourself before relying on memory.\n"
+        elif len(shown) > limit:
+            msg += f"\n{shown[:limit]}\n[cut at {limit} characters; the rest: `{again}`]\n"
+        elif shown:
+            msg += f"\n{shown}\n"
     msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
             "files and wrote none gets an automatic one when it closes.")
 

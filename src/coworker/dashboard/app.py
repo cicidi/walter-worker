@@ -185,6 +185,24 @@ Limit = Annotated[int, Query(ge=1)]
 #: Attach to every route that mutates anything.
 RequireDashboard = Depends(require_dashboard_header)
 
+LOOPBACK = ("127.0.0.1", "::1", "::ffff:127.0.0.1")
+PROXY_HEADERS = (b"forwarded", b"x-forwarded-for", b"x-forwarded-host", b"x-real-ip")
+
+
+def from_this_machine(request: Request) -> bool:
+    """Whether a request was sent on this machine, to this machine's own name (DSGN-DI).
+
+    The server listens on every network interface, and one request reaches a
+    session's terminal: an answer. That one is taken only from a browser on
+    this machine. The address it came from must be the loopback one; a
+    request a proxy passed on has that address too, so one that carries a
+    proxy's headers is refused; and the name it was sent to must be a local
+    one, so a foreign name pointed at this machine is refused.
+    """
+    headers = dict(request.scope.get("headers") or [])
+    return (bool(request.client) and request.client.host in LOOPBACK and _local_host(request.scope)
+            and not any(name in headers for name in PROXY_HEADERS))
+
 
 @app.get("/api/overview")
 def api_overview():
@@ -705,8 +723,38 @@ def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
 
 
 @app.get("/api/v2/sessions/live")
-def api_v2_sessions_live():
-    return live.live_sessions()
+def api_v2_sessions_live(request: Request):
+    body = live.live_sessions()
+    # The page draws the buttons only where an answer would be taken (DSGN-DI).
+    body["can_send"] = from_this_machine(request)
+    return body
+
+
+@app.post("/api/v2/sessions/{session_id}/answer", dependencies=[RequireDashboard])
+async def api_v2_session_answer(session_id: str, request: Request):
+    """Gives one answer to what a session waits on: the key of an answer, or a line of text (DSGN-DH).
+
+    The text is never logged; the log says only which kind of answer went to which session.
+    """
+    if not from_this_machine(request):
+        raise HTTPException(status_code=403, detail="An answer is taken only from a browser on this machine.")
+    try:
+        body = await request.json()
+    except ValueError:
+        body = None
+    if not isinstance(body, dict) or not isinstance(body.get("mark"), str):
+        raise HTTPException(status_code=422, detail="The answer names no question.")
+    key, text = body.get("key"), body.get("text")
+    if (key is None) == (text is None) or not isinstance(key or text, str):
+        raise HTTPException(status_code=422, detail="Send the key of one answer, or a line of text.")
+    if text is not None and not (0 < len(text.strip()) and len(text) <= live.answers.TEXT_LIMIT):
+        raise HTTPException(status_code=422, detail=f"A typed answer is 1 to {live.answers.TEXT_LIMIT} characters.")
+    status, stopped = await run_in_threadpool(live.answer, session_id, body["mark"], key, text)
+    logger.info("answer to session %s: %s, %s", session_id, "text" if text is not None else "key",
+                "sent" if status == 200 else "refused")
+    if status != 200:
+        raise HTTPException(status_code=status, detail=stopped)
+    return {"sent": True}
 
 
 @app.get("/api/v2/sessions/{session_id}/resume")
@@ -779,6 +827,27 @@ def api_v2_rule_set(rule_id: str, enabled: bool):
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found")
     return {**rule.model_dump(), "synced": sync_rules()}
+
+
+@app.get("/api/v2/flags")
+def api_v2_flags():
+    """The feature flags: new behaviours and installed skills, each on or off."""
+    from coworker.flags import flags_path, listing
+
+    rows = listing()
+    return {"path": str(flags_path()), "total": len(rows),
+            "on": sum(1 for r in rows if r["on"]), "flags": rows}
+
+
+@app.post("/api/v2/flags/{name}", dependencies=[RequireDashboard])
+def api_v2_flag_set(name: str, on: bool):
+    """Switch one flag on or off. Takes effect at the next call that reads it."""
+    from coworker.flags import set_flag
+
+    try:
+        return {"name": name, "on": set_flag(name, on)}
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
 
 
 class RevalidatedStatic(StaticFiles):

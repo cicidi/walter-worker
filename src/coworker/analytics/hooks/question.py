@@ -16,13 +16,16 @@ import re
 import sys
 
 LIMIT = 300  # characters kept; a longer paragraph keeps its end, where the question is
-LIST_ITEM = re.compile(r"\s*(?:[-*•]|\d+[.)])\s")
+LIST_ITEM = re.compile(r"\s*(?:[-*•]|\d+[.)]|[*_]*[A-H][.)][*_]*)\s")  # also "A. …": a lettered answer
 BULLET = re.compile(r"\s*[-*•]\s+")  # a number is kept: the user can answer with it
 # A question in the middle of the last paragraph is one for the user when it is put like this.
 ASKING = re.compile(r"(?:要我|要不要|可以吗|好吗|want me to|shall I|should I|do you want|would you like)[^?？。]*[?？]"
                     r"|(?:可以吗|好吗)[?？]", re.I)
 # A statement that the work goes on only after the user's word is a question too, without its mark.
 REPLY_WITH = re.compile(r"(?:回复|回我|直接回|reply(?: with)?)\s*[*_]*[「『“\"'`]", re.I)
+# Asked to pick among the answers it lists: "Reply with A or B", "Pick one", "回复 A 或 B", "选 A 还是 B".
+PICK = re.compile(r"\b(?:reply|answer|respond)(?: with)?\s+[*_`]*(?:[A-H]|\d)\b[*_`]*\s*(?:,|or)"
+                  r"|\b(?:pick|choose) one\b|(?:回复|回我|选)\s*[*_`]*(?:[A-H]|\d)[*_`]*\s*(?:或|还是|、|/)", re.I)
 ON_YOU = re.compile(r"[等待由][^，。,.]{0,6}?你(?:来)?(?:们)?(?:定|决定|确认|回复|回答|点头|拍板|发话|选|一句)"
                     r"|你(?:来)?(?:确认|选定|定|点头|回复|回答)(?:了)?(?:之后|以后|后|了)[^。]*我"
                     r"|需要你(?:来)?(?:确认|回复|回答|决定|判断|选)|你(?:来)?(?:先)?(?:定(?!的|了|过|好)|挑一|选一)"
@@ -55,7 +58,7 @@ def sentences(text: str) -> list[str]:
 
 def holds_up(text: str) -> bool:
     """Whether a sentence says, without a question mark, that the work waits for the user's word."""
-    return bool(REPLY_WITH.search(text)) or any(ON_YOU.search(part) and not OFFER.search(part) for part in sentences(text))
+    return bool(REPLY_WITH.search(text) or PICK.search(text)) or any(ON_YOU.search(part) and not OFFER.search(part) for part in sentences(text))
 
 
 def asks(text: str) -> bool:
@@ -95,6 +98,11 @@ def ending(reply) -> tuple[str, str]:
         block = last_block(lines)
     if offered and asks(" ".join(block)):
         text = one_line(block) + " — " + one_line([" / ".join(offered)], end=False)
+        return text, text
+    before = last_block(list(lines)) if asks(" ".join(last)) else []
+    if before and all(LIST_ITEM.match(line) for line in before):  # the answers stand in the paragraph above
+        items = " / ".join(BULLET.sub("", line).strip() for line in before)
+        text = one_line(last) + " — " + one_line([items], end=False)
         return text, text
     return (one_line(last),) * 2 if asks(" ".join(last)) else ("", one_line(last))
 

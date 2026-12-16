@@ -1,0 +1,105 @@
+---
+feature: analytics-dashboard
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-16
+---
+
+# Analytics Dashboard — Design: answer a waiting session from the page
+
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md). It says how a waiting card shows what the session waits for and how an answer reaches the session. The requirements are in the [PRD part](../prd/analytics-dashboard-prd-live-answers.md), and the decisions in the [decision history part](../decision-history/analytics-dashboard-decision-history-05-live-answers.md). Terms such as card, tmux place, and disclosure button are in the glossary of the [parent design](../../../design/walter-worker-design.md#glossary).
+
+**Identifiers go on from the part on live cards,** which ends at DSGN-DD.
+
+## DSGN-DE — What was measured
+
+These facts were measured on 2026-12-15 with Claude Code 2.1.348, in a throwaway session in a tmux pane, by pressing keys with `tmux send-keys` (session 6aa508bf; tracker ticket 76). The design rests on them.
+
+| Case | What Claude Code draws | What answers it |
+|---|---|---|
+| Choice dialog, one question | The question, then the answers numbered from 1, the last one "Type something else" | The key of an answer's number, alone |
+| Choice dialog, two questions | One question at a time, then a page "Submit answers / Cancel" | Each question's number in turn, then 1 |
+| "Type something else" | A line to type on | Its number, then the text, then Enter |
+| Permission prompt | "Do you want to proceed?", then 1 Yes, 2 Yes and always allow, 3 Yes and switch to auto mode, 4 No | The number; 4 gives "What should Claude do instead?" |
+| Text question | The reply, then the prompt line | The text, then Enter |
+| Folder trust | Two answers with no numbers | Arrow keys (out of scope) |
+
+Quotes, `$( )`, and other signs in sent text arrived as text and ran nothing. The hooks already record the questions and numbered answers of a choice dialog; a reply that ended "Reply with A or B" was not taken as a question by the question finder, which PRD-DI fixes.
+
+## DSGN-DF — The screen of the pane is what the session waits on
+
+The list of answers depends on Claude Code's version, and a permission prompt's answers are not in any hook. The server therefore reads the screen of the session's tmux pane (`tmux capture-pane`) each time it gives the live states of a waiting session, and finds the dialog at its foot: the question or the title, and the numbered answers. What the hooks recorded is used only when the pane cannot be read, and then the card offers no answers to click.
+
+Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the card shows the tool's name and the purpose line Claude Code writes under it, and not the command in its box, which can hold a secret; the same rule keeps commands off the card elsewhere (DSGN-CB).
+
+A text question's answers come from the text of the reply (ARD-DC). A line that starts with a number or a capital letter and a point, a bracket, or a colon is an answer, as is a table row that starts so; the letter or number is what is sent. An answer is the recommended one when it carries "(Recommended)", "推荐", or "建议", or when the reply says "I recommend B" or "建议选 B". When none is found, the card offers only the line of free text.
+
+Each question the card shows carries a mark of what it saw: a short fingerprint (hash) computed from the question and its answers, which changes when either changes. An answer names that mark.
+
+## DSGN-DG — What the card shows
+
+A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open also on a folded card:
+
+- what the session waits for: the question, or "permission: Bash — Create empty file", and for a dialog of several questions each one in turn;
+- the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;
+- a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells Claude what to do instead.
+
+On another machine the box shows the same question and answers as text, without buttons or the line, and says "answer on this machine". A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
+
+After a click the buttons are disabled and the box says "sent". When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
+
+## DSGN-DH — How an answer is sent
+
+The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and either the numbers of the answers or a line of text. The server then:
+
+1. refuses the request unless it comes from this machine (DSGN-DI) and carries the header the page sends with every change (`X-Coworker-Dashboard`, which another site's page cannot set);
+2. asks Claude Code again which sessions run, and reads the session's pane again;
+3. refuses with 409 when the session no longer waits, or the dialog on its screen has another mark;
+4. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter.
+
+A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.
+
+Text is at most 2,000 characters. It goes to tmux through its paste buffer, never through a shell, and is pasted as one block (bracketed paste), so its new lines stay part of the answer; measured on 2026-12-16. Neither the server nor its log keeps it; the log says only that an answer of which kind was sent to which session (PRD-DJ).
+
+## DSGN-DI — Only from this machine
+
+The server listens on every network interface and asks a password of every request. A request may send an answer only when all of these hold (ARD-DD):
+
+- the address it came from is a loopback one, `127.0.0.1` or `::1`: the address a machine uses to reach itself, which no other machine can send from;
+- the name it was sent to, in its `Host` header, is `localhost`, `127.0.0.1`, or `[::1]`, so that a foreign name pointed at this machine is refused;
+- it carries no header a proxy adds, such as `X-Forwarded-For` or `Forwarded`, because a proxy on this machine would make any request look local.
+
+The live states tell the page whether this request could send, so that the buttons are drawn only where they work. Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened.
+
+## DSGN-DJ — The question finder
+
+A reply counts as a question when its last paragraph ends with a question mark, as before, or when it asks the owner to pick among answers it lists: "Reply with A or B", "Pick one", "回复 A 或 B", "选 A 还是 B", and the same with numbers (PRD-DI).
+
+## DSGN-DK — The suggested prompt and a new prompt
+
+A session in tmux that is waiting, idle, or ready, whose screen ends with an empty prompt line, takes a new prompt from the page; the box has no question and the placeholder "Send a prompt" (ARD-DE). Claude Code may show a suggested prompt in that line, drawn dim (the terminal's faint style); the server reads the screen with its colors (`tmux capture-pane -e`), takes the dim text after the prompt sign as the suggestion, and leaves it out when it decides whether the line is empty. The card shows it above the box with 💡. A click on it, or → in the empty box, puts it in the box, as → does in the terminal; Send sends it as typed text. On another machine the suggestion shows as text, and a card with neither a question nor a suggestion shows no box.
+
+## DSGN-DL — The figure of a state
+
+In place of the dot before the state's name, idle shows 🧑‍🌾, waiting 🙋, and ready 🙆 (ARD-DF). Each moves by a CSS animation: the farmer tilts forward and back as if hoeing, the raised hand waves and rests, OK bounces. Working, closed and unknown keep their dot. Under `prefers-reduced-motion` the figures stand still.
+
+## 子问题归属
+
+| 子问题 | 归属 | 依据 |
+|---|---|---|
+| Which ways of waiting are answered | 人决定 | ARD-DB |
+| Where a text question's answers come from | 人决定 | ARD-DC |
+| Who may send an answer | 人决定 | ARD-DD |
+| Which keys answer each dialog | AI 查 | DSGN-DE, measured on Claude Code 2.1.348 |
+| Reading the pane's screen rather than the hooks | AI 查完人决定 | DSGN-DF; the owner has not judged it yet, open question QUES-CM |
+| Whether a new line inside pasted text reaches Claude as part of the answer | AI 查 | Yes with bracketed paste, measured 2026-12-16 on Claude Code 2.1.348 (session 6aa508bf); TST-FE checks it again |
+| What a later Claude Code version draws | AI 查 | UNKNOWN; the card then offers no buttons, and TST-FE is run again after an update |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-16 | Created with DSGN-DE to DSGN-DJ, from tracker ticket 76 |
+| 0.2 | 2026-12-16 | DSGN-DK, the suggested prompt, and DSGN-DL, the figures |

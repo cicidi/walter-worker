@@ -433,6 +433,16 @@ def _question(reply) -> str:
     return _ending(reply)[0]
 
 
+def test_a_reply_that_asks_to_pick_is_a_question():
+    """TST-EY (PRD-DI): it asks the owner to pick among the answers it lists, without a question mark."""
+    for picks in ("Which way? A. Keep the cache B. Drop it. Reply with A or B.", "Two ways are open.\n\nA. Keep\nB. Drop\n\nPick one.",
+                  "两个方案都写好了，回复 A 或 B。", "你选 1 还是 2"):
+        assert _question("Done half.\n\n" + picks), picks
+    assert _question("Two ways are open.\n\nA. Keep\nB. Drop\n\nPick one.") == "Pick one. — A. Keep / B. Drop"
+    for says in ("I fixed it. Tests pass.", "Answer with care: the reply is done.", "I chose option B."):
+        assert _question("Done half.\n\n" + says) == "", says
+
+
 def test_a_reply_that_ends_with_a_question_gives_the_question():
     """Claude Code calls such a session idle; the page shows it waiting for the user, with the question."""
     assert _question("Both checks passed.\n\nShould I merge\nPR #76 and PR #77?") == "Should I merge PR #76 and PR #77?"

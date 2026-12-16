@@ -261,6 +261,8 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 
 const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
+// The owner's choice of 2026-12-16: a farmer at work for idle, a raised hand for waiting, OK for ready.
+const LIVE_FIGURE = { idle: "🧑‍🌾", waiting: "🙋", ready: "🙆" };
 const READY_FOR = { merge: " to merge", pr: " for a PR", commit: " to commit", review: " for review", done: "" };
 const COLUMNS = ["idle", "working", "waiting", "ready"]; // from left to right: the nearer to its end, the further right
 const VIEWS = [["project", "By project"], ["state", "By state"]];
@@ -475,9 +477,62 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
+  h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
   folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
   h("div", { class: "live-sub" }, liveSlot("doing", id)),
   h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
+
+// What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
+const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
+function askParts(s, canSend) {
+  const { ask } = s;
+  const prompt = ask.kind === "prompt"; // a session at its empty prompt: it takes a new prompt (DSGN-DK)
+  if (prompt && !canSend && !ask.suggestion) return [];
+  const said = h("span", { class: "live-ask-note", role: "status" },
+    canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
+  const controls = [];
+  const send = async (answer) => {
+    for (const el of controls) el.disabled = true;
+    said.textContent = "sending…";
+    try {
+      await post(`v2/sessions/${encodeURIComponent(s.id)}/answer`, {}, { mark: ask.mark, ...answer });
+      said.textContent = "sent";
+    } catch (err) {
+      said.textContent = String(err.message || err).replace(/^\d+ /, "");
+      for (const el of controls) el.disabled = false;
+    }
+  };
+  const answers = ask.answers.map((a) => {
+    const text = `${a.recommended ? "★ " : ""}${a.key}. ${plain(a.label)}`;
+    const attrs = { class: "live-answer" + (a.recommended ? " is-recommended" : ""), title: a.hint || "" };
+    if (!canSend) return h("span", attrs, text);
+    const button = h("button", { ...attrs, type: "button", onclick: () => send({ key: a.key }) }, text);
+    controls.push(button);
+    return button;
+  });
+  let line = null, input = null;
+  if (canSend && ask.free !== null) {
+    input = h("input", { type: "text", class: "live-free", maxlength: "2000", "aria-label": prompt ? "A prompt for the session" : "Your answer",
+      placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : prompt ? "Send a prompt" : "Type an answer" });
+    const button = h("button", { type: "submit" }, "Send");
+    controls.push(input, button);
+    line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
+      input, button);
+  }
+  // The prompt Claude Code suggests: a click, or → in the empty box, puts it in the box to send or change, as → does in the terminal.
+  let offered = null;
+  if (ask.suggestion) {
+    const take = () => { input.value = ask.suggestion; input.focus(); };
+    offered = input
+      ? h("button", { type: "button", class: "live-suggestion", title: "Put it in the box", onclick: take }, "💡 " + ask.suggestion)
+      : h("span", { class: "live-suggestion" }, "💡 " + ask.suggestion);
+    input?.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" && !input.value) { e.preventDefault(); take(); } });
+    if (input) controls.push(offered);
+  }
+  const asked = ask.kind === "text" || prompt ? null : h("div", { class: "live-ask-q" },
+    h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
+  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
+}
 
 // Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
 function unfold(li, open) {
@@ -616,7 +671,10 @@ function watchLive(root) {
         el.dataset.state = s.state;
         el.dataset.label = label;
         el.className = "live live-" + s.state;
-        el.replaceChildren(h("span", { class: "live-label" }, h("span", { class: "live-dot", "aria-hidden": "true" }), label), " ", h("span", { class: "live-age" }));
+        // Idle, waiting and ready have a little figure that moves; the other states keep their dot.
+        const sign = LIVE_FIGURE[s.state] ? h("span", { class: "live-figure", "aria-hidden": "true" }, LIVE_FIGURE[s.state])
+          : h("span", { class: "live-dot", "aria-hidden": "true" });
+        el.replaceChildren(h("span", { class: "live-label" }, sign, label), " ", h("span", { class: "live-age" }));
         host?.classList.toggle("is-working", s.state === "working");
         host?.classList.toggle("is-closed", s.state === "ended");
       }
@@ -697,6 +755,15 @@ function watchLive(root) {
       el.parentNode.classList.toggle("is-question", !!s.question);
       // Who spoke last stands last: the user while Claude works, else Claude.
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
+    } else if (field === "ask") {
+      // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
+      const sign = s.ask ? `${s.ask.mark}\n${data.can_send}\n${s.ask.suggestion || ""}` : "";
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new suggestion
+      el.replaceChildren(...(s.ask ? askParts(s, data.can_send) : []));
+      const box = el.querySelector(".live-free");
+      if (typed && box) box.value = typed;
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";
@@ -907,6 +974,10 @@ export async function toolsPage() {
           { key: "loaded", label: "Loaded by the agent", num: true, render: (s) => fmt.n(s.loaded) },
           { key: "sessions", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions) },
           { key: "last_used", label: "Last used", render: (s) => h("span", { title: fmt.date(s.last_used) }, fmt.ago(s.last_used)) },
+          // Uses a week over the last 13 weeks, oldest on the left: whether a skill is used more or less.
+          { key: "trend", label: "Last 3 months", title: "Uses each week over the last 13 weeks, this week on the right",
+            sort: (s) => (s.trend || []).slice(-4).reduce((a, b) => a + b, 0),
+            render: (s) => h("span", { class: "skill-trend", title: (s.trend || []).join(" · ") + " uses a week" }, spark(s.trend || [])) },
         ],
         rows: d.skills,
       }),

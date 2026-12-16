@@ -1,0 +1,20 @@
+
+ ▐▛███▛█   Claude Code v2.1.348
+▝▜██████▀  Haiku 5.5 · Claude Ultra
+ ▝▝   ▝▝   /home/me/demo
+
+❯ Use your AskUserQuestion tool now to ask me one question: "Which database should the demo use?" with three options: SQLite (mark it Recommended), PostgreSQL, MySQL. Ask nothing else.
+
+──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+  Ask · Database
+
+  Which database should the demo use?
+  ❯ 1. SQLite (Recommended)
+       Embedded, zero-setup file database; simplest for a demo.
+    2. PostgreSQL
+       Full-featured server database; closer to typical production setups.
+    3. MySQL
+       Widely used server database; requires running a separate server.
+    4. Type something else
+
+  ↑/↓ to navigate · enter to select · esc to cancel

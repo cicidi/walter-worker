@@ -111,7 +111,7 @@ The row shows the last words of each side, and the side that spoke last stands b
 
 Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
-The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
+A waiting card offers the answers to click, as [DSGN-DG](analytics-dashboard-design-live-answers.md#dsgn-dg--what-the-card-shows) says (ARD-DB). This implements PRD-CG.
 
 ## DSGN-CG — How full the context is
 
@@ -228,7 +228,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 |---|---|
 | (none) | Overview |
 | Session | Live, Session history |
-| Analysis | Memory, Tools and skills, Files, Projects, Rules, Data health |
+| Analysis | Memory, Tools and skills, Files, Projects, Rules, Flags, Data health |
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
@@ -241,6 +241,8 @@ Live has the address `#/live`. Session history keeps `#/sessions`, so that links
 The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
+
+After Last used, a small wave shows each skill's uses in each 7 days of the last 13 weeks, the latest at the right, and sorts by the last 4 (PRD-DM, ARD-DG).
 
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.
 
@@ -451,3 +453,6 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.29 | 2026-12-15 | DSGN-CE, CG, and CX point to the live cards part, which holds the order and the status block (ARD-CT, ARD-CU) |
 | 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
 | 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |
+| 0.32 | 2026-12-16 | A waiting card can be answered (ARD-DB) |
+| 0.33 | 2026-12-16 | DSGN-CO: the wave of a skill's last 3 months (ARD-DG) |
+| 0.34 | 2026-12-16 | Flags joins the Analysis group (SDD ARD-DF) |
