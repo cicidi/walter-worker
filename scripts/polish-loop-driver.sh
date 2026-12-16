@@ -18,6 +18,17 @@ MANAGER_MODEL="${POLISH_MANAGER_MODEL:-zai-coding-plan/glm-5.4}"
 INTERVAL="${POLISH_INTERVAL:-1800}"
 MAX_CYCLES="${POLISH_MAX_CYCLES:-20}"
 
+# Each cycle sends the repository to Z.ai's GLM through opencode, so the loop
+# runs only when the cloud_llm option in ~/.coworker/coworker.yaml is zai (DSGN-D).
+CLOUD_LLM=$(awk '/^options:/ { o = 1; next } o && /^[^ \t#]/ { o = 0 }
+  o && $1 == "cloud_llm:" { v = $2; gsub(/["'\'']/, "", v); print tolower(v) }' \
+  "$HOME/.coworker/coworker.yaml" 2>/dev/null)
+if [[ "$CLOUD_LLM" != "zai" ]]; then
+  echo "[driver] not started: cloud_llm is ${CLOUD_LLM:-off}, not zai. This loop sends the repository to Z.ai." >&2
+  echo "[driver] To allow it, set cloud_llm to zai (/plugin configure walter-worker@walter-worker) and set up the Z.ai key in opencode." >&2
+  exit 1
+fi
+
 mkdir -p "$REPO/docs/state" "$REPO/docs/state/tasks"
 echo "[driver] START $(date -Is) repo=$REPO interval=${INTERVAL}s max=$MAX_CYCLES model=$MANAGER_MODEL" | tee -a "$LOG"
 

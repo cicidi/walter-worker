@@ -381,14 +381,20 @@ def _auto_one(feature: str, rows: list[dict], session: str, transcript: str, llm
     text = digest(transcript or rows[-1]["transcript"])
     if not text:
         return "nothing was said, nothing written"
+    from .memory.llm import LLMClient, ModelUnavailable
     if llm is None:
-        from .memory.llm import LLMClient
         llm = LLMClient(timeout=90)
     files = list(dict.fromkeys(r["path"] for r in rows))
-    answer = llm.chat(
-        messages=[{"role": "user", "content": PROMPT.format(
-            feature=feature, checkout=rows[-1]["checkout"], files=redact("\n".join(files[-60:])), digest=text)}],
-        temperature=0.2, max_tokens=3000, response_format={"type": "json_object"})
+    try:
+        answer = llm.chat(
+            messages=[{"role": "user", "content": PROMPT.format(
+                feature=feature, checkout=rows[-1]["checkout"], files=redact("\n".join(files[-60:])), digest=text)}],
+            temperature=0.2, max_tokens=3000, response_format={"type": "json_object"})
+    except ModelUnavailable as exc:
+        if exc.retry_later:  # Haiku failed and cloud_llm is off: redo it later (DSGN-D)
+            from .llm_queue import put
+            put("handoff", session, {"session": session, "transcript": transcript or rows[-1]["transcript"]})
+        raise
     data = json.loads(answer.content)
     if not isinstance(data, dict):
         raise ValueError("the model did not answer with an object")

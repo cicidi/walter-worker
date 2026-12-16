@@ -11,14 +11,12 @@ Usage:
 """
 from __future__ import annotations
 
-import json, os, sys
+import json, sys
 from pathlib import Path
 from datetime import datetime, timezone
 from collections import defaultdict
 
-from openai import OpenAI
-
-from decision_extractor import PROJECT_MAP
+from decision_extractor import PROJECT_MAP, get_llm_client
 
 HOME = Path.home()
 
@@ -128,8 +126,8 @@ Title: "{project_name} Test Plan"
 
 
 def get_llm():
-    api_key = os.environ.get("DEEPSEEK_API_KEY")
-    return OpenAI(api_key=api_key, base_url="https://api.deepseek.com", timeout=120)
+    """Claude Haiku; DeepSeek only when the `cloud_llm` option is deepseek (DSGN-D)."""
+    return get_llm_client()
 
 
 def generate_doc(client, doc_type: str, project_name: str, decisions: list[dict]) -> str:
@@ -163,13 +161,12 @@ def generate_doc(client, doc_type: str, project_name: str, decisions: list[dict]
         project_name=project_name,
     )
 
-    resp = client.chat.completions.create(
-        model="deepseek-v4-flash",
+    resp = client.chat(
         messages=[{"role": "user", "content": prompt}],
         temperature=0.3,
         max_tokens=4000,
     )
-    return resp.choices[0].message.content or ""
+    return resp.content or ""
 
 
 def fill_project_gaps(project_name: str, project_path: Path, limit_types: list[str] | None = None):

@@ -13,7 +13,6 @@ Usage:
 from __future__ import annotations
 
 import json
-import os
 import sqlite3
 import sys
 from collections import defaultdict
@@ -83,16 +82,13 @@ Respond with JSON only (no markdown):
 
 
 def get_llm_client():
-    """Get LLM client for decision extraction."""
-    from openai import OpenAI
-    api_key = os.environ.get("DEEPSEEK_API_KEY")
-    if not api_key:
-        raise RuntimeError("DEEPSEEK_API_KEY not set")
-    return OpenAI(
-        api_key=api_key,
-        base_url="https://api.deepseek.com",
-        timeout=60,
-    )
+    """Get LLM client for decision extraction.
+
+    Claude Haiku through the `claude` command; DeepSeek only when the
+    `cloud_llm` option is deepseek, and no other service (DSGN-D).
+    """
+    from coworker.memory.llm import LLMClient
+    return LLMClient(timeout=120, max_retries=1, fallback=("deepseek",))
 
 
 def extract_decisions_from_text(client, text: str, session_info: dict) -> dict:
@@ -104,14 +100,13 @@ def extract_decisions_from_text(client, text: str, session_info: dict) -> dict:
     prompt = DECISION_EXTRACTION_PROMPT.replace("__TRANSCRIPT__", text)
 
     try:
-        resp = client.chat.completions.create(
-            model="deepseek-v4-flash",
+        resp = client.chat(
             messages=[{"role": "user", "content": prompt}],
             temperature=0.2,
             max_tokens=4000,
             response_format={"type": "json_object"},
         )
-        data = json.loads(resp.choices[0].message.content or "{}")
+        data = json.loads(resp.content or "{}")
         return data
     except Exception as e:
         return {"decisions": [], "is_trivial": True, "error": str(e)}

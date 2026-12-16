@@ -350,3 +350,17 @@ MOCK
   [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
   [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
 }
+
+# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D).
+@test "retries the waiting model jobs in the background, and starts nothing when none wait" {
+  _mock_coworker
+  _run_hook "$PROJ"
+  for _ in $(seq 30); do grep -q "handoff sweep" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
+  ! grep -q "llm-queue" "$TEST_TMP/calls"
+  mkdir -p "$HOME/.coworker/llm-queue"
+  echo '{}' > "$HOME/.coworker/llm-queue/summary-s0.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  for _ in $(seq 30); do grep -q "llm-queue retry" "$TEST_TMP/calls" 2>/dev/null && break; sleep 0.1; done
+  grep -q "llm-queue retry" "$TEST_TMP/calls"
+}

@@ -1,4 +1,4 @@
-"""Tests for coworker.memory.llm — LLMClient with provider fallback chain.
+"""Tests for coworker.memory.llm — LLMClient: Haiku, then only the cloud model cloud_llm allows.
 
 Tier 1 deterministic tests: real LLM calls (marked @pytest.mark.real).
 """
@@ -8,7 +8,7 @@ from __future__ import annotations
 import os
 
 import pytest
-from coworker.memory.llm import FALLBACK_CHAIN, LLMClient, LLMResponse
+from coworker.memory.llm import FALLBACK_CHAIN, LLMClient, LLMResponse, ModelUnavailable
 
 
 # ---------------------------------------------------------------------------
@@ -44,13 +44,12 @@ class TestLLMClientInit:
         """Claude Haiku through the claude command is the default."""
         client = LLMClient()
         assert client._primary == {"provider": "claude", "model": "haiku"}
-        assert [c["provider"] for c in client._fallback] == ["deepseek", "gemini"]
+        assert client._fallback is True  # the cloud model cloud_llm allows, if any
 
     def test_deepseek_as_primary(self):
         client = LLMClient(provider="deepseek")
         assert client._primary["model"] == "deepseek-v4-flash"
         assert client._primary["base_url"] == "https://api.deepseek.com"
-        assert [c["provider"] for c in client._fallback] == ["gemini"]
 
     def test_custom_config(self):
         client = LLMClient(
@@ -152,14 +151,13 @@ class TestLLMClientChatReal:
 
 
 class TestLLMClientFallback:
-    def test_no_api_keys_configured_raises(self, monkeypatch):
-        """All providers missing → RuntimeError during _build_provider_list."""
-        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient(api_key="")  # empty primary key
-        with pytest.raises(RuntimeError, match="No LLM provider configured"):
-            client.chat(messages=[{"role": "user", "content": "hi"}])
+    def test_no_model_allowed_raises(self, monkeypatch):
+        """No claude command and cloud_llm off: nothing may be asked, whatever keys are set."""
+        monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+        monkeypatch.setenv("GEMINI_API_KEY", "k")
+        with pytest.raises(ModelUnavailable, match="No model may be used") as caught:
+            LLMClient().chat(messages=[{"role": "user", "content": "hi"}])
+        assert caught.value.retry_later is False  # model features are off, nothing to queue
 
     def test_fallback_chain_is_defined(self):
         """FALLBACK_CHAIN has expected structure."""
@@ -170,15 +168,14 @@ class TestLLMClientFallback:
             assert "base_url" in entry
             assert "api_key_env" in entry
 
-    def test_fallback_skips_missing_keys(self, monkeypatch):
-        """Primary fails, fallback also missing → raises RuntimeError."""
+    def test_an_explicit_primary_needs_cloud_llm_too(self, monkeypatch, set_cloud_llm):
+        """A provider passed in code is asked only when cloud_llm names it."""
         monkeypatch.setenv("DEEPSEEK_API_KEY", "fake-ds-key")
-        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient(provider="deepseek")
-        # With fake keys, providers will fail at API level → all exhausted
-        with pytest.raises(RuntimeError, match="All LLM providers exhausted"):
-            client.chat(messages=[{"role": "user", "content": "hi"}])
+        set_cloud_llm("off")
+        with pytest.raises(ModelUnavailable, match="deepseek is not the model cloud_llm allows"):
+            LLMClient(provider="deepseek")._build_provider_list()
+        set_cloud_llm("deepseek")
+        assert [p["provider"] for p in LLMClient(provider="deepseek")._build_provider_list()] == ["deepseek"]
 
 
 # ---------------------------------------------------------------------------
@@ -187,41 +184,33 @@ class TestLLMClientFallback:
 
 
 class TestLLMClientBuildProviderList:
-    def test_only_primary_when_no_fallback_keys(self, monkeypatch):
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
-        monkeypatch.delenv("GEMINI_API_KEY", raising=False)
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient()
-        providers = client._build_provider_list()
-        assert len(providers) == 1  # no claude command in unit tests (conftest)
-        assert providers[0]["provider"] == "deepseek"
-
-    def test_primary_plus_gemini_when_gemini_key_set(self, monkeypatch):
+    @pytest.fixture(autouse=True)
+    def _keys(self, monkeypatch):
         monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
         monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient()
-        providers = client._build_provider_list()
-        assert [p["provider"] for p in providers] == ["deepseek", "gemini"]
 
-    def test_all_providers_when_keys_set(self, monkeypatch):
-        monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
-        monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
+    @pytest.mark.parametrize("cloud, names", [("off", ["claude"]), ("zai", ["claude"]), ("bogus", ["claude"]),
+                                              ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
+    def test_claude_then_only_the_allowed_cloud_model(self, monkeypatch, set_cloud_llm, cloud, names):
         monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
-        client = LLMClient()
-        providers = client._build_provider_list()
-        assert [p["provider"] for p in providers] == ["claude", "deepseek", "gemini"]
+        set_cloud_llm(cloud)
+        assert [p["provider"] for p in LLMClient()._build_provider_list()] == names
 
-    def test_primary_skipped_when_api_key_empty(self, monkeypatch):
-        """Inference: empty primary key + fallback keys → primary skipped."""
-        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
-        monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
-        monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-        client = LLMClient(api_key="")
-        providers = client._build_provider_list()
-        # primary skipped (empty key), gemini included
-        assert all(p["provider"] != "deepseek" for p in providers)
-        assert any(p["provider"] == "gemini" for p in providers)
+    def test_without_claude_the_allowed_cloud_model_alone(self, set_cloud_llm):
+        set_cloud_llm("gemini")
+        assert [p["provider"] for p in LLMClient()._build_provider_list()] == ["gemini"]
+
+    def test_the_cloud_model_needs_its_key(self, monkeypatch, set_cloud_llm):
+        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        monkeypatch.delenv("DEEPSEEK_API_KEY")
+        set_cloud_llm("deepseek")
+        assert [p["provider"] for p in LLMClient()._build_provider_list()] == ["claude"]
+
+    def test_a_narrower_fallback_list_still_needs_cloud_llm(self, monkeypatch, set_cloud_llm):
+        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
+        set_cloud_llm("gemini")
+        assert [p["provider"] for p in LLMClient(fallback=("deepseek",))._build_provider_list()] == ["claude"]
+        assert [p["provider"] for p in LLMClient(fallback=False)._build_provider_list()] == ["claude"]
 
 
 class TestFallbackModelIsNotAPinnedVersion:
@@ -262,13 +251,14 @@ class TestTheErrorMessageNamesRealProviders:
     keeps the two in step without anyone remembering to edit the string.
     """
 
-    def test_every_key_in_the_message_belongs_to_a_provider(self, monkeypatch):
+    def test_every_key_in_the_message_belongs_to_a_provider(self, monkeypatch, set_cloud_llm):
         import re
 
         from coworker.memory.llm import FALLBACK_CHAIN, LLMClient
 
         monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+        set_cloud_llm("deepseek")
         try:
             LLMClient()._build_provider_list()
         except RuntimeError as exc:
@@ -325,9 +315,10 @@ class TestClaudeCli:
         assert seen["input"] == "2+3"
         assert "ANTHROPIC_BASE_URL" not in seen["env"] and "ANTHROPIC_API_KEY" not in seen["env"]
 
-    def test_a_failed_call_falls_back_to_deepseek(self, monkeypatch):
+    def test_a_failed_call_falls_back_to_deepseek(self, monkeypatch, set_cloud_llm):
         from types import SimpleNamespace
 
+        set_cloud_llm("deepseek")
         self._run(monkeypatch, '{"is_error": true, "result": "Not logged in"}', returncode=1)
         monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
         monkeypatch.delenv("GEMINI_API_KEY", raising=False)

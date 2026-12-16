@@ -93,7 +93,7 @@ def register_analytics(main_group: click.Group) -> None:
     def analytics_summarize_session():
         """Write the summary of a session that ended, from a hook payload on stdin.
 
-        The SessionEnd hook runs this in the background. It asks DeepSeek, and
+        The SessionEnd hook runs this in the background. It asks Claude Haiku, and
         says in one line what came of it. Sessions that were killed before
         they could run the hook get theirs here too, a few at a time.
         """

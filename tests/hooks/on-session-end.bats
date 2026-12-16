@@ -67,3 +67,16 @@ _wait_calls() {
   [ "${lines[3]}" = 'analytics summarize-session {"session_id":"s1"}' ]
   [ "${lines[4]}" = 'handoff auto {"session_id":"s1"}' ]
 }
+
+# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D):
+# redone first, so a job this session queues waits for a later session event.
+@test "retries the waiting model jobs before this session's own, and only when some wait" {
+  mkdir -p "$HOME/.coworker/llm-queue"
+  echo '{}' > "$HOME/.coworker/llm-queue/summary-s0.json"
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  [ "$status" -eq 0 ]
+  _wait_calls 4
+  run cat "$TEST_TMP/calls"
+  [[ "${lines[0]}" == "llm-queue retry"* ]]
+  [ "${lines[1]}" = 'analytics import-session {"session_id":"s1"}' ]
+}
