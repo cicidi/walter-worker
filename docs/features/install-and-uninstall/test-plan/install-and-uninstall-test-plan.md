@@ -35,12 +35,13 @@ Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case
 | TST-R | PRD-O | a macOS machine without Qdrant | the Qdrant steps the user asks for bind Qdrant to `127.0.0.1` and keep its data under `~/.coworker/` | by hand on macOS | 未跑 |
 | TST-S | PRD-P | a clean machine after install | the first fresh session shows one message naming both options, `/plugin configure walter-worker@walter-worker`, and that turning on a cloud model sends session content to DeepSeek or Gemini; the second session shows nothing; option values set through `/plugin configure` appear in `~/.coworker/coworker.yaml` at the next session start | pytest on the hook output, plus by hand once | 未跑 |
 | TST-T | PRD-J, PRD-A | two sessions start at once; then a rebuild runs with the network cut | one build happens; the failed rebuild leaves the old `coworker` working and `build.json` unchanged; with a real file at `~/.local/bin/coworker` it is left and the user is told | pytest on the installer | 未跑 |
+| TST-V | PRD-L, DSGN-L | a user with hooks of their own in `~/.claude/settings.json`, skills in `~/.claude/skills/`, a `~/.claude/CLAUDE.md`, and a git repo that is not in the coworker catalog | after install and one session in that repo, the settings file, every file under `~/.claude/skills/`, `~/.claude/CLAUDE.md` and the repo (no `CLAUDE.local.md`, no `docs/state/`) are byte-identical; edits and commits in the repo are not refused; the session start gives the model no `additionalContext` | automated shell test in a temporary home, plus by hand once with a real Claude Code | 未跑 |
 | TST-U | PRD-A | a clean Linux and a clean macOS machine | `coworker service install` starts the dashboard and schedules `coworker check`; `remove` stops and removes both | automated shell test on each system | 未跑 |
 
 ## Test Execution Order
 
 1. Unit tests first: TST-D, TST-E, TST-F, TST-G, TST-H, TST-J, TST-M, TST-S, TST-T.
-2. Then the install cases on Linux: TST-A, TST-C, TST-K, TST-L, TST-N, TST-P, TST-U.
+2. Then the install cases on Linux: TST-A, TST-C, TST-K, TST-L, TST-N, TST-P, TST-U, TST-V.
 3. Then macOS: TST-B, TST-R, TST-U.
 4. Then the by-hand cases on real machines: TST-I, TST-O, TST-Q.
 
@@ -63,7 +64,7 @@ Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pa
 | PRD-I | TST-I, TST-J |
 | PRD-J | TST-C, TST-D, TST-T |
 | PRD-K | TST-P |
-| PRD-L | TST-N |
+| PRD-L | TST-N, TST-V |
 | PRD-M | TST-A |
 | PRD-N | TST-O |
 | PRD-O | TST-B, TST-R |
@@ -73,5 +74,6 @@ Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pa
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-16 | TST-V added (non-interference with an existing Claude Code, DSGN-L) |
 | 0.2 | 2026-12-15 | After the spec review: TST-S, TST-T, TST-U added; TST-A, D, E, H, I, J, K, L, M, N, O, P, Q, R rewritten |
 | 0.1 | 2026-12-15 | First draft: TST-A to TST-R |

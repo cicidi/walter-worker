@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-V | 2026-12-16 | SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside `~/.coworker/`. |
 | ARD-U | 2026-12-16 | Every cloud model, including Z.ai in `scripts/polish-loop-driver.sh`, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode. |
 | ARD-T | 2026-12-15 | `uv` is a prerequisite that the user installs once; walter-worker does not download it. |
 | ARD-S | 2026-12-15 | A `coworker service` command installs, restarts and removes the dashboard service and the scheduled `coworker check` on Linux and macOS; the documented uninstall also removes `the-super-lab`. |
@@ -38,6 +39,10 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
 
 ## Evidence Appendix
+
+### ARD-V
+
+The owner's requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner's skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design DSGN-L lists each hook). The catalog is the opt-in because it already lists the owner's projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner's machine and a new user's machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.
 
 ### ARD-U
 
@@ -127,6 +132,7 @@ The owner first chose an installer script, then switched to plugins so that main
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-16 | ARD-V added (SDD steering only in catalog projects) |
 | 0.3 | 2026-12-16 | ARD-U added (Z.ai off by default) |
 | 0.2 | 2026-12-15 | After the spec review: ARD-P to ARD-T added; ARD-E, ARD-F, ARD-G, ARD-H, ARD-K, ARD-N rewritten (never published, so rewritten in place) |
 | 0.1 | 2026-12-15 | ARD-A to ARD-O recorded from the planning map `cicidi/agent-job-tracker#62` |

@@ -74,7 +74,7 @@ The `walter-worker` plugin also holds the hooks, the option schema and the sessi
 
 **Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5).
 
-**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is pointed at `~/.coworker/bin/coworker`.
+**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is treated the same way: it is the user's, so it is left and the message names where it points (DSGN-L). The link is created only when nothing is at that path.
 
 ### DSGN-C Options and messages
 
@@ -210,6 +210,7 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | Build safety, PATH, services, uv | AI 查 | ARD-R, ARD-S, ARD-T, review report |
 | macOS gaps | AI 查 | [macOS research](../raw/research/macos-gaps.md) |
 | Z.ai in the polish-loop script (blind spot) | 人决定 | ARD-U |
+| Not changing a Claude Code the user already has | 人决定 | ARD-V |
 
 ### DSGN-K Requirement coverage
 
@@ -224,11 +225,36 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-I configurable private tracker | DSGN-C, DSGN-E |
 | PRD-J one `coworker` | DSGN-B |
 | PRD-K opencode and cursor | DSGN-G, DSGN-D (machines without `claude`) |
-| PRD-L no `CLAUDE.md` writes | DSGN-F |
+| PRD-L no `CLAUDE.md` writes | DSGN-F, DSGN-L |
 | PRD-M personal skills opt-in | DSGN-A |
 | PRD-N move from the old install | DSGN-H |
 | PRD-O optional Qdrant by hand | DSGN-I |
 | PRD-P first-session message | DSGN-C |
+
+### DSGN-L Non-interference
+
+Other people who install walter-worker already have Claude Code, often with many skills, hooks and rules of their own. Installing walter-worker must not change how their Claude Code behaves (ARD-V). The plugin serves four purposes: it records sessions (monitoring), brings the owner's skills, helps users follow SDD, and organizes memory. A user who installs the plugin and does nothing else gets the first, second and fourth. SDD steering, meaning anything that refuses a tool call, or puts instructions or text in front of the model, applies only to projects the user opted in.
+
+**Opted in** means the folder is in a project of the coworker catalog (a `local_path:` in `~/.coworker/project.yaml`), or is a worktree whose original repo is in one. A session that starts in a folder that holds such checkouts counts too. One function decides it for every hook: `catalogued()` in `src/coworker/analytics/hooks/feature_gate.py`. The owner's machine has its projects in the catalog, so they keep today's behavior; a repo that is not in the catalog (on 2026-12-16 the owner's `~/project` held 42 such checkouts) gets no steering until it is added with `coworker project add`.
+
+What each hook does outside the catalog:
+
+| Hook | Outside the catalog | In the catalog |
+|---|---|---|
+| SessionStart (`on-session-start.sh`) | records the session; shows the user messages (first-session message, harness check line); tells the model nothing; no tracker or handoff lookup | as before: feature, facts, handoff, progress, todo, memory hints, harness failures |
+| PreToolUse (`on-pre-tool.sh`, `feature_gate.py`) | records the call; refuses nothing, adds no note, logs no edit, never runs `coworker feature activate` | an edit or commit in a checkout without a feature is refused (SDD ARD-DB) |
+| UserPromptSubmit (`on-user-prompt.sh`, `on-correction.py`) | records the prompt; a correction trace is written under `~/.coworker/analytics/traces/` and nothing is printed | the trace line is printed, so the model sees it |
+| PostToolUse, Stop, Notification | record into `~/.coworker/` only; Stop imports the chat and runs the weekly memory curation; Notification shows a desktop alert (off with `~/.coworker/notify-off` or `COWORKER_NOTIFY=0`) | the same |
+| SessionEnd (`on-session-end.sh`) | detached: imports the chat, memory capture and session summary through Haiku (`claude -p --safe-mode --no-session-persistence`, run in the temp folder) | also the automatic handoff, which needs the edit log that only catalog projects write |
+
+What the plugin touches, and what it does not:
+
+- **Writes** only under `~/.coworker/`, plus the `~/.local/bin/coworker` link when nothing is at that path (DSGN-B).
+- **Does not write** `~/.claude/settings.json`, any `CLAUDE.md` (DSGN-F), `~/.claude/skills/` or `~/.claude/commands/`. The plugin's hooks and skills are registered by Claude Code itself, and its skills are called with the plugin prefix, so they cannot replace a skill of the same name.
+- **Writes in a project** only when the user runs a coworker command for it (`coworker feature activate`, `coworker project sync`, `coworker init`), and then only `CLAUDE.local.md` and the files the command names.
+- **The opencode/cursor script** links skills only where nothing is, removes only its own links, and changes `config.json` only by its own entry; a file that already has the entry is not rewritten.
+
+Commands that still write under `~/.claude/` run only when the user runs them, never from a hook: `coworker sync` (settings permissions, `~/.claude/skills/`, `~/.claude.json` MCP servers; `src/coworker/adapters/claude.py` `sync`), approving a pending skill (`~/.claude/commands/<id>.md`, a new file only; `src/coworker/memory/pending.py`), and `coworker restore`. `coworker memory refresh`, the dashboard's refresh button and `autoworker` write `~/CLAUDE.local.md`. The old `setup/install.sh` merges hooks into `~/.claude/settings.json` and copies skills and commands; it is deleted in IMPL-K.
 
 ## Testing Decisions
 
@@ -284,6 +310,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-16 | DSGN-L added (non-interference, ARD-V): SDD steering only in catalog projects; DSGN-B shadowing: a link that points elsewhere is left too |
 | 0.6 | 2026-12-16 | DSGN-D after IMPL-D: the queue also takes jobs when `cloud_llm` is `zai` or the named model has no key; how the retry is run and where it logs |
 | 0.5 | 2026-12-16 | DSGN-G after IMPL-H: the script name and its three commands, `opencode.enabled` set by install and uninstall, `config.json` created when missing, existing folders left alone |
 | 0.4 | 2026-12-16 | DSGN-I after IMPL-L: `coworker.detach` for the session-end work, portable commands, `coworker memory qdrant-steps`; QUES-A partly answered |
