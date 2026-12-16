@@ -248,7 +248,28 @@ def _shown(sid: str, context: dict | None) -> tuple[dict | None, dict | None]:
         context = {"tokens": tokens, "percent": None}
     if context and context["tokens"] and window:
         context = {**context, "percent": min(100, context["tokens"] * 100 // window)}
-    return status and {key: status.get(key) for key in ("at", "model", "effort", "cost", "added", "removed")}, context
+    return status and {key: status.get(key) for key in ("at", "model", "effort", "cost", "added", "removed", "elapsed", "api")}, context
+
+
+def _branch(cwd: str | None) -> str | None:
+    """The branch checked out where the session runs, read from .git/HEAD: no git process each poll.
+
+    A worktree's .git is a file that names its folder in the main checkout. A detached HEAD gives its short hash.
+    """
+    if not cwd:
+        return None
+    for folder in (Path(cwd), *Path(cwd).parents):
+        dot = folder / ".git"
+        try:
+            if dot.is_file():
+                line = dot.read_text(encoding="utf-8").strip()
+                dot = (folder / line.removeprefix("gitdir:").strip()) if line.startswith("gitdir:") else None
+            if dot and dot.is_dir():
+                head = (dot / "HEAD").read_text(encoding="utf-8").strip()
+                return head.removeprefix("ref: refs/heads/") if head.startswith("ref:") else head[:8]
+        except OSError:
+            return None
+    return None
 
 
 def _checkout_name(checkout: Path) -> str:
@@ -384,6 +405,9 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            # The folder it runs in, and the branch there: what the status line shows.
+            "cwd": record.get("cwd") or entry.get("cwd") or None,
+            "branch": _branch(record.get("cwd") or entry.get("cwd")),
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
