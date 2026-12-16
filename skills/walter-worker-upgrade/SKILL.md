@@ -2,8 +2,8 @@
 name: walter-worker-upgrade
 version: 0.2.0
 description: 'Use when updating the walter-worker installation — pulls the latest
-  walter-worker, re-runs the installer with the saved choices, merges template
-  updates into the global CLAUDE.md, restarts the dashboard and checks the result.'
+  walter-worker, re-runs the installer with the saved choices, rewrites old
+  markers in CLAUDE.local.md, restarts the dashboard and checks the result.'
 triggers:
 - update walter-worker
 - update ai-worker
@@ -24,7 +24,7 @@ compatibility: claude-code,opencode
 # walter-worker-upgrade
 
 Brings this machine's walter-worker installation up to date: the code, the
-skills, the hooks, the global CLAUDE.md and the dashboard. Two scripts and one
+skills, the hooks and the dashboard. walter-worker writes no CLAUDE.md file. Two scripts and one
 command do the work; this skill says in which order to run them, what to check
 before, and what to check after.
 
@@ -36,7 +36,7 @@ before, and what to check after.
 | walter-worker's own skills (`skills/*`) | `$WW/skills/` | `~/.claude/skills/<name>` and `~/.config/opencode/skills/walter-worker/` | `coworker sync` (Claude) and installer step 6 (OpenCode) |
 | the-super-lab skills (`skills/*`, `import-skills/*`, `personal-skills/*`) | **the branch checked out** in `$SL` | `~/.claude/skills/<name>` and `~/.cursor/skills/<name>` (copies), `~/.config/opencode/skills/the-super-lab[-personal]/<name>` (links) | installer step 11b |
 | Hook scripts | `src/coworker/analytics/hooks/` | `~/.coworker/analytics/hooks/` (copies) and `~/.claude/settings.json` | installer step 14 |
-| Global `~/.claude/CLAUDE.md` | `src/coworker/templates/global_claude_md.py` | merged into the existing file | `coworker upgrade` (the installer only creates the file when it is missing) |
+| Global rules template | `src/coworker/templates/global_claude_md.py` | nowhere: a reference the user may copy into `~/.claude/CLAUDE.md` by hand | — (`coworker upgrade` no longer merges it) |
 | Dashboard on port 8099 | its own clone at `~/.coworker/deploy/walter-worker` | — | the service pulls the clone each time it starts |
 
 Three facts that follow from this table and are easy to get wrong:
@@ -141,36 +141,20 @@ The installer ends with `coworker sync`, which writes MCP servers, permissions
 and walter-worker's own skills. Lines ending in `left alone` name skill folders
 that are links into the repo; that is expected.
 
-### Phase 4: Merge template updates into the global CLAUDE.md
+### Phase 4: Rewrite old markers in CLAUDE.local.md
 
 ```bash
 coworker upgrade --dry-run
 ```
 
-Read the plan. Every section is one of:
-
-| Action | Meaning |
-|--------|---------|
-| `KEEP` | unchanged, or only the user edited it |
-| `OVERWRITE` | the template changed and the user did not edit it — replaced |
-| `MERGE_ADD` | a new template section — added |
-| `OUTDATED` | no longer in the template — reported, never deleted |
-| `CONFLICT` | both changed — the user's version is kept and the lines at stake are listed |
-
-When the plan has only `KEEP`, there is nothing to do. Otherwise show the plan
-to the user and run `coworker upgrade --yes`; it takes a backup first. Use
-`--force` only when the user says so: it replaces the sections they edited.
-
-Never write rules into CLAUDE.md by hand during an upgrade. The template is the
-only source.
-
-Project-level `CLAUDE.md` and `CLAUDE.local.md` get one change from
-`coworker upgrade`: old `INITIATIVE` markers are rewritten as `FEATURE` in the
-home folder's pair and in every checkout of every catalog project, after a
-backup. The dry run lists these files under "Would rewrite old INITIATIVE
-markers"; without `--yes` the command asks before writing them. Nothing else in
-those files is part of an upgrade. The standing-rules block in `CLAUDE.local.md` is rewritten by the Rules page of the
-dashboard and by `coworker feature activate`.
+`coworker upgrade` changes no CLAUDE.md file, and the global rules template is
+not merged into `~/.claude/CLAUDE.md` any more. Its one job is to rewrite old
+`INITIATIVE` markers as `FEATURE` in `CLAUDE.local.md`: the home folder's and
+the one in every checkout of every catalog project, after a backup. The dry run
+lists these files; without `--yes` the command asks before writing them.
+Nothing else in those files is part of an upgrade. The standing-rules block in
+`CLAUDE.local.md` is rewritten by the Rules page of the dashboard and by
+`coworker feature activate`.
 
 ### Phase 5: Restart the dashboard
 
@@ -205,7 +189,6 @@ Report to the user, with the command output as evidence:
 - Skills: which changed (the `diff` above), and that the repo is still clean.
   A changed file under `$WW/skills/` after an upgrade means
   something wrote through a link — stop and investigate.
-- Global CLAUDE.md: what was merged, and any `CONFLICT` left for the user.
 - the-super-lab: the branch that was deployed, and commits it lacks.
 - Dashboard: the commit its clone is at and the HTTP status.
 - The backup folder.
@@ -214,27 +197,22 @@ When nothing changed anywhere, say "already up to date" and show the evidence.
 
 ## Anti-patterns
 
-### 1. Writing CLAUDE.md rules by hand
+### 1. Writing CLAUDE.md during an upgrade
 
-CLAUDE.md governs the agent's own behaviour. Every change in an upgrade comes
-from `coworker upgrade`; a section the template does not have is not added.
+CLAUDE.md files belong to the user. An upgrade writes none of them; when the
+template has new rules, tell the user where it is and let them copy by hand.
 
-### 2. Forcing over the user's edits
-
-`CONFLICT` means the user changed a section the template also changed. Report
-it and leave it. `--force` needs the user's word.
-
-### 3. Editing the installed copy of a skill
+### 2. Editing the installed copy of a skill
 
 A copy under `~/.claude/skills/` or `~/.coworker/skills/` is overwritten by the
 next install or sync. Edit the skill in its repo and open a pull request.
 
-### 4. Changing another session's checkout
+### 3. Changing another session's checkout
 
 the-super-lab's working tree is often on a feature branch with uncommitted
 work. Report that it is behind; do not switch its branch, stash or reset there.
 
-### 5. Reporting success without the diff
+### 4. Reporting success without the diff
 
 "Upgrade complete" is a claim. The before/after skill list, `git status` and
 the HTTP status are the evidence.

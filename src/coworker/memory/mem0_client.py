@@ -22,6 +22,23 @@ logger = logging.getLogger(__name__)
 os.environ.setdefault("MEM0_TELEMETRY", "false")
 
 
+def models_dir() -> Path:
+    """Where the fastembed embedding model is kept: ~/.coworker/models/.
+
+    fastembed's own default is /tmp/fastembed_cache, which a reboot clears, so
+    the model was downloaded again after every restart. mem0 gives no way to
+    pass a cache folder, so the folder goes in through fastembed's
+    FASTEMBED_CACHE_PATH variable; a value the user set is kept.
+    """
+    from .. import config
+
+    return config.GLOBAL_DIR / "models"
+
+
+def _set_model_cache() -> None:
+    os.environ.setdefault("FASTEMBED_CACHE_PATH", str(models_dir()))
+
+
 class ConfigError(Exception):
     """Raised when mem0 configuration is invalid (missing keys, bad paths, etc.)."""
 
@@ -76,6 +93,7 @@ class Mem0Client:
         Raises:
             ConfigError: mem0 init fails.
         """
+        _set_model_cache()
         from mem0 import Memory
 
         # Without a key the client still builds; only an infer=True add fails.

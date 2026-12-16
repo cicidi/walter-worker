@@ -28,20 +28,6 @@ from coworker.models import (
 )
 
 
-# ── _resolve_claude_md ────────────────────────────────────────────────────────
-
-
-def test_resolve_claude_md_with_project_dir():
-    path = claude._resolve_claude_md(Path("/tmp/myproject"))
-    assert path == Path("/tmp/myproject/CLAUDE.md")
-
-
-def test_resolve_claude_md_without_project_dir(monkeypatch):
-    monkeypatch.setattr("os.getcwd", lambda: "/fake/cwd")
-    path = claude._resolve_claude_md(None)
-    assert path == Path("/fake/cwd/CLAUDE.md")
-
-
 # ── _resolve_local_md ─────────────────────────────────────────────────────────
 
 
@@ -705,43 +691,53 @@ def test_sync_mcp_integration(tmp_path, monkeypatch):
 # ── inject_static_context ─────────────────────────────────────────────────────
 
 
-def test_inject_static_context_existing_file(tmp_path, monkeypatch):
-    """inject_static_context updates an existing CLAUDE.md that already has a static block."""
+def test_inject_static_context_existing_file(tmp_path):
+    """inject_static_context replaces the STATIC block in an existing CLAUDE.local.md."""
     project = tmp_path / "proj"
     project.mkdir()
-    claude_md = project / "CLAUDE.md"
-    claude_md.write_text(
-        "# My Project\n\n"
+    local_md = project / "CLAUDE.local.md"
+    local_md.write_text(
+        "# My notes\n\n"
         + claude.STATIC_START + "\nold static\n" + claude.STATIC_END + "\n"
         "Some content.\n"
     )
 
-    monkeypatch.setattr(claude, "_resolve_claude_md", lambda pd: claude_md)
-
     catalog = ProjectCatalog()
     actions = claude.inject_static_context(catalog, project_dir=project)
     assert any("updated" in a for a in actions)
-    content = claude_md.read_text()
+    content = local_md.read_text()
     assert claude.STATIC_START in content
     assert claude.STATIC_END in content
-    assert "# My Project" in content
+    assert "# My notes" in content
+    assert "Some content." in content
     assert "old static" not in content  # replaced
+    assert not (project / "CLAUDE.md").exists()
 
 
-def test_inject_static_context_new_file(tmp_path, monkeypatch):
-    """inject_static_context creates CLAUDE.md if it doesn't exist."""
+def test_inject_static_context_new_file(tmp_path):
+    """inject_static_context creates CLAUDE.local.md if it doesn't exist, never CLAUDE.md."""
     project = tmp_path / "proj"
     project.mkdir()
-    claude_md = project / "CLAUDE.md"
-
-    monkeypatch.setattr(claude, "_resolve_claude_md", lambda pd: claude_md)
 
     catalog = ProjectCatalog()
     actions = claude.inject_static_context(catalog, project_dir=project)
-    assert any("injected" in a for a in actions)
-    assert claude_md.exists()
-    content = claude_md.read_text()
-    assert claude.STATIC_START in content
+    assert any("injected" in a and "CLAUDE.local.md" in a for a in actions)
+    content = (project / "CLAUDE.local.md").read_text()
+    assert content.startswith(claude.STATIC_START)
+    assert content.rstrip().endswith(claude.STATIC_END)
+    assert not (project / "CLAUDE.md").exists()
+
+
+def test_inject_static_context_leaves_claude_md_alone(tmp_path):
+    """A STATIC block an earlier release wrote into CLAUDE.md stays; the file is not written."""
+    project = tmp_path / "proj"
+    project.mkdir()
+    old = "# Project\n\n" + claude.STATIC_START + "\nold\n" + claude.STATIC_END + "\n"
+    (project / "CLAUDE.md").write_text(old)
+
+    claude.inject_static_context(ProjectCatalog(), project_dir=project)
+    assert (project / "CLAUDE.md").read_text() == old
+    assert claude.STATIC_START in (project / "CLAUDE.local.md").read_text()
 
 
 # ── inject_feature ─────────────────────────────────────────────────────────
