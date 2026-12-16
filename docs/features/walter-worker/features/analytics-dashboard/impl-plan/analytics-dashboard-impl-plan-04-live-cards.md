@@ -66,7 +66,7 @@ The prompt and the reply each get a box with its own ground and an inner shadow 
 
 ## IMPL-DH — The folded card and the open card
 
-**状态：** 进行中：PR #125 已合并并部署到 8099；只剩主人判断 TST-EG 和 TST-EP 的手感
+**状态：** 进行中：PR #125 已合并并部署到 8099；2026-12-15 在 11 张真实卡片上试过 TST-EP 的规则、顺序、边缘和控制台，都对；只剩主人判断 TST-EG 和两个延时的手感
 
 The status block takes the order of DSGN-DB, with the tool calls on its first line, and the tmux place moves to the name line. The card folds and opens as DSGN-DD says: the name becomes a disclosure button, a resting pointer opens it after 200 milliseconds and leaving folds it after 300, a tap opens and folds it on a touch screen, Escape folds it, and an open card is not moved by a redraw.
 
