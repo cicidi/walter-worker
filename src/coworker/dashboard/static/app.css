@@ -224,6 +224,24 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
   padding: 0 0.6rem; border-block: 0.35rem solid transparent; border-radius: 8px; background: var(--ocean-800);
   box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.04); }
 .live-talk > div:has(> [data-live]:empty) { display: none; }
+/* What a waiting session asks and its answers; shown on a folded card too (DSGN-DG). */
+.live-ask:empty { display: none; }
+.live-ask { display: flex; flex-direction: column; gap: 0.35rem; margin: 0 0 0.45rem; font-size: 0.9rem; }
+.live-ask-q { color: var(--ink-2); overflow-wrap: anywhere; }
+.live-ask-kind { padding: 0 0.35rem; border-radius: 4px; background: rgba(242, 201, 76, 0.18); color: #F2C94C; font-size: 0.8rem; }
+.live-answers { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.live-answer { padding: 0.2rem 0.55rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05); color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; }
+button.live-answer { cursor: pointer; }
+button.live-answer:hover:not(:disabled), button.live-answer:focus-visible { border-color: #D98A3A; }
+.live-answer.is-recommended { border-color: #D98A3A; background: rgba(217, 138, 58, 0.22); }
+.live-answer:disabled, .live-free-line :disabled { opacity: 0.55; cursor: default; }
+.live-free-line { display: flex; gap: 0.35rem; }
+.live-free { flex: 1; min-width: 0; padding: 0.2rem 0.5rem; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 6px;
+  background: var(--ocean-800); color: inherit; font: inherit; }
+.live-free-line button { padding: 0.2rem 0.7rem; border: 1px solid #D98A3A; border-radius: 6px; background: none; color: #D98A3A; font: inherit; cursor: pointer; }
+.live-ask-note { color: var(--ink-3); font-size: 0.8rem; }
+.live-ask-note:empty { display: none; }
 /* The name opens and folds the card; it looks like the name it was. */
 .live-toggle { padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; overflow-wrap: anywhere; }
 .live-board:not(.by-state) .live-head [data-live="project"] { display: none; }

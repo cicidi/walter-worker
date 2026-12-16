@@ -475,9 +475,50 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
+  h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
   folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
   h("div", { class: "live-sub" }, liveSlot("doing", id)),
   h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
+
+// What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
+const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
+function askParts(s, canSend) {
+  const { ask } = s;
+  const said = h("span", { class: "live-ask-note", role: "status" },
+    canSend ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
+  const controls = [];
+  const send = async (answer) => {
+    for (const el of controls) el.disabled = true;
+    said.textContent = "sending…";
+    try {
+      await post(`v2/sessions/${encodeURIComponent(s.id)}/answer`, {}, { mark: ask.mark, ...answer });
+      said.textContent = "sent";
+    } catch (err) {
+      said.textContent = String(err.message || err).replace(/^\d+ /, "");
+      for (const el of controls) el.disabled = false;
+    }
+  };
+  const answers = ask.answers.map((a) => {
+    const text = `${a.recommended ? "★ " : ""}${a.key}. ${plain(a.label)}`;
+    const attrs = { class: "live-answer" + (a.recommended ? " is-recommended" : ""), title: a.hint || "" };
+    if (!canSend) return h("span", attrs, text);
+    const button = h("button", { ...attrs, type: "button", onclick: () => send({ key: a.key }) }, text);
+    controls.push(button);
+    return button;
+  });
+  let line = null;
+  if (canSend && ask.free !== null) {
+    const input = h("input", { type: "text", class: "live-free", maxlength: "2000", "aria-label": "Your answer",
+      placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : "Type an answer" });
+    const button = h("button", { type: "submit" }, "Send");
+    controls.push(input, button);
+    line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
+      input, button);
+  }
+  const asked = ask.kind === "text" ? null : h("div", { class: "live-ask-q" },
+    h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
+  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, line, said].filter(Boolean);
+}
 
 // Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
 function unfold(li, open) {
@@ -697,6 +738,12 @@ function watchLive(root) {
       el.parentNode.classList.toggle("is-question", !!s.question);
       // Who spoke last stands last: the user while Claude works, else Claude.
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
+    } else if (field === "ask") {
+      // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
+      const sign = s.ask ? `${s.ask.mark}\n${data.can_send}` : "";
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      el.replaceChildren(...(s.ask ? askParts(s, data.can_send) : []));
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting";

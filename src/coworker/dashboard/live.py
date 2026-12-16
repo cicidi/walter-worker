@@ -34,7 +34,7 @@ from urllib.parse import quote
 from ..analytics import status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
-from . import queries_v2, spec_progress
+from . import answers, queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
 STALE_S = 30 * 60  # the list cannot be asked, and a working or waiting record is silent for this long: unknown
@@ -95,28 +95,30 @@ def _run(*command: str) -> str:
         return ""
 
 
-def _panes() -> dict[int, str]:
-    """Where each tmux pane is, by the id of the process tmux started in it.
+def _panes() -> dict[int, tuple[str, str]]:
+    """Where each tmux pane is and its id, by the id of the process tmux started in it.
 
     The place is the tmux session's name. When the session has several panes
     the window and pane follow, as tmux itself writes a target: `name:0.1`.
+    The id, `%7`, is what tmux takes to read that pane or press a key in it.
     """
     rows = [line.split("\t") for line in _run(
-        "tmux", "list-panes", "-a", "-F", "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}").splitlines()]
-    rows = [row for row in rows if len(row) == 3 and row[0].isdigit()]
-    panes = Counter(name for _, name, _ in rows)
-    return {int(pid): name if panes[name] == 1 else f"{name}:{at}" for pid, name, at in rows}
+        "tmux", "list-panes", "-a", "-F",
+        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}").splitlines()]
+    rows = [row for row in rows if len(row) == 4 and row[0].isdigit()]
+    panes = Counter(name for _, name, _, _ in rows)
+    return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane) for pid, name, at, pane in rows}
 
 
-def _place(pid, panes: dict[int, str], parents: dict[int, int]) -> str | None:
-    """The tmux pane a process runs in: the one tmux started it in, or started a process above it in."""
+def _place(pid, panes: dict[int, tuple[str, str]], parents: dict[int, int]) -> tuple[str | None, str | None]:
+    """The tmux pane a process runs in, and its id: the one tmux started it in, or started a process above it in."""
     for _ in range(20):  # a shell or two lie between the pane and the session
         if pid in panes:
             return panes[pid]
         pid = parents.get(pid)
         if not pid:
             break
-    return None
+    return None, None
 
 
 def _ask_claude() -> dict[str, dict] | None:
@@ -138,7 +140,7 @@ def _ask_claude() -> dict[str, dict] | None:
         pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
         parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
         for entry in alive.values():
-            entry["tmux"] = _place(entry["pid"], panes, parents)
+            entry["tmux"], entry["pane"] = _place(entry["pid"], panes, parents)
     return alive
 
 
@@ -395,6 +397,8 @@ def live_sessions(now: float | None = None) -> dict:
             "name": entry.get("name") or None,
             "waiting_for": entry.get("waitingFor") if state == "waiting" else None,
             "question": question if state in ("waiting", "ready") else None,
+            # What it waits on as its screen shows it, with the answers to send (DSGN-DF).
+            "ask": answers.read(entry["pane"], question) if state == "waiting" and entry.get("pane") else None,
             "ready_for": ready,  # merge, pr, commit, review or done
             "context": context if state != "ended" else None,
             "status": status,
@@ -417,3 +421,24 @@ def live_sessions(now: float | None = None) -> dict:
     for session in sessions:
         session["by_script"] = session["id"] in ran
     return {"now": now, "sessions": sessions}
+
+
+def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int, str]:
+    """Gives one answer to what a session waits on. Returns an HTTP status and what stopped it, if anything.
+
+    Claude Code is asked again and the pane read again first, so that a key
+    goes only to the question the owner saw (`seen` is its mark).
+    """
+    _list["at"] = 0.0  # ask again: a key must not go to a session that has moved on
+    now = time.time()
+    session = next((s for s in live_sessions(now)["sessions"] if s["id"] == sid), None)
+    pane = ((running(now)[0] or {}).get(sid) or {}).get("pane")
+    ask = session and session.get("ask")
+    if not session or not pane:
+        return 409, "The session is no longer in its tmux pane."
+    if not ask:
+        return 409, "The session no longer waits on a question it can be answered on from here."
+    if ask["mark"] != seen:
+        return 409, "The session has moved on to another question."
+    stopped = answers.send(pane, ask, key, text)
+    return (409 if stopped else 200), stopped

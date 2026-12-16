@@ -53,7 +53,7 @@ As a developer, I want to see how long the `CLAUDE.local.md` of a session's fold
 | **PRD-CE** | The board has two views. One groups the sessions by project. The other has four columns, one per state, from left to right: idle, working, waiting, ready. The page remembers the view. |
 | **PRD-CF** | Each session on the board shows its name, its tmux window, how long it has been in its state, the turn it is on, its tool calls, and what it is doing now. |
 | **PRD-CG** | Each session shows what Claude said last and what the user said last, in two colors. A question is shown with the answers it offers. |
-| **PRD-CH** | The page sends nothing to a session. An answer is given in the session's own terminal. |
+| **PRD-CH** | The page sends nothing to a session but an answer from this machine, as PRD-DD to PRD-DJ say (ARD-DB). |
 | **PRD-CI** | Each session shows how full its context is, as the percentage its own status line shows. |
 | **PRD-CJ** | Each session names the feature it works on. The name is a link to that feature's spec pages. A session that works on no feature with a spec says so. |
 | **PRD-CK** | Each session shows the number of lines of the `CLAUDE.local.md` of the checkout it works in (ARD-CQ). |
@@ -78,7 +78,7 @@ As a developer, I want to see how long the `CLAUDE.local.md` of a session's fold
 
 ## Out of Scope
 
-Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other. Sessions of tools other than Claude Code have no live state.
+Typing a prompt into a session that does not wait is excluded by PRD-CH. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other. Sessions of tools other than Claude Code have no live state.
 
 ## Resources Needed
 
@@ -102,3 +102,4 @@ Typing a prompt into a session from the page is excluded by PRD-CH. Three ideas 
 | 0.8 | 2026-12-14 | PRD-CX: tokens |
 | 0.9 | 2026-12-14 | PRD-CK: only `CLAUDE.local.md` (ARD-CQ) |
 | 0.10 | 2026-12-15 | PRD-CY to PRD-DC added: the live card (ARD-CT to ARD-CW) |
+| 0.11 | 2026-12-16 | PRD-CH: an answer from this machine is allowed (ARD-DB) |

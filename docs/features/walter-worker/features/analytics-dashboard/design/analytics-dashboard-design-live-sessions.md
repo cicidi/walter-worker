@@ -111,7 +111,7 @@ The row shows the last words of each side, and the side that spoke last stands b
 
 Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
-The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
+A waiting card offers the answers to click, as [DSGN-DG](analytics-dashboard-design-live-answers.md#dsgn-dg--what-the-card-shows) says (ARD-DB). This implements PRD-CG.
 
 ## DSGN-CG — How full the context is
 
@@ -451,3 +451,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.29 | 2026-12-15 | DSGN-CE, CG, and CX point to the live cards part, which holds the order and the status block (ARD-CT, ARD-CU) |
 | 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
 | 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |
+| 0.32 | 2026-12-16 | A waiting card can be answered (ARD-DB) |

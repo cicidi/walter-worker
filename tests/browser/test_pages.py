@@ -1273,3 +1273,93 @@ def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
                 assert head.endswith(f", {count('SELECT COUNT(*) FROM tool_calls')} tool calls"), head
             if path == "sessions":
                 expect(page.locator(".lead")).to_contain_text(count("SELECT COUNT(*) FROM sessions") + " sessions match")
+
+
+ANSWER_SCREENS = Path(__file__).parent.parent / "python" / "fixtures" / "live_answers"
+
+
+class StandInTmux:
+    """Shows a screen captured from Claude Code and keeps the keys the page sends."""
+
+    def __init__(self, name):
+        self.name, self.sent = name, []
+
+    def __call__(self, *args, data=None):
+        import subprocess
+        if args[0] == "capture-pane":
+            return subprocess.CompletedProcess(args, 0, (ANSWER_SCREENS / f"{self.name}.txt").read_bytes(), b"")
+        self.sent.append(args)
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+
+@pytest.fixture
+def asking(board, monkeypatch):
+    """A session that waits on the choice dialog, in pane %9."""
+    from coworker.dashboard import answers
+    tmux = StandInTmux("choice1")
+    monkeypatch.setattr(answers, "_tmux", tmux)
+    board.live.put("ask-1", "waiting", name="asks")
+    board.live.alive["ask-1"]["pane"] = "%9"
+    return tmux
+
+
+def test_a_waiting_card_offers_its_answers_and_sends_one(page, board, asking):
+    """TST-FC: the recommended answer is marked; a click sends its key and says so; a refusal says why."""
+    go(page, board, "live")
+    card = page.locator(".live-item", has_text="asks")
+    box = card.locator(".live-ask")
+    expect(box).to_contain_text("Which database should the demo use?")
+    expect(box.locator(".live-answer.is-recommended")).to_have_text("★ 1. SQLite (Recommended)")
+    expect(box.locator("button.live-answer")).to_have_count(3)
+    box.get_by_role("button", name="2. PostgreSQL").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert asking.sent == [("send-keys", "-t", "%9", "-l", "2")]
+    expect(box.locator("button.live-answer").first).to_be_disabled()
+    # Typed text goes through "Type something else"; a question that moved on is refused, and the box says why.
+    asking.name = "choice2"
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box).to_contain_text("Which language?", timeout=10_000)
+    page.route("**/answer", lambda r: r.fulfill(status=409, json={"detail": "The session has moved on to another question."}))
+    box.get_by_role("button", name="★ 1. Python (Recommended)").click()
+    expect(box.locator(".live-ask-note")).to_have_text("The session has moved on to another question.")
+    expect(box.locator("button.live-answer").first).to_be_enabled()
+    page.errors.clear()  # the refusal was the point
+
+
+def test_another_machine_sees_the_question_without_buttons(page, board, asking):
+    """TST-FC: where an answer would be refused, the answers are text and the box says where to answer."""
+    def far(route):
+        body = route.fetch().json()
+        route.fulfill(json={**body, "can_send": False})
+    page.route("**/api/v2/sessions/live", far)
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    expect(box).to_contain_text("answer on this machine")
+    expect(box.locator("span.live-answer")).to_have_count(3)
+    expect(box.locator("button, input")).to_have_count(0)
+
+
+def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, asking):
+    """TST-FD: the box is no part of what a folded card hides; it goes once the session no longer waits."""
+    asking.name = "perm"
+    go(page, board, "live")
+    card = page.locator(".live-item", has_text="asks")
+    expect(card).not_to_have_class(re.compile("is-open"))
+    box = card.locator(".live-ask")
+    expect(box).to_be_visible()
+    expect(box).to_contain_text("permission")
+    expect(box).not_to_contain_text("SECRET_TOKEN")
+    expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Claude what to do instead")
+    asking.name = "textq"  # a reply that asks, at an empty prompt: no header of its own, and no stray words
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box.locator(".live-ask-q")).to_have_count(0, timeout=10_000)
+    expect(box).not_to_contain_text("null")
+    asking.name = "perm"
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box).to_contain_text("permission", timeout=10_000)
+    box.locator(".live-free").fill("Use a temp folder instead")
+    box.get_by_role("button", name="Send").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert [a[0] for a in asking.sent] == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
+    board.live.put("ask-1", "busy", name="asks")
+    expect(box).to_be_hidden(timeout=10_000)

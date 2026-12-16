@@ -31,7 +31,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-CE | 2026-12-13 | Each session shows its feature, with a link to the feature's spec pages, and the progress of that feature's spec, read from the documents as they are now. The SDD skills keep the marks that make progress countable. |
 | ARD-CD | 2026-12-13 | Each session shows how full its context is and how long its `CLAUDE.md` and `CLAUDE.local.md` are. |
 | ARD-CC | 2026-12-13 | A session is idle (grey), working (blue), waiting (yellow), or ready (green). The board can be read by project or in four columns by state. |
-| ARD-CB | 2026-12-13 | The page shows a question and its answers and offers no way to answer. |
+| ~~ARD-CB~~ | ~~2026-12-13~~ | ~~The page shows a question and its answers and offers no way to answer.~~ Superseded by ARD-DB in part 05. |
 | ARD-CA | 2026-12-12 | A session open in a tmux window is on the board; one that has exited leaves it; one without activity for 48 hours counts as exited. |
 | ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
 | ARD-CM | 2026-07-27 | The knowledge graph is drawn as a picture that can be turned, with all its points, not as a table or a sample. |
@@ -159,3 +159,4 @@ Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2
 | 0.5 | 2026-12-14 | Added ARD-CL |
 | 0.6 | 2026-12-14 | Added ARD-CM, decided 2026-07-27 |
 | 0.7 | 2026-12-14 | Added ARD-CN, ARD-CP, ARD-CQ, ARD-CR, and ARD-CS |
+| 0.8 | 2026-12-16 | ARD-CB is superseded by ARD-DB |
