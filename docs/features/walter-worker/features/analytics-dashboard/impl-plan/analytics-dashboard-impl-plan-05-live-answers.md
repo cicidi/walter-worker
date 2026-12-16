@@ -87,7 +87,7 @@ The live states read the pane of an idle or ready session too, and give `ask` of
 
 ## IMPL-DQ — The wave of a skill's use
 
-**状态：** 进行中（tracker #76）
+**状态：** 已完成 2026-12-16（PR #132）
 
 The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last 13 weeks, and the skills table draws it after Last used (DSGN-CO, ARD-DG).
 
@@ -104,3 +104,4 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 | 0.1 | 2026-12-16 | Created with IMPL-DL to IMPL-DO |
 | 0.2 | 2026-12-16 | Added IMPL-DP |
 | 0.3 | 2026-12-16 | Added IMPL-DQ |
+| 0.4 | 2026-12-16 | IMPL-DQ done (PR #132) |
