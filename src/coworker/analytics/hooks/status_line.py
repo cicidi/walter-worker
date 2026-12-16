@@ -43,6 +43,9 @@ def fields(data, extra):
         "window": number(extra.get("window")) or number(at("context_window", "context_window_size")),
         "added": number(at("cost", "total_lines_added")),
         "removed": number(at("cost", "total_lines_removed")),
+        # How long the session has run, and how much of that went to waiting on the model; both in milliseconds.
+        "elapsed": number(at("cost", "total_duration_ms")),
+        "api": number(at("cost", "total_api_duration_ms")),
     }
 
 

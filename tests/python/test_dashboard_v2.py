@@ -950,7 +950,7 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'api("v2/sessions/live")' in page
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
-    assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
+    assert 'liveSlot("prompt", id)' in page and '["🔄", "turns", "prompts"]' in page
     # What each side said last, each in its own color, with the one who spoke last below.
     assert 'liveSlot("reply", id)' in page and '"claude: " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
@@ -960,7 +960,8 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
     assert ".live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr))" in css
     assert '"data-live": "spec"' in page  # the feature, its spec's counts, and the rule files' lengths
-    assert 'liveSlot("context", id)' in page and 'liveSlot("project", id)' in page
+    # The status line's items, each a slot of its own: the context and the project among them.
+    assert 'liveSlot(field, id)' in page and '["💭", "ctx", "context"]' in page and '["📁", "project", "project"]' in page
     for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
         assert f".live-{state} {{ color: var(--{color}); }}" in css
     # The page shows a question and its answers; it sends nothing to a session.

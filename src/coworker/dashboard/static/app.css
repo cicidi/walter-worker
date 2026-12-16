@@ -192,13 +192,12 @@ td > [data-live] { white-space: nowrap; }
 tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 @keyframes live-blink { 50% { opacity: 0.15; box-shadow: 0 0 0.5rem currentColor; } }
 /* The running sessions, one group per project, drawn with a hairline like the rest of the page. */
-.live-board { display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
+.live-board { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
 .live-views { display: flex; width: max-content; margin: 0 0 1rem; }
 /* One column per state, whatever the project: the row then says which project it is of. */
 .live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
 @media (max-width: 70rem) { .live-board.by-state { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .live-board.by-state { grid-template-columns: minmax(0, 1fr); } }
-.live-board:not(.by-state) [data-live="project"] { display: none; }
 .by-state .live-project { border-top-width: 3px; }
 .by-state .live-project > h3 { text-transform: capitalize; }
 .by-state [data-column="working"] { border-top-color: var(--sky); }
@@ -288,6 +287,31 @@ a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color
 @keyframes live-fresh { from { opacity: 0; transform: translateY(0.3rem); } }
 @keyframes live-bump { 30% { color: var(--crayon); transform: translateY(-0.15rem); } }
 @keyframes live-leave { to { opacity: 0; transform: translateX(0.6rem); } }
+/* A card on its way to its new place flies above the others; outlines follow along its path. */
+.live-item.is-moving { position: relative; z-index: 2; }
+.live-ghost { position: absolute; z-index: 1; box-sizing: border-box; border: 2px dashed var(--crayon); border-radius: 10px; pointer-events: none; opacity: 0; }
+/* How full the context is: the status line's run of colors, as much of it as is used. */
+.ctx-bar { position: relative; display: inline-block; width: 4.5rem; height: 0.5rem; vertical-align: middle; border-radius: 1rem; overflow: hidden;
+  background: linear-gradient(90deg, var(--forest) 0%, var(--crayon) 50%, var(--clay) 70%, var(--brick) 90%); }
+.ctx-rest { position: absolute; top: 0; right: 0; bottom: 0; background: var(--ocean-800); transition: width 1s ease; }
+/* What the status line shows, in its lines: a sign and a dim label, then the value in its color. */
+.live-status { margin-top: 0.45rem; padding-top: 0.4rem; border-top: 1px dashed var(--line); font-size: 0.84rem; color: var(--ink-2); }
+.sl-line { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; }
+.sl-item { white-space: nowrap; }
+.sl-item:has(> [data-live]:empty) { display: none; }
+.sl-label { color: var(--ink-3); }
+.sl-item [data-live="project"] { color: var(--sky); font-weight: 600; }
+.sl-feature { color: var(--crayon); }
+.sl-item [data-live="model"] { color: var(--claude); font-weight: 600; }
+.sl-item [data-live="start"], .sl-item [data-live="session"] { color: var(--ink-3); }
+.sl-item [data-live="branch"] { color: var(--forest); }
+.sl-item [data-live="folder"] { color: var(--clay); }
+.live-status [data-stage] { font-weight: 600; }
+.live-status [data-stage="low"] { color: var(--forest); }
+.live-status [data-stage="mid"] { color: var(--crayon); }
+.live-status [data-stage="high"] { color: var(--clay); }
+.live-status [data-stage="full"] { color: var(--rose); }
+.live-status [data-stage="max"] { color: var(--lilac); }
 @media (prefers-reduced-motion: reduce) { .live-dot, .is-new, .is-changed, .is-fresh, .is-bumped, .is-leaving { animation: none; } }
 
 /* Columns the user can drag. Once dragged, widths are fixed and a cell's content stays inside it. */

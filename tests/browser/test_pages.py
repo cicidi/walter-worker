@@ -238,7 +238,7 @@ def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
     assert (line[heads.index("Output tokens")], line[heads.index("Cost")]) == ("–", "–")
 
     go(page, board, "live", "Live")
-    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("turn – · tool calls –")
+    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("tool calls –")
 
 
 def test_a_total_that_only_some_sessions_have_says_so(page, board):
@@ -376,7 +376,7 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     board.live.put("alpha-1", name="first")
     page.goto(f"{board.url}/dashboard/#/live")
     context = page.locator(".live-board [data-live=context]").first
-    expect(context).to_contain_text("context just compacted")
+    expect(context).to_have_text("just compacted")
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
 
 
@@ -640,24 +640,52 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
 
     def status(cost):
         (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "model": "Opus 5.5", "effort": "high", "cost": cost,
-                                                         "tokens": 50_000, "window": 200_000, "added": 12, "removed": 3}))
+                                                         "tokens": 50_000, "window": 200_000, "added": 12, "removed": 3,
+                                                         "elapsed": 2_700_000, "api": 20_000}))
 
     status(2.5)
+    (board.repo / ".git/HEAD").write_text("ref: refs/heads/main\n")
     board.live.put("alpha-1", name="first", tool="Edit", detail="index.py")
     board.live.put("alpha-2", name="second")  # its status line hands nothing over
     go(page, board, "live")
-    expect(item(page, "first").locator(".live-nums")).to_contain_text("context 25% · $2.50 · +12 −3 lines · turn")
-    expect(item(page, "first").locator("[data-live=model]")).to_have_text("Opus 5.5 · high")
-    expect(item(page, "second").locator(".live-nums")).to_have_text(re.compile("^turn"))
+    shown = item(page, "first").locator(".live-status")
+    # The status line's items with its signs; the user, the uncommitted change and the last commit are left out.
+    for text in ("🎯 feature: none", "🖥️ tmux main", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
+                 "🔄 turns: 4", "⏱️ elapsed: 45m", "⚡ avg_api: 5.0s", "🌿 branch: main", "✏️ claude_change: +12/−3",
+                 f"📂 {board.repo}", "🪪 session: first#alpha-1"):
+        expect(shown).to_contain_text(text)
+    for at, stage in (("effort", "full"), ("elapsed", "mid"), ("avg_api", "mid"), ("cost", "mid"), ("feature", "full")):
+        expect(shown.locator(f"[data-live={at}] [data-stage]")).to_have_attribute("data-stage", stage)
+    expect(item(page, "second").locator(".live-status [data-live=model]")).to_be_hidden()  # nothing handed over: not shown
     status(2.75)  # it moves with the status line, without a reload
-    expect(item(page, "first").locator(".live-nums")).to_contain_text("$2.75", timeout=10_000)
+    expect(shown).to_contain_text("$2.75", timeout=10_000)
     for view in ("By project", "By state"):
         page.get_by_role("button", name=view).click()
-        nums, doing, group = (item(page, "first").locator(at).bounding_box() for at in (".live-nums", "[data-live=doing]", ":scope"))
+        nums, doing, group = (item(page, "first").locator(at).bounding_box() for at in (".live-status", "[data-live=doing]", ":scope"))
         assert nums["x"] + nums["width"] < group["x"] + group["width"]
         assert doing["width"] > 50  # the figures do not push out what the session is on
     go(page, board, "sessions", "Session history")
     expect(row(page.locator("#main"), "Fix the login bug").locator("[data-live=cost]")).to_have_text("$2.75")
+
+
+def test_cards_go_by_name_and_glide_to_a_new_place(page, board):
+    """A to Z in every group; a card whose place changes flies there with a trail; context and cost take the status line's colors."""
+    folder = board.home / ".coworker/analytics/status"
+    folder.mkdir(parents=True)
+    (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "cost": 4.2, "tokens": 180_000, "window": 200_000}))
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live", "Live")
+    names = page.locator(".live-item [data-live=name]")
+    expect(names).to_have_text(["Beta", "zeta"])
+    expect(item(page, "zeta").locator("[data-live=context] [data-stage]")).to_have_attribute("data-stage", "full")  # 90%: red
+    expect(item(page, "zeta").locator(".ctx-rest")).to_have_attribute("style", "width: 10%")
+    expect(item(page, "zeta").locator("[data-live=cost] [data-stage]")).to_have_attribute("data-stage", "full")  # above $3
+    board.live.put("alpha-1", name="alpha")  # renamed: it now goes first
+    expect(names).to_have_text(["alpha", "Beta"], timeout=10_000)
+    expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
+    expect(page.locator(".live-ghost")).not_to_have_count(0)
+    expect(page.locator(".live-ghost")).to_have_count(0, timeout=5_000)  # the trail fades and is taken away
 
 
 def test_what_a_script_ran_stands_apart(page, board):

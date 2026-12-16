@@ -16,7 +16,8 @@ from coworker.dashboard import live
 
 HOOK = Path(auto_import.__file__).parent / "hooks" / "status_line.py"
 GIVEN = {"session_id": "s1", "model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"},
-         "cost": {"total_cost_usd": 99.0, "total_lines_added": 12, "total_lines_removed": 3},
+         "cost": {"total_cost_usd": 99.0, "total_lines_added": 12, "total_lines_removed": 3,
+                  "total_duration_ms": 2_700_000, "total_api_duration_ms": 20_000},
          "context_window": {"total_input_tokens": 50_000, "context_window_size": 200_000}}
 
 
@@ -38,6 +39,7 @@ def test_the_figures_of_the_script_come_before_those_of_claude_code(show):
     kept = show(GIVEN, "cost=2.5", "window=1000000")
     assert kept["at"] > 0
     assert {key: kept[key] for key in ("model", "effort", "cost", "tokens", "window", "added", "removed")} == {"model": "Opus 5.5", "effort": "high", "cost": 2.5, "tokens": 50_000, "window": 1_000_000, "added": 12, "removed": 3}
+    assert (kept["elapsed"], kept["api"]) == (2_700_000, 20_000)  # how long it ran, and how long it waited on the model
 
 
 def test_without_the_figures_of_the_script_those_of_claude_code_stand(show):
