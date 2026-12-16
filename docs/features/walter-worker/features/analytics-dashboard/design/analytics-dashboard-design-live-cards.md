@@ -61,7 +61,7 @@ A card ends with what the session's status line shows in the terminal, with the 
 | 3 | 📂 | The session's folder, with the home folder written as `~` | The small file the hooks keep for each session |
 | 3 | 🪪 session | The name, `#`, and the first eight characters of the id | The list of running sessions that `claude agents --json` prints |
 
-The tmux place, which says in which terminal window the session runs, stands on the name line of the card and not in the block (DSGN-DD).
+The tmux place, which says in which terminal window the session runs, stands on the name line of the card and not in the block (DSGN-DD). The tmux session's name is a small label with a ground of its own color: every card of one tmux session has the same color, and another tmux session has another. The color comes from the name, so it is the same on every load (ARD-CZ).
 
 The status line script hands the two times to the hook of DSGN-CX, which keeps them in the same file as the cost. Claude Code counts both for one run of its process, and a resumed session can start them again from zero. The hook therefore adds the times of the earlier runs, as DSGN-CX already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (ARD-CX). The branch is read from the session's folder at every poll, also in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.
 
@@ -135,3 +135,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-15 | Created with DSGN-CZ to DSGN-DD: what PR #124 built, the fault of the long path, tracker ticket 74, and the owner's answers to the spec review (ARD-CT to ARD-CX) |
+| 0.2 | 2026-12-15 | The tmux session's name is a colored label (ARD-CZ) |

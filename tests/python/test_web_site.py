@@ -7,6 +7,7 @@ and the dashboard serves that folder at /specs.
 from __future__ import annotations
 
 import importlib.util
+import shutil
 from pathlib import Path
 
 import pytest
@@ -126,7 +127,7 @@ def test_a_projects_pages_get_the_way_up(link_specs, projects, tmp_path):
     client = TestClient(server)
 
     up = ('<a href="/" style="color:#d98a3a">&larr; Home</a><span>/</span>'
-          '<a href="/specs/" style="color:#d98a3a">Specs</a><span>/</span>'
+          '<a href="/specs/" style="color:#d98a3a">All specs</a><span>/</span>'
           '<span style="color:#eef3f8">alpha</span>')
     deep = client.get("/specs/alpha/prd/a.html").text
     assert deep.startswith('<html><body class="doc"><nav aria-label="Site"') and deep.endswith("<h1>PRD</h1></body></html>")
@@ -139,6 +140,44 @@ def test_a_projects_pages_get_the_way_up(link_specs, projects, tmp_path):
     # The list of projects carries its own link and gets no second one.
     listing = client.get("/specs/").text
     assert 'aria-label="Site"' not in listing and '<a href="/">&larr; Home</a>' in listing
+
+
+def test_every_kind_of_spec_page_has_the_bar_on_top(link_specs, projects, tmp_path, monkeypatch):
+    """TST-ES: a checkout's pages and the file pages of the tiles lead back up too, from the top of the page."""
+    repo = projects / "alpha"
+    (repo / "docs/book/html/prd").mkdir()
+    (repo / "docs/book/html/prd/a.html").write_text("<html><body><h1>PRD</h1></body></html>", encoding="utf-8")
+    monkeypatch.setattr(dashboard.live, "checkouts", {"alpha-tree": repo})
+    client = TestClient(dashboard.app)
+    for address in ("/checkouts/alpha-tree/prd/a.html", "/local/alpha-tree/docs/features/demo/prd/demo-prd.md"):
+        page = client.get(address)
+        assert page.status_code == 200, address
+        body = page.text.split("<body", 1)[1]
+        assert body.split(">", 1)[1].startswith('<nav aria-label="Site"'), address  # the first thing in the page
+        for link in ('href="/"', 'href="/specs/"', ">All specs<", 'href="/dashboard/"', ">alpha-tree<"):
+            assert link in body, (address, link)
+    assert "position:fixed" not in dashboard.SITE_BAR  # it is not a corner that covers the page
+
+
+def test_the_list_of_specs_is_made_when_it_is_opened(link_specs, projects, tmp_path, monkeypatch):
+    """TST-ET: a project that got pages after the server started shows; one that is gone, and its link, go."""
+    web = tmp_path / "web"
+    web.mkdir()
+    (web / "link_specs.py").write_text((REPO / "web" / "link_specs.py").read_text(encoding="utf-8"), encoding="utf-8")
+    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(projects))
+    server = FastAPI()
+    dashboard.mount_specs(server, web)
+    client = TestClient(server)
+    listing = client.get("/specs/").text
+    assert "alpha/index.html" in listing and "gamma/index.html" not in listing
+    _project(projects, "delta")  # gets pages while the server runs
+    (projects / "gamma/docs/book/html").mkdir(parents=True)
+    (projects / "gamma/docs/book/html/index.html").write_text("<h1>gamma specs</h1>", encoding="utf-8")
+    shutil.rmtree(projects / "notes")
+    listing = client.get("/specs/index.html").text
+    assert "delta/index.html" in listing and "gamma/index.html" in listing and "notes/index.html" not in listing
+    assert client.get("/specs/delta/index.html").text.endswith("<h1>delta specs</h1>")  # its card opens
+    assert not (web / "specs" / "notes").exists()
 
 
 def test_the_home_page_leads_to_both_parts():

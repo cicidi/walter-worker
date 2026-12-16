@@ -1,6 +1,7 @@
 import base64
 import binascii
 import html
+import importlib.util
 import json
 import logging
 import os
@@ -791,19 +792,17 @@ class RevalidatedStatic(StaticFiles):
 SPECS_URL = "/specs"
 DASHBOARD_URL = "/dashboard/"
 
-# The links put on each page of a project's specs. Those pages are built in
-# the project, by a builder that knows nothing of this site, so the way up to
-# the list of projects and to the home page is added as they are served. The
-# links stay in a corner of the window: a spec page is long, and its own header
-# and directory already hold the top and the left. The styles are the links'
-# own, because the page's stylesheet is the project's.
+# The links put on each page of a project's specs and on each file page. Those
+# pages are built by a builder that knows nothing of this site, so the way up to
+# the list of every project's specs and to the home page is added as they are
+# served: a thin bar above the page, the first thing seen (DSGN-CA, ARD-CY).
+# The styles are the bar's own, because the page's stylesheet is the project's.
 SITE_BAR = (
-    '<nav aria-label="Site" style="position:fixed;right:1rem;bottom:1rem;z-index:2147483000;display:flex;'
-    "gap:.55rem;align-items:center;padding:.4rem .95rem;border:1px solid #2d5b86;border-radius:999px;"
-    "background:#081a2b;box-shadow:0 2px 10px rgba(0,0,0,.35);color:#7c97b1;"
-    "font:14px/1.4 Inter,'Segoe UI',system-ui,sans-serif\">"
+    '<nav aria-label="Site" style="position:relative;z-index:2147483000;display:flex;flex-wrap:wrap;'
+    "gap:.55rem;align-items:center;margin:0;padding:.35rem 1rem;border-bottom:1px solid #2d5b86;"
+    "background:#081a2b;color:#7c97b1;font:14px/1.4 Inter,'Segoe UI',system-ui,sans-serif\">"
     '<a href="/" style="color:#d98a3a">&larr; Home</a><span>/</span>'
-    '<a href="{specs}/" style="color:#d98a3a">Specs</a><span>/</span>'
+    '<a href="{specs}/" style="color:#d98a3a">All specs</a><span>/</span>'
     '<span style="color:#eef3f8">{project}</span><span>&middot;</span>'
     '<a href="{dashboard}" style="color:#d98a3a">Dashboard</a></nav>'
 )
@@ -870,8 +869,35 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
     (web/link_specs.py), so the links are followed. The folder need not exist
     yet: the pages appear when the links are made, with no restart.
     """
-    target.mount(SPECS_URL, SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True,
-                                      check_dir=False), name="specs")
+    pages = SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True, check_dir=False)
+
+    def listing():
+        """The list of every project's specs, made anew from the disk each time (ARD-CY)."""
+        specs = Path(pages.directory)  # read when asked: tests point the pages elsewhere
+        tool = specs.parent / "link_specs.py"
+        if not tool.is_file():  # an installed package has no web folder: the written list, if any
+            return None
+        spec = importlib.util.spec_from_file_location("link_specs", tool)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        root = Path(os.environ.get("COWORKER_PROJECTS_ROOT") or Path.home() / "project")
+        built, unbuilt = module.discover(root.resolve())
+        module.link(specs, built)
+        page = module.render(built, unbuilt)
+        (specs / "index.html").write_text(page, encoding="utf-8")
+        return HTMLResponse(page, headers=SPEC_HEADERS)
+
+    async def specs_home():
+        made = await run_in_threadpool(listing)
+        written = Path(pages.directory) / "index.html"
+        if made is None and not written.is_file():
+            raise HTTPException(status_code=404)
+        return made or HTMLResponse(written.read_text(encoding="utf-8"), headers=SPEC_HEADERS)
+
+    # Before the mount, which would answer these addresses with the written file.
+    for path in (SPECS_URL + "/", SPECS_URL + "/index.html"):
+        target.add_api_route(path, specs_home, include_in_schema=False)
+    target.mount(SPECS_URL, pages, name="specs")
     # A mount answers only below its path; the bare address goes to its home page.
     target.add_api_route(SPECS_URL, lambda: RedirectResponse(SPECS_URL + "/"), include_in_schema=False)
 
@@ -902,15 +928,22 @@ async def checkout_page(name: str, path: str, request: Request):
 
 
 @app.get("/local/{name}/{path:path}", include_in_schema=False)
-def local_file(name: str, path: str):
-    """A rule file or a document of the checkout a session works in, as it is on the disk now (DSGN-CR)."""
+def local_file(name: str, path: str, panel: bool = False):
+    """A rule file or a document of the checkout a session works in, as it is on the disk now (DSGN-CR).
+
+    In the dashboard's side panel the page needs no way home: the dashboard is behind it.
+    """
     if name not in live.checkouts:
         live.live_sessions()
     checkout = live.checkouts.get(name)
     file = local_files.find(checkout, path) if checkout else None
     if not file:
         raise HTTPException(status_code=404)
-    return HTMLResponse(local_files.page(file), headers=local_files.HEADERS)
+    page = local_files.page(file)
+    if panel:  # the panel's own glass shows through
+        see_through = "<style>body { background: transparent; } header { background: rgba(16, 45, 70, 0.75); }</style>"
+        return HTMLResponse(page.replace("</head>", see_through + "</head>", 1), headers=local_files.HEADERS)
+    return HTMLResponse(with_site_bar(page, name), headers=local_files.HEADERS)
 
 
 mount_specs(app, web_dir())

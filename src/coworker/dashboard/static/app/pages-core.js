@@ -339,6 +339,51 @@ export function sign(path) {
 }
 
 // A file and its length. One that does not exist keeps its place, empty.
+// A file of a tile opens in a panel that slides in over the right half of the window, not in a new window
+// (DSGN-CR). The tile stays a link: a middle click, or a click with a key held, still opens a window of its own.
+let panel = null;
+function filePanel() {
+  if (panel?.isConnected) return panel;
+  const close = h("button", { type: "button", class: "file-panel-close", "aria-label": "Close" }, "✕");
+  const away = h("a", { class: "file-panel-away", target: "_blank", rel: "noopener" }, "open in a window ↗");
+  panel = h("aside", { class: "file-panel", role: "dialog", "aria-label": "File", hidden: "" },
+    h("header", null, h("strong", { class: "file-panel-title" }), away, close),
+    h("iframe", { title: "File", sandbox: "allow-popups allow-popups-to-escape-sandbox" }));
+  close.addEventListener("click", () => shutPanel());
+  document.body.append(panel);
+  return panel;
+}
+
+function openPanel(link) {
+  const box = filePanel(), url = new URL(link.href, location.href);
+  box.querySelector(".file-panel-title").textContent = link.title.split("\n")[0] || url.pathname;
+  box.querySelector(".file-panel-away").href = url.href;
+  url.searchParams.set("panel", "1"); // the page leaves out its own way home: the dashboard is behind it
+  box.querySelector("iframe").src = url.href;
+  box.opener = link;
+  box.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("is-open")));
+  box.querySelector(".file-panel-close").focus({ preventScroll: true });
+}
+
+function shutPanel() {
+  if (!panel || panel.hidden) return;
+  panel.classList.remove("is-open");
+  const box = panel, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => { if (!box.classList.contains("is-open")) box.hidden = true; }, still ? 0 : 450);
+  box.opener?.focus?.({ preventScroll: true });
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.("a.tile[href]");
+  if (link && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+    e.preventDefault();
+    return void openPanel(link);
+  }
+  if (panel && !panel.hidden && !panel.contains(e.target)) shutPanel(); // a click beside the panel closes it
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) shutPanel(); });
+
 function tile(kind, count, { url, path: at, stale } = {}) {
   const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
   const missing = count == null, name = label || own;
@@ -390,9 +435,17 @@ function specParts(s) {
 // window is named only when it is not the first.
 function tmuxPlace(at) {
   const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
-  if (pane === undefined) return { text: "tmux " + name, title: `The tmux session "${name}"` };
-  return { text: `tmux ${name} · ${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
+  if (pane === undefined) return { name, where: "", title: `The tmux session "${name}"` };
+  return { name, where: `${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
     title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
+}
+
+// The tmux session's name as a small label of its own color: the cards of one tmux session share it, and
+// another session gets another. The color comes from the name, so it stays the same on every load.
+function tmuxTag(name) {
+  let hue = 0;
+  for (const c of name) hue = (hue * 31 + c.codePointAt(0)) % 360;
+  return h("span", { class: "tmux-tag", style: `--tag-hue: ${hue}` }, name);
 }
 
 // Claude writes Markdown. The row shows its words as plain text, so the marks would only stand in the way.
@@ -629,9 +682,11 @@ function watchLive(root) {
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
-      const place = s.tmux ? tmuxPlace(s.tmux) : { text: "", title: "" };
-      el.textContent = place.text;
-      el.title = place.title;
+      const place = s.tmux ? tmuxPlace(s.tmux) : null;
+      if (el.dataset.sign === (s.tmux || "")) return;
+      el.dataset.sign = s.tmux || "";
+      el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
+      el.title = place ? place.title : "";
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover

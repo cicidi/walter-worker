@@ -35,7 +35,7 @@ Which clause is built, and since when, is in the [implementation plan part](../i
 
 ## DSGN-CA — One site
 
-The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds three links to each page as it sends it: Home, Specs, and Dashboard, in the lower right corner of the window. An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
 ## DSGN-CB — Where the live data comes from
 
@@ -283,7 +283,9 @@ Each bar has one stretch for each state, as long as its share: green for done or
 
 ## DSGN-CR — The tiles open the files on the disk
 
-A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (ARD-DA): `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+
+The panel drifts in from the right edge, has a half see-through ground, takes the height of the window and half its width (nearly all of a narrow one), and scrolls the file inside it. Escape, its close button, or a click beside it closes it, and the focus goes back to the tile. A click with a key held, or a middle click, still opens the file in a window of its own; there the page has the bar of DSGN-CA, and in the panel it has none.
 
 A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
 
@@ -447,3 +449,5 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
 | 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
 | 0.29 | 2026-12-15 | DSGN-CE, CG, and CX point to the live cards part, which holds the order and the status block (ARD-CT, ARD-CU) |
+| 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
+| 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |

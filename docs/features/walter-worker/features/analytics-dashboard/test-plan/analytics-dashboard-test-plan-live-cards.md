@@ -31,6 +31,10 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It holds th
 | **TST-EP** | PRD-CY to PRD-DC | On port 8099 with Playwright every rule of DSGN-DC and DSGN-DD is tried and shot, the two delays feel right, the console has no error, and the glide and the order still work, also while a card is open | By hand, screenshots kept with the pull request | not run |
 | **TST-EQ** | PRD-DA | A resumed run whose times start again from zero keeps the times of the run before, and avg_api and the start stay right | `tests/python/test_status_line.py`, `test_the_times_of_earlier_runs_are_kept` | pass 2026-12-15 |
 | **TST-ER** | PRD-DC, PRD-CY | A card open by hover or focus is not moved when it is renamed or changes state; once left, it glides to its new place | `tests/browser/test_pages.py`, `test_an_open_card_holds_its_place` | pass 2026-12-15 |
+| **TST-ES** | PRD-CA | A project's spec page, a checkout's page, and a file page each have the bar at the top with Home, All specs, and Dashboard | `tests/python/test_web_site.py`, a new test | not run |
+| **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py`, a new test | not run |
+| **TST-EU** | PRD-DA | The tmux session's name is a label; the cards of one tmux session share its color and another session has another | `tests/browser/test_pages.py`, `test_the_tmux_place_is_said_in_words` | not run |
+| **TST-EV** | PRD-CV | A tile opens its file in a panel over the right half; Escape, its button, or a click beside it closes it and the focus goes back; a click with Ctrl opens a window | `tests/browser/test_pages.py`, `test_each_tile_opens_the_file_on_the_disk` | not run |
 
 ## Test Execution Order
 
@@ -44,9 +48,11 @@ Every case passes. A case that fails stops the delivery of its task.
 
 | Requirement | Cases |
 |---|---|
+| PRD-CA | TST-ES, TST-ET (and TST-CA in the part live sessions) |
+| PRD-CV | TST-EV (and the cases of the part live sessions) |
 | PRD-CY | TST-EF, TST-EG, TST-EO, TST-EP, TST-ER |
 | PRD-CZ | TST-EE, TST-EP |
-| PRD-DA | TST-EH, TST-EI, TST-EJ, TST-EK, TST-EP, TST-EQ |
+| PRD-DA | TST-EH, TST-EI, TST-EJ, TST-EK, TST-EP, TST-EQ, TST-EU |
 | PRD-DB | TST-EL, TST-EP |
 | PRD-DC | TST-EM, TST-EN, TST-EO, TST-EP, TST-ER |
 
@@ -55,3 +61,5 @@ Every case passes. A case that fails stops the delivery of its task.
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-15 | Created with TST-EE to TST-ER, with the owner's answers to the spec review (ARD-CX) |
+| 0.2 | 2026-12-15 | TST-ES and TST-ET for the way back on spec pages (ARD-CY) |
+| 0.3 | 2026-12-15 | TST-EU, the tmux label, and TST-EV, the file panel |
