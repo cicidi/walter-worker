@@ -204,6 +204,22 @@ def test_install_update_uninstall_tst_p(env):
     assert "Kept the rest of" in r.stdout
 
 
+def test_opencode_config_changes_only_by_our_entry(env):
+    """DSGN-L: an update leaves the file as it is; install then uninstall gives back the same content."""
+    e = env
+    e.oc_config.parent.mkdir(parents=True)
+    original = {"theme": "x", "model": "café"}
+    e.oc_config.write_text(json.dumps(original))
+    assert run(e, "install", "--tracker-repo", "", "--cloud-llm", "off").returncode == 0
+    assert json.loads(e.oc_config.read_text()) == {**original, "plugin": [e.plugin]}
+    mine = '{"theme":"x","model":"café","plugin":["%s"]}' % e.plugin
+    e.oc_config.write_text(mine)
+    assert run(e, "update").returncode == 0
+    assert e.oc_config.read_text() == mine, "nothing to change, so not rewritten"
+    assert run(e, "uninstall").returncode == 0
+    assert json.loads(e.oc_config.read_text()) == original
+
+
 def test_personal_skills_only_on_request_and_kept_by_update(env):
     e = env
     (e.home / ".cursor").mkdir()

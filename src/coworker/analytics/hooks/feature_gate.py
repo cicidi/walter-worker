@@ -7,6 +7,11 @@ editing tools and for shell commands that commit.
 What counts is the checkout of the file, not the folder the session started in:
 sessions start in folders that hold many checkouts, and move between worktrees.
 
+Only projects the user put in the coworker catalog (~/.coworker/project.yaml) are
+checked, and the worktrees of their repos (install-and-uninstall DSGN-L). In any
+other folder the hook does nothing: installing walter-worker must not change how
+Claude Code works in a project the user never gave it.
+
 Each call let through is logged in the session's edits.jsonl. The log says which
 features the session worked on and when it last changed something; the automatic
 handoff (coworker/handoff.py) and the choice of a feature for a new worktree
@@ -80,6 +85,13 @@ def registered(path):
         return ""
     tops = [os.path.realpath(os.path.expanduser(p.strip("\"'"))) for p in paths]
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
+
+
+def catalogued(path):
+    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one."""
+    path = os.path.realpath(path)
+    root = checkout_of(path)
+    return bool(registered(path) or (root and registered(repo_of(root))))
 
 
 def exempt(path):
@@ -168,7 +180,7 @@ def main():
     if not target or exempt(target):
         return
     root = checkout_of(target) or registered(target)
-    if not root:
+    if not root or not catalogued(target):
         return
     sid = payload.get("session_id") or ""
     folder = os.path.join(SESSIONS, sid) if sid else ""

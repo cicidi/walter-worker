@@ -232,6 +232,8 @@ def test_session_start_prints_one_json_with_the_installer_and_option_messages(tm
     """TST-S on the hook output: installer message first, then the first-session message."""
     root = _plugin_copy(tmp_path, '{"status": "built", "message": "coworker was built."}')
     home = _home(tmp_path, with_coworker=True)
+    # A catalog project, so the model is told things too (DSGN-L).
+    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {home / 'project' / 'demo'}\n")
     env = {"CLAUDE_PLUGIN_OPTION_TRACKER_REPO": "me/tracker", "CLAUDE_PLUGIN_OPTION_CLOUD_LLM": "off"}
     r = _session_start(root, home, env)
     assert r.returncode == 0, r.stderr
@@ -251,6 +253,10 @@ def test_session_start_prints_one_json_with_the_installer_and_option_messages(tm
     again = json.loads(_session_start(root, home, env).stdout)
     assert "systemMessage" not in again
     assert "Session s1" in again["hookSpecificOutput"]["additionalContext"]
+
+    # Outside the catalog the model is told nothing (DSGN-L).
+    (home / ".coworker" / "project.yaml").unlink()
+    assert "additionalContext" not in json.loads(_session_start(root, home, env).stdout)["hookSpecificOutput"]
 
 
 def test_session_start_without_coworker_shows_only_the_installer_message(tmp_path):

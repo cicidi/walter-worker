@@ -293,6 +293,9 @@ def test_tst_s_first_session_message_once_and_options_mirrored(tmp_path):
     home = tmp_path / "home"
     project = home / "project" / "demo"
     project.mkdir(parents=True)
+    # A catalog project, so the model is told things too (DSGN-L).
+    (home / ".coworker").mkdir()
+    (home / ".coworker" / "project.yaml").write_text(f"projects:\n- name: demo\n  local_path: {project}\n")
     path = _coworker_on_path(tmp_path)
 
     first = _session_start(home, project, path, {TRACKER: "", CLOUD: "off"})
