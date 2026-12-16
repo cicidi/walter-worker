@@ -22,6 +22,7 @@ from coworker.options import (
     first_session_message,
     mirror_plugin_options,
     read_options,
+    set_opencode_enabled,
 )
 
 REPO = Path(__file__).resolve().parents[2]
@@ -150,6 +151,28 @@ def test_mirror_replaces_an_existing_section_in_place(tmp_path):
         "opencode": {"enabled": True}}
     assert "\n\n# OpenCode specific settings\nopencode:" in text
     assert text.count("options:") == 1
+
+
+
+def test_set_opencode_enabled_keeps_the_rest_of_the_file(tmp_path):
+    """The opencode/cursor script turns opencode on at install and off at uninstall (DSGN-G)."""
+    path = tmp_path / "coworker.yaml"
+    path.write_text("# mine\nversion: '1'\nopencode:\n  enabled: false\n  extra: 1\n"
+                    "options:\n  cloud_llm: zai\n")
+    assert set_opencode_enabled(True, path)
+    text = path.read_text()
+    assert text.startswith("# mine\n")
+    assert yaml.safe_load(text) == {"version": "1", "opencode": {"enabled": True, "extra": 1},
+                                    "options": {"cloud_llm": "zai"}}
+    assert not set_opencode_enabled(True, path)
+    assert set_opencode_enabled(False, path)
+    assert yaml.safe_load(path.read_text())["opencode"]["enabled"] is False
+
+
+def test_set_opencode_enabled_creates_the_file(tmp_path):
+    path = tmp_path / "sub" / "coworker.yaml"
+    assert set_opencode_enabled(True, path)
+    assert yaml.safe_load(path.read_text()) == {"opencode": {"enabled": True}}
 
 
 def test_mirror_writes_only_the_variables_that_are_set(tmp_path):

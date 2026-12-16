@@ -82,15 +82,16 @@ def read_options(config_path: Path | None = None) -> Options:
     return Options(**{key: _clean(key, section.get(key)) for key in DEFAULTS})
 
 
-def _with_options(text: str, section: dict) -> str:
-    """`text` with its top-level `options:` block replaced by `section`, or appended.
+def _with_options(text: str, section: dict, key: str = "options") -> str:
+    """`text` with its top-level `key:` block replaced by `section`, or appended.
 
     Works on the text so that the comments and layout of the rest of the file stay.
     """
-    block = yaml.safe_dump({"options": section}, default_flow_style=False,
+    block = yaml.safe_dump({key: section}, default_flow_style=False,
                            sort_keys=False, allow_unicode=True)
     lines = text.splitlines(keepends=True)
-    start = next((i for i, line in enumerate(lines) if re.match(r"options\s*:", line)), None)
+    start = next((i for i, line in enumerate(lines)
+                  if re.match(rf"{re.escape(key)}\s*:", line)), None)
     if start is None:
         sep = "" if not text or text.endswith("\n") else "\n"
         return text + sep + block
@@ -129,18 +130,32 @@ def mirror_plugin_options(env: Mapping[str, str], config_path: Path | None = Non
              for key, name in ENV_NAMES.items() if name in env or as_plugin}
     if not given:
         return False
-    path = config_path or config.GLOBAL_CONFIG
+    return _update_section(config_path or config.GLOBAL_CONFIG, "options", given)
+
+
+def set_opencode_enabled(enabled: bool, config_path: Path | None = None) -> bool:
+    """Set `opencode.enabled` in ~/.coworker/coworker.yaml (DSGN-G).
+
+    The opencode/cursor script turns it on at install when opencode is present and
+    off at uninstall: running that script is the user's choice. Returns whether the
+    file was written.
+    """
+    return _update_section(config_path or config.GLOBAL_CONFIG, "opencode", {"enabled": enabled})
+
+
+def _update_section(path: Path, key: str, given: dict) -> bool:
+    """Merge `given` into the top-level `key:` section of `path`, keeping the rest of the file."""
     try:
         data = _load(path)
         text = path.read_text(encoding="utf-8") if path.is_file() else ""
     except (OSError, yaml.YAMLError):
         return False  # never replace a file the user can still repair
-    old = data.get("options") if isinstance(data.get("options"), dict) else {}
+    old = data.get(key) if isinstance(data.get(key), dict) else {}
     section = {**old, **given}
     if section == old:
         return False
-    want = {**data, "options": section}
-    new = _with_options(text, section)
+    want = {**data, key: section}
+    new = _with_options(text, section, key)
     try:
         same = yaml.safe_load(new) == want
     except yaml.YAMLError:
