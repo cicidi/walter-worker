@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from coworker import handoff
+from coworker import handoff, tracker
 from coworker.redact import GONE, redact
 
 T0 = 1_780_000_000  # 2026-05-28T20:26:40Z
@@ -31,7 +31,7 @@ def box(tmp_path, monkeypatch):
     b = SimpleNamespace(root=root, home=tmp_path, comments=[], prs={}, posted=[], offline=False, visibility="PRIVATE",
                         issues=[{"number": 7, "title": "[map] pay", "labels": [{"name": "wayfinder:map"}]}], asked=[])
 
-    def gh(*args, timeout=20, stdin=None):
+    def gh(*args, timeout=20, stdin=None, cwd=None):
         if b.offline:
             raise RuntimeError("no network")
         if args[:2] == ("issue", "list"):
@@ -52,8 +52,9 @@ def box(tmp_path, monkeypatch):
         return "posted"
 
     monkeypatch.setattr(handoff, "_gh", gh)
+    monkeypatch.setattr(tracker, "_gh", gh)
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
-    monkeypatch.setattr(handoff, "_unfinished", lambda root: "无")
+    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
 
     def edited(session="s1", feature="pay", ts=T0, said="please add the refund"):
         folder = tmp_path / ".coworker/analytics/sessions" / session
@@ -115,10 +116,10 @@ def test_the_recorded_issue_wins_and_two_candidates_are_none(box, monkeypatch):
     assert handoff.main_issue("pay", str(box.root)) == ("me/tracker", "9")
 
 
-@pytest.mark.parametrize("line", ["tracker: github", "tracker: local", "tracker: jira"])
-def test_only_a_named_github_repo_is_a_tracker(box, line):
+@pytest.mark.parametrize("line", ["tracker: local", "tracker: jira"])
+def test_a_tracker_line_that_is_not_github_opens_no_issue(box, line):
     (box.root / "CLAUDE.local.md").write_text(line + "\n")
-    assert handoff.tracker_repo(str(box.root)) == ""
+    assert handoff.main_issue("pay", str(box.root)) is None
 
 
 def test_auto_writes_one_handoff_with_no_secret_in_it_or_in_the_question(box):

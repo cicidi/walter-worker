@@ -1,0 +1,189 @@
+"""Where tracker items go (DSGN-E).
+
+The order, first match wins:
+
+1. a `tracker:` line in the project's CLAUDE.local.md, then in ~/.claude/CLAUDE.md
+   (the owner's existing machines name their tracker there);
+2. the `tracker_repo` option, when the repository is private and `gh` is logged in;
+3. otherwise the local folder ~/.coworker/tracker/<feature>/ (map.md and
+   issues/NN-<slug>.md), with a message for the user when the option was refused.
+
+Every GitHub item a machine creates carries its `host:<name>` label (coworker.machine).
+`coworker tracker resolve` prints the decision as JSON for the skills.
+"""
+
+from __future__ import annotations
+
+import fcntl
+import json
+import re
+import subprocess
+import time
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+from .config import FEATURE_NAME_RE
+from .machine import host_label
+from .options import read_options
+
+LINE = re.compile(r"(?m)^tracker:\s*(\S+)\s*$")
+REPO = re.compile(r"^[\w.-]+/[\w.-]+$")
+VISIBILITY_TTL = 24 * 3600
+GH_TIMEOUT = 5
+CONFIGURE = "/plugin configure walter-worker@walter-worker"
+
+
+@dataclass(frozen=True)
+class Tracker:
+    kind: str        # github, jira or local
+    repo: str        # owner/repo for github, else ""
+    path: str        # the local tracker root, ~/.coworker/tracker
+    host_label: str  # host:<machine name>
+    source: str      # project, global-claude-md, option or default
+    message: str     # for the user, or ""
+
+
+def root() -> Path:
+    return Path.home() / ".coworker" / "tracker"
+
+
+def _gh(*args: str, timeout: float = GH_TIMEOUT, cwd: str | None = None) -> str:
+    r = subprocess.run(["gh", *args], capture_output=True, text=True, timeout=timeout, cwd=cwd)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip()[:300] or "gh failed")
+    return r.stdout
+
+
+def _line(checkout: str) -> tuple[str, str] | None:
+    """(source, value) of the first `tracker:` line, or None."""
+    for source, path in (("project", Path(checkout) / "CLAUDE.local.md"),
+                         ("global-claude-md", Path.home() / ".claude" / "CLAUDE.md")):
+        try:
+            found = LINE.search(path.read_text(encoding="utf-8"))
+        except OSError:
+            continue
+        if found:
+            return source, found[1]
+    return None
+
+
+def _own_repo(checkout: str) -> str:
+    """owner/repo of the checkout on GitHub, or "" when it is not known."""
+    try:
+        return _gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner", cwd=checkout).strip()
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        return ""
+
+
+def logged_in() -> bool:
+    """Whether gh has a token for github.com. Reads the stored token only: no network."""
+    try:
+        _gh("auth", "token", "--hostname", "github.com")
+        return True
+    except (OSError, RuntimeError, subprocess.TimeoutExpired):
+        return False
+
+
+def _visibility_cache() -> Path:
+    return Path.home() / ".coworker" / "tracker-visibility.json"
+
+
+def visibility(repo: str, now: float | None = None) -> str:
+    """PRIVATE, PUBLIC or INTERNAL; "" when it cannot be read.
+
+    A private result is kept for a day, so a session start does not always wait on the
+    network. Any other result is asked again next time, so a repository made private
+    is used at once.
+    """
+    now = time.time() if now is None else now
+    path = _visibility_cache()
+    try:
+        cache = json.loads(path.read_text(encoding="utf-8"))
+        cache = cache if isinstance(cache, dict) else {}
+    except (OSError, ValueError):
+        cache = {}
+    kept = cache.get(repo)
+    if isinstance(kept, dict) and isinstance(kept.get("at"), (int, float)) and 0 <= now - kept["at"] < VISIBILITY_TTL:
+        return str(kept.get("visibility") or "")
+    try:
+        seen = str(json.loads(_gh("repo", "view", repo, "--json", "visibility"))["visibility"]).upper()
+    except (OSError, RuntimeError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
+        return ""
+    if seen == "PRIVATE":
+        cache[repo] = {"visibility": seen, "at": now}
+    else:
+        cache.pop(repo, None)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(cache), encoding="utf-8")
+    except OSError:
+        pass
+    return seen
+
+
+def _from_line(value: str, checkout: str) -> tuple[str, str, str]:
+    """(kind, repo, message) for the value of a `tracker:` line."""
+    if value == "github":
+        return "github", _own_repo(checkout), ""
+    if value.startswith("github:") and REPO.match(value[len("github:"):]):
+        return "github", value[len("github:"):], ""
+    if value in ("jira", "local"):
+        return value, "", ""
+    return "local", "", (f"The line 'tracker: {value}' names no tracker walter-worker knows (github, "
+                         f"github:<owner>/<repo>, jira, local); tracker items stay in {root()}.")
+
+
+def resolve(checkout: str) -> Tracker:
+    """Where the tracker items of the checkout go. Makes no gh call when the answer is local by default."""
+    label, path = host_label(), str(root())
+    found = _line(checkout)
+    if found:
+        kind, repo, message = _from_line(found[1], checkout)
+        return Tracker(kind, repo, path, label, found[0], message)
+    repo = read_options(Path.home() / ".coworker" / "coworker.yaml").tracker_repo
+    if not repo:
+        return Tracker("local", "", path, label, "default", "")
+
+    def local(message: str) -> Tracker:
+        return Tracker("local", "", path, label, "option", message)
+
+    if not REPO.match(repo):
+        return local(f"The tracker_repo option '{repo}' is not owner/repo, so tracker items stay in {path}. "
+                     f"Fix it with {CONFIGURE}.")
+    if not logged_in():
+        return local(f"gh is not logged in, so tracker items stay in {path} for this session, not in {repo}. "
+                     "Run gh auth login to use the repository.")
+    seen = visibility(repo)
+    if seen != "PRIVATE":
+        why = f"is {seen.lower()}" if seen else "has a visibility that could not be read"
+        return local(f"The tracker repository {repo} {why}. Only a private repository is used, so tracker items "
+                     f"stay in {path}. Make it private, or name a private one with {CONFIGURE}.")
+    return Tracker("github", repo, path, label, "option", "")
+
+
+# ── the local folder ────────────────────────────────────────────────────────
+
+
+def feature_dir(feature: str) -> Path:
+    if not FEATURE_NAME_RE.match(feature):
+        raise ValueError(f"not a feature name: {feature!r}")
+    return root() / feature
+
+
+def map_path(feature: str) -> Path:
+    return feature_dir(feature) / "map.md"
+
+
+def append_handoff(feature: str, text: str, now: float | None = None) -> Path:
+    """Append a handoff block to the feature's map.md, as a comment on the map issue would be."""
+    path = map_path(feature)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    written = datetime.fromtimestamp(time.time() if now is None else now, timezone.utc)
+    with open(path, "a", encoding="utf-8") as f:
+        # Two sessions can close at the same time.
+        fcntl.flock(f, fcntl.LOCK_EX)
+        if f.seek(0, 2) == 0:
+            f.write(f"# {feature}\n")
+        f.write(f"\n{text.rstrip()}\n<!-- written:{written.strftime('%Y-%m-%dT%H:%M:%SZ')} -->\n")
+    return path
