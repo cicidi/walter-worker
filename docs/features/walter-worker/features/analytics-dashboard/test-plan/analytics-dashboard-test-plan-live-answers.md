@@ -1,0 +1,54 @@
+---
+feature: analytics-dashboard
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-16
+---
+
+# Analytics Dashboard — Test Plan: live answers
+
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests the [design part on live answers](../design/analytics-dashboard-design-live-answers.md) and the [PRD part](../prd/analytics-dashboard-prd-live-answers.md).
+
+**Identifiers go on from the part on live cards,** which ends at TST-EV.
+
+## Test Cases
+
+| ID | Covers | What is checked | How it runs | Result |
+|---|---|---|---|---|
+| **TST-EW** | PRD-DD, PRD-DE | Screens copied from Claude Code 2.1.348 give the question, the numbered answers, and the recommended one, for a choice dialog of one and of two questions and for a permission prompt, whose command is left out; a screen with no dialog gives none | `tests/python/test_live_answers.py`, new | not run |
+| **TST-EX** | PRD-DG | The live states give `can_send` only to a request from a loopback address, to a loopback name, with no proxy header | `tests/python/test_live_answers.py`, new | not run |
+| **TST-EY** | PRD-DI | "Reply with A or B", "Pick one", "回复 A 或 B", and "选 A 还是 B" count as waiting; a plain statement does not | `tests/analytics/test_hooks.py`, new cases | not run |
+| **TST-EZ** | PRD-DE | Lettered and numbered answers, and table rows, are read from a reply, with "(Recommended)", "推荐", "建议选 B", and "I recommend B" marking the recommended one | `tests/python/test_live_answers.py`, new | not run |
+| **TST-FA** | PRD-DG, PRD-DH, PRD-DJ | The answer route refuses without the header (403), from another machine (403), to a moved-on question (409), and an over-long text (422); it sends the right keys for each kind; its log holds no text | `tests/python/test_live_answers.py`, new, with a stand-in for tmux | not run |
+| **TST-FB** | PRD-DF | In a pane of a throwaway tmux server that runs a stand-in dialog, a number answers it, and pasted text with quotes, `$( )`, and a new line arrives whole and runs nothing | `tests/python/test_live_answers.py`, new, skipped without tmux | not run |
+| **TST-FC** | PRD-DF, PRD-DG | The card shows the box with the recommended answer marked; a click sends and shows "sent"; a refused answer says why; another machine sees no buttons | `tests/browser/test_pages.py`, new | not run |
+| **TST-FD** | PRD-DD | The box stays open on a folded card and goes when the session moves on | `tests/browser/test_pages.py`, new | not run |
+| **TST-FE** | PRD-DD to PRD-DJ | On port 8099, a throwaway Claude session in tmux is answered from its card by a choice, a permission, a text question, and free text with a new line; from another address no button shows | By hand with Playwright, screenshots kept with the pull request | not run |
+
+## Test Execution Order
+
+The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FE runs last, after the change is deployed to port 8099.
+
+## Expected Pass Threshold
+
+Every case passes. A case that fails stops the delivery of its task.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-DD | TST-EW, TST-FD, TST-FE |
+| PRD-DE | TST-EW, TST-EZ, TST-FE |
+| PRD-DF | TST-FB, TST-FC, TST-FE |
+| PRD-DG | TST-EX, TST-FA, TST-FC, TST-FE |
+| PRD-DH | TST-FA, TST-FE |
+| PRD-DI | TST-EY, TST-FE |
+| PRD-DJ | TST-FA, TST-FB, TST-FE |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-16 | Created with TST-EW to TST-FE |

@@ -1,0 +1,48 @@
+---
+feature: analytics-dashboard
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-16
+---
+
+# Analytics Dashboard — Decision History, part 05 (live answers)
+
+This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-16 about answering a waiting session from the Live page. The behavior is in the [design part on live answers](../design/analytics-dashboard-design-live-answers.md). Choices the AI made and the owner has not confirmed are open questions in the [entry design](../design/analytics-dashboard-design.md#open-questions).
+
+**Identifiers go on from part 04,** which ends at ARD-DA.
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-DD | 2026-12-16 | An answer is taken only from a browser on the machine the sessions run on, checked on each request of the one port; other machines see the question without a way to send. |
+| ARD-DC | 2026-12-16 | The answers of a text question are read from the text of the reply, on this machine, with no model. |
+| ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
+
+## Evidence Appendix
+
+### ARD-DD
+
+The owner first chose "logged in, with the page's header" and then, the same day, said that answering is for this machine only, and asked whether the server can tell that a request comes from this machine or proposed a second port for it. The server can tell, from the address the request came from and the name it was sent to, so one port does it (DSGN-DI). PR #80 of 2026-12-13 used the same checks.
+
+Rejected: any logged-in browser with the page's header; a second dashboard that listens only on this machine, because it is one more service to run and gives the same protection; port 5432, which PostgreSQL already uses here. Evidence: the owner's answers of 2026-12-16 in session 6aa508bf; `ss -ltn` showed `127.0.0.1:5432` in use.
+
+### ARD-DC
+
+For a reply that ends with a question, the answers and the recommended one are taken from the reply's own text: numbered or lettered lines, and words such as "recommend" or "推荐". When none are found the card offers only free text.
+
+Rejected: asking a model to find the answers, which costs money and sends the text off the machine; making every Claude session write a fixed block of answers, which needs every session to follow it. Evidence: the owner's answer of 2026-12-16 in session 6aa508bf.
+
+### ARD-DB
+
+The owner wants a waiting card to say what it waits for, offer the answers and a recommendation, and send the answer the owner clicks back to the session, for all four ways of waiting: choice dialogs, text questions, permission prompts, and a box of free text. On 2026-12-13 the owner had removed the answer buttons of PR #80 (ARD-CB), because seeing the answers was enough and no request of the dashboard should act on a session; this decision turns that round, with the limits of ARD-DD. The keys that answer each kind were measured first (DSGN-DE).
+
+Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's message and answers of 2026-12-16 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#76; PRs #80 and #81.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-16 | Created with ARD-DB to ARD-DD |
