@@ -105,8 +105,13 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 |---|---|
 | Skill | An instruction file (`SKILL.md`, plus files beside it) an AI coding tool loads when a task matches its description |
 | Command | A Claude Code slash command: one markdown file under `.claude/commands/` |
-| Hook | A command Claude Code runs on an event, registered in `~/.claude/settings.json` |
+| Hook | A command Claude Code runs on an event, registered in `~/.claude/settings.json` or shipped in a plugin's `hooks/hooks.json` |
 | MCP | Model Context Protocol, the way AI tools connect to external tool servers |
+| Harness | The `coworker` tool together with the hooks that call it |
+| Plugin | A package Claude Code installs, updates and removes by itself: skills, hooks and files |
+| Marketplace | A catalog file, `.claude-plugin/marketplace.json`, that lists the plugins a repository offers |
+| uv | A Python package and tool installer; it can also download the Python version a tool needs |
+| LaunchAgent | A macOS per-user background service, the counterpart of a systemd user unit on Linux |
 | Feature | A named piece of work that may span projects, recorded under `~/.coworker/features/` |
 | `CLAUDE.local.md` | A personal, uncommitted instruction file Claude Code reads at the start of every session |
 | Manifest | `~/.coworker/install-manifest.json`, the installer's record of what it wrote |

@@ -9,6 +9,8 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — PRD
 
+> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../../../install-and-uninstall/prd/install-and-uninstall-prd.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
+
 ## Overview
 
 walter-worker ships three shell scripts that put it onto a developer's machine and take it off again: `setup/install.sh`, `setup/update.sh`, and `setup/uninstall.sh`. Installing means four things. It deploys skills (instruction files an AI coding tool loads on demand) into Claude Code, Cursor, and OpenCode. It registers hooks (commands Claude Code runs on events such as "the user sent a prompt") in `~/.claude/settings.json`. It creates a global `CLAUDE.md` when none exists. It records what it wrote in an install manifest, a JSON file at `~/.coworker/install-manifest.json` that lets a later run undo exactly that work and nothing else.

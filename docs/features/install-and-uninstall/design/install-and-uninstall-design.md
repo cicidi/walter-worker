@@ -1,0 +1,275 @@
+---
+feature: install-and-uninstall
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-15
+---
+
+# Install and Uninstall — Design
+
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds [setup-deploy](../../walter-worker/features/setup-deploy/design/setup-deploy-design.md) (ARD-P).
+
+## Problem Statement
+
+Installing walter-worker today means cloning the repository, installing the Python package and running a 1,079-line bash script. The script merges hooks into `~/.claude/settings.json`, copies skills into folders for three tools, writes `~/.claude/CLAUDE.md`, and records everything in a manifest so that a 284-line uninstall script can remove it again. Every one of those steps has had bugs. The owner now wants walter-worker on several Linux and macOS machines, with each machine's data staying on that machine.
+
+The research for this feature also found three problems in today's code. Session text goes to DeepSeek and Gemini when Haiku fails and their keys are set. The `[memory]` dependencies are incomplete, so memory breaks on a new machine. The hooks call the system `python3`, which is 3.9 on macOS, and one hook file uses syntax that 3.9 rejects.
+
+## Solution
+
+Claude Code gets walter-worker as Claude Code plugins from one marketplace in the walter-worker repository (ARD-A, ARD-H). Claude Code installs, updates and removes a plugin's hooks and skills by itself, so the bash installer and its manifest are no longer needed. opencode and cursor get one small standalone script (ARD-C). Both put exactly one `coworker` tool at `~/.coworker/bin/` (ARD-D). Two plugin options decide the only places data may go besides Anthropic: `tracker_repo` and `cloud_llm` (ARD-E, ARD-G). Uninstalling removes software and keeps `~/.coworker/`; `coworker purge` removes the data when the user asks (ARD-M).
+
+## User Stories
+
+The stories are in the [PRD](../prd/install-and-uninstall-prd.md#user-stories).
+
+## Implementation Decisions
+
+The decisions are ARD-A to ARD-T in the [decision history](../decision-history/install-and-uninstall-decision-history.md). The clauses below state how each one behaves.
+
+## Design
+
+### DSGN-A Marketplace and plugins
+
+The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists three plugins (ARD-H, ARD-J, PRD-A, PRD-M):
+
+| Plugin | Source | Skill folders | Installed |
+|---|---|---|---|
+| `walter-worker` | the walter-worker repository root | `skills/` | by the user |
+| `the-super-lab` | the the-super-lab repository root | `skills/` and `import-skills/` | automatically, as a dependency of `walter-worker` |
+| `the-super-lab-personal` | the the-super-lab repository root | `personal-skills/` | only when the user installs it |
+
+The `walter-worker` plugin also holds the hooks, the option schema and the session-start program (DSGN-B). No plugin declares a `version`, so each commit on `master` is a new plugin version (ARD-I). Skills are called with the plugin name as a prefix, for example `/the-super-lab:spec-write`. Claude Code copies only the plugin's own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through `${CLAUDE_PLUGIN_ROOT}` instead (review finding R1).
+
+### DSGN-B One coworker per machine
+
+**Layout.** Everything walter-worker installs lives under `~/.coworker/`, so that purge can remove all of it:
+
+| Path | Holds |
+|---|---|
+| `~/.coworker/tools/<build>/` | one built environment of `coworker`, named by its build key |
+| `~/.coworker/bin/coworker`, `~/.coworker/bin/python` | links to the program and the Python of the current build |
+| `~/.coworker/python/`, `~/.coworker/cache/uv/` | the Python that uv downloads and uv's download cache (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`) |
+| `~/.coworker/build.json` | the current build key, the source it was built from, and the walter-worker commit when known |
+| `~/.local/bin/coworker` | a link to `~/.coworker/bin/coworker`, so terminals, cron and opencode find it (ARD-R) |
+
+**Build key.** The build key is a hash of `pyproject.toml` and the `src/` tree. A commit that changes only documents or tests does not cause a rebuild.
+
+**Who installs it.** One installer program in the walter-worker repository does every build. The `walter-worker` plugin runs it at session start, and the opencode/cursor script runs it on `install` and `update`. It installs when `~/.coworker/bin/coworker` is missing and rebuilds when the build key differs, with these rules:
+
+- It takes a file lock (`~/.coworker/install.lock`) and checks the build key again after taking it, so two sessions that start together build once.
+- It builds into a new `tools/<build>/` folder and switches the links only after the build succeeds; on failure the old build keeps working, and nothing is written to `build.json`.
+- It keeps the previous build until the next successful build, so running hooks and the dashboard never lose their files.
+- The plugin side runs only when a session starts fresh (the `startup` case of SessionStart), not on resume, clear or compact. It builds from the plugin version Claude Code currently has installed, read from `~/.claude/plugins/installed_plugins.json`, and not from the session's own copy. An old session therefore cannot put an old build back.
+- The script side rebuilds on `update` only when the fetched commit is newer than the one in `build.json` (`git merge-base --is-ancestor`).
+- A development install, made with `coworker self-install --editable <checkout>`, is marked in `build.json`; the plugin then never rebuilds over it (review finding R16).
+
+**How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement.
+
+**First install time.** A first build took 2.5 s to 12 s and a rebuild 0.7 s on Linux; the check before a build takes under 1 ms ([CLI research](../raw/research/cli-with-plugin.md)). The session-start program does the build first and then the rest of its work, so other hooks do not run against a half-built tool.
+
+**Without uv.** uv is a prerequisite (ARD-T). The installer looks for it on the PATH and in `~/.local/bin`, `~/.cargo/bin` and `/opt/homebrew/bin`; with none found, it shows the one-line install command and the hooks do nothing else.
+
+**Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5).
+
+**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it (ARD-R).
+
+### DSGN-C Options and messages
+
+The `walter-worker` plugin declares two options in `plugin.json` under `userConfig`, the plugin's list of user settings ([plugin research](../raw/research/plugin-capabilities.md) §2):
+
+| Option | Type | Default | Meaning |
+|---|---|---|---|
+| `tracker_repo` | text, optional | empty | `owner/repo` of the user's private GitHub tracker (DSGN-E) |
+| `cloud_llm` | one of `off`, `deepseek`, `gemini`, `zai` | `off` | which cloud model may be used when Haiku is not available (DSGN-D) |
+
+Claude Code passes option values only to hooks, as environment variables named `CLAUDE_PLUGIN_OPTION_<KEY>`. At every session start the hook writes both values into the `options:` section of `~/.coworker/coworker.yaml`. Every other part of walter-worker, including commands typed in a terminal, the dashboard, scheduled jobs and the scripts in `scripts/`, reads only that file. On a machine without Claude Code, the opencode/cursor script asks for the two values at install and writes the same section. A missing value counts as `off` and empty.
+
+**First-session message (ARD-Q, PRD-P).** The first time the plugin's session start runs on a machine, it shows the user one message, through the hook's `systemMessage` field (text shown to the user rather than to the model). The message names both options and the command `/plugin configure walter-worker@walter-worker`. It says that the tracker repository must be private and that without one the tracker stays in a local folder. It also says that turning `cloud_llm` on sends session content to DeepSeek or Gemini whenever Haiku is unavailable. A marker file in `~/.coworker/` keeps it from showing again. Every other message meant for the user (missing uv, old install, public repository, Qdrant steps) uses `systemMessage` too, because plain hook output goes to the model and is not shown.
+
+### DSGN-D Where data may go
+
+After this feature, each outbound path found by the [outbound research](../raw/research/outbound-data-paths.md) behaves as follows:
+
+| Path | Today (`44112ad`) | After |
+|---|---|---|
+| Memory extraction at session end (`src/coworker/memory/capture.py:299`) | Haiku, then DeepSeek, then Gemini when their keys are set | Haiku; the model named in `cloud_llm` only when it is not `off` |
+| mem0's own model setting (`src/coworker/memory/mem0_client.py:50-52`) | DeepSeek by default | the same rule; when no model is allowed, mem0 is run without its model step |
+| Session summary at session end (`src/coworker/analytics/outcome.py:219`) | Haiku, then DeepSeek | the same rule |
+| Handoff summary at session start and end (`src/coworker/handoff.py`) | model chain, then posted to the tracker | the same model rule; posted only to the tracker DSGN-E allows |
+| Dashboard summary button, `knowledge` commands and skill, `memory train` | model chain | the same rule |
+| `autoworker` and `memory validate` (`src/coworker/autoworker/engine.py:48`, `src/coworker/memory/validate.py:30`) | `claude -p` with the full environment, which a proxy setting can route to another provider | the variables that route `claude` elsewhere are removed, as `llm.py:261-265` already does |
+| `scripts/decision_extractor.py`, `scripts/gap_filler.py` | DeepSeek directly | Haiku by default; DeepSeek only when `cloud_llm` is `deepseek` |
+| `scripts/polish-loop-driver.sh` | the repository to Z.ai's GLM model through opencode | stops with a message unless `cloud_llm` is `zai`; the user sets up the Z.ai key in opencode (ARD-U) |
+| Embedding model download (fastembed) | to `/tmp/fastembed_cache`, again after every reboot | once, to `~/.coworker/models/`; no user data is sent |
+
+**When Haiku fails** and `cloud_llm` is `off` (ARD-F): the job is written to `~/.coworker/llm-queue/` and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait.
+
+**Without the `claude` command** (an opencode-only machine): Haiku is never available. When `cloud_llm` is `off`, model features are switched off rather than queued, and the opencode script's install message says so (review finding R14).
+
+### DSGN-E Tracker
+
+Where tracker items go is decided in this order (ARD-G, PRD-I):
+
+| Condition | Where items go |
+|---|---|
+| The project's `CLAUDE.local.md` has its own `tracker:` line | where that line says, as today |
+| `tracker_repo` is set, the repository is private, and `gh` is logged in | GitHub issues in that repository |
+| `tracker_repo` is set but the repository is public, or its visibility cannot be read | the local folder; the user is told that a public repository is refused |
+| `tracker_repo` is set but `gh` is not logged in | the local folder for this session; the user is told, and the items stay local |
+| `tracker_repo` is empty | the local folder |
+
+**GitHub.** Every item a machine creates carries the label `host:<machine name>`, created when missing, and queries filter by both `feature:<f>` and that label. Each machine therefore has its own main issue for a feature. The visibility check result is kept in `~/.coworker/` for a day, so a session start does not always wait on the network.
+
+**Machine name.** It is stored in `~/.coworker/machine.yaml` with a random machine id. The name defaults to `scutil --get LocalHostName` on macOS and to the hostname on Linux, and the user may change it. A stored name stays the same when the network changes the Mac's hostname (review finding R20).
+
+**Local folder.** `~/.coworker/tracker/<feature>/` holds `map.md` (the feature's planning map) and one `issues/NN-<slug>.md` file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository's `.scratch/` folder to this one place; the-super-lab's wayfinder and spec-ticket change to match (IMPL-J).
+
+### DSGN-F CLAUDE.md files
+
+walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). coworker writes only marked blocks in a project's `CLAUDE.local.md`, such as `<!-- FEATURE:<name> START -->`, and may create that file when it is missing. Two things change from today:
+
+- The STATIC block that `coworker project sync` writes into the project `CLAUDE.md` (`src/coworker/adapters/claude.py:366-378`) moves into `CLAUDE.local.md`.
+- `coworker init` stops writing `CLAUDE.md` (`src/coworker/cli.py:268-281`).
+
+The global rules template stays in the repository as a reference file that a user may copy by hand; `coworker upgrade` no longer merges it.
+
+### DSGN-G Install, update, uninstall, purge and services
+
+**Claude Code** (ARD-B, ARD-S):
+
+| Action | The one step | What happens |
+|---|---|---|
+| Install | `claude plugin install walter-worker --marketplace cicidi/walter-worker`, or `/plugin install` in a session | `walter-worker` and `the-super-lab` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
+| Update | none with automatic updates on, otherwise `claude plugin update walter-worker@walter-worker` | the next fresh session rebuilds `coworker` when its build key changed and restarts the dashboard service |
+| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, the `the-super-lab` dependency and the plugin's data folder; `~/.coworker/` stays |
+
+Automatic updates are off by default for third-party marketplaces and are turned on in `/plugin` under Marketplaces ([plugin research](../raw/research/plugin-capabilities.md) §4).
+
+**opencode and cursor** (ARD-C): one script with `install`, `update` and `uninstall`.
+
+- **Install** clones walter-worker and the-super-lab from `master` into `~/.coworker/src/`, runs the installer (DSGN-B), asks for the two options when there is no Claude Code plugin (DSGN-C), links the walter-worker skills and the the-super-lab `skills/` and `import-skills/` into `~/.config/opencode/skills/` and `~/.cursor/skills/` (personal skills only on request), and registers the analytics plugin in opencode's `config.json` (today's logic: `setup/install.sh:763-786`). Running the script is itself the user's choice, so the old `opencode.enabled` switch is dropped.
+- **Update** pulls both clones, runs the installer, and refreshes the links.
+- **Uninstall** removes the links, the `config.json` entry and `~/.coworker/src/`, and leaves the rest of `~/.coworker/`.
+
+**Services** (ARD-S): `coworker service install`, `restart` and `remove` manage the dashboard and the scheduled `coworker check`. On Linux they are a systemd user unit and a systemd timer; on macOS they are LaunchAgents. Both run `~/.coworker/bin/coworker`. A rebuild restarts the dashboard.
+
+**Purge** (ARD-M, PRD-G): `coworker purge` refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of `~/.coworker/` (including the tool, the local tracker, backups, `.env` with any API keys, and the Qdrant data), the `~/.local/bin/coworker` link, the services, and the walter-worker blocks in the `CLAUDE.local.md` of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted `.env` unasked is why `.env` is never touched outside a confirmed purge (ARD-P).
+
+**Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the three plugins.
+
+### DSGN-H Moving from the old install
+
+At session start the `walter-worker` plugin treats a machine as having the old install when `~/.coworker/install-manifest.json` exists, or when `~/.claude/settings.json` still has a hook whose command contains `/.coworker/analytics/hooks/` or starts with `coworker ` (ARD-L, PRD-N). While that is true, the plugin's hooks do nothing except show one message that gives:
+
+- the full path of the old uninstall script, `${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh`, and a warning not to use its `--restore-pristine` option, which would put back a `settings.json` without the plugin;
+- the instruction to delete an old real file at `~/.local/bin/coworker` (DSGN-B);
+- the instruction to run `coworker service install` to replace hand-made dashboard units and cron lines.
+
+`setup/uninstall.sh` stays one more release. It is changed to remove old hooks by their command pattern when the manifest is missing or has no schema version, instead of telling the user to run `install.sh`, which no longer exists. `coworker check` learns to find the plugin's hooks through `installed_plugins.json` (`src/coworker/cli_check.py:34,85`). The status-line helper moves from `~/.coworker/analytics/hooks/status_line.py` to a `coworker statusline` command, and the message tells the user to update their status-line setting. The `walter-worker-upgrade` skill is removed; plugin updates replace it. After the move, `setup/install.sh` and `setup/update.sh` are deleted.
+
+### DSGN-I macOS
+
+From the [macOS research](../raw/research/macos-gaps.md), which was not yet run on a Mac:
+
+| Gap | Handling |
+|---|---|
+| macOS ships Python 3.9; the package needs 3.11 or later (`pyproject.toml:10`) | uv installs a suitable Python into `~/.coworker/python/` (DSGN-B) |
+| Hooks call the system `python3`; `src/coworker/analytics/hooks/on-correction.py:43` uses syntax 3.9 rejects | every hook uses `~/.coworker/bin/python` (DSGN-B) |
+| The dashboard is kept running only by a systemd unit | `coworker service` uses a LaunchAgent on macOS (DSGN-G) |
+| Qdrant has no macOS service and listens on all interfaces by default | optional, by hand; the steps set `QDRANT__SERVICE__HOST=127.0.0.1` and keep its data under `~/.coworker/` (PRD-O) |
+| macOS has no `setsid` command, which the session-end hook uses to keep its work running after the hook returns | QUES-A |
+| Queries match home folders with `/home/%`, so macOS paths under `/Users` are labelled wrongly | the query uses the user's real home folder |
+
+### DSGN-J Ownership of sub-problems
+
+| 子问题 | 归属 | 依据 |
+|---|---|---|
+| Plugin capabilities and one-step commands | AI 查 | [plugin research](../raw/research/plugin-capabilities.md) |
+| Where `coworker` lives | AI 查完人决定 | ARD-D |
+| Where data may go and the cloud switch | AI 查完人决定 | ARD-E, ARD-F, ARD-Q |
+| Tracker layout and privacy | 人决定 | ARD-G |
+| Plugins, names and versions | 人决定 | ARD-H, ARD-I, ARD-J |
+| CLAUDE.md handling | 人决定 | ARD-K |
+| Migration and uninstall levels | 人决定 | ARD-L, ARD-M |
+| Build safety, PATH, services, uv | AI 查 | ARD-R, ARD-S, ARD-T, review report |
+| macOS gaps | AI 查 | [macOS research](../raw/research/macos-gaps.md) |
+| Z.ai in the polish-loop script (blind spot) | 人决定 | ARD-U |
+
+### DSGN-K Requirement coverage
+
+| Requirement | Met by |
+|---|---|
+| PRD-A same harness and skills everywhere | DSGN-A, DSGN-B, DSGN-I |
+| PRD-B data belongs to one machine | DSGN-B, DSGN-E (everything under `~/.coworker/`, nothing synced) |
+| PRD-C data never leaves the machine | DSGN-D, DSGN-E |
+| PRD-D, PRD-E, PRD-F one step to install, update, uninstall | DSGN-G |
+| PRD-G purge only on request | DSGN-G |
+| PRD-H Haiku by default, cloud only when switched on | DSGN-C, DSGN-D |
+| PRD-I configurable private tracker | DSGN-C, DSGN-E |
+| PRD-J one `coworker` | DSGN-B |
+| PRD-K opencode and cursor | DSGN-G, DSGN-D (machines without `claude`) |
+| PRD-L no `CLAUDE.md` writes | DSGN-F |
+| PRD-M personal skills opt-in | DSGN-A |
+| PRD-N move from the old install | DSGN-H |
+| PRD-O optional Qdrant by hand | DSGN-I |
+| PRD-P first-session message | DSGN-C |
+
+## Testing Decisions
+
+The cases are in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). They cover every requirement (its Traceability table) and these risks in particular: two sessions starting at once, a rebuild that fails offline, an old session after an update, the old install detected without a manifest, purge refused while plugins are installed, and a forced Haiku failure with API keys present. macOS is tested on Apple Silicon and Intel.
+
+## Out of Scope
+
+See the [PRD](../prd/install-and-uninstall-prd.md#out-of-scope).
+
+## Further Notes
+
+The research behind this design is in `raw/research/` of this feature: [plugin capabilities](../raw/research/plugin-capabilities.md), [coworker with a plugin](../raw/research/cli-with-plugin.md), [outbound data paths](../raw/research/outbound-data-paths.md), [macOS gaps](../raw/research/macos-gaps.md). The review that shaped version 0.2 is `raw/review/2026-12-15-spec-review-install-and-uninstall.md`.
+
+## Alternatives Considered
+
+The rejected options are recorded per decision in the decision history's Evidence Appendix. The main ones: keeping the bash installer (ARD-A), the plugin's own data folder for `coworker` (ARD-D), a warning instead of a refusal for public trackers (ARD-G), and injecting the rules template at session start (ARD-K).
+
+## Drawbacks
+
+- Skill names get longer because of the plugin prefix (ARD-J).
+- Uninstalling the plugins leaves the `coworker` tool, its Python and its cache, several hundred MB, until the user purges.
+- A machine with both Claude Code and opencode takes one step per tool.
+- The first fresh session after an update that changed the code waits for the rebuild, up to about 12 s.
+- New machines get no global rules unless the user copies the template.
+- Items written to the local folder while `gh` was logged out stay local and are not moved to GitHub later.
+- Claude Code keeps each old plugin version in its cache for 14 days.
+
+## Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| A `master` commit breaks every machine at the next update (ARD-I) | CI on Linux and macOS before merge; users without automatic updates can wait |
+| Two sessions build at once, or a build fails offline | file lock, build into a new folder, switch only on success (DSGN-B) |
+| An old session puts back an old build | build only on a fresh start and from the installed plugin version (DSGN-B) |
+| Handoffs from a work machine and a personal one share one repository (ARD-G) | each machine's items carry its own label; public repositories are refused |
+| A user installs `the-super-lab-personal` on a work machine | it is a separate, named install, never a dependency |
+| A purge runs while a plugin still rebuilds `coworker` | purge refuses until the plugins and the script are uninstalled (DSGN-G) |
+
+## Open Questions
+
+| ID | Question | Answer so far | Owner | Blocking |
+|---|---|---|---|---|
+| QUES-A | On macOS, without `setsid`, does Claude Code stop the session-end work when it cancels the hook? | UNKNOWN; the research proposes starting it with Python `os.setsid()`, or marking the hook as asynchronous | agent | no |
+| QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Proposal: a new ARD in memory-platform that points to this feature's ARD-E | cicidi | no |
+| QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
+| QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
+
+## Reversibility
+
+Each step can be undone. A user can uninstall the plugins and go back to the old install by checking out a commit before this feature and running the old `install.sh`; `~/.coworker/` is kept throughout, so no data is lost. The marketplace can be removed with `claude plugin marketplace remove walter-worker`. A purge cannot be undone, which is why it lists what it will delete and waits for confirmation.
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
+| 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
