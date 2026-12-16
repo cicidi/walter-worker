@@ -75,7 +75,7 @@ The card draws the box of DSGN-DG, open also on a folded card, sends a click or 
 
 ## IMPL-DP — The suggested prompt and the figures
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-16（PR #131）
 
 The live states read the pane of an idle or ready session too, and give `ask` of kind `prompt` with its `suggestion` (DSGN-DK); the card shows the suggestion and fills the box with it. The state's badge shows the figures of DSGN-DL.
 
