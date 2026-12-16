@@ -67,3 +67,27 @@ _wait_calls() {
   [ "${lines[3]}" = 'analytics summarize-session {"session_id":"s1"}' ]
   [ "${lines[4]}" = 'handoff auto {"session_id":"s1"}' ]
 }
+
+# macOS has no setsid command (DSGN-I, QUES-A): with coworker's python present
+# the work starts through coworker.detach, in a session of its own.
+@test "starts the work through coworker's python, in a session of its own, without the setsid command" {
+  src="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
+  mkdir -p "$HOME/.coworker/bin"
+  printf '#!/bin/sh\nPYTHONPATH="%s" exec python3 "$@"\n' "$src" > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  printf '#!/bin/sh\ntouch "%s/setsid-used"\nexit 1\n' "$TEST_TMP" > "$TEST_TMP/bin/setsid"
+  chmod +x "$TEST_TMP/bin/setsid"
+  cat > "$TEST_TMP/bin/coworker" <<MOCK
+#!/usr/bin/env bash
+cat >/dev/null
+echo "\$1 \$(python3 -c 'import os; print(os.getsid(0))')" >> "$TEST_TMP/calls"
+MOCK
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  [ "$status" -eq 0 ]
+  _wait_calls 5
+  [ ! -e "$TEST_TMP/setsid-used" ]
+  own=$(python3 -c 'import os; print(os.getsid(0))')  # not ps: its session field differs on BSD
+  run cut -d' ' -f2 "$TEST_TMP/calls"
+  [ -n "${lines[0]}" ]
+  [ "${lines[0]}" != "$own" ]
+}
