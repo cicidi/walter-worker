@@ -568,7 +568,7 @@ class TestPageFiles:
             groups.setdefault(group, []).append(label)
         assert list(groups.items()) == [
             ("", ["Overview"]), ("Session", ["Live", "Session history"]),
-            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Data health"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Flags", "Data health"]),
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens

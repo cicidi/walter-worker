@@ -1633,6 +1633,53 @@ def handoff_sweep():
         click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} sweep {line}")
 
 
+@main.group()
+def flag():
+    """Feature flags: new behaviours and skills, switched on or off (dashboard Flags page)."""
+
+
+@flag.command("list")
+def flag_list():
+    """Every flag, whether it is on, and what it switches."""
+    from .flags import listing
+    for row in listing():
+        mark = "on " if row["on"] else "off"
+        click.echo(f"{mark}  {row['name']}" + (f"  — {row['what']}" if row["what"] else ""))
+
+
+@flag.command("is")
+@click.argument("name")
+def flag_is(name):
+    """Print on or off; exit 0 when on, 1 when off (for scripts)."""
+    from .flags import is_on
+    on = is_on(name)
+    click.echo("on" if on else "off")
+    sys.exit(0 if on else 1)
+
+
+def _flag_set(name: str, on: bool) -> None:
+    from .flags import set_flag
+    try:
+        set_flag(name, on)
+    except KeyError:
+        raise click.ClickException(f"No flag named {name}; see `coworker flag list`")
+    click.echo(f"{name}: {'on' if on else 'off'}")
+
+
+@flag.command("on")
+@click.argument("name")
+def flag_on(name):
+    """Switch a flag on."""
+    _flag_set(name, True)
+
+
+@flag.command("off")
+@click.argument("name")
+def flag_off(name):
+    """Switch a flag off."""
+    _flag_set(name, False)
+
+
 @main.group("initiative", hidden=True)
 def initiative_alias():
     """Deprecated alias for `feature`."""

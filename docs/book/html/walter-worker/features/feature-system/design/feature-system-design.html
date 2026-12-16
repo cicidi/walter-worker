@@ -112,11 +112,14 @@
 <p>The rules are PIPE-H-L in the same part. <code>coworker handoff show</code> prints what a new session reads, <code>auto</code> writes the handoff a closed session owes, and <code>sweep</code> does so for killed sessions. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-L">PRD-L</a>.</p>
 <p>The session start hook saves the process id and start time of Claude in the session&#x27;s <code>process</code> file. <code>sweep</code> takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.</p>
 <p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With two or more matches nothing is written. With none, <code>auto</code> opens <code>[&lt;name&gt;] feature</code> and stores its number in the record.</p>
-<p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>.</p>
+<p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag <code>handoff-skeleton</code>).</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
 <p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a>.</p>
 <p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked, the repository&#x27;s other checkouts included: the work can be on their branch.</p>
 <p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, <code>&lt;repo&gt;-worktrees</code>, has the repository&#x27;s name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.</p>
+<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
+<p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>coworker flag</code> and the dashboard&#x27;s Flags page switch them.</p>
+<p>Every folder in <code>~/.claude/skills</code> is a flag <code>skill:&lt;name&gt;</code>, on by default. <code>skill_gate.py</code> refuses an off skill when Claude calls it. Hooks and tools read the file with the standard library.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -315,6 +318,11 @@
 <td>0.9</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a killed session is known by its process, not by a day of silence</td>
+</tr>
+<tr>
+<td>1.0</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a broken reply gets a skeleton handoff; <a class="id-ref" href="#DSGN-J">DSGN-J</a>: feature flags</td>
 </tr>
 </tbody></table></div>
       </div>

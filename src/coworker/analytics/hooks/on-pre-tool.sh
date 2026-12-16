@@ -17,3 +17,8 @@ record_state tool-start "$tool" "$detail" "$spec"
 if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit)$ || ( "$tool" == Bash && "$raw" == *commit* ) ]]; then
   printf '%s' "$raw" | python3 "${0%/*}/feature_gate.py" 2>/dev/null || true
 fi
+
+# A skill switched off on the dashboard's Flags page is refused (coworker/flags.py).
+if [[ "$tool" == Skill ]]; then
+  printf '%s' "$raw" | python3 "${0%/*}/skill_gate.py" 2>/dev/null || true
+fi

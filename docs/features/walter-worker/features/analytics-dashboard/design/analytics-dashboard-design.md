@@ -64,6 +64,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
+| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
 | `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
@@ -114,6 +115,7 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
+| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (ARD-CR). This implements PRD-D.
 
@@ -265,3 +267,4 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.23 | 2026-12-14 | The owner's answers to QUES-F, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer |
 | 0.24 | 2026-12-15 | The live cards part is linked; QUES-CK added |
 | 0.25 | 2026-12-16 | The live answers part is linked; QUES-CM added |
+| 0.26 | 2026-12-16 | The Flags page and its two endpoints (SDD ARD-DF) |
