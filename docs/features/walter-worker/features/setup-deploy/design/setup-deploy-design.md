@@ -131,7 +131,7 @@ Closed on 2026-12-15 by ARD-G: QUES-B moved to install-and-uninstall (its QUES-C
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| QUES-A | Should a hook command that appears as one step of a hand-joined compound hook (such as `coworker memory capture; coworker memory close`) count as already present? | Yes. Walter-worker PR #16 (`bf6683e`) matches a step of a `;`, `&&`, or `||` compound (`setup/install.sh:646` at `bf6683e`). | cicidi | no |
+| QUES-A | Should a hook command that appears as one step of a hand-joined compound hook (such as `coworker memory capture; coworker memory close`) count as already present? | Yes. Walter-worker PR #16 (`bf6683e`) matches a step of a `;`, `&&`, or `\|\|` compound (`setup/install.sh:646` at `bf6683e`). | cicidi | no |
 | QUES-B | Should Cursor and OpenCode receive hooks too? | Deferred by the owner on 2026-11-23. | cicidi | no |
 | QUES-C | Before PR #17, a second install deleted the global `CLAUDE.md` that the first install created, losing any edits. Fix the code (claim the file whenever an earlier manifest claimed it), or change PRD-H? | Reproduced by the 2026-11-24 review. Fixed in walter-worker PR #17 (`e5bfa54`): the claim is carried forward. | cicidi | no |
 | QUES-D | Before PR #17, uninstall deleted everything in `~/.coworker` except `analytics/` and `backups/`, including API keys in `.env`, `coworker.yaml`, and the memory graph. Should the owned-directory pass be removed or narrowed so PRD-J holds? | Reproduced by the 2026-11-24 review. Fixed in PR #17 (`e5bfa54`): uninstall never empties `~/.coworker`. | cicidi | no |
