@@ -17,6 +17,7 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DG | 2026-12-16 | Each skill on the Tools and skills page has a wave of its weekly uses over the last 13 weeks, after Last used. |
 | ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
 | ARD-DE | 2026-12-16 | Every session at its empty prompt takes a new prompt from this machine, with the prompt Claude Code suggests; a click fills the box. |
 | ARD-DD | 2026-12-16 | An answer is taken only from a browser on the machine the sessions run on, checked on each request of the one port; other machines see the question without a way to send. |
@@ -24,6 +25,12 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DG
+
+The owner asked for a wave to the right of Last used that shows the trend of a skill's use over the last three months. It is 13 points, one for each 7 days counted back from now, drawn with the page's existing small line chart; the column sorts by the last four weeks. It counts what the page's filters let through.
+
+Rejected: days as points, too ragged for skills used a few times a month; calendar weeks, whose last point would be a part week. Evidence: the owner's messages of 2026-12-16 in session 6aa508bf (the word "scale", dictated, read as "skill").
 
 ### ARD-DF
 
@@ -61,3 +68,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 |---|---|---|
 | 0.1 | 2026-12-16 | Created with ARD-DB to ARD-DD |
 | 0.2 | 2026-12-16 | Added ARD-DE and ARD-DF |
+| 0.3 | 2026-12-16 | Added ARD-DG |

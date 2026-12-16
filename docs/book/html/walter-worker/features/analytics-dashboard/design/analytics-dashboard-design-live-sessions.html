@@ -471,6 +471,7 @@
 <h3 id="DSGN-CO"><a id="dsgn-co"></a><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
 <p>The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.</p>
 <p>A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as <code>/spec-write</code>, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in <code>~/.claude/skills</code>, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as <code>/clear</code>, are left out.</p>
+<p>After Last used, a small wave shows each skill&#x27;s uses in each 7 days of the last 13 weeks, the latest at the right, and sorts by the last 4 (<a class="id-ref" href="../prd/analytics-dashboard-prd-live-answers.html#PRD-DM">PRD-DM</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DG">ARD-DG</a>).</p>
 <p>Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.</p>
 <p>A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls <code>MCP:search_code</code> stand under MCP, as &quot;server not recorded&quot;.</p>
 <p>A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CG">QUES-CG</a>), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CS">PRD-CS</a>.</p>
@@ -925,6 +926,11 @@
 <td>0.32</td>
 <td>2026-12-16</td>
 <td>A waiting card can be answered (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DB">ARD-DB</a>)</td>
+</tr>
+<tr>
+<td>0.33</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-CO">DSGN-CO</a>: the wave of a skill&#x27;s last 3 months (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DG">ARD-DG</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
