@@ -29,9 +29,14 @@ from pathlib import Path
 OLD_HOOK_PATH = "/.coworker/analytics/hooks/"
 OLD_HOOK_PREFIX = "coworker "
 OLD_STATUS_LINE = ".coworker/analytics/hooks/status_line.py"
-FLAG = Path(".coworker") / "old-install-present"
 #: Where the old install copied skills that the plugins now provide.
 OPENCODE_SKILL_DIRS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
+#: DSGN-L changed where SDD steering applies; the user decides whether to keep the old way.
+SDD_SCOPE = ("With the old install, SDD steering (feature gate, session-start context, correction "
+             "line) applied in every git checkout; with the plugin it applies only to projects in "
+             "the catalog (~/.coworker/project.yaml). To keep the old behavior, add the line "
+             "`sdd_scope: all` to ~/.coworker/coworker.yaml, or add the projects with "
+             "`coworker project add`.")
 
 
 def is_old_hook(command) -> bool:
@@ -58,7 +63,7 @@ def _read_json(path: Path):
         return None
 
 
-def _hooks(cfg):
+def hook_entries(cfg):
     """Each hook entry of a settings.json, as (event, group, hook) dicts."""
     hooks = cfg.get("hooks") if isinstance(cfg, dict) else None
     if not isinstance(hooks, dict):
@@ -82,7 +87,7 @@ class Finding:
 def old_install(home: Path, environ=os.environ) -> Finding:
     """The old install is here when its manifest exists or settings.json still has an old hook."""
     manifest = manifest_path(home)
-    hooks = [h.get("command") for _, _, h in _hooks(_read_json(settings_path(home, environ)))
+    hooks = [h.get("command") for _, _, h in hook_entries(_read_json(settings_path(home, environ)))
              if is_old_hook(h.get("command"))]
     if not manifest.is_file():
         return Finding(old=bool(hooks), hooks=hooks)
@@ -153,7 +158,7 @@ def strip_file(path: Path) -> list[str]:
 # ── the parts of the message ────────────────────────────────────────────────
 
 
-def _installed_paths(home: Path, plugin: str, environ=os.environ) -> list[Path]:
+def installed_paths(home: Path, plugin: str, environ=os.environ) -> list[Path]:
     """installPath of each install of a plugin in installed_plugins.json."""
     data = _read_json(claude_dir(home, environ) / "plugins" / "installed_plugins.json")
     plugins = data.get("plugins") if isinstance(data, dict) else None
@@ -173,16 +178,16 @@ def plugin_root(home: Path, environ=os.environ) -> Path | None:
     """The walter-worker plugin's folder: CLAUDE_PLUGIN_ROOT, else installed_plugins.json."""
     if environ.get("CLAUDE_PLUGIN_ROOT"):
         return Path(environ["CLAUDE_PLUGIN_ROOT"])
-    found = _installed_paths(home, "walter-worker", environ)
+    found = installed_paths(home, "walter-worker", environ)
     return found[0] if found else None
 
 
 def plugin_skill_names(home: Path, root: Path | None, environ=os.environ) -> set[str]:
     """Names of the skills the three plugins provide."""
     folders = [root / "skills"] if root else []
-    for path in _installed_paths(home, "the-super-lab", environ):
+    for path in installed_paths(home, "the-super-lab", environ):
         folders += [path / "skills", path / "import-skills"]
-    folders += _installed_paths(home, "the-super-lab-personal", environ)
+    folders += installed_paths(home, "the-super-lab-personal", environ)
     return {skill.parent.name for folder in folders for skill in folder.glob("*/SKILL.md")}
 
 
@@ -269,9 +274,10 @@ def by_hand(home: Path, finding: Finding, root: Path | None, environ=os.environ)
 def message(home: Path, finding: Finding, root: Path | None, environ=os.environ) -> str:
     """The systemMessage shown at each fresh session start while the old install is here."""
     script = f"{root}/setup/uninstall.sh" if root else "${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh"
-    steps = [f"Remove it: bash {script}  Do not add its --restore-pristine option: that puts back "
-             "a settings.json from before the plugin, without it."]
+    steps = [f"Remove it: bash {script} -- do not add its --restore-pristine option: it puts back "
+             "the settings.json from before the old install, which does not have the plugin."]
     steps += by_hand(home, finding, root, environ)
+    steps.append(SDD_SCOPE)
     lines = ["walter-worker: the old install (setup/install.sh) is still on this machine, so the "
              "plugin's hooks are off and the old hooks keep running. To move to the plugin:"]
     lines += [f"{n}. {step}" for n, step in enumerate(steps, 1)]
