@@ -980,7 +980,7 @@ def test_the_sessions_page_watches_the_live_states():
     part = page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
     assert part.count("post(") == 1 and "post(`v2/sessions/${encodeURIComponent(s.id)}/answer`" in part
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
-    assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
+    assert ".live-working .live-figure { animation: live-type " in css and "@keyframes live-type " in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.
     moves = {"is-new": "live-enter", "is-changed": "live-flash", "is-fresh": "live-fresh",
              "is-bumped": "live-bump", "is-leaving": "live-leave"}

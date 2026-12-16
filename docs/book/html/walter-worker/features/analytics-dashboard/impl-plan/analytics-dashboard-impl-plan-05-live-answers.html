@@ -68,7 +68,7 @@
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #131）</p>
 <p>The live states read the pane of an idle or ready session too, and give <code>ask</code> of kind <code>prompt</code> with its <code>suggestion</code> (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DK">DSGN-DK</a>); the card shows the suggestion and fills the box with it. The state&#x27;s badge shows the figures of <a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DO">IMPL-DO</a></p>
-<p><strong>挡住：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DR">IMPL-DR</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FF">TST-FF</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FG">TST-FG</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FH">TST-FH</a> pass, and the change is deployed on port 8099.</p>
 <h3 id="IMPL-DQ"><a id="impl-dq"></a><a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> — The wave of a skill&#x27;s use</h3>
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #132）</p>
@@ -76,6 +76,12 @@
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FI">TST-FI</a> passes, and the change is deployed on port 8099.</p>
+<h3 id="IMPL-DR"><a id="impl-dr"></a><a class="id-ref" href="#IMPL-DR">IMPL-DR</a> — Working&#x27;s figure</h3>
+<p><strong>状态：</strong> 进行中（tracker #76）</p>
+<p>Working shows 🧑‍💻 in place of its dot, rocking as if typing (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DH">ARD-DH</a>).</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DP">IMPL-DP</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-FH">TST-FH</a> passes, and the change is deployed on port 8099.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -101,6 +107,11 @@
 <td>0.4</td>
 <td>2026-12-16</td>
 <td><a class="id-ref" href="#IMPL-DQ">IMPL-DQ</a> done (PR #132)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-16</td>
+<td>Added <a class="id-ref" href="#IMPL-DR">IMPL-DR</a></td>
 </tr>
 </tbody></table></div>
       </div>

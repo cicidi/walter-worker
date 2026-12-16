@@ -28,7 +28,7 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-FE** | PRD-DD to PRD-DJ | On a local port that runs the branch, a throwaway Claude session in tmux is answered from its card by a choice, a permission refused with a line of text, a text question, and free text; a request to another name gets no right to send | By hand with Playwright | pass 2026-12-16 |
 | **TST-FF** | PRD-DK | The suggestion is read from dim text after the prompt sign and not from typed text; an idle session at its empty prompt gives `ask` of kind `prompt` with it, and a prompt sent to it is pasted and entered | `tests/python/test_live_answers.py`, new | pass 2026-12-16 |
 | **TST-FG** | PRD-DK | An idle card shows the suggestion with 💡; → in the empty box or a click fills the box and sends nothing; Send sends | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
-| **TST-FH** | PRD-DL | The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋 | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
+| **TST-FH** | PRD-DL | The idle card shows 🧑‍🌾 with its animation, the waiting card 🙋, the working card 🧑‍💻 typing | `tests/browser/test_pages.py` `test_an_idle_card_offers_the_suggested_prompt` | pass 2026-12-16 |
 | **TST-FI** | PRD-DM | A time falls in the right one of 13 rolling weeks, or none; each skill row has a wave of 13 points after Last used | `tests/python/test_dashboard_v2.py` `test_the_trend_of_a_skill_goes_by_week`, `tests/browser/test_pages.py` `test_each_skill_has_its_wave_of_the_last_three_months` | pass 2026-12-16 |
 
 ## Test Execution Order
@@ -61,3 +61,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.1 | 2026-12-16 | Created with TST-EW to TST-FE |
 | 0.2 | 2026-12-16 | Added TST-FF to TST-FH |
 | 0.3 | 2026-12-16 | Added TST-FI |
+| 0.4 | 2026-12-16 | TST-FH checks working's figure (ARD-DH) |
