@@ -34,6 +34,8 @@ Output contract (hooks and the opencode/cursor script read this)
   TEXT is meant for the user (a hook passes it on as `systemMessage`).
   Exit status: 0 for built and unchanged, 1 for failed and no-uv, 2 for a usage error.
   uv's own output goes to ~/.coworker/install.log, never to stdout.
+  After `built`, `~/.coworker/bin/coworker service restart` runs (best effort, output to
+  install.log), so an installed dashboard service runs the new build.
 """
 from __future__ import annotations
 
@@ -289,6 +291,20 @@ def ensure_local_link(home: Path) -> str | None:
     return None
 
 
+def restart_services(home: Path) -> None:
+    """Best effort: `coworker service restart`, so the dashboard runs the new build (DSGN-G).
+
+    Its output is appended to install.log; a failure never fails the build.
+    """
+    try:
+        with open(home / ".coworker" / "install.log", "a") as out:
+            subprocess.run([str(home / ".coworker" / "bin" / "coworker"), "service", "restart"],
+                           stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                           timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
 def run(mode: str, home: Path, source: Path | None = None, commit: str | None = None,
         session_source: str | None = None, self_root: Path | None = None) -> Result:
     if mode == "plugin":
@@ -314,6 +330,8 @@ def run(mode: str, home: Path, source: Path | None = None, commit: str | None = 
                 result = build(home, uv, source, key, commit, editable)
     elif mode == "script" and read_build(home).get("editable"):
         result = Result("unchanged", "coworker is an editable install; it was not rebuilt.")
+    if result.status == "built":
+        restart_services(home)
     note = ensure_local_link(home)
     if note:
         result.message = f"{result.message} {note}" if result.message else note
