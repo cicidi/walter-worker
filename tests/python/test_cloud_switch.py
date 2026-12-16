@@ -24,6 +24,7 @@ from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
 from coworker import config, handoff, llm_queue
+from coworker import tracker as tracker_mod
 from coworker.analytics import outcome
 from coworker.analytics.db import get_db
 from coworker.cli import main
@@ -161,8 +162,10 @@ def tracker(machine, session, monkeypatch):
         return "posted"
 
     monkeypatch.setattr(handoff, "_gh", gh)
+    # The tracker module asks gh on its own (login, visibility); it must never reach the real one.
+    monkeypatch.setattr(tracker_mod, "_gh", lambda *args, timeout=20, cwd=None: gh(*args, timeout=timeout))
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
-    monkeypatch.setattr(handoff, "_unfinished", lambda root: "无")
+    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
     folder = machine.home / ".coworker/analytics/sessions/s1"
     folder.mkdir(parents=True)
     (folder / "edits.jsonl").write_text(json.dumps({
