@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-W | 2026-12-25 | The imported skills are a plugin of their own, `mattpocock-skills`, named after the repository they came from and rooted at `import-skills/`; `walter-worker` depends on it too. |
 | ARD-V | 2026-12-16 | SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside `~/.coworker/`. |
 | ARD-U | 2026-12-16 | Every cloud model, including Z.ai in `scripts/polish-loop-driver.sh`, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode. |
 | ARD-T | 2026-12-15 | `uv` is a prerequisite that the user installs once; walter-worker does not download it. |
@@ -39,6 +40,14 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
 
 ## Evidence Appendix
+
+### ARD-W
+
+The owner wants a skill's name to show where it comes from, as a package name does: his own skills as `the-super-lab:`, personal ones as `the-super-lab-personal:`, imported ones by their original repository (2026-12-25, session 8613cccd; the-super-lab skill-factory ARD-I).
+Tested the same day with the real `claude plugin` commands in a throwaway home: a plugin rooted at the repository root also loads `skills/`, so the owner's 13 skills appeared under `mattpocock-skills:` as well.
+Rooted at `import-skills/` it holds exactly the four imported skills. the-super-lab's skills call wayfinder and implement, so the plugin is a dependency of `walter-worker`, and `--prune` removes it too.
+Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name `the-super-lab-import`.
+Known risk: `mattpocock/skills` publishes a plugin of its own that is also named `mattpocock-skills` (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.
 
 ### ARD-V
 
@@ -100,6 +109,8 @@ The owner wants a skill change pushed to `master` to reach every machine without
 
 One marketplace can list several plugins, and a plugin listed under `dependencies` is installed with its parent ([plugin research](../raw/research/plugin-capabilities.md) §7). Keeping the personal plugin out of `dependencies` keeps it off work machines and other people's machines. Both repositories are public (`gh repo view`, 2026-12-15). The review found that the first draft left out `import-skills/`, which holds wayfinder, implement, prototype and domain-modeling, and that a plugin rooted at `skills/` loads nothing (review finding R1); the plugin is therefore rooted at the-super-lab repository and lists both folders. Rejected: two marketplaces (two installs) and one merged plugin (the-super-lab would stop being the single source of its skills, and personal skills could not be left out).
 
+Later change: [ARD-W](#ard-w) moved `import-skills/` out of the `the-super-lab` plugin into a plugin of its own, so the marketplace lists four plugins and `the-super-lab` lists `skills/` only.
+
 ### ARD-G
 
 A GitHub issue tracker has no folders, so the owner chose a label per machine, and a local folder under `~/.coworker/` when no repository is given. The owner also ruled that the repository must be private: a public one is refused with a message and the local folder is used, which keeps today's rule (`src/coworker/handoff.py:366-367` at `44112ad`). Following those rules, the agent decided that a project's own `tracker:` line still overrides the option, that each machine keeps its own main issue per feature, and that wayfinder and spec-ticket use the same local folder. Rejected: one repository per machine (more repositories to create and name), files in folders inside the repository (it would rewrite the tracker), and a warning without refusal for public repositories.
@@ -132,6 +143,7 @@ The owner first chose an installer script, then switched to plugins so that main
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-25 | ARD-W added (imported skills are the `mattpocock-skills` plugin); ARD-H gets a later-change note |
 | 0.4 | 2026-12-16 | ARD-V added (SDD steering only in catalog projects) |
 | 0.3 | 2026-12-16 | ARD-U added (Z.ai off by default) |
 | 0.2 | 2026-12-15 | After the spec review: ARD-P to ARD-T added; ARD-E, ARD-F, ARD-G, ARD-H, ARD-K, ARD-N rewritten (never published, so rewritten in place) |

@@ -31,7 +31,9 @@ from . import service
 from .features.worktree import checkouts
 from .models import ProjectCatalog
 
-PLUGINS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
+PLUGINS = ("walter-worker", "the-super-lab", "mattpocock-skills", "the-super-lab-personal")
+#: walter-worker and what `claude plugin uninstall walter-worker --prune` removes with it.
+DEPENDENCIES = ("walter-worker", "the-super-lab", "mattpocock-skills")
 SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
 QDRANT_UNIT = "coworker-qdrant.service"
 
@@ -84,10 +86,10 @@ def blockers(home: Path) -> list[str]:
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
     cmds = []
     if "walter-worker" in names.values():
-        # --prune also removes the-super-lab, installed as its dependency; were it
-        # installed on its own, the next purge names it.
+        # --prune also removes the-super-lab and mattpocock-skills, installed as its
+        # dependencies; were one installed on its own, the next purge names it.
         cmds.append("claude plugin uninstall walter-worker@walter-worker --prune -y")
-        names = {k: n for k, n in names.items() if n not in ("walter-worker", "the-super-lab")}
+        names = {k: n for k, n in names.items() if n not in DEPENDENCIES}
     cmds += [f"claude plugin uninstall {k}" for k in names]
     if script_installed(home):
         cmds.append(f"sh {SCRIPT} uninstall")

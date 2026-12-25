@@ -183,10 +183,11 @@ def plugin_root(home: Path, environ=os.environ) -> Path | None:
 
 
 def plugin_skill_names(home: Path, root: Path | None, environ=os.environ) -> set[str]:
-    """Names of the skills the three plugins provide."""
+    """Names of the skills the four plugins provide."""
     folders = [root / "skills"] if root else []
-    for path in installed_paths(home, "the-super-lab", environ):
-        folders += [path / "skills", path / "import-skills"]
+    folders += [path / "skills" for path in installed_paths(home, "the-super-lab", environ)]
+    # These two are rooted at their own skill folder (import-skills/, personal-skills/).
+    folders += installed_paths(home, "mattpocock-skills", environ)
     folders += installed_paths(home, "the-super-lab-personal", environ)
     return {skill.parent.name for folder in folders for skill in folder.glob("*/SKILL.md")}
 

@@ -33,15 +33,20 @@ The decisions are ARD-A to ARD-T in the [decision history](../decision-history/i
 
 ### DSGN-A Marketplace and plugins
 
-The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists three plugins (ARD-H, ARD-J, PRD-A, PRD-M):
+The walter-worker repository holds `.claude-plugin/marketplace.json`, which lists four plugins (ARD-H, ARD-J, ARD-W, PRD-A, PRD-M):
 
 | Plugin | Source | Skill folders | Installed |
 |---|---|---|---|
 | `walter-worker` | the walter-worker repository root | `skills/` | by the user |
-| `the-super-lab` | the the-super-lab repository root | `skills/` and `import-skills/` | automatically, as a dependency of `walter-worker` |
-| `the-super-lab-personal` | the the-super-lab repository root | `personal-skills/` | only when the user installs it |
+| `the-super-lab` | the the-super-lab repository root | `skills/` | automatically, as a dependency of `walter-worker` |
+| `mattpocock-skills` | the `import-skills/` folder of the-super-lab | that folder: the skills imported from `mattpocock/skills` | automatically, as a dependency of `walter-worker` |
+| `the-super-lab-personal` | the `personal-skills/` folder of the-super-lab | that folder | only when the user installs it |
 
 The `walter-worker` plugin also holds the hooks, the option schema and the session-start program (DSGN-B). No plugin declares a `version`, so each commit on `master` is a new plugin version (ARD-I). Skills are called with the plugin name as a prefix, for example `/the-super-lab:spec-write`. Claude Code copies only the plugin's own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through `${CLAUDE_PLUGIN_ROOT}` instead (review finding R1).
+
+A plugin rooted at a repository root always loads that repository's `skills/` folder, whatever its `skills` list says. The imported and the personal skills are therefore each rooted at their own folder (ARD-W).
+An imported skill carries the name of the repository it came from, for example `/mattpocock-skills:wayfinder`. The naming rule is the-super-lab's: skill-factory design, DSGN-BE.
+A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.
 
 ### DSGN-B One coworker per machine
 
@@ -145,9 +150,9 @@ The global rules template stays in the repository as a reference file that a use
 
 | Action | The one step | What happens |
 |---|---|---|
-| Install | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker`, or `/plugin install` in a session | `walter-worker` and `the-super-lab` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
+| Install | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker`, or `/plugin install` in a session | `walter-worker`, `the-super-lab` and `mattpocock-skills` are installed; the first session start builds `coworker` (DSGN-B), checks for an old install (DSGN-H), shows the first-session message (DSGN-C) and, when the user wants the Qdrant server, the manual steps (DSGN-I) |
 | Update | none with automatic updates on, otherwise `claude plugin update walter-worker@walter-worker` | the next fresh session rebuilds `coworker` when its build key changed and restarts the dashboard service |
-| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, the `the-super-lab` dependency and the plugin's data folder; `~/.coworker/` stays |
+| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` | Claude Code removes `walter-worker`, its `the-super-lab` and `mattpocock-skills` dependencies and the plugin's data folder; `~/.coworker/` stays |
 
 Automatic updates are off by default for third-party marketplaces and are turned on in `/plugin` under Marketplaces ([plugin research](../raw/research/plugin-capabilities.md) §4).
 
@@ -171,7 +176,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`/`INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
 
-**Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the three plugins.
+**Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
 
 ### DSGN-H Moving from the old install
 
@@ -316,6 +321,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.11 | 2026-12-25 | DSGN-A: four plugins; the imported skills are the `mattpocock-skills` plugin, rooted at `import-skills/` (ARD-W) |
 | 0.10 | 2026-12-16 | DSGN-H as IMPL-G built it: the flag file, the message parts, uninstall without a manifest, `coworker check` and `coworker statusline` |
 | 0.9 | 2026-12-16 | DSGN-L: `sdd_scope: all` keeps SDD steering in every git checkout for a user who wants it |
 | 0.8 | 2026-12-16 | DSGN-L added (non-interference, ARD-V): SDD steering only in catalog projects; DSGN-B shadowing: a link that points elsewhere is left too |

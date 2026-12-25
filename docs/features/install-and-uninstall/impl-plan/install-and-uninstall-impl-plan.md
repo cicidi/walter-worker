@@ -83,7 +83,7 @@ Handoff and tracker code decide where items go in the order of DSGN-E: the proje
 
 **状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
 
-Add `.claude-plugin/marketplace.json` with the three plugins, the `the-super-lab` entry listing `skills/` and `import-skills/`, and `.claude-plugin/plugin.json` for `walter-worker` with the two options and the dependency on `the-super-lab`. Move every hook that `setup/install.sh` registers today into `hooks/hooks.json`; each calls `~/.coworker/bin/coworker`, and every Python step uses `~/.coworker/bin/python`. The SessionStart hook calls IMPL-C first, then IMPL-B and IMPL-G, and shows the Qdrant steps when asked (DSGN-A, DSGN-G).
+Add `.claude-plugin/marketplace.json` with the four plugins (ARD-W), the `the-super-lab` entry listing `skills/`, the `mattpocock-skills` entry rooted at `import-skills/`, and `.claude-plugin/plugin.json` for `walter-worker` with the two options and the dependencies on both. Move every hook that `setup/install.sh` registers today into `hooks/hooks.json`; each calls `~/.coworker/bin/coworker`, and every Python step uses `~/.coworker/bin/python`. The SessionStart hook calls IMPL-C first, then IMPL-B and IMPL-G, and shows the Qdrant steps when asked (DSGN-A, DSGN-G).
 
 **依赖：** IMPL-B, IMPL-C
 **挡住：** IMPL-G, IMPL-K
@@ -123,7 +123,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 **状态：** 已完成（the-super-lab 分支 feat/install-and-uninstall，未合并）
 
-In the-super-lab: make the repository installable as the `the-super-lab` plugin (with `skills/` and `import-skills/`) and the `the-super-lab-personal` plugin (with `personal-skills/`); replace relative paths that leave a skill's folder with `${CLAUDE_PLUGIN_ROOT}`; let spec-ticket and wayfinder read the tracker in the order of DSGN-E, use `~/.coworker/tracker/` instead of `.scratch/`, and filter by the `host:` label.
+In the-super-lab: make the repository installable as the `the-super-lab` plugin (with `skills/`), the `mattpocock-skills` plugin (with `import-skills/`, ARD-W) and the `the-super-lab-personal` plugin (with `personal-skills/`); replace relative paths that leave a skill's folder with `${CLAUDE_PLUGIN_ROOT}`; let spec-ticket and wayfinder read the tracker in the order of DSGN-E, use `~/.coworker/tracker/` instead of `.scratch/`, and filter by the `host:` label.
 
 **依赖：** IMPL-E
 **挡住：** IMPL-K
@@ -173,5 +173,6 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-25 | IMPL-F and IMPL-J: four plugins, the imported skills in `mattpocock-skills` (ARD-W) |
 | 0.2 | 2026-12-15 | After the spec review: IMPL-M and IMPL-N added; IMPL-B, C, D, E, F, G, H, I, J rewritten to the revised design |
 | 0.1 | 2026-12-15 | First draft: IMPL-A to IMPL-L |

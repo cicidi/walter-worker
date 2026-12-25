@@ -222,7 +222,7 @@ def test_skill_copies_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
     home, root = tmp_path / "home", _plugin(tmp_path)
     lab = tmp_path / "lab"
     _write(lab / "import-skills" / "research" / "SKILL.md", "x")
-    _installed(home, **{"the-super-lab": lab})
+    _installed(home, **{"the-super-lab": lab, "mattpocock-skills": lab / "import-skills"})
     claimed = _write(home / ".claude" / "skills" / "dashboard" / "SKILL.md", "old copy")
     _write(home / ".cursor" / "skills" / "research" / "SKILL.md", "old copy")
     _write(home / ".claude" / "skills" / "mine" / "SKILL.md", "mine")

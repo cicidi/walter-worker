@@ -34,7 +34,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 | Update | `claude plugin update walter-worker@walter-worker`, then start a new session |
 | Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` |
 
-Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it.
+Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it: its own as
+`/the-super-lab:<name>`, and the ones it imported from mattpocock/skills as `/mattpocock-skills:<name>`.
 The owner's personal skills are a separate plugin:
 `claude plugin install the-super-lab-personal@walter-worker`.
 

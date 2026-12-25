@@ -6,7 +6,7 @@
   },
   "repository": "https://github.com/cicidi/walter-worker",
   "license": "MIT",
-  "dependencies": ["the-super-lab"],
+  "dependencies": ["the-super-lab", "mattpocock-skills"],
   "userConfig": {
     "tracker_repo": {
       "type": "string",
