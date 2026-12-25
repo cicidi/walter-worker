@@ -431,3 +431,15 @@ def test_a_coworker_without_migrate_still_keeps_the_plugin_off(tmp_path):
     text = json.loads(m.session_start())["systemMessage"]
     assert f"bash {m.root}/setup/uninstall.sh" in text
     assert (m.home / ".coworker" / "old-install-present").is_file()
+
+
+def test_links_of_the_opencode_cursor_script_are_not_old_copies(tmp_path):
+    """The script links skills from ~/.coworker/src/; the by-hand list must not ask to delete them."""
+    home = tmp_path / "home"
+    src = home / ".coworker" / "src" / "the-super-lab" / "skills" / "research"
+    src.mkdir(parents=True)
+    cursor = home / ".cursor" / "skills"
+    cursor.mkdir(parents=True)
+    (cursor / "research").symlink_to(src)
+    (cursor / "bug").mkdir()  # a copy the old install left
+    assert migrate.old_skill_copies(home, {"research", "bug"}) == [cursor / "bug"]

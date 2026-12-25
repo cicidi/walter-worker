@@ -196,8 +196,14 @@ def old_skill_copies(home: Path, names: set[str]) -> list[Path]:
     """Folders the old install copied a plugin skill into: ~/.claude/skills, cursor and opencode."""
     roots = [home / ".claude" / "skills", home / ".cursor" / "skills"]
     roots += [home / ".config" / "opencode" / "skills" / d for d in OPENCODE_SKILL_DIRS]
+    # setup/opencode-cursor.sh links skills from ~/.coworker/src/; those are the new install's.
+    src = home / ".coworker" / "src"
+
+    def new_link(path: Path) -> bool:
+        return path.is_symlink() and src in Path(os.readlink(path)).parents
+
     return [root / name for root in roots for name in sorted(names)
-            if (root / name).is_dir() or (root / name).is_symlink()]
+            if ((root / name).is_dir() or (root / name).is_symlink()) and not new_link(root / name)]
 
 
 def local_bin_file(home: Path) -> Path | None:
