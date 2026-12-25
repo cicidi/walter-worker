@@ -31,7 +31,7 @@ Shared pieces come first: the dependencies (IMPL-A) and the option mirror (IMPL-
 
 ## IMPL-A Complete the memory dependencies and model cache
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Add `fastembed` and `graphifyy` to the `[memory]` extra in `pyproject.toml`, and correct the comment that says graphify has no distribution. Set the fastembed model cache to `~/.coworker/models/` instead of `/tmp/fastembed_cache` (DSGN-B, DSGN-D).
 
@@ -41,7 +41,7 @@ Add `fastembed` and `graphifyy` to the `[memory]` extra in `pyproject.toml`, and
 
 ## IMPL-B Option mirror and option reader
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 At session start, write `CLAUDE_PLUGIN_OPTION_TRACKER_REPO` and `CLAUDE_PLUGIN_OPTION_CLOUD_LLM` into the `options:` section of `~/.coworker/coworker.yaml`. One function in `coworker` returns both values from that file only, with `off` and empty as defaults. Show the first-session message once, through `systemMessage` (DSGN-C).
 
@@ -51,7 +51,7 @@ At session start, write `CLAUDE_PLUGIN_OPTION_TRACKER_REPO` and `CLAUDE_PLUGIN_O
 
 ## IMPL-C One coworker at ~/.coworker/bin
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new `~/.coworker/tools/<build>/` with `uv tool install` and uv's folders under `~/.coworker/`, switches the `~/.coworker/bin/` links only on success, keeps the previous build, writes `build.json`, and creates the `~/.local/bin/coworker` link unless a real file is there. It reads the installed plugin version from `installed_plugins.json`, runs only on a fresh session start, and never rebuilds over an editable install. Add `coworker self-install --editable <checkout>`. When uv is missing, it shows the install command (DSGN-B).
 
@@ -61,7 +61,7 @@ One installer program that both the plugin and the opencode/cursor script call. 
 
 ## IMPL-D Cloud switch and retry queue
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 `LLMClient` stops falling back to DeepSeek or Gemini because a key is set; it uses the provider named by `cloud_llm` and nothing else. The same rule covers mem0's model setting, the session summary (`src/coworker/analytics/outcome.py:219`), the handoff summary, the dashboard button, `knowledge`, `memory train`, `scripts/decision_extractor.py` and `scripts/gap_filler.py`; `scripts/polish-loop-driver.sh` stops unless `cloud_llm` is `zai`. `autoworker` and `memory validate` remove the routing variables before calling `claude`. When Haiku fails and `cloud_llm` is `off`, the job is queued in `~/.coworker/llm-queue/`, retried at the next session start or end, and dropped with one log line after three failures; the dashboard shows the queue length. Without the `claude` command, model features switch off instead (DSGN-D).
 
@@ -71,7 +71,7 @@ One installer program that both the plugin and the opencode/cursor script call. 
 
 ## IMPL-E Tracker by option, host label and local folder
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Handoff and tracker code decide where items go in the order of DSGN-E: the project's `tracker:` line, then `tracker_repo` when it is private and `gh` is logged in, else `~/.coworker/tracker/`. A public repository is refused with a message. Every GitHub item gets the `host:<machine name>` label and queries filter by it. Add `~/.coworker/machine.yaml` with the machine name and id (DSGN-E).
 
@@ -81,7 +81,7 @@ Handoff and tracker code decide where items go in the order of DSGN-E: the proje
 
 ## IMPL-F Plugin packaging
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Add `.claude-plugin/marketplace.json` with the four plugins (ARD-W), the `the-super-lab` entry listing `skills/`, the `mattpocock-skills` entry rooted at `import-skills/`, and `.claude-plugin/plugin.json` for `walter-worker` with the two options and the dependencies on both. Move every hook that `setup/install.sh` registers today into `hooks/hooks.json`; each calls `~/.coworker/bin/coworker`, and every Python step uses `~/.coworker/bin/python`. The SessionStart hook calls IMPL-C first, then IMPL-B and IMPL-G, and shows the Qdrant steps when asked (DSGN-A, DSGN-G).
 
@@ -91,7 +91,7 @@ Add `.claude-plugin/marketplace.json` with the four plugins (ARD-W), the `the-su
 
 ## IMPL-G Move machines off the old install
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 At session start the plugin detects the old install by the manifest or by old hook commands in `~/.claude/settings.json`; while it is there, the plugin's hooks only show the message of DSGN-H. Change `setup/uninstall.sh` to remove old hooks by command pattern when the manifest is missing or has no schema version. Teach `coworker check` to find hooks in `installed_plugins.json`. Add `coworker statusline`. Remove the `walter-worker-upgrade` skill (DSGN-H).
 
@@ -101,7 +101,7 @@ At session start the plugin detects the old install by the manifest or by old ho
 
 ## IMPL-H opencode and cursor script
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 One script with `install`, `update` and `uninstall`. Install clones both repositories from `master` into `~/.coworker/src/`, calls IMPL-C, asks for `tracker_repo` and `cloud_llm` when there is no Claude Code plugin and writes them to `~/.coworker/coworker.yaml`, links the walter-worker skills and the-super-lab's `skills/` and `import-skills/` into `~/.config/opencode/skills/` and `~/.cursor/skills/`, and registers the analytics plugin in opencode's `config.json`. Update pulls, calls IMPL-C, and refreshes the links. Uninstall removes the links, the `config.json` entry and `~/.coworker/src/` (DSGN-G).
 
@@ -111,7 +111,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 ## IMPL-I Purge command
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 `coworker purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link, the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
 
@@ -121,7 +121,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 ## IMPL-J the-super-lab changes
 
-**状态：** 已完成（the-super-lab 分支 feat/install-and-uninstall，未合并）
+**状态：** 已完成（2026-12-25，the-super-lab PR #30，合并提交 `36cdd05`）
 
 In the-super-lab: make the repository installable as the `the-super-lab` plugin (with `skills/`), the `mattpocock-skills` plugin (with `import-skills/`, ARD-W) and the `the-super-lab-personal` plugin (with `personal-skills/`); replace relative paths that leave a skill's folder with `${CLAUDE_PLUGIN_ROOT}`; let spec-ticket and wayfinder read the tracker in the order of DSGN-E, use `~/.coworker/tracker/` instead of `.scratch/`, and filter by the `host:` label.
 
@@ -131,7 +131,7 @@ In the-super-lab: make the repository installable as the `the-super-lab` plugin 
 
 ## IMPL-L macOS fixes
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Portable replacements for `md5sum`, `find -xtype l`, `/proc/uptime` and the `/home/%` query; a session-end detach that survives on macOS (QUES-A); the machine name from `scutil`; the Qdrant manual steps with `QDRANT__SERVICE__HOST=127.0.0.1`; macOS jobs in CI (DSGN-I).
 
@@ -141,7 +141,7 @@ Portable replacements for `md5sum`, `find -xtype l`, `/proc/uptime` and the `/ho
 
 ## IMPL-M Service command
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 `coworker service install`, `restart` and `remove` for the dashboard and the scheduled `coworker check`: a systemd user unit and timer on Linux, LaunchAgents on macOS, both running `~/.coworker/bin/coworker`. IMPL-C calls `restart` after a successful rebuild (DSGN-G).
 
@@ -151,7 +151,7 @@ Portable replacements for `md5sum`, `find -xtype l`, `/proc/uptime` and the `/ho
 
 ## IMPL-N CLAUDE.local.md only
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Move the STATIC block that `coworker project sync` writes from the project `CLAUDE.md` into `CLAUDE.local.md`, and stop `coworker init` from writing `CLAUDE.md`. `coworker upgrade` stops merging the global rules template (DSGN-F).
 
@@ -161,7 +161,7 @@ Move the STATIC block that `coworker project sync` writes from the project `CLAU
 
 ## IMPL-K Remove the old installer
 
-**状态：** 已完成（walter-worker 分支 feat/install-and-uninstall-impl，未合并）
+**状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
 Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for one more release, and rewrite the README install section to the one-step commands, with uv as the stated prerequisite (ARD-L, ARD-T).
 
