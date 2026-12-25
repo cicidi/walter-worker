@@ -29,6 +29,10 @@ if [[ "$CLOUD_LLM" != "zai" ]]; then
   exit 1
 fi
 
+# macOS has no `timeout`; Homebrew's coreutils calls it gtimeout. With neither, a cycle runs without a limit.
+TIMEOUT=$(command -v timeout || command -v gtimeout || true)
+[[ -n "$TIMEOUT" ]] || echo "[driver] no timeout command: a cycle that hangs is not stopped" >&2
+
 mkdir -p "$REPO/docs/state" "$REPO/docs/state/tasks"
 echo "[driver] START $(date -Is) repo=$REPO interval=${INTERVAL}s max=$MAX_CYCLES model=$MANAGER_MODEL" | tee -a "$LOG"
 
@@ -45,7 +49,7 @@ while (( cycle < MAX_CYCLES )); do
   # One manager cycle. cd so opencode runs in repo context.
   cd "$REPO" || { echo "[driver] cd failed" | tee -a "$LOG"; break; }
   set +e
-  timeout "${POLISH_CYCLE_TIMEOUT:-1500}" opencode run --dir "$REPO" -m "$MANAGER_MODEL" "$(cat "$RUNNER")" >> "$LOG" 2>&1
+  ${TIMEOUT:+"$TIMEOUT" "${POLISH_CYCLE_TIMEOUT:-1500}"} opencode run --dir "$REPO" -m "$MANAGER_MODEL" "$(cat "$RUNNER")" >> "$LOG" 2>&1
   rc=$?
   set -e
   end=$(date +%s); elapsed=$((end - start))
