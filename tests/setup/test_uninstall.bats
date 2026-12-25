@@ -152,7 +152,8 @@ print([h['command'] for g in cfg['hooks']['Stop'] for h in g['hooks']])
   [ "$status" -eq 0 ]
 
   grep -q 'coworker state-update' "$TEST_TMP/before.json"
-  [ "$(stat -c %a "$HOME/.claude/settings.json")" = "600" ]
+  # GNU stat first, then BSD stat (macOS).
+  [ "$(stat -c %a "$HOME/.claude/settings.json" 2>/dev/null || stat -f %Lp "$HOME/.claude/settings.json")" = "600" ]
   run python3 -c "
 import json, os
 cfg = json.load(open(os.path.expanduser('~/.claude/settings.json')))

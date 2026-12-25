@@ -4,7 +4,9 @@
 # that the session's project folder has its own feature.
 
 setup() {
-  TEST_TMP="$(mktemp -d)"
+  # The physical path: on macOS mktemp gives /var/..., a link to /private/var/..., and
+  # git reports the real one, so a test that compares paths needs them to agree.
+  TEST_TMP="$(cd "$(mktemp -d)" && pwd -P)"
   export HOME="$TEST_TMP/home"
   mkdir -p "$HOME"
   # A parent folder's feature must not count for a child project.
@@ -365,9 +367,17 @@ MOCK
   ! grep -q "handoff show" "$TEST_TMP/calls"
 }
 
+# Puts one line before the mock coworker's `exit 0`. Not `sed -i`: BSD sed, which
+# macOS ships, needs a suffix after -i and does not read \n as a new line.
+_mock_coworker_also() {
+  LINE="$1" awk '/^exit 0/ { print ENVIRON["LINE"] } { print }' "$TEST_TMP/bin/coworker" > "$TEST_TMP/bin/coworker.new"
+  mv "$TEST_TMP/bin/coworker.new" "$TEST_TMP/bin/coworker"
+  chmod +x "$TEST_TMP/bin/coworker"
+}
+
 @test "gives the fixed facts before the handoff, and searches notes by the repo, not the worktree" {
   _mock_coworker
-  sed -i 's/^exit 0/[[ "$1 $2" == "feature facts" ]] \&\& echo "FACTS OF $3"\nexit 0/' "$TEST_TMP/bin/coworker"
+  _mock_coworker_also '[[ "$1 $2" == "feature facts" ]] && echo "FACTS OF $3"'
   git -C "$PROJ" init -q 2>/dev/null
   git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
   git -C "$PROJ" worktree add -q "$TEST_TMP/elsewhere"
@@ -381,7 +391,7 @@ MOCK
 
 @test "tells the user when the tracker option was refused, and the model nothing of it" {
   _mock_coworker
-  sed -i 's/^exit 0/[[ "$1 $2" == "tracker resolve" ]] \&\& echo "{\\"kind\\": \\"local\\", \\"message\\": \\"REFUSED $4\\"}"\nexit 0/' "$TEST_TMP/bin/coworker"
+  _mock_coworker_also '[[ "$1 $2" == "tracker resolve" ]] && echo "{\"kind\": \"local\", \"message\": \"REFUSED $4\"}"'
   printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]

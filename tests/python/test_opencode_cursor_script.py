@@ -24,7 +24,9 @@ WW_FILES = ("pyproject.toml", "setup/coworker-installer.sh", "src/coworker/insta
 
 
 def git(*args, cwd=None):
-    subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+    # An identity of its own: a CI runner has no global one, and `git commit` exits 128.
+    subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=t@example.com", *args],
+                   cwd=cwd, check=True, capture_output=True, text=True)
 
 
 def write(path: Path, text: str) -> None:
