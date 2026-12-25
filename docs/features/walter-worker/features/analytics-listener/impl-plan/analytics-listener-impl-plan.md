@@ -9,6 +9,8 @@ last_verified: 2026-11-24
 
 # Analytics Listener — Implementation Plan
 
+Part: [part 02](analytics-listener-impl-plan-02-2026-12.md) holds IMPL-F to IMPL-K, the work merged after `634adf1`.
+
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-listener-design.md).
 
 ## Global Constraints
@@ -17,7 +19,7 @@ A hook must not stop or noticeably slow a session; its writes ignore failure. No
 
 ## Acceptance Criteria
 
-The feature is not done while any blocking open question is open: QUES-A (secret redaction), QUES-I (hook tool results never reach the database), QUES-P (`import` stores messages twice), and QUES-K (pruning hook data that was never imported). Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while any blocking open question is open: QUES-A (secret redaction), QUES-I (hook tool results never reach the database), and QUES-K (pruning hook data that was never imported). QUES-P left this list when PR #27 (`d75fd65`) answered it. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -61,3 +63,4 @@ Verify: no passing positive test exists yet; `tests/python/test_correction_detec
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: one dependency for IMPL-C, IMPL-A's Blocks list corrected, IMPL-E added to the order, blocking questions QUES-I to QUES-K added to Acceptance Criteria, test limits stated (ARD-E) |
 | 0.4 | 2026-11-24 | PRs #22 and #23: counter lock, stop-hook import (IMPL-B now depends on IMPL-D), new tests; QUES-J left the done bar; QUES-P added; commit `634adf1`; Depends on and Blocks labels |
+| 0.5 | 2026-12-12 | Linked part 02 with IMPL-F to IMPL-K (code at `aee499f`); QUES-P removed from the blocking list (PR #27) |

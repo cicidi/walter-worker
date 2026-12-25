@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 `coworker` is walter-worker's command-line tool. This feature covers its configuration core: `init` creates configuration files, `sync` writes that configuration into each AI coding tool's own settings files, `status` summarizes it, `project` keeps a catalog of the user's repositories, `skill` manages skills and the review queue for skills the memory loop proposes, `upgrade` merges template updates into the global `CLAUDE.md`, `restore` brings back files from the automatic backups, and `state-update` keeps a daily progress note in the project. Analytics, the feature system, memory, and the auto-worker have their own specifications.
 
-The configuration lives in `coworker.yaml` files: one global file at `~/.coworker/coworker.yaml` and an optional project file at `<project>/.coworker/coworker.yaml`. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The [design](../design/core-cli-design.md) states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
+The configuration lives in `coworker.yaml` files: one global file at `~/.coworker/coworker.yaml` and an optional project file at `<project>/.coworker/coworker.yaml`. It lists MCP servers (MCP, the Model Context Protocol, is how AI tools connect to external tool servers), skills, and permissions. The [design](../design/core-cli-design.md) states how the commands behave today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`. Requirements added after `634adf1`, PRD-L to PRD-R, are in the [file safety part](core-cli-prd-file-safety.md).
 
 ## Goals and Success Metrics
 
@@ -64,3 +64,4 @@ Python 3.10 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.1 | 2026-11-04 | Draft from the legacy core PRD (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false Cursor adapter and secret-reference claims removed; letter IDs (ARD-A) |
 | 0.3 | 2026-11-24 | PRD-D: `sync` adds no hook (ARD-G) |
+| 0.4 | 2026-12-12 | File safety part linked: PRD-L to PRD-R (code at `aee499f`) |

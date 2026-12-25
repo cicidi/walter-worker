@@ -11,6 +11,8 @@ last_verified: 2026-11-24
 
 Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it covers and the test that implements it at commit `634adf1`. The tests named below are mocked: the language model and mem0 are replaced, so they make no outside call and need no key. Some of the same files also hold key-gated tests. Tests marked `real` call DeepSeek when `DEEPSEEK_API_KEY` is set and are skipped otherwise. Tests marked `integration` use the real mem0 store under the user's home folder and are skipped when mem0 is not configured. No case below relies on a key-gated test.
 
+Parts added 2026-12-12: [feature notes](memory-platform-test-plan-feature-notes.md), [lesson quality](memory-platform-test-plan-lesson-quality.md), [data flows](memory-platform-test-plan-data-flows.md), [other commands](memory-platform-test-plan-other-commands.md).
+
 ## Test Cases
 
 | ID | Covers | Case | Test |
@@ -59,3 +61,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: only mocked tests cited, key-gated tests and skips explained, `test_min_score_filters_quality` replaced by `TestMinScoreFiltering`, Graphify sync tests added to TST-I, new gaps listed (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | PR #22 merged: TST-A cites the SessionEnd hook tests; QUES-I left the untested list (ARD-H); commit `634adf1` |
+| 0.5 | 2026-12-12 | Four parts linked (TST-K to TST-W), mapped to the tests at `aee499f` |

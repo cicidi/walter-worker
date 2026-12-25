@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Implementation Plan
 
-This plan was written after the scripts shipped. Each task below records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it is done. Behavior is defined in the [design](../design/setup-deploy-design.md); this plan does not restate it.
+This plan was written after the scripts shipped. Each task below records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it is done. Behavior is defined in the [design](../design/setup-deploy-design.md); this plan does not restate it. Work merged after that commit, IMPL-G to IMPL-K, is in [part 2](setup-deploy-impl-plan-02-2026-12.md).
 
 ## Global Constraints
 
@@ -67,3 +67,4 @@ Verify: `test_uninstall.bats` "refuses to remove files from a pre-schema_version
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-D) |
 | 0.3 | 2026-11-24 | Global Constraints corrected; Acceptance Criteria gated on the blocking open questions (ARD-E) |
 | 0.4 | 2026-11-24 | IMPL-D after PR #22 (six hooks, tests renamed); Depends on and Blocks labels; IMPL-A blocks IMPL-B and IMPL-C |
+| 0.5 | 2026-12-12 | Part 2 linked: IMPL-G to IMPL-K |

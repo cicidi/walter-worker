@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Feature System — Design
 
-Requirements are in the [PRD](../prd/feature-system-prd.md). Decisions are in the [decision history](../decision-history/feature-system-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`; where it does not meet a requirement, the gap is an Open Question.
+Requirements are in the [PRD](../prd/feature-system-prd.md). Decisions are in the [decision history](../decision-history/feature-system-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`; where it does not meet a requirement, the gap is an Open Question. Changes merged after `634adf1` are in the part [worktrees](feature-system-design-worktrees.md), read at `aee499f`.
 
 ## Problem Statement
 
@@ -25,7 +25,7 @@ The user stories are in the [PRD](../prd/feature-system-prd.md#user-stories).
 
 ## Implementation Decisions
 
-Records are YAML files, one per feature, so a user can edit fields the commands do not expose. Unknown keys survive a load and save. Activation writes only `CLAUDE.local.md`, never the committed `CLAUDE.md`, because the active feature is a personal working state (ARD-B). The old "initiative" spelling is read in place and never migrated automatically (ARD-C).
+Records are YAML files, one per feature, so a user can edit fields the commands do not expose. Unknown keys survive a load and save. Activation writes only `CLAUDE.local.md`, never the committed `CLAUDE.md`, because the active feature is a personal working state (ARD-B). The old "initiative" spelling is read in place; `coworker upgrade` migrates the markers but not the folder (ARD-C, ARD-F).
 
 ## Design
 
@@ -42,7 +42,7 @@ A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the na
 | Command | Behavior |
 |---|---|
 | `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `spec`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
-| `start NAME [-d] [-p DIR] [--role] [-b BRANCHES]` | The role defaults to `peer` and the branches to `main`. Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
+| `start NAME [-d] [-p DIR] [--role] [-b BRANCHES]` | The role defaults to `peer`. In a git checkout it works in the feature's own worktree, and the branch recorded is the one checked out there (DSGN-G, DSGN-H). Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
 | `activate NAME [-p DIR]` / `deactivate [-p DIR]` | See DSGN-D. |
 | `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`, the format its `--help` documents; QUES-D says how it is stored today), or a reference document (`Title\|path`), or archives. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
 | `list [-p DIR] [-v]` / `show NAME [-p DIR]` | `list` prints every feature with its status and marks the one active in the project. A record file that cannot be read appears as a row whose description is `[error: ...]`, and the command still succeeds. `show` prints the record as YAML; it accepts `-p DIR` but ignores it. Neither changes a record or a project file. Both create the empty folder `~/.coworker/features/` when neither it nor the old `initiatives/` folder exists, even when the name is invalid (QUES-I). Implements PRD-G. |
@@ -80,7 +80,7 @@ When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does,
 | 子问题 | 归属 | 依据 |
 |---|---|---|
 | Whether activation should reach every project in scope, not only the current one; the code changes one project, and no decision records why | 人决定 | UNKNOWN |
-| Whether to ship an automatic migration from the old folder | 人决定 | ARD-C; `config.py` mentions a migrate command that does not exist |
+| Whether to ship an automatic migration from the old folder | 人决定 | ARD-C; `config.py` names `scripts/migrate_features.py`, which no command runs |
 | Which command errors are intended to exit 0 | AI 查完人决定 | QUES-A |
 
 ## Testing Decisions
@@ -118,7 +118,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | A bad name already makes `create`, `edit`, `show`, `activate`, and `remove` exit 1, but with an uncaught Python traceback in place of a clear message; `start` prints a clear message but exits 0. Should every command print the message and exit 1, as PRD-A requires? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-B** | A project whose only block uses the old `INITIATIVE` marker shows no active feature in `list` and `status`, and `remove` does not deactivate it. Should the active-feature lookup accept both spellings? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-B** | A project whose only block uses the old `INITIATIVE` marker shows no active feature in `list` and `status`, and `remove` does not deactivate it. Should the active-feature lookup accept both spellings? | Found in the code at `a0f4ce0`. Since PR #64 `coworker upgrade` rewrites old markers in catalog projects (DSGN-F); the lookup itself is unchanged. | cicidi | no |
 | **QUES-C** | On a machine with only `~/.coworker/initiatives/`, `remove` fails half-way, because it deletes the record from the new folder. The current project's block is already removed, the record survives in `initiatives/`, the other projects' blocks are not swept, and the command exits 1. The feature is still listed but is deactivated in this project only. Fix the path, or ship a migration? | Found in the code at `a0f4ce0`; no test covers it. | cicidi | no |
 | **QUES-D** | `edit --add-decision` splits its value only at the first `\|`, so the rationale and decided-by parts stay glued into the decision text with their `\|` separators, the decided-by field is always empty, and the block shows `(by )` for every decision added this way. `edit --add-project` with a project already in scope returns before saving, discarding other options given in the same command. Fix both so PRD-F holds? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | `create` scaffolds `spec/`; the spec standard uses `design/`. Change the scaffold? | Open. | cicidi | no |
@@ -128,6 +128,8 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | **QUES-I** | `list` and `show` create the empty folder `~/.coworker/features/` when no record folder exists, even for an invalid name, and that folder then wins over a later-restored `initiatives/` folder. Should reads stop creating the folder? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-J** | `remove` backs up each swept project in a per-second folder, and `coworker restore feature-remove` restores only the newest folder with that label, so a sweep that crosses a second boundary is restored only in part. Only the newest 20 folders per label are kept. Should the sweep back up all files in one folder? | Found in the code at `a0f4ce0`; until then, restore each printed backup folder by its full name. | cicidi | no |
 | **QUES-K** | A start marker without its end marker is never removed, and `deactivate` misses a marker written with extra spaces (DSGN-D). Should both cases be handled? | Found in the code at `a0f4ce0`. | cicidi | no |
+
+QUES-L to QUES-O are in the [worktrees part](feature-system-design-worktrees.md#open-questions).
 
 ## Reversibility
 
@@ -141,3 +143,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.2 | 2026-11-24 | Renamed and rewritten from the code at `a0f4ce0`; the false migration claim removed; gaps recorded as QUES-A to QUES-F (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: DSGN-D no longer claims outside text is kept; QUES-A, QUES-C, QUES-D corrected; role is free text; missing command behavior added; removal steps spelled out; QUES-G to QUES-K added (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | DSGN-F: marker migration in `coworker upgrade` and the removal point of the old-name shims (ARD-F, issue #60) |
+| 0.5 | 2026-12-12 | Worktrees part linked (code at `aee499f`); `start` row and two migration sentences corrected; QUES-B updated |

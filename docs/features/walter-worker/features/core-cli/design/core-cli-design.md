@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Core CLI — Design
 
-Requirements are in the [PRD](../prd/core-cli-prd.md). Decisions are in the [decision history](../decision-history/core-cli-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`, and rechecked at `634adf1` after walter-worker PRs #16 to #23; where it does not meet a requirement, the gap is an Open Question.
+Requirements are in the [PRD](../prd/core-cli-prd.md). Decisions are in the [decision history](../decision-history/core-cli-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`, and rechecked at `634adf1` after walter-worker PRs #16 to #23; where it does not meet a requirement, the gap is an Open Question. Changes merged after `634adf1` are in the parts [file safety](core-cli-design-file-safety.md) and [templates](core-cli-design-templates.md), read at `aee499f`.
 
 ## Problem Statement
 
@@ -25,7 +25,7 @@ The user stories are in the [PRD](../prd/core-cli-prd.md#user-stories).
 
 ## Implementation Decisions
 
-Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: an existing project `coworker.yaml` overwritten by `init --project` (QUES-B), the OpenCode settings file (QUES-E), the project `CLAUDE.md` rewritten by `project sync` (QUES-K, QUES-S), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
+Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: an existing project `coworker.yaml` overwritten by `init --project` (QUES-B), the project `CLAUDE.md` rewritten by `project sync` (QUES-K, QUES-S), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
 
 ## Design
 
@@ -57,7 +57,7 @@ The merge takes the global file as the base. A project MCP server is added, repl
 
 No adapter writes the `claude` section: `effortLevel`, `skipDangerousModePermissionPrompt`, and `claude.extra` have no effect, although the global template ships the first two (QUES-P).
 
-For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.coworker/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. With an empty `mcp` list nothing is pruned. Claude Code and Gemini writes are atomic and backed up under the label `json-sync` when the content changes. The OpenCode adapter writes in place with no backup (QUES-E). Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `coworker state-update` Stop hook while keeping other hooks in the same group (ARD-G).
+For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker's record at `~/.coworker/mcp-managed.json` shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. With an empty `mcp` list, servers in that record are still removed (DSGN-L). Claude Code and Gemini writes are atomic and backed up under the label `json-sync` when the content changes. Since PR #49 the OpenCode adapter writes the same way (DSGN-K). Permissions are only ever added: `sync` never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the `coworker state-update` Stop hook while keeping other hooks in the same group (ARD-G).
 
 Skills removed from the configuration are never deleted from the tool. A skill folder that contains a subfolder makes the Claude Code adapter fail with an "Is a directory" error: the adapter is reported as failed, the files listed after the subfolder (possibly including `SKILL.md`) are not copied, and the skills after it in the configuration are not installed (QUES-J). With `--project`, the files are written in the current folder even when the project file was found in a parent folder, and every relative skill path is resolved against the current folder. Global skill paths are relative to `~/.coworker/`, so under `--project` they are reported as "skill path not found" (QUES-U). These rules implement PRD-D, except for QUES-J, QUES-O, and QUES-U; no adapter makes a network call, which implements PRD-E.
 
@@ -91,7 +91,7 @@ It then backs up the file under the label `upgrade`, merges in memory, and check
 
 ### DSGN-H — `restore`
 
-Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.coworker/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder whose name ends with it. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. It does not back up the current files first and does not delete files absent from the backup. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under `~/.coworker/backups/`, `restore` accepts any existing directory given as a path, and copies each file in it to the absolute path that mirrors its place in that directory (QUES-V). This implements PRD-J; the label match can pick a longer label (QUES-I).
+Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.coworker/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder whose name ends with it. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back; `~/.claude.json` gets only its `mcpServers` key back. It first copies the files it will overwrite to a `pre-restore` backup (DSGN-O) and does not delete files absent from the backup. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under `~/.coworker/backups/`, `restore` accepts any existing directory given as a path whose name has the snapshot form (DSGN-N), and copies each file in it to the absolute path that mirrors its place in that directory (QUES-V). This implements PRD-J; the label match can pick a longer label (QUES-I).
 
 ### DSGN-I — `state-update`
 
@@ -133,7 +133,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 |---|---|
 | Sync deletes a user's MCP server | Only servers recorded as written, and still unchanged, are removed (DSGN-C). Not mitigated for a `mcpServers` block in Claude Code's `settings.json`, which is always deleted (QUES-O) |
 | Upgrade loses user lines | Conflicts are shown and kept unless `--force`. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (ARD-H). Protected spans are checked after the merge (DSGN-G) |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-B, QUES-E, QUES-K, QUES-S, QUES-T |
+| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-B, QUES-K, QUES-S, QUES-T |
 
 ## Open Questions
 
@@ -143,7 +143,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-B** | `init --project` overwrites an existing `.coworker/coworker.yaml` with no backup. Back it up, or refuse? | Found in the code at `a0f4ce0`. Run in the home folder, it overwrites the global `~/.coworker/coworker.yaml` the same way (`../raw/review/2026-11-24-spec-review-core-cli-gaps.md`). | cicidi | yes |
 | **QUES-C** | An invalid `coworker.yaml` ends any command with a traceback. Print a one-line error naming the file? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-D** | `skill approve` reports a failed safety check as "Not found" and exits 0. Report the real reason? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-E** | The OpenCode adapter writes its file in place, twice, with no backup. Make it atomic and backed up like the others? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-E** | The OpenCode adapter writes its file in place, twice, with no backup. Make it atomic and backed up like the others? | Found in the code at `a0f4ce0`. Fixed in PR #49 (`11ddbf0`): one atomic write with a `json-sync` backup (DSGN-K). | cicidi | no |
 | **QUES-F** | `sync --global` has no effect. Remove the flag, or make it skip the project layer? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-G** | MCP environment values are copied literally, so a secret written in `coworker.yaml` lands in every tool's file. Expand references instead? | Not implemented; the 2026-11-04 draft claimed it was. | cicidi | no |
 | **QUES-H** | `state-update -s` is ignored when the state file is first created. Write the summary then too? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -160,13 +160,15 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-S** | `project sync` deletes everything after a START marker that has no END marker, with no backup. Refuse, or stop at the next heading? | Reproduced by the 2026-11-24 review (I7). The test `test_replace_or_append_truncated_block_appends_after_start` pins today's behavior. | cicidi | yes |
 | **QUES-T** | `project add`, `edit`, and `remove` rewrite `~/.coworker/project.yaml` with no backup, dropping comments and unknown keys. Back it up and keep them? | Found by the 2026-11-24 review (W2) and confirmed in the code at `a0f4ce0`. | cicidi | yes |
 | **QUES-U** | `sync --project` resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it? | Found by the 2026-11-24 review (W4) and confirmed in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. PR #49 (`11ddbf0`) narrowed it to directories whose name has the snapshot form (DSGN-N); the place is still not checked. | cicidi | no |
 | **QUES-W** | The safety check allows `/` and `..` in a skill name, so promotion can write outside `~/.coworker/skills/`. Reject them? | Found by the 2026-11-24 review (minor) and confirmed by reading the code at `a0f4ce0`; not reproduced. | cicidi | no |
-| **QUES-X** | Some tests use the real home folder; one overwrote the owner's `~/.coworker/project.yaml` on 2026-11-24. Give every test a temporary HOME? | `test_cli.py` `test_the_block_is_cleared_elsewhere_too` calls `save_project_catalog`, which writes `config.py:185` at `634adf1`; `test_status` reads the real config. | cicidi | yes |
+| **QUES-X** | Some tests use the real home folder; one overwrote the owner's `~/.coworker/project.yaml` on 2026-11-24. Give every test a temporary HOME? | `test_cli.py` `test_the_block_is_cleared_elsewhere_too` calls `save_project_catalog`, which writes `config.py:185` at `634adf1`; `test_status` reads the real config. PR #25 (`67434cf`) moved every test's catalog path to a temporary folder; the read remains. | cicidi | yes |
+
+QUES-Y to QUES-AB are in the [file safety part](core-cli-design-file-safety.md#open-questions).
 
 ## Reversibility
 
-Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for Claude Code and Gemini settings, `upgrade` for the global `CLAUDE.md`. Writes without a backup (QUES-B, QUES-E, QUES-K, QUES-S, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server only while at least one server stays configured; with an empty `mcp` list nothing is pruned. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
+Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for Claude Code, Gemini, and OpenCode settings, `upgrade` for the global `CLAUDE.md`. Writes without a backup (QUES-B, QUES-K, QUES-S, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, also when the `mcp` list becomes empty (DSGN-L). Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
 
 ## Terms
 
@@ -187,3 +189,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.4 | 2026-11-24 | QUES-A, QUES-M, and QUES-N answered by PRs #20 and #21; QUES-L not blocking after PR #19 (ARD-G, ARD-H) |
 | 0.5 | 2026-11-24 | Rechecked at `634adf1`; PRD-I limit stated; `pristine` explained; QUES-X (tests use the real home) added |
 | 0.6 | 2026-12-07 | DSGN-G: `upgrade` migrates old `INITIATIVE` markers first (issue #60) |
+| 0.7 | 2026-12-12 | Parts file safety and templates linked (code at `aee499f`); sentences made false by PRs #46 and #49 corrected; QUES-E, QUES-V, QUES-X updated |

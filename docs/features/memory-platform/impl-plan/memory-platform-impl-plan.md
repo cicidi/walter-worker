@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Memory Platform — Implementation Plan
 
-This plan was written after the code shipped. Each task records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/memory-platform-design.md).
+This plan was written after the code shipped. Each task records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/memory-platform-design.md). Work merged after that commit is in [part 2](memory-platform-impl-plan-02-2026-12.md), IMPL-I to IMPL-Q.
 
 ## Global Constraints
 
@@ -25,7 +25,7 @@ IMPL-A and IMPL-B come first, because capture, merge, and queries build on the s
 
 ## IMPL-A — Vector store and model client
 
-mem0 over local Qdrant with local embeddings, and the DeepSeek-then-Gemini language-model client (ARD-B). Depends on: nothing. Blocks: IMPL-C, IMPL-D, IMPL-E, IMPL-F, and IMPL-G.
+mem0 over local Qdrant (or a Qdrant server since IMPL-J) with local embeddings, and the DeepSeek-then-Gemini language-model client (ARD-B). Depends on: nothing. Blocks: IMPL-C, IMPL-D, IMPL-E, IMPL-F, and IMPL-G.
 
 Verify: these tests, which need no key, pass: `tests/python/test_mem0_client.py` `test_missing_api_key_raises_config_error` (it needs mem0 installed), and `tests/python/test_llm.py` `TestLLMClientInit`, `TestLLMClientFallback`, and `TestLLMClientBuildProviderList`. The other tests in both files call DeepSeek and are skipped without `DEEPSEEK_API_KEY`.
 
@@ -79,3 +79,4 @@ Verify: TST-I passes. That is `tests/python/test_cli.py` `test_refuses_to_overwr
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: dependency edges corrected, IMPL-H added for init and sync, Verify lines name only tests that run without a key, QUES-I and QUES-J added to the done bar (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | PR #22 merged: capture runs from SessionEnd (ARD-H); QUES-I left the done bar; IMPL-C cites the hook tests; Depends on and Blocks labels; commit `634adf1` |
+| 0.5 | 2026-12-12 | Part 2 linked (IMPL-I to IMPL-Q) for the work merged up to `aee499f` |

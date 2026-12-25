@@ -11,6 +11,8 @@ last_verified: 2026-11-24
 
 Requirements are in the [PRD](../prd/autoworker-prd.md). Decisions are in the [decision history](../decision-history/autoworker-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`; where it does not meet a requirement, the gap is an Open Question.
 
+Part added 2026-12-12: [the polish-loop scripts](autoworker-design-polish-loop.md), with DSGN-E to DSGN-G and QUES-K to QUES-Q.
+
 ## Problem Statement
 
 Specifications and code drift apart faster than a maintainer can audit them by hand. An AI agent can do the audit, but an unattended agent loop that hides its failures, runs forever, or reports success it did not have is worse than no loop.
@@ -33,7 +35,7 @@ The agent runs as `claude -p <prompt> --output-format json` so the supervisor ca
 
 `coworker run [--loop] [--max-hours 12] [--project walter-worker]` prints a hint and exits 0 without `--loop`, which implements PRD-A. `--max-hours` accepts whole hours only. `--max-hours 0` runs no round, still writes a completed summary, and exits 0.
 
-With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module. The language-model module imports the `openai` package at load time, and `openai` is installed only with the `memory` optional extra in `pyproject.toml`. Without that extra, the command stops with `ModuleNotFoundError: No module named 'openai'` and exit status 1 before any round runs (QUES-G). When the imports succeed, the command tries to set the three up. If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped.
+With `--loop`, the command first imports the memory client, the language-model client, and the analytics database module. The language-model module imports the `openai` package at load time, and `openai` is installed only with the `memory` optional extra in `pyproject.toml`. Without that extra, the command stops with `ModuleNotFoundError: No module named 'openai'` and exit status 1 before any round runs (QUES-G). When the imports succeed, the command tries to set the three up. If any setup step fails, it prints "Running in reduced mode" and continues. None of the three is used by the loop. Setup creates `~/.coworker/memory/vector` and the analytics database (by default `~/.coworker/analytics/analytics.db`) only when the `mem0` package is installed and `DEEPSEEK_API_KEY` is set. Otherwise the first setup step fails and the later steps are skipped. With `COWORKER_QDRANT_URL` set, setup uses that Qdrant server and creates no vector folder (memory-platform DSGN-Q, PR #28).
 
 ### DSGN-B — Rounds and stopping
 
@@ -139,3 +141,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0` with the 13 required sections; gaps recorded as QUES-A to QUES-F (ARD-A, ARD-D) |
 | 0.3 | 2026-11-24 | Review fixes: the `openai` crash, the injection rule and its limits, the `prd` phase rule, the UTC-midnight split, later-round prompts, empty `--phases`, Ctrl-C, headless permissions; QUES-G to QUES-J added, QUES-C and QUES-E widened (ARD-D, ARD-E) |
+| 0.4 | 2026-12-12 | Polish-loop part linked (DSGN-E to DSGN-G, QUES-K to QUES-Q); DSGN-A notes the Qdrant server setting of PR #28 |

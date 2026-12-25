@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Decision History
 
-Decisions about the install, update, and uninstall scripts. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about the install, update, and uninstall scripts. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions of December 2026, ARD-F to ARD-J, are in [part 2](setup-deploy-decision-history-02-2026-12.md).
 
 ## Decision Log
 
@@ -50,3 +50,4 @@ The schema-1 manifest claimed every file found under `~/.claude`, `~/.opencode`,
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Added ARD-E |
 | 0.3 | 2026-11-24 | ARD-A evidence: QUES-E closed by PR #17 |
+| 0.4 | 2026-12-12 | Part 2 linked: ARD-F to ARD-J |

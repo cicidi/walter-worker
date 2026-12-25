@@ -9,9 +9,11 @@ last_verified: 2026-11-24
 
 # Analytics Listener — PRD
 
+Part: [session hooks and import](analytics-listener-prd-session-hooks-and-import.md) holds PRD-I to PRD-Q, added for the code at `aee499f`.
+
 ## Overview
 
-The analytics listener records what happens in Claude Code sessions so that walter-worker can later show statistics, summarize sessions, and learn from them. It has two halves. Hooks (commands Claude Code runs on events such as "the user sent a prompt" or "a tool finished") append records to per-session files under `~/.coworker/analytics/sessions/<session id>/`. Importers then load those files, and Claude Code's own session transcripts, into a local SQLite database at `~/.coworker/analytics/analytics.db`, which the [analytics dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md) and the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) read. A third, smaller hook watches prompts for signs that the user is correcting the agent and writes a draft note when it finds one. OpenCode, another AI coding tool in the terminal, is covered only through the session metadata it keeps itself.
+The analytics listener records what happens in Claude Code sessions so that walter-worker can later show statistics, summarize sessions, and learn from them. It has two halves. Hooks (commands Claude Code runs on events such as "the user sent a prompt" or "a tool finished") append records to per-session files under `~/.coworker/analytics/sessions/<session id>/`. Importers then load those files, and Claude Code's own session transcripts, into a local SQLite database at `~/.coworker/analytics/analytics.db`, which the [analytics dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md) and the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) read. A third, smaller hook watches prompts for signs that the user is correcting the agent and writes a draft note when it finds one. OpenCode, another AI coding tool in the terminal, is imported in full from its own database since PR #27 (PRD-N in the part).
 
 This document states what the listener must do. The [design](../design/analytics-listener-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`, and against `634adf1` for walter-worker PRs #22 and #23.
 
@@ -60,3 +62,4 @@ bash and python3 for the hooks; Python with the walter-worker package for the im
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false OpenCode plugin and `index.jsonl` claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: memory platform linked, OpenCode explained; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-11-24 | Out of Scope names the SessionEnd hook (walter-worker PR #22); facts rechecked at `634adf1` |
+| 0.5 | 2026-12-12 | Linked the part with PRD-I to PRD-Q (code at `aee499f`); Overview sentence on OpenCode corrected for PR #27 |

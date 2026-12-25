@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Design
 
-Requirements are in the [PRD](../prd/setup-deploy-prd.md). Decisions and their reasons are in the [decision history](../decision-history/setup-deploy-decision-history.md). Behavior below was read from the scripts at commit `a0f4ce0`; a later fix names its own commit.
+Requirements are in the [PRD](../prd/setup-deploy-prd.md). Decisions and their reasons are in the [decision history](../decision-history/setup-deploy-decision-history.md). Behavior below was read from the scripts at commit `a0f4ce0`; a later fix names its own commit. Changes merged after `634adf1` are in the part [checkout layout and upgrade](setup-deploy-design-layout-and-upgrade.md), read at `aee499f`.
 
 ## Problem Statement
 
@@ -31,7 +31,7 @@ The skill source of truth is a the-super-lab checkout. The installer runs `git p
 
 ### DSGN-A — Install modes and destinations
 
-The installer accepts `--global`, `--project <path>`, `--skills "<names>"` (a space-separated selection that skips the skill question, used by update), and `--help`. Any other argument prints an error and exits with status 1. Without `--global` or `--project` it asks which mode to use; global is the default answer. The skill source can be moved with the `THE_SUPER_LAB_DIR` environment variable; the default is `~/project/the-super-lab`.
+The installer accepts `--global`, `--project <path>`, `--skills "<names>"` (a space-separated selection that skips the skill question, used by update), and `--help`. Any other argument prints an error and exits with status 1. Without `--global` or `--project` it asks which mode to use; global is the default answer. The skill source can be moved with the `THE_SUPER_LAB_DIR` environment variable; the default is `~/project/the-super-lab`, or `~/project/the-super-lab-worktrees/the-super-lab` when the first does not exist (DSGN-I).
 
 Global mode writes Claude Code commands to `~/.claude/commands` and OpenCode instructions to `~/.opencode/instructions`. Project mode writes those two to `<path>/.claude/commands` and `<path>/.opencode/instructions`. It also symlinks `<path>/AGENTS.md` to `<path>/CLAUDE.md` when that file exists, and appends eight entries (such as `CLAUDE.local.md`, `.env`, and the state directory) to `<path>/.gitignore`. Neither change is recorded in the manifest. Project mode still writes everything that is global: the CLAUDE.md check, the snapshot, the hooks, and the the-super-lab skill mirrors, because those tools load personal skills only from the home directory. This clause implements PRD-A.
 
@@ -57,7 +57,7 @@ The the-super-lab skills are deployed on every run, whatever the user answered t
 
 ### DSGN-D — Hook registration
 
-The installer adds six hook commands to `~/.claude/settings.json`: four analytics scripts under `~/.coworker/analytics/hooks/` (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and `on-session-end.sh` on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph ([memory-platform](../../../../memory-platform/design/memory-platform-design.md) ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by `;`, `&&`, or `||` (QUES-A). It also removes from Stop each hook whose every step is `coworker memory capture` or `coworker memory close`, which earlier installs added (`setup/install.sh:687-699` at `634adf1`). A compound hook with any other step is kept whole (QUES-K). Those hooks are removed even when the user added them (QUES-J). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in `~/.config/opencode/config.json`; when it does not exist, nothing is registered. This implements PRD-F.
+The installer adds eight hook commands to `~/.claude/settings.json`, six named here and two (SessionStart, Notification) in DSGN-K: four analytics scripts under `~/.coworker/analytics/hooks/` (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and `on-session-end.sh` on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph ([memory-platform](../../../../memory-platform/design/memory-platform-design.md) ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by `;`, `&&`, or `||` (QUES-A). It also removes from Stop each hook whose every step is `coworker memory capture` or `coworker memory close`, which earlier installs added (`setup/install.sh:687-699` at `634adf1`). A compound hook with any other step is kept whole (QUES-K). Those hooks are removed even when the user added them (QUES-J). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in `~/.config/opencode/config.json`; when it does not exist, nothing is registered. This implements PRD-F.
 
 ### DSGN-E — Install manifest
 
@@ -127,7 +127,7 @@ Directory copies go stale until the next install or update; editing a skill in t
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | Should a hook command that appears as one step of a hand-joined compound hook (such as `coworker memory capture; coworker memory close`) count as already present? | Yes. Walter-worker PR #16 (`bf6683e`) matches a step of a `;`, `&&`, or `||` compound (`setup/install.sh:646` at `bf6683e`). | cicidi | no |
-| **QUES-B** | Should Cursor and OpenCode receive hooks too? | Deferred by the owner on 2026-11-23. | cicidi | no |
+| **QUES-B** | Should Cursor and OpenCode receive hooks too? | Deferred by the owner on 2026-11-23. Since PR #67 (`6afaf5b`) the OpenCode plugin runs the session summary when OpenCode quits (DSGN-L); Cursor gets nothing. | cicidi | no |
 | **QUES-C** | Before PR #17, a second install deleted the global `CLAUDE.md` that the first install created, losing any edits. Fix the code (claim the file whenever an earlier manifest claimed it), or change PRD-H? | Reproduced by the 2026-11-24 review. Fixed in walter-worker PR #17 (`e5bfa54`): the claim is carried forward. | cicidi | no |
 | **QUES-D** | Before PR #17, uninstall deleted everything in `~/.coworker` except `analytics/` and `backups/`, including API keys in `.env`, `coworker.yaml`, and the memory graph. Should the owned-directory pass be removed or narrowed so PRD-J holds? | Reproduced by the 2026-11-24 review. Fixed in PR #17 (`e5bfa54`): uninstall never empties `~/.coworker`. | cicidi | no |
 | **QUES-E** | Before PR #17, for a manifest without `schema_version`, uninstall skipped the file list but still stripped hooks and emptied `~/.coworker`. Should it stop entirely? | Reproduced by the 2026-11-24 review; fixed in PR #17 (`e5bfa54`): uninstall now refuses and changes nothing. | cicidi | no |
@@ -137,6 +137,8 @@ Directory copies go stale until the next install or update; editing a skill in t
 | **QUES-I** | Answering "None" carries forward only global commands, so project-mode commands and all OpenCode mirrors are pruned. Should the carry cover every path class step 10 and step 11 write? | Reproduced by the 2026-11-24 review. | cicidi | no |
 | **QUES-J** | Install removes Stop hooks made only of capture and close even when the user added them, against PRD-F. Check the manifest? | `setup/install.sh:687-699` at `634adf1`. | cicidi | no |
 | **QUES-K** | A Stop hook joining capture or close with another command is kept, so capture still runs per reply. Drop only those steps? | `setup/install.sh:690-694` at `634adf1`. | cicidi | no |
+
+QUES-L to QUES-O are in the [checkout layout and upgrade part](setup-deploy-design-layout-and-upgrade.md#open-questions).
 
 ## Reversibility
 
@@ -170,3 +172,4 @@ Shared terms are in the [parent glossary](../../../design/walter-worker-design.m
 | 0.4 | 2026-11-24 | QUES-A answered by PR #16; QUES-C, QUES-D, and QUES-E fixed by PR #17; merge base claimed (PR #21) |
 | 0.5 | 2026-11-24 | DSGN-D after PR #22: six hooks, the summary on SessionEnd, old capture and close steps taken off Stop; QUES-J added |
 | 0.6 | 2026-11-24 | Review fixes: CLAUDE.md claim carried forward; Stop removal is per hook (QUES-K); manifest fields; parent glossary linked |
+| 0.7 | 2026-12-12 | Checkout layout and upgrade part linked (scripts at `aee499f`); hook count and default skill-source path corrected; QUES-B updated |

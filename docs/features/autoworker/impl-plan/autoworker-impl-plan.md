@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Auto-worker — Implementation Plan
 
-This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/autoworker-design.md).
+This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/autoworker-design.md). The polish-loop scripts are in [part 2](autoworker-impl-plan-02-2026-12.md), IMPL-D and IMPL-E.
 
 ## Global Constraints
 
@@ -48,3 +48,4 @@ Verify: `tests/python/test_cli.py` `test_unknown_phases_are_an_error`, `test_fai
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: IMPL-B has a checkable Verify line linked to QUES-A; QUES-J recorded as non-blocking; IMPL-C Verify names all five tests (ARD-E) |
+| 0.4 | 2026-12-12 | Part 2 linked (IMPL-D, IMPL-E) for the polish-loop scripts |

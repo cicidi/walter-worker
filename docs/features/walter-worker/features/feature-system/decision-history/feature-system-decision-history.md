@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Feature System — Decision History
 
-Decisions about `coworker feature`. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about `coworker feature`. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions of December 2026 after ARD-F, ARD-G to ARD-I, are in [part 2](feature-system-decision-history-02-2026-12.md).
 
 ## Decision Log
 
@@ -50,3 +50,4 @@ The active feature is personal working state: two people on one repository may w
 |---|---|---|
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: ARD-E added for the size of the review-fix pass |
+| 0.3 | 2026-12-12 | Part 2 linked: ARD-G to ARD-I. ARD-F was added on 2026-12-07 without a row here |

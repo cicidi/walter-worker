@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Test Plan
 
-Most cases below run the real script against a temporary home directory, with `git` and the `coworker` command replaced by mocks. TST-N is weaker: its bats tests check the script's text rather than running it, so PRD-K has no behavioral test yet. Each case names the requirement from the [PRD](../prd/setup-deploy-prd.md) it covers and the bats test that implements it at commit `634adf1`.
+Most cases below run the real script against a temporary home directory, with `git` and the `coworker` command replaced by mocks. TST-N is weaker: its bats tests check the script's text rather than running it, so PRD-K has no behavioral test yet. Each case names the requirement from the [PRD](../prd/setup-deploy-prd.md) it covers and the bats test that implements it at commit `634adf1`. Cases added after that commit, TST-O to TST-T, are in the part [checkout layout and upgrade](setup-deploy-test-plan-layout-and-upgrade.md).
 
 ## Test Cases
 
@@ -64,3 +64,4 @@ All cases must pass; the threshold is 100%. A failing case blocks a merge, becau
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to bats tests, plus a traceability table (ARD-D) |
 | 0.3 | 2026-11-24 | Weak and incomplete cases stated (ARD-E) |
 | 0.4 | 2026-11-24 | TST-I cites the tests PR #22 renamed; the compound-hook test is gone |
+| 0.5 | 2026-12-12 | Checkout layout and upgrade part linked: TST-O to TST-T |

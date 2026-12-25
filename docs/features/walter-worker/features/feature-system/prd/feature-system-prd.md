@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 A feature, in walter-worker, is a named piece of work that may span several repositories: for example "spec-driven-development" touching two projects. The `coworker feature` commands create and edit a feature's record, and activate it in a project. Activating writes a context block into that project's `CLAUDE.local.md`, the personal, uncommitted instruction file Claude Code reads at the start of every session, so the AI starts each session knowing the goal, the projects involved, the key decisions, and the reference documents. The system was called "initiative" until walter-worker PR #12 renamed it.
 
-This document states what the feature system must do. The [design](../design/feature-system-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
+This document states what the feature system must do. The [design](../design/feature-system-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`. Requirements added after `634adf1`, PRD-K to PRD-M, are in the [worktrees part](feature-system-prd-worktrees.md).
 
 ## Goals and Success Metrics
 
@@ -62,3 +62,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.2 | 2026-11-24 | Renamed to `feature-system` and rewritten from the code at `a0f4ce0` (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: PRD-H names the project catalog; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | PRD-I: marker migration and removal point (ARD-F) |
+| 0.5 | 2026-12-12 | Worktrees part linked: PRD-K to PRD-M (code at `aee499f`) |

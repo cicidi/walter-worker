@@ -40,6 +40,11 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../features/analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
 | Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
 | Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
+| Standing rules | `src/coworker/rules.py` | [standing-rules design](../features/standing-rules/design/standing-rules-design.md) | PRD-I |
+| Harness check | `src/coworker/cli_check.py` | [health-check design](../features/health-check/design/health-check-design.md) | PRD-J |
+| Bundle skills | `skills/`, `memory/pending.py` | [skill-commands design](../features/skill-commands/design/skill-commands-design.md) | PRD-K |
+| Session summaries | `analytics/knowledge.py` | [session-knowledge design](../features/session-knowledge/design/session-knowledge-design.md) | PRD-L |
+| Repository tooling | `.github/workflows/`, `tests/`, `scripts/` | [dev-tooling design](../features/dev-tooling/design/dev-tooling-design.md) | PRD-M |
 
 ### DSGN-B — Rules every area follows
 
@@ -54,6 +59,8 @@ Three rules span the areas. First, a component that runs inside an AI tool's ses
 | `~/.coworker/memory/`, `pending/`, `safety/` | memory-platform |
 | `~/.coworker/backups/` | every area that overwrites files |
 | `~/.coworker/install-manifest.json` | setup-deploy |
+| `~/.coworker/rules.yaml` | standing-rules |
+| `~/.coworker/status/` | health-check |
 
 ### Sub-problem ownership (子问题归属)
 
@@ -122,7 +129,7 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | SessionEnd hook | A hook on Claude Code's SessionEnd event, which fires once when a session ends; the hook's comment says Claude Code cancels it after 1.5 s (`on-session-end.sh:9` at `634adf1`); the current default is UNKNOWN |
 | Embedding | A list of numbers that represents a text's meaning, so that texts with similar meanings get similar numbers |
 | mem0 | The open-source library that keeps memories in a vector store and uses a language model to extract them from text |
-| Qdrant | The vector database that mem0 uses; here it runs in local mode, as files on the user's machine |
+| Qdrant | The vector database that mem0 uses; by default it runs in local mode, as files on the user's machine; a server can be used instead (memory-platform DSGN-Q) |
 | fastembed | A library that computes embeddings on the local machine without calling an outside service |
 | Graphify | A separate tool that maps a codebase and its documents into a graph file, by default `graphify-out/graph.json` |
 | Language-model provider | An outside service that runs a language model, such as DeepSeek or Gemini, reached over the network with an API key |

@@ -23,6 +23,11 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-F** | PRD-F | The review loop and `find-issues` behave as specified | [autoworker test plan](../../autoworker/test-plan/autoworker-test-plan.md) |
 | **TST-G** | PRD-G | No hook stops a session through its own failure | The hook cases in the analytics-listener and memory-platform test plans |
 | **TST-H** | PRD-H | No session content leaves the machine except where documented | No automated test; checked by review of each design's privacy section |
+| **TST-I** | PRD-I | Rules reach the folders that take them | [standing-rules test plan](../features/standing-rules/test-plan/standing-rules-test-plan.md) |
+| **TST-J** | PRD-J | The check and its session-start report | [health-check test plan](../features/health-check/test-plan/health-check-test-plan.md) |
+| **TST-K** | PRD-K | Shipped skills meet the schema | [skill-commands test plan](../features/skill-commands/test-plan/skill-commands-test-plan.md) |
+| **TST-L** | PRD-L | Summaries and cards are stored as specified | [session-knowledge test plan](../features/session-knowledge/test-plan/session-knowledge-test-plan.md) |
+| **TST-M** | PRD-M | CI, lint, and guard tests run as specified | [dev-tooling test plan](../features/dev-tooling/test-plan/dev-tooling-test-plan.md) |
 
 ## Test Execution Order
 
@@ -44,9 +49,15 @@ Every bats and pytest case must pass, except the one outside failure named above
 | PRD-F | TST-F |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
+| PRD-I | TST-I |
+| PRD-J | TST-J |
+| PRD-K | TST-K |
+| PRD-L | TST-L |
+| PRD-M | TST-M |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-11-24 | Written as the parent entry linking every sub-feature test plan; the legacy test plan linked as a part |
+| 0.2 | 2026-12-12 | TST-I to TST-M link the five sub-features added by the 2026-12 backfill |

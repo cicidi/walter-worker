@@ -9,6 +9,8 @@ last_verified: 2026-11-24
 
 # Analytics Listener — Decision History
 
+Part: [part 02](analytics-listener-decision-history-02-2026-12.md) holds ARD-G to ARD-M, the decisions made after `634adf1`.
+
 Decisions about session capture and import. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
 ## Decision Log
@@ -56,3 +58,4 @@ Reason: UNKNOWN, because commit `2d6924d` states none. Inferred, not confirmed: 
 | 0.2 | 2026-11-24 | Added ARD-E (review-fix pass authorized above the edit-size limit) |
 | 0.3 | 2026-11-24 | Added ARD-F (messages whole, tool results cut at 10,000 characters) |
 | 0.4 | 2026-11-24 | ARD-B and ARD-C: reasons marked UNKNOWN, since their commits state none |
+| 0.5 | 2026-12-12 | Linked part 02 with ARD-G to ARD-M (code at `aee499f`) |

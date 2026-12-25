@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Auto-worker — Test Plan
 
-Each case names the requirement from the [PRD](../prd/autoworker-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. Agent starts are tested with the subprocess replaced, so no real Claude Code session runs.
+Each case names the requirement from the [PRD](../prd/autoworker-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. Agent starts are tested with the subprocess replaced, so no real Claude Code session runs. The polish-loop scripts have their own part, with TST-G and TST-H: [polish loop](autoworker-test-plan-polish-loop.md).
 
 ## Test Cases
 
@@ -52,3 +52,4 @@ Every case with a test must pass; the threshold is 100%. TST-A, TST-B, and TST-F
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to pytest tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: TST-C and TST-D marked partial with their untested clauses named; PRD-C and PRD-D listed as not verified by automation; Traceability shows coverage status (ARD-E) |
+| 0.4 | 2026-12-12 | Polish-loop part linked (TST-G, TST-H; no test exists yet) |

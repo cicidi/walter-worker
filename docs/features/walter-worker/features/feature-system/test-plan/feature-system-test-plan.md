@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Feature System — Test Plan
 
-Each case names the requirement from the [PRD](../prd/feature-system-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. Tests run against a temporary home directory and project folder.
+Each case names the requirement from the [PRD](../prd/feature-system-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. Tests run against a temporary home directory and project folder. Cases added after that commit, TST-M to TST-S, are in the [worktrees part](feature-system-test-plan-worktrees.md).
 
 ## Test Cases
 
@@ -61,3 +61,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to pytest tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the sweep and kept-docs tests mapped to TST-I; TST-K narrowed to the backup; TST-L added for byte stability (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | TST-J covers the marker migration (ARD-F) |
+| 0.5 | 2026-12-12 | Worktrees part linked: TST-M to TST-S |

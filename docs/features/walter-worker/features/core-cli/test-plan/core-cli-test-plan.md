@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Core CLI — Test Plan
 
-Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers and the pytest test that implements it at commit `634adf1`. Most command tests use Click's test runner and a temporary home directory; some use the real one (design QUES-X).
+Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers and the pytest test that implements it at commit `634adf1`. Most command tests use Click's test runner and a temporary home directory; some use the real one (design QUES-X). Cases added after that commit are in the parts [file safety](core-cli-test-plan-file-safety.md) (TST-S to TST-AB) and [templates](core-cli-test-plan-templates.md) (TST-AC, TST-AD).
 
 ## Test Cases
 
@@ -68,3 +68,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.2 | 2026-11-24 | Rewritten with one case per requirement, mapped to pytest tests, untested behavior listed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: TST-J no longer cites the staging-limit test; TST-K says "stops without writing"; TST-N to TST-R added for the blocking gaps; untested behavior extended (ARD-F) |
 | 0.4 | 2026-11-24 | Commit `634adf1`; TST-O matches its tests; threshold and pinned-test notes corrected; QUES-X noted |
+| 0.5 | 2026-12-12 | Parts file safety and templates linked: TST-S to TST-AD |

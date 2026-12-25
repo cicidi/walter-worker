@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Memory Platform — Decision History
 
-Decisions about memory capture, storage, and curation. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about memory capture, storage, and curation. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Later decisions, ARD-I to ARD-S, are in [part 2](memory-platform-decision-history-02-2026-12.md).
 
 ## Decision Log
 
@@ -65,3 +65,4 @@ Local embeddings keep stored vectors on the machine and cost nothing per call; t
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-E |
 | 0.2 | 2026-11-24 | Review fixes: ARD-F (edit-size authorization for the review-fix pass) and ARD-G (this feature is the authority for current behavior) added |
 | 0.3 | 2026-11-24 | ARD-H added: the summary runs once per session from a SessionEnd hook; the 1.5 s limit attributed to the hook's comment |
+| 0.4 | 2026-12-12 | Part 2 linked: ARD-I to ARD-S, from PRs #25 to #55 |

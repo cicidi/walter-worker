@@ -43,14 +43,19 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where a sub-feature documents it. |
+| **PRD-I** | Rules the user curates reach every project folder that takes them; see [standing-rules](../features/standing-rules/prd/standing-rules-prd.md). |
+| **PRD-J** | `coworker check` verifies the installation and each session is told the latest result; see [health-check](../features/health-check/prd/health-check-prd.md). |
+| **PRD-K** | Skills shipped in this repository meet one frontmatter schema; see [skill-commands](../features/skill-commands/prd/skill-commands-prd.md). |
+| **PRD-L** | Recorded sessions can be summarised into summaries and knowledge cards; see [session-knowledge](../features/session-knowledge/prd/session-knowledge-prd.md). |
+| **PRD-M** | The repository checks itself with CI, lint, and guard tests; see [dev-tooling](../features/dev-tooling/prd/dev-tooling-prd.md). |
 
 ## Out of Scope
 
-Tmux and status-line presentation are the [computer-config](../../computer-config/) feature. The self-evolving-agent feature has its own tree under [self-evolving-agent](../../self-evolving-agent/). Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
+Tmux and status-line presentation are the [computer-config](../../computer-config/) feature. The self-evolving-agent feature has its own tree under [self-evolving-agent](../../self-evolving-agent/). Apart from the nine bundle skills in `skills/` (PRD-K), skills are written in the-super-lab repository; walter-worker only deploys them.
 
 ## Resources Needed
 
-Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
+Python 3.11 or later (`pyproject.toml` at `aee499f`), bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
 
 ## Change Log
 
@@ -58,3 +63,4 @@ Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for mem
 |---|---|---|
 | 0.1 | 2026-11-04 | Draft by another agent (never committed) |
 | 0.2 | 2026-11-24 | Written as the parent entry: links every sub-feature and every legacy PRD part; requirements span sub-features only (ARD-A) |
+| 0.3 | 2026-12-12 | PRD-I to PRD-M link the five sub-features added by the 2026-12 backfill; bundle skills and Python 3.11 corrected |

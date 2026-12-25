@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Core CLI — Decision History
 
-Decisions about the configuration commands. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about the configuration commands. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions of December 2026, ARD-I to ARD-P, are in [part 2](core-cli-decision-history-02-2026-12.md).
 
 ## Decision Log
 
@@ -65,3 +65,4 @@ Several commands rewrote files the user also edits: the global `CLAUDE.md`, proj
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-E |
 | 0.2 | 2026-11-24 | Review fixes: added ARD-F, which authorizes the review-fix pass as larger edits |
 | 0.3 | 2026-11-24 | Added ARD-G (PR #19) and ARD-H (PR #21) |
+| 0.4 | 2026-12-12 | Part 2 linked: ARD-I to ARD-P |

@@ -17,6 +17,8 @@ This feature implements PRD-E of the [parent walter-worker PRD](../../walter-wor
 
 This document states what the memory platform must do. The [design](../design/memory-platform-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`, and capture's trigger at `634adf1`.
 
+Parts added 2026-12-12: [feature notes](memory-platform-prd-feature-notes.md), [lesson quality](memory-platform-prd-lesson-quality.md), [data flows](memory-platform-prd-data-flows.md), [other commands](memory-platform-prd-other-commands.md).
+
 ## Goals and Success Metrics
 
 | Goal | Success metric |
@@ -52,11 +54,11 @@ As a privacy-conscious developer, I want to know which content goes to which pro
 
 ## Out of Scope
 
-Recording sessions into the analytics database is the [analytics listener](../../walter-worker/features/analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../walter-worker/features/core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
+Recording sessions into the analytics database is the [analytics listener](../../walter-worker/features/analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../walter-worker/features/core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly, in PRD-V and PRD-W.
 
 ## Resources Needed
 
-Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary). A DeepSeek API key for capture, the curator, search, and the snapshot; a Gemini key is an optional fallback for language-model calls. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
+Python with the `memory` extras: mem0, Qdrant in local mode or as a server (PRD-Q), and fastembed, each defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary). A DeepSeek API key for capture, the curator, search, and the snapshot; a Gemini key is an optional fallback for language-model calls. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
 
 ## Change Log
 
@@ -66,3 +68,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the graph pipeline added, the false write-safety and audit claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: the per-turn capture gap noted, parent PRD and glossary linked, long sentences split (ARD-D, ARD-F) |
 | 0.4 | 2026-11-24 | Overview: capture runs once per session (ARD-H) |
+| 0.5 | 2026-12-12 | Four parts linked (PRD-K to PRD-W); Qdrant server and the two experimental commands noted |

@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Auto-worker — Decision History
 
-Decisions about the auto-worker. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about the auto-worker. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about the polish-loop scripts, ARD-F to ARD-H, are in [part 2](autoworker-decision-history-02-2026-12.md).
 
 ## Decision Log
 
@@ -49,3 +49,4 @@ A headless session gives the agent the same tools as an interactive one and retu
 |---|---|---|
 | 0.1 | 2026-11-24 | Created with ARD-A to ARD-D |
 | 0.2 | 2026-11-24 | Review fixes: ARD-E added for the size of the review-fix edits |
+| 0.3 | 2026-12-12 | Part 2 linked: ARD-F to ARD-H for the polish-loop scripts |

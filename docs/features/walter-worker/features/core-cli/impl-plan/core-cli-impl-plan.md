@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Core CLI — Implementation Plan
 
-This plan was written after the code shipped. Each task records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/core-cli-design.md).
+This plan was written after the code shipped. Each task records a unit of work that exists at commit `634adf1`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/core-cli-design.md). Work merged after that commit, IMPL-J to IMPL-O, is in [part 2](core-cli-impl-plan-02-2026-12.md).
 
 ## Global Constraints
 
@@ -85,3 +85,4 @@ Verify: `tests/python/test_state_update.py` `test_state_update_noop_outside_cowo
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: execution order matches each task's dependencies; all blocking open questions listed; IMPL-F verifies approve and reject instead of the staging limit (ARD-F) |
 | 0.5 | 2026-11-24 | Commit `634adf1`; IMPL-G names the three-way merge and its test; QUES-X added to the done bar; Depends on and Blocks labels |
+| 0.6 | 2026-12-12 | Part 2 linked: IMPL-J to IMPL-O |

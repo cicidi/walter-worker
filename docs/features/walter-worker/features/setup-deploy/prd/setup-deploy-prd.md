@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 walter-worker ships three shell scripts that put it onto a developer's machine and take it off again: `setup/install.sh`, `setup/update.sh`, and `setup/uninstall.sh`. Installing means four things. It deploys skills (instruction files an AI coding tool loads on demand) into Claude Code, Cursor, and OpenCode. It registers hooks (commands Claude Code runs on events such as "the user sent a prompt") in `~/.claude/settings.json`. It creates a global `CLAUDE.md` when none exists. It records what it wrote in an install manifest, a JSON file at `~/.coworker/install-manifest.json` that lets a later run undo exactly that work and nothing else.
 
-This document states what the scripts must do. How they do it, and where the code does not yet meet a requirement, is in the [design](../design/setup-deploy-design.md); terms are defined in its Terms section. The facts below were checked against the scripts at commit `a0f4ce0`, and against `634adf1` after walter-worker PRs #16 to #23.
+This document states what the scripts must do. How they do it, and where the code does not yet meet a requirement, is in the [design](../design/setup-deploy-design.md); terms are defined in its Terms section. The facts below were checked against the scripts at commit `a0f4ce0`, and against `634adf1` after walter-worker PRs #16 to #23. Requirements added after `634adf1`, PRD-L to PRD-P, are in the part [checkout layout and upgrade](setup-deploy-prd-layout-and-upgrade.md).
 
 ## Goals and Success Metrics
 
@@ -66,3 +66,4 @@ The scripts need bash, python3, and git on the machine. Skills come from a the-s
 | 0.2 | 2026-11-24 | Rewritten from the scripts at `a0f4ce0`; requirements renamed to letter IDs; false claims about `pipx install` and managed CLAUDE.md regions removed (ARD-D) |
 | 0.3 | 2026-11-24 | Out of Scope corrected for the OpenCode plugin; requirements the code does not meet are tracked in the design's Open Questions (ARD-E) |
 | 0.4 | 2026-11-24 | PRD-F names the one session-summary hook (walter-worker PR #22) |
+| 0.5 | 2026-12-12 | Checkout layout and upgrade part linked: PRD-L to PRD-P (scripts at `aee499f`) |

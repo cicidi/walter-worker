@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Feature System — Implementation Plan
 
-This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/feature-system-design.md).
+This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/feature-system-design.md). Work merged after `634adf1`, IMPL-F to IMPL-H, is in [part 2](feature-system-impl-plan-02-2026-12.md).
 
 ## Global Constraints
 
@@ -61,3 +61,4 @@ Verify: `tests/python/test_local_claude_md.py` `test_legacy_placeholder_is_read_
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: IMPL-D Verify names the existing sweep and kept-docs tests; IMPL-C and IMPL-D Verify lines made consistent; the blank-line gap noted in Global Constraints (ARD-D, ARD-E) |
 | 0.4 | 2026-12-07 | IMPL-E: marker migration and removal point (ARD-F) |
+| 0.5 | 2026-12-12 | Part 2 linked: IMPL-F to IMPL-H |
