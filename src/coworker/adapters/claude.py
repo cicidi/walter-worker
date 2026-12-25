@@ -25,12 +25,6 @@ FEATURE_MARKER_RE = re.compile(
 )
 
 
-def _resolve_claude_md(project_dir: Path | None) -> Path:
-    if project_dir:
-        return project_dir / "CLAUDE.md"
-    return Path.cwd() / "CLAUDE.md"
-
-
 def _resolve_local_md(project_dir: Path | None) -> Path:
     if project_dir:
         return project_dir / "CLAUDE.local.md"
@@ -366,13 +360,22 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
 def inject_static_context(
     catalog: ProjectCatalog, project_dir: Path | None = None
 ) -> list[str]:
+    """Write the STATIC block into the project's CLAUDE.local.md.
+
+    walter-worker writes no CLAUDE.md (DSGN-F). The file is created when it is
+    missing; only the block between the STATIC markers is ever replaced. A
+    STATIC block an earlier release left in CLAUDE.md is the user's to remove.
+    """
     actions = []
     block = _build_static_block(catalog)
-    target = _resolve_claude_md(project_dir)
+    target = _resolve_local_md(project_dir)
 
     content = target.read_text() if target.exists() else ""
     had_block = _had_block(content, STATIC_START)
-    content = _replace_or_append_block(content, STATIC_START, STATIC_END, block)
+    if content:
+        content = _replace_or_append_block(content, STATIC_START, STATIC_END, block)
+    else:
+        content = block
 
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(content, encoding="utf-8")

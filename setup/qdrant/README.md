@@ -14,6 +14,9 @@ is set, `Mem0Client.from_config()` connects to it instead of the folder.
 
 ## Set up (Linux, systemd user service)
 
+`coworker memory qdrant-steps` prints these steps for the system it runs on,
+macOS included.
+
 1. Install the server binary. Match the minor version of the installed
    `qdrant-client` (`pip show qdrant-client`); client and server may differ by
    at most one minor version.

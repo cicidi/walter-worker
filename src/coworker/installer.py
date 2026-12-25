@@ -1,0 +1,370 @@
+"""The one installer of coworker (DSGN-B).
+
+It builds `~/.coworker/tools/<build>/` with `uv tool install` and points
+`~/.coworker/bin/coworker` and `~/.coworker/bin/python` at it. It runs before any
+coworker exists, on systems whose own Python may be 3.9 or missing, so it uses the
+standard library only and is started by `setup/coworker-installer.sh` as
+`uv run --no-project --python ">=3.11" python -I installer.py ...`.
+`coworker self-install` imports it.
+
+Calls
+  installer.py plugin --self-root DIR --session-source S
+      Session start of the walter-worker plugin. Runs only when S is `startup`.
+      Builds from the plugin version that ~/.claude/plugins/installed_plugins.json
+      names; DIR (the session's own plugin root) only when that file gives nothing.
+  installer.py script --source DIR [--commit SHA]
+      The opencode/cursor script, on install and update. SHA defaults to DIR's HEAD.
+  installer.py editable --source DIR    (`coworker self-install --editable DIR`)
+  installer.py install --source DIR     (`coworker self-install DIR`)
+
+Rules: build when ~/.coworker/bin/coworker is missing; otherwise rebuild when the
+build key (hash of pyproject.toml and src/) differs from build.json's, except over an
+editable install, and except when the new commit is an ancestor of the built one
+(an older version never replaces a newer build). `editable` and `install` always build.
+
+Output contract (hooks and the opencode/cursor script read this)
+  stdout is empty, or one line holding a JSON object:
+      {"status": STATUS, "message": TEXT}      "message" only when there is one
+  STATUS is one of
+      built     a new build was made and the links switched
+      unchanged nothing was built (a message may still be given)
+      failed    the build failed; the previous build still works, build.json unchanged
+      no-uv     uv was not found (printed by setup/coworker-installer.sh)
+  Nothing on stdout means nothing was done and there is nothing to tell.
+  TEXT is meant for the user (a hook passes it on as `systemMessage`).
+  Exit status: 0 for built and unchanged, 1 for failed and no-uv, 2 for a usage error.
+  uv's own output goes to ~/.coworker/install.log, never to stdout.
+  After `built`, `~/.coworker/bin/coworker service restart` runs (best effort, output to
+  install.log), so an installed dashboard service runs the new build.
+"""
+from __future__ import annotations
+
+import argparse
+import fcntl
+import hashlib
+import json
+import os
+import shlex
+import shutil
+import subprocess
+import sys
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+PACKAGE = "walter-worker"
+PLUGIN = "walter-worker"
+UV_INSTALL_COMMAND = "curl -LsSf https://astral.sh/uv/install.sh | sh"
+_UV_PLACES = ("~/.local/bin/uv", "~/.cargo/bin/uv", "/opt/homebrew/bin/uv")
+
+
+@dataclass
+class Result:
+    status: str
+    message: str | None = None
+
+    @property
+    def code(self) -> int:
+        return 1 if self.status in ("failed", "no-uv") else 0
+
+    def line(self) -> str | None:
+        """The stdout line of the output contract, or None for nothing."""
+        if self.status != "built" and not self.message:
+            return None
+        out = {"status": self.status}
+        if self.message:
+            out["message"] = self.message
+        return json.dumps(out)
+
+
+def no_uv_message() -> str:
+    return ("walter-worker needs uv to build coworker. Install uv with "
+            f"`{UV_INSTALL_COMMAND}`, then start a new session.")
+
+
+def find_uv(home: Path) -> str | None:
+    """uv from $COWORKER_UV, the PATH, or the places its installers use."""
+    given = os.environ.get("COWORKER_UV")
+    if given and os.access(given, os.X_OK):
+        return given
+    found = shutil.which("uv")
+    if found:
+        return found
+    for place in _UV_PLACES:
+        path = Path(place.replace("~", str(home), 1))
+        if os.access(path, os.X_OK):
+            return str(path)
+    return None
+
+
+def build_key(source: Path) -> str:
+    """Hash of pyproject.toml and the src/ tree: path and content of each file."""
+    files = [source / "pyproject.toml"]
+    for dirpath, dirnames, filenames in os.walk(source / "src"):
+        dirnames[:] = [d for d in dirnames
+                       if d != "__pycache__" and not d.endswith(".egg-info")]
+        files += [Path(dirpath) / f for f in filenames if not f.endswith(".pyc")]
+    digest = hashlib.sha256()
+    for path in sorted(files, key=lambda p: p.relative_to(source).as_posix()):
+        data = path.read_bytes()
+        digest.update(f"{path.relative_to(source).as_posix()}\0{len(data)}\0".encode())
+        digest.update(data)
+    return digest.hexdigest()
+
+
+def is_source(path: Path | None) -> bool:
+    return bool(path) and (path / "pyproject.toml").is_file() and (path / "src").is_dir()
+
+
+def installed_plugin(home: Path) -> tuple[Path | None, str | None]:
+    """installPath and commit of the walter-worker plugin Claude Code has installed."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    try:
+        data = json.loads((config / "plugins" / "installed_plugins.json").read_text())
+        plugins = data.get("plugins", {})
+        entries = [e for name, value in plugins.items() if name.split("@")[0] == PLUGIN
+                   for e in (value if isinstance(value, list) else [value])]
+    except (OSError, ValueError, AttributeError):
+        return None, None
+    entries.sort(key=lambda e: e.get("scope") != "user")
+    for entry in entries:
+        path = Path(entry.get("installPath") or "")
+        if is_source(path):
+            return path, entry.get("gitCommitSha")
+    return None, None
+
+
+def git_head(source: Path) -> str | None:
+    try:
+        r = subprocess.run(["git", "-C", str(source), "rev-parse", "HEAD"],
+                           capture_output=True, text=True)
+    except OSError:
+        return None
+    return r.stdout.strip() if r.returncode == 0 else None
+
+
+def is_older(new: str | None, old: str | None, repos: list[Path]) -> bool:
+    """True when commit `new` is a strict ancestor of `old` in one of the repos."""
+    if not new or not old or new == old:
+        return False
+    for repo in repos:
+        if not repo or not (repo / ".git").exists():
+            continue
+        try:
+            r = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", new, old],
+                               capture_output=True)
+        except OSError:
+            return False
+        if r.returncode in (0, 1):
+            return r.returncode == 0
+    return False
+
+
+def read_build(home: Path) -> dict:
+    try:
+        data = json.loads((home / ".coworker" / "build.json").read_text())
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def needs_build(mode: str, home: Path, build: dict, key: str,
+                commit: str | None, source: Path) -> bool:
+    if mode in ("editable", "install"):
+        return True
+    if not (home / ".coworker" / "bin" / "coworker").exists():
+        return True
+    if build.get("editable") or build.get("build_key") == key:
+        return False
+    old_source = Path(build["source"]) if build.get("source") else None
+    return not is_older(commit, build.get("commit"), [source, old_source])
+
+
+@contextmanager
+def install_lock(home: Path):
+    root = home / ".coworker"
+    root.mkdir(parents=True, exist_ok=True)
+    with open(root / "install.lock", "a") as handle:
+        fcntl.flock(handle, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(handle, fcntl.LOCK_UN)
+
+
+def _replace_link(link: Path, target: Path) -> None:
+    """Point `link` at `target` with one rename, so no reader sees it missing."""
+    link.parent.mkdir(parents=True, exist_ok=True)
+    tmp = link.with_name(f".{link.name}.{os.getpid()}.tmp")
+    if tmp.is_symlink() or tmp.exists():
+        tmp.unlink()
+    tmp.symlink_to(target)
+    os.replace(tmp, link)
+
+
+def _current_build(home: Path) -> str | None:
+    """Folder name under tools/ that ~/.coworker/bin/coworker points at."""
+    link = home / ".coworker" / "bin" / "coworker"
+    if not link.is_symlink():
+        return None
+    parts = Path(os.readlink(link)).parts
+    return parts[-3] if len(parts) >= 3 and parts[-2] == "bin" else None
+
+
+def _write_json(path: Path, data: dict) -> None:
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    tmp.write_text(json.dumps(data, indent=2) + "\n")
+    os.replace(tmp, path)
+
+
+def build(home: Path, uv: str, source: Path, key: str,
+          commit: str | None, editable: bool) -> Result:
+    root = home / ".coworker"
+    tools = root / "tools"
+    name = key[:16] + ("-e" if editable else "")
+    current = _current_build(home)
+    if name == current and bool(read_build(home).get("editable")) == editable:
+        return Result("unchanged")
+    target = tools / name
+    if target.exists():
+        shutil.rmtree(target)
+    tools.mkdir(parents=True, exist_ok=True)
+    env = dict(os.environ,
+               UV_TOOL_DIR=str(target), UV_TOOL_BIN_DIR=str(target / "bin"),
+               UV_PYTHON_INSTALL_DIR=str(root / "python"),
+               UV_PYTHON_BIN_DIR=str(root / "python" / "bin"),
+               UV_CACHE_DIR=str(root / "cache" / "uv"))
+    cmd = [uv, "tool", "install", "--python", ">=3.11", "--reinstall-package", PACKAGE]
+    if editable:
+        cmd.append("--editable")
+    cmd.append(f"{PACKAGE}[memory] @ {source}")
+    log = root / "install.log"
+    with open(log, "w") as out:
+        out.write(f"{datetime.now(timezone.utc).isoformat()} {shlex.join(cmd)}\n")
+        out.flush()
+        try:
+            rc = subprocess.run(cmd, stdout=out, stderr=subprocess.STDOUT,
+                                stdin=subprocess.DEVNULL, env=env).returncode
+        except OSError as exc:
+            out.write(f"{exc}\n")
+            rc = -1
+    program = target / "bin" / "coworker"
+    venv_python = Path(os.path.realpath(program)).parent / "python"
+    if rc != 0 or not program.exists() or not venv_python.exists():
+        shutil.rmtree(target, ignore_errors=True)
+        before = ("the previous build still works" if current
+                  else "coworker is not installed yet")
+        return Result("failed", f"Building coworker failed; {before}. Log: {log}")
+    # A link to a venv's python does not run in the venv, so the build gets a
+    # small wrapper that ~/.coworker/bin/python links to.
+    wrapper = target / "bin" / "python"
+    wrapper.write_text(f'#!/bin/sh\nexec {shlex.quote(str(venv_python))} "$@"\n')
+    wrapper.chmod(0o755)
+    _replace_link(root / "bin" / "python", wrapper)
+    _replace_link(root / "bin" / "coworker", program)
+    _write_json(root / "build.json", {
+        "build_key": key, "build": name, "source": str(source), "commit": commit,
+        "editable": editable, "built_at": datetime.now(timezone.utc).isoformat(),
+    })
+    for old in tools.iterdir():
+        if old.name not in (name, current):
+            shutil.rmtree(old, ignore_errors=True)
+    return Result("built")
+
+
+def ensure_local_link(home: Path) -> str | None:
+    """Link ~/.local/bin/coworker to ~/.coworker/bin/coworker when nothing is there (DSGN-B, DSGN-L).
+
+    Anything else already there, a real file or a link to another place, is the
+    user's: it is left alone and the message says how to make room.
+    """
+    target = home / ".coworker" / "bin" / "coworker"
+    link = home / ".local" / "bin" / "coworker"
+    if not target.exists():
+        return None
+    if link.is_symlink():
+        if os.readlink(link) == str(target):
+            return None
+        return (f"{link} is a link to {os.readlink(link)}, so terminals, cron and opencode "
+                f"run that instead of {target}. Delete it (rm {link}) if it is not yours to "
+                "keep; the next fresh session links it.")
+    if link.exists():
+        return (f"{link} is a real file, probably an old pip install, so terminals, cron "
+                f"and opencode run it instead of {target}. Delete it (rm {link}); the next "
+                "fresh session links it.")
+    _replace_link(link, target)
+    return None
+
+
+def restart_services(home: Path) -> None:
+    """Best effort: `coworker service restart`, so the dashboard runs the new build (DSGN-G).
+
+    Its output is appended to install.log; a failure never fails the build.
+    """
+    try:
+        with open(home / ".coworker" / "install.log", "a") as out:
+            subprocess.run([str(home / ".coworker" / "bin" / "coworker"), "service", "restart"],
+                           stdout=out, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                           timeout=60)
+    except (OSError, subprocess.SubprocessError):
+        pass
+
+
+def run(mode: str, home: Path, source: Path | None = None, commit: str | None = None,
+        session_source: str | None = None, self_root: Path | None = None) -> Result:
+    if mode == "plugin":
+        if session_source != "startup":
+            return Result("unchanged")
+        source, commit = installed_plugin(home)
+        if source is None:
+            source, commit = self_root, None
+    if not is_source(source):
+        return Result("failed", f"{source} is not a walter-worker source folder.")
+    source = source.resolve()
+    if commit is None:
+        commit = git_head(source)
+    key = build_key(source)
+    editable = mode == "editable"
+    result = Result("unchanged")
+    if needs_build(mode, home, read_build(home), key, commit, source):
+        uv = find_uv(home)
+        if uv is None:
+            return Result("no-uv", no_uv_message())
+        with install_lock(home):
+            if needs_build(mode, home, read_build(home), key, commit, source):
+                result = build(home, uv, source, key, commit, editable)
+    elif mode == "script" and read_build(home).get("editable"):
+        result = Result("unchanged", "coworker is an editable install; it was not rebuilt.")
+    if result.status == "built":
+        restart_services(home)
+    note = ensure_local_link(home)
+    if note:
+        result.message = f"{result.message} {note}" if result.message else note
+    return result
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="installer.py", description=__doc__.split("\n")[0])
+    parser.add_argument("mode", choices=["plugin", "script", "editable", "install"])
+    parser.add_argument("--source", type=Path)
+    parser.add_argument("--commit")
+    parser.add_argument("--session-source")
+    parser.add_argument("--self-root", type=Path)
+    args = parser.parse_args(argv)
+    if args.mode != "plugin" and args.source is None:
+        args.source = args.self_root
+    if args.mode == "plugin" and args.self_root is None:
+        parser.error("plugin mode needs --self-root")
+    if args.source is None and args.mode != "plugin":
+        parser.error(f"{args.mode} mode needs --source")
+    result = run(args.mode, Path.home(), source=args.source, commit=args.commit,
+                 session_source=args.session_source, self_root=args.self_root)
+    line = result.line()
+    if line:
+        print(line)
+    return result.code
+
+
+if __name__ == "__main__":
+    sys.exit(main())

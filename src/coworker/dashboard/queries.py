@@ -1,5 +1,6 @@
 from __future__ import annotations
 from datetime import datetime
+from pathlib import Path
 
 from ..analytics.db import get_db
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
@@ -548,7 +549,8 @@ def query_knowledge_sessions(knowledge_id: int):
 
 # Normalize cwd to a project name (GitHub repo level):
 #   ~/project/<repo>/... → <repo>
-#   ~/                   → home
+#   ~/                   → home (the real home folder, bound as :home, so
+#                          /Users/<name> on macOS counts too)
 #   otherwise the last path component
 # Shared by the project aggregate and its per-IDE breakdown so the two cannot
 # drift apart; the join below aliases this subquery as ss2.
@@ -557,7 +559,7 @@ _CWD_PROJECT_SQL = """
           CASE
             WHEN cwd GLOB '*/project/*' THEN
               REPLACE(SUBSTR(cwd, INSTR(cwd, '/project/') + 9), '/', '')
-            WHEN cwd LIKE '/home/%' AND LENGTH(cwd) - LENGTH(REPLACE(cwd,'/','')) <= 2 THEN
+            WHEN cwd = :home THEN
               'home'
             ELSE REPLACE(TRIM(cwd,'/'), '/', '-')
           END as cwd_proj
@@ -582,7 +584,8 @@ def query_projects():
                LEFT JOIN session_stats ss ON s.id = ss.session_id
                LEFT JOIN ({_CWD_PROJECT_SQL}) ss2 ON s.id = ss2.id
                GROUP BY project_name
-               ORDER BY session_count DESC"""
+               ORDER BY session_count DESC""",
+            {"home": str(Path.home())},
         ).fetchall()
 
         # Per-IDE counts, keyed by (project, ide). ide_list above records only
@@ -595,7 +598,8 @@ def query_projects():
                        COUNT(*) as n
                 FROM sessions s
                 LEFT JOIN ({_CWD_PROJECT_SQL}) ss2 ON s.id = ss2.id
-                GROUP BY project_name, ide"""
+                GROUP BY project_name, ide""",
+            {"home": str(Path.home())},
         ).fetchall():
             ide_counts[(r["project_name"], r["ide"])] = r["n"]
 

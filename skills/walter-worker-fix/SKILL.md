@@ -25,7 +25,7 @@ Fix issues in the walter-worker project source code, run tests, open a pull requ
 Determine if the issue is in walter-worker source code — not just a usage or config problem.
 
 Indicators:
-- Bug in `setup/install.sh`, `src/coworker/`, templates (`src/coworker/templates/`), or skills (`skills/`)
+- Bug in `hooks/`, `setup/`, `src/coworker/`, templates (`src/coworker/templates/`), or skills (`skills/`)
 - Behavior that affects ALL projects (global config, hooks, CLAUDE.md generation)
 - Skill produces wrong output due to bad instructions
 - Config/settings are corrupted because walter-worker wrote wrong values
@@ -46,9 +46,9 @@ Run tests and ensure nothing breaks:
 python -m pytest tests/ -x -q
 ```
 
-When `setup/install.sh` changed, also run its tests (the installer has no dry-run flag):
+When `hooks/`, `setup/` or a hook script changed, also run the shell tests:
 ```bash
-bats tests/setup/
+bats tests/setup/ tests/hooks/
 ```
 
 ### 4. Commit and open a pull request
@@ -83,8 +83,9 @@ After the pull request is merged:
 
 - A change under `src/` only: `git -C "$WW" pull --ff-only origin master` (`$WW` as set in step 4).
   The `coworker` command is an editable install of that checkout, so this is enough.
-- A change under `setup/`, `skills/` or `src/coworker/templates/`: invoke the
-  `walter-worker-upgrade` skill, which runs the installer and syncs configs.
+- A change under `setup/`, `skills/`, `hooks/` or `src/coworker/templates/`: update the
+  plugin (`claude plugin update walter-worker@walter-worker`, or nothing with automatic
+  updates on); the next fresh session rebuilds `coworker` and restarts the dashboard.
 
 Then run the real command that was broken and confirm it now works.
 

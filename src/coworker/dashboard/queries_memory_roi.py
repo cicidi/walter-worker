@@ -326,9 +326,11 @@ def memory_roi(mem0_client=None, memory_dir: str | Path | None = None, home: str
         {"stage": "Sessions that produced lessons", "value": store["source_sessions"] if store else None},
         {"stage": "Sessions that looked memory up", "value": recall["sessions"]},
     ]
+    from coworker.llm_queue import count as waiting
+
     return {"funnel": funnel, "verdicts": _verdicts(cap, store, recall, inject, summ),
             "capture": cap, "store": store, "store_error": store_error, "recall": recall,
-            "inject": inject, "summaries": summ}
+            "inject": inject, "summaries": summ, "llm_queue": waiting()}
 
 
 def graph_answer(q: str, limit: int = 8) -> list[dict]:

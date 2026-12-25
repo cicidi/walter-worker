@@ -1,0 +1,331 @@
+#!/bin/sh
+# walter-worker for opencode and cursor (DSGN-G, ARD-C): install, update, uninstall.
+#
+#   curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh | sh -s -- install
+#
+# It does not need a checkout: it clones walter-worker and the-super-lab into
+# ~/.coworker/src/, builds coworker with setup/coworker-installer.sh (DSGN-B), and
+# links the skill folders into ~/.config/opencode/skills/ and ~/.cursor/skills/.
+# POSIX sh, so it runs the same on Linux and macOS.
+set -u
+
+usage() {
+  cat <<'EOF'
+Usage: opencode-cursor.sh install [--personal] [--tracker-repo OWNER/REPO] [--cloud-llm VALUE]
+       opencode-cursor.sh update [--personal]
+       opencode-cursor.sh uninstall
+
+  install    Clone walter-worker and the-super-lab into ~/.coworker/src/, build coworker,
+             link the skills into opencode and cursor, register the opencode analytics plugin.
+             Without the Claude Code walter-worker plugin it asks for the two options.
+  update     Pull both clones, rebuild when walter-worker changed, refresh the skill links.
+  uninstall  Remove the skill links, the opencode plugin entry and ~/.coworker/src/.
+             The rest of ~/.coworker/ (coworker, your data and settings) stays.
+
+  --personal              also link the-super-lab personal-skills/
+  --tracker-repo REPO     owner/repo of your private GitHub tracker (empty: local tracker)
+  --cloud-llm VALUE       off, deepseek, gemini or zai (default off)
+
+Environment: WW_REPO_URL and TSL_REPO_URL replace the two repository URLs.
+EOF
+}
+
+log() { printf '%s\n' "$*"; }
+die() { printf 'walter-worker: %s\n' "$*" >&2; exit 1; }
+
+[ -n "${HOME:-}" ] || die "HOME is not set."
+CW="$HOME/.coworker"
+SRC="$CW/src"
+WW="$SRC/walter-worker"
+TSL="$SRC/the-super-lab"
+WW_REPO_URL=${WW_REPO_URL:-https://github.com/cicidi/walter-worker.git}
+TSL_REPO_URL=${TSL_REPO_URL:-https://github.com/cicidi/the-super-lab.git}
+OPENCODE_DIR="$HOME/.config/opencode"
+OPENCODE_SKILLS="$OPENCODE_DIR/skills"
+OPENCODE_CONFIG="$OPENCODE_DIR/config.json"
+CURSOR_SKILLS="$HOME/.cursor/skills"
+PLUGIN_PATH="$WW/.opencode/coworker-analytics"
+SKIPPED=""
+unset ARG_TRACKER ARG_CLOUD
+
+# Small Python helpers, run with coworker's own Python (~/.coworker/bin/python).
+HELPER='
+import json, os, sys
+cmd, args = sys.argv[1], sys.argv[2:]
+if cmd == "options-get":
+    from coworker.options import read_options
+    o = read_options()
+    print(o.tracker_repo)
+    print(o.cloud_llm)
+elif cmd == "options-set":
+    from coworker.options import mirror_plugin_options
+    mirror_plugin_options(os.environ)
+elif cmd == "opencode-enabled":
+    from coworker.options import set_opencode_enabled
+    set_opencode_enabled(args[0] == "true")
+elif cmd in ("plugin-add", "plugin-remove"):
+    config, plugin = args
+    cfg = {}
+    if os.path.exists(config):
+        with open(config) as f:
+            cfg = json.load(f)
+    # Only this entry changes; a file that already says the same is not rewritten (DSGN-L).
+    before = list(cfg.get("plugin", []))
+    plugins = cfg.setdefault("plugin", [])
+    if cmd == "plugin-add":
+        # An entry an earlier checkout left points at a folder that is gone; other plugins stay.
+        plugins[:] = [p for p in plugins
+                      if p == plugin or not p.rstrip("/").endswith("/.opencode/coworker-analytics")]
+        if plugin not in plugins:
+            plugins.append(plugin)
+    else:
+        if plugin not in plugins:
+            sys.exit(0)
+        plugins.remove(plugin)
+        if not plugins:
+            del cfg["plugin"]
+    if "plugin" in cfg and plugins == before:
+        sys.exit(0)
+    with open(config, "w") as f:
+        json.dump(cfg, f, indent=2, ensure_ascii=False)
+'
+
+py() {
+  python="$CW/bin/python"
+  [ -x "$python" ] || return 1
+  "$python" -I -c "$HELPER" "$@"
+}
+
+has_opencode() { command -v opencode >/dev/null 2>&1 || [ -d "$OPENCODE_DIR" ]; }
+has_cursor() { [ -d "$HOME/.cursor" ]; }
+
+plugin_installed() {
+  file="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/installed_plugins.json"
+  [ -f "$file" ] && grep -q '"walter-worker@' "$file"
+}
+
+tty_ok() { ( : </dev/tty ) 2>/dev/null; }
+
+valid_cloud() {
+  case "$1" in off|deepseek|gemini|zai) return 0 ;; *) return 1 ;; esac
+}
+
+# Clone `url` into `dir` from master, or fast-forward an existing clone.
+fetch() {
+  url=$1 dir=$2
+  if [ -d "$dir/.git" ]; then
+    git -C "$dir" pull --ff-only --quiet || die "could not update $dir (git pull --ff-only failed)."
+  else
+    mkdir -p "$SRC" || die "cannot create $SRC."
+    git clone --quiet --branch master "$url" "$dir" || die "could not clone $url."
+  fi
+}
+
+# Build coworker (DSGN-B); the installer prints nothing or one JSON line.
+build() {
+  commit=$(git -C "$WW" rev-parse HEAD) || die "no commit in $WW."
+  out=$(sh "$WW/setup/coworker-installer.sh" script --source "$WW" --commit "$commit")
+  code=$?
+  status=$(printf '%s' "$out" | sed -n 's/.*"status": *"\([a-z-]*\)".*/\1/p')
+  message=$(printf '%s' "$out" | sed -n 's/.*"message": *"\(.*\)"}$/\1/p' | sed 's/\\"/"/g')
+  [ -n "$message" ] && log "$message"
+  [ "$code" -eq 0 ] || die "building coworker failed${status:+ ($status)}; see $CW/install.log."
+  if [ "$status" = built ]; then
+    log "coworker built at $CW/bin/coworker."
+  else
+    log "coworker is up to date."
+  fi
+}
+
+# Link every skill folder under `root` into `dest`. A folder counts when it holds
+# SKILL.md or other .md files (spec-html-standard/ holds standards skills read).
+link_tree() {
+  root=$1 dest=$2
+  [ -d "$root" ] || return 0
+  for dir in "$root"/*/; do
+    dir=${dir%/}
+    [ -d "$dir" ] || continue
+    ls "$dir"/*.md >/dev/null 2>&1 || continue
+    name=${dir##*/}
+    target="$dest/$name"
+    if [ -L "$target" ]; then
+      case "$(readlink "$target")" in
+        "$SRC"/*) rm -f "$target" ;;
+        *) SKIPPED="$SKIPPED
+  $target"; continue ;;
+      esac
+    elif [ -e "$target" ]; then
+      SKIPPED="$SKIPPED
+  $target"
+      continue
+    fi
+    ln -s "$dir" "$target"
+  done
+}
+
+# Remove the links in `dest` that point into ~/.coworker/src/; nothing else.
+unlink_ours() {
+  dest=$1
+  [ -d "$dest" ] || return 0
+  for link in "$dest"/*; do
+    [ -L "$link" ] || continue
+    case "$(readlink "$link")" in
+      "$SRC"/*) rm -f "$link" ;;
+    esac
+  done
+}
+
+has_personal_links() {
+  for dest in "$OPENCODE_SKILLS" "$CURSOR_SKILLS"; do
+    for link in "$dest"/*; do
+      [ -L "$link" ] || continue
+      case "$(readlink "$link")" in "$TSL/personal-skills/"*) return 0 ;; esac
+    done
+  done
+  return 1
+}
+
+refresh_links() {
+  linked=""
+  for tool in opencode cursor; do
+    if [ "$tool" = opencode ]; then has_opencode || continue; dest=$OPENCODE_SKILLS
+    else has_cursor || continue; dest=$CURSOR_SKILLS; fi
+    mkdir -p "$dest" || die "cannot create $dest."
+    unlink_ours "$dest"
+    link_tree "$WW/skills" "$dest"
+    link_tree "$TSL/skills" "$dest"
+    link_tree "$TSL/import-skills" "$dest"
+    [ "$PERSONAL" = 1 ] && link_tree "$TSL/personal-skills" "$dest"
+    linked="$linked $dest"
+  done
+  if [ -z "$linked" ]; then
+    log "Neither opencode nor cursor was found (no opencode command, no ~/.config/opencode, no ~/.cursor); no skills linked."
+  else
+    log "Skills linked into:$linked"
+  fi
+  if [ -n "$SKIPPED" ]; then
+    log "Left alone, because something that is not this script's link is already there (an older install may have copied it; remove it to get the link):$SKIPPED"
+  fi
+}
+
+register_plugin() {
+  has_opencode || return 0
+  py opencode-enabled true || die "could not set opencode.enabled in $CW/coworker.yaml."
+  if [ ! -d "$PLUGIN_PATH" ]; then
+    log "No opencode plugin at $PLUGIN_PATH; analytics plugin not registered."
+    return 0
+  fi
+  mkdir -p "$OPENCODE_DIR"
+  py plugin-add "$OPENCODE_CONFIG" "$PLUGIN_PATH" \
+    || die "could not register the analytics plugin in $OPENCODE_CONFIG."
+  log "opencode analytics plugin registered in $OPENCODE_CONFIG."
+}
+
+# The two options (DSGN-C). With the Claude Code plugin they come from the plugin.
+set_options() {
+  if plugin_installed; then
+    log "The Claude Code walter-worker plugin is installed; set tracker_repo and cloud_llm with /plugin configure walter-worker@walter-worker."
+    return 0
+  fi
+  current=$(py options-get) || die "could not read the options in $CW/coworker.yaml."
+  tracker=${ARG_TRACKER-$(printf '%s\n' "$current" | sed -n 1p)}
+  cloud=${ARG_CLOUD-$(printf '%s\n' "$current" | sed -n 2p)}
+  if tty_ok; then
+    if [ -z "${ARG_TRACKER+x}" ]; then
+      log "tracker_repo: owner/repo of your private GitHub tracker; empty keeps the tracker in ~/.coworker/tracker/."
+      printf 'tracker_repo [%s]: ' "$tracker" >/dev/tty
+      read -r answer </dev/tty && [ -n "$answer" ] && tracker=$answer
+    fi
+    while [ -z "${ARG_CLOUD+x}" ]; do
+      log "cloud_llm: off, deepseek, gemini or zai. On sends session content to that provider when Haiku is unavailable."
+      printf 'cloud_llm [%s]: ' "$cloud" >/dev/tty
+      read -r answer </dev/tty && [ -n "$answer" ] && cloud=$answer
+      valid_cloud "$cloud" && break
+      log "Not one of off, deepseek, gemini, zai."
+      cloud=off
+    done
+  fi
+  CLAUDE_PLUGIN_OPTION_TRACKER_REPO=$tracker CLAUDE_PLUGIN_OPTION_CLOUD_LLM=$cloud py options-set \
+    || die "could not write the options to $CW/coworker.yaml."
+  log "Options saved in $CW/coworker.yaml: tracker_repo=${tracker:-(none)} cloud_llm=$cloud."
+}
+
+model_note() {
+  command -v claude >/dev/null 2>&1 && return 0
+  cloud=$(py options-get | sed -n 2p)
+  [ "$cloud" = off ] || return 0
+  log "No claude command and cloud_llm is off: model features (memory extraction, summaries) are off on this machine (DSGN-D)."
+}
+
+do_install() {
+  command -v git >/dev/null 2>&1 || die "git is needed; install git and run this again."
+  if [ -d "$WW/.git" ] || [ -d "$TSL/.git" ]; then
+    log "walter-worker is already in $SRC; updating it."
+  fi
+  fetch "$WW_REPO_URL" "$WW"
+  fetch "$TSL_REPO_URL" "$TSL"
+  build
+  set_options
+  refresh_links
+  register_plugin
+  model_note
+  log "Done. Update with: sh $WW/setup/opencode-cursor.sh update"
+  log "Uninstall with:      sh $WW/setup/opencode-cursor.sh uninstall"
+}
+
+do_update() {
+  command -v git >/dev/null 2>&1 || die "git is needed."
+  [ -d "$WW/.git" ] && [ -d "$TSL/.git" ] || die "not installed: $SRC has no clones. Run install first."
+  if [ "$PERSONAL" = 0 ] && has_personal_links; then PERSONAL=1; fi
+  fetch "$WW_REPO_URL" "$WW"
+  fetch "$TSL_REPO_URL" "$TSL"
+  build
+  refresh_links
+  register_plugin
+  log "Updated."
+}
+
+do_uninstall() {
+  unlink_ours "$OPENCODE_SKILLS"
+  unlink_ours "$CURSOR_SKILLS"
+  log "Skill links removed from opencode and cursor."
+  if [ -f "$OPENCODE_CONFIG" ]; then
+    py plugin-remove "$OPENCODE_CONFIG" "$PLUGIN_PATH" \
+      || die "could not remove the analytics plugin from $OPENCODE_CONFIG."
+    log "opencode analytics plugin removed from $OPENCODE_CONFIG."
+  fi
+  if [ -f "$CW/coworker.yaml" ]; then
+    py opencode-enabled false || log "Could not set opencode.enabled to false in $CW/coworker.yaml."
+  fi
+  rm -rf "$SRC" || die "could not remove $SRC."
+  log "Removed $SRC."
+  log "Kept the rest of $CW (coworker, your data, memory, analytics and settings). 'coworker purge' deletes it."
+}
+
+cmd=${1:-}
+[ $# -gt 0 ] && shift
+PERSONAL=0
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --personal) PERSONAL=1 ;;
+    --tracker-repo) [ $# -ge 2 ] || { usage >&2; exit 2; }; ARG_TRACKER=$2; shift ;;
+    --tracker-repo=*) ARG_TRACKER=${1#*=} ;;
+    --cloud-llm) [ $# -ge 2 ] || { usage >&2; exit 2; }; ARG_CLOUD=$2; shift ;;
+    --cloud-llm=*) ARG_CLOUD=${1#*=} ;;
+    -h|--help) usage; exit 0 ;;
+    *) usage >&2; exit 2 ;;
+  esac
+  shift
+done
+if [ -n "${ARG_CLOUD+x}" ] && ! valid_cloud "$ARG_CLOUD"; then
+  log "--cloud-llm must be off, deepseek, gemini or zai." >&2
+  exit 2
+fi
+
+case "$cmd" in
+  install) do_install ;;
+  update) do_update ;;
+  uninstall) do_uninstall ;;
+  -h|--help|help) usage ;;
+  *) usage >&2; exit 2 ;;
+esac

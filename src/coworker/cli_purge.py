@@ -1,0 +1,69 @@
+"""`coworker purge`: delete all walter-worker data, only after the user types yes (DSGN-G, PRD-G)."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import click
+
+from . import purge
+
+
+def _stdin_is_tty() -> bool:
+    return sys.stdin.isatty()
+
+
+def _confirmed() -> bool:
+    """True only when a person at a terminal types yes. Any other answer, EOF or no terminal: False."""
+    if not _stdin_is_tty():
+        click.echo("purge needs a terminal to ask on; piped or redirected input is not an answer.", err=True)
+        return False
+    click.echo("Type yes to delete all of this: ", nl=False)
+    try:
+        answer = sys.stdin.readline()
+    except (OSError, KeyboardInterrupt):
+        answer = ""
+    return answer.strip().lower() == "yes"
+
+
+def register_purge(main_group: click.Group) -> None:
+    @main_group.command("purge")
+    @click.option("--dry-run", is_flag=True, help="Only list what purge would delete.")
+    def purge_cmd(dry_run: bool):
+        """Delete all walter-worker data on this machine: ~/.coworker/, the coworker link, the services and the blocks in CLAUDE.local.md files. Asks first."""
+        home = Path.home()
+        blocking = purge.blockers(home)
+        if blocking:
+            click.echo("walter-worker is still installed. Uninstall it first, otherwise the next "
+                       "session start rebuilds what purge deletes:", err=True)
+            for cmd in blocking:
+                click.echo(f"  {cmd}", err=True)
+            if not dry_run:
+                click.echo("Nothing was deleted.", err=True)
+                sys.exit(1)
+            click.echo("", err=True)
+        try:
+            plan = purge.plan(home)
+        except purge.PurgeError as exc:
+            click.echo(str(exc), err=True)
+            sys.exit(1)
+        if plan.empty():
+            click.echo("Nothing to purge: no walter-worker data on this machine.")
+            return
+        for line in purge.describe(plan):
+            click.echo(line)
+        if dry_run:
+            return
+        click.echo("")
+        if not _confirmed():
+            click.echo("Nothing was deleted.")
+            sys.exit(1)
+        # Worked out before ~/.coworker goes: nothing below may import a module.
+        notes = purge.closing_notes(home)
+        problems = purge.execute(plan, home)
+        out = ["", "Purged." if not problems else "Purged, except:"]
+        out += [f"  {p}" for p in problems] + notes
+        sys.stdout.write("\n".join(out) + "\n")
+        sys.stdout.flush()
+        if problems:
+            sys.exit(1)

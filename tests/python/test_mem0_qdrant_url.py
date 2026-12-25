@@ -29,6 +29,9 @@ def captured(monkeypatch, tmp_path):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))  # never touch the real ~
+    # from_config sets FASTEMBED_CACHE_PATH; this makes monkeypatch take it back.
+    monkeypatch.setenv("FASTEMBED_CACHE_PATH", "")
+    monkeypatch.delenv("FASTEMBED_CACHE_PATH")
     return configs
 
 

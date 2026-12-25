@@ -18,6 +18,7 @@ YAML
   mkdir -p "$TEST_TMP/bin"
   printf '#!/usr/bin/env bash\nexit 0\n' > "$TEST_TMP/bin/coworker"
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
 
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-stop.sh"

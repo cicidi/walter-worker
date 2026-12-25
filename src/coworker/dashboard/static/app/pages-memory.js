@@ -7,8 +7,11 @@ const top = (list, tone) => bars((list || []).map((x) => ({ label: x.value, valu
 
 // ── Memory ───────────────────────────────────────────────────────────────────
 
-function captureSection(c) {
-  if (!c.available) return section("Capture", null, note("No capture log was found at ~/.coworker/memory/audit.log."));
+// Model jobs waiting in ~/.coworker/llm-queue/ because Haiku failed and cloud_llm is off.
+const waiting = (n) => ({ label: "Waiting for the model", value: fmt.n(n), sub: "jobs retried at the next session start or end" });
+
+function captureSection(c, queued) {
+  if (!c.available) return section("Capture", null, note("No capture log was found at ~/.coworker/memory/audit.log."), ledger([waiting(queued)]));
   const allBlank = c.error_reasons.length === 1 && c.error_reasons[0].reason.startsWith("(no reason");
   return section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.",
     ledger([
@@ -18,6 +21,7 @@ function captureSection(c) {
       { label: "Lessons written", value: fmt.n(c.lessons) },
       { label: "Sessions captured", value: fmt.n(c.sessions) },
       { label: "Average time", value: c.avg_seconds == null ? "–" : c.avg_seconds + " s" },
+      waiting(queued),
     ]),
     h("h3", null, "Attempts on each day that had any"),
     columns(c.daily.map((d) => ({ x: d.day, parts: [{ value: d.ok, tone: "green", name: "worked" }, { value: d.error, tone: "red", name: "failed" }] })), { height: 100 }),
@@ -189,7 +193,7 @@ export async function memoryPage() {
       m.verdicts.map((v) => finding(v.tone, v.text)),
       ratio ? finding("plain", `About ${fmt.n(ratio)} lessons have been stored for every lookup.`) : null),
     h("section", { class: "sec hero" }, h("h2", null, "From session to reuse"), funnel(m.funnel)),
-    captureSection(m.capture), storeSection(m.store, m.store_error), recallSection(m.recall),
+    captureSection(m.capture, m.llm_queue), storeSection(m.store, m.store_error), recallSection(m.recall),
     injectSection(m.inject), summariesSection(m.summaries, m.recall.of), browser(m.store));
 }
 

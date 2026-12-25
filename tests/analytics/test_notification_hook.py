@@ -22,6 +22,12 @@ def _fake_bin(tmp_path: Path) -> tuple[Path, Path]:
     script = bindir / "notify-send"
     script.write_text(f'#!/bin/sh\nfor a in "$@"; do printf "%s\\n" "$a"; done >> "{log}"\n')
     script.chmod(script.stat().st_mode | stat.S_IEXEC)
+    # The hooks do nothing until ~/.coworker/bin/coworker exists (install-and-uninstall DSGN-B);
+    # each test's HOME is tmp_path.
+    coworker = tmp_path / ".coworker" / "bin" / "coworker"
+    coworker.parent.mkdir(parents=True, exist_ok=True)
+    coworker.write_text("#!/bin/sh\nexit 0\n")
+    coworker.chmod(coworker.stat().st_mode | stat.S_IEXEC)
     return bindir, log
 
 
@@ -62,7 +68,7 @@ def test_message_with_shell_characters_arrives_unchanged(tmp_path):
 def test_off_switch_file_silences_it(tmp_path):
     bindir, log = _fake_bin(tmp_path)
     off = tmp_path / ".coworker" / "notify-off"
-    off.parent.mkdir(parents=True)
+    off.parent.mkdir(parents=True, exist_ok=True)
     off.touch()
     proc = _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin")
     assert proc.returncode == 0
@@ -119,12 +125,3 @@ def test_title_names_the_tmux_session(tmp_path):
     _run(_payload(), tmp_path, f"{bindir}:/usr/bin:/bin", TMUX="/tmp/tmux-1/default,1,0")
     assert any("stock-main" in a for a in log.read_text().splitlines())
 
-
-def test_installer_registers_notification_hook(installed_home):
-    cfg = json.loads((installed_home / ".claude" / "settings.json").read_text())
-    cmds = [h["command"] for g in cfg["hooks"].get("Notification", []) for h in g["hooks"]]
-    assert any(c.endswith("/hooks/on-notification.sh") for c in cmds), cmds
-    group = next(g for g in cfg["hooks"]["Notification"]
-                 if g["hooks"][0]["command"].endswith("on-notification.sh"))
-    assert "idle_prompt" in group["matcher"] and "auth_success" not in group["matcher"]
-    assert (installed_home / ".coworker" / "analytics" / "hooks" / "on-notification.sh").exists()

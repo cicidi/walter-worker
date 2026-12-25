@@ -1,0 +1,35 @@
+{
+  "name": "walter-worker",
+  "description": "walter-worker: hooks, skills and the coworker tool for Claude Code, and the-super-lab skills",
+  "owner": {
+    "name": "cicidi"
+  },
+  "plugins": [
+    {
+      "name": "walter-worker",
+      "source": "./",
+      "description": "Session hooks, analytics, memory and the coworker tool; installs the-super-lab and its imported skills with it"
+    },
+    {
+      "name": "the-super-lab",
+      "source": { "source": "github", "repo": "cicidi/the-super-lab", "ref": "master" },
+      "description": "General skills (spec-driven development, research, TDD)",
+      "strict": false,
+      "skills": ["./skills/"]
+    },
+    {
+      "name": "mattpocock-skills",
+      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "import-skills", "ref": "master" },
+      "description": "the-super-lab's changed copies of skills imported from mattpocock/skills; not the author's own plugin of the same name",
+      "strict": false,
+      "skills": ["./"]
+    },
+    {
+      "name": "the-super-lab-personal",
+      "source": { "source": "git-subdir", "url": "cicidi/the-super-lab", "path": "personal-skills", "ref": "master" },
+      "description": "Personal skills of the-super-lab (opt-in)",
+      "strict": false,
+      "skills": ["./"]
+    }
+  ]
+}
