@@ -19,6 +19,9 @@ MOCK
 }
 
 teardown() {
+  # The hook works in the background and can still be writing under $HOME when a
+  # test ends; rm -rf then fails with "Directory not empty" (macOS CI, 2026-12-25).
+  for _ in 1 2 3 4 5; do rm -rf "$TEST_TMP" 2>/dev/null && return 0; sleep 0.5; done
   rm -rf "$TEST_TMP"
 }
 
