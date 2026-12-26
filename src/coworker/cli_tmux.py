@@ -15,7 +15,7 @@ def session_name(text: str) -> str:
 
 def _tmux(*args: str) -> subprocess.CompletedProcess:
     try:
-        return subprocess.run(["tmux", "-u", *args], capture_output=True, text=True)
+        return subprocess.run(["tmux", "-u", *args], capture_output=True, text=True, check=False)
     except FileNotFoundError:
         raise click.ClickException("tmux is not installed.") from None
 

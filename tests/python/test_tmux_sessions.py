@@ -352,7 +352,7 @@ def test_a_session_comes_back_through_a_real_save_and_restore(world):
     (world.home / ".tmux.conf").write_text(
         f"set -g @resurrect-hook-post-save-all {shlex.quote(program + ' note')}\n"
         f"set -g @resurrect-hook-post-restore-all {shlex.quote(program + ' resume >/dev/null 2>&1 &')}\n")
-    run = {"env": {**world.server.env, "TMUX": f"{world.server.socket},1,0"}, "check": True, "capture_output": True}
+    run = {"env": {**world.server.env, "TMUX": f"{world.server.socket},1,0"}, "capture_output": True}
 
     def noted():
         return world.noted((world.saves / "last").resolve().stem.removeprefix("tmux_resurrect_"))
@@ -360,15 +360,15 @@ def test_a_session_comes_back_through_a_real_save_and_restore(world):
     folder = world.home / "work"
     folder.mkdir()
     world.runs(ONE, world.session("work", RUNS, folder), cwd=str(folder))
-    subprocess.run([scripts / "save.sh", "quiet"], **run)
+    subprocess.run([scripts / "save.sh", "quiet"], check=True, **run)
     assert noted() == {ONE: "work"}
 
     world.server.kill()
     world.ends(ONE)
     world.server.start("main")
-    subprocess.run([scripts / "restore.sh"], **{**run, "check": False})
+    subprocess.run([scripts / "restore.sh"], check=False, **run)
     world.shows("work", f"claude --resume {ONE}")
     assert "cd " not in world.screen("work")
-    subprocess.run([scripts / "save.sh", "quiet"], **run)
+    subprocess.run([scripts / "save.sh", "quiet"], check=True, **run)
     assert noted() == {ONE: "work"}
     assert not world.logged()

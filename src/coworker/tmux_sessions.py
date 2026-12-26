@@ -74,7 +74,7 @@ def _teammates(entries: list[dict]) -> set[int] | None:
     pids = ",".join(str(entry["pid"]) for entry in entries)
     # Two -o: the ps of a Mac takes all that follows a = for the title of the column.
     listed = subprocess.run(["ps", "-ww", "-o", "pid=", "-o", "args=", "-p", pids],
-                            capture_output=True, encoding="utf-8", errors="replace", timeout=10)
+                            capture_output=True, encoding="utf-8", errors="replace", timeout=10, check=False)
     rows = [line.split(None, 1) for line in listed.stdout.splitlines()]
     return {int(row[0]) for row in rows if len(row) == 2 and TEAMMATE.search(row[1])} if rows else None
 
