@@ -28,7 +28,7 @@ IMPL-A and IMPL-B share no file and can be done side by side. IMPL-C needs the n
 
 ## IMPL-A — The shipped configuration and the restore script
 
-Status: done 2026-12-26 (commit `b26e11bb`)
+Status: done 2026-12-26 (commits `b26e11bb` to `6b1c9a97`)
 
 `src/coworker/tmux/tmux.conf` and `restore_on_start.sh`, and both in the package data of `pyproject.toml` (DSGN-A, DSGN-B, DSGN-D, DSGN-E).
 
