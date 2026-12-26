@@ -107,6 +107,33 @@ def test_a_block_left_open_does_not_take_the_text_after_it():
     assert "my line" in local_claude_md.drop_feature_blocks(text)
 
 
+
+def test_a_block_left_open_and_a_whole_one_of_the_same_name():
+    """What stands between the two may be the user's."""
+    text = "<!-- FEATURE:theirs START -->\nopen\nmy line\n" + SHARED
+    for out in (local_claude_md.drop_feature_blocks(text), purge.strip_blocks(text)[0],
+                local_claude_md.remove_feature_from_local_md(text, "theirs"),
+                local_claude_md.inject_feature_into_local_md(text, SHARED)):
+        assert "my line" in out
+        assert out.count("<!-- FEATURE:theirs END -->") <= 1
+
+
+
+@pytest.mark.parametrize("text", [
+    "<!-- FEATURE:old START -->\nMY NOTES\n",
+    "<!-- FEATURE:theirs START -->\nMY NOTES\n" + SHARED + "MORE\n<!-- FEATURE:theirs END -->\nend\n",
+])
+def test_an_open_block_stops_activation_and_deactivation_and_is_named(tmp_path, text):
+    """It would stay the active feature, and the next run could take the user's text as its block."""
+    f = tmp_path / "CLAUDE.local.md"
+    f.write_text(text)
+    for act in (lambda: claude.inject_feature(FeatureConfig(name="next", description="d"), tmp_path),
+                lambda: claude.remove_feature(tmp_path)):
+        with pytest.raises(claude.OpenBlock, match="FEATURE:(old|theirs)"):
+            act()
+        assert f.read_text() == text
+
+
 def test_an_upgrade_does_not_change_which_feature_is_active():
     from coworker.marker_migration import migrate_text
 

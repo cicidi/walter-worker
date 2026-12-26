@@ -282,7 +282,7 @@ def handmade(home: Path, platform: str | None = None) -> list[str]:
     if _system(platform) == "systemd" and (systemd_dir(home) / HANDMADE_UNIT).is_file():
         found.append(str(systemd_dir(home) / HANDMADE_UNIT))
     try:
-        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, timeout=10,
+        r = subprocess.run(["crontab", "-l"], capture_output=True, text=True, errors="replace", timeout=10,
                            stdin=subprocess.DEVNULL)
         lines = r.stdout.splitlines() if r.returncode == 0 else []
     except (OSError, subprocess.TimeoutExpired):

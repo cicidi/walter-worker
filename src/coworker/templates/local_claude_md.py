@@ -60,10 +60,17 @@ def active_feature(content: str) -> str | None:
     return None
 
 _FEATURE_ANY_RE = re.compile(
-    rf"<!--\s*({MARKER_DIALECT}):(\S+)\s+START\s*-->.*?"
-    r"<!--\s*\1:\2\s+END\s*-->\n?",  # its own END: a block left open must not take the text up to the next one
+    rf"<!--\s*({MARKER_DIALECT}):(\S+)\s+START\s*-->"
+    # Its own END, and no second START before it: a block left open must not take the text up to the next one.
+    r"(?:(?!<!--\s*\1:\2\s+START\s*-->).)*?<!--\s*\1:\2\s+END\s*-->\n?",
     re.DOTALL,
 )
+
+
+def open_feature_block(content: str) -> str | None:
+    """The marker, such as `FEATURE:name`, of a feature block without an end marker of its own."""
+    found = re.search(rf"<!--\s*({MARKER_DIALECT}:\S+)\s+START\s*-->", drop_feature_blocks(content))
+    return found.group(1) if found else None
 
 
 def drop_feature_blocks(content: str) -> str:
@@ -133,8 +140,8 @@ def inject_feature_into_local_md(content: str, feature_block: str) -> str:
 def remove_feature_from_local_md(content: str, name: str) -> str:
     escaped = re.escape(name)
     pattern = re.compile(
-        rf"<!--\s*({MARKER_DIALECT}):" + escaped + r"\s+START\s*-->.*?"
-        r"<!--\s*\1:" + escaped + r"\s+END\s*-->\n?",
+        rf"<!--\s*({MARKER_DIALECT}):" + escaped + r"\s+START\s*-->"
+        r"(?:(?!<!--\s*\1:" + escaped + r"\s+START\s*-->).)*?<!--\s*\1:" + escaped + r"\s+END\s*-->\n?",
         re.DOTALL,
     )
     result = pattern.sub("", content)

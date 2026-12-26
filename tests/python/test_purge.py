@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -97,7 +98,7 @@ def env(tmp_path, monkeypatch):
 
     fakebin = tmp_path / "fakebin"
     fakebin.mkdir()
-    for name in ("systemctl", "launchctl"):
+    for name in ("systemctl", "launchctl", "crontab"):
         (fakebin / name).write_text(FAKE)
         (fakebin / name).chmod(0o755)
     calls = tmp_path / "calls.log"
@@ -505,3 +506,110 @@ def test_strip_blocks_old_initiative_marker():
                                     (3 * 1024 ** 4, "3.0 TB")])
 def test_human(n, text):
     assert purge.human(n) == text
+
+
+# ── what cannot be read, and what purge does not reach ──────────────────────
+
+OPEN, CLOSE = "<!-- COWORKER:RULES START -->", "<!-- COWORKER:RULES END -->"
+
+
+def test_text_after_a_block_left_open_is_kept(env):
+    """The next whole block of the same name must not take the user's text above it along."""
+    f = env.project / "CLAUDE.local.md"
+    f.write_text(f"top\n{OPEN}\nold\nMY NOTES\n{OPEN}\nnew\n{CLOSE}\nend\n")
+    r = run(input="yes\n")
+    assert r.exit_code == 0, r.output
+    assert f.read_text() == f"top\n{OPEN}\nold\nMY NOTES\nend\n"
+    assert f"{f}: the block COWORKER:RULES has no end marker of its own" in r.output
+
+
+def test_a_file_in_another_encoding_loses_only_the_blocks(env):
+    f = env.project / "CLAUDE.local.md"
+    f.write_bytes(f"caf\xe9\r\n{OPEN}\r\nx\r\n{CLOSE}\r\n\r\nend\r\n".encode("latin-1"))
+    assert run(input="yes\n").exit_code == 0
+    assert f.read_bytes() == b"caf\xe9\r\nend\r\n"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads everything")
+def test_a_file_that_cannot_be_read_refuses(env):
+    f = env.project / "CLAUDE.local.md"
+    f.chmod(0)
+    r = run(input="yes\n")
+    f.chmod(0o644)
+    assert r.exit_code == 1 and str(f) in r.output and "Nothing was deleted" in r.output
+    assert (env.cw / "project.yaml").is_file()
+
+
+@pytest.mark.parametrize("rel", ["plugins/installed_plugins.json", "settings.json"])
+def test_a_broken_claude_file_refuses(env, rel):
+    """It may say that a plugin is installed, or that the status line is ours."""
+    f = env.home / ".claude" / rel
+    f.parent.mkdir(exist_ok=True)
+    f.write_text('{"plugins": ')
+    r = run(input="yes\n")
+    assert r.exit_code == 1 and str(f) in r.output and "Nothing was deleted" in r.output
+    assert env.cw.is_dir()
+
+
+def test_refuses_while_old_hooks_call_coworker(env):
+    """Every session would run hooks that are gone."""
+    settings = env.home / ".claude" / "settings.json"
+    settings.write_text(json.dumps({"hooks": {"Stop": [{"hooks": [
+        {"type": "command", "command": f"{env.cw}/analytics/hooks/on-stop.sh"},
+        {"type": "command", "command": "mine"}]}]}}))
+    r = run(input="yes\n")
+    assert r.exit_code == 1 and env.cw.is_dir()
+    [command] = [line.strip() for line in r.output.splitlines() if "strip-hooks" in line]
+    subprocess.run(shlex.split(command), check=True, capture_output=True)  # there is no ~/.coworker/bin/python here
+    assert json.loads(settings.read_text())["hooks"]["Stop"] == [{"hooks": [{"type": "command", "command": "mine"}]}]
+    assert run(input="yes\n").exit_code == 0
+
+
+def test_handmade_dashboard_and_cron_lines_are_named(env):
+    (env.units / "coworker-dashboard.service").write_text("[Service]\n")
+    crontab = env.root / "fakebin" / "crontab"
+    crontab.write_text('#!/bin/sh\necho "*/30 * * * * coworker check"\n')
+    crontab.chmod(0o755)
+    r = run(input="yes\n")
+    assert r.exit_code == 0
+    after = r.output.split("Purged.")[1]
+    assert "coworker-dashboard.service" in after and "crontab: */30 * * * * coworker check" in after
+
+
+def test_a_project_folder_that_is_not_there_is_named(env):
+    """On a disk that is not mounted its blocks would stay, and the file that says where it is goes."""
+    assert f"{env.root / 'missing'} is not there" in run("--dry-run").output
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads everything")
+def test_a_closed_data_folder_is_said_without_a_traceback(env):
+    env.cw.chmod(0)
+    r = run("--dry-run")
+    env.cw.chmod(0o755)
+    assert r.exit_code == 1 and isinstance(r.exception, SystemExit) and str(env.cw) in r.output
+
+
+@pytest.mark.parametrize("content", ['{"plugins": 5}', '{"plugins": [{"a": 1}]}'])
+def test_a_plugin_list_of_another_shape_refuses(env, content):
+    install_plugins(env.home)
+    (env.home / ".claude" / "plugins" / "installed_plugins.json").write_text(content)
+    r = run(input="yes\n")
+    assert r.exit_code == 1 and "Nothing was deleted" in r.output
+
+
+def test_a_crontab_that_is_not_utf8_does_not_stop_purge(env):
+    (env.root / "fakebin" / "crontab").write_text("#!/bin/sh\nprintf '# caf\\351\\n'\n")
+    assert run(input="yes\n").exit_code == 0
+    assert not env.cw.exists()
+
+
+def test_worktrees_out_of_reach_are_named(env):
+    git = ["git", "-C", str(env.project), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+    subprocess.run([*git, "init", "-q"], check=True)
+    subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+    subprocess.run([*git, "worktree", "add", "-q", str(env.root / "disk" / "wt")], check=True)
+    (env.root / "disk").rename(env.root / "away")
+    assert f"{env.root / 'disk' / 'wt'} is not there" in run("--dry-run").output
+    (env.root / "fakebin" / "git").write_text("#!/bin/sh\necho dubious ownership >&2; exit 128\n")
+    (env.root / "fakebin" / "git").chmod(0o755)
+    assert f"git cannot read {env.project}" in run("--dry-run").output
