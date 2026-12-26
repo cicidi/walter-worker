@@ -568,3 +568,13 @@ td:has(.live-working, .live-waiting, .live-idle, .live-ready) > .copy { display:
 .switch:disabled { opacity: 0.6; cursor: default; }
 .switch-msg { grid-column: 1 / -1; color: var(--brick); }
 @media (prefers-reduced-motion: reduce) { .switch, .switch-knob { transition: none; } }
+
+/* What comes before what (ui.js flow): boxes in columns, an arrow from what comes first. */
+.flow-wrap { overflow-x: auto; margin: 0.4rem 0 0.2rem; }
+.flow { display: block; max-width: none; }
+.flow-node rect { fill: color-mix(in srgb, var(--clay) 14%, transparent); stroke: var(--clay-dim); stroke-width: 1; }
+.flow-node.is-dim rect { fill: none; stroke: var(--ink-3); stroke-dasharray: 4 3; }
+.flow-node text { fill: var(--ink); font: 13px var(--sans); }
+.flow-node text.flow-sub { fill: var(--ink-3); font-size: 11px; }
+.flow-edge { fill: none; stroke: var(--ink-3); stroke-width: 1.3; }
+.flow-tip { fill: var(--ink-3); }

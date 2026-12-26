@@ -159,13 +159,14 @@ def test_the_overview_follows_the_work_while_it_is_open(page, board):
     page.clock.run_for(60_000)
     expect(title).to_contain_text(f"{count + 1} prompts")
 
-    page.locator("#main tbody tr:not(.detail)").first.click()  # reading a row: the page holds still
+    latest = section(page, "latest-sessions")  # the table of periods above it has rows too, and they do not open
+    latest.locator("tbody tr:not(.detail)").first.click()  # reading a row: the page holds still
     expect(page.locator("#main tr.detail").first).to_be_visible()
     prompt(901)
     page.clock.run_for(60_000)
     expect(page.locator("#main tr.detail").first).to_be_visible()
     expect(title).to_contain_text(f"{count + 1} prompts")
-    page.locator("#main tbody tr:not(.detail)").first.click()
+    latest.locator("tbody tr:not(.detail)").first.click()
     page.clock.run_for(60_000)
     expect(title).to_contain_text(f"{count + 2} prompts")
 
@@ -1043,7 +1044,7 @@ def test_a_column_keeps_the_width_it_is_dragged_to(page, board):
 
 def test_skills_come_first_then_mcp_then_tools(page, board):
     go(page, board, "tools", "Tools and skills")
-    assert page.locator("#main h2").all_inner_texts() == ["Skills", "MCP", "Tools"]
+    assert page.locator("#main h2").all_inner_texts() == ["Skills", "Which skill comes first", "MCP", "Tools"]
     skills = section(page, "skills")
     assert cells(row(skills, "brainstorming"))[1:5] == ["16", "0", "16", "16"]
     assert cells(row(skills, "feature"))[1:5] == ["3", "1", "2", "1"]  # typed once and loaded twice, in one session
@@ -1056,6 +1057,119 @@ def test_skills_come_first_then_mcp_then_tools(page, board):
     edit.click()
     expect(section(page, "tools")).to_contain_text("Why it fails")
     expect(section(page, "tools")).to_contain_text("Could not find oldString")
+
+
+def boxes(scope):
+    """The boxes of a drawn graph: name, how far right each stands, and the small line under the name."""
+    return {box.get_attribute("data-name"): (float(box.locator("rect").get_attribute("x")), box.locator("text").all_text_contents())
+            for box in scope.locator("g.flow-node").all()}
+
+
+def test_the_skill_order_file_is_drawn_first_skill_on_the_left(page, board):
+    """PRD 2026-12-23 P2-4: the skill dependency graph, read from skills.rules_file."""
+    go(page, board, "tools", "Tools and skills")
+    order = section(page, "which-skill-comes-first")
+    expect(order).to_contain_text("No skill-order file is set")
+    assert order.locator("svg").count() == 0
+
+    rules = board.home / "skill-order.yaml"
+    rules.write_text("rules:\n  feature: [brainstorming]\n  team:ship:\n    requires: [feature, review]\n")
+    settings = Path(os.environ["COWORKER_CONFIG"])
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
+    page.reload()
+    expect(order.locator("svg.flow")).to_be_visible()
+    expect(order).to_contain_text(str(rules))
+    drawn = boxes(order)
+    assert set(drawn) == {"brainstorming", "feature", "ship", "review"}
+    assert drawn["brainstorming"][0] < drawn["feature"][0] < drawn["ship"][0], "what runs first stands to the left"
+    assert drawn["review"][0] == drawn["brainstorming"][0], "it needs nothing, so it starts a row of its own"
+    assert drawn["brainstorming"][1] == ["brainstorming", "16 uses"] and drawn["feature"][1] == ["feature", "3 uses"]
+    assert drawn["review"][1] == ["review"], "never used: no figure, not a zero"
+    assert order.locator("path.flow-edge").count() == 3
+    assert "brainstorming comes before feature" in order.locator("svg.flow").get_attribute("aria-label")
+
+    rules.write_text("rules:\n  a: [b]\n  b: [a]\n  c: [b]\n")  # two skills that need each other: drawn, and the page does not hang
+    page.reload()
+    expect(order.locator("g.flow-node")).to_have_count(3)
+    assert order.locator("path.flow-edge").count() == 3
+
+    rules.write_text("rules: [broken\n")
+    page.reload()
+    expect(order).to_contain_text("The skill-order file is not used: the file cannot be parsed")
+    assert order.locator("svg").count() == 0
+
+
+def test_the_projects_are_drawn_upstream_on_the_left(page, board):
+    """PRD 2026-12-23 P2-4: the project constellation, read from the project catalog."""
+    from coworker import config
+    from coworker.models import ProjectCatalog, ProjectEntry
+
+    go(page, board, "projects", "Projects")
+    graph = section(page, "how-the-projects-depend-on-each-other")
+    expect(graph).to_contain_text("No project in the catalog names an upstream or a downstream project")
+
+    config.save_project_catalog(ProjectCatalog(projects=[
+        ProjectEntry(name="alpha", local_path="/p/alpha", upstream=[{"name": "beta"}]),
+        ProjectEntry(name="beta", local_path="/p/beta", team="payments", upstream=[{"name": "ledger"}]),
+        ProjectEntry(name="gamma", local_path="/p/gamma", team="growth", upstream=[{"name": "alpha"}]),
+        ProjectEntry(name="solo", local_path="/p/solo")]))
+    page.reload()
+    expect(graph.locator("svg.flow")).to_be_visible()
+    drawn = boxes(graph)
+    assert set(drawn) == {"alpha", "beta", "gamma", "ledger"}
+    assert drawn["ledger"][0] < drawn["beta"][0] < drawn["alpha"][0] < drawn["gamma"][0]
+    assert drawn["alpha"][1] == ["alpha", "2 sessions"] and drawn["beta"][1] == ["beta", "1 session"]
+    assert drawn["gamma"][1] == ["gamma", "growth"], "no session on record: its team stands there"
+    assert drawn["ledger"][1] == ["ledger", "not in the catalog"]
+    assert "is-dim" in graph.locator('g.flow-node[data-name="ledger"]').get_attribute("class")
+    assert graph.locator("path.flow-edge").count() == 3
+    expect(graph).to_contain_text("With no upstream or downstream recorded: solo.")
+
+
+def test_an_arrow_that_passes_a_column_runs_between_the_rows(page, board):
+    """ledger is upstream of both beta and alpha: the arrow to alpha went behind the box of beta and could not be seen."""
+    from coworker import config
+    from coworker.models import ProjectCatalog, ProjectEntry
+
+    config.save_project_catalog(ProjectCatalog(projects=[
+        ProjectEntry(name="alpha", local_path="/p/alpha", upstream=[{"name": "beta"}, {"name": "ledger"}]),
+        ProjectEntry(name="beta", local_path="/p/beta", upstream=[{"name": "ledger"}])]))
+    go(page, board, "projects", "Projects")
+    graph = section(page, "how-the-projects-depend-on-each-other")
+    expect(graph.locator("path.flow-edge")).to_have_count(3)
+    hidden = page.evaluate("""() => {
+      const svg = document.querySelector("#sec-how-the-projects-depend-on-each-other svg.flow");
+      const box = svg.querySelector('g.flow-node[data-name="beta"] rect').getBBox();
+      const inside = (p) => p.x > box.x + 1 && p.x < box.x + box.width - 1 && p.y > box.y + 1 && p.y < box.y + box.height - 1;
+      return [...svg.querySelectorAll("path.flow-edge")].map((path) => {
+        const length = path.getTotalLength();
+        return Array.from({ length: 60 }, (_, i) => path.getPointAtLength((length * i) / 59)).some(inside);
+      });
+    }""")
+    assert hidden == [False, False, False], "no arrow runs through the box of a project it does not belong to"
+
+
+def test_today_the_week_and_the_month_stand_side_by_side(page, board):
+    """PRD 2026-12-23 P2-4: usage counts for today, 7 days, 30 days and all time."""
+    go(page, board, title="19 sessions, 6 prompts, 55 tool calls")
+    usage = section(page, "today-this-week-this-month")
+    assert [cells(line) for line in usage.locator("tbody tr").all()] == [
+        ["Today", "0", "0", "0", "0", "0"],
+        ["7 days", "2", "3", "37", "3", "6"],   # alpha-1 and alpha-2
+        ["30 days", "2", "3", "37", "3", "6"],  # beta-1 is 40 days old
+        ["All time", "19", "6", "55", "19", "6"]]
+    conn = sqlite3.connect(board.database)
+    conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('beta-1', 99, 'user', 'back again', ?)",
+                 (time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),))
+    conn.commit()
+    conn.close()
+    page.reload()
+    expect(row(usage, "Today")).to_contain_text("1")
+    assert cells(row(usage, "Today")) == ["Today", "1", "1", "0", "0", "0"], "a session begun 40 days ago counts today"
+    page.goto(f"{board.url}/dashboard/#/?days=7")
+    expect(page.locator("#main h1")).to_contain_text("2 sessions")
+    assert cells(row(usage, "All time")) == ["All time", "19", "7", "55", "19", "6"], "the time range does not change the table"
 
 
 def test_a_figure_and_the_next_column_never_read_as_one(page, board):
