@@ -143,7 +143,7 @@ Any other title is refused, and the message says which rule failed and what to d
 
 What the hook cannot do. It checks a label and the gate; it cannot tell whether the work under a label is the plan's work, so a lead that puts other work under an open id, or under `lead:`, gets through. It sees a task only when the task is created: a title changed afterwards, and work given to a teammate in a message without any task, pass it by. It does not keep a session from editing the plan or the table; the owner edits them through sessions too, and such an edit shows in git. So the hook stops a lead that drifts, and the task names on the Live page (PRD-P) and the trace (DSGN-O) show the rest. That the hook runs as described, for the lead and for its teammates, was tried with real sessions: QUES-N.
 
-**One lead per checkout (PRD-H).** Before it starts, the command also looks in the Live records for a lead that runs now in the same checkout. When it finds one it names that session and stops; `--replace` starts anyway, for a lead that died and is still recorded as running.
+**One lead per checkout (PRD-H).** Before it starts, the command also looks in the Live records for a lead that runs now in the same checkout. When it finds one it names that session and stops; `--replace` starts anyway, for a lead that died and is still recorded as running. The session that runs the command is not counted, by the id Claude Code gives its shell (`CLAUDE_CODE_SESSION_ID`), because a lead runs this very check on its own checkout as its first step (DSGN-I) and would otherwise find itself.
 
 ### DSGN-I — How a worktree lead works
 
@@ -428,3 +428,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 0.8 | 2026-12-25 | After the trial with real permission prompts `../raw/research/2026-12-25-permission-prompt-screens.md`: QUES-O answered; DSGN-N says which line is a border, flags what the reader does not know, and names fullscreen mode, the workflow, the fetch and the plan |
 | 0.9 | 2026-12-25 | After the trial of the task hook `../raw/research/2026-12-25-task-hook-trial.md`: QUES-N answered; DSGN-H gives the hook `"onFailure": "block"`, without which a hook that fails lets the task through |
 | 1.0 | 2026-12-25 | DSGN-M, found while IMPL-O was built: an entry that was on the tracker once is never sent again by itself; the time line names the feature; the diary is kept out of git |
+| 1.1 | 2026-12-25 | DSGN-H, found while IMPL-M was built: the check for another lead leaves out the session that runs it |
