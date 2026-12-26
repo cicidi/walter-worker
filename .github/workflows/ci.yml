@@ -70,6 +70,7 @@ jobs:
           /tmp/venv/bin/coworker --help
           /tmp/venv/bin/coworker analytics create-db
           /tmp/venv/bin/coworker status
+          /tmp/venv/bin/python -c 'import coworker.dashboard.app'
 
   shellcheck:
     runs-on: ubuntu-latest

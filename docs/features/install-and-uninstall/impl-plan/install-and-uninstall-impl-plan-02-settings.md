@@ -23,7 +23,7 @@ This is a part of the [implementation plan](install-and-uninstall-impl-plan.md).
 
 ## Acceptance Criteria
 
-Every task below is 已完成, and every automated case of the [test plan part](../test-plan/install-and-uninstall-test-plan-settings.md), TST-W to TST-AH, has passed. The by-hand case TST-AI is not run yet. Two open questions of the design do not block: QUES-E, about the settings that are accepted and not yet read, and QUES-F, about the two commands the model switch does not reach.
+Every task below is 已完成, and every automated case of the [test plan part](../test-plan/install-and-uninstall-test-plan-settings.md), TST-W to TST-AH, has passed. The by-hand case TST-AI passed on 2026-12-25 with the installed build. Two open questions of the design do not block: QUES-E, about the settings that are accepted and not yet read, and QUES-F, about the two commands the model switch does not reach.
 
 ## Execution order
 
@@ -123,4 +123,5 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 
 | Version | Date | Change |
 |---|---|---|
+| 0.2 | 2026-12-25 | Acceptance Criteria: TST-AI passed |
 | 0.1 | 2026-12-25 | First draft, written after walter-worker PR #144 was merged: IMPL-O to IMPL-W |
