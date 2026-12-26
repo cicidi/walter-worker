@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a></td>
+<td>2026-12-26</td>
+<td>The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AF">ARD-AF</a></td>
 <td>2026-12-26</td>
 <td>One lead manages one feature and reads only that feature&#x27;s <code>CLAUDE.local.md</code> and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a>.</td>
@@ -202,6 +207,16 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<a id="ard-ag--teammates-in-a-tmux-session-of-their-own"></a><h4 id="ARD-AG"><a id="ard-ag"></a><a class="id-ref" href="#ARD-AG">ARD-AG</a> — Teammates in a tmux session of their own</h4>
+<p><strong>Status.</strong> The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The name <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, that a project&#x27;s name is not said twice, and that a session of that name is used again, are the owner&#x27;s too. The four details below are answered for the owner.</p>
+<p><strong>Reason.</strong> Claude Code splits every teammate off the lead&#x27;s window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends <a class="id-ref" href="#ARD-I">ARD-I</a>, which still holds for where the lead starts.</p>
+<p>Answered for the owner:</p>
+<ol>
+<li>The session ends when its last teammate is gone, and the next team makes it again under the same name. <strong>Rejected:</strong> keeping an empty session (it would hold a pane without use).</li>
+<li>It always happens; there is no option to keep the panes beside the lead. <code>--no-panes</code> is as before.</li>
+<li>A hook of Claude Code does it. <strong>Rejected:</strong> a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner&#x27;s own splits).</li>
+<li>The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.</li>
+</ol>
 <a id="ard-af--one-lead-per-feature"></a><h4 id="ARD-AF"><a id="ard-af"></a><a class="id-ref" href="#ARD-AF">ARD-AF</a> — One lead per feature</h4>
 <p><strong>Status.</strong> The owner, 2026-12-26. The five details below are answered for the owner and marked so.</p>
 <p><strong>Reason.</strong> The owner: &quot;before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work&quot;, and &quot;it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project&quot;. The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (<a class="id-ref" href="#ARD-G">ARD-G</a>, <a class="id-ref" href="#ARD-AA">ARD-AA</a>). So the upper layer, the tech lead of a project, is taken out, and what it could do for a project the lead does for its feature. This replaces <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a>. Of <a class="id-ref" href="#ARD-H">ARD-H</a> nothing is left but the messages between sessions. <a class="id-ref" href="#ARD-O">ARD-O</a> holds for a lead of a feature as it did for a tech lead.</p>
@@ -324,6 +339,7 @@
 <p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-V">ARD-V</a> settles the length of the window and the steps of widening, which this entry left open.</p>
 <a id="ard-i--lead-inside-tmux-mode-auto-task-tools-on"></a><h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a> — Lead inside tmux, mode auto, task tools on</h4>
 <p><strong>Reason.</strong> Test run 2 showed that a lead started inside tmux splits its own window and starts no second tmux server, and that the shared task list works once <code>CLAUDE_CODE_ENABLE_TODO_TOOLS</code> is passed in <code>--settings</code>. Test run 1 showed that a lead outside tmux in mode <code>tmux</code> starts a second server, in which the owner&#x27;s restore script reopened 15 saved sessions. Mode <code>auto</code> never starts a second server: outside tmux it runs teammates inside the lead&#x27;s process. The guard line was added to <code>~/.tmux/scripts/restore_on_start.sh</code> on 2026-12-25 and tested. Source: <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>; <a href="https://code.claude.com/docs/en/tools-reference.md#task-tool-availability">task tool availability</a>. <strong>Rejected:</strong> mode <code>tmux</code> outside tmux (the second server); exporting the variable in the shell (the official page says split-pane teammates do not inherit it).</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-AG">ARD-AG</a> moves the panes of the teammates out of the lead&#x27;s window, into a tmux session of their own.</p>
 <a id="ard-h--two-layers-disposable-tech-lead"></a><h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a> — Two layers, disposable tech lead</h4>
 <p><strong>Status.</strong> Replaced by <a class="id-ref" href="#ARD-M">ARD-M</a> on 2026-12-25. The two layers and the messages between sessions still hold; the tech-lead folder and the one tech lead for all projects do not.</p>
 <p><strong>Reason.</strong> The owner wants one place that manages several projects, each with several features, each with several sessions, and wants to be able to start a new tech lead at any time (2026-12-25). An agent team cannot be that place: it lives in one folder, ends with its lead, and cannot be found again after the lead is resumed (test run 1). Messages between sessions work across folders: in test run 3 a tech lead in one folder instructed a lead in another, which asked its two teammates and answered. <strong>Rejected:</strong> one large team under the tech lead (teammates cannot work in another folder); a tech lead that remembers (its context fills, and a second tech lead would know nothing).</p>
@@ -391,6 +407,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td>The owner accepted the details of <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a></td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a>: teammates in a tmux session of their own</td>
 </tr>
 </tbody></table></div>
       </div>

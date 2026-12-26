@@ -14,12 +14,12 @@ This is a part of the [implementation plan](feature-system-impl-plan.md). It rec
 ## Global Constraints
 
 - Only rules that are switched on reach a project folder.
-- A write to a `CLAUDE.local.md` changes only the rules block, and a write to the rules file only one flag (PRD-AA). The code does not meet this everywhere: QUES-M, QUES-N and QUES-S in the [design](../design/feature-system-design.md#open-questions).
+- A write to a `CLAUDE.local.md` changes only the rules block, and a write to the rules file only one flag (PRD-AA). IMPL-S of the [entry file](feature-system-impl-plan.md) closed the gaps.
 - No test reads the developer's rules file or writes into a real project folder (DSGN-P).
 
 ## Acceptance Criteria
 
-Both tasks are done. The part as a whole is accepted when the two blocking questions, QUES-M and QUES-N, are closed and the other questions about the standing rules are fixed or accepted by the owner.
+Both tasks are done. QUES-M, QUES-N and QUES-S are closed by IMPL-S. The part as a whole is accepted when the other questions about the standing rules are fixed or accepted by the owner.
 
 ## Execution order
 
@@ -54,3 +54,4 @@ Verify: TST-AG and TST-AH pass.
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Record of the shipped work of PRs #35 and #42, starting from the draft in PR #141 |
+| 0.2 | 2026-12-26 | IMPL-S closed QUES-M, QUES-N and QUES-S |

@@ -103,28 +103,37 @@ class ProjectEntry(BaseModel):
     refs: Refs = Field(default_factory=Refs)
 
 
-    # The catalog is also written by hand. One odd value under these keys must not cost the whole file.
+    # The catalog is also written by hand. An odd value under these keys is read as text where that loses nothing.
     @field_validator("owners", mode="before")
     @classmethod
     def _names(cls, value):
         given = value if isinstance(value, list) else [] if value is None else [value]
-        names = [str(v.get("name", "")) if isinstance(v, dict) else str(v) for v in given]
+        if any(isinstance(v, dict) and not v.get("name") for v in given):
+            raise ValueError("an owner is a text, or has a name")
+        names = [str(v["name"]) if isinstance(v, dict) else str(v) for v in given]
         return [n for n in names if n.strip()]
 
     @field_validator("oncall", mode="before")
     @classmethod
     def _one_line(cls, value):
+        if isinstance(value, dict):
+            raise ValueError("must be a text")
         return "" if value is None else ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
 
     @field_validator("deploy", mode="before")
     @classmethod
     def _texts(cls, value):
-        given = value if isinstance(value, dict) else {}
+        given = {} if value is None else value
+        if not isinstance(given, dict):
+            raise ValueError("must be a list of KEY: VALUE lines")
         return {str(k): str(v).lower() if isinstance(v, bool) else str(v) for k, v in given.items() if v is not None}
 
 
 class ProjectCatalog(BaseModel):
     projects: list[ProjectEntry] = Field(default_factory=list)
+    # Entries that could not be read, as they stand in the file, and what is wrong with each. A save writes them back.
+    wrong: list[Any] = Field(default_factory=list, exclude=True)
+    problems: list[str] = Field(default_factory=list, exclude=True)
 
 
 # ── Feature (Level 2 — Dynamic) ──────────────────────────────────────────

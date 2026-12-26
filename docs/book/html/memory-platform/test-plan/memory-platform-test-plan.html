@@ -132,23 +132,23 @@
 <tr>
 <td><strong id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a></td>
-<td>The transcript of a script&#x27;s session is captured and summarised</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td>The transcript of a script&#x27;s session, also of one in a temporary folder, is captured and summarised; walter-worker&#x27;s own calls of <code>claude</code> are not, and no model is asked for them</td>
+<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_session_of_a_script_or_in_a_temporary_folder_teaches_too</code>; <a href="../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_a_script_ran_in_a_temporary_folder_gets_its_summary</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_walter_workers_own_calls_of_claude_are_no_sessions</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a></td>
-<td>Without the model: start and stop hooks return at once, one download runs, and the work put off is done later</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td>Without the model: start and stop hooks return at once, one download runs, and the work put off is done later; a failed or half download is made again; without the memory extra none is made</td>
+<td><a href="../../../../../tests/python/test_search_model.py"><code>tests/python/test_search_model.py</code></a>, with a stand-in for the download. By hand, with a temporary home folder: the real download, one killed in the middle, a lost model file, two at once, and no network</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a></td>
 <td>Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AE">TST-AE</a> and <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AI">TST-AI</a> of the part on the knowledge commands</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
@@ -163,6 +163,34 @@
 <td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit</td>
 <td><code>tests/python</code>, new</td>
 <td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a></td>
+<td>A copy, another lesson on the topic, the same session twice, a search that fails</td>
+<td><a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestDuplicateCheck</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AG">PRD-AG</a></td>
+<td>An answer cut off after, and before, a whole lesson</td>
+<td><a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestACutOffReplyKeepsItsCompleteLessons</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AH">PRD-AH</a></td>
+<td>What is picked, and the switch</td>
+<td><a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> <code>TestNotesForAFeature</code>, <code>TestFeatureNotesCommand</code>; <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a> &quot;gives the session the notes picked for its feature, five at most&quot; and the cases on &quot;picked notes&quot;</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a></td>
+<td>No use is counted</td>
+<td><code>test_mem0_client.py</code> <code>test_does_not_update_entries</code>; <code>test_capture.py</code> <code>test_the_check_does_not_count_as_a_use</code>; <code>test_inject.py</code> <code>test_searches_only_the_features_projects_and_does_not_count_as_a_use</code>; <code>test_dashboard_v2.py</code> <code>test_browse_filters_and_never_searches</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
@@ -268,6 +296,22 @@
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a></td>
 <td><a class="id-ref" href="#TST-AP">TST-AP</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AG">PRD-AG</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AH">PRD-AH</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a></td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -354,6 +398,16 @@
 <td>0.16</td>
 <td>2026-12-26</td>
 <td>New cases for the faults of the review of 2026-12-25</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AN">TST-AN</a> to <a class="id-ref" href="#TST-AP">TST-AP</a> pass (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>)</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a> to <a class="id-ref" href="#TST-AV">TST-AV</a> added (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

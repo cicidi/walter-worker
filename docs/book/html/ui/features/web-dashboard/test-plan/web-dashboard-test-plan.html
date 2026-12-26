@@ -214,15 +214,15 @@
 <td><strong id="TST-HF"><a id="tst-hf"></a><a class="id-ref" href="#TST-HF">TST-HF</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a></td>
 <td>A resumed session with a new id holds the old lines: calls, prompts, tokens and cost count once, whichever file is read first; <code>repair</code> corrects a database with copies</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_forked_session.py"><code>tests/python/test_forked_session.py</code></a>; <a href="../../../../../../../tests/python/test_status_line.py"><code>tests/python/test_status_line.py</code></a> <code>test_the_first_figure_of_a_session_is_kept</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_repair_removes_seed_and_duplicates_and_keeps_orphans</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-HG"><a id="tst-hg"></a><a class="id-ref" href="#TST-HG">TST-HG</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a></td>
 <td>A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_session_relations.py"><code>tests/python/test_session_relations.py</code></a></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-HH"><a id="tst-hh"></a><a class="id-ref" href="#TST-HH">TST-HH</a></strong></td>
@@ -251,6 +251,13 @@
 <td>Each switch on the page changes the place its command reads; the PR mode has none</td>
 <td><code>tests/python</code> and <code>tests/browser</code>, new</td>
 <td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HL"><a id="tst-hl"></a><a class="id-ref" href="#TST-HL">TST-HL</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a></td>
+<td>No password, a wrong one, ten wrong ones, the right one meanwhile and later</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_auth.py"><code>tests/python/test_dashboard_auth.py</code></a></td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
 <p>The open questions are in the <a href="../design/web-dashboard-design.html#open-questions">design</a>.</p>
@@ -354,6 +361,10 @@
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a></td>
 <td><a class="id-ref" href="#TST-HK">TST-HK</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a></td>
+<td><a class="id-ref" href="#TST-HL">TST-HL</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -506,6 +517,16 @@
 <td>0.29</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-ES">TST-ES</a> names its test and its result</td>
+</tr>
+<tr>
+<td>0.30</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-HL">TST-HL</a> added (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a>)</td>
+</tr>
+<tr>
+<td>0.31</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-HF">TST-HF</a> and <a class="id-ref" href="#TST-HG">TST-HG</a> are automated and pass</td>
 </tr>
 </tbody></table></div>
       </div>

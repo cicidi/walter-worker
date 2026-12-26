@@ -46,7 +46,7 @@ def test_a_catalog_that_cannot_be_read_says_so(monkeypatch):
     def broken():
         raise ValueError("not YAML")
     monkeypatch.setattr(graphs, "load_project_catalog", broken)
-    assert graphs.project_graph() == {"problem": "the project catalog cannot be read", "nodes": [], "edges": []}
+    assert graphs.project_graph() == {"problem": "the project catalog cannot be read", "left_out": [], "nodes": [], "edges": []}
 
 
 def test_the_skill_order_file_gives_what_must_run_before_what():

@@ -102,8 +102,8 @@
 <td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a></td>
 <td><code>skill new</code> refuses a NAME that is not in lower case with dashes, or that leaves the skills folder</td>
-<td>No test yet. By hand, in a temporary home folder: <code>My Skill</code>, <code>foo: bar</code> and <code>a/../../../escaped</code> are all accepted (<a class="id-ref" href="../design/core-cli-design.html#QUES-AE">QUES-AE</a>)</td>
-<td>fail 2026-12-25: every NAME is accepted</td>
+<td><code>test_skill_names.py</code> <code>test_a_new_skill</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
@@ -130,7 +130,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-AC">TST-AC</a> first, because the other checks of a skill read a file whose frontmatter is sound. The rest can run in any order.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a>, <a class="id-ref" href="#TST-AH">TST-AH</a> and <a class="id-ref" href="#TST-AJ">TST-AJ</a> fail today; each belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
+<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a> and <a class="id-ref" href="#TST-AH">TST-AH</a> fail today; each belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -188,6 +188,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-AF">PRD-AF</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AJ">TST-AJ</a> has a test and passes</td>
 </tr>
 </tbody></table></div>
       </div>

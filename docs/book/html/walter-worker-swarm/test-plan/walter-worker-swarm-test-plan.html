@@ -278,7 +278,7 @@
 <tr>
 <td><strong id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td>A lead started with the start command inside tmux gets its teammates as panes of its own window, no new tmux server appears, and a task file is written for each task</td>
+<td>A lead started with the start command inside tmux gets its teammates as panes of the session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, no new tmux server appears, and a task file is written for each task</td>
 <td>Field-test script (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 <td>pass 2026-12-26 (88e1ea3e), in two runs</td>
 </tr>
@@ -359,7 +359,16 @@
 <td><code>test_handoff.py</code> <code>test_a_diary_that_git_tracks_gives_a_warning_each_time</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
+<td>In a tmux server of its own the hook moves the panes of the lead&#x27;s teammates into the session <code>&lt;project&gt;-&lt;folder&gt;-swarm</code>, also when two hooks run at once or the session is there already; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens</td>
+<td><a href="../../../../../tests/python/test_team_panes.py"><code>tests/python/test_team_panes.py</code></a>; the name: <code>test_lead_start.py::test_the_teammates_session_names_the_project_once</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
+<p>The result of <a class="id-ref" href="#TST-O">TST-O</a> was obtained with the panes in the lead&#x27;s window, before <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of <a class="id-ref" href="#TST-O">TST-O</a> on the task files is not affected. With the final name a second team, started after the first had ended, stood in the session of the same name (cicidi/agent-job-tracker#143).</p>
+<p>In these trials a lead that had asked two teammates at once to shut down often waited for the end of one whose pane was gone already. It is not caused by the moved panes: with the panes left beside the lead it happened in 5 of the 6 runs in which both panes closed. The skill therefore says to ask one after the other and to take a teammate whose pane is gone as ended; that advice itself was not tried.</p>
 <p><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes.</p>
 <p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer. Its second form follows.</p>
 <p><a class="id-ref" href="#TST-T">TST-T</a> passed on 2026-12-26 in its second form, with the installed build eaecf70c: a tech lead of the project answered from the brief, and printed the start command without starting a session. The tech lead was taken out later that day (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>), so the case has a third form. It passed in the third form on the same day, with the installed build 1cc5737b and the skill <code>worktree-lead</code> 0.3.0, in a session started by hand and not by <code>coworker lead start</code>: the lead ran <code>coworker lead brief</code> before it answered, read only this feature&#x27;s documents, tracker issue and pull requests, and, asked about the feature walter-worker-ui, opened nothing and named where to ask.</p>
@@ -430,7 +439,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Z">TST-Z</a></td>
+<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AS">TST-AS</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a></td>
@@ -615,6 +624,11 @@
 <td>1.7</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AF">PRD-AF</a>; <a class="id-ref" href="#TST-AR">TST-AR</a> added</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a> added; <a class="id-ref" href="#TST-O">TST-O</a> names the session of the team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -140,3 +140,15 @@ def test_the_board_takes_the_window_of_the_status_line(show):
     assert context == {"tokens": 100_000, "percent": 20} and status["cost"] == 2.5
     assert live._shown("s1", None)[1] == {"tokens": 50_000, "percent": 10}  # the transcript tells nothing yet
     assert live._shown("s1", {"tokens": None, "compacted": 9})[1] == {"tokens": None, "compacted": 9}
+
+
+def test_the_first_figure_of_a_session_is_kept(draw, tmp_path):
+    """TST-HF: a session that goes on from another under a new id starts with the cost of that one."""
+    draw(1, 3.0)
+    draw(1, 3.5)
+    draw(2, 0.5)
+    assert status_line.read("s1")["first"] == 3.0
+    path = tmp_path / ".coworker/analytics/status/s1.json"
+    path.write_text(json.dumps({"cost": 4.0}))  # written before the figure was kept: the first one is not known any more
+    draw(2, 5.0)
+    assert status_line.read("s1")["first"] is None

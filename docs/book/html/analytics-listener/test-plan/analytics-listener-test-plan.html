@@ -59,7 +59,7 @@
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-C">PRD-C</a></td>
-<td><code>once</code> does not import directories whose names start with <code>_</code>. No test covers the hook-side quarantine or checks that <code>import</code> skips <code>_unattributed</code>, which it does not (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>)</td>
+<td><code>once</code> does not import directories whose names start with <code>_</code>. <code>import</code> is the same pass. No test covers the hook-side quarantine (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>)</td>
 <td><a href="../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_run_once_hooks_skips_dot_and_underscore_dirs</code></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -168,20 +168,41 @@
 <td><code>test_status_line.py</code> <code>test_the_cost_of_a_session_comes_from_the_status_line</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-S"><a id="tst-s"></a><a class="id-ref" href="#TST-S">TST-S</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a></td>
+<td>The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that</td>
+<td><a href="../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_holds_no_text_of_a_command</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-R">PRD-R</a></td>
+<td>The alert names folder and message, comes once in 30 seconds, and each switch stops it</td>
+<td><a href="../../../../../tests/analytics/test_notification_hook.py"><code>tests/analytics/test_notification_hook.py</code></a>, all tests</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a></td>
+<td>One form of time, one tool name</td>
+<td><code>test_analytics_normalize.py</code> <code>test_utc_iso_accepts_every_stored_format</code>, <code>test_canonical_tool_and_minutes</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
 <li>The redaction that <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> asks for (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>).</li>
 <li>Re-running a hook-directory import, except for its skill counts, which <a class="id-ref" href="#TST-N">TST-N</a> covers (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-E">QUES-E</a>).</li>
 <li>Hook records from a payload that is not JSON, or with a null duration (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-J">QUES-J</a>).</li>
-<li>The hook-side quarantine, and <code>import</code> of <code>_unattributed</code> (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>).</li>
+<li>The hook-side quarantine (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>), and the time of a tool call from hook records (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-R">QUES-R</a>).</li>
 <li>A hook whose write fails (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-B">QUES-B</a>).</li>
 </ul>
 <p>The open questions are in the <a href="../design/analytics-listener-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_db_migration.py</code> first, then the hook tests, then the importer tests, then <code>test_curator.py</code>, then <code>test_e2e_setup.py</code>, which runs the whole pipeline.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a passing test must pass; the threshold is 100%. <a class="id-ref" href="#TST-F">TST-F</a> and <a class="id-ref" href="#TST-G">TST-G</a> have no passing test, so <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a> and <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> are not verified by automation. <a class="id-ref" href="#TST-J">TST-J</a> covers two of its cases, so <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a> is verified only in part.</p>
+<p>Every case with a passing test must pass; the threshold is 100%. <a class="id-ref" href="#TST-G">TST-G</a> has no test, so <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> is not verified by automation. <a class="id-ref" href="#TST-J">TST-J</a> covers two of its cases, so <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a> is verified only in part.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -221,7 +242,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a></td>
-<td><a class="id-ref" href="#TST-O">TST-O</a>; no test that a command is left out</td>
+<td><a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-S">TST-S</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-J">PRD-J</a></td>
@@ -254,6 +275,14 @@
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-Q">PRD-Q</a></td>
 <td><a class="id-ref" href="#TST-N">TST-N</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-R">PRD-R</a></td>
+<td><a class="id-ref" href="#TST-T">TST-T</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -321,6 +350,16 @@
 <td>1.2</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-I">PRD-I</a> to <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-Q">PRD-Q</a>; <a class="id-ref" href="#TST-O">TST-O</a> to <a class="id-ref" href="#TST-R">TST-R</a> added</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-S">TST-S</a> added: the state file holds no command</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-T">TST-T</a> and <a class="id-ref" href="#TST-U">TST-U</a> added; <a class="id-ref" href="#TST-C">TST-C</a> and the threshold corrected</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -58,6 +58,10 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-AD** | `restore` by label takes only a label that is exactly the same, and the newest backup with it. |
 | **PRD-AE** | With an active feature, `status` counts the stored sessions of that feature in the repository and in its worktrees under `<repo>-worktrees`. |
 | **PRD-AG** | The name of a skill holds lower-case letters, digits and dashes only; no name writes a file outside its folder. |
+| **PRD-AH** | In a file another program owns, such as `~/.claude.json`, `sync` and `restore` change only the list of MCP servers. A file that cannot be read is left alone and named. |
+| **PRD-AI** | `sync` replaces a settings file in one step, for each tool: an interrupted run leaves the old file or the new one. The file keeps its permissions, and a link stays a link. |
+| **PRD-AJ** | `sync` writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are there, not an older copy. |
+| **PRD-AK** | `restore` accepts only a folder that a coworker backup made. Any other folder is refused, and nothing is written. |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
 
@@ -85,3 +89,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.10 | 2026-12-26 | PRD-N: off by default, and the installed version |
 | 0.11 | 2026-12-26 | PRD-Z to PRD-AE added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); PRD-B: what exists is kept (design QUES-B) |
 | 0.12 | 2026-12-26 | PRD-AA: every field; PRD-AG added |
+| 0.13 | 2026-12-26 | PRD-AH to PRD-AK added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
