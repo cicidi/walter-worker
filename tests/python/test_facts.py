@@ -220,8 +220,8 @@ esac
     coworker.chmod(0o755)
 
     def start(folder):
-        # Without a build the hook takes the `coworker` on the PATH: the developer's own must not answer.
-        path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not (Path(p) / "coworker").exists())
+        # Without a build the hook takes the `ww` on the PATH: the developer's own must not answer.
+        path = os.pathsep.join(p for p in os.environ["PATH"].split(os.pathsep) if not (Path(p) / "ww").exists())
         env = {k: v for k, v in os.environ.items() if k != "COWORKER_CONFIG"} | {"HOME": str(home), "PATH": path}
         done = subprocess.run(["bash", str(HOOK)], input=json.dumps({"session_id": "s1", "cwd": str(folder), "source": "startup"}),
                               capture_output=True, text=True, env=env, cwd=folder)

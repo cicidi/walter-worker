@@ -19,6 +19,9 @@ setup() {
   printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$HOME/.coworker/project.yaml"
   SRC="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
   HOOK="$SRC/coworker/analytics/hooks/on-session-start.sh"
+  # Without a build in this home the hook takes the `ww` on the PATH: the developer's own must not answer.
+  mkdir -p "$TEST_TMP/nothing" && printf '#!/bin/sh\nexit 1\n' > "$TEST_TMP/nothing/ww" && chmod +x "$TEST_TMP/nothing/ww"
+  export PATH="$TEST_TMP/nothing:$PATH"
   # What it says of ww setup was said today; the tests about that take the file away.
   mkdir -p "$HOME/.coworker/status"
   date +%Y-%m-%d | tr -d '\n' > "$HOME/.coworker/status/setup-told"

@@ -266,10 +266,10 @@ def test_add_user_message_puts_each_message_on_its_own_line():
 # ── TST-S: the SessionStart hook ─────────────────────────────────────────────
 
 def _coworker_on_path(tmp_path: Path) -> str:
-    """A `coworker` that runs this checkout, ahead of any installed one."""
+    """A `ww` that runs this checkout, ahead of any installed one."""
     bindir = tmp_path / "bin"
     bindir.mkdir()
-    shim = bindir / "coworker"
+    shim = bindir / "ww"
     shim.write_text(
         f"#!/bin/sh\nPYTHONPATH={REPO / 'src'} exec {sys.executable} "
         "-c 'import sys; from coworker.cli import main; sys.exit(main())' \"$@\"\n")
