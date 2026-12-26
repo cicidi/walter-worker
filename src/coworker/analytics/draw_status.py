@@ -49,11 +49,22 @@ def number(value) -> float:
     return value if isinstance(value, (int, float)) and not isinstance(value, bool) else 0
 
 
+GIT_SECONDS = 2.0  # for all calls of one drawing together: the line is drawn again and again while Claude works
+_git_used = 0.0
+
+
 def git(folder: str, *args: str) -> str:
+    global _git_used
+    began = time.monotonic()
+    if _git_used >= GIT_SECONDS:
+        return ""
     try:
-        said = subprocess.run(["git", "-C", folder, *args], capture_output=True, text=True, timeout=2)
+        said = subprocess.run(["git", "-C", folder, *args], capture_output=True, encoding="utf-8", errors="replace",
+                              timeout=GIT_SECONDS - _git_used)
     except (OSError, subprocess.SubprocessError):
         return ""
+    finally:
+        _git_used += time.monotonic() - began
     return said.stdout.strip() if said.returncode == 0 else ""
 
 
@@ -103,6 +114,9 @@ def turns(data, home: Path) -> tuple[int, str]:
     if not re.fullmatch(r"[\w-]{1,100}", session):
         return 0, now
     file = home / ".coworker" / "analytics" / "status" / f"{session}.turns"
+    if not prompt:  # an older Claude Code does not say which prompt runs
+        count, start = earlier_turns(data)
+        return count, start or now
     try:
         kept = json.loads(file.read_text(encoding="utf-8"))
         count, start, last = int(kept["count"]), str(kept["start"]), kept["prompt"]
@@ -110,7 +124,7 @@ def turns(data, home: Path) -> tuple[int, str]:
         count, start = earlier_turns(data)
         last = prompt if count else None  # the transcript already holds the prompt that runs now
         start = start or now
-    if prompt and prompt != last:
+    if prompt != last:
         count += 1
     if prompt != last or not file.exists():
         try:
@@ -173,7 +187,8 @@ def tmux() -> str:
     if not os.environ.get("TMUX"):
         return ""
     try:
-        return subprocess.run(["tmux", "display-message", "-p", "#S"], capture_output=True, text=True, timeout=1).stdout.strip()
+        return subprocess.run(["tmux", "display-message", "-p", "#S"], capture_output=True, encoding="utf-8", errors="replace",
+                              timeout=1).stdout.strip()
     except (OSError, subprocess.SubprocessError):
         return ""
 
@@ -202,8 +217,17 @@ def fold(items: list[str], width: int) -> list[str]:
     return lines
 
 
+def here() -> str:
+    try:
+        return os.getcwd()
+    except OSError:  # the folder was deleted under the session
+        return "?"
+
+
 def draw(data: dict, home: Path, cost: float, size: int) -> str:
-    folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or os.getcwd())
+    global _git_used
+    _git_used = 0.0
+    folder = str(at(data, "workspace", "current_dir") or at(data, "cwd") or here())
     top = git(folder, "rev-parse", "--show-toplevel")
     count, start = turns(data, home)
     elapsed, waited = number(at(data, "cost", "total_duration_ms")), number(at(data, "cost", "total_api_duration_ms"))

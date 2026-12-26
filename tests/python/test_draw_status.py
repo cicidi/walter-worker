@@ -15,6 +15,8 @@ from coworker.migrate import DRAW
 def home(tmp_path, monkeypatch):
     folder = tmp_path / "home"
     (folder / ".claude").mkdir(parents=True)
+    (folder / ".coworker/bin").mkdir(parents=True)
+    (folder / ".coworker/bin/coworker").touch(0o755)
     monkeypatch.setenv("HOME", str(folder))
     monkeypatch.setenv("COLUMNS", "200")
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
@@ -123,3 +125,45 @@ def test_purge_asks_to_switch_it_off_first(home):
 
     CliRunner().invoke(main, ["statusline", "on"])
     assert purge.blockers(home) == ["coworker statusline off"]
+
+
+def test_on_needs_the_command_it_sets(home):
+    (home / ".coworker/bin/coworker").unlink()
+    (home / ".claude/settings.json").write_text('{"statusLine": {"command": "mine"}}')
+    said = CliRunner().invoke(main, ["statusline", "on", "--replace"])
+    assert said.exit_code == 1 and settings(home) == {"statusLine": {"command": "mine"}}
+
+
+def test_the_order_of_the_words_does_not_matter_and_an_unknown_one_is_refused(home):
+    assert CliRunner().invoke(main, ["statusline", "--replace", "on"]).exit_code == 0
+    assert settings(home)["statusLine"]["command"] == DRAW
+    assert CliRunner().invoke(main, ["statusline", "ON"]).exit_code == 2
+
+
+def test_a_commit_message_in_another_encoding_does_not_take_the_line_away(home, tmp_path):
+    import subprocess
+
+    repo = tmp_path / "repo"
+    subprocess.run(["git", "init", "-q", str(repo)], check=True)
+    run = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@example.com"]
+    subprocess.run([*run, "commit", "-q", "--allow-empty", "-m", "\u4e2d\u6587"], check=True)
+    subprocess.run([*run, "config", "i18n.logOutputEncoding", "GBK"], check=True)
+    assert "project: repo" in draw(told(repo))
+
+
+def test_a_slow_git_does_not_hold_the_line_up(home, tmp_path, monkeypatch):
+    import time
+
+    slow = tmp_path / "bin"
+    slow.mkdir()
+    (slow / "git").write_text("#!/bin/sh\nexec sleep 5\n")
+    (slow / "git").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{slow}:/usr/bin:/bin")
+    monkeypatch.setattr(draw_status, "GIT_SECONDS", 0.3)
+    began = time.monotonic()
+    assert "model: Model X" in draw(told(tmp_path))
+    assert time.monotonic() - began < 3
+
+
+def test_half_a_surrogate_in_the_session_name_is_drawn(home, tmp_path):
+    assert "session:" in draw(told(tmp_path, session_name="a\ud800"))

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import runpy
 import sys
 from pathlib import Path
@@ -32,7 +33,7 @@ def draw_status_line() -> None:
         said = sys.stdin.read()
         data = json.loads(said)
         cost, size = draw_status.real_cost(data), draw_status.window(data)
-        click.echo(draw_status.draw(data, Path.home(), cost, size), color=True)
+        click.echo(draw_status.draw(data, Path.home(), cost, size).encode("utf-8", "replace"))
         sys.stdin = io.StringIO(said)
         keep_figures([f"cost={cost}", f"window={size}"])
     except Exception as error:  # noqa: BLE001
@@ -59,13 +60,20 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
                                    "To replace it: coworker statusline on --replace")
     if not on and not ours:
         return "The status line is not walter-worker's. Nothing was changed."
-    saved = backup.snapshot([path], "statusline") if path.exists() else None
+    if on and not os.access(home / ".coworker" / "bin" / "coworker", os.X_OK):
+        raise click.ClickException("~/.coworker/bin/coworker is not there, and the status line runs it. Install the "
+                                   "walter-worker plugin and start a new session, then try again. Nothing was changed.")
+    # A label for each way, so that on and off in one second do not share a backup.
+    saved = backup.snapshot([path], f"statusline-{'on' if on else 'off'}") if path.exists() else None
     if on:
         held["statusLine"] = {"type": "command", "command": migrate.DRAW, "padding": 0}
     else:
         del held["statusLine"]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    _write_json_atomic(path, held)
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        _write_json_atomic(path, held)
+    except OSError as error:
+        raise click.ClickException(f"{path} cannot be written: {error}") from None
     return (f"The status line is {'on' if on else 'off'}, in {path}."
             + (f" The file as it was: {saved}" if saved else ""))
 
@@ -95,10 +103,12 @@ def register_migrate(main_group: click.Group) -> None:
         statusline`, with cost=... and window=... when it works those out
         itself; that prints nothing.
         """
-        what = figures[0] if figures else ""
-        if what in ("on", "off"):
-            click.echo(switch_status_line(Path.home(), what == "on", "--replace" in figures))
-        elif what == "draw":
+        words = {word for word in figures if "=" not in word}
+        if words in ({"on"}, {"on", "--replace"}, {"off"}):
+            click.echo(switch_status_line(Path.home(), "on" in words, "--replace" in words))
+        elif words == {"draw"}:
             draw_status_line()
+        elif words or sys.stdin.isatty():
+            raise click.UsageError("Say one of: on, on --replace, off, draw. See coworker statusline --help.")
         else:
             keep_figures(figures)

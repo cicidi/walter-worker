@@ -6,7 +6,7 @@ import re
 import tempfile
 from pathlib import Path
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
-from ..templates.local_claude_md import MARKER_DIALECT, OWN_MARKER, active_feature
+from ..templates.local_claude_md import MARKER_DIALECT, OWN_MARKER
 from .. import backup
 
 CLAUDE_GLOBAL_DIR = Path.home() / ".claude"
@@ -470,9 +470,9 @@ def remove_feature(project_dir: Path | None = None) -> list[str]:
         return actions
 
     content = target.read_text()
-    name = active_feature(content)
+    from ..templates.local_claude_md import own_feature, remove_feature_from_local_md
+    name = own_feature(content)  # a block another harness wrote is not walter-worker's to remove
     if name:
-        from ..templates.local_claude_md import remove_feature_from_local_md
         updated = remove_feature_from_local_md(content, name)
         if updated != content:
             target.write_text(updated)

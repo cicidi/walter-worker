@@ -253,6 +253,9 @@ class LLMClient:
                 reason = f"cloud_llm is {settings.get('llm.fallback')}, so no cloud model may stand in"
             head = ("the `claude` command is not installed" if self._primary["provider"] == "claude"
                     else f"{self._primary['provider']} is not the model cloud_llm allows")
+            if settings.get("llm.provider") == "off":
+                raise ModelUnavailable(f"No model may be used: {head} and {reason}. "
+                                       "Install the `claude` command and log in.")
             raise ModelUnavailable(
                 f"No model may be used: {head} and {reason}. "
                 "Install the `claude` command and log in, or turn cloud_llm on with "

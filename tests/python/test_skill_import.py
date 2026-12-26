@@ -14,6 +14,7 @@ def home(tmp_path, monkeypatch):
     folder = tmp_path / "home"
     folder.mkdir()
     monkeypatch.setenv("HOME", str(folder))
+    monkeypatch.setattr(skill_import.backup, "BACKUP_ROOT", tmp_path / "backups")
     monkeypatch.delenv("CLAUDE_CONFIG_DIR", raising=False)
     monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
     return folder
@@ -58,6 +59,7 @@ def test_a_second_import_updates_what_changed_there_and_keeps_what_was_edited_he
     assert "better" in (copies / "newer/SKILL.md").read_text() and "My change" in (copies / "edited/SKILL.md").read_text()
     assert "edited: updated" in run(source, "--force").output
     assert "Their change" in (copies / "edited/SKILL.md").read_text()
+    assert any("My change" in f.read_text() for f in (tmp_path / "backups").rglob("SKILL.md")), "and it is backed up"
 
 
 def test_a_dry_run_writes_nothing(home, tmp_path):
@@ -82,6 +84,7 @@ def test_secrets_and_links_out_of_the_skill_are_not_copied(home, tmp_path):
     (made / ".env").write_text("KEY=1\n")
     (tmp_path / "private.txt").write_text("private\n")
     (made / "leak.txt").symlink_to(tmp_path / "private.txt")
+    (made / "conf.txt").symlink_to(made / ".env")
     run(tmp_path / "s")
     copy = home / ".claude/skills/coworker/skills/deploy"
     assert [p.name for p in copy.iterdir()] == ["SKILL.md"]
@@ -127,3 +130,56 @@ def test_a_folder_without_skills_says_so(home, tmp_path):
     (tmp_path / "empty").mkdir()
     said = run(tmp_path / "empty")
     assert said.exit_code == 1 and "No skill in" in said.output
+
+
+def test_a_file_the_user_added_to_a_copy_keeps_it(home, tmp_path):
+    skill(tmp_path / "s", "deploy")
+    run(tmp_path / "s")
+    copy = home / ".claude/skills/coworker/skills/deploy"
+    (copy / ".env").write_text("KEY=mine\n")
+    skill(tmp_path / "s", "deploy", "Newer.\n")
+    assert "deploy: kept" in run(tmp_path / "s").output
+    assert (copy / ".env").read_text() == "KEY=mine\n"
+
+
+@pytest.mark.parametrize("first", [True, False])
+def test_an_import_that_was_cut_short_can_be_run_again(home, tmp_path, monkeypatch, first):
+    made = skill(tmp_path / "s", "deploy")
+    (made / "z.txt").write_text("1\n")
+    copy = home / ".claude/skills/coworker/skills/deploy"
+    if not first:
+        run(tmp_path / "s")
+        skill(tmp_path / "s", "deploy", "Newer.\n")
+    real = skill_import.shutil.copy2
+
+    def cut(source, target):
+        if str(source).endswith("z.txt"):
+            raise KeyboardInterrupt
+        return real(source, target)
+
+    with monkeypatch.context() as during:
+        during.setattr(skill_import.shutil, "copy2", cut)
+        run(tmp_path / "s")
+    assert copy.exists() is not first, "what was there stays whole until the new copy is"
+    assert ("imported" if first else "updated") in run(tmp_path / "s").output
+    assert (copy / "z.txt").exists() and (copy / "SKILL.md").read_text() == (made / "SKILL.md").read_text()
+
+
+def test_what_cannot_be_imported_is_said(home, tmp_path):
+    source = tmp_path / "s"
+    skill(source / "archive", "deploy")
+    skill(source / "skills", "deploy")
+    skill(source, "two words")
+    (source / "linked").mkdir()
+    (tmp_path / "elsewhere.md").write_text("x\n")
+    (source / "linked/SKILL.md").symlink_to(tmp_path / "elsewhere.md")
+    said = run(source).output
+    assert "deploy: left out: more than one folder" in said
+    assert "two words: left out" in said and "linked: left out" in said
+    assert not (home / ".claude/skills/coworker").exists()
+
+
+def test_a_repository_with_a_skill_file_at_its_top_gives_the_skills_below(home, tmp_path):
+    skill(tmp_path, "repo")
+    skill(tmp_path / "repo/skills", "deploy")
+    assert "deploy: imported" in run(tmp_path / "repo").output

@@ -13,14 +13,14 @@ import re
 import shutil
 from pathlib import Path
 
-from . import migrate
+from . import backup, migrate
 from .config import load_project_catalog
 
 SOURCE = "skill-factory"  # the older harness, looked for when no folder is given
 RECORD = "imported.json"  # which skill came from where, and what it was when it was copied
 PLUGIN = {"name": "coworker", "version": "0.1.0", "description": "Skills imported with `coworker skill import`"}
 DEPTH = 4  # folders below the given one in which a SKILL.md is looked for
-LEFT_OUT = {"node_modules", "__pycache__"}
+LEFT_OUT = {"node_modules", "__pycache__"}  # made again by whatever needs them
 NAME = re.compile(r"[A-Za-z0-9][\w.-]*")
 
 
@@ -39,14 +39,19 @@ def find_source(home: Path) -> Path | None:
     return next((folder for folder in folders if folder.is_dir()), None)
 
 
-def skills_in(folder: Path) -> dict[str, Path]:
-    """Every skill below `folder`, by name: a folder that holds a SKILL.md. Hidden folders are passed over."""
-    found: dict[str, Path] = {}
+def skills_in(folder: Path) -> dict[str, list[Path]]:
+    """Every skill below `folder`, by name: the folders that hold a SKILL.md. Hidden folders are passed over.
+
+    A name with more than one folder is one the user has to choose between. Names that differ
+    only in capitals are the same name, because they are the same folder on a Mac.
+    """
+    found: dict[str, list[Path]] = {}
 
     def look(here: Path, depth: int) -> None:
-        if (here / "SKILL.md").is_file():
-            if NAME.fullmatch(here.name):
-                found.setdefault(here.name, here)
+        # A repository can have a SKILL.md at its top and its skills in skills/.
+        if (here / "SKILL.md").is_file() and not (depth == DEPTH and (here / "skills").is_dir()):
+            same = next((name for name in found if name.lower() == here.name.lower()), here.name)
+            found.setdefault(same, []).append(here)
             return
         if depth == 0:
             return
@@ -67,18 +72,25 @@ def _files(skill: Path) -> dict[str, Path]:
     root = skill.resolve()
     files = {}
     for path in sorted(root.rglob("*")):
-        inside = path.relative_to(root)
-        if any(part.startswith(".") or part in LEFT_OUT for part in inside.parts):
+        inside, real = path.relative_to(root), path.resolve()
+        if not path.is_file() or not real.is_relative_to(root):
             continue
-        if path.is_file() and path.resolve().is_relative_to(root):
+        # The file a link leads to counts too: notes.txt can be a link to .env.
+        if not any(part.startswith(".") or part in LEFT_OUT for part in inside.parts + real.relative_to(root).parts):
             files[inside.as_posix()] = path
     return files
 
 
-def _digest(skill: Path) -> str:
+def _everything(copy: Path) -> dict[str, Path]:
+    """All files of an imported skill, hidden ones and links included: what a user put there must be noticed."""
+    return {path.relative_to(copy).as_posix(): path for path in sorted(copy.rglob("*"))
+            if (path.is_symlink() or path.is_file()) and not LEFT_OUT & set(path.relative_to(copy).parts)}
+
+
+def _digest(files: dict[str, Path]) -> str:
     total = hashlib.sha256()
-    for name, path in _files(skill).items():
-        content = path.read_bytes()
+    for name, path in files.items():
+        content = os.readlink(path).encode() if path.is_symlink() and not path.is_file() else path.read_bytes()
         total.update(f"{name}\0{len(content)}\0".encode() + content)
     return total.hexdigest()
 
@@ -87,8 +99,10 @@ def run(folder: Path, home: Path, only=(), dry_run=False, force=False, environ=o
     """Copy the skills of `folder`. Returns (skill, what happened) for each.
 
     What happened: new, updated, unchanged, changed-here (the copy was edited since, so it is
-    kept unless `force`), or provided (an installed plugin has a skill of that name, so it is
-    copied only when named in `only`). Raises ValueError with a sentence for the user.
+    kept unless `force`, which backs it up first), provided (an installed plugin has a skill of
+    that name, so it is copied only when named in `only`), several (more than one folder has the
+    name), name (not a name a skill can be called by) or link (its SKILL.md is not its own file).
+    Raises ValueError with a sentence for the user.
     """
     target = destination(home, environ)
     if target.resolve().is_relative_to(folder.resolve()) or folder.resolve().is_relative_to(target.resolve()):
@@ -97,7 +111,7 @@ def run(folder: Path, home: Path, only=(), dry_run=False, force=False, environ=o
     record: dict = {}
     if target.exists():
         try:
-            record = json.loads(record_file.read_text(encoding="utf-8"))["skills"]
+            record = dict(json.loads(record_file.read_text(encoding="utf-8"))["skills"])
         except (OSError, ValueError, KeyError, TypeError):
             raise ValueError(f"{target} exists and was not made by this command. Move it away first.") from None
     found = skills_in(folder)
@@ -105,32 +119,51 @@ def run(folder: Path, home: Path, only=(), dry_run=False, force=False, environ=o
         raise ValueError(f"No such skill in {folder}: {', '.join(missing)}")
     provided = migrate.plugin_skill_names(home, migrate.plugin_root(home, environ), environ)
 
+    def write(file: Path, content: dict) -> None:
+        file.parent.mkdir(parents=True, exist_ok=True)
+        mid = file.with_name(f".{file.name}.{os.getpid()}")
+        mid.write_text(json.dumps(content, indent=2) + "\n", encoding="utf-8")
+        os.replace(mid, file)
+
     done: list[tuple[str, str]] = []
-    for name, source in found.items():
+    for name, sources in found.items():
         if only and name not in only:
             continue
-        copy, digest = target / "skills" / name, _digest(source)
-        if copy.exists():
-            here = _digest(copy)
-            if here == digest:
-                state = "unchanged"
-            elif here != record.get(name, {}).get("sha256") and not force:
-                state = "changed-here"
-            else:
-                state = "updated"
-        else:
+        copy, files = target / "skills" / name, _files(sources[0])
+        digest, known = _digest(files), record.get(name)
+        kept = known.get("sha256") if isinstance(known, dict) else None
+        here = _digest(_everything(copy)) if copy.exists() else None
+        if len(sources) > 1:
+            state = "several"
+        elif not NAME.fullmatch(name):
+            state = "name"
+        elif "SKILL.md" not in files:
+            state = "link"
+        elif here is None:
             state = "provided" if name in provided and name not in only else "new"
+        elif here == digest:
+            state = "unchanged"
+        else:
+            state = "updated" if here == kept or force else "changed-here"
         done.append((name, state))
-        if dry_run or state not in ("new", "updated"):
+        entry = {"from": str(sources[0]), "sha256": digest}
+        if dry_run or not (state in ("new", "updated") or state == "unchanged" and kept != digest):
             continue
-        if copy.exists():
-            shutil.rmtree(copy)
-        for inside, path in _files(source).items():
-            (copy / inside).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(path, copy / inside)
-        record[name] = {"from": str(source), "sha256": digest}
-        # Written after each skill, so a copy that is cut short is still known as ours.
-        (target / ".claude-plugin").mkdir(parents=True, exist_ok=True)
-        (target / ".claude-plugin" / "plugin.json").write_text(json.dumps(PLUGIN, indent=2) + "\n", encoding="utf-8")
-        record_file.write_text(json.dumps({"skills": record}, indent=2) + "\n", encoding="utf-8")
+        # The record comes first, so that a copy that is cut short is still known as ours.
+        write(target / ".claude-plugin" / "plugin.json", PLUGIN)
+        write(record_file, {"skills": record})
+        if state != "unchanged":
+            if here is not None and here != kept:
+                backup.snapshot([copy], "skill-import")
+            part = target / ".part"  # copied beside its place and then moved there whole
+            shutil.rmtree(part, ignore_errors=True)
+            for inside, path in files.items():
+                (part / inside).parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(path, part / inside)
+            if copy.exists():
+                shutil.rmtree(copy)
+            copy.parent.mkdir(parents=True, exist_ok=True)
+            os.replace(part, copy)
+        record[name] = entry
+        write(record_file, {"skills": record})
     return done
