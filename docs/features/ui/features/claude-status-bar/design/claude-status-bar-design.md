@@ -33,7 +33,7 @@ ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-
 
 ### DSGN-A — `coworker statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, drawn again every 5 seconds (`refreshInterval`), after a backup of `settings.json`. An interval of the user's own is kept. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
 
 `draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
 
@@ -131,3 +131,4 @@ None. What to improve is ui QUES-A.
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | How the setting from before comes back |
 | 0.3 | 2026-12-26 | DSGN-A: the colors, the PR mode, the installed version, the path of the project, and the name and ID apart, as built on master |
+| 0.4 | 2026-12-26 | DSGN-A: `on` writes `refreshInterval` (feature-system QUES-W) |

@@ -53,9 +53,9 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
     if not isinstance(held, dict):
         raise click.ClickException(f"{path} cannot be read as JSON. Nothing was changed.")
     ours = migrate.draws_status_line(held)
-    if on and ours:
+    if on and ours and "refreshInterval" in held["statusLine"]:
         return "The status line is already walter-worker's."
-    if on and held.get("statusLine") and not replace:
+    if on and held.get("statusLine") and not ours and not replace:
         raise click.ClickException("You have a status line of your own, and it is kept. "
                                    "To replace it: coworker statusline on --replace")
     if not on and not ours:
@@ -66,7 +66,9 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
     # A label for each way, so that on and off in one second do not share a backup.
     saved = backup.snapshot([path], f"statusline-{'on' if on else 'off'}") if path.exists() else None
     if on:
-        held["statusLine"] = {"type": "command", "command": migrate.DRAW, "padding": 0}
+        # Claude Code draws the line after a turn; every 5 seconds shows a mode another session set.
+        held["statusLine"] = {"type": "command", "command": migrate.DRAW, "padding": 0, "refreshInterval": 5,
+                              **(held["statusLine"] if ours else {})}
     else:
         del held["statusLine"]
     try:
