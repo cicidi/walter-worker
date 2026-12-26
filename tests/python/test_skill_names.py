@@ -27,10 +27,9 @@ def files(box):
     return sorted(str(p.relative_to(box)) for p in box.rglob("*") if p.is_file())
 
 
-@pytest.mark.parametrize("where", ["--global", "--project"])
 @pytest.mark.parametrize("name", [*BAD, "My Skill", "a.b", "a_b"])
-def test_a_new_skill(box, name, where):
-    result = CliRunner().invoke(main, ["skill", "new", where, "--", name])
+def test_a_new_skill(box, name):
+    result = CliRunner().invoke(main, ["skill", "new", "--", name])
     assert result.exit_code != 0 and "small letters, digits and dashes" in result.output
     assert not (box / "home/.coworker").exists() and files(box) == []
 

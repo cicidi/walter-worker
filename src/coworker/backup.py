@@ -187,15 +187,17 @@ def _restore_claude_state(snap: Path, live: Path) -> bool:
 
 
 def find(name: str | Path) -> Path:
-    """The backup folder that a folder name, a label (its newest one) or a path means."""
+    """The backup folder that a folder name, a label (its newest one) or a path means. Only one under BACKUP_ROOT."""
     given = Path(name).expanduser()
     if not given.is_absolute():
-        if (BACKUP_ROOT / given).is_dir():
+        if given.name == str(given) and (BACKUP_ROOT / given).is_dir():
             return BACKUP_ROOT / given
         if labelled := _labelled(str(name)):
             return labelled[-1]
     if given.is_dir():
-        return given
+        if given.resolve().parent != BACKUP_ROOT.resolve():
+            raise ValueError(f"{given} is not a folder in {BACKUP_ROOT}, so it is not restored")
+        return given.resolve()
     if given.is_absolute():
         raise FileNotFoundError(f"Backup dir not found: {given}")
     raise FileNotFoundError(f"No backup matching label {str(name)!r} under {BACKUP_ROOT}")

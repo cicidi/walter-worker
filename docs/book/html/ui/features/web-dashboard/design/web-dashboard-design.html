@@ -241,7 +241,7 @@
 </tr></thead><tbody>
 <tr>
 <td><code>POST /api/evolution/approve/{id}</code></td>
-<td>Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check</td>
+<td>Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check; 409 too when it was rejected before</td>
 </tr>
 <tr>
 <td><code>POST /api/evolution/reject/{id}</code></td>
@@ -1096,6 +1096,11 @@
 <td>0.44</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-B">DSGN-B</a> as built: times stand still, the reason when no answer comes; <a class="id-ref" href="#DSGN-EE">DSGN-EE</a> as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint <code>/api/v2/switches/{name}</code> in <a class="id-ref" href="#DSGN-D">DSGN-D</a></td>
+</tr>
+<tr>
+<td>0.45</td>
+<td>2026-12-26</td>
+<td><code>POST /api/evolution/approve/{id}</code> refuses an item that was rejected (core-cli <a class="id-ref" href="#QUES-Q">QUES-Q</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

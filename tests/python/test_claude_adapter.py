@@ -1379,3 +1379,27 @@ def test_managed_record_is_private(tmp_path, monkeypatch):
     target.write_text("{}")
     claude._save_managed_mcp(target, {"a": {"command": "x", "args": [], "env": {"K": "v"}}})
     assert claude._managed_mcp_path().stat().st_mode & 0o777 == 0o600
+
+
+def test_a_skill_is_looked_for_beside_the_file_that_names_it(tmp_path, monkeypatch):
+    """A skill of the global list was looked for in the project, and one of the project in ~/.coworker."""
+    from coworker import config as config_module
+
+    skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)
+    monkeypatch.setattr(config_module, "GLOBAL_CONFIG", tmp_path / ".coworker/coworker.yaml")
+    project = tmp_path / "project/shop"
+    for root, name in ((tmp_path / ".coworker", "mine"), (project, "theirs"), (bundled.parent, "theirs"), (bundled.parent, "mine")):
+        (root / "skills" / name).mkdir(parents=True)
+        (root / "skills" / name / "SKILL.md").write_text(f"# {name} in {root.name}")
+    (project / ".coworker").mkdir()
+    for root, name in ((tmp_path, "mine"), (project, "theirs")):
+        (root / ".coworker/coworker.yaml").write_text(f"skills:\n  - name: {name}\n    path: skills/{name}\n")
+    (project / "src").mkdir()
+    monkeypatch.chdir(project / "src")
+
+    for target, into in ((project, project / ".claude/skills"), (None, skills_dir)):
+        actions = claude.sync(config_module.merged_config(), project_dir=target)
+        assert not [a for a in actions if "not found" in a]
+        assert (into / "theirs/SKILL.md").read_text() == "# theirs in shop"
+        assert (into / "mine/SKILL.md").read_text() == "# mine in repo", "a shipped skill is brought up to date first"
+    assert (project / "skills/theirs/SKILL.md").read_text() == "# theirs in shop", "the project's own file is never written"

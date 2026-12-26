@@ -85,7 +85,7 @@
 </tr>
 <tr>
 <td><code>tracker</code></td>
-<td><strong><code>type</code></strong>, <strong><code>project</code></strong>, <strong><code>url</code></strong>, <code>auth</code></td>
+<td><strong><code>type</code></strong>, <strong><code>project</code></strong></td>
 </tr>
 <tr>
 <td><code>session.storage</code></td>
@@ -112,7 +112,7 @@
 <td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
 </tr>
 </tbody></table></div>
-<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>tracker.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>coworker config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
+<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>coworker config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
 <p><strong>Commands.</strong> <code>coworker config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>coworker config get KEY</code> prints one value. <code>coworker config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is.</p>
 <p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
 <p><strong>Who reads the settings.</strong> What a setting changes is written with the feature that reads it:</p>
@@ -146,7 +146,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
-<p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a> there is about the settings file.</p>
+<p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a> there is about the settings file; it is answered. A file that still holds <code>tracker.url</code> or <code>tracker.auth</code> works, and <code>coworker config show</code> names them as no setting.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -167,6 +167,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>The settings <code>memory.capture</code>, <code>hooks.auto_handoff</code> and <code>hooks.peers</code></td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: <code>tracker.url</code> and <code>tracker.auth</code> are gone (<a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

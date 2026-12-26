@@ -200,10 +200,10 @@ class TestMergedConfig:
         )
         monkeypatch.setattr(cfg, "load_global_config", lambda: global_cfg)
         monkeypatch.setattr(cfg, "load_project_config", lambda: project_cfg)
+        monkeypatch.setattr(cfg, "find_project_config", lambda: Path("/p/.coworker/coworker.yaml"))
 
         result = cfg.merged_config()
-        names = {s.name for s in result.skills}
-        assert names == {"global-skill", "project-skill"}
+        assert {s.name: s.base for s in result.skills} == {"global-skill": cfg.GLOBAL_CONFIG.parent, "project-skill": Path("/p")}
 
     def test_project_permissions_override_global(self, monkeypatch):
         """Non-empty project permissions override global permissions entirely."""

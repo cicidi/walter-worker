@@ -17,7 +17,7 @@ No check runs a skill, asks a model or uses the network. A check that needs a ch
 
 ## Acceptance Criteria
 
-The three tasks are done, and the cases they name pass. No open question of this part blocks.
+The four tasks are done, and the cases they name pass. No open question of this part blocks.
 
 ## Execution order
 
@@ -59,11 +59,11 @@ The answers of QUES-Q, QUES-U, QUES-V, QUES-Y to QUES-AD and QUES-AF to QUES-AI.
 
 Depends on: IMPL-R. Blocks: nothing.
 
-Files: `src/coworker/cli.py`, `src/coworker/backup.py`, `skills/SCHEMA.md`, `tests/python/`
+Files: `src/coworker/cli.py`, `backup.py`, `config.py`, `models.py`, `settings.py`, `adapters/claude.py`, `memory/pending.py`, `dashboard/app.py`, `skills/SCHEMA.md`, `.github/workflows/ci.yml`, `tests/python/`
 
 Verify: TST-AR passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #203)
 
 ## IMPL-T — A backup before a skill is refreshed
 
@@ -83,4 +83,5 @@ Status: done 2026-12-26 (PR #201)
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-O to IMPL-Q, a record of shipped work |
 | 0.2 | 2026-12-26 | IMPL-S added |
-| 0.3 | 2026-12-26 | IMPL-T added and done |
+| 0.3 | 2026-12-26 | IMPL-S is done |
+| 0.4 | 2026-12-26 | IMPL-T added and done |
