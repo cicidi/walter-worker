@@ -77,7 +77,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
 <td>2026-12-16</td>
-<td>Every cloud model, including Z.ai in <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a>, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode.</td>
+<td>Every cloud model, including Z.ai in <code>scripts/polish-loop-driver.sh</code>, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
@@ -236,7 +236,7 @@
 <h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
 <p>The owner&#x27;s requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner&#x27;s skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> lists each hook). The catalog is the opt-in because it already lists the owner&#x27;s projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner&#x27;s machine and a new user&#x27;s machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.</p>
 <h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
-<p>The review found that <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> sends the repository to Z.ai&#x27;s GLM model through opencode (review finding R13, design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-D">QUES-D</a>). On 2026-12-16 (session ecbbe90a) the owner said all such models stay off by default, and that on opencode the user configures the API key themselves. <code>cloud_llm</code> therefore gains the value <code>zai</code>. Rejected: deleting the script.</p>
+<p>The review found that <code>scripts/polish-loop-driver.sh</code> sends the repository to Z.ai&#x27;s GLM model through opencode (review finding R13, design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-D">QUES-D</a>). On 2026-12-16 (session ecbbe90a) the owner said all such models stay off by default, and that on opencode the user configures the API key themselves. <code>cloud_llm</code> therefore gains the value <code>zai</code>. Rejected: deleting the script.</p>
 <h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
 <p>Decided by the agent. A hook that downloads and runs an installer from the internet runs code the user never saw, at a moment the user is not watching. uv is a single command to install and is already common for Python tools. The hook looks for <code>uv</code> on the PATH and in <code>~/.local/bin</code>, <code>~/.cargo/bin</code> and <code>/opt/homebrew/bin</code>, and when it finds none it shows the one-line install command. Rejected: bootstrapping uv from the hook.</p>
 <h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a></h4>

@@ -76,7 +76,7 @@
 <p>No adapter writes the <code>claude</code> section: <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and <code>claude.extra</code> have no effect, although the global template ships the first two (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
 <p>For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker&#x27;s record at <code>~/.coworker/mcp-managed.json</code> shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. This holds with an empty <code>mcp</code> list too. Every adapter writes through one function, <code>_write_json_atomic</code>: a backup under the label <code>json-sync</code>, a temporary file, then a rename. Permissions are only ever added: <code>sync</code> never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the <code>coworker state-update</code> Stop hook while keeping other hooks in the same group (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>).</p>
 <p><code>~/.claude.json</code> belongs to Claude Code, which rewrites it often. <code>sync</code> writes only its key <code>mcpServers</code> and keeps every other key. When the file holds no JSON object, <code>sync</code> leaves it and says so (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a>).</p>
-<p>A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill&#x27;s source. In a checkout, <code>sync</code> first refreshes the copies in <code>~/.coworker/skills/</code> of this repository&#x27;s own skills. The refresh goes by name and takes no backup (<a class="id-ref" href="#QUES-AJ">QUES-AJ</a>).</p>
+<p>A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill&#x27;s source. In a checkout, <code>sync</code> first refreshes the copies in <code>~/.coworker/skills/</code> of this repository&#x27;s own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label <code>skill-sync</code>; <code>coworker restore skill-sync</code> puts the newest one back (<a class="id-ref" href="#QUES-AJ">QUES-AJ</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AJ">PRD-AJ</a>.</p>
 <p>Skills removed from the configuration are never deleted from the tool. A skill folder that contains a subfolder makes the Claude Code adapter fail with an &quot;Is a directory&quot; error: the adapter is reported as failed, the files listed after the subfolder (possibly including <code>SKILL.md</code>) are not copied, and the skills after it in the configuration are not installed (<a class="id-ref" href="#QUES-J">QUES-J</a>). With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder, and every relative skill path is resolved against the current folder. Global skill paths are relative to <code>~/.coworker/</code>, so under <code>--project</code> they are reported as &quot;skill path not found&quot; (<a class="id-ref" href="#QUES-U">QUES-U</a>). These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, except for <a class="id-ref" href="#QUES-J">QUES-J</a>, <a class="id-ref" href="#QUES-O">QUES-O</a>, and <a class="id-ref" href="#QUES-U">QUES-U</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
 <a id="dsgn-d--status"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — <code>status</code></h4>
@@ -357,7 +357,7 @@
 <tr>
 <td><strong id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></strong></td>
 <td><code>restore</code> accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to <code>~/.coworker/backups/</code>?</td>
-<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, <code>restore</code> takes only a folder under the backups.</td>
+<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>. Today the name of the folder decides, wherever it lies (<a class="id-ref" href="#DSGN-H">DSGN-H</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, <code>restore</code> takes only a folder under the backups.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -455,7 +455,7 @@
 <tr>
 <td id="QUES-AJ"><a id="ques-aj"></a><a class="id-ref" href="#QUES-AJ">QUES-AJ</a></td>
 <td>In a checkout, <code>sync</code> replaces a copy in <code>~/.coworker/skills/</code> that has the name of a shipped skill, also one the user edited. Take a backup first?</td>
-<td>Open.</td>
+<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -604,6 +604,11 @@
 <td>0.23</td>
 <td>2026-12-26</td>
 <td>From the backfill of 2026-12-12: <a class="id-ref" href="#DSGN-C">DSGN-C</a> and <a class="id-ref" href="#DSGN-H">DSGN-H</a> cover <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a> to <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a>; <a class="id-ref" href="#QUES-E">QUES-E</a> answered; <a class="id-ref" href="#QUES-AJ">QUES-AJ</a> added</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: <code>sync</code> copies a differing skill before it replaces it; <a class="id-ref" href="#QUES-AJ">QUES-AJ</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

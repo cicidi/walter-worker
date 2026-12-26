@@ -91,11 +91,12 @@
 <p>Two hand-edited marker cases are not handled (<a class="id-ref" href="#QUES-K">QUES-K</a>). A start marker without its end marker is never removed, so activation adds a second block while the active-feature lookup still reports the old name. Deactivation finds a marker only when it is written with single spaces, while the active-feature lookup accepts any whitespace, so a marker can read as active yet not be removable by <code>deactivate</code>.</p>
 <p>In a worktree with no <code>CLAUDE.local.md</code>, activation first copies the original checkout&#x27;s file without its feature block. The block shows <code>Tracker issue:</code> when the record has one.</p>
 <a id="dsgn-e--removal"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Removal</h4>
-<p><code>remove</code> asks for confirmation unless <code>--force</code> is given; answering no prints &quot;Cancelled.&quot; and exits 0. After confirmation it works in four steps, and a failure in one step stops the steps after it:</p>
+<p><code>remove</code> asks for confirmation unless <code>--force</code> is given; answering no prints &quot;Cancelled.&quot; and exits 0. After confirmation it works in five steps, and a failure in one step stops the steps after it:</p>
 <ol>
 <li>It deactivates the feature in the current project if it is active there.</li>
 <li>It deletes the record. On a machine with only the old <code>initiatives/</code> folder this step fails today, after step 1 has already run (<a class="id-ref" href="#QUES-C">QUES-C</a>).</li>
-<li>It removes the feature&#x27;s block from the <code>CLAUDE.local.md</code> of every other project in the project catalog (the list kept by <code>coworker project</code>) that has the block. Before changing each file it copies it into a backup folder <code>~/.coworker/backups/&lt;timestamp&gt;-feature-remove/</code> and prints that folder&#x27;s name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.</li>
+<li>It removes the feature&#x27;s block from every other <code>CLAUDE.local.md</code> that has the block: of each project in the project catalog (the list kept by <code>coworker project</code>), and of each worktree of those projects and of the current one. Before changing each file it copies it into a backup folder <code>~/.coworker/backups/&lt;timestamp&gt;-feature-remove/</code> and prints that folder&#x27;s name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.</li>
+<li>It names the worktrees and the branch that are left, and prints the commands that remove them: <code>git worktree remove</code> and <code>git branch -d</code>. Git refuses both while work is not committed or not merged. The command never runs them, because a worktree or a branch can hold work that is nowhere else (<a class="id-ref" href="#QUES-AA">QUES-AA</a>). A worktree counts when it is the folder <code>start</code> makes, when it is on the branch <code>feat/&lt;name&gt;</code>, or when its <code>CLAUDE.local.md</code> had the block. Of the branches only <code>feat/&lt;name&gt;</code> is named.</li>
 <li>It prints the documentation folders it kept.</li>
 </ol>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-H">PRD-H</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-J">PRD-J</a>. Activation and deactivation in the current project take no backup; <a class="id-ref" href="../prd/feature-system-prd.html#PRD-J">PRD-J</a> asks for one only in other projects.</p>
@@ -343,7 +344,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>A backslash in a rule&#x27;s text is read as a pattern code when an existing rules block is replaced. A rule with <code>\d</code> stops the second activation with a Python error and leaves the folder with no active feature; <code>C:\new</code> is written with a line break in the middle. Insert the text as it is?</td>
-<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
+<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -399,7 +400,7 @@
 <tr>
 <td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
 <td><code>remove</code> leaves the feature&#x27;s worktree, its branch and the block in the worktree&#x27;s <code>CLAUDE.local.md</code>. Should it clear the block, or name what is left?</td>
-<td>Open. Tried on 2026-12-26.</td>
+<td>Tried on 2026-12-26. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> both; it never deletes a worktree or a branch itself. Built (<a class="id-ref" href="#DSGN-E">DSGN-E</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -535,20 +536,35 @@
 <tr>
 <td>1.15</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>); <a class="id-ref" href="#QUES-U">QUES-U</a> names the calls that ask</td>
+<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
 </tr>
 <tr>
 <td>1.16</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+<td>From the backfill of 2026-12-12: the worktree and the branch of <code>start</code> in <a class="id-ref" href="#DSGN-C">DSGN-C</a> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>); <a class="id-ref" href="#QUES-AA">QUES-AA</a> added; <a class="id-ref" href="#QUES-F">QUES-F</a> answered</td>
 </tr>
 <tr>
 <td>1.17</td>
 <td>2026-12-26</td>
-<td>From the backfill of 2026-12-12: the worktree and the branch of <code>start</code> in <a class="id-ref" href="#DSGN-C">DSGN-C</a> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>); <a class="id-ref" href="#QUES-AA">QUES-AA</a> added; <a class="id-ref" href="#QUES-F">QUES-F</a> answered</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: <code>remove</code> clears the block in worktrees too, and names the worktrees and the branch that are left; <a class="id-ref" href="#QUES-AA">QUES-AA</a> answered</td>
 </tr>
 <tr>
 <td>1.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>); <a class="id-ref" href="#QUES-U">QUES-U</a> names the calls that ask</td>
+</tr>
+<tr>
+<td>1.19</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+</tr>
+<tr>
+<td>1.20</td>
+<td>2026-12-26</td>
+<td>From the backfill of 2026-12-12: the worktree and the branch of <code>start</code> in <a class="id-ref" href="#DSGN-C">DSGN-C</a> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>); <a class="id-ref" href="#QUES-AA">QUES-AA</a> added; <a class="id-ref" href="#QUES-F">QUES-F</a> answered</td>
+</tr>
+<tr>
+<td>1.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: the Flags page has the other switches too; <a class="id-ref" href="#DSGN-K">DSGN-K</a>: the setting <code>hooks.auto_handoff</code></td>
 </tr>

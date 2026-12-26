@@ -186,14 +186,14 @@
 <td>the variables that route <code>claude</code> elsewhere are removed, as <code>llm.py:261-265</code> already does</td>
 </tr>
 <tr>
-<td><a href="../../../../../scripts/decision_extractor.py"><code>scripts/decision_extractor.py</code></a>, <a href="../../../../../scripts/gap_filler.py"><code>scripts/gap_filler.py</code></a></td>
+<td><code>scripts/decision_extractor.py</code>, <code>scripts/gap_filler.py</code></td>
 <td>DeepSeek directly</td>
-<td>Haiku by default; DeepSeek only when <code>cloud_llm</code> is <code>deepseek</code></td>
+<td>Haiku by default; DeepSeek only when <code>cloud_llm</code> is <code>deepseek</code>. The scripts are gone since 2026-12-26 (walter-worker QUES-E)</td>
 </tr>
 <tr>
-<td><a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a></td>
+<td><code>scripts/polish-loop-driver.sh</code></td>
 <td>the repository to Z.ai&#x27;s GLM model through opencode</td>
-<td>stops with a message unless <code>cloud_llm</code> is <code>zai</code>; the user sets up the Z.ai key in opencode (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a>)</td>
+<td>stops with a message unless <code>cloud_llm</code> is <code>zai</code>; the user sets up the Z.ai key in opencode (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a>). The script is gone since 2026-12-26 (walter-worker QUES-E), so <code>zai</code> allows nothing now</td>
 </tr>
 <tr>
 <td>Embedding model download (fastembed)</td>
@@ -201,7 +201,7 @@
 <td>once, to <code>~/.coworker/models/</code>; no user data is sent</td>
 </tr>
 </tbody></table></div>
-<p><strong>When Haiku fails</strong> and <code>cloud_llm</code> is <code>off</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>): the job is written to <code>~/.coworker/llm-queue/</code> and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in for another reason: <code>zai</code> (Z.ai is used only by the polish loop, never for these jobs) or a named model whose key is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). <code>coworker llm-queue retry</code> does the retry; the session hooks run it in the background only when a job file exists, and it writes to <code>~/.coworker/logs/llm-queue.log</code>. The dashboard button and the <code>knowledge</code> commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.</p>
+<p><strong>When Haiku fails</strong> and <code>cloud_llm</code> is <code>off</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>): the job is written to <code>~/.coworker/llm-queue/</code> and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in for another reason: <code>zai</code> (nothing asks Z.ai for these jobs) or a named model whose key is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). <code>coworker llm-queue retry</code> does the retry; the session hooks run it in the background only when a job file exists, and it writes to <code>~/.coworker/logs/llm-queue.log</code>. The dashboard button and the <code>knowledge</code> commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.</p>
 <p><strong>Without the <code>claude</code> command</strong> (an opencode-only machine): Haiku is never available. When <code>cloud_llm</code> is <code>off</code> (or allows no model whose key is set), model features are switched off rather than queued, and the opencode script&#x27;s install message says so (review finding R14).</p>
 <a id="dsgn-e-tracker"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> Tracker</h4>
 <p>Where tracker items go is decided in this order (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>):</p>
@@ -648,7 +648,7 @@
 </tr>
 <tr>
 <td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
-<td><a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> sends the repository to Z.ai&#x27;s GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed?</td>
+<td><code>scripts/polish-loop-driver.sh</code> sends the repository to Z.ai&#x27;s GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed?</td>
 <td>Answered 2026-12-16: off by default, allowed only when <code>cloud_llm</code> is <code>zai</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a>)</td>
 <td>cicidi</td>
 <td>no</td>
@@ -879,6 +879,11 @@
 <td>0.30</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-G">DSGN-G</a>: the services get <code>CLAUDE_CONFIG_DIR</code>; <a class="id-ref" href="#DSGN-L">DSGN-L</a>: the opencode/cursor script copies <code>config.json</code> before it changes it; <a class="id-ref" href="#QUES-O">QUES-O</a> answered</td>
+</tr>
+<tr>
+<td>0.31</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>: the three scripts that asked a model are gone</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -279,6 +279,13 @@
 <td><code>test_feature_worktree.py</code> <code>test_feature_start_activates_in_the_worktree</code>, <code>test_asking_twice_reuses_the_worktree</code>, <code>test_feature_start_no_worktree_keeps_the_old_behaviour</code>, <code>test_feature_start_falls_back_when_git_refuses</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BJ"><a id="tst-bj"></a><a class="id-ref" href="#TST-BJ">TST-BJ</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-H">PRD-H</a></td>
+<td><code>remove</code> run elsewhere, in the original and in the worktree: the block in the worktree is gone, another feature&#x27;s stays, the worktree and the branch are still there, and the printed commands remove them; a branch without a worktree is named; with nothing left nothing is said; a worktree of another branch that had the block is named without that branch</td>
+<td><code>test_feature_worktree.py</code>, the five tests that start with <code>test_remove_</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
 <p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
@@ -321,7 +328,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-H">PRD-H</a></td>
-<td><a class="id-ref" href="#TST-I">TST-I</a></td>
+<td><a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-BJ">TST-BJ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-I">PRD-I</a></td>
@@ -561,6 +568,11 @@
 <td>1.14</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BH">TST-BH</a> and <a class="id-ref" href="#TST-BI">TST-BI</a> added (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>)</td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BJ">TST-BJ</a> added (<a class="id-ref" href="../design/feature-system-design.html#QUES-AA">QUES-AA</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

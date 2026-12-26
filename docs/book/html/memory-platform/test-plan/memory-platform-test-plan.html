@@ -111,8 +111,8 @@
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-K">PRD-K</a>, install-and-uninstall <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a></td>
-<td>Given <code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model; then the polish loop runs with a settings file: with <code>off</code> the model client asks Haiku and never the cloud model, also where there is no <code>claude</code> command; the cloud model, its address and its key come from the file; <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks the settings file before the <code>cloud_llm</code> option</td>
-<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_still_asks_claude</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_the_polish_loop_asks_walter_worker_json_first</code></td>
+<td>Given <code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model: with <code>off</code> the model client asks Haiku and never the cloud model, also where there is no <code>claude</code> command; the cloud model, its address and its key come from the file</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_still_asks_claude</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code></td>
 <td>通过 2026-12-25</td>
 </tr>
 <tr>
@@ -190,6 +190,13 @@
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a></td>
 <td>No use is counted</td>
 <td><code>test_mem0_client.py</code> <code>test_does_not_update_entries</code>; <code>test_capture.py</code> <code>test_the_check_does_not_count_as_a_use</code>; <code>test_inject.py</code> <code>test_searches_only_the_features_projects_and_does_not_count_as_a_use</code>; <code>test_dashboard_v2.py</code> <code>test_browse_filters_and_never_searches</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></strong></td>
+<td>none (<a class="id-ref" href="../design/memory-platform-design.html#DSGN-C">DSGN-C</a>)</td>
+<td><code>memory metrics</code> prints the score of the dashboard, 0 without data, and no rate</td>
+<td><a href="../../../../../tests/python/test_metrics.py"><code>tests/python/test_metrics.py</code></a>; <code>test_cli.py</code> <code>TestMemoryMetricsCommand</code></td>
 <td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
@@ -407,12 +414,27 @@
 <tr>
 <td>0.18</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#TST-AQ">TST-AQ</a> and <a class="id-ref" href="#TST-AR">TST-AR</a> pass (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>)</td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a> to <a class="id-ref" href="#TST-AV">TST-AV</a> added (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>)</td>
 </tr>
 <tr>
 <td>0.19</td>
 <td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a> added (<a class="id-ref" href="../design/memory-platform-design.html#QUES-AC">QUES-AC</a>)</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AQ">TST-AQ</a> and <a class="id-ref" href="#TST-AR">TST-AR</a> pass (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>)</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AS">TST-AS</a> to <a class="id-ref" href="#TST-AV">TST-AV</a> added (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>)</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-Y">TST-Y</a> without the polish loop, which is gone (walter-worker <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

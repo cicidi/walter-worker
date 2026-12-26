@@ -103,7 +103,7 @@
 <td id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
 <td><code>cloud_llm</code> is <code>off</code>, keys set, a proxy variable that routes <code>claude</code> elsewhere is set</td>
-<td><a href="../../../../../scripts/decision_extractor.py"><code>scripts/decision_extractor.py</code></a> and <a href="../../../../../scripts/gap_filler.py"><code>scripts/gap_filler.py</code></a> call Haiku and never DeepSeek; <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> stops without starting opencode; <code>autoworker</code> and <code>memory validate</code> call <code>claude</code> without the routing variables</td>
+<td><code>autoworker</code> and <code>memory validate</code> call <code>claude</code> without the routing variables</td>
 <td>pytest with mocks</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a>（2026-12-16）</td>
 </tr>
@@ -399,6 +399,11 @@
 <td>0.11</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-FO">TST-FO</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-H">TST-H</a> without the scripts that are gone (walter-worker <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
