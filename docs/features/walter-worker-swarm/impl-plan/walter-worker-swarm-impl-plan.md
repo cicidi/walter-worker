@@ -317,7 +317,7 @@ Verify: QUES-N and QUES-O have their answers in the design, each with the record
 
 ## IMPL-V — One lead per feature
 
-Status: in progress
+Status: done 2026-12-26 (PR #179)
 
 The tech lead of a project is taken out (ARD-AF). `coworker lead brief` covers the checkout it is run in and its one feature, stops in a folder that is no checkout, and has no `--project` (design DSGN-B). The session-start hook tells a session in a folder of checkouts that it leads no feature (DSGN-D). The skill `tech-lead` is removed; the skill `worktree-lead` says what a lead reads and how it instructs another session of its feature (DSGN-A, DSGN-E). The Live page shows no tech-lead mark (DSGN-L). It undoes the tech lead of IMPL-K and what IMPL-L says of the skill `tech-lead`.
 
