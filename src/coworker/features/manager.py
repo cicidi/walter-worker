@@ -97,6 +97,9 @@ class FeatureManager:
         if config is None:
             raise FileNotFoundError(f"Feature '{name}' not found.")
 
+        from ..rules import load_rules
+        load_rules()  # a wrong rules file stops here, while the feature before is still active
+
         actions = []
         from .worktree import copy_notes
         copy_notes(self.project_dir)

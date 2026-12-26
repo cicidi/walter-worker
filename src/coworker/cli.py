@@ -1145,7 +1145,9 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     the original checkout is left as it is.
     """
     from .features.worktree import current_branch, ensure_worktree, main_checkout
+    from .rules import load_rules
 
+    load_rules()  # a wrong rules file would stop the activation, after the worktree was made
     pd = Path(proj_dir) if proj_dir else Path.cwd()
 
     # The catalog lists the original checkout, also when started from a worktree.
@@ -1380,6 +1382,8 @@ def feature_activate(name, proj_dir, register, description):
     pd = Path(proj_dir) if proj_dir else Path.cwd()
     mgr = FeatureManager(project_dir=pd)
     if register and mgr.show(name) is None:
+        from .rules import load_rules
+        load_rules()  # a wrong rules file would stop the activation, after the name was registered
         try:
             mgr.create(name, description, docs=False)
         except ValueError as e:

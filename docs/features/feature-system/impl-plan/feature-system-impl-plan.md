@@ -171,15 +171,15 @@ Status: done 2026-12-26 (PR #192)
 
 ## IMPL-U — A wrong rules file stops nothing halfway
 
-QUES-O to QUES-R: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.
+QUES-O to QUES-R: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand counts.
 
 Depends on: IMPL-S. Blocks: nothing.
 
-Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`, the page Rules
+Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`, `src/coworker/features/manager.py`, `src/coworker/cli.py`, the page Rules in the browser and in the terminal
 
 Verify: TST-BG passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #204)
 
 ## IMPL-V — Removing a feature reaches its worktree
 
@@ -215,3 +215,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.16 | 2026-12-26 | QUES-M and QUES-N are closed |
 | 0.17 | 2026-12-26 | IMPL-S is done |
 | 0.18 | 2026-12-26 | IMPL-V added and done |
+| 0.19 | 2026-12-26 | IMPL-U is done |
