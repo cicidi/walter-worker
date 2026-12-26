@@ -603,7 +603,7 @@ def _build_feature_block(config: FeatureConfig) -> str:
     if config.decisions:
         lines.append("### Key Decisions")
         for d in config.decisions:
-            lines.append(f"- {d.date}: {d.decision} (by {d.by})")
+            lines.append(f"- {d.date}: {d.decision}" + (f" (by {d.by})" if d.by else ""))
             if d.rationale:
                 lines.append(f"  - {d.rationale}")
         lines.append("")

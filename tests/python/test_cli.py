@@ -4,6 +4,7 @@ import os
 import subprocess
 from pathlib import Path
 import pytest
+import yaml
 from click.testing import CliRunner
 
 from coworker.cli import main
@@ -548,6 +549,25 @@ class TestFeatureShow:
         result = runner.invoke(main, ["feature", "show", "show-it"])
         assert result.exit_code == 0
         assert "show-it" in result.output
+
+    def test_show_and_list_print_the_text_as_it_is_stored(self, temp_features_dir, temp_project_dir, monkeypatch):
+        """Square brackets are text, not markup; `show` prints YAML that reads back."""
+        from coworker.config import save_feature
+        from coworker.models import FeatureConfig
+
+        monkeypatch.chdir(temp_project_dir)
+        save_feature(FeatureConfig(name="odd", description="read [x] and [/y]"))
+        shown = runner.invoke(main, ["feature", "show", "odd"])
+        assert yaml.safe_load(shown.output)["description"] == "read [x] and [/y]"
+        assert "read [x] and [/y]" in runner.invoke(main, ["feature", "list"]).output
+
+    @pytest.mark.parametrize("command", ["create", "start", "edit", "show", "activate", "remove", "facts"])
+    def test_a_bad_name_is_one_clear_line(self, temp_features_dir, temp_project_dir, monkeypatch, command):
+        """PRD-A: a clear error and a status that is not 0, not a Python traceback."""
+        monkeypatch.chdir(temp_project_dir)
+        result = runner.invoke(main, ["feature", command, "Bad Name"])
+        assert result.exit_code not in (0, None) and isinstance(result.exception, SystemExit)
+        assert "kebab-case" in result.output
 
     def test_feature_show_missing(self, temp_features_dir, monkeypatch):
         """Show a non-existent feature."""
@@ -1399,13 +1419,13 @@ class TestFeatureStartEdgeCases:
         assert "exists, activating it" in result.output
 
     def test_start_invalid_name(self, temp_features_dir, temp_project_dir, monkeypatch):
-        """Lines 699-701: non-kebab-case name triggers ValueError."""
+        """A bad name is a usage error, not a success (PRD-A)."""
         monkeypatch.chdir(temp_project_dir)
         result = runner.invoke(
             main,
             ["feature", "start", "Bad Name!", "--description", "bad name"],
         )
-        assert result.exit_code == 0
+        assert result.exit_code == 2
         assert "kebab-case" in result.output.lower()
 
     def test_start_activate_error(self, temp_features_dir, temp_project_dir, monkeypatch):
@@ -1476,8 +1496,8 @@ class TestFeatureEditEdgeCases:
         assert load_feature("archive-me").status == "archived"
 
     def test_edit_duplicate_project(self, temp_features_dir, monkeypatch):
-        """Lines 768-771: adding an already-present project warns and returns."""
-        from coworker.config import save_feature
+        """A project already in scope is refused, and no other option of the command is saved (PRD-F)."""
+        from coworker.config import load_feature, save_feature
         from coworker.models import FeatureConfig, FeatureProjectRef
 
         config = FeatureConfig(name="dup-proj-it", description="test")
@@ -1490,15 +1510,16 @@ class TestFeatureEditEdgeCases:
             main,
             [
                 "feature", "edit", "dup-proj-it",
-                "--add-project", "already-there:peer:main",
+                "--add-project", "already-there:peer:main", "--description", "new",
             ],
         )
-        assert result.exit_code == 0
-        assert "already in this feature" in result.output
+        assert result.exit_code == 1
+        assert "already in this feature" in result.output and "nothing was changed" in result.output
+        assert load_feature("dup-proj-it").description == "test"
 
     def test_edit_add_decision(self, temp_features_dir, monkeypatch):
-        """Lines 791-792: --add-decision splits date|decision|rationale|by."""
-        from coworker.config import save_feature
+        """--add-decision splits date|decision|rationale|by."""
+        from coworker.config import load_feature, save_feature
         from coworker.models import FeatureConfig
 
         save_feature(FeatureConfig(name="dec-it", description="test"))
@@ -1506,11 +1527,13 @@ class TestFeatureEditEdgeCases:
             main,
             [
                 "feature", "edit", "dec-it",
-                "--add-decision", "2024-01-15|Use PostgreSQL|Better JSON support|Walter",
+                "--add-decision", "2024-01-15|Use PostgreSQL|Better JSON support|Ann",
             ],
         )
         assert result.exit_code == 0
         assert "Updated" in result.output
+        kept = load_feature("dec-it").decisions[0]
+        assert (kept.date, kept.decision, kept.rationale, kept.by) == ("2024-01-15", "Use PostgreSQL", "Better JSON support", "Ann")
 
     def test_edit_add_doc(self, temp_features_dir, monkeypatch):
         """Lines 802-803: --add-doc splits Title|path."""

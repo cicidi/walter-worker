@@ -31,7 +31,7 @@ Records are YAML files, one per feature, so a user can edit fields the commands 
 
 ### DSGN-A — Names
 
-A feature name must match lowercase letters and digits joined by single hyphens, such as `spec-driven-development`. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements PRD-A. Today `create`, `edit`, `show`, `activate`, and `remove` stop on a bad name with an uncaught Python error and a traceback, which exits with status 1, while `start` prints the error cleanly but exits 0 (QUES-A).
+A feature name must match lowercase letters and digits joined by single hyphens, such as `spec-driven-development`. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements PRD-A. Every `coworker feature` command that takes a name checks it before it does anything else, prints the rule in one line and exits 2, the status of a wrong argument.
 
 ### DSGN-B — The record
 
@@ -44,7 +44,7 @@ A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the na
 | `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `spec`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
 | `start NAME [-d] [-p DIR] [--role] [-b BRANCHES]` | The role defaults to `peer` and the branches to `main`. Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
 | `activate NAME [-p DIR] [--create]` / `deactivate [-p DIR]` | See DSGN-D. `--create` registers a new name without making documentation folders. |
-| `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`, the format its `--help` documents; QUES-D says how it is stored today), or a reference document (`Title\|path`), or archives. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
+| `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`; only the first three `\|` separate, and the block names nobody when `by` is left out), or a reference document (`Title\|path`), or archives. A project already in scope is refused with exit status 1, and then no option of the command is saved. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
 | `list [-p DIR] [-v]` / `show NAME [-p DIR]` | `list` prints every feature with its status and marks the one active in the project. A record file that cannot be read appears as a row whose description is `[error: ...]`, and the command still succeeds. `show` prints the record as YAML; it accepts `-p DIR` but ignores it. Neither changes a record or a project file. Both create the empty folder `~/.coworker/features/` when neither it nor the old `initiatives/` folder exists, even when the name is invalid (QUES-I). Implements PRD-G. |
 | `facts NAME [-p DIR]` | See DSGN-I. |
 | `remove NAME [-p DIR] [--force]` | See DSGN-E. |
@@ -173,7 +173,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | A stale block misleads the AI after a task switch | Activation removes every feature block before writing the new one (DSGN-D) |
 | A name reaches outside the features directory | The name rule is checked on every file access (DSGN-A) |
 | `remove` damages another project's notes | That project's file is backed up first (DSGN-E); restoring by label may bring back only some projects (QUES-J) |
-| An `edit` with several options applies only some | Not mitigated today (QUES-D) |
+| An `edit` with several options applies only some | The record is saved once, after every option was accepted (DSGN-C) |
 | Blank lines pile up in `CLAUDE.local.md` with each activation | Not mitigated today (QUES-G) |
 | A write of the standing rules deletes the user's text | Not mitigated today (QUES-M, QUES-N) |
 
@@ -181,10 +181,10 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | A bad name already makes `create`, `edit`, `show`, `activate`, and `remove` exit 1, but with an uncaught Python traceback in place of a clear message; `start` prints a clear message but exits 0. Should every command print the message and exit 1, as PRD-A requires? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-A** | A bad name already makes `create`, `edit`, `show`, `activate`, and `remove` exit 1, but with an uncaught Python traceback in place of a clear message; `start` prints a clear message but exits 0. Should every command print the message and exit 1, as PRD-A requires? | Yes, as PRD-A says; fixed on 2026-12-26 with exit status 2 (DSGN-A). | cicidi | no |
 | **QUES-B** | A project whose only block uses the old `INITIATIVE` marker shows no active feature in `list` and `status`, and `remove` does not deactivate it. Should the active-feature lookup accept both spellings? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-C** | On a machine with only `~/.coworker/initiatives/`, `remove` fails half-way, because it deletes the record from the new folder. The current project's block is already removed, the record survives in `initiatives/`, the other projects' blocks are not swept, and the command exits 1. The feature is still listed but is deactivated in this project only. Fix the path, or ship a migration? | Found in the code at `a0f4ce0`; no test covers it. | cicidi | no |
-| **QUES-D** | `edit --add-decision` splits its value only at the first `\|`, so the rationale and decided-by parts stay glued into the decision text with their `\|` separators, the decided-by field is always empty, and the block shows `(by )` for every decision added this way. `edit --add-project` with a project already in scope returns before saving, discarding other options given in the same command. Fix both so PRD-F holds? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-D** | `edit --add-decision` splits its value only at the first `\|`, so the rationale and decided-by parts stay glued into the decision text with their `\|` separators, the decided-by field is always empty, and the block shows `(by )` for every decision added this way. `edit --add-project` with a project already in scope returns before saving, discarding other options given in the same command. Fix both so PRD-F holds? | Yes, as PRD-F says; both fixed on 2026-12-26 (DSGN-C). | cicidi | no |
 | **QUES-E** | `create` scaffolds `spec/`; the spec standard uses `design/`. Change the scaffold? | Open. | cicidi | no |
 | **QUES-F** | `start` always records the project under its folder name, because its catalog lookup reads a field that does not exist and the error is swallowed. Should it use the catalog name? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-G** | Each activation in a file with the placeholder marker adds one blank line outside the block, and deactivation adds one more (DSGN-D), so PRD-E fails. Should removal also consume the blank line after the block, as the adapter already does for its static block? | Found in the code at `a0f4ce0`; no test checks that the file is unchanged after activating and deactivating. | cicidi | no |
@@ -228,3 +228,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.7 | 2026-12-25 | DSGN-K, the switches of the gate and the skill settings, moved here from install-and-uninstall |
 | 1.8 | 2026-12-25 | DSGN-D, DSGN-F: `FEATURE` is written again and every feature block is walter-worker's; QUES-L answered anew (ARD-K) |
 | 1.9 | 2026-12-25 | DSGN-L to DSGN-P: the standing rules, in a part of their own; QUES-M to QUES-S added (ARD-L to ARD-P) |
+| 1.10 | 2026-12-26 | DSGN-A, DSGN-C: a bad name is one line and exit status 2; `edit` splits a decision into its four parts and saves all options or none; QUES-A and QUES-D answered |
