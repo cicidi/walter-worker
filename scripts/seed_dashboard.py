@@ -7,9 +7,15 @@ Simulates OpenCode and Claude Code sessions with:
 - File operations on real project paths
 - Session summaries and knowledge cards
 - Multiple features across projects
+
+It empties the database first, so it fills only one that COWORKER_ANALYTICS_DB
+names, and never the one in daily use:
+
+    COWORKER_ANALYTICS_DB=/tmp/try.db python3 -m scripts.seed_dashboard [sessions]
 """
 
 import json
+import os
 import random
 import tempfile
 import shutil
@@ -295,8 +301,8 @@ def generate_tool_calls(project: str, start: datetime, duration_min: int, base_s
     interval = (duration_min * 60) / 50  # rough spacing
 
     # Phase 1: Exploration (Read, Glob, Grep)
-    exploration_files = random.sample(PROJECT_FILES.get(project, PROJECT_FILES["walter-worker"]),
-                                       k=random.randint(3, 6))
+    files = PROJECT_FILES.get(project, PROJECT_FILES["walter-worker"])
+    exploration_files = random.sample(files, k=min(random.randint(3, 6), len(files)))
     for f in exploration_files:
         seq += 1
         cid = f"call_exp_{seq}"
@@ -472,9 +478,21 @@ def generate_full_session(session_id: str, ide: str, project: str, branch: str,
 
 # ── Main ───────────────────────────────────────────────────────────────────────
 
+def _named_database() -> Path:
+    """The database COWORKER_ANALYTICS_DB names; stops when that is none, or the one used without the variable."""
+    named = os.environ.pop("COWORKER_ANALYTICS_DB", "")
+    in_use = [_default_db_path(), Path.home() / ".coworker" / "analytics" / "analytics.db"]
+    path = Path(named).expanduser().resolve()
+    if not named or path in [p.resolve() for p in in_use]:
+        raise SystemExit("This empties the database first, so it does not touch the one in use. "
+                         "Name another file in COWORKER_ANALYTICS_DB.")
+    os.environ["COWORKER_ANALYTICS_DB"] = str(path)
+    return path
+
+
 def seed_dashboard(num_sessions: int = 25):
-    """Generate synthetic sessions and populate the production database."""
-    db_path = _default_db_path()
+    """Generate synthetic sessions and populate the database named for them."""
+    db_path = _named_database()
     print(f"Initializing database at {db_path}...")
     conn = init_db(db_path)
 
