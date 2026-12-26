@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — Implementation Plan, part 03 (the shipped skills) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-impl-plan-03-skills.html" aria-current="page">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>impl-plan</span> / <span>Core CLI — Implementation Plan, part 03 (the shipped skills)</span></nav>
+    <article class="doc" data-doc="core-cli/impl-plan/core-cli-impl-plan-03-skills">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — Implementation Plan, part 03 (the shipped skills)</h1>
+        <p class="source">Canonical: docs/features/core-cli/impl-plan/core-cli-impl-plan-03-skills.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--implementation-plan-part-03-the-shipped-skills">Core CLI — Implementation Plan, part 03 (the shipped skills)</h2>
+<p>This is a part of the <a href="core-cli-impl-plan.html">implementation plan</a>. It records the work behind the <a href="../prd/core-cli-prd-skills.html">PRD part on the shipped skills</a>, written after the code. Identifiers go on from <a href="core-cli-impl-plan-02-settings.html">part 02</a>, which ends at <a class="id-ref" href="core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<p>No check runs a skill, asks a model or uses the network. A check that needs a checkout of the-super-lab is skipped without one, and does not fail.</p>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The three tasks are done, and the cases they name pass. No open question of this part blocks.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the schema decides the shape of every skill and of the file <code>skill new</code> writes. <a class="id-ref" href="#IMPL-Q">IMPL-Q</a> depends on neither of the others.</p>
+<h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> — The schema, its test and the scaffold</h3>
+<p>Status: done 2026-07-07 (commit <code>3c04eda</code>)</p>
+<p><a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a>, the test of the required fields, and <code>coworker skill new</code> in the shape of the schema (<a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-O">DSGN-O</a>).</p>
+<p>Depends on: <a class="id-ref" href="core-cli-impl-plan.html#IMPL-F">IMPL-F</a>. Blocks: <a class="id-ref" href="#IMPL-P">IMPL-P</a>.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AC">TST-AC</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AI">TST-AI</a> pass.</p>
+<h3 id="IMPL-P"><a id="impl-p"></a><a class="id-ref" href="#IMPL-P">IMPL-P</a> — The shipped skills and the checks on their text</h3>
+<p>Status: done 2026-12-25 (commits <code>7c3ad43</code>, <code>cffd203</code>, <code>170f530</code>, <code>6da17ab</code>, <code>271e684</code>, <code>b40eaa4</code>, <code>27dc281</code>)</p>
+<p>The skills in <code>skills/</code>, the tests of what their text names, and the tests of the-super-lab&#x27;s skills (<a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-N">DSGN-N</a>). The last commit added <code>tech-lead</code> and <code>worktree-lead</code>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-O">IMPL-O</a>. Blocks: nothing.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AB">TST-AB</a>, <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AE">TST-AE</a>, <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AG">TST-AG</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AL">TST-AL</a> pass.</p>
+<h3 id="IMPL-Q"><a id="impl-q"></a><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> — The record of a proposed and of an approved skill</h3>
+<p>Status: done 2026-12-14 (commits <code>789f005</code>, <code>363d13a</code>, <code>e8e2575</code>, <code>f87ce8b</code>)</p>
+<p>The fields and the changes of status of a proposal, and the files of an approved skill (<a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-P">DSGN-P</a>). The commands that use them are <a class="id-ref" href="core-cli-impl-plan.html#IMPL-F">IMPL-F</a>.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-J">TST-J</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan-skills.html#TST-AK">TST-AK</a> pass.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-O">IMPL-O</a> to <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>, a record of shipped work</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-impl-plan-02-settings.html"><span class="label">Previous</span>Core CLI — Implementation Plan, part 02 (the settings file)</a><a class="next" href="../test-plan/core-cli-test-plan.html"><span class="label">Next</span>Core CLI — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

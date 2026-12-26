@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Test Plan: settings and switches · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html" aria-current="page">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>test-plan</span> / <span>Install and Uninstall — Test Plan: settings and switches</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Test Plan: settings and switches</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--test-plan-settings-and-switches">Install and Uninstall — Test Plan: settings and switches</h2>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-settings.html">PRD part on settings and switches</a> and the <a href="../design/install-and-uninstall-design.html">design</a>. The tasks that made the cases pass are in <a href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">part 02 of the implementation plan</a>.</p>
+<p><strong>Identifiers go on from the entry file,</strong> which ends at <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-V">TST-V</a>. This part now holds <a class="id-ref" href="#TST-AC">TST-AC</a>, <a class="id-ref" href="#TST-AG">TST-AG</a> and <a class="id-ref" href="#TST-AH">TST-AH</a>; the other cases moved with their requirements on 2026-12-25 (<a href="../prd/install-and-uninstall-prd-settings.html#moved-requirements">Moved requirements</a>).</p>
+<p>A result of 通过 2026-12-25 means that the tests named in the row passed on that day in a run of the whole suite on commit <code>aa83cd1</code>, on Linux: <code>pytest tests/</code> (1955 passed) and <code>bats tests/setup/ tests/hooks/</code> (78 passed). The tests that existed then also passed in the CI jobs of walter-worker PR #144 and PR #145, on Linux and macOS.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Given</th>
+<th>Expect</th>
+<th>How it runs</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a></td>
+<td>the opencode and cursor script on a machine with profile <code>work</code>, then <code>personal</code>; then run with <code>--personal</code>; then on a machine that has the links from before and no profile</td>
+<td>the personal skills are linked only with profile <code>personal</code>; <code>--personal</code> is kept as the profile; the machine with old links is recorded as personal once</td>
+<td><a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a>: <code>test_personal_skills_follow_the_profile</code>, <code>test_personal_on_the_command_line_is_kept_as_the_profile</code>, <code>test_links_from_before_the_profile_make_the_machine_personal_once</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
+<td>no <code>coworker</code> built, and another <code>coworker</code> on the <code>PATH</code>; a session that was resumed, cleared or compacted; the opencode plugin</td>
+<td>the <code>coworker</code> on the <code>PATH</code> is never called; the session that is not fresh tells the user that <code>coworker</code> is not built; the opencode plugin calls only the built one</td>
+<td><a href="../../../../../tests/hooks/session-start.bats"><code>tests/hooks/session-start.bats</code></a>: &quot;a session that is not fresh says coworker is not built&quot;, &quot;a coworker on the PATH is never called&quot;; <a href="../../../../../tests/hooks/opencode-session-end.bats"><code>tests/hooks/opencode-session-end.bats</code></a> &quot;with no coworker built, does nothing, and never calls one on the PATH&quot;; <a href="../../../../../tests/python/test_plugin_packaging.py"><code>tests/python/test_plugin_packaging.py</code></a> <code>test_the_opencode_plugin_calls_only_the_built_coworker</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a></td>
+<td>the old uninstall script run with <code>--restore-pristine</code>, with and without a manifest; command files of the old install, some claimed by the manifest; <code>CLAUDE_CONFIG_DIR</code> set</td>
+<td>the saved copy is not put over <code>settings.json</code>, and the user is warned; the message names the uninstall script; command files that no manifest claims are listed for the user, and the claimed ones are left to the uninstall script; the files are looked for under <code>CLAUDE_CONFIG_DIR</code></td>
+<td><a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>: &quot;restore-pristine no longer copies the old snapshot over settings.json&quot;, &quot;restore-pristine without a manifest gives the same warning and restores nothing&quot;; <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a>: <code>test_message_names_the_uninstall_script</code>, <code>test_command_files_of_the_old_install_are_left_to_the_user</code>, <code>test_command_files_claimed_by_the_manifest_are_left_to_uninstall</code>, <code>test_command_files_are_looked_for_under_claude_config_dir</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>Any order; the three cases do not depend on each other.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case must pass on Linux, and also in the macOS jobs of the CI.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a></td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a></td>
+<td><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+</tr>
+</tbody></table></div>
+<p>The cases also cover requirements of the entry file: <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a> (<a class="id-ref" href="#TST-AG">TST-AG</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a> (<a class="id-ref" href="#TST-AC">TST-AC</a>) and <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a> (<a class="id-ref" href="#TST-AH">TST-AH</a>).</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td>TST-W to TST-AB, TST-AD to TST-AF and TST-AI moved to other features (parent <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>TST-AI run by hand with the installed <code>coworker</code> after PR #154 was merged: all 29 settings listed with a source; passed</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>First draft, written after walter-worker PR #144 was merged: TST-W to TST-AI</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>TST-AA: <code>off</code> still asks Haiku; run again</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-test-plan-health-check.html"><span class="label">Previous</span>Install and Uninstall — Test Plan: the health check</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

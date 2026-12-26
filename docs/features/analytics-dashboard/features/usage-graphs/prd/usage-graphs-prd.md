@@ -1,0 +1,72 @@
+---
+feature: usage-graphs
+type: prd
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Usage Graphs — PRD
+
+This is a sub-feature of the [analytics dashboard](../../../prd/analytics-dashboard-prd.md). It holds the pages that count and draw what was used: usage by period, the Tools and skills page, the graphs of projects, skills and knowledge, and whether asking memory helps. PRD-DV to PRD-DX are item P2-4 of the owner's list of 2026-12-23: views that the dashboard of the older harness, skill-factory, had and this one did not. Tracker ticket cicidi/agent-job-tracker#100.
+
+**Identifiers are those of the whole analytics dashboard.** They kept their letters when the documents were split (ARD-DO), so they are not in a row here. Which sub-feature holds which is in the [dashboard design](../../../design/analytics-dashboard-design.md#dsgn-dw).
+
+The behavior is in the [design](../design/usage-graphs-design.md), and the decisions are in the [decision history](../decision-history/usage-graphs-decision-history.md).
+
+## Overview
+
+The owner's list names four views of the older dashboard: the project constellation, which is a graph of which project is upstream and which is downstream of another; the skill dependency graph and the skill catalog; a usage trend with counts for today, 7 days, 30 days and the total; and MCP usage. MCP is the protocol through which Claude calls tools of a connected server.
+
+Two of the four were already here on 2026-12-25. The page Tools and skills lists every skill that was used and names the installed skills that never were, which is the catalog, and it groups the calls of MCP tools by server (DSGN-B of the [design](../../../design/analytics-dashboard-design.md)). What was missing is in this part: the counts by period, and the two graphs.
+
+The older dashboard is not on the machine this part was written on, so how its pages looked is UNKNOWN. This part is a first version built from the words of the list (QUES-CS).
+
+## Goals and Success Metrics
+
+| Goal | Success metric |
+|---|---|
+| See at a glance how much was done today, in the last 7 days and in the last 30 days | The Overview shows the four periods side by side, and the figures of "all time" agree with the Overview's own totals of prompts and tool calls |
+| See how the projects depend on each other | Every upstream and downstream line of the project catalog is one arrow on the Projects page |
+| See which skill has to run before which | Every rule of the skill-order file that the skill gate uses is drawn or named on the page Tools and skills |
+
+## User Stories
+
+- As the owner, I open the Overview in the evening and read how many prompts I wrote today, without changing a filter.
+- As the owner, I look at the Projects page before a change to one project and see which projects need it.
+- As the owner, I look at the skill order I have set and see whether it says what I meant.
+
+## Functional Requirements
+
+| ID | Requirement |
+|---|---|
+| **PRD-CS** | The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name. |
+| **PRD-CW** | The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to. |
+| **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
+| **PRD-DM** | The Tools and skills page shows, after a skill's last use, a line of how often it was used in each week of the last three months (ARD-DG). |
+| **PRD-DV** | The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began. |
+| **PRD-DW** | The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so. |
+| **PRD-DX** | The page Tools and skills draws the skill-order file: an arrow from each skill that has to run first to the skill that needs it. When no file is set, or the file or one of its rules cannot be used, the page says so. It also says which skills wait for each other or for themselves. |
+
+## Out of Scope
+
+- Another page for MCP usage or for the skill catalog: both are on the page Tools and skills.
+- Editing the project catalog or the skill-order file from the page. The page reads them.
+- Dependencies between skills that no file states, such as one skill's text naming another.
+
+## Resources Needed
+
+- Limits: the page reads the project catalog and the skill-order file on this machine and sends nothing anywhere.
+- Preferences: the drawing is built like the rest of the page, with no library added.
+- Time: not apply.
+- Resources: not apply.
+- Tools: the browser tests of this feature (Playwright).
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | Created with PRD-DV to PRD-DX |
+| 0.2 | 2026-12-25 | After review: what the page says about a file or a rule that cannot be used, and about circles |
+| 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO); PRD-CS, PRD-CW, PRD-CX and PRD-DM came from the parts on live sessions and live answers |

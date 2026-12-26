@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Decision History · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>decision-history</span> / <span>Install and Uninstall — Decision History</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/decision-history/install-and-uninstall-decision-history">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Decision History</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--decision-history">Install and Uninstall — Decision History</h2>
+<p>Decisions about how walter-worker is installed, updated and uninstalled. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. <a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-V">ARD-V</a> were made on 2026-12-15 and 2026-12-16 in session <code>ecbbe90a</code>, while working through the planning map <code>cicidi/agent-job-tracker#62</code> (a GitHub issue in the owner&#x27;s private tracker) and then the spec review whose report is <code>raw/review/2026-12-15-spec-review-install-and-uninstall.md</code>. The owner decided the data questions. For install mechanics the owner said &quot;按照 best practice 做&quot; (do it by best practice); decisions taken under that instruction say &quot;decided by the agent&quot;. <a class="id-ref" href="#ARD-Z">ARD-Z</a> to <a class="id-ref" href="#ARD-AH">ARD-AH</a> are about <code>coworker check</code>; most of them are older than this feature.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-AH">ARD-AH</a></td>
+<td>2026-12-25</td>
+<td>A scheduled check counts as stopped only when the machine was awake for longer than the check may be late since the last result; time off or asleep does not count.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td>2026-12-25</td>
+<td>The twice-a-day run of the lint and the tests is scheduled only on a machine whose setting <code>check.tests_checkout</code> names a walter-worker source checkout; other machines get no test run.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-25</td>
+<td>Every setting can be written in one file, <code>~/.coworker/walter-worker.json</code>, with a catalog project&#x27;s own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file&#x27;s <code>profile</code> decides whether personal skills are linked.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
+<td>2026-12-25</td>
+<td>The imported skills are a plugin of their own, <code>mattpocock-skills</code>, named after the repository they came from and rooted at <code>import-skills/</code>; <code>walter-worker</code> depends on it too.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a></td>
+<td>2026-12-16</td>
+<td>SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside <code>~/.coworker/</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
+<td>2026-12-16</td>
+<td>Every cloud model, including Z.ai in <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a>, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-15</td>
+<td><code>uv</code> is a prerequisite that the user installs once; walter-worker does not download it.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
+<td>2026-12-15</td>
+<td>A <code>coworker service</code> command installs, restarts and removes the dashboard service and the scheduled <code>coworker check</code> on Linux and macOS; the documented uninstall also removes <code>the-super-lab</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a></td>
+<td>2026-12-15</td>
+<td><code>~/.local/bin/coworker</code> is a link to <code>~/.coworker/bin/coworker</code>; when it is a real file, walter-worker leaves it and asks the user to delete it.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
+<td>2026-12-15</td>
+<td>The first session after install shows one message that names both options, how to set them, and that turning on a cloud model sends session content off the machine.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-P">ARD-P</a></td>
+<td>2026-12-15</td>
+<td>This feature succeeds <code>walter-worker/features/setup-deploy</code>, whose decisions are struck and whose open questions are closed or moved here.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-O">ARD-O</a></td>
+<td>2026-12-15</td>
+<td>Windows, syncing knowledge between machines, and rewriting the memory feature are out of scope.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-12-15</td>
+<td>The Qdrant server stays optional; on Linux and macOS the user installs it by hand, and the installer says how.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-M">ARD-M</a></td>
+<td>2026-12-15</td>
+<td>Uninstall has two levels: by default it removes only the software; <code>coworker purge</code> deletes all data, and only when the user asks.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-L">ARD-L</a></td>
+<td>2026-12-15</td>
+<td>A machine with the old install is asked to run the old <code>uninstall.sh</code> once; until then the plugin&#x27;s hooks stay inactive. <code>install.sh</code> and <code>update.sh</code> are removed; <code>uninstall.sh</code> stays for one release.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-K">ARD-K</a></td>
+<td>2026-12-15</td>
+<td>walter-worker writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> file, neither <code>~/.claude/CLAUDE.md</code> nor a project&#x27;s; it writes only marked blocks in each project&#x27;s <code>CLAUDE.local.md</code>. The global rules template is not distributed.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-J">ARD-J</a></td>
+<td>2026-12-15</td>
+<td>Plugins are named after their repositories: <code>walter-worker</code>, <code>the-super-lab</code>, <code>the-super-lab-personal</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-I">ARD-I</a></td>
+<td>2026-12-15</td>
+<td>The plugins follow the <code>master</code> branch and carry no fixed version.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-H">ARD-H</a></td>
+<td>2026-12-15</td>
+<td>One marketplace, kept in the walter-worker repository, lists three plugins. <code>walter-worker</code> depends on <code>the-super-lab</code>, which holds <code>skills/</code> and <code>import-skills/</code>; <code>the-super-lab-personal</code> is installed separately.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
+<td>2026-12-15</td>
+<td>The tracker is the user&#x27;s own private GitHub repository, with each machine&#x27;s items told apart by a <code>host:</code> label, or the local folder <code>~/.coworker/tracker/</code>; a public repository is refused.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-F">ARD-F</a></td>
+<td>2026-12-15</td>
+<td>When cloud models are off and a Haiku call fails, the work is queued on the machine and retried at the next session; after three failures it is dropped with a log line.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-E">ARD-E</a></td>
+<td>2026-12-15</td>
+<td>DeepSeek and Gemini are used only when the plugin option <code>cloud_llm</code> names one; the default is <code>off</code>, an API key alone does not count, and every path that calls a model obeys the same option.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
+<td>2026-12-15</td>
+<td>A machine has one <code>coworker</code>, at <code>~/.coworker/bin/</code>, installed by whichever tool comes first; uninstalling a tool does not remove it.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-C">ARD-C</a></td>
+<td>2026-12-15</td>
+<td>opencode and cursor get a standalone script that can install everything on a machine without Claude Code, and reuses an existing <code>coworker</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-B">ARD-B</a></td>
+<td>2026-12-15</td>
+<td>Install, update and uninstall are each one step per tool. A machine that uses both Claude Code and opencode takes one step for each.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-A">ARD-A</a></td>
+<td>2026-12-15</td>
+<td>Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing <code>setup/install.sh</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a></td>
+<td>2026-12-14</td>
+<td>The session-data check fails when a finished reply is missing from the database for more than two hours; it no longer compares the times of the transcript files.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AF">ARD-AF</a></td>
+<td>2026-12-05</td>
+<td>The result of the test run holds the commit, the counts and a verdict, never the output of pytest or ruff.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AE">ARD-AE</a></td>
+<td>2026-12-05</td>
+<td>At session start a passed check is one line for the user and no words for the model. A failure or a stopped check is told to the model too; a failure comes with the reminder that it concerns this machine and not the session&#x27;s project. A result is recent for 2 hours, and for 36 hours when it is of the test run.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AD">ARD-AD</a></td>
+<td>2026-12-05</td>
+<td>The quick checks and the test run write two result files, and the code is one module that is not named &quot;health&quot;.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AC">ARD-AC</a></td>
+<td>2026-12-05</td>
+<td>The quick checks also look at two marks of lost configuration: a <code>~/.claude.json</code> that holds only MCP servers, and an installed machine that lists no walter-worker hook.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
+<td>2026-12-05</td>
+<td>The session-data check compares Claude Code&#x27;s transcripts with the stored messages and does not ask for a message from the last 24 hours.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
+<td>2026-12-05</td>
+<td><code>coworker check</code> works in cron&#x27;s environment: the dashboard is asked over HTTP on the port in its service file, <code>systemctl --user</code> is never called, and ruff and pytest are started as Python modules.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-05</td>
+<td>One command in the package, <code>coworker check</code>, replaces the two check scripts outside the repository. The quick checks run every half hour, the test suite twice a day, and the next session start shows the last result.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AH"><a id="ard-ah"></a><a class="id-ref" href="#ARD-AH">ARD-AH</a></h4>
+<p>The hook compared the age of the result with the time since the machine&#x27;s start. That time counts sleep, and no timer runs during sleep, so a laptop that had slept for eight days was told that its check may have stopped. <code>coworker check</code> now writes the time awake into each result (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>). Rejected: the time since the start alone, which PR #117 had introduced for a machine that was off. Evidence: walter-worker PR #143, commit <code>b4df329</code>.</p>
+<h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
+<p>Until 2026-12-25 a hand-made cron line ran <code>coworker check --tests</code> at 06:15 and 18:15 on the owner&#x27;s machine, against a copy of the source in <code>~/.coworker/deploy/walter-worker</code> (the crontab backup <code>~/.coworker/backups/crontab-20261214</code> on that machine). The plugin install replaced the crontab with the services of <a href="#ard-s">ARD-S</a>, which schedule the quick checks only, and the test run stopped without a decision. The installed command cannot run it: <code>coworker check --tests</code> ended with &quot;is not a source checkout: no tests folder&quot;, and the Python of the installed package has neither pytest nor ruff (checked on that machine on 2026-12-25). The owner asked for the test run to be scheduled again (session 87888f96, 2026-12-25) and, shown the two options, said to finish the work; the agent had recommended this one. Reason to keep a local run beside CI: on 2026-12-16 at 18:18 it reported one failed test, the mem0 missing-key test, which CI did not run because CI skips the tests that need mem0 (<code>~/.coworker/logs/harness-check.log</code> on that machine; the test was removed in pull request 137). The test tools come from <code>uv</code> (<a href="#ard-t">ARD-T</a>): an environment made from the checkout&#x27;s own <code>[test]</code> extra, kept outside the checkout, with ruff at the version <code>.github/workflows/ci.yml</code> pins. Tried on 2026-12-25: an unpinned ruff (0.17.8) reported 598 findings where the pinned one (0.15.21) reported none. Rejected: dropping the test run (CI would be the only run, and it skips the tests named above); scheduling it on every machine (a machine without a source checkout has nothing to test); keeping the copy in <code>~/.coworker/deploy/</code> (nothing updates it: it stood at commit <code>9261347</code> of 2026-12-16 nine days later). The design is in <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>.</p>
+<h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
+<p>The owner&#x27;s PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that <code>coworker config show</code> list every value and where it came from. Before this, settings were in four kinds of place: environment variables, the <code>options:</code> section of <code>~/.coworker/coworker.yaml</code> (<a href="#ard-e">ARD-E</a>), empty marker files such as <code>~/.coworker/notify-off</code>, and a <code>tracker:</code> line in a CLAUDE.md file (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-E">DSGN-E</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> at <code>f4fde25</code>). The order, the keys and the limits on a project&#x27;s file are in design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>. A project&#x27;s file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on. This changes <a href="#ard-e">ARD-E</a> in one point: <a class="id-ref" href="#ARD-E">ARD-E</a> rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was <a class="id-ref" href="#ARD-E">ARD-E</a>&#x27;s reason for the option. Rejected: new keys in <code>coworker.yaml</code> (the PRD names a JSON file; a hook has no YAML parser without the package and already reads <code>sdd_scope</code> there with a regular expression, <code>feature_gate.py</code> <code>everywhere()</code>), and reading a project&#x27;s file in any folder. Not built: <code>session.storage.type</code> takes only <code>sqlite</code>, <code>llm.provider</code> only <code>claude</code> and <code>off</code>, and nothing reads <code>tracker.url</code> or <code>tracker.auth</code> yet; the PRD also names postgres, jsonl and Jira. The rules file of <code>skills.rules_file</code> has a format made for this change, because the format of the earlier harness&#x27;s <code>skill-rules.yaml</code> was not at hand.</p>
+<h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
+<p>The owner wants a skill&#x27;s name to show where it comes from, as a package name does: his own skills as <code>the-super-lab:</code>, personal ones as <code>the-super-lab-personal:</code>, imported ones by their original repository (2026-12-25, session 8613cccd; the-super-lab skill-factory <a class="id-ref" href="#ARD-I">ARD-I</a>). Tested the same day with the real <code>claude plugin</code> commands in a throwaway home: a plugin rooted at the repository root also loads <code>skills/</code>, so the owner&#x27;s 13 skills appeared under <code>mattpocock-skills:</code> as well. Rooted at <code>import-skills/</code> it holds exactly the four imported skills. the-super-lab&#x27;s skills call wayfinder and implement, so the plugin is a dependency of <code>walter-worker</code>, and <code>--prune</code> removes it too. Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name <code>the-super-lab-import</code>. Known risk: <code>mattpocock/skills</code> publishes a plugin of its own that is also named <code>mattpocock-skills</code> (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.</p>
+<h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
+<p>The owner&#x27;s requirement: other people may already have Claude Code and many skills, and installing walter-worker must not overwrite their Claude config or skills or change how their Claude behaves. The tool is there to monitor Claude, install the owner&#x27;s skills, help users follow SDD and organize memory. A review of the hooks on 2026-12-16 found that the feature gate refused edits in every git checkout without a FEATURE block, and that the session-start and correction hooks put text in front of the model in every folder (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> lists each hook). The catalog is the opt-in because it already lists the owner&#x27;s projects, so his behavior stays, and a new user adds a project with one command. Rejected: a global on/off switch, which would make the owner&#x27;s machine and a new user&#x27;s machine differ by a setting that is easy to forget; and steering everywhere, which breaks the requirement.</p>
+<h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
+<p>The review found that <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> sends the repository to Z.ai&#x27;s GLM model through opencode (review finding R13, design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-D">QUES-D</a>). On 2026-12-16 (session ecbbe90a) the owner said all such models stay off by default, and that on opencode the user configures the API key themselves. <code>cloud_llm</code> therefore gains the value <code>zai</code>. Rejected: deleting the script.</p>
+<h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
+<p>Decided by the agent. A hook that downloads and runs an installer from the internet runs code the user never saw, at a moment the user is not watching. uv is a single command to install and is already common for Python tools. The hook looks for <code>uv</code> on the PATH and in <code>~/.local/bin</code>, <code>~/.cargo/bin</code> and <code>/opt/homebrew/bin</code>, and when it finds none it shows the one-line install command. Rejected: bootstrapping uv from the hook.</p>
+<h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
+<p>Decided by the agent. Today the dashboard&#x27;s systemd unit and the cron line for <code>coworker check</code> are set up by hand, and nothing restarts the dashboard after an update or removes either one; after a purge, cron would keep calling a deleted program (review findings R8, R15). <code>claude plugin uninstall</code> removes a plugin that was installed as a dependency only with <code>--prune</code> (<a href="https://code.claude.com/docs/en/plugins/cli-reference">Claude Code CLI reference</a>). Rejected: documenting manual setup, which every machine would repeat.</p>
+<h4 id="ARD-R"><a id="ard-r"></a><a class="id-ref" href="#ARD-R">ARD-R</a></h4>
+<p>The owner chose a link over editing the shell start-up file, and chose to be told rather than have an old real file replaced. <code>~/.coworker/bin</code> is on no PATH, and the plugin&#x27;s own <code>bin/</code> folder comes after the user&#x27;s PATH entries, so an old pip-installed <code>coworker</code> would win (review finding R7). Rejected: adding a PATH line to <code>~/.zshrc</code> or <code>~/.bashrc</code>; replacing a real file without asking.</p>
+<h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a></h4>
+<p>Claude Code asks for a plugin option at install only when the option is required and has no default; the shell command never asks (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §2, review finding R3). The owner chose a one-time message at the first session and asked that it say plainly what a cloud model would receive. Rejected: making <code>tracker_repo</code> required, which would push users who want the local folder through a dialog and would still not show in a shell install.</p>
+<h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a></h4>
+<p>The feature <code>walter-worker/features/setup-deploy</code> already specified the three scripts this feature removes (review finding R2). The owner chose to make this feature its successor. Its <a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-F">ARD-F</a> are struck there and point to its new <a class="id-ref" href="#ARD-G">ARD-G</a>. Its open questions A, C and E to K are closed because they concern code that is removed; its <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-B">QUES-B</a> moves here as <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-C">QUES-C</a>; its <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-D">QUES-D</a> is closed, and its lesson (uninstall once deleted <code>.env</code> and other user files) is kept in the design&#x27;s purge rules. Its <a class="id-ref" href="#ARD-F">ARD-F</a>, that <code>import-skills/</code> installs beside <code>skills/</code>, carries over in <a class="id-ref" href="#ARD-H">ARD-H</a>. Rejected: moving this feature under setup-deploy as a sub-feature.</p>
+<h4 id="ARD-O"><a id="ard-o"></a><a class="id-ref" href="#ARD-O">ARD-O</a></h4>
+<p>The owner accepted the out-of-scope list. Rejected: Windows support (the owner&#x27;s machines are Linux and macOS); syncing knowledge, which contradicts <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-B">PRD-B</a>; changing what the memory feature does, which belongs to the memory-platform feature.</p>
+<h4 id="ARD-N"><a id="ard-n"></a><a class="id-ref" href="#ARD-N">ARD-N</a></h4>
+<p>Memory uses an embedded Qdrant store in <code>~/.coworker/</code> unless <code>COWORKER_QDRANT_URL</code> points to a server (<code>src/coworker/memory/mem0_client.py:84-90</code> at <code>44112ad</code>), so the server is optional. Today&#x27;s server setup is Linux-only and manual (<a href="../../../../../setup/qdrant/README.md"><code>setup/qdrant/README.md</code></a>). Qdrant publishes macOS builds and listens on all network interfaces by default (<a href="../../../../features/install-and-uninstall/raw/research/macos-gaps.md">macOS research</a>, row 5), so the printed steps bind it to <code>127.0.0.1</code>. Rejected: shipping a Qdrant service, which adds code for an optional part.</p>
+<h4 id="ARD-M"><a id="ard-m"></a><a class="id-ref" href="#ARD-M">ARD-M</a></h4>
+<p>The owner said uninstalling has two meanings, removing the software and removing all memory, and that the default is the first. Claude Code documents no hook that runs at plugin uninstall (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §6), so data could not be deleted there anyway. This machine&#x27;s <code>~/.coworker/</code> holds 5.6 GB (<code>du -sh</code>, 2026-12-15). Rejected: documenting only <code>rm -rf ~/.coworker</code>, which is easy to forget and leaves API keys in <code>.env</code>.</p>
+<h4 id="ARD-L"><a id="ard-l"></a><a class="id-ref" href="#ARD-L">ARD-L</a></h4>
+<p>This machine&#x27;s manifest lists 151 files and 8 hooks (<code>~/.coworker/install-manifest.json</code>, 2026-12-15), and <a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a> removes exactly what a manifest lists. Rejected: the plugin cleaning the old install itself, which would edit <code>settings.json</code> and delete files unseen; a one-time <code>coworker migrate</code> command, which adds code that runs once per machine.</p>
+<h4 id="ARD-K"><a id="ard-k"></a><a class="id-ref" href="#ARD-K">ARD-K</a></h4>
+<p>The owner chose to keep each machine&#x27;s <code>~/.claude/CLAUDE.md</code> as it is and let coworker write only <code>CLAUDE.local.md</code>, then chose not to distribute the 7,418-character rules template. The review found that coworker also writes a STATIC block into a project&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> (<code>src/coworker/adapters/claude.py:366</code> at <code>44112ad</code>) and that <code>coworker init</code> writes whole files (review finding R12); following the owner&#x27;s rule, both move to <code>CLAUDE.local.md</code>. Rejected: injecting the template at each session start (it would live in no file) and a template block in every <code>CLAUDE.local.md</code> (copies in every project, with no uninstall hook to remove them).</p>
+<h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
+<p>Plugin skills always carry the plugin name as a prefix, such as <code>/walter-worker:dashboard</code> (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §5). The owner preferred names that show which repository a skill comes from. Rejected: short names such as <code>ww</code> and <code>lab</code>.</p>
+<h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
+<p>The owner wants a skill change pushed to <code>master</code> to reach every machine without touching another repository. Without a <code>version</code> field, Claude Code treats each commit as a new version (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §4). Rejected: pinning the-super-lab to a commit in the marketplace, which adds a step to every skill change.</p>
+<h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
+<p>One marketplace can list several plugins, and a plugin listed under <code>dependencies</code> is installed with its parent (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §7). Keeping the personal plugin out of <code>dependencies</code> keeps it off work machines and other people&#x27;s machines. Both repositories are public (<code>gh repo view</code>, 2026-12-15). The review found that the first draft left out <code>import-skills/</code>, which holds wayfinder, implement, prototype and domain-modeling, and that a plugin rooted at <code>skills/</code> loads nothing (review finding R1); the plugin is therefore rooted at the-super-lab repository and lists both folders. Rejected: two marketplaces (two installs) and one merged plugin (the-super-lab would stop being the single source of its skills, and personal skills could not be left out).</p>
+<p>Later change: <a href="#ard-w">ARD-W</a> moved <code>import-skills/</code> out of the <code>the-super-lab</code> plugin into a plugin of its own, so the marketplace lists four plugins and <code>the-super-lab</code> lists <code>skills/</code> only.</p>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>A GitHub issue tracker has no folders, so the owner chose a label per machine, and a local folder under <code>~/.coworker/</code> when no repository is given. The owner also ruled that the repository must be private: a public one is refused with a message and the local folder is used, which keeps today&#x27;s rule (<code>src/coworker/handoff.py:366-367</code> at <code>44112ad</code>). Following those rules, the agent decided that a project&#x27;s own <code>tracker:</code> line still overrides the option, that each machine keeps its own main issue per feature, and that wayfinder and spec-ticket use the same local folder. Rejected: one repository per machine (more repositories to create and name), files in folders inside the repository (it would rewrite the tracker), and a warning without refusal for public repositories.</p>
+<h4 id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></h4>
+<p>The owner chose queue-and-retry over skipping, which silently loses memory when the network is unreliable, and over reporting the error, which interrupts the user and is not seen at session end. The owner set the limit at three; three session events usually fall within a day, so a job that still fails is unlikely to succeed later and the queue cannot grow without bound.</p>
+<h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
+<p>At <code>44112ad</code> memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly (<a href="../../../../features/install-and-uninstall/raw/research/outbound-data-paths.md">outbound research</a>). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in <code>~/.coworker/coworker.yaml</code> (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>). Rejected: a setting edited only in <code>coworker.yaml</code> and two independent switches. This changes the model chain the memory platform records in memory-platform <a class="id-ref" href="#ARD-B">ARD-B</a> (design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-B">QUES-B</a>).</p>
+<p>Later change: <a href="#ard-x">ARD-X</a> added <code>llm.fallback</code> in <code>~/.coworker/walter-worker.json</code>, which is asked before the <code>cloud_llm</code> option; the option still works when the file does not name a model.</p>
+<h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<p>The owner required one <code>coworker</code> per machine. The research recommended the plugin&#x27;s own data folder, which uninstall removes (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>); that fails when the opencode script installed first, or when Claude Code is removed while opencode still needs the tool. A fixed path that neither uninstall touches keeps one copy in every order. Rejected: the plugin&#x27;s data folder with take-over logic in both installers.</p>
+<h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
+<p>The owner said some machines use only opencode or cursor, so the script fetches both repositories and installs <code>coworker</code> when none exists. Rejected: a script that only links to what the Claude Code plugin installed, which would not work on those machines.</p>
+<h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
+<p>The owner asked for each action to be one step. A plugin cannot install files for opencode or cursor that its own uninstall would remove, so a machine with both tools takes one step per tool. Rejected: letting the Claude Code plugin also copy skills for opencode and cursor, which brings back hand-written cleanup.</p>
+<h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
+<p>The owner first chose an installer script, then switched to plugins so that maintenance stays simple. Claude Code&#x27;s plugin system registers hooks and skills, updates them and removes them, which is most of what the 1,532 lines in <code>setup/*.sh</code> do today (<code>wc -l</code>, <code>44112ad</code>). Rejected: a prompt that tells Claude to install walter-worker (not repeatable, unreliable to uninstall) and the bash installer (its manifest and hook-merging code caused the data-loss bugs recorded in <a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a>).</p>
+<h4 id="ARD-AG"><a id="ard-ag"></a><a class="id-ref" href="#ARD-AG">ARD-AG</a></h4>
+<p>Opening a session changes the transcript file without ending a reply, so every break of more than two hours could fail: 45 of 45 failures in December 2026 were false. The check now reads when each reply ended. A reply that is still running, and a session that a script started, are left out. Rejected: comparing the time of the newest transcript file with the newest stored message, the first form of <a href="#ard-ab">ARD-AB</a>. Evidence: walter-worker PR #117, commit <code>cadf3da</code>; <a href="../../../../../tests/python/test_cli_check.py"><code>tests/python/test_cli_check.py</code></a> <code>test_session_data_passes_when_nothing_was_finished_since</code>.</p>
+<h4 id="ARD-AF"><a id="ard-af"></a><a class="id-ref" href="#ARD-AF">ARD-AF</a></h4>
+<p>The old script kept the first 2000 characters of the test output. That lost the cause of a failure, and a session start would have put anything a test printed into the model&#x27;s context. Rejected: keeping raw output in the result. Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), sections 2 and 3; walter-worker PR #52.</p>
+<h4 id="ARD-AE"><a id="ard-ae"></a><a class="id-ref" href="#ARD-AE">ARD-AE</a></h4>
+<p>The model reads <code>additionalContext</code>, so a pass told there costs context in every session; <code>systemMessage</code> is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that <code>systemMessage</code> is displayed at session start (design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>). Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), section 3; walter-worker PR #52.</p>
+<h4 id="ARD-AD"><a id="ard-ad"></a><a class="id-ref" href="#ARD-AD">ARD-AD</a></h4>
+<p>With one file, each quick run would have to read the last test result and write it back. The dashboard already has a Data health page and a <code>/api/v2/health</code> request that mean something else. Rejected: one result file, and a second module <code>healthcheck.py</code>. Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), section 5; the research (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md</code> at <code>07fe388</code>), &quot;Outcome&quot;.</p>
+<h4 id="ARD-AC"><a id="ard-ac"></a><a class="id-ref" href="#ARD-AC">ARD-AC</a></h4>
+<p><code>coworker sync</code> left a <code>~/.claude.json</code> with only <code>mcpServers</code> from July to December 2026. &quot;Every listed hook exists&quot; is true for an empty list, which is what a wiped <code>settings.json</code> looks like. Rejected: a check that the number of MCP servers has not dropped to zero, which the review proposed (why the code tests for other keys is UNKNOWN), and checks of hidden skills and of memory recall. Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), section 4; the research (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md</code> at <code>07fe388</code>), &quot;Outcome&quot;.</p>
+<h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a></h4>
+<p>The owner&#x27;s database had 14 gaps of more than 24 hours in 90 days, the longest 375 hours, so the first session after a day off would have opened with a false failure. Rejected: the 24-hour rule. Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), section 4.</p>
+<p>Later change: <a href="#ard-ag">ARD-AG</a> replaced the time of the transcript file with the time a reply ended.</p>
+<h4 id="ARD-AA"><a id="ard-aa"></a><a class="id-ref" href="#ARD-AA">ARD-AA</a></h4>
+<p>In cron&#x27;s environment <code>systemctl --user</code> failed with &quot;Failed to connect to bus&quot;, which would have brought back the false &quot;dashboard down&quot;, and <code>ruff</code> was not on the search path while <code>python3 -m ruff</code> worked. The dashboard&#x27;s service had an override file that replaced its start command, so the port is read from there too. Rejected: <code>systemctl --user is-active</code>, <code>systemctl show</code>, and starting <code>ruff</code> by its name. Evidence: the review (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md</code> at <code>07fe388</code>), section 1.</p>
+<p>Later change: the services of <a href="#ard-s">ARD-S</a> took the place of cron, and <code>uv</code> starts the test tools where the installed Python has none (<a href="#ard-y">ARD-Y</a>).</p>
+<h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a></h4>
+<p>Two scripts ran from cron every 30 minutes. Both asked the dashboard on port 8080 while it ran on 8099, which gave 3124 false &quot;dashboard down&quot; lines, and nobody read their output. Asked with options on 2026-12-05, the owner chose to merge them, fix the port, drop the checks that no longer meant anything, run the suite twice a day and show the last result at every session start. Dropped on purpose: a search for secrets and an import check, which CI does on every pull request, and <code>ruff --fix</code> on a schedule. The other options that the owner was offered are UNKNOWN. Evidence: the research (<code>docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md</code> at <code>07fe388</code>), &quot;The owner&#x27;s decision&quot;, &quot;What exists&quot; and &quot;Dropped on purpose&quot;; walter-worker PR #52.</p>
+<p>Later change: <a href="#ard-y">ARD-Y</a> limits the scheduled test run to a machine that names a source checkout.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td>Links to deleted documents name their path and commit instead (walter-worker <a class="id-ref" href="#ARD-L">ARD-L</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a> to <a class="id-ref" href="#ARD-AH">ARD-AH</a> added (the health check, from the draft in walter-worker PR #141)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a> added (the test run is scheduled only where a source checkout is named)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a> added (one settings file); <a class="id-ref" href="#ARD-E">ARD-E</a> gets a later-change note</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a> added (imported skills are the <code>mattpocock-skills</code> plugin); <a class="id-ref" href="#ARD-H">ARD-H</a> gets a later-change note</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a> added (SDD steering only in catalog projects)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#ARD-U">ARD-U</a> added (Z.ai off by default)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td>After the spec review: <a class="id-ref" href="#ARD-P">ARD-P</a> to <a class="id-ref" href="#ARD-T">ARD-T</a> added; <a class="id-ref" href="#ARD-E">ARD-E</a>, <a class="id-ref" href="#ARD-F">ARD-F</a>, <a class="id-ref" href="#ARD-G">ARD-G</a>, <a class="id-ref" href="#ARD-H">ARD-H</a>, <a class="id-ref" href="#ARD-K">ARD-K</a>, <a class="id-ref" href="#ARD-N">ARD-N</a> rewritten (never published, so rewritten in place)</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-O">ARD-O</a> recorded from the planning map <code>cicidi/agent-job-tracker#62</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/install-and-uninstall-prd-settings.html"><span class="label">Previous</span>Install and Uninstall — PRD: settings and switches</a><a class="next" href="../design/install-and-uninstall-design.html"><span class="label">Next</span>Install and Uninstall — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

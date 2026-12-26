@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — Test Plan: the shipped skills · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-skills.html" aria-current="page">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>test-plan</span> / <span>Core CLI — Test Plan: the shipped skills</span></nav>
+    <article class="doc" data-doc="core-cli/test-plan/core-cli-test-plan-skills">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — Test Plan: the shipped skills</h1>
+        <p class="source">Canonical: docs/features/core-cli/test-plan/core-cli-test-plan-skills.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--test-plan-the-shipped-skills">Core CLI — Test Plan: the shipped skills</h2>
+<p>This is a part of the <a href="core-cli-test-plan.html">test plan</a>. It tests the <a href="../prd/core-cli-prd-skills.html">PRD part on the shipped skills</a> and <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-P">DSGN-P</a> of the <a href="../design/core-cli-design-skills.html">design part</a>. Identifiers go on from the part <a href="core-cli-test-plan-settings.html">the settings file</a>, which ends at <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a>.</p>
+<p>A result of pass 2026-12-25 means that the named tests passed on that day on Linux, at commit <code>07fe388</code>. File names without a folder are in <code>tests/python/</code>.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>How it runs</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a></td>
+<td>Every folder in <code>skills/</code> has a <code>SKILL.md</code>, and the plugin takes its skills from that folder</td>
+<td><code>test_plugin_packaging.py</code> <code>test_plugin_skills_are_the_skills_folder</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a></td>
+<td>The frontmatter of each shipped skill can be read and has the five required fields</td>
+<td><code>test_skill_frontmatter.py</code> <code>test_frontmatter_has_required_fields</code>, once for each skill</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a></td>
+<td>No shipped skill has a field outside the schema; names are unique and in lower case with dashes; versions have three parts; triggers are in lower case; <code>compatibility</code> is a list</td>
+<td>No test yet. By hand: three skills have a field outside the schema, and <code>compatibility</code> is a list in none (<a class="id-ref" href="../design/core-cli-design.html#QUES-Z">QUES-Z</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-AA">QUES-AA</a>); the other rules hold</td>
+<td>fail 2026-12-25: a field outside the schema, and <code>compatibility</code> as text</td>
+</tr>
+<tr>
+<td id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-T">PRD-T</a></td>
+<td>Each command in a code block has a real first word; each skill the template names is shipped; no skill names a path of the-super-lab&#x27;s old name</td>
+<td><code>test_reference_integrity.py</code> <code>test_all_skill_code_refs_resolve_in_cli</code>; <code>test_upgrade_command.py</code> <code>test_every_walter_worker_skill_the_template_names_is_shipped</code>; <code>test_repo_hygiene.py</code> <code>test_no_shipped_skill_names_the_renamed_repo_as_a_path</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-T">PRD-T</a></td>
+<td>Each command in a code block is real with its subcommand</td>
+<td>No test yet (<a class="id-ref" href="../design/core-cli-design.html#QUES-AF">QUES-AF</a>). By hand: every such command was looked up in the command tree, and all exist</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-U">PRD-U</a></td>
+<td>No shipped skill holds <code>$</code> followed by a digit</td>
+<td><code>test_skill_frontmatter.py</code> <code>test_no_positional_parameters</code>, once for each skill</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a></td>
+<td>A changed text comes with a changed version</td>
+<td>No test yet (<a class="id-ref" href="../design/core-cli-design.html#QUES-AC">QUES-AC</a>). By hand, with <code>git diff aee499f..07fe388 -- skills</code>: of the five skills that changed and stayed, only <code>dashboard</code> has a new version</td>
+<td>fail 2026-12-25: four versions did not change</td>
+</tr>
+<tr>
+<td id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a></td>
+<td><code>skill new</code> writes the five required fields and says how the skill is found, or that nothing finds it</td>
+<td><code>test_skill_frontmatter.py</code> <code>test_scaffold_conforms</code>; <code>test_cli.py</code> <code>test_skill_new</code>, <code>test_skill_new_project</code>, <code>test_project_says_nothing_discovers_that_directory</code>, <code>test_global_says_which_base_the_path_is_relative_to</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a></td>
+<td><code>skill new</code> refuses a NAME that is not in lower case with dashes, or that leaves the skills folder</td>
+<td>No test yet. By hand, in a temporary home folder: <code>My Skill</code>, <code>foo: bar</code> and <code>a/../../../escaped</code> are all accepted (<a class="id-ref" href="../design/core-cli-design.html#QUES-AE">QUES-AE</a>)</td>
+<td>fail 2026-12-25: every NAME is accepted</td>
+</tr>
+<tr>
+<td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a></td>
+<td>A proposal is recorded as <code>pending</code>; after 30 days it is <code>expired</code>, unless it was decided; the same approved file goes to both command folders, or only to Claude Code&#x27;s when opencode is off</td>
+<td><code>test_pending.py</code> <code>test_stage_and_list</code>, <code>test_expire_old_items</code>, <code>test_recent_items_not_expired</code>, <code>test_already_approved_not_expired</code>, <code>test_the_two_dirs_stay_equal</code>, <code>test_with_opencode_off_only_the_claude_dir_gets_it</code>. Approving and rejecting are <a class="id-ref" href="core-cli-test-plan.html#TST-J">TST-J</a></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a></td>
+<td>A checkout of the-super-lab has its skill folders, and each skill has a <code>SKILL.md</code> with a <code>name</code> and a <code>description</code></td>
+<td><code>test_skill_factory_integration.py</code> <code>test_source_has_skill_dirs</code>, <code>test_walter_worker_skills_have_skill_md</code>, <code>test_source_skills_have_valid_frontmatter</code>, with <code>THE_SUPER_LAB_DIR</code> naming a checkout</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a></td>
+<td>The record of a proposal and the <code>usage.json</code> of an approved skill hold the fields of <a class="id-ref" href="../design/core-cli-design-skills.html#DSGN-P">DSGN-P</a></td>
+<td>No test yet. By hand, in a temporary home folder: one approved and one refused proposal</td>
+<td>pass 2026-12-25</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p><a class="id-ref" href="#TST-AC">TST-AC</a> first, because the other checks of a skill read a file whose frontmatter is sound. The rest can run in any order.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a>, <a class="id-ref" href="#TST-AH">TST-AH</a> and <a class="id-ref" href="#TST-AJ">TST-AJ</a> fail today; each belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a></td>
+<td><a class="id-ref" href="#TST-AB">TST-AB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a></td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a>, <a class="id-ref" href="#TST-AD">TST-AD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-T">PRD-T</a></td>
+<td><a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AF">TST-AF</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-U">PRD-U</a></td>
+<td><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a></td>
+<td><a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a></td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a>, <a class="id-ref" href="#TST-AM">TST-AM</a>, <a class="id-ref" href="core-cli-test-plan.html#TST-J">TST-J</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a></td>
+<td><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-AB">TST-AB</a> to <a class="id-ref" href="#TST-AM">TST-AM</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-test-plan-settings.html"><span class="label">Previous</span>Core CLI — Test Plan: the settings file</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
