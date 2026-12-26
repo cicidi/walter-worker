@@ -177,7 +177,7 @@ Verify: TST-W, TST-X, TST-Y and TST-AN pass; TST-A, TST-B and TST-C pass again; 
 
 ## IMPL-L — The printed start command
 
-Status: in progress
+Status: done 2026-12-25 (49516d6)
 
 `coworker lead start --print --checkout <folder>`, run from another folder, prints the tmux step that makes or enters the tmux session named after the checkout's folder, and then the start command with panes, without asking whether the command itself runs inside tmux (design DSGN-H). The skill `tech-lead` tells the tech lead to print it when the owner wants work started, and never to start a session itself.
 
@@ -191,7 +191,7 @@ Verify: TST-Z passes, and TST-H and TST-V pass again.
 
 ## IMPL-M — The gate
 
-Status: todo
+Status: in progress
 
 `coworker lead start`, with and without `--print`, reads the Open Questions table of the feature's design and stops with the id and the text of every question marked blocking; it stops as well when the table cannot be found or read. It also stops when the Live records show a lead that runs now in the same checkout, unless `--replace` is given (design DSGN-H).
 
