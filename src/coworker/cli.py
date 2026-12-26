@@ -38,6 +38,7 @@ from .cli_options import register_options
 from .cli_self_install import register_self_install
 from .cli_tracker import register_tracker
 from .cli_service import register_service
+from .cli_setup import register_setup
 from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
 from .cli_migrate import register_migrate
@@ -1690,6 +1691,7 @@ register_lead(main)
 register_self_install(main)
 register_tracker(main)
 register_service(main)
+register_setup(main)
 register_llm_queue(main)
 register_purge(main)
 register_migrate(main)
