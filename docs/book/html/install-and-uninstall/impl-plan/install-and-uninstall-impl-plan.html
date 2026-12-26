@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan.html" aria-current="page"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-impl-plan.html" aria-current="page"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -33,6 +33,7 @@
       <div class="doc-body">
         <h2 id="install-and-uninstall--implementation-plan">Install and Uninstall — Implementation Plan</h2>
 <p>The tasks that build the <a href="../design/install-and-uninstall-design.html">design</a>. Each task names the design clauses it implements, what it depends on, what it blocks, and how to tell it is done. The tests are in the <a href="../test-plan/install-and-uninstall-test-plan.html">test-plan</a>.</p>
+<p><a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-O">IMPL-O</a> to <a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-W">IMPL-W</a> are in the part <a href="install-and-uninstall-impl-plan-02-settings.html">settings and switches</a>.</p>
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Code is based on <code>master</code> at <code>44112ad</code> or later. Work happens on branches of the form <code>feat/install-and-uninstall-&lt;task&gt;</code> and lands through pull requests.</li>
@@ -110,9 +111,14 @@
 <th>Change</th>
 </tr></thead><tbody>
 <tr>
-<td>0.4</td>
+<td>0.5</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-I">IMPL-I</a>: the short name <code>ww</code> (analytics-dashboard IMPL-DS)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td>Part 02 added (settings and switches): <a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-O">IMPL-O</a> to <a class="id-ref" href="install-and-uninstall-impl-plan-02-settings.html#IMPL-W">IMPL-W</a></td>
 </tr>
 <tr>
 <td>0.3</td>
@@ -132,7 +138,7 @@
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../design/install-and-uninstall-design.html"><span class="label">Previous</span>Install and Uninstall — Design</a><a class="next" href="../test-plan/install-and-uninstall-test-plan.html"><span class="label">Next</span>Install and Uninstall — Test Plan</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../design/install-and-uninstall-design.html"><span class="label">Previous</span>Install and Uninstall — Design</a><a class="next" href="install-and-uninstall-impl-plan-02-settings.html"><span class="label">Next</span>Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

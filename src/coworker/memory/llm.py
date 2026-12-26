@@ -23,10 +23,13 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
-from openai import OpenAI
-
 from .. import settings
 from ..redact import redact
+
+try:
+    from openai import OpenAI
+except ImportError:  # it comes with the [memory] extra, and only the cloud model needs it
+    OpenAI = None
 
 logger = logging.getLogger(__name__)
 
@@ -92,8 +95,11 @@ def cloud_provider() -> dict[str, str] | None:
     The setting is the plugin option `cloud_llm` unless walter-worker.json names
     another (coworker/settings.py). None for `off` and for `zai`: Z.ai is used
     only by the polish-loop script, through opencode, never by this client.
+    None too when llm.provider is off: off means that no model is asked at all.
     llm.base_url, when set, is the address asked instead of the service's own.
     """
+    if settings.get("llm.provider") == "off":
+        return None
     name = settings.get("llm.fallback")
     cloud = next((c for c in FALLBACK_CHAIN if c["provider"] == name), None)
     base_url = settings.get("llm.base_url")
@@ -237,6 +243,8 @@ class LLMClient:
             if api_key:
                 providers.append({**cloud, "api_key": api_key})
         if not providers:
+            if settings.get("llm.provider") == "off":
+                raise ModelUnavailable("No model is asked: llm.provider is off (see `coworker config show`).")
             if cloud:
                 reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
             else:
@@ -262,6 +270,8 @@ class LLMClient:
         if cfg["provider"] == "claude":
             return self._call_claude_cli(cfg, messages, response_format)
         api_key = str(cfg["api_key"])
+        if OpenAI is None:
+            raise RuntimeError("the cloud model needs the openai package: pip install 'walter-worker[memory]'")
         client = OpenAI(base_url=str(cfg["base_url"]), api_key=api_key, timeout=self._timeout)
 
         last_error: Exception | None = None

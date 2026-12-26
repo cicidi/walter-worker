@@ -138,6 +138,18 @@ Blocks: none
 
 Verify: TST-O, TST-P and TST-Q have been run with it.
 
+## IMPL-J — A lead starts only in a ready checkout
+
+Status: done 2026-12-25
+
+`coworker lead start` checks its folder before it starts Claude Code: in a folder that only holds checkouts it lists them and asks which one, and it refuses a folder that is no checkout or a checkout without a feature, its feature context or its spec. The skill `worktree-lead` runs the same check first and hands out nothing when it fails (design DSGN-H, DSGN-I).
+
+Depends on: IMPL-E
+
+Blocks: none
+
+Verify: TST-V passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -145,3 +157,4 @@ Verify: TST-O, TST-P and TST-Q have been run with it.
 | 0.1 | 2026-12-25 | IMPL-A to IMPL-I |
 | 0.2 | 2026-12-25 | IMPL-A to IMPL-H built; IMPL-I open |
 | 0.3 | 2026-12-25 | After the spec review: what each command changes, ARD-K as a proposal, TST-T |
+| 0.4 | 2026-12-25 | IMPL-J: a lead starts only in a ready checkout |

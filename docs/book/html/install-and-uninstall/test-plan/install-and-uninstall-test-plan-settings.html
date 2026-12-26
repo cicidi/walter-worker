@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Test Plan: settings and switches · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html" aria-current="page">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>test-plan</span> / <span>Install and Uninstall — Test Plan: settings and switches</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Test Plan: settings and switches</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--test-plan-settings-and-switches">Install and Uninstall — Test Plan: settings and switches</h2>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-settings.html">PRD part on settings and switches</a> and <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a> of the <a href="../design/install-and-uninstall-design.html">design</a>. The tasks that made the cases pass are in <a href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">part 02 of the implementation plan</a>.</p>
+<p><strong>Identifiers go on from the entry file,</strong> which ends at <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-V">TST-V</a>.</p>
+<p>A result of 通过 2026-12-25 means that the tests named in the row passed on that day in a run of the whole suite on commit <code>aa83cd1</code>, on Linux: <code>pytest tests/</code> (1955 passed) and <code>bats tests/setup/ tests/hooks/</code> (78 passed). The tests that existed then also passed in the CI jobs of walter-worker PR #144 and PR #145, on Linux and macOS.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Given</th>
+<th>Expect</th>
+<th>How it runs</th>
+<th>结果</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a></td>
+<td>no settings file; then the user&#x27;s file; then an environment variable; then an older place; then a catalog project&#x27;s own file, also seen from a worktree of that project; then a project outside the catalog</td>
+<td>each setting has its default; the first place in the order of <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a> that has a value wins and is named as the source; the file of a project outside the catalog is not read; <code>python -m coworker.settings &lt;name&gt;</code> prints one value for a script; the notification hook reads the file with the standard library alone</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_with_no_file_every_setting_has_its_default</code>, <code>test_the_users_file_sets_a_value_and_is_named_as_its_source</code>, <code>test_the_environment_wins_over_the_file</code>, <code>test_the_old_places_still_count_until_the_file_says_otherwise</code>, <code>test_a_catalog_projects_file_overrides_the_users</code>, <code>test_a_worktree_of_a_catalog_project_counts</code>, <code>test_a_project_outside_the_catalog_is_not_read</code>, <code>test_a_hook_can_ask_without_the_command_line</code>; <a href="../../../../../tests/analytics/test_notification_hook.py"><code>tests/analytics/test_notification_hook.py</code></a> <code>test_the_settings_file_silences_it</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-R">PRD-R</a></td>
+<td>a settings file with a good value, a value its setting cannot take, and a file that is not JSON</td>
+<td><code>coworker config show</code> lists every setting with its value and source, and says what is wrong in the file; <code>config get</code> prints one value and refuses an unknown name; <code>config set</code> writes one value, keeps the rest, refuses a value the setting cannot take, and leaves a file it cannot read alone</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_config_show_lists_every_value_and_its_source</code>, <code>test_config_show_says_what_is_wrong_in_the_file</code>, <code>test_config_get_prints_one_value_and_refuses_an_unknown_key</code>, <code>test_a_value_the_key_cannot_take_is_said_and_skipped</code>, <code>test_a_file_that_is_not_json_changes_nothing</code>, <code>test_config_set_writes_one_value_and_keeps_the_rest</code>, <code>test_config_set_refuses_what_the_key_cannot_take</code>, <code>test_config_set_leaves_a_file_it_cannot_read_alone</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-S">PRD-S</a></td>
+<td>a secret written as plain text in the file; then as a reference to an environment variable, and to a command</td>
+<td>the plain text is named as a problem and never used; a reference gives the secret to the code that needs it, and <code>config show</code> prints the reference, not the value</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_a_secret_is_a_reference_never_text</code>, <code>test_the_dashboard_password_can_be_a_reference_in_the_file</code>, <code>test_config_show_lists_every_value_and_its_source</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a></td>
+<td>a catalog project&#x27;s own file that names a cloud model; a settings file that names a public tracker repository; a catalog project&#x27;s own file that names a tracker</td>
+<td>the project&#x27;s file cannot switch a cloud model on, set its address or key, or change the profile; a public repository named in a settings file gets nothing, as <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a> asks; the project&#x27;s tracker is used for that project only; the user&#x27;s file is asked after a project&#x27;s own <code>tracker:</code> line and before the global <code>tracker:</code> line and the <code>tracker_repo</code> option</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a> <code>test_a_projects_file_cannot_decide_where_data_goes</code>; <a href="../../../../../tests/python/test_tracker.py"><code>tests/python/test_tracker.py</code></a>: <code>test_the_users_settings_file_is_asked_before_the_older_places</code>, <code>test_a_repository_in_the_settings_file_must_be_private_too</code>, <code>test_a_catalog_projects_own_settings_file_decides_for_that_project</code>, <code>test_with_no_settings_file_nothing_changed</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-T">PRD-T</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
+<td><code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model; then the polish loop runs with a settings file</td>
+<td>with <code>off</code> the model client asks no model, neither Haiku nor the cloud model, and nothing is queued; the cloud model, its address and its key come from the file; <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks the settings file before the <code>cloud_llm</code> option</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_asks_no_model_at_all</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_the_polish_loop_asks_walter_worker_json_first</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-U">PRD-U</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-C">PRD-C</a></td>
+<td>messages that hold a key, sent through the model client; then a whole session-end memory capture</td>
+<td>the text that reaches the model holds no key; the caller&#x27;s own messages are not changed; the capture sends no secret</td>
+<td><a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>: <code>test_the_client_takes_secrets_out_of_what_it_sends</code>, <code>test_the_callers_messages_are_not_changed</code>, <code>test_session_end_capture_sends_no_secret</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a></td>
+<td>the opencode and cursor script on a machine with profile <code>work</code>, then <code>personal</code>; then run with <code>--personal</code>; then on a machine that has the links from before and no profile</td>
+<td>the personal skills are linked only with profile <code>personal</code>; <code>--personal</code> is kept as the profile; the machine with old links is recorded as personal once</td>
+<td><a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a>: <code>test_personal_skills_follow_the_profile</code>, <code>test_personal_on_the_command_line_is_kept_as_the_profile</code>, <code>test_links_from_before_the_profile_make_the_machine_personal_once</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a></td>
+<td>the edit gate switched off for the machine; for one catalog project; kept on by a project on a machine that has it off; folders in the skip list, also with the gate said to be on; the file of a repository outside the catalog; a scope in the file and another in <code>coworker.yaml</code>; a file that cannot be read</td>
+<td>an edit without a feature is let through exactly where the gate is off; the file outside the catalog is not asked; the scope in the settings file wins; an unreadable file changes nothing</td>
+<td><a href="../../../../../tests/python/test_feature_gate.py"><code>tests/python/test_feature_gate.py</code></a>: <code>test_the_gate_can_be_switched_off_for_the_machine</code>, <code>test_a_catalog_project_can_switch_the_gate_off_for_itself</code>, <code>test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off</code>, <code>test_folders_named_in_the_skip_list_need_no_feature</code>, <code>test_the_skip_list_counts_when_the_gate_is_said_to_be_on</code>, <code>test_the_file_of_a_repo_outside_the_catalog_is_not_asked</code>, <code>test_the_scope_in_the_settings_file_wins_over_coworker_yaml</code>, <code>test_a_settings_file_that_cannot_be_read_changes_nothing</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-X">PRD-X</a></td>
+<td>a list in <code>skills.auto_apply</code>; no list and an empty one; a session outside the catalog; a catalog project with a list of its own; <code>memory.feature_notes</code> in the file</td>
+<td>the skills are named to the model before the notes it is given; with no list nothing is said of skills; outside the catalog the user&#x27;s list is all the model is told; the project&#x27;s list is used in place of the user&#x27;s; the setting turns the notes off and on, in the hook and in <code>coworker memory feature-notes</code> alike</td>
+<td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>: &quot;the skills the user keeps on are named to the model, before the picked notes&quot;, &quot;with no list, or an empty one, nothing is said of skills&quot;, &quot;outside the catalog the user&#x27;s own list is all the model is told&quot;, &quot;a catalog project&#x27;s own list comes before the user&#x27;s&quot;, &quot;the setting memory.feature_notes turns the picked notes off, and on over the file named off&quot;; <a href="../../../../../tests/python/test_inject.py"><code>tests/python/test_inject.py</code></a> <code>test_the_setting_is_asked_before_the_file_named_off</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Y">PRD-Y</a></td>
+<td>a rules file that says a skill needs two others; the skill is called before, between and after them; a refused call; a skill the user typed; another session; a skill with no rule; rules as JSON and under <code>rules:</code>; no usable rules</td>
+<td>the skill is refused until both have run, and a refused call does not count as a run; a typed skill counts; another session starts with nothing; a skill with no rule runs; both file forms are read; without usable rules nothing is refused</td>
+<td><a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>: <code>test_a_skill_is_refused_until_what_it_needs_has_run</code>, <code>test_a_refused_call_does_not_count_as_a_run</code>, <code>test_a_skill_the_user_typed_counts</code>, <code>test_another_session_starts_with_nothing</code>, <code>test_a_skill_with_no_rule_runs</code>, <code>test_the_rules_may_be_json_or_sit_under_rules</code>, <code>test_without_usable_rules_nothing_is_refused</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
+<td>no <code>coworker</code> built, and another <code>coworker</code> on the <code>PATH</code>; a session that was resumed, cleared or compacted; the opencode plugin</td>
+<td>the <code>coworker</code> on the <code>PATH</code> is never called; the session that is not fresh tells the user that <code>coworker</code> is not built; the opencode plugin calls only the built one</td>
+<td><a href="../../../../../tests/hooks/session-start.bats"><code>tests/hooks/session-start.bats</code></a>: &quot;a session that is not fresh says coworker is not built&quot;, &quot;a coworker on the PATH is never called&quot;; <a href="../../../../../tests/hooks/opencode-session-end.bats"><code>tests/hooks/opencode-session-end.bats</code></a> &quot;with no coworker built, does nothing, and never calls one on the PATH&quot;; <a href="../../../../../tests/python/test_plugin_packaging.py"><code>tests/python/test_plugin_packaging.py</code></a> <code>test_the_opencode_plugin_calls_only_the_built_coworker</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a></td>
+<td>the old uninstall script run with <code>--restore-pristine</code>, with and without a manifest; command files of the old install, some claimed by the manifest; <code>CLAUDE_CONFIG_DIR</code> set</td>
+<td>the saved copy is not put over <code>settings.json</code>, and the user is warned; the message names the uninstall script; command files that no manifest claims are listed for the user, and the claimed ones are left to the uninstall script; the files are looked for under <code>CLAUDE_CONFIG_DIR</code></td>
+<td><a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>: &quot;restore-pristine no longer copies the old snapshot over settings.json&quot;, &quot;restore-pristine without a manifest gives the same warning and restores nothing&quot;; <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a>: <code>test_message_names_the_uninstall_script</code>, <code>test_command_files_of_the_old_install_are_left_to_the_user</code>, <code>test_command_files_claimed_by_the_manifest_are_left_to_uninstall</code>, <code>test_command_files_are_looked_for_under_claude_config_dir</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-R">PRD-R</a></td>
+<td>the owner&#x27;s Linux machine after the merge, with the <code>coworker</code> the dashboard runs from</td>
+<td><code>coworker config show</code> lists every setting with a source; <code>coworker config set</code> of a setting in a scratch file writes it, and a plain-text secret is refused</td>
+<td>by hand: run <code>coworker config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>coworker config set hooks.sdd_scope all</code> and <code>coworker config set llm.auth &lt;text&gt;</code></td>
+<td>通过 2026-12-25</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<ol>
+<li>The settings module first: <a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>.</li>
+<li>Then what reads the settings: <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AB">TST-AB</a>, <a class="id-ref" href="#TST-AC">TST-AC</a>, <a class="id-ref" href="#TST-AD">TST-AD</a>, <a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AF">TST-AF</a>.</li>
+<li>Then the hook and the script that need no settings: <a class="id-ref" href="#TST-AG">TST-AG</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>.</li>
+<li>Then the by-hand case on a real machine: <a class="id-ref" href="#TST-AI">TST-AI</a>.</li>
+</ol>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case must pass on Linux, and every automated case also in the macOS jobs of the CI. A privacy case (<a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a>, <a class="id-ref" href="#TST-AB">TST-AB</a>) that fails blocks the release, with no exceptions.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AI">TST-AI</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-R">PRD-R</a></td>
+<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-AI">TST-AI</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-S">PRD-S</a></td>
+<td><a class="id-ref" href="#TST-Y">TST-Y</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-T">PRD-T</a></td>
+<td><a class="id-ref" href="#TST-AA">TST-AA</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-U">PRD-U</a></td>
+<td><a class="id-ref" href="#TST-AB">TST-AB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a></td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-W">PRD-W</a></td>
+<td><a class="id-ref" href="#TST-AD">TST-AD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-X">PRD-X</a></td>
+<td><a class="id-ref" href="#TST-AE">TST-AE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Y">PRD-Y</a></td>
+<td><a class="id-ref" href="#TST-AF">TST-AF</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a></td>
+<td><a class="id-ref" href="#TST-AG">TST-AG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a></td>
+</tr>
+</tbody></table></div>
+<p>The cases also cover requirements of the entry file: <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-C">PRD-C</a> (<a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AB">TST-AB</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a> (<a class="id-ref" href="#TST-AA">TST-AA</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a> (<a class="id-ref" href="#TST-Z">TST-Z</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a> (<a class="id-ref" href="#TST-AG">TST-AG</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a> (<a class="id-ref" href="#TST-AD">TST-AD</a>), <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a> (<a class="id-ref" href="#TST-AC">TST-AC</a>) and <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a> (<a class="id-ref" href="#TST-AH">TST-AH</a>).</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-AI">TST-AI</a> run by hand with the installed <code>coworker</code> after PR #154 was merged: all 29 settings listed with a source; passed</td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>First draft, written after walter-worker PR #144 was merged: <a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-AI">TST-AI</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-test-plan.html"><span class="label">Previous</span>Install and Uninstall — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

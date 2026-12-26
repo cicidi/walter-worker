@@ -11,6 +11,8 @@ last_verified: 2026-12-15
 
 Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md). "A clean machine" means a fresh user account, or a container, with `uv` installed, no `~/.coworker/` and no walter-worker plugin.
 
+TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md).
+
 ## Test Cases
 
 | ID | Covers | Given | Expect | How it runs | 结果 |
@@ -74,7 +76,8 @@ Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pa
 
 | Version | Date | Change |
 |---|---|---|
-| 0.6 | 2026-12-25 | TST-M and TST-T: the short name `ww` (analytics-dashboard TST-FM) |
+| 0.7 | 2026-12-25 | TST-M and TST-T: the short name `ww` (analytics-dashboard TST-FM) |
+| 0.6 | 2026-12-25 | Part on settings and switches added: TST-W to TST-AI |
 | 0.5 | 2026-12-25 | TST-A: imported skills are listed as `mattpocock-skills:` (ARD-W) |
 | 0.4 | 2026-12-16 | TST-O: the automated temp-HOME tests named beside the by-hand run |
 | 0.3 | 2026-12-16 | TST-V added (non-interference with an existing Claude Code, DSGN-L) |

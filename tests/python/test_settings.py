@@ -249,6 +249,16 @@ def test_llm_provider_off_asks_no_model_at_all(home, monkeypatch):
     assert refused.value.retry_later is False  # nothing waits in the queue for a model that is switched off
 
 
+def test_llm_provider_off_stops_the_fallback_model_too(home, monkeypatch):
+    """Off means no model: a cloud model named as the fallback, with its key set, is not asked either."""
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "a-key-that-is-set")
+    write(home / ".coworker/walter-worker.json", {"llm": {"provider": "off", "fallback": "deepseek"}})
+    assert llm.cloud_provider() is None and llm.model_available() is False
+    with pytest.raises(llm.ModelUnavailable) as refused:
+        llm.LLMClient().chat(messages=[{"role": "user", "content": "hello"}])
+    assert "llm.provider is off" in str(refused.value) and refused.value.retry_later is False
+
+
 def test_the_fallback_model_its_address_and_its_key_come_from_the_file(home, monkeypatch):
     monkeypatch.setenv("DEEPSEEK_API_KEY", "the-usual-variable")
     assert llm.cloud_provider() is None  # a key alone turns nothing on

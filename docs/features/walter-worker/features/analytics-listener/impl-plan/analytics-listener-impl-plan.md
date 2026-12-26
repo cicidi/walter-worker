@@ -21,7 +21,7 @@ The feature is not done while any blocking open question is open: QUES-A (secret
 
 ## Execution order
 
-IMPL-A, IMPL-C, and IMPL-E depend on nothing and can proceed in parallel; IMPL-A goes first among the hook work, because every hook writes through it. IMPL-D comes next, because it depends on IMPL-A and IMPL-C: it reads what the hooks wrote into the schema IMPL-C defines. IMPL-C does not use the hook files, so it does not wait for IMPL-A. IMPL-B comes last: it depends on IMPL-A, and its stop hook runs the importer from IMPL-D.
+IMPL-A, IMPL-C, and IMPL-E depend on nothing and can proceed in parallel; IMPL-A goes first among the hook work, because every hook writes through it. IMPL-D comes next, because it depends on IMPL-A and IMPL-C: it reads what the hooks wrote into the schema IMPL-C defines. IMPL-C does not use the hook files, so it does not wait for IMPL-A. IMPL-B comes last: it depends on IMPL-A, and its stop hook runs the importer from IMPL-D. IMPL-F, a later fix of the hook importer, depends on IMPL-D.
 
 ## IMPL-A — Session files
 
@@ -43,7 +43,7 @@ Verify: `tests/python/test_db_migration.py` `test_rename_migrates_column_and_pre
 
 ## IMPL-D — Importers
 
-Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B and the [analytics dashboard](../../analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md), which reads the database.
+Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B, IMPL-F and the [analytics dashboard](../../analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md), which reads the database.
 
 Verify: `tests/python/test_import_data.py` `test_import_session_basic` and `test_import_session_pre_and_post_merge` pass, and `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_run_once_hooks_skips_dot_and_underscore_dirs`, `test_run_daemon_one_iteration`, `test_the_end_of_a_session_catches_up_on_interrupted_turns`, and `test_a_session_in_which_nothing_happened_is_not_stored` pass.
 
@@ -51,7 +51,15 @@ Verify: `tests/python/test_import_data.py` `test_import_session_basic` and `test
 
 Score prompts and write draft traces (DSGN-D). Depends on: nothing. Blocks: nothing.
 
-Verify: no passing positive test exists yet; `tests/python/test_correction_detector.py::test_correction_detected` is marked expected-to-fail, and all four tests in that file run a hook path that does not exist, so the negative tests pass without running the detector (QUES-G).
+Verify: TST-F. `tests/python/test_correction_detector.py` `test_correction_detected` passes, and the negative tests run the detector, since PR #51 (`78f0335`) fixed the hook path the tests ran (QUES-G).
+
+## IMPL-F — Skill calls of hook records
+
+Status: done 2026-12-25 (walter-worker PR #144, commit `99b4fbe`)
+
+The hook importer reads a skill's name from the field Claude Code sends, and counts each skill call once across imports (DSGN-C). Depends on: IMPL-D. Blocks: nothing.
+
+Verify: TST-N passes.
 
 ## Change Log
 
@@ -62,3 +70,5 @@ Verify: no passing positive test exists yet; `tests/python/test_correction_detec
 | 0.3 | 2026-11-24 | Review fixes: one dependency for IMPL-C, IMPL-A's Blocks list corrected, IMPL-E added to the order, blocking questions QUES-I to QUES-K added to Acceptance Criteria, test limits stated (ARD-E) |
 | 0.4 | 2026-11-24 | PRs #22 and #23: counter lock, stop-hook import (IMPL-B now depends on IMPL-D), new tests; QUES-J left the done bar; QUES-P added; commit `634adf1`; Depends on and Blocks labels |
 | 0.5 | 2026-12-14 | IMPL-B and IMPL-D: import at the end of a session |
+| 0.6 | 2026-12-25 | IMPL-F: skill calls of hook records (walter-worker PR #144) |
+| 0.7 | 2026-12-25 | IMPL-E Verify: the detector's tests pass since PR #51 |
