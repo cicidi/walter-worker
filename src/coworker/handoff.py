@@ -24,10 +24,11 @@ import re
 import subprocess
 import sys
 import time
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
+from threading import Thread
 from typing import NamedTuple
 
 from . import flags
@@ -51,6 +52,7 @@ OPEN_WORK = re.compile(r"(?m)^- 没提交[^:：\n]*[:：].*(?:\n(?!- |<!--|## ).
 SHOW_LIMIT = 4800        # characters of handoffs given to a session
 DIGEST_LIMIT = 60_000    # characters of a transcript given to the model
 KILLED_AFTER = 24 * 3600
+UNREACHED = "The tracker could not be reached"
 FAILED = (OSError, RuntimeError, ValueError, KeyError, subprocess.TimeoutExpired)
 FORGET_AFTER = 14 * 24 * 3600
 
@@ -272,7 +274,7 @@ def _keep_out_of_git(path: Path) -> str:
     return str(exclude)
 
 
-def _excluded(file: str) -> str:
+def excluded_text(file: str) -> str:
     return f"The diary {DIARY} must not be committed and git did not ignore it: one line was added to {file}."
 
 
@@ -454,8 +456,11 @@ class Reading:
         return sorted({_key(h): h for h in [*self.diary, *self.tracker]}.values(), key=lambda h: h["at"])
 
 
-def _tracker_handoffs(feature: str, root: str, where: Tracker, budget: float) -> tuple[str, list[dict]] | None:
-    """(the main issue, its handoffs), or None when there is no single main issue. Raises when out of reach."""
+Found = tuple[str, list[dict]] | None  # the main issue and its handoffs; None when there is no single main issue
+
+
+def _tracker_handoffs(feature: str, root: str, where: Tracker, budget: float) -> Found:
+    """What the tracker has. Raises when it is out of reach."""
     if where.kind == "local":
         return str(map_path(feature)), local_handoffs(feature)
     end = time.monotonic() + budget
@@ -463,16 +468,12 @@ def _tracker_handoffs(feature: str, root: str, where: Tracker, budget: float) ->
     return ("#".join(issue), handoffs(*issue, timeout=max(0.5, end - time.monotonic()))) if issue else None
 
 
-def read(feature: str, root: str, where: Tracker, budget: float = 5, fill: bool = True) -> Reading:
-    """Both places as one. With `fill` the diary gets what only the tracker had, and the tracker's copy is saved."""
-    path = diary_path(root)
-    got = Reading(_diary(path, feature), [])
-    cache = _home("handoff", f"{feature}.json")
-    try:
-        found = _tracker_handoffs(feature, root, where, budget)
-    except FAILED:
-        got.missing = "The tracker could not be reached"
+def _merged(feature: str, root: str, found: Found, missing: str = "") -> Reading:
+    """Both places as one. `missing` says why the tracker was not read; the diary, or else its saved copy, stands in."""
+    got = Reading(_diary(diary_path(root), feature), [], missing=missing)
+    if missing:
         if not any(not task_of(h) for h in got.diary):
+            cache = _home("handoff", f"{feature}.json")
             try:
                 saved = json.loads(cache.read_text(encoding="utf-8"))
                 got.issue, got.tracker = saved["issue"], saved["handoffs"]
@@ -486,30 +487,44 @@ def read(feature: str, root: str, where: Tracker, budget: float = 5, fill: bool 
     got.issue, got.tracker = found
     times = {h["body"]: h["at"] for h in got.diary}
     for h in got.tracker:
-        if where.kind == "local" and not h["timed"]:
+        if not h["timed"] and h["url"] == str(map_path(feature)):
             # Written by hand: its file's time moves with every handoff, the diary's copy keeps the first.
             h["at"] = times.get(h["body"], h["at"])
-    if fill:
-        try:
-            if where.kind != "local":
-                cache.parent.mkdir(parents=True, exist_ok=True)
-                cache.write_text(json.dumps({"issue": got.issue, "handoffs": got.tracker}, ensure_ascii=False),
-                                 encoding="utf-8")
-            _note(feature, "sent", sorted(_noted(feature)[0] & {_key(h) for h in got.tracker}))
-            have = {_key(h) for h in got.diary}
-            lacking = [h for h in got.tracker if _key(h) not in have]
-            if path and lacking:
-                got.excluded = _to_diary(path, feature, lacking)
-        except OSError:
-            pass  # a folder that cannot be written to can still be read
+    return got
+
+
+def _fill(feature: str, root: str, got: Reading) -> None:
+    """Give the diary what only the tracker had, and save the tracker's copy."""
+    cache, path = _home("handoff", f"{feature}.json"), diary_path(root)
+    try:
+        if got.issue != str(map_path(feature)):
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps({"issue": got.issue, "handoffs": got.tracker}, ensure_ascii=False),
+                             encoding="utf-8")
+        _note(feature, "sent", sorted(_noted(feature)[0] & {_key(h) for h in got.tracker}))
+        have = {_key(h) for h in got.diary}
+        lacking = [h for h in got.tracker if _key(h) not in have]
+        if path and lacking:
+            got.excluded = _to_diary(path, feature, lacking)
+    except OSError:
+        pass  # a folder that cannot be written to can still be read
+
+
+def _read(feature: str, root: str, where: Tracker, budget: float) -> Reading:
+    try:
+        found = _tracker_handoffs(feature, root, where, budget)
+    except FAILED:
+        return _merged(feature, root, None, UNREACHED)
+    got = _merged(feature, root, found)
+    if not got.missing:
+        _fill(feature, root, got)
     return got
 
 
 def _remark(got: Reading, shown: dict | None) -> str:
     """Which place the shown handoff is from, when the two differ."""
     if got.saved_on:
-        return ("The diary has no handoff about the feature and the tracker could not be reached; "
-                f"this is the copy saved on {got.saved_on}.")
+        return f"The diary has no handoff about the feature. {got.missing}; this is the copy saved on {got.saved_on}."
     if got.missing:
         return f"{got.missing}; this is from the diary."
     if shown is None:
@@ -538,17 +553,46 @@ def _pick(got: Reading, root: str) -> tuple[list[dict], list[dict], list[dict]]:
     return full, newer, [h for h in found if task_of(h) and (not full or h["at"] > full[0]["at"])]
 
 
-def newest(feature: str, root: str, budget: float = 5) -> dict | None:
-    """The handoff `show` gives first, as data for the brief. Changes nothing. None when there is none.
+def newest(places: list[tuple[str, str]], limit: float = 2) -> list[dict | None]:
+    """The handoff `show` gives first, as data for the brief, for each (feature, checkout). Changes nothing.
 
-    `body` is "" when only single tasks have one.
+    None where there is none; `body` is "" when only single tasks have one or none was read. The tracker is
+    asked for all of them at once and has `limit` seconds in all; the diary or the saved copy stands in for
+    what it has not answered by then.
     """
-    if not FEATURE_NAME_RE.match(feature):
-        return None
-    got = read(feature, root, resolve(root), budget, fill=False)
+    answers: dict[int, tuple[Found, str]] = {}
+    shared: dict[tuple[str, Tracker], Future] = {}  # several checkouts can work on one feature: it is asked for once
+
+    def ask(n: int, feature: str, root: str) -> None:
+        where, mine = resolve(root), Future()
+        one = shared.setdefault((feature, where), mine)
+        if one is mine:
+            try:
+                one.set_result(_tracker_handoffs(feature, root, where, limit))
+            except Exception as exc:  # it must reach those that wait for it
+                one.set_exception(exc)
+        try:
+            found = one.result()
+            answers[n] = found and (found[0], [dict(h) for h in found[1]]), ""
+        except FAILED:
+            answers[n] = None, UNREACHED
+
+    # Daemons, not a pool: a pool's threads are waited for when the program ends.
+    asked = {n: Thread(target=ask, args=(n, *place), daemon=True) for n, place in enumerate(places)
+             if FEATURE_NAME_RE.match(place[0])}
+    end = time.monotonic() + limit
+    for one in asked.values():
+        one.start()
+    for one in asked.values():
+        one.join(max(0, end - time.monotonic()))
+    return [_as_data(_merged(*place, *answers.get(n, (None, "The tracker did not answer in time"))), place[1])
+            if n in asked else None for n, place in enumerate(places)]
+
+
+def _as_data(got: Reading, root: str) -> dict | None:
     full, _, tasks = _pick(got, root)
     if not full and not tasks:
-        return None
+        return {"at": "", "body": "", "url": "", "remark": f"No handoff was read. {got.missing}.", "tasks": []} if got.missing else None
     first = full[0] if full else {"at": "", "body": "", "url": ""}
     return {"at": first["at"], "body": first["body"], "url": first["url"], "remark": _remark(got, full[0] if full else None),
             "tasks": [{"task": task_of(h), "at": h["at"], "url": h["url"]} for h in tasks]}
@@ -573,11 +617,11 @@ def show(feature: str, root: str, session: str = "", budget: float = 5, task: st
 def _last(feature: str, root: str, session: str, budget: float, task: str) -> str:
     end = time.monotonic() + budget
     where = resolve(root)
-    got = read(feature, root, where, budget)
+    got = _read(feature, root, where, budget)
     found = got.all()
     if got.missing and not found and not got.saved_on:
-        if "reached" in got.missing:
-            return f"The tracker could not be reached, so the handoff of {feature} was not read. Tell the user."
+        if got.missing == UNREACHED:
+            return f"{UNREACHED}, so the handoff of {feature} was not read. Tell the user."
         return (f"{got.missing}, so there is no handoff: where "
                 "the work stands has to come from the documents, git and the notes of earlier sessions. "
                 "Say so to the user. The first handoff opens the issue when there is none.")
@@ -598,12 +642,12 @@ def _last(feature: str, root: str, session: str, budget: float, task: str) -> st
     if remark:
         lines.append(remark)
     if got.excluded:
-        lines.append(_excluded(got.excluded))
+        lines.append(excluded_text(got.excluded))
     if full and where.kind == "github" and not got.missing:
         ended = closed_since(full[0], timeout=max(0.5, end - time.monotonic()))
         if ended:
             lines.append("It is OUT OF DATE: merged or closed since it was written: " + ", ".join(ended) +
-                         ". Check the real state and write a new one with spec-ticket handoff before other work.")
+                         ". Check the real state and write a new one with `coworker handoff write` before other work.")
     own = [h for h in found if task and task_of(h) == task.upper()][-1:]
     full, tasks = full + own, [h for h in tasks if h not in own]
     for h in full:
@@ -779,7 +823,7 @@ def _auto_one(feature: str, rows: list[dict], session: str, transcript: str, llm
         return "nothing was said, nothing written"
     w = _store(feature, root, text, where)
     if w.excluded:
-        print(_excluded(w.excluded), file=sys.stderr)  # the hook keeps it in logs/handoff.log
+        print(excluded_text(w.excluded), file=sys.stderr)  # the hook keeps it in logs/handoff.log
     kept = f"written to {w.diary} only" if w.diary else "nothing written"
     if not w.tracker:
         if w.retry:

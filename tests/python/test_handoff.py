@@ -4,11 +4,14 @@ import os
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
+from threading import Event
 from types import SimpleNamespace
 
 import pytest
+from click.testing import CliRunner
 
 from coworker import handoff, tracker
+from coworker.cli import main
 from coworker.redact import GONE, redact
 
 T0 = 1_780_000_000  # 2026-05-28T20:26:40Z
@@ -92,7 +95,8 @@ def test_a_handoff_is_out_of_date_only_when_its_open_pr_ended_after_it(box):
     box.prs[url] = {"mergedAt": stamp(T0 + 60), "closedAt": stamp(T0 + 60)}
     assert "OUT OF DATE" not in handoff.show("pay", str(box.root)), "a pull request named elsewhere does not count"
     box.comments = [comment(T0, body=f"- 没提交、没推送或没合并的改动: {url}\n- 下一步: x")]
-    assert f"merged or closed since it was written: {url}" in handoff.show("pay", str(box.root))
+    text = handoff.show("pay", str(box.root))
+    assert f"merged or closed since it was written: {url}" in text and "with `coworker handoff write`" in text
     box.prs[url] = {"mergedAt": stamp(T0 - 60), "closedAt": stamp(T0 - 60)}
     assert "OUT OF DATE" not in handoff.show("pay", str(box.root))
 
@@ -629,9 +633,90 @@ def test_a_handoff_about_one_task_is_listed_and_not_shown_in_its_place(box):
 
 def test_newest_gives_the_brief_the_same_one_and_changes_nothing(box):
     box.comments = [comment(T0, body="- on tracker"), comment(T0 + 60, title=" — IMPL-K", body="- of task k")]
-    found = handoff.newest("pay", str(box.root))
+    found, nothing = handoff.newest([("pay", str(box.root)), ("", str(box.root))])
+    assert nothing is None
     assert found["at"] == stamp(T0) and "- on tracker" in found["body"] and "The diary has no handoff" in found["remark"]
     assert [t["task"] for t in found["tasks"]] == ["IMPL-K"]
     assert not box.diary.exists() and not (box.home / ".coworker/handoff").exists()
     box.comments = []
-    assert handoff.newest("pay", str(box.root)) is None
+    assert handoff.newest([("pay", str(box.root))]) == [None]
+    box.offline = True
+    found, = handoff.newest([("pay", str(box.root))])
+    assert found["body"] == "" and found["remark"] == "No handoff was read. The tracker could not be reached."
+
+
+def test_newest_asks_for_all_at_once_and_waits_no_longer_than_the_limit(box, monkeypatch):
+    in_diary(box, T0, "- in diary")
+    box.comments = [comment(T0 + 60, body="- on tracker")]
+    real, free = handoff.handoffs, Event()
+    calls = []
+    monkeypatch.setattr(handoff, "handoffs", lambda *a, **k: calls.append(a) or free.wait(9) and real(*a, **k))
+    other = box.home / "other"
+    other.mkdir()
+    (other / "CLAUDE.local.md").write_text("tracker: local\n")
+    tracker.append_handoff("login", entry("- local") + f"\n<!-- written:{stamp(T0)} feature:login -->")
+    began = handoff.time.monotonic()
+    found = handoff.newest([("pay", str(box.root))] * 9 + [("login", str(other))], limit=0.4)
+    assert handoff.time.monotonic() - began < 2, "one limit for all, not one for each"
+    free.set()
+    assert all("- in diary" in f["body"] and "did not answer in time; this is from the diary" in f["remark"] for f in found[:9])
+    assert "- local" in found[9]["body"]
+    assert len(calls) == 1, "nine checkouts of one feature ask once"
+    box.diary.unlink()
+    monkeypatch.setattr(handoff, "handoffs", real)
+    handoff.show("pay", str(box.root))
+    box.diary.unlink()
+    free.clear()
+    monkeypatch.setattr(handoff, "handoffs", lambda *a, **k: free.wait(9) and real(*a, **k))
+    found, = handoff.newest([("pay", str(box.root))], limit=0.1)
+    free.set()
+    assert "- on tracker" in found["body"] and "did not answer in time; this is the copy saved on" in found["remark"]
+
+
+# ── the command ─────────────────────────────────────────────────────────────
+
+
+def command(box, *args, text=None):
+    return CliRunner().invoke(main, ["handoff", *args, "-p", str(box.root)], input=text,
+                              env={"CLAUDE_CODE_SESSION_ID": "s-env"})
+
+
+def test_the_command_writes_from_stdin_or_a_file_and_says_where(box, tmp_path):
+    out = command(box, "write", "pay", text=entry("- piped", session=""))
+    assert out.exit_code == 0, out.output
+    assert out.output == f"In the diary: {box.diary}\nOn the tracker: posted\n"
+    assert "<!-- session:s-env -->" in box.posted[0][2], "the session it runs in"
+    file = tmp_path / "text.md"
+    file.write_text(entry("- 从文件", session=""))
+    assert command(box, "write", "pay", "--file", str(file), "--session", "s7").exit_code == 0
+    assert "- 从文件" in box.posted[1][2] and "<!-- session:s7 -->" in box.posted[1][2]
+    out = command(box, "write", "pay", text="no heading")
+    assert out.exit_code == 1 and "## Handoff — <date>" in out.output and len(box.posted) == 2
+
+
+def test_the_command_says_what_the_tracker_has_not_and_what_it_did_to_git(box):
+    (box.root / ".gitignore").unlink()
+    box.offline = True
+    out = command(box, "write", "pay", text=entry("- first"))
+    assert out.exit_code == 0 and "NOT on the tracker" in out.output and "no network" in out.output
+    assert "next `coworker handoff write`" in out.output and ".git/info/exclude" in out.output
+    box.offline, box.visibility = False, "PUBLIC"
+    out = command(box, "write", "pay", text=entry("- second", session="s2"))
+    assert out.exit_code == 0 and "NOT on the tracker: me/tracker is not private" in out.output
+    box.visibility, box.refuse = "PRIVATE", "- second"
+    out = command(box, "write", "pay", text=entry("- third", session="s3"))
+    assert out.exit_code == 0 and "On the tracker: posted" in out.output and "an earlier handoff was not sent" in out.output
+
+
+def test_the_command_fails_when_the_text_is_kept_nowhere(box):
+    box.offline = True
+    (box.root / "docs").write_text("a file where the folder should be")
+    out = command(box, "write", "pay", text=entry())
+    assert out.exit_code == 1 and "Not in a diary" in out.output and "NOT on the tracker" in out.output
+    assert "later" not in out.output and "next `coworker" not in out.output
+
+
+def test_the_command_shows_a_task(box):
+    box.comments = [comment(T0, body="- of the feature"), comment(T0 + 1, title=" — IMPL-K", body="- of task k")]
+    assert "- of task k" not in command(box, "show", "pay").output
+    assert "- of task k" in command(box, "show", "pay", "--task", "impl-k").output
