@@ -55,7 +55,7 @@
 <p>The read-only summary and the catalog commands (<a class="id-ref" href="../design/core-cli-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/core-cli-design.html#DSGN-E">DSGN-E</a>). Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-J">IMPL-J</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestStatus::test_status</code>, <code>test_project_add_duplicate</code>, and <code>test_project_sync</code> pass.</p>
 <h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — <code>skill</code> and the review queue</h3>
-<p>Listing, scaffolding, and the approve and reject flow with its safety check (<a class="id-ref" href="../design/core-cli-design.html#DSGN-F">DSGN-F</a>). Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: nothing.</p>
+<p>Listing, scaffolding, and the approve and reject flow with its safety check (<a class="id-ref" href="../design/core-cli-design.html#DSGN-F">DSGN-F</a>). Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-K">IMPL-K</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_skill_new_duplicate</code> passes, and <a href="../../../../../../../tests/python/test_pending.py"><code>tests/python/test_pending.py</code></a> <code>test_approve</code>, <code>test_reject</code>, and <code>test_promote_writes_to_both</code> pass.</p>
 <h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — <code>upgrade</code></h3>
 <p>The section merge (three-way against the merge base, <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-H">ARD-H</a>), plan, dry run, confirmation, backup, and protected-span check (<a class="id-ref" href="../design/core-cli-design.html#DSGN-G">DSGN-G</a>). Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks: nothing.</p>
@@ -71,6 +71,16 @@
 <p>The owners, on-call and deploy fields of a catalog entry, and the <code>project edit</code> options that set them and take them away (<a class="id-ref" href="../design/core-cli-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-E">IMPL-E</a>. Blocks: nothing.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-T">TST-T</a> pass.</p>
+<h3 id="IMPL-K"><a id="impl-k"></a><a class="id-ref" href="#IMPL-K">IMPL-K</a> — Importing skills</h3>
+<p>Status: done 2026-12-25 (commits <code>690bc4d</code>, <code>05b378d</code>)</p>
+<p><code>skill_import.py</code> and the command <code>skill import</code> (<a class="id-ref" href="../design/core-cli-design.html#DSGN-F">DSGN-F</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>. Blocks: nothing.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-U">TST-U</a> passes.</p>
+<h3 id="IMPL-L"><a id="impl-l"></a><a class="id-ref" href="#IMPL-L">IMPL-L</a> — The status line</h3>
+<p>Status: done 2026-12-25 (commits <code>686df31</code>, <code>05b378d</code>)</p>
+<p><code>draw_status.py</code>, and <code>on</code>, <code>off</code> and <code>draw</code> of <code>coworker statusline</code> (<a class="id-ref" href="../design/core-cli-design.html#DSGN-J">DSGN-J</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/core-cli-test-plan.html#TST-V">TST-V</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -101,6 +111,11 @@
 <td>0.6</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-J">IMPL-J</a>: owners, on-call and deploy facts (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-K">IMPL-K</a>: importing skills; <a class="id-ref" href="#IMPL-L">IMPL-L</a>: the status line</td>
 </tr>
 </tbody></table></div>
       </div>

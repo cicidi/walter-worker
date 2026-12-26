@@ -73,8 +73,8 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> passes.</p>
 <h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Writers of the own marker</h3>
-<p>Status: todo</p>
-<p><code>coworker feature activate</code> writes <code>WW-FEATURE</code>, and old blocks that are walter-worker&#x27;s are rewritten once. It waits for <a class="id-ref" href="../design/feature-system-design.html#QUES-L">QUES-L</a> and for a release that has <a class="id-ref" href="#IMPL-H">IMPL-H</a> on every machine (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-I">ARD-I</a>).</p>
+<p>Status: done 2026-12-25 (commits <code>772b102</code>, <code>05b378d</code>)</p>
+<p><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. An older block that is walter-worker&#x27;s is replaced at the next activation in that checkout; until then it is read as before (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> passes.</p>
@@ -129,6 +129,11 @@
 <td>0.8</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-J">IMPL-J</a> (done): the context of each project in scope (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-I">IMPL-I</a> done (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -110,6 +110,9 @@ its key in the environment Claude Code starts in (`DEEPSEEK_API_KEY` or
 `~/.coworker/llm-queue/` and runs again at a later session end
 (`coworker llm-queue retry`).
 
+`coworker config set llm.provider off` forbids every cloud model through an API, whatever
+`llm.fallback` says. Claude itself is still asked.
+
 Memory needs no server. To run the Qdrant server instead: `coworker memory qdrant-steps`.
 
 ## Usage
@@ -144,6 +147,12 @@ ww search <words>   # Find an earlier session by words said in it; prints the co
 To keep the dashboard running, run `coworker service install` once. It starts the dashboard at
 login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
 runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
+
+`coworker statusline on` shows a status line under the prompt of Claude Code: project, feature,
+model, context, cost, branch. One of your own is kept unless you add `--replace`; `off` takes it away.
+
+`coworker skill import <folder>` copies the skills of a folder on this machine into Claude Code,
+called as `/coworker:<skill>`. Without a folder it looks for a `skill-factory` checkout.
 
 General-purpose dev skills (`/auto-tdd`, `/bug`, `/wayfinder`, `/research`, …) come from **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 

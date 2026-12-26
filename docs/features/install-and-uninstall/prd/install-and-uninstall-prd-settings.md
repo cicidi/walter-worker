@@ -32,7 +32,7 @@ Fourth, some hooks could only be on. A hook is a script that Claude Code runs at
 | Goal | How we know it is met |
 |---|---|
 | One place for every setting | `coworker config show` lists every setting, its value and where the value came from |
-| Model calls can be switched off, and known forms of secrets are removed first | By default walter-worker asks Claude Haiku at the end of a session. With `llm.provider` set to `off` its model client asks no model; with it on, a key of a known form in a session's text is not in what the client sends |
+| Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first | By default walter-worker asks Claude Haiku at the end of a session. With `llm.provider` set to `off` its model client asks no other model, whatever else is set; always, a key of a known form in a session's text is not in what the client sends |
 | The same install on a work and a personal machine | The personal skills are linked only where the profile is `personal` |
 | Hooks the user can steer | The edit gate can be off for a machine, a project or a folder; a hook that cannot work says so |
 
@@ -53,8 +53,8 @@ Fourth, some hooks could only be on. A hook is a script that Claude Code runs at
 | PRD-Q | P0-3 | Every setting of walter-worker can be written in one file on the machine, `~/.coworker/walter-worker.json`. A project of the catalog, the list of projects that `coworker project` keeps, may set some of them for itself in a file of its own. A setting that the file does not name keeps its default or the value of its older place. |
 | PRD-R | P0-3 | `coworker config show` lists every setting, the value in effect, and where that value came from. A value in a file that is not used is named, with the reason. |
 | PRD-S | P0-3 | A secret is never written as text in a settings file. The file names an environment variable or a command that gives the secret, and no command prints the secret. |
-| PRD-T | P0-1 | One setting stops every call that walter-worker's model client makes, to Claude Haiku and to the cloud model alike. Memory capture, session summaries, handoff text and knowledge cards are then not made, and nothing waits to be made later. Two commands that start a whole Claude Code agent themselves, the auto-worker and `coworker memory validate`, are outside this switch (design QUES-F). |
-| PRD-U | P0-1 | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the two commands named in PRD-T, are not covered. |
+| PRD-T | P0-1 | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `coworker memory validate` still run (design QUES-F). |
+| PRD-U | P0-1 | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `coworker memory validate`, are not covered. |
 | PRD-V | P0-2 | The opencode and cursor script links the owner's personal skills only on a machine whose profile is `personal`. The profile is `work` unless the user sets it. |
 | PRD-W | P1-8 | The user can switch the edit gate off for the whole machine, for one catalog project, or for named folders. |
 | PRD-X | P2-1 | The user can list skills that are on in every session. Each new session is told to load them. |
@@ -86,3 +86,4 @@ The second column names the item of the owner's list, as the comments in the cod
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | First draft, written after walter-worker PR #144 was merged: PRD-Q to PRD-AA |
+| 0.2 | 2026-12-25 | PRD-T: `off` stops cloud models only, by the owner's decision (QUES-F) |

@@ -80,8 +80,8 @@
 <td id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-T">PRD-T</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a></td>
 <td><code>llm.provider</code> is <code>off</code>; then <code>off</code> with a cloud model in <code>llm.fallback</code> whose key is set; then <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name a cloud model; then the polish loop runs with a settings file</td>
-<td>with <code>off</code> the model client asks no model, neither Haiku nor the cloud model, and nothing is queued; the cloud model, its address and its key come from the file; <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks the settings file before the <code>cloud_llm</code> option</td>
-<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_asks_no_model_at_all</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_the_polish_loop_asks_walter_worker_json_first</code></td>
+<td>with <code>off</code> the model client asks Haiku and never the cloud model, also where there is no <code>claude</code> command; the cloud model, its address and its key come from the file; <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks the settings file before the <code>cloud_llm</code> option</td>
+<td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_llm_provider_off_still_asks_claude</code>, <code>test_llm_provider_off_stops_the_fallback_model_too</code>, <code>test_the_fallback_model_its_address_and_its_key_come_from_the_file</code>; <a href="../../../../../tests/python/test_cloud_switch.py"><code>tests/python/test_cloud_switch.py</code></a> <code>test_the_polish_loop_asks_walter_worker_json_first</code></td>
 <td>通过 2026-12-25</td>
 </tr>
 <tr>
@@ -224,6 +224,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First draft, written after walter-worker PR #144 was merged: <a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-AI">TST-AI</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-AA">TST-AA</a>: <code>off</code> still asks Haiku; run again</td>
 </tr>
 </tbody></table></div>
       </div>
