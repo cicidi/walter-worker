@@ -148,7 +148,7 @@
 <h3 id="DSGN-EC"><a id="dsgn-ec"></a><a class="id-ref" href="#DSGN-EC">DSGN-EC</a> — The Live page</h3>
 <p>The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web&#x27;s card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec&#x27;s progress and the whole status line. <code>d</code> opens the documents of its feature and checkout, and <code>o</code> its prompts and timeline.</p>
 <p>A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of <a href="../features/live-sessions/design/live-sessions-design-answers.html">live answers</a>, DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.</p>
-<p>A permission prompt shows its whole command, as the web&#x27;s card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The tech lead&#x27;s card stands first in its project.</p>
+<p>A permission prompt shows its whole command, as the web&#x27;s card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The card of a session that runs in the project&#x27;s folder of checkouts stands first in its project.</p>
 <p>A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.</p>
 <p>A question can change while someone types. The text then does not go into the line of the new question, where Enter would send it. A window says that the session has moved on, shows the text, and takes the keys, so that the letters typed next do not run as commands. In the next line of that session the up arrow takes the text back. The title of the terminal window says how many sessions wait. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a>.</p>
 <h3 id="DSGN-ED"><a id="dsgn-ed"></a><a class="id-ref" href="#DSGN-ED">DSGN-ED</a> — Text from a session cannot steer the terminal</h3>
@@ -254,6 +254,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-EC">DSGN-EC</a>: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-EC">DSGN-EC</a>: no tech lead any more (walter-worker-swarm ARD-AF)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -41,7 +41,7 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-GW** | PRD-EJ | The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, also with Chinese names; one that cannot be drawn shows its source | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GX** | PRD-EK | From four pages, at two sizes, the left arrow leads to the list and the right arrow into the page pointed at; in a text both move the cursor | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GY** | PRD-EF | A page that is left while its data arrives, while a view is drawn, or while a card is made does not end the program; an error on a page that is shown is still raised | `tests/tui/test_tui.py` | pass 2026-12-26 |
-| **TST-GZ** | PRD-EE, PRD-EF | A permission prompt shows its whole command; a flagged one has no answers and says why; one that follows another question takes no answer for a moment; a tech lead stands first in its project | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GZ** | PRD-EE, PRD-EF | A permission prompt shows its whole command; a flagged one has no answers and says why; one that follows another question takes no answer for a moment; a session that runs in the folder of checkouts stands first in its project | `tests/tui/test_tui.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
