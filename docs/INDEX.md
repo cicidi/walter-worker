@@ -1,20 +1,22 @@
 # Docs Index
 
-walter-worker is one feature with sub-features. Which one a change belongs to is in the [design, DSGN-D](features/walter-worker/design/walter-worker-design.md#dsgn-d--which-feature-a-change-belongs-to). Older documents were deleted on 2026-12-26 and are in git at `07fe388`.
+The specifications of walter-worker, in the order of a book: from installing to using, from the pages the user sees to what works behind them. There are two levels ([DSGN-K](features/walter-worker/design/walter-worker-design.md#dsgn-k)). Which feature a change belongs to is in [DSGN-D](features/walter-worker/design/walter-worker-design.md#dsgn-d). Older documents were deleted on 2026-12-26 and are in git at `07fe388`.
 
-## Walter Worker
+## 0. Overview: walter-worker
+
+Covers the overview, the shared rules, the glossary, developer tooling.
 
 - [walter-worker — PRD](features/walter-worker/prd/walter-worker-prd.md)
-- [walter-worker — Design](features/walter-worker/design/walter-worker-design.md)
-- [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)
-- [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
-- [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
-- [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
-- [walter-worker — Implementation Plan, part 02 (developer tooling)](features/walter-worker/impl-plan/walter-worker-impl-plan-02-dev-tooling.md)
 - [walter-worker — PRD: developer tooling](features/walter-worker/prd/walter-worker-prd-dev-tooling.md)
+- [walter-worker — Design](features/walter-worker/design/walter-worker-design.md)
+- [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
+- [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)
+- [walter-worker — Implementation Plan, part 02 (developer tooling)](features/walter-worker/impl-plan/walter-worker-impl-plan-02-dev-tooling.md)
+- [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
 - [walter-worker — Test Plan: developer tooling](features/walter-worker/test-plan/walter-worker-test-plan-dev-tooling.md)
+- [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
 
-### Install: install-and-uninstall
+## 1. Install: install-and-uninstall
 
 Covers install, update, uninstall, services, health check.
 
@@ -31,7 +33,7 @@ Covers install, update, uninstall, services, health check.
 - [Install and Uninstall — Test Plan: settings and switches](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md)
 - [Install and Uninstall — Decision History](features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
 
-### Configuration: core-cli
+## 2. Configure: core-cli
 
 Covers configuration commands, settings file, project catalog, skill import, status line.
 
@@ -49,9 +51,9 @@ Covers configuration commands, settings file, project catalog, skill import, sta
 - [Core CLI — Test Plan: the shipped skills](features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/core-cli/decision-history/core-cli-decision-history.md)
 
-### Work: feature-system
+## 3. Daily work: feature-system
 
-Covers features, edit gate, handoff, what a session is told.
+Covers features, edit gate, handoff, what a session is told, standing rules.
 
 - [Feature System — PRD](features/feature-system/prd/feature-system-prd.md)
 - [Feature System — PRD: the standing rules](features/feature-system/prd/feature-system-prd-standing-rules.md)
@@ -63,17 +65,65 @@ Covers features, edit gate, handoff, what a session is told.
 - [Feature System — Test Plan: the standing rules](features/feature-system/test-plan/feature-system-test-plan-standing-rules.md)
 - [Feature System — Decision History](features/feature-system/decision-history/feature-system-decision-history.md)
 
-### Work: walter-worker-swarm
+## 4. The web pages: analytics-dashboard
 
-Covers tech lead, teams of sessions.
+Covers the site, its pages and its interface.
 
-- [walter-worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
-- [walter-worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
-- [walter-worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
-- [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
-- [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
+- [Analytics Dashboard — PRD](features/analytics-dashboard/prd/analytics-dashboard-prd.md)
+- [Analytics Dashboard — Design](features/analytics-dashboard/design/analytics-dashboard-design.md)
+- [Analytics Dashboard — Implementation Plan](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md)
+- [Analytics Dashboard — Test Plan](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan.md)
+- [Analytics Dashboard — Decision History](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history.md)
 
-### Records: analytics-listener
+### 4.1 live-sessions
+
+Covers the sessions that run now, their cards, answers from the page.
+
+- [Live Sessions — PRD](features/analytics-dashboard/features/live-sessions/prd/live-sessions-prd.md)
+- [Live Sessions — PRD: answer a waiting session from the page](features/analytics-dashboard/features/live-sessions/prd/live-sessions-prd-answers.md)
+- [Live Sessions — Design](features/analytics-dashboard/features/live-sessions/design/live-sessions-design.md)
+- [Live Sessions — Design: answer a waiting session from the page](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-answers.md)
+- [Live Sessions — Design: the board and spec progress](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md)
+- [Live Sessions — Design: the card](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-cards.md)
+- [Live Sessions — Implementation Plan](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan.md)
+- [Live Sessions — Implementation Plan, part 02 (cards)](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan-02-cards.md)
+- [Live Sessions — Implementation Plan, part 03 (answers)](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan-03-answers.md)
+- [Live Sessions — Test Plan](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan.md)
+- [Live Sessions — Test Plan: answers](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan-answers.md)
+- [Live Sessions — Test Plan: cards](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan-cards.md)
+- [Live Sessions — Decision History](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history.md)
+- [Live Sessions — Decision History, part 02 (cards)](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history-02-cards.md)
+- [Live Sessions — Decision History, part 03 (answers)](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history-03-answers.md)
+
+### 4.2 session-history
+
+Covers past sessions, their summaries, how to resume and find them.
+
+- [Session History — PRD](features/analytics-dashboard/features/session-history/prd/session-history-prd.md)
+- [Session History — PRD: search the text of recorded sessions](features/analytics-dashboard/features/session-history/prd/session-history-prd-search.md)
+- [Session History — Design](features/analytics-dashboard/features/session-history/design/session-history-design.md)
+- [Session History — Design: an opened session](features/analytics-dashboard/features/session-history/design/session-history-design-page.md)
+- [Session History — Design: search the text of recorded sessions](features/analytics-dashboard/features/session-history/design/session-history-design-search.md)
+- [Session History — Implementation Plan](features/analytics-dashboard/features/session-history/impl-plan/session-history-impl-plan.md)
+- [Session History — Implementation Plan, part 02 (search)](features/analytics-dashboard/features/session-history/impl-plan/session-history-impl-plan-02-search.md)
+- [Session History — Test Plan](features/analytics-dashboard/features/session-history/test-plan/session-history-test-plan.md)
+- [Session History — Test Plan: search](features/analytics-dashboard/features/session-history/test-plan/session-history-test-plan-search.md)
+- [Session History — Decision History](features/analytics-dashboard/features/session-history/decision-history/session-history-decision-history.md)
+- [Session History — Decision History, part 02 (search)](features/analytics-dashboard/features/session-history/decision-history/session-history-decision-history-02-search.md)
+
+### 4.3 usage-graphs
+
+Covers usage by period, tools and skills, graphs.
+
+- [Usage Graphs — PRD](features/analytics-dashboard/features/usage-graphs/prd/usage-graphs-prd.md)
+- [Usage Graphs — Design](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design.md)
+- [Usage Graphs — Design: usage by period, and two graphs](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design-graphs.md)
+- [Usage Graphs — Design: the pages](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design-pages.md)
+- [Usage Graphs — Implementation Plan](features/analytics-dashboard/features/usage-graphs/impl-plan/usage-graphs-impl-plan.md)
+- [Usage Graphs — Test Plan](features/analytics-dashboard/features/usage-graphs/test-plan/usage-graphs-test-plan.md)
+- [Usage Graphs — Decision History](features/analytics-dashboard/features/usage-graphs/decision-history/usage-graphs-decision-history.md)
+
+## 5. Recording: analytics-listener
 
 Covers recording and importing sessions.
 
@@ -83,43 +133,7 @@ Covers recording and importing sessions.
 - [Analytics Listener — Test Plan](features/analytics-listener/test-plan/analytics-listener-test-plan.md)
 - [Analytics Listener — Decision History](features/analytics-listener/decision-history/analytics-listener-decision-history.md)
 
-### Records: analytics-dashboard
-
-Covers the web pages, session search.
-
-- [Analytics Dashboard — PRD](features/analytics-dashboard/prd/analytics-dashboard-prd.md)
-- [Analytics Dashboard — PRD: usage by period, and two graphs](features/analytics-dashboard/prd/analytics-dashboard-prd-graphs-and-periods.md)
-- [Analytics Dashboard — PRD: answer a waiting session from the page](features/analytics-dashboard/prd/analytics-dashboard-prd-live-answers.md)
-- [Analytics Dashboard — PRD: live sessions and spec progress](features/analytics-dashboard/prd/analytics-dashboard-prd-live-sessions.md)
-- [Analytics Dashboard — PRD: search the text of recorded sessions](features/analytics-dashboard/prd/analytics-dashboard-prd-session-search.md)
-- [Analytics Dashboard — Design](features/analytics-dashboard/design/analytics-dashboard-design.md)
-- [Analytics Dashboard — Design: usage by period, and two graphs](features/analytics-dashboard/design/analytics-dashboard-design-graphs-and-periods.md)
-- [Analytics Dashboard — Design: answer a waiting session from the page](features/analytics-dashboard/design/analytics-dashboard-design-live-answers.md)
-- [Analytics Dashboard — Design: the live session card](features/analytics-dashboard/design/analytics-dashboard-design-live-cards.md)
-- [Analytics Dashboard — Design: live sessions and spec progress](features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.md)
-- [Analytics Dashboard — Design: Session Page](features/analytics-dashboard/design/analytics-dashboard-design-session-page.md)
-- [Analytics Dashboard — Design: search the text of recorded sessions](features/analytics-dashboard/design/analytics-dashboard-design-session-search.md)
-- [Analytics Dashboard — Implementation Plan](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md)
-- [Analytics Dashboard — Implementation Plan, part 03 (live sessions)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-03-live-sessions.md)
-- [Analytics Dashboard — Implementation Plan, part 04 (live cards)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-04-live-cards.md)
-- [Analytics Dashboard — Implementation Plan, part 05 (live answers)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-05-live-answers.md)
-- [Analytics Dashboard — Implementation Plan, part 06 (session search)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-06-session-search.md)
-- [Analytics Dashboard — Implementation Plan, part 07 (API cleanup)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-07-api-cleanup.md)
-- [Analytics Dashboard — Implementation Plan, part 08 (usage by period, and two graphs)](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-08-graphs-and-periods.md)
-- [Analytics Dashboard — Test Plan](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan.md)
-- [Analytics Dashboard — Test Plan: usage by period, and two graphs](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-graphs-and-periods.md)
-- [Analytics Dashboard — Test Plan: live answers](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-answers.md)
-- [Analytics Dashboard — Test Plan: live cards](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-cards.md)
-- [Analytics Dashboard — Test Plan: live sessions](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-sessions.md)
-- [Analytics Dashboard — Test Plan: session search](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-session-search.md)
-- [Analytics Dashboard — Decision History](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history.md)
-- [Analytics Dashboard — Decision History, part 03 (live sessions)](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-03-live-sessions.md)
-- [Analytics Dashboard — Decision History, part 04 (live cards)](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-04-live-cards.md)
-- [Analytics Dashboard — Decision History, part 05 (live answers)](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-05-live-answers.md)
-- [Analytics Dashboard — Decision History, part 06 (session search)](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-06-session-search.md)
-- [Analytics Dashboard — Decision History, part 07 (API cleanup)](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-07-api-cleanup.md)
-
-### Memory: memory-platform
+## 6. Memory: memory-platform
 
 Covers lessons, knowledge graph, model calls.
 
@@ -133,7 +147,17 @@ Covers lessons, knowledge graph, model calls.
 - [Memory Platform — Test Plan: the knowledge commands](features/memory-platform/test-plan/memory-platform-test-plan-session-knowledge.md)
 - [Memory Platform — Decision History](features/memory-platform/decision-history/memory-platform-decision-history.md)
 
-### Unattended runs: autoworker
+## 7. Several sessions: walter-worker-swarm
+
+Covers tech lead, teams of sessions.
+
+- [walter-worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
+- [walter-worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
+- [walter-worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
+- [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
+- [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
+
+## 8. Unattended runs: autoworker
 
 Covers the review loop.
 

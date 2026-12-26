@@ -33,9 +33,11 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 `coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (ARD-N). Without a password a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
 
+<a id="dsgn-b"></a>
+
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in the live part, [DSGN-CN](analytics-dashboard-design-live-sessions.md#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -45,9 +47,11 @@ The Session history gets every session that matches the filters in one answer an
 
 Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
 
+<a id="dsgn-c"></a>
+
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](analytics-dashboard-design-live-sessions.md#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
@@ -125,11 +129,72 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 The average number of tool calls per model is over the sessions that made one. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
 
-### Session page
+### DSGN-CA — One site
 
-DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
-DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR and DSGN-DV, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md). DSGN-DS to DSGN-DU, usage by period and two graphs, are in the part [graphs and periods](analytics-dashboard-design-graphs-and-periods.md).
+<a id="dsgn-cn"></a>
+
+### DSGN-CN — The look and the left column
+
+The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, clay orange as the accent, and yellow, green, and red for what waits, what worked, and what failed. The layout follows CodeBurn, a desktop app that reports what AI coding costs: the left column is divided into named groups, and each part of a page stands in a panel with rounded corners. All text is set in one sans-serif family, and figures in a fixed-width one. The spec pages keep the look their builder gives them.
+
+| Group | Pages |
+|---|---|
+| (none) | Overview |
+| Session | Live, Session history |
+| Analysis | Memory, Tools and skills, Files, Projects, Rules, Flags, Data health |
+| Insight | Insights, Evolution |
+| at the bottom | Spec |
+
+The column is drawn as a tree, as in a file manager, so that the two levels are told apart at a glance. The first level, which is Overview, the groups, and Spec, is set large and bold with a sign in front: a folder for a group and a sheet for a page. A group also has a band behind its name. The pages of a group are set smaller, one step to the right, and hang on a line that comes down from the folder and ends at the last page. The open page has a lighter ground and an orange edge. A group cannot be folded, because all eleven pages fit into the window. In a narrow window the column becomes one row, without the lines.
+
+Live has the address `#/live`. Session history keeps `#/sessions`, so that links kept from before go on working. Spec leads to the list of specs and is missing while no project has spec pages. Every text on the board has a contrast of at least 4.5 to 1 with its ground. This implements PRD-CQ and PRD-CR.
+
+<a id="dsgn-cp"></a>
+
+### DSGN-CP — How the pages are tested
+
+Until 2026-12-13 no test opened a page. The server's answers were tested and the pages were looked at by hand, so a change could break what a page shows without any test failing. Three kinds of tests now share the work.
+
+| Kind | What it proves | When it runs |
+|---|---|---|
+| Server tests | The numbers are right for known records | With every change, in CI |
+| Browser tests, `tests/browser/` | The page shows those numbers, and each control does what it says | With every change, in CI in a job of its own, where a missing browser is a failure |
+| The same pages on a copy of the real data | Every page opens, and the totals at its head equal a plain count in the database | By hand before a release, with `COWORKER_CHECK_DB` |
+
+A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser's console and on any request that fails. The live tests change a session's record while the page is open and wait at most five seconds for the page to follow. This implements PRD-CT.
+
+No test touches the developer's own files. `tests/conftest.py` gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer's open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.
+
+<a id="dsgn-cs"></a>
+
+### DSGN-CS — What a script ran stands apart
+
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of QUES-CI, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
+
+| A session is | When |
+|---|---|
+| A trial | Its folder is `/tmp`, the system's temporary folder, or below one |
+| A script's | Claude Code marks it as started by a program (`entrypoint` is `sdk-cli` on the first and on the last marked line of the transcript), and it holds at most one prompt |
+| The user's | In every other case, also when the transcript is gone or the mark cannot be found |
+
+The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, in `franklin` with 4 prompts and in `stock` with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
+
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
+
+<a id="dsgn-dw"></a>
+
+### DSGN-DW — The sub-features
+
+Identifiers are shared by the whole dashboard and did not change when the documents were split (ARD-DO). A name such as "analytics-dashboard DSGN-DH" in the code or in another specification is found with this table.
+
+| Sub-feature | Requirements | Clauses | Decisions |
+|---|---|---|---|
+| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO |
+| [live-sessions](../features/live-sessions/design/live-sessions-design.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
+| [session-history](../features/session-history/design/session-history-design.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN |
+| [usage-graphs](../features/usage-graphs/design/usage-graphs-design.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
 
 ### Sub-problem ownership (子问题归属)
 
@@ -139,14 +204,10 @@ DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-li
 | Where cost and token figures should come from | AI 查完人决定 | QUES-C; the analytics listener's QUES-H |
 | How to keep other websites from reading session data (Host and Origin checks) | AI 查完人决定 | QUES-G, QUES-H; built as proposed there |
 | Whether the page should offer approve, reject, snapshot, and circuit actions | 人决定 | ARD-CR |
-| Who writes the status line snapshot, since the status line script is outside walter-worker | 人决定 | ARD-CN |
-| How a session longer than the summary prompt's limit is summarised | 人决定 | ARD-K |
-| What accepting an offered method does, given that skill proposals already have a review path | 人决定 | ARD-CP |
-| When a live state is too old to trust, since no event fires when a terminal is killed | AI 查完人决定 | QUES-O |
 
 ## Testing Decisions
 
-Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](analytics-dashboard-design-live-sessions.md#dsgn-cp)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
+Every function of every page is tested in a real browser against known data (ARD-CH, [DSGN-CP](#dsgn-cp)). The server is also tested in process with FastAPI's test client against a shared in-memory SQLite database that the test fixtures fill with sample rows. A sweep calls every read endpoint whose path has no parameter. The graph, evolution, and memory endpoints read files under the real home folder (`~/.coworker`), which the tests do not redirect. Another sweep calls every read endpoint on a new database and an empty home folder. The cases are in the [test plan](../test-plan/analytics-dashboard-test-plan.md).
 
 ## Out of Scope
 
@@ -177,6 +238,8 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 
 ## Open Questions
 
+The questions of a sub-feature are in its own design.
+
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | QUES-A | Bound to a non-loopback host, anyone who can reach the port could read full prompts. Refuse non-loopback binds, or add a token? | Decided: beyond loopback a password is required (ARD-N). | cicidi | no |
@@ -189,35 +252,10 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-H | The WebSocket at `/ws` accepts any `Origin`, so any website can read the overview with recent session details. Check `Origin`, or remove `/ws`, which the page does not use? | Closed 2026-12-14: `/ws` is removed. Found in `app.py:378-387` at `a0f4ce0`; a connection with `Origin: http://evil.example` received the overview (2026-11-24 review, I2). | cicidi | no |
 | QUES-I | The activity chart shows the 14 most recent days that have sessions, not the last 14 calendar days. Are calendar days intended? | Closed 2026-12-14: yes. The Overview shows calendar days, with 0 for a day without sessions. Found in `queries.py:139-142` at `a0f4ce0`, in the older overview endpoint, which no page read and which was removed on 2026-12-25 (ARD-DL). | cicidi | no |
 | QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Closed 2026-12-14: 409 with the reasons. Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
-| QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (ARD-CN). The owner's script hands them to `status_line.py` (DSGN-CX). | cicidi | no |
-| QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, by DeepSeek (ARD-CP, DSGN-CY). | cicidi | no |
-| QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | No (DSGN-H). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | Decided: one paragraph of 100 to 200 characters (ARD-L), in the language of the prompts (ARD-CP). | cicidi | no |
-| QUES-O | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
 | QUES-P | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | Answered: DSGN-A, DSGN-B, DSGN-D, and the login were read again at `ac18924`. | cicidi | no |
-| QUES-Q | The status line and the database can give different costs for one session. Which does the page show? | Answered by the owner on 2026-12-14: the status line's; the database's is the older one (ARD-CN). | cicidi | no |
-| QUES-R | The summary prompt keeps only a session's first 12,000 characters. How are long sessions summarised? | Answered: prompts and each reply's first sentence are sent; tool calls are not (ARD-K). | cicidi | no |
-| QUES-S | When the user accepts an offered method, what does the page do? | Answered by the owner on 2026-12-14: it goes to the proposed skills that wait for approval (ARD-CP, DSGN-L). | cicidi | no |
-| QUES-CA | Does the spec a session edited last name its feature, before the folder's marker? | Yes (DSGN-CH). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-CB | Are the words that make a session ready the right ones? | Yes, until a wrong one is seen (DSGN-CD). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-CC | Should the context share count to the point of compaction, not to the full window? | No, as in the status line (DSGN-CG). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
-| QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | Closed 2026-12-14: the status line gives the window of every model (DSGN-CX). UNKNOWN only for a session without its figures; tokens are shown there (DSGN-CG). | cicidi | no |
-| QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Closed 2026-12-14: the standard has both (`skills/spec-organize/SPEC-STANDARD.md` in `the-super-lab`, its ARD-CY), and `spec-write`, `implement`, and `auto-tdd` follow it. Every form it names was read right by the dashboard. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Closed: either; the identifiers do not clash. | cicidi | no |
-| QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
-| QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
-| QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
-| QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
-| QUES-CN | Is `coworker analytics search` the right name for the search command (DSGN-DR)? | Answered by the owner on 2026-12-25: no, the command is `ww search` (ARD-DK). | cicidi | no |
-| QUES-CO | Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner's database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs DSGN-DN lists. | Answered by the owner on 2026-12-25: no index (ARD-DN). One can be added later behind the same command. | cicidi | no |
-| QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | Answered by the owner on 2026-12-25: the note names `ww search` (ARD-DN, DSGN-DV). The memory search was removed from it the same day. | cicidi | no |
-| QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | Answered by the owner on 2026-12-25: one message (ARD-DN). | cicidi | no |
-| QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Answered by the owner on 2026-12-25: yes for the first version (ARD-DN). It is what the handoff and the outcome summary use. | cicidi | no |
-| QUES-CS | Do the usage table and the two graphs show what the owner used in the older skill-factory dashboard (DSGN-DS, DSGN-DT)? | UNKNOWN: that dashboard is not on this machine. A first version stands, built from the words of the owner's list. | cicidi | no |
-| QUES-CT | Should a session that runs over several days count as active on each day it did something (DSGN-DS)? | Yes, by the AI's choice: otherwise today's work in a session begun yesterday would not show. | cicidi | no |
-| QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 
 ## Reversibility
 
@@ -277,3 +315,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.31 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |
 | 0.32 | 2026-12-25 | The part on usage by period and two graphs is linked; three routes in DSGN-C; QUES-CS and QUES-CT |
 | 0.33 | 2026-12-25 | QUES-CO to QUES-CR are answered (ARD-DN); DSGN-DV is in the session search part |
+| 0.34 | 2026-12-26 | Three sub-features (ARD-DO): DSGN-DW says where each identifier is; DSGN-CA, DSGN-CN, DSGN-CP and DSGN-CS came from the part on live sessions; the open questions of a sub-feature moved to its design |

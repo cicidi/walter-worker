@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer's machine. Its command-line tool is `coworker`. It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.
 
-This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The [parent design](../design/walter-worker-design.md) holds the module map and the glossary used by every sub-feature. Facts were checked against the code at commit `a0f4ce0`.
+This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The [parent design](../design/walter-worker-design.md) holds the module map and the glossary used by every area. Facts were checked against the code at commit `a0f4ce0`.
 
 The older product documents were deleted on 2026-12-26; their last version is at `07fe388` ([ARD-L](../decision-history/walter-worker-decision-history.md#ard-l)).
 
@@ -42,7 +42,7 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../../memory-platform/prd/memory-platform-prd.md). |
 | **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
-| **PRD-H** | Session content leaves the machine only where a sub-feature documents it. |
+| **PRD-H** | Session content leaves the machine only where an area documents it. |
 | **PRD-I** | One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
 
 PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
@@ -53,7 +53,7 @@ Tmux and status-line presentation belong to the computer-config repository. Skil
 
 ## Resources Needed
 
-Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
+Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where an area says so.
 
 ## Change Log
 
@@ -64,3 +64,4 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.3 | 2026-12-25 | PRD-A names install-and-uninstall; PRD-I added for walter-worker-swarm; four features moved under this one (ARD-C) |
 | 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |
 | 0.5 | 2026-12-26 | The older product documents and the two features outside walter-worker are no longer named (ARD-L) |
+| 0.6 | 2026-12-26 | The areas are features at the top level (ARD-M) |

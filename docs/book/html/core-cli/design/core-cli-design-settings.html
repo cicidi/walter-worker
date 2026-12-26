@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — Design: the settings file · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-design-settings.html" aria-current="page">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>design</span> / <span>Core CLI — Design: the settings file</span></nav>
+    <article class="doc" data-doc="core-cli/design/core-cli-design-settings">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — Design: the settings file</h1>
+        <p class="source">Canonical: docs/features/core-cli/design/core-cli-design-settings.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--design-the-settings-file">Core CLI — Design: the settings file</h2>
+<p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. Clauses go on from the entry file, which ends at <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a>. <a class="id-ref" href="#DSGN-K">DSGN-K</a> was <a class="id-ref" href="core-cli-design-skills.html#DSGN-M">DSGN-M</a> of install-and-uninstall until 2026-12-25.</p>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> One settings file</h4>
+<p>This implements <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a> and <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
+<p>Every setting can be written in <code>~/.coworker/walter-worker.json</code> (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value of its older place. <code>COWORKER_CONFIG</code> names another file, which the tests use. The code is <a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a>.</p>
+<p>For one setting, the first place that has a value wins:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Order</th>
+<th>Place</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>its environment variable</td>
+<td>for one run; an empty variable counts as unset</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&lt;project&gt;/.coworker/walter-worker.json</code></td>
+<td>only in a catalog project or a worktree of one, and never for a setting marked &quot;user file only&quot;</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>~/.coworker/walter-worker.json</code></td>
+<td>the user&#x27;s file</td>
+</tr>
+<tr>
+<td>4</td>
+<td>the place it had before</td>
+<td>the <code>cloud_llm</code> and <code>tracker_repo</code> options (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-C">DSGN-C</a>), <code>sdd_scope</code> in <code>coworker.yaml</code>, the marker files <code>~/.coworker/notify-off</code> and <code>feature-notes/off</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>the default</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>The tracker keeps the order of install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-E">DSGN-E</a>, in which a project&#x27;s places come before the machine&#x27;s: the project&#x27;s settings file, the project&#x27;s <code>tracker:</code> line, the user&#x27;s settings file, the global <code>tracker:</code> line, the <code>tracker_repo</code> option, then the local folder (<a href="../../../../../src/coworker/tracker.py"><code>src/coworker/tracker.py</code></a> <code>resolve</code>).</p>
+<p>The sections, with the settings a project&#x27;s file may also set in bold:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Section</th>
+<th>Settings</th>
+</tr></thead><tbody>
+<tr>
+<td>top level</td>
+<td><code>profile</code>: <code>work</code> (default) or <code>personal</code></td>
+</tr>
+<tr>
+<td><code>llm</code></td>
+<td><code>provider</code> (<code>claude</code>, or <code>off</code>: never a cloud model through an API; Claude is still asked), <code>model</code>, <code>fallback</code> (the <code>cloud_llm</code> values), <code>base_url</code>, <code>auth</code></td>
+</tr>
+<tr>
+<td><code>tracker</code></td>
+<td><strong><code>type</code></strong>, <strong><code>project</code></strong>, <strong><code>url</code></strong>, <code>auth</code></td>
+</tr>
+<tr>
+<td><code>session.storage</code></td>
+<td><code>type</code> (<code>sqlite</code> only), <code>path</code></td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>qdrant_url</code>, <code>telemetry</code>, <strong><code>skill_threshold</code></strong>, <strong><code>feature_notes</code></strong></td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td><strong><code>auto_apply</code></strong>, <code>rules_file</code>, <code>dir</code>, <code>flags_file</code></td>
+</tr>
+<tr>
+<td><code>hooks</code></td>
+<td><code>sdd_scope</code>, <strong><code>feature_gate</code></strong>, <code>feature_gate_skip</code>, <code>notify</code>, <code>rules_file</code></td>
+</tr>
+<tr>
+<td><code>dashboard</code></td>
+<td><code>user</code>, <code>password</code>, <code>web_dir</code>, <code>projects_root</code></td>
+</tr>
+<tr>
+<td><code>check</code></td>
+<td><code>tests_checkout</code>: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>); empty by default</td>
+</tr>
+</tbody></table></div>
+<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>tracker.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>coworker config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
+<p><strong>Commands.</strong> <code>coworker config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>coworker config get KEY</code> prints one value. <code>coworker config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is.</p>
+<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
+<p><strong>Who reads the settings.</strong> What a setting changes is written with the feature that reads it:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Setting</th>
+<th>Written in</th>
+</tr></thead><tbody>
+<tr>
+<td><code>llm</code></td>
+<td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a> <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a></td>
+</tr>
+<tr>
+<td><code>hooks.sdd_scope</code>, <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code>, <code>skills.auto_apply</code>, <code>skills.rules_file</code></td>
+<td><a href="../../feature-system/design/feature-system-design.html">feature-system design</a> <a class="id-ref" href="#DSGN-K">DSGN-K</a></td>
+</tr>
+<tr>
+<td><code>hooks.rules_file</code></td>
+<td><a href="../../feature-system/design/feature-system-design-standing-rules.html">feature-system design</a> <a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><code>profile</code>, <code>check.tests_checkout</code>, the plugin options, the tracker&#x27;s places</td>
+<td><a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall design</a> <a class="id-ref" href="core-cli-design.html#DSGN-G">DSGN-G</a>, <a class="id-ref" href="core-cli-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="core-cli-design.html#DSGN-E">DSGN-E</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<p>The feature has one table of open questions, in the <a href="core-cli-design.html#open-questions">entry file</a>. <a class="id-ref" href="core-cli-design.html#QUES-Y">QUES-Y</a> there is about the settings file.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="core-cli-design-skills.html#DSGN-M">DSGN-M</a> of install-and-uninstall moved here as <a class="id-ref" href="#DSGN-K">DSGN-K</a> (parent <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><code>hooks.rules_file</code> added to the settings and their readers</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-design.html"><span class="label">Previous</span>Core CLI — Design</a><a class="next" href="core-cli-design-skills.html"><span class="label">Next</span>Core CLI — Design: the shipped skills</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

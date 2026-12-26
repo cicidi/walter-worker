@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Platform — PRD: the knowledge commands · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-prd-session-knowledge.html" aria-current="page">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design-session-knowledge.html">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>memory-platform</span> / <span>prd</span> / <span>Memory Platform — PRD: the knowledge commands</span></nav>
+    <article class="doc" data-doc="memory-platform/prd/memory-platform-prd-session-knowledge">
+      <header class="doc-head">
+        <p class="eyebrow">memory-platform</p>
+        <h1>Memory Platform — PRD: the knowledge commands</h1>
+        <p class="source">Canonical: docs/features/memory-platform/prd/memory-platform-prd-session-knowledge.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="memory-platform--prd-the-knowledge-commands">Memory Platform — PRD: the knowledge commands</h2>
+<p>This is a part of the <a href="memory-platform-prd.html">memory platform PRD</a>. It says in full what <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> there asks for in one line. The behavior today, including where the code does not meet a requirement, is in the <a href="../design/memory-platform-design-session-knowledge.html">design part</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="memory-platform-prd.html#PRD-L">PRD-L</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>walter-worker records each coding session in a local SQLite file, the analytics database (<a href="../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>). <code>coworker knowledge summarize SESSION_ID</code> asks a language model to summarize one recorded session and stores the answer with it. <code>coworker knowledge analyze</code> does the same for every session in a time window. When the answer also holds knowledge cards, which are short titled notes about a trap, a practice or a decision, the commands store those too.</p>
+<p>These notes are not the summary that the dashboard shows for a session. That one is written by other code when a session ends (design <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>).</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>A recorded session can be summarized on request</td>
+<td>After <code>coworker knowledge summarize &lt;id&gt;</code>, the analytics database holds the model&#x27;s notes for that session</td>
+</tr>
+<tr>
+<td>The user knows what these commands send</td>
+<td>The design lists each request with its content and its bound, and nothing else is sent</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As a developer, I want short notes on a past session stored next to its record, so that a later session can use them.</li>
+<li>As a developer catching up after a week, I want one command that summarizes every session since a date.</li>
+<li>As a privacy-conscious developer, I want to know which parts of a session these commands send, and to which model, so that I can decide whether to run them.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
+<td><code>knowledge summarize SESSION_ID</code> summarizes one recorded session and stores the result for it. It prints which session it summarized and how many knowledge cards it stored.</td>
+</tr>
+<tr>
+<td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
+<td><code>knowledge analyze</code> summarizes every recorded session in a window given as <code>--since</code> or <code>--all</code>. One session that fails does not stop the others. The command reports how many of the sessions it found were summarized, and names each one it skipped.</td>
+</tr>
+<tr>
+<td><strong id="PRD-O"><a id="prd-o"></a><a class="id-ref" href="#PRD-O">PRD-O</a></strong></td>
+<td>Results are stored only in the local analytics database. A session has at most one set of notes, and summarizing it again replaces them. The notes hold what the <code>knowledge</code> skill promises: reusable workflows, context to remember, effective operations, pitfalls and fixes, wasted actions, bottlenecks, an efficiency tip, and memory keywords.</td>
+</tr>
+<tr>
+<td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
+<td>A knowledge card is stored with its type, title, summary, evidence, session and project, and not twice for the same session. Cards are made only for a pattern that recurs in two or more sessions, as the <code>knowledge</code> skill says.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
+<td>The commands send session content only in the requests the design names, and each request has a stated upper bound that still leaves room for the instruction to the model. Which model may be asked, and what is taken out first, follows <a class="id-ref" href="memory-platform-prd.html#PRD-K">PRD-K</a> and <a class="id-ref" href="memory-platform-prd.html#PRD-L">PRD-L</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
+<td>The commands never run from a session&#x27;s hooks, so they cannot block or slow a session.</td>
+</tr>
+<tr>
+<td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
+<td>Each failure ends with a message that names its cause and with a non-zero exit status: an unknown session id, a <code>--since</code> value that is not understood, no model that may be asked, and a batch in which no session could be summarized. The first three send nothing.</td>
+</tr>
+</tbody></table></div>
+<p><a class="id-ref" href="#PRD-O">PRD-O</a> and <a class="id-ref" href="#PRD-P">PRD-P</a> take their lists from <a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a>, the text a user of the skill reads. <a class="id-ref" href="#PRD-R">PRD-R</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> of the <a href="../../walter-worker/prd/walter-worker-prd.html">parent PRD</a>, and <a class="id-ref" href="#PRD-Q">PRD-Q</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-H">PRD-H</a> there.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>The summary shown on a session&#x27;s page: <a href="../../analytics-dashboard/features/session-history/design/session-history-design-page.html">analytics-dashboard DSGN-G</a>.</li>
+<li>Rules made from recurring failures and an estimate of the return on investment, which the older knowledge skill PRD (<code>docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md</code> at <code>07fe388</code>) also asked for. No code for them exists.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<p>A model that may be asked, as in the <a href="memory-platform-prd.html#resources-needed">entry file</a>, and an analytics database with recorded sessions.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created from the backfilled session-knowledge PRD (<a class="id-ref" href="memory-platform-prd.html#PRD-A">PRD-A</a> to <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> there), checked against the code at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>Links to deleted documents name their path and commit instead (walter-worker ARD-L)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="memory-platform-prd.html"><span class="label">Previous</span>Memory Platform — PRD</a><a class="next" href="../decision-history/memory-platform-decision-history.html"><span class="label">Next</span>Memory Platform — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

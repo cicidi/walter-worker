@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Implementation Plan, part 02 (the standing rules) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-impl-plan-02-standing-rules.html" aria-current="page">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>impl-plan</span> / <span>Feature System — Implementation Plan, part 02 (the standing rules)</span></nav>
+    <article class="doc" data-doc="feature-system/impl-plan/feature-system-impl-plan-02-standing-rules">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Implementation Plan, part 02 (the standing rules)</h1>
+        <p class="source">Canonical: docs/features/feature-system/impl-plan/feature-system-impl-plan-02-standing-rules.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--implementation-plan-part-02-the-standing-rules">Feature System — Implementation Plan, part 02 (the standing rules)</h2>
+<p>This is a part of the <a href="feature-system-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/feature-system-prd-standing-rules.html">PRD part on the standing rules</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="feature-system-impl-plan.html#IMPL-N">IMPL-N</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>Only rules that are switched on reach a project folder.</li>
+<li>A write to a <code>CLAUDE.local.md</code> changes only the rules block, and a write to the rules file only one flag (<a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a>). The code does not meet this everywhere: <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a> in the <a href="../design/feature-system-design.html#open-questions">design</a>.</li>
+<li>No test reads the developer&#x27;s rules file or writes into a real project folder (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>).</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>Both tasks are done. The part as a whole is accepted when the two blocking questions, <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a>, are closed and the other questions about the standing rules are fixed or accepted by the owner.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the folder sweep of <a class="id-ref" href="#IMPL-P">IMPL-P</a> uses its rules file, block and switch.</p>
+<h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> The rules file, the block and the Rules page</h3>
+<p>Status: done 2026-12-05 (walter-worker PR #35, commit <code>d44cac8</code>)</p>
+<p><a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a> reads and saves the rules, sets one flag, and builds the block. Activation writes the block. The dashboard lists the rules and switches one (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-N">DSGN-N</a>). Every test gets its own rules file (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>). The setting <code>hooks.rules_file</code> came later, with <a class="id-ref" href="feature-system-impl-plan.html#IMPL-N">IMPL-N</a> of the <a href="../../core-cli/impl-plan/core-cli-impl-plan-02-settings.html">core CLI</a>.</p>
+<p>Depends on: <a class="id-ref" href="feature-system-impl-plan.html#IMPL-B">IMPL-B</a>.</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-P">IMPL-P</a>.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-AC">TST-AC</a>, <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-AE">TST-AE</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-AF">TST-AF</a> pass.</p>
+<h3 id="IMPL-P"><a id="impl-p"></a><a class="id-ref" href="#IMPL-P">IMPL-P</a> A switch reaches the folders that take the rules</h3>
+<p>Status: done 2026-12-05 (walter-worker PR #42, commit <code>2784a67</code>)</p>
+<p>After a switch, <code>sync_rules</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> writes the block again in each checkout and worktree that takes the rules, and the page says how many folders were written (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-O">DSGN-O</a>). Every test gets its own project catalog (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-O">IMPL-O</a>.</p>
+<p>Blocks: none.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-AG">TST-AG</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan-standing-rules.html#TST-AH">TST-AH</a> pass.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Record of the shipped work of PRs #35 and #42, starting from the draft in PR #141</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-impl-plan.html"><span class="label">Previous</span>Feature System — Implementation Plan</a><a class="next" href="../test-plan/feature-system-test-plan.html"><span class="label">Next</span>Feature System — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

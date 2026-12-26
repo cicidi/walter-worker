@@ -20,7 +20,7 @@ This implements PRD-R. Three pieces of work are called a summary of a session:
 | | What starts it | What it writes | Specified in |
 |---|---|---|---|
 | Memory capture | The end of a session | Lessons, skill drafts and graph facts | [DSGN-A](memory-platform-design.md) |
-| The outcome summary | The end of a session, or the button on the session's page | The outcome columns of the table `session_summaries` | [analytics-dashboard DSGN-G](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md) and [DSGN-CY](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md) |
+| The outcome summary | The end of a session, or the button on the session's page | The outcome columns of the table `session_summaries` | [analytics-dashboard DSGN-G](../../analytics-dashboard/features/session-history/design/session-history-design-page.md) and [DSGN-CY](../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md) |
 | The knowledge commands | A person, or an agent that follows the `knowledge` skill | The notes columns of the same table, and the table `knowledge` | This part |
 
 No hook, setup script or service runs a `coworker knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.

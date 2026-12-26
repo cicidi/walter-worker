@@ -65,7 +65,7 @@ A prompt or tool record whose payload has no session id goes to `sessions/_unatt
 
 ### DSGN-C — Import into the database
 
-The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. This implements PRD-E. The main tables are `sessions`, `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
+The database is `$COWORKER_ANALYTICS_DB` if set, else `~/.coworker/analytics/analytics.db`. Every connection creates the parent folder, turns on write-ahead logging and foreign keys, creates any missing table, and runs the migrations, including renaming the old `initiative` column to `feature`. This implements PRD-E. The main tables are `sessions`, `messages`, `tool_calls`, `file_ops`, `session_stats`, `replies` (the tokens of each answer, with the model that gave it and the cost where the agent reports one; the cost of a Claude Code session is known only as a whole, from its status line, [analytics dashboard](../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md), DSGN-CX), `skills`, `knowledge`, and `session_summaries`.
 
 The `coworker analytics` commands run the importers; none takes options.
 

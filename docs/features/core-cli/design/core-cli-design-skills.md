@@ -79,7 +79,7 @@ The command does not register the skill. For a global skill it prints the lines 
 
 ### DSGN-P — The record of a proposed skill, and of an approved one
 
-This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md) DSGN-L).
+This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../analytics-dashboard/features/session-history/design/session-history-design-page.md) DSGN-L).
 
 A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes.
 

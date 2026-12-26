@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Decision History · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="feature-system-decision-history.html" aria-current="page"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>decision-history</span> / <span>Feature System — Decision History</span></nav>
+    <article class="doc" data-doc="feature-system/decision-history/feature-system-decision-history">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Decision History</h1>
+        <p class="source">Canonical: docs/features/feature-system/decision-history/feature-system-decision-history.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--decision-history">Feature System — Decision History</h2>
+<p>Decisions about <code>coworker feature</code>. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-K">ARD-K</a></strong></td>
+<td>2026-12-25</td>
+<td>walter-worker writes <code>FEATURE</code> again, and only that word. Every feature block in a <code>CLAUDE.local.md</code> is its own, whatever its name. <code>WW-FEATURE</code> is still read. Replaces <a class="id-ref" href="#ARD-I">ARD-I</a> and <a class="id-ref" href="#ARD-J">ARD-J</a>.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-J">ARD-J</a></del></td>
+<td>2026-12-25</td>
+<td><del><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. A <code>FEATURE</code> block counts as walter-worker&#x27;s own only when its name is a feature on record; any other is left alone.</del> Replaced by <a class="id-ref" href="#ARD-K">ARD-K</a>.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-I">ARD-I</a></del></td>
+<td>2026-12-25</td>
+<td><del>walter-worker gets a marker word of its own, <code>WW-FEATURE</code>. First step, done: every reader knows it, and its block counts before a <code>FEATURE</code> block in the same file. Nothing writes it yet; the writers change in a later release.</del> Replaced by <a class="id-ref" href="#ARD-K">ARD-K</a>.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-H">ARD-H</a></strong></td>
+<td>2026-12-14</td>
+<td>A new session is given fixed facts next to the handoff, as the-super-lab&#x27;s ARD-DD decides. Notes are kept under one name for a repository.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-G">ARD-G</a></strong></td>
+<td>2026-12-14</td>
+<td>The hooks enforce a feature before an edit, and read and write the handoff in the tracker, as the-super-lab&#x27;s ARD-DB and ARD-DC decide.</td>
+</tr>
+<tr>
+<td><strong id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></strong></td>
+<td>2026-12-07</td>
+<td>Old <code>INITIATIVE</code> markers in known <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> / <code>CLAUDE.local.md</code> files are migrated to <code>FEATURE</code> by <code>coworker upgrade</code>, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends <a class="id-ref" href="#ARD-C">ARD-C</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-P">ARD-P</a></td>
+<td>2026-12-05</td>
+<td>Every automated test gets its own rules file and its own project catalog.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-O">ARD-O</a></td>
+<td>2026-12-05</td>
+<td>A switch of a standing rule is written at once into every catalog checkout and worktree whose <code>CLAUDE.local.md</code> has an active feature or a rules block. The worktrees come from <code>git worktree list</code>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-12-05</td>
+<td>The standing rules are switched on a Rules page of the dashboard, one switch per rule.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-M">ARD-M</a></td>
+<td>2026-12-05</td>
+<td>Activation writes the enabled standing rules into <code>CLAUDE.local.md</code> between markers of their own. Activating again replaces the block, and with no rule enabled the block is removed.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-L">ARD-L</a></td>
+<td>2026-12-05</td>
+<td>Standing rules are a short list the user picks by hand and keeps in <code>~/.coworker/rules.yaml</code>, with an on-off flag for each.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-E">ARD-E</a></strong></td>
+<td>2026-11-24</td>
+<td>The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner&#x27;s 2026-11-24 instruction to decide the approach (&quot;你自己看着弄&quot;).</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-D">ARD-D</a></strong></td>
+<td>2026-11-24</td>
+<td>Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-A">ARD-A</a></strong></td>
+<td>2026-11-24</td>
+<td>The uncommitted 2026-11-04 <code>initiative-system</code> drafts are renamed to <code>feature-system</code> and rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-C">ARD-C</a></strong></td>
+<td>2026-09-24</td>
+<td>The &quot;initiative&quot; concept is renamed &quot;feature&quot;. The old folder, markers, and command group keep working in place; nothing is migrated automatically.</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="#ARD-B">ARD-B</a></strong></td>
+<td>2026-09-24</td>
+<td>Activation writes only the project&#x27;s <code>CLAUDE.local.md</code>, and the block there is the only record of which feature is active.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-K"><a id="ard-k"></a><a class="id-ref" href="#ARD-K">ARD-K</a></h4>
+<p>The owner decided this on 2026-12-25 (session beb7906e): the earlier harness, ai-coworker, is walter-worker&#x27;s own former name, so no other tool writes the word <code>FEATURE</code>, and one word is to be used. That takes away the reason of <a class="id-ref" href="#ARD-I">ARD-I</a>, which was that two tools write the same word.</p>
+<p>The rule of <a class="id-ref" href="#ARD-J">ARD-J</a> for telling whose a <code>FEATURE</code> block is goes with it. Kept without a second word it would do harm: a leftover block whose feature is no longer on record would stay in the file, and as the first <code>FEATURE</code> block it would be read as the active feature.</p>
+<p>The readers keep <code>WW-FEATURE</code>, because master wrote it from the merge of pull request 163 until this change. Such a block still counts first, and the next activation in that checkout replaces it. No <code>CLAUDE.local.md</code> on the owner&#x27;s machine had one on 2026-12-25. Rejected: a migration of these blocks in <code>coworker upgrade</code>, for the same reason.</p>
+<h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-K">ARD-K</a> takes this back.</p>
+<p>The owner chose the <code>ww</code> prefix on 2026-12-25 (session 4f144b5f), which confirms the word of <a class="id-ref" href="#ARD-I">ARD-I</a>. No <code>CLAUDE.local.md</code> that shows the clash was at hand, so the rule for old blocks is the AI&#x27;s: walter-worker keeps a record of each of its features in <code>~/.coworker/features/</code>, and a name without a record is not its own.</p>
+<p>The cost of a wrong guess is small. A leftover block of walter-worker&#x27;s, of a feature that was removed, stays in the file, but the <code>WW-FEATURE</code> block counts first. Rejected: removing every <code>FEATURE</code> block, as before, because that deletes the other harness&#x27;s block.</p>
+<p>A session that started before the readers were released (PR #145) reads only <code>FEATURE</code>, so its edit gate can refuse edits in a checkout activated after this change. Such a session has to be restarted.</p>
+<h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-J">ARD-J</a> carried out the second step. <a class="id-ref" href="#ARD-K">ARD-K</a> takes both back.</p>
+<p>The owner&#x27;s PRD of 2026-12-23, item P1-5 (given in session 4f144b5f on 2026-12-25, not kept in this repository), says the <code>FEATURE:</code> marker clashes with the one an earlier harness writes, and asks for a marker that is walter-worker&#x27;s alone. How the two harnesses clash on a real machine is UNKNOWN here: the earlier harness is not on the machine where this was built, and the PRD&#x27;s detailed notes were not at hand. Ask the owner for one <code>CLAUDE.local.md</code> that shows the clash before the writers change.</p>
+<p>The change is split in two because of sessions that are already running. A session keeps the hook files of the plugin version it started with, while the <code>coworker</code> command on the machine is rebuilt by the next fresh session. If one release changed the readers and the writers together, <code>coworker feature activate</code> would write the new word into a checkout, and an older session&#x27;s edit gate, which reads only <code>FEATURE</code> and <code>INITIATIVE</code>, would refuse every edit there. That is inference from how the plugin builds <code>coworker</code> (install-and-uninstall design <a class="id-ref" href="../design/feature-system-design.html#DSGN-B">DSGN-B</a>), not an observed failure.</p>
+<p>So this step only teaches the readers: the edit gate, the session-start hook, <code>coworker feature</code> (the active name, removal), the dashboard&#x27;s progress page, the merge that protects a block, <code>coworker purge</code>, the copy of <code>CLAUDE.local.md</code> into a new worktree, and the tech lead&#x27;s brief (<code>feature_of</code> in <a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>) (<a href="../../../../../tests/python/test_own_marker.py"><code>tests/python/test_own_marker.py</code></a>, <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>). The word <code>WW-FEATURE</code> was chosen by the agent that built this step; the owner may change it before the writers do.</p>
+<p>Open for the second step: a block written as <code>FEATURE</code> cannot be told from the other harness&#x27;s block of the same form, so the migration needs a rule for which old blocks are walter-worker&#x27;s. Rejected: changing readers and writers in one release (see above), and reusing the <code>COWORKER:</code> prefix of the static and rules blocks (the name is close to the earlier harness&#x27;s own).</p>
+<h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a></h4>
+<p>Five new sessions were asked ten questions on 2026-12-14. None knew the people, the dependencies or every project&#x27;s path, and a note search from a worktree found 6 notes where the repository had 1277.</p>
+<p>Two of the five features had no main issue, so no handoff was ever written for them. The first handoff now opens one.</p>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>The owner decided this on 2026-12-14 after 70 of 84 checkouts turned out to have no feature. The rules and the rejected options are in the-super-lab&#x27;s spec-driven-development decision history.</p>
+<p>Here: the gate fails open, and <code>CLAUDE.local.md</code> stays the only record of the active feature (<a class="id-ref" href="#ARD-B">ARD-B</a>).</p>
+<h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a></h4>
+<p>Activation writes the enabled rules, so a test that activates a feature would read the developer&#x27;s own file and pass or fail by what is switched on there. After <a class="id-ref" href="#ARD-O">ARD-O</a> a test that switches a rule would also write into the developer&#x27;s real projects. Rejected: UNKNOWN; the commits name no alternative. Evidence: walter-worker PR #35 (<code>d44cac8</code>, the rules file) and PR #42 (<code>2784a67</code>, the catalog); the fixtures <code>_isolate_rules_file</code> and <code>_isolate_project_catalog</code> in <a href="../../../../../tests/python/conftest.py"><code>tests/python/conftest.py</code></a>.</p>
+<h4 id="ARD-O"><a id="ard-o"></a><a class="id-ref" href="#ARD-O">ARD-O</a></h4>
+<p>After PR #35 a switch changed only the rules file, and a folder got the change at its next activation. Rejected: leaving it so, because a folder kept old rules until someone activated its feature again. The pull request says the worktrees come from <code>git worktree list</code> so that the result does not depend on where worktrees are kept. Why a folder with only a rules block counts too is UNKNOWN (design <a class="id-ref" href="../design/feature-system-design.html#QUES-Q">QUES-Q</a>). Evidence: walter-worker PR #42 (<code>2784a67</code>).</p>
+<h4 id="ARD-N"><a id="ard-n"></a><a class="id-ref" href="#ARD-N">ARD-N</a></h4>
+<p>A switch changes a file, so its request follows the dashboard&#x27;s rule for writes (analytics-dashboard <a class="id-ref" href="#ARD-C">ARD-C</a>). Rejected: UNKNOWN; the pull request names no alternative, and no command was added (design <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>). Evidence: walter-worker PR #35 (<code>d44cac8</code>).</p>
+<h4 id="ARD-M"><a id="ard-m"></a><a class="id-ref" href="#ARD-M">ARD-M</a></h4>
+<p>A session reads <code>CLAUDE.local.md</code> at its start, so the rules reach it there together with the feature. The markers let a later activation replace the block or take it out, so that no old rule stays behind. Rejected: UNKNOWN; the pull request names no other place. Evidence: walter-worker PR #35 (<code>d44cac8</code>).</p>
+<h4 id="ARD-L"><a id="ard-l"></a><a class="id-ref" href="#ARD-L">ARD-L</a></h4>
+<p>The memory store held about 2,600 lessons that no session read, says the description of PR #35. The owner wanted a short list picked by hand. The comment on top of the rules file says what belongs in it: a real habit, a firm requirement, or a safety measure. Rejected: relying on the stored lessons, which had not reached the sessions. Evidence: walter-worker PR #35 (<code>d44cac8</code>), its section &quot;Why&quot; as quoted in the draft of PR #141, not read again on 2026-12-25; <code>_HEADER</code> in <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>.</p>
+<h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
+<p>The 2026-11-24 adversarial review of this backfill found one critical, five important, and two worth-discussing findings that touch most sections of the design and the test plan. Applying them as one coherent pass keeps each document consistent with the others at every commit. Rejected: splitting the pass into many edits of at most 10 lines and 200 characters each, which would leave the documents contradicting each other between edits. Evidence: the review report <code>raw/review/2026-11-24-spec-review-feature-system-gaps.md</code> (local, not committed).</p>
+<h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<p>The 2026-11-24 fact pass found six places where the code falls short of the requirements (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-D">QUES-D</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-F">QUES-F</a>) and one standard mismatch (<a class="id-ref" href="../design/feature-system-design.html#QUES-E">QUES-E</a>). The spec standard&#x27;s conflict rule is to report and ask, never to pick the spec side or the code side silently. Rejected: lowering the requirements to match the code. Evidence: the design&#x27;s Open Questions, each citing the code at <code>a0f4ce0</code>.</p>
+<h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
+<p>The drafts claimed a migration command that does not exist, used digit IDs such as <code>PRD-F1</code>, and carried the old name that the code had already dropped. Rejected: keeping the old directory name, because every command, marker, and folder in the code now says &quot;feature&quot;. Evidence: the drafts in the shared checkout at <code>docs/features/walter-worker/features/initiative-system/</code>; <code>coworker feature --help</code> at <code>a0f4ce0</code>.</p>
+<h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
+<p>The rename touched the commands, the storage folder, the markers, and the documentation tree. Machines installed earlier hold records under <code>~/.coworker/initiatives/</code> and blocks with <code>INITIATIVE</code> markers. Reading them in place keeps those machines working without a one-time step the user could miss. Rejected: a forced migration on first run, which would rewrite user files without asking. Evidence: walter-worker commits <code>4a62aeb</code> and <code>4ef6e43</code>, merged in PR #12 (<code>ee8c321</code>).</p>
+<h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
+<p>The active feature is personal working state: two people on one repository may work on different features. <code>CLAUDE.local.md</code> is uncommitted and read by Claude Code at the start of each session, so it is where that state belongs. A separate marker file was rejected because it could disagree with the instruction file the AI actually reads. Evidence: walter-worker commit <code>4a62aeb</code>; the <code>FeatureManager</code> docstring at <code>a0f4ce0</code> (&quot;No global .active marker — single source of truth&quot;).</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-11-24</td>
+<td>Created with <a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-24</td>
+<td>Review fixes: <a class="id-ref" href="#ARD-E">ARD-E</a> added for the size of the review-fix pass</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a>: the feature gate and the handoff</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#ARD-H">ARD-H</a>: the fixed facts and one name for notes</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-I">ARD-I</a>: the marker word <code>WW-FEATURE</code>, readers first</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-J">ARD-J</a>: activation writes <code>WW-FEATURE</code></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-K">ARD-K</a>: <code>FEATURE</code> again; <a class="id-ref" href="#ARD-I">ARD-I</a> and <a class="id-ref" href="#ARD-J">ARD-J</a> replaced</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-L">ARD-L</a> to <a class="id-ref" href="#ARD-P">ARD-P</a>: the standing rules, decided on 2026-12-05</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/feature-system-prd-standing-rules.html"><span class="label">Previous</span>Feature System — PRD: the standing rules</a><a class="next" href="../design/feature-system-design.html"><span class="label">Next</span>Feature System — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

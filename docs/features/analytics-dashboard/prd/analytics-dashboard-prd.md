@@ -15,26 +15,27 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DM, is in the part [live answers](analytics-dashboard-prd-live-answers.md). Searching the text of sessions, PRD-DN to PRD-DU and PRD-DY, is in the part [session search](analytics-dashboard-prd-session-search.md). Usage by period and two graphs, PRD-DV to PRD-DX, are in the part [graphs and periods](analytics-dashboard-prd-graphs-and-periods.md).
+The dashboard has three sub-features. What concerns the whole site is here; what concerns one part of it is there. Which one holds a requirement is in the [design, DSGN-DW](../design/analytics-dashboard-design.md#dsgn-dw).
+
+| Sub-feature | What the user gets |
+|---|---|
+| [live-sessions](../features/live-sessions/prd/live-sessions-prd.md) | The sessions that run now, their cards, and answers from the page |
+| [session-history](../features/session-history/prd/session-history-prd.md) | Past sessions: one opened session, its summary, the command that resumes it, and the search |
+| [usage-graphs](../features/usage-graphs/prd/usage-graphs-prd.md) | How much was done, what was used, and the graphs of projects, skills and knowledge |
 
 ## Goals and Success Metrics
 
 | Goal | Success metric |
 |---|---|
 | See recent work at a glance | The summary page shows session totals, active sessions, recent sessions, top tools, and a 14-day activity chart |
-| Drill into one session | A session's page shows its messages, tool calls, files, summary, and statistics in time order |
 | Safe by default | A fresh start listens only on the loopback address (`127.0.0.1`, reachable only from the same machine), and a write request from another site is refused |
-| Return to an earlier session | A session's row shows its live state, its outcome, and a command that resumes it |
+| One address | Every page of the site can be reached from the home page by links, and has a link back |
 
 ## User Stories
 
 As a developer, I want a dashboard of my recent sessions, so that I can see which projects and tools take my time.
 
-As a developer, I want to open one session and read what happened in order, so that I can understand a long session after the fact.
-
 As a developer reviewing skills the memory loop proposed, I want to approve or reject them from the page, so that I do not need the command line for it.
-
-As a developer who runs several sessions at once, I want each session's state, outcome, and a resume command on one page, so that I can return to any of them quickly.
 
 ## Functional Requirements
 
@@ -46,13 +47,10 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, switching a rule, writing a session's summary, and accepting an offered method. Refreshing the memory snapshot is left to the command line (ARD-CR). The memory circuit breaker has no reset: it clears when its 24-hour window ends (ARD-DL). |
 | **PRD-E** | Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero. |
 | **PRD-F** | The summary refreshes itself while the page is open. |
-| **PRD-G** | The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order. |
-| **PRD-H** | While a Claude Code session runs, its row on the Live page shows what its status line (the text under the prompt) shows: model, effort, cost, context use, and lines changed. They follow the status line without a reload. Where the database has another cost, the status line's is shown (ARD-CN). |
-| **PRD-I** | Each session has an outcome summary: one paragraph of 100 to 200 characters that covers the session from start to end: its goal, what it did, what it finished, and what is left. It is written when the session ends, without being asked for, in the language of its prompts (ARD-CP). |
-| **PRD-J** | A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged. |
-| **PRD-K** | Each session of Claude Code and OpenCode offers a command to copy that changes to the session's folder and resumes it. The page never runs the command. |
-| **PRD-L** | Each Claude Code session shows a live state: working, waiting for the user, idle, or ended, and unknown when no recent report exists. PRD-CD adds a state, ready. |
-| **PRD-M** | A summary also names any method in the session worth keeping as a skill, as an offer the user can accept or ignore. An accepted one waits with the proposed skills, and is active only after the user approves it there (ARD-CP). |
+| **PRD-CA** | The site has a home page with one entry for the specs and one for the dashboard. Every page has a link that leads back up. |
+| **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
+| **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
+| **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
 
 ## Out of Scope
 
@@ -60,7 +58,7 @@ Recording and importing sessions is the [analytics listener](../../analytics-lis
 
 ## Resources Needed
 
-Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests/python/` and `tests/analytics/`. PRD-J needs a DeepSeek API key in the environment variable `DEEPSEEK_API_KEY`.
+Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests/python/` and `tests/analytics/`.
 
 ## Change Log
 
@@ -80,3 +78,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.12 | 2026-12-25 | PRD-D: the circuit breaker has no reset (ARD-DL) |
 | 0.13 | 2026-12-25 | The part on usage by period and two graphs is linked |
 | 0.14 | 2026-12-25 | PRD-DY is in the session search part |
+| 0.15 | 2026-12-26 | Three sub-features (ARD-DO): PRD-G, PRD-I, PRD-J, PRD-K and PRD-M moved to session-history, PRD-H and PRD-L to live-sessions; PRD-CA, PRD-CQ, PRD-CR and PRD-CT, which concern the whole site, came from the part on live sessions |

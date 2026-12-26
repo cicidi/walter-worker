@@ -46,7 +46,7 @@ PRD-O and PRD-P take their lists from `skills/knowledge/SKILL.md`, the text a us
 
 ## Out of Scope
 
-- The summary shown on a session's page: [analytics-dashboard DSGN-G](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md).
+- The summary shown on a session's page: [analytics-dashboard DSGN-G](../../analytics-dashboard/features/session-history/design/session-history-design-page.md).
 - Rules made from recurring failures and an estimate of the return on investment, which the older knowledge skill PRD (`docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md` at `07fe388`) also asked for. No code for them exists.
 
 ## Resources Needed

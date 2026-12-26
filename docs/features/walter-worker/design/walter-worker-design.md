@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # walter-worker — Design
 
-Requirements are in the [parent PRD](../prd/walter-worker-prd.md). Decisions that span sub-features are in the [parent decision history](../decision-history/walter-worker-decision-history.md). Each area's behavior is in its own design, linked below; this page holds the module map, the rules that apply to every area, and the [glossary](#glossary).
+Requirements are in the [parent PRD](../prd/walter-worker-prd.md). Decisions that span areas are in the [parent decision history](../decision-history/walter-worker-decision-history.md). Each area's behavior is in its own design, linked below; this page holds the module map, the rules that apply to every area, and the [glossary](#glossary).
 
 ## Problem Statement
 
@@ -17,15 +17,15 @@ AI coding tools each keep their own configuration, skills, and history in their 
 
 ## Solution
 
-One package owns the machine-side setup. Each area is a sub-feature with its own specification, so a change can be checked against a small contract. The areas share three rules (DSGN-B), and share the user's home folder layout under `~/.coworker/`.
+One package owns the machine-side setup. Each area is a feature with its own specification, so a change can be checked against a small contract. The areas share three rules (DSGN-B), and share the user's home folder layout under `~/.coworker/`.
 
 ## User Stories
 
-The user stories are in the [parent PRD](../prd/walter-worker-prd.md#user-stories) and in each sub-feature's PRD.
+The user stories are in the [parent PRD](../prd/walter-worker-prd.md#user-stories) and in each area's PRD.
 
 ## Implementation Decisions
 
-The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so each sub-feature describes what the code does today and records every gap against its requirements as an Open Question rather than hiding it (ARD-B).
+The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so each area describes what the code does today and records every gap against its requirements as an Open Question rather than hiding it (ARD-B).
 
 ## Design
 
@@ -43,6 +43,24 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
+<a id="dsgn-k"></a>
+
+### DSGN-K — The order of the specifications
+
+The specifications have two levels, and a feature has at most three sub-features (ARD-M). `docs/INDEX.md` lists them as chapters. The folder names carry no numbers.
+
+| Chapter | Feature | What it is about |
+|---|---|---|
+| 0 | walter-worker | the overview, the shared rules, the glossary, developer tooling |
+| 1 | install-and-uninstall | installing, updating, removing |
+| 2 | core-cli | configuration, the project catalog, skills |
+| 3 | feature-system | daily work: features, handoff, rules |
+| 4 | analytics-dashboard | the web pages; sub-features live-sessions, session-history, usage-graphs |
+| 5 | analytics-listener | recording and importing the sessions the pages show |
+| 6 | memory-platform | lessons and the knowledge graph |
+| 7 | walter-worker-swarm | several sessions together |
+| 8 | autoworker | unattended runs |
+
 ### DSGN-B — Rules every area follows
 
 Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
@@ -58,12 +76,14 @@ Three rules span the areas. First, a component that runs inside an AI tool's ses
 | `~/.coworker/walter-worker.json` | core-cli |
 | `~/.coworker/install-manifest.json` | install-and-uninstall (written by the old install) |
 
+<a id="dsgn-d"></a>
+
 ### DSGN-D — Which feature a change belongs to
 
 A change is specified in the feature that owns the code it changes, by the module map (DSGN-A). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository's own checks, tests and scripts are specified in this parent feature, in the part [developer tooling](walter-worker-design-dev-tooling.md). `prd-2026-12-23-fixes` was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:
 
 - What a setting does is written with the feature that reads it; the file and the `config` commands are core-cli's.
-- A page of the dashboard is analytics-dashboard's, also when it shows another feature's data.
+- A page of the dashboard is analytics-dashboard's, also when it shows another feature's data. Which of its three sub-features holds an identifier is in its [DSGN-DW](../../analytics-dashboard/design/analytics-dashboard-design.md#dsgn-dw).
 - What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
 
 Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (ARD-K).
@@ -89,7 +109,7 @@ Pull requests 124 to 164 of walter-worker, by the feature that specifies them. N
 
 ### Sub-problem ownership (子问题归属)
 
-This is an orchestration design: each sub-feature design carries its own ownership table, so the table does not apply here.
+This is an orchestration design: each area design carries its own ownership table, so the table does not apply here.
 
 ## Testing Decisions
 
@@ -109,20 +129,20 @@ One large specification for the whole package was rejected: it would exceed the 
 
 ## Drawbacks
 
-Facts that span areas, such as the home folder layout, live here and must be kept in step with the sub-features.
+Facts that span areas, such as the home folder layout, live here and must be kept in step with the areas.
 
 ## Risks and Mitigations
 
 | Risk | Mitigation |
 |---|---|
-| The specifications drift from the code again | Each sub-feature cites the commit it was checked against |
+| The specifications drift from the code again | Each area cites the commit it was checked against |
 
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the sub-features and removed, renamed to the current standard, or kept as they are? | Removed, by the owner's decision of 2026-12-26 (ARD-L). | cicidi | no |
-| **QUES-B** | The sub-features record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each sub-feature design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the areas and removed, renamed to the current standard, or kept as they are? | Removed, by the owner's decision of 2026-12-26 (ARD-L). | cicidi | no |
+| **QUES-B** | The areas record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
 | QUES-C | The commit hook `.githooks/pre-commit` refuses a deleted `SKILL.md`, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed? | All three were seen in a throwaway repository on 2026-12-25 (DSGN-I). Whether to install the hook is core-cli QUES-AC. | cicidi | no |
 | QUES-D | `scripts/seed_dashboard.py` deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it? | At `07fe388` the deletion fails, and nothing is lost, when `replies`, `graph_queries` or `knowledge_sessions` holds rows, which is likely in a database in daily use. Any other database is emptied (DSGN-J). | cicidi | yes |
 | QUES-E | Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted? | Listed in DSGN-J. `migrate_frontmatter.py` has done its work and would now remove a key from three skills; `bridge_to_obsidian.py` deletes notes without a copy. | cicidi | no |
@@ -134,7 +154,7 @@ Facts that span areas, such as the home folder layout, live here and must be kep
 
 ## Reversibility
 
-This page and the sub-feature specifications are documents; any of them can be reverted through version control. The behaviors they describe are reversed as each sub-feature's Reversibility section states.
+This page and the area specifications are documents; any of them can be reverted through version control. The behaviors they describe are reversed as each area's Reversibility section states.
 
 ## Glossary
 
@@ -194,3 +214,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.9 | 2026-12-25 | Part added: developer tooling, DSGN-E to DSGN-J; its row in DSGN-A, its place in DSGN-D, its scripts in DSGN-B; QUES-C to QUES-J |
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
 | 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |
+| 0.12 | 2026-12-26 | DSGN-K: two levels and the order of the specifications (ARD-M) |

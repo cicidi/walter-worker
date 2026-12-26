@@ -9,9 +9,9 @@ last_verified: 2026-11-24
 
 # Analytics Dashboard — Test Plan
 
-Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows.
+Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the test that implements it; TST-A to TST-J were written at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows, and the pages in a real browser (DSGN-CP).
 
-TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md). TST-EE to TST-EV are in the part [live cards](analytics-dashboard-test-plan-live-cards.md). TST-EW to TST-FI are in the part [live answers](analytics-dashboard-test-plan-live-answers.md). TST-FJ to TST-FQ and TST-FW are in the part [session search](analytics-dashboard-test-plan-session-search.md). TST-FR to TST-FV are in the part [graphs and periods](analytics-dashboard-test-plan-graphs-and-periods.md).
+This plan holds the cases of the site as a whole. The others are in the plans of the sub-features: [live-sessions](../features/live-sessions/test-plan/live-sessions-test-plan.md), [session-history](../features/session-history/test-plan/session-history-test-plan.md) and [usage-graphs](../features/usage-graphs/test-plan/usage-graphs-test-plan.md). A case named under Traceability can stand in another of these plans.
 
 ## Test Cases
 
@@ -23,18 +23,24 @@ TST-CA to TST-ED, among them every browser test, are in the part [live sessions]
 | **TST-D** | PRD-D | A write request without the header is refused, and the page's own script sends it | `tests/python/test_dashboard.py` `test_a_bare_post_is_refused`, `test_the_dashboards_own_js_sends_the_header` | pass 2026-12-25 |
 | **TST-E** | PRD-E | A figure with no data behind it is shown as missing, a counted 0 as 0, and a total that only some sessions have says so | `tests/browser/test_pages.py` `test_a_figure_that_was_not_recorded_is_not_shown_as_zero`, `test_a_total_that_only_some_sessions_have_says_so` | pass 2026-12-14 |
 | **TST-F** | PRD-F | The Overview refreshes itself while it is open, holds still while a row is open, keeps its figures when the server is away, and stops when the page is left | `tests/browser/test_pages.py` `test_the_overview_follows_the_work_while_it_is_open` | pass 2026-12-14 |
-| **TST-G** | PRD-G | One session's detail and its merged timeline are returned in time order | `tests/python/test_dashboard.py` `test_returns_200_with_full_detail`, `test_returns_200_with_interleaved_timeline`, `test_returns_interleaved_timeline`, `test_ordered_by_ts_and_seq` | pass 2026-12-13 |
-| **TST-H** | PRD-K | The command goes to the folder the transcript belongs to, also after the checkout moved; a folder name cannot add a command; a session without a transcript or folder gives the reason; an OpenCode session is opened by OpenCode, also when its folder is gone; another agent's session has none | `tests/python/test_resume.py` | pass 2026-12-14 |
-| **TST-I** | PRD-K | The button of a row copies the command, with and without the browser's clipboard object; a running session has no button; the opened row shows the command or the reason | `tests/browser/test_pages.py` `test_a_session_gives_the_command_that_resumes_it`, `test_the_command_is_copied_without_a_clipboard_object` | pass 2026-12-14 |
 | **TST-J** | PRD-C | The design names every endpoint of the code, and none that the code lacks, except those marked as planned | `tests/python/test_dashboard_spec.py` | pass 2026-12-14 |
 | **TST-N** | PRD-D | Without a password only a local name is answered, for reads and writes; with one any name is, after the login; no WebSocket opens | `tests/python/test_dashboard_auth.py` `test_without_a_password_only_a_local_name_is_answered`, `test_with_a_password_any_name_is_answered_after_the_login`, `test_no_websocket_is_offered` | pass 2026-12-14 |
 | **TST-O** | PRD-C | Every read endpoint answers on a new database; a limit below 1 is refused; a draft that fails the safety check gives the reasons | `tests/python/test_dashboard.py` `test_every_route_answers_on_a_new_database`, `test_a_limit_below_one_is_refused`, `test_a_draft_that_fails_the_safety_check_says_so` | pass 2026-12-25 |
-| **TST-P** | PRD-G | A request given to a skill, a pasted text, and a prompt sent while Claude was working count as prompts and are shown as typed; a compaction summary, a setting, a notice, local output, and a model's name sent by a launcher do not | `tests/python/test_dashboard_v2.py` `TestWhatTheUserSaid`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked` | pass 2026-12-14 |
-| **TST-Q** | PRD-G | The name the user gave a session wins over the agent's, an OpenCode session without a name of its own has none, and the lists show the name as text over the opening prompt | `tests/python/test_auto_import.py` `test_import_claude_jsonl_stores_the_session_name`, `test_import_opencode_stores_the_session_name`; `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_the_history_lists_sorts_and_opens_sessions` | pass 2026-12-14 |
-| **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
-| **TST-K** | PRD-I | The model gets every prompt whole and one sentence of each reply, without keys or Claude Code's own notes, and only an allowed model is asked; the row shows the outcome | `tests/python/test_outcome.py`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
-| **TST-L** | PRD-J | A new summary replaces the old; each failure gives its status and leaves the old one; a second press during the first is refused | `tests/python/test_outcome.py` `test_a_new_one_replaces_the_old_with_its_offers`, `test_a_failure_leaves_the_stored_summary`, `test_the_answers_of_the_endpoint`, `test_a_second_press_is_refused_while_the_first_runs` | pass 2026-12-14 |
-| **TST-M** | PRD-M | Offers are stored with the summary. An accepted one waits with the proposed skills and is not active, also when the button is pressed twice; it says what became of it; the draft of another session is not replaced; its name cannot lead out of the folder | `tests/python/test_outcome.py` `test_an_accepted_offer_waits_for_approval`, `test_an_offer_does_not_replace_the_draft_of_another_session`, `test_the_name_of_an_offer_stays_in_the_folder_of_drafts`, `test_the_limit_on_automatic_drafts_does_not_bind_the_user`; `tests/browser/test_pages.py` `test_a_session_gets_a_summary_of_what_it_did` | pass 2026-12-14 |
+| **TST-CA** | PRD-CA | The home page leads to both parts, old addresses lead on, and a spec page gets the way back | `tests/python/test_web_site.py` | pass 2026-12-13 |
+| **TST-CQ** | PRD-CQ | By hand in a browser: every page has the colors of the theme. TST-DD measures the contrast | By hand on a local port | pass 2026-12-13 |
+| **TST-CR** | PRD-CR | The groups and their order are those of DSGN-CN (the test reads the source text; TST-CT uses the column) | `tests/python/test_dashboard_v2.py` `test_the_navigation_groups_the_pages` | pass 2026-12-13 |
+| **TST-CT** | PRD-B, PRD-CR | Each of the eleven pages opens at two window widths without an error and is loaded and drawn once, and the left column leads to every one | `tests/browser/test_pages.py` `test_every_page_opens`, `test_a_page_is_drawn_once`, `test_the_left_column_leads_to_every_page` | pass 2026-12-13 |
+| **TST-CU** | PRD-C | A page whose data cannot be loaded says so and can be tried again; a memory store that cannot be read is named and not shown as zero | `tests/browser/test_pages.py` `test_a_page_whose_data_fails_says_so`, `test_a_lesson_store_that_fails_is_said_and_not_shown_as_zero` | pass 2026-12-13 |
+| **TST-CV** | PRD-CA | The home page leads to the dashboard and the specs, and an address from before leads on | `tests/browser/test_pages.py` `test_the_home_page_leads_to_both_parts` | pass 2026-12-13 |
+| **TST-CW** | PRD-B, PRD-E | The Overview shows the figures of the known data; a filter narrows every page and can be cleared | `tests/browser/test_pages.py` `test_the_overview_shows_the_recorded_figures`, `test_a_filter_narrows_every_page_and_can_be_cleared` | pass 2026-12-13 |
+| **TST-DD** | PRD-CQ | Every text on the board has a contrast of at least 4.5 to 1 | `tests/browser/test_pages.py` `test_the_row_of_a_session_can_be_read_on_its_ground` | pass 2026-12-13 |
+| **TST-DG** | PRD-B | A figure and the text beside it have a gap, so that 16 sessions, last used 5 months ago, cannot be read as 165 months | `tests/browser/test_pages.py` `test_a_figure_and_the_next_column_never_read_as_one`, `test_no_two_columns_touch` | pass 2026-12-13 |
+| **TST-DH** | PRD-B, PRD-D | The file tree opens down to a file, a project opens its sessions, the health page gives each share over the last 30 days and over all time, and a switched rule is written to the file; a folder an agent listed still opens (`test_a_folder_an_agent_listed_still_opens`) | `tests/browser/test_pages.py` `test_the_file_tree_opens_down_to_a_file`, `test_a_project_opens_its_sessions_and_filters_every_page`, `test_data_health_gives_the_share_of_each_field`, `test_a_rule_is_switched_and_the_file_follows` | pass 2026-12-13 |
+| **TST-DI** | PRD-B, PRD-D | Insights and Memory show the recorded figures, tokens and cost stand under the model that gave each reply, a lesson is found, a skill changes its state, and a draft is approved or rejected | `tests/python/test_dashboard_v2.py` `test_tokens_stand_under_the_model_that_used_them`; `tests/browser/test_pages.py` `test_the_insights_show_the_recorded_figures`, `test_memory_shows_its_stages_and_finds_a_lesson`, `test_a_skill_changes_state_and_a_draft_is_decided` | pass 2026-12-13 |
+| **TST-DJ** | PRD-CT | On a copy of the real database every page opens, and the totals at its head equal a plain count | `tests/browser/test_pages.py` `test_the_pages_hold_on_a_copy_of_the_real_data` | pass 2026-12-13 |
+| **TST-DR** | PRD-CR | In the left column a group is larger than its pages and has a band; its pages start further right and hang on a line that ends at the last one; a narrow window has no lines | `tests/browser/test_pages.py` `test_the_left_column_is_drawn_as_a_tree` | pass 2026-12-14 |
+| **TST-ES** | PRD-CA | A project's spec page, a checkout's page, and a file page each have the bar at the top with Home, All specs, and Dashboard | `tests/python/test_web_site.py`, a new test | not run |
+| **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py`, a new test | not run |
 
 The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -44,7 +50,7 @@ Run `test_dashboard.py` first, then the launch tests in `test_cli.py`, then `tes
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%.
+Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand, because taste cannot be computed. TST-DJ runs before a release, with `COWORKER_CHECK_DB` set to a copy of the database.
 
 ## Traceability
 
@@ -56,12 +62,11 @@ Every case with a test must pass; the threshold is 100%.
 | PRD-D | TST-D, TST-N, TST-DC, TST-DH, TST-DI |
 | PRD-E | TST-E, TST-CW |
 | PRD-F | TST-F |
-| PRD-G | TST-G, TST-P, TST-Q, TST-R, TST-DE |
-| PRD-H | TST-EC |
-| PRD-I | TST-K, TST-ED |
-| PRD-J | TST-L |
-| PRD-K | TST-H, TST-I |
-| PRD-M | TST-M |
+| PRD-CA | TST-ES, TST-ET (and TST-CA in the part live sessions) |
+| PRD-CA | TST-CA, TST-CV |
+| PRD-CQ | TST-CQ, TST-DD |
+| PRD-CR | TST-CR, TST-CT, TST-DR |
+| PRD-CT | TST-CT to TST-DJ |
 
 ## Change Log
 
@@ -90,3 +95,4 @@ Every case with a test must pass; the threshold is 100%.
 | 0.21 | 2026-12-25 | The part on usage by period and two graphs is linked |
 | 0.22 | 2026-12-25 | TST-FW is in the session search part |
 | 0.23 | 2026-12-25 | TST-K: the model is Claude Haiku, or a cloud model the user allowed (memory-platform ARD-J) |
+| 0.24 | 2026-12-26 | Three sub-features (ARD-DO): their cases moved there; the cases of the site and its look came from the parts on live sessions and live cards |

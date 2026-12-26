@@ -322,7 +322,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| QUES-A | Does this feature stay at the top level in one piece, or become a sub-feature of walter-worker, or split into four? | Answered by the owner, 2026-12-25: a sub-feature of walter-worker, one set of documents (ARD-AE) | Owner | no |
+| QUES-A | Does this feature stay at the top level in one piece, or become a sub-feature of walter-worker, or split into four? | Answered by the owner, 2026-12-25: a sub-feature of walter-worker, one set of documents (ARD-AE). Since 2026-12-26 at the top level again (walter-worker ARD-M) | Owner | no |
 | QUES-B | Is the window 7 or 10 days, and how does it widen? | Answered for the owner: 10 days, then 30, then all; "nothing found" means no result (ARD-V) | Owner | no |
 | QUES-C | What is the tech-lead folder called, where is it, and what is in it? | Answered by the owner, 2026-12-25: there is no such folder (ARD-M) | Owner | no |
 | QUES-D | Do teammates take tasks from the team's task list or from the tracker? | The owner, 2026-12-25: the tasks come from the implementation plan only, and one task gets one new teammate that the lead shuts down. Answered for the owner: teammates take them from the team's task list, and the lead marks the tracker's ticket (ARD-Q) | Owner | no |

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Sessions — Decision History · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="live-sessions-decision-history.html" aria-current="page">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>features</span> / <span>live-sessions</span> / <span>decision-history</span> / <span>Live Sessions — Decision History</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Live Sessions — Decision History</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="live-sessions--decision-history">Live Sessions — Decision History</h2>
+<p>It holds the owner&#x27;s decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in <a href="live-sessions-decision-history-02-cards.html">part 02</a>, and those about answering a session in <a href="live-sessions-decision-history-03-answers.html">part 03</a>. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/live-sessions-design.html#open-questions">design</a>.</p>
+<p><strong>Identifiers are those of the whole analytics dashboard.</strong> They kept their letters when the documents were split (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>), so they are not in a row here. Which sub-feature holds which is in the <a href="../../../design/analytics-dashboard-design.html#dsgn-dw">dashboard design</a>.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-CQ">ARD-CQ</a></td>
+<td>2026-12-14</td>
+<td>Of the rule files only the <code>CLAUDE.local.md</code> of the checkout is counted and shown.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CN">ARD-CN</a></td>
+<td>2026-12-14</td>
+<td>The dashboard shows the figures of the status line in real time. Where its cost and the database&#x27;s differ, the status line&#x27;s is shown.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CK">ARD-CK</a></td>
+<td>2026-12-14</td>
+<td>The tiles on a session&#x27;s row open the local Markdown files, the rule files included, and not the HTML pages.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CJ">ARD-CJ</a></td>
+<td>2026-12-14</td>
+<td>A session&#x27;s row shows its files as tiles with a color and a sign for each kind: the rule files first, then the spec documents with their lines, and the progress of tasks and tests last. The tmux place is said as &quot;screen 1&quot;, &quot;screen 2&quot;.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CE">ARD-CE</a></td>
+<td>2026-12-13</td>
+<td>Each session shows its feature, with a link to the feature&#x27;s spec pages, and the progress of that feature&#x27;s spec, read from the documents as they are now. The SDD skills keep the marks that make progress countable.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CD">ARD-CD</a></td>
+<td>2026-12-13</td>
+<td>Each session shows how full its context is and how long its <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code> are.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CC">ARD-CC</a></td>
+<td>2026-12-13</td>
+<td>A session is idle (grey), working (blue), waiting (yellow), or ready (green). The board can be read by project or in four columns by state.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-CB">ARD-CB</a></del></td>
+<td><del>2026-12-13</del></td>
+<td><del>The page shows a question and its answers and offers no way to answer.</del> Superseded by <a class="id-ref" href="live-sessions-decision-history-03-answers.html#ARD-DB">ARD-DB</a> in part 05.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CA">ARD-CA</a></td>
+<td>2026-12-12</td>
+<td>A session open in a tmux window is on the board; one that has exited leaves it; one without activity for 48 hours counts as exited.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-J">ARD-J</a></td>
+<td>2026-12-12</td>
+<td>Each session shows a live state: working, waiting, or idle.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
+<td>2026-12-12</td>
+<td>The Sessions page shows every field the Claude Code status line shows for a session.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-CQ"><a id="ard-cq"></a><a class="id-ref" href="#ARD-CQ">ARD-CQ</a></h4>
+<p>The owner looks after the <code>CLAUDE.local.md</code> of a worktree and does not care how long <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is.</p>
+<p>Rejected: counting <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> too, and the files of the folders above. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CI">DSGN-CI</a>.</p>
+<h4 id="ARD-CN"><a id="ard-cn"></a><a class="id-ref" href="#ARD-CN">ARD-CN</a></h4>
+<p>The figures stood in each terminal only. The database follows after each reply, so its figure is the older one.</p>
+<p>Rejected: showing them in the history instead of on the Live page; showing the database&#x27;s cost. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CX">DSGN-CX</a>.</p>
+<h4 id="ARD-CK"><a id="ard-ck"></a><a class="id-ref" href="#ARD-CK">ARD-CK</a></h4>
+<p>Most changes are made in Markdown, and the HTML is built later or not at all, so a link to the HTML shows an old text or nothing. This changes <a class="id-ref" href="#ARD-CE">ARD-CE</a> only for the files; the feature&#x27;s name still links to the spec pages.</p>
+<p>Rejected: a <code>file://</code> link, which a browser does not open from a page that came over <code>http://</code>. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CR">DSGN-CR</a>.</p>
+<h4 id="ARD-CJ"><a id="ard-cj"></a><a class="id-ref" href="#ARD-CJ">ARD-CJ</a></h4>
+<p>The files stood in lines of text of one color, and the owner could not tell them apart. The owner asked for something like a game, where every item and skill looks different, and gave the order of the parts.</p>
+<p>Rejected: tmux&#x27;s own <code>0.0</code> and <code>0.1</code>, and &quot;pane 0&quot; and &quot;pane 1&quot;, which the owner found hard to understand. Evidence: the owner&#x27;s two instructions of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CQ">DSGN-CQ</a>.</p>
+<h4 id="ARD-CE"><a id="ard-ce"></a><a class="id-ref" href="#ARD-CE">ARD-CE</a></h4>
+<p>The owner wants to see on the monitor what stage each session&#x27;s feature has reached, while the spec is still being written. Published pages are always older than that work, so progress cannot be read from them.</p>
+<p>Rejected: showing only a link to the published pages. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CH">DSGN-CH</a> to <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CL">DSGN-CL</a>.</p>
+<h4 id="ARD-CD"><a id="ard-cd"></a><a class="id-ref" href="#ARD-CD">ARD-CD</a></h4>
+<p>A long rule file and a full context both make a session slower and less exact, and neither can be seen without opening the session.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-CQ">ARD-CQ</a> leaves <a href="../../../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> out; only <code>CLAUDE.local.md</code> is counted.</p>
+<p>Rejected: nothing was weighed against it. Evidence: the owner&#x27;s two instructions of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CG">DSGN-CG</a> and <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CI">DSGN-CI</a>.</p>
+<h4 id="ARD-CC"><a id="ard-cc"></a><a class="id-ref" href="#ARD-CC">ARD-CC</a></h4>
+<p>The owner first asked for one column per state, then for labels on the sessions of each project, because columns alone pull the sessions of one project apart, and settled on having both views. &quot;In review&quot; got no state of its own: while an agent reviews, the session works, and when the owner has to review, the session is ready.</p>
+<p>Rejected: a state for errors, which the owner has never met; the colors of the day before, with working green and idle blue. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CC">DSGN-CC</a> to <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>.</p>
+<h4 id="ARD-CB"><a id="ard-cb"></a><a class="id-ref" href="#ARD-CB">ARD-CB</a></h4>
+<p>A version with buttons was merged on 2026-12-13 in PR #80. A click pressed the key of the answer in the session&#x27;s tmux pane, and only a browser on the same machine could do it. The owner then decided that showing the question and its answers is enough. Without the buttons no request of the dashboard can act on a session, which matters because the dashboard can be reached from other machines with a password over plain HTTP.</p>
+<p>Rejected: the buttons of PR #80, removed in PR #81; fixed Yes and No buttons for questions asked in plain text. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CF">DSGN-CF</a>.</p>
+<h4 id="ARD-CA"><a id="ard-ca"></a><a class="id-ref" href="#ARD-CA">ARD-CA</a></h4>
+<p>A session can be forgotten in an open window. The owner set the limit after which it no longer counts.</p>
+<p>Rejected: leaving a session on the board for as long as its process lives. Evidence: the owner&#x27;s instruction of 2026-12-12 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CB">DSGN-CB</a>.</p>
+<h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
+<p>The owner runs many sessions in tmux and wants to see on one page which are working, which wait for input, and which are idle.</p>
+<p>Rejected: reading the state from <code>closed_at</code>, which is written at the end of every turn. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/live-sessions-design.html#DSGN-J">DSGN-J</a>.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-CC">ARD-CC</a> added a fourth state, ready.</p>
+<h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a></h4>
+<p>The owner watches these fields in the terminal and wants the same ones on the page, so that a session reads the same in both places.</p>
+<p>Rejected: showing only what the database records, which lacks the tmux session name, effort level, and context use, among others. Evidence: the owner&#x27;s instruction in session <code>b433a4a3</code>; <a class="id-ref" href="../design/live-sessions-design.html#DSGN-F">DSGN-F</a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-13</td>
+<td>Created with <a class="id-ref" href="#ARD-CA">ARD-CA</a> to <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CG">ARD-CG</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td>Added <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CH">ARD-CH</a> and <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CI">ARD-CI</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td>Added <a class="id-ref" href="#ARD-CJ">ARD-CJ</a></td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td>Added <a class="id-ref" href="#ARD-CK">ARD-CK</a></td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td>Added <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CL">ARD-CL</a></td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td>Added ARD-CM, decided 2026-07-27</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td>Added <a class="id-ref" href="#ARD-CN">ARD-CN</a>, ARD-CP, <a class="id-ref" href="#ARD-CQ">ARD-CQ</a>, <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, and ARD-CS</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#ARD-CB">ARD-CB</a> is superseded by <a class="id-ref" href="live-sessions-decision-history-03-answers.html#ARD-DB">ARD-DB</a></td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td>Moved from part 03 of the analytics-dashboard decision history (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>). <a class="id-ref" href="#ARD-G">ARD-G</a> and <a class="id-ref" href="#ARD-J">ARD-J</a> came from its entry; the decisions about the site, the summary and the usage pages went to their own documents</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="live-sessions-decision-history-03-answers.html"><span class="label">Previous</span>Live Sessions — Decision History, part 03 (answers)</a><a class="next" href="../../session-history/prd/session-history-prd-search.html"><span class="label">Next</span>Session History — PRD: search the text of recorded sessions</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

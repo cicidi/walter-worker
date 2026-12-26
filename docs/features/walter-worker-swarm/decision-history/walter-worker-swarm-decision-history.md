@@ -55,6 +55,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 **Place in the repository.** This replaces ARD-U in one point, the place; one set of documents stays. **Reason.** Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker's specifications that names this feature and moves all of them (walter-worker [ARD-C](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-c)), so that reason is gone. The feature's name, its tracker label and its checkout stay the same. **Rejected:** leaving this one feature at the top level, where the parent PRD did not list it.
 
+**后来的修改。** On 2026-12-26 the owner moved all areas of walter-worker back to the top level, this one too ([ARD-M](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-m)). One set of documents stays.
+
 ### ARD-AD — A hook enforces the gate and the plan
 
 **Status.** The owner, 2026-12-25, in answer to design QUES-L. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
@@ -126,7 +128,7 @@ Two things the review found are left to the owner as open questions and are not 
 
 **Status.** Answered for the owner (tracker issue 108, design QUES-F).
 
-**Reason.** The page belongs to the analytics-dashboard feature, and its design already holds how the page answers a waiting session: `docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-answers.md`, clauses DSGN-DE to DSGN-DL, built on 2026-12-16 in `src/coworker/dashboard/answers.py`. Earlier versions of this feature's design said that the page offers commands and never runs them, and named analytics-dashboard PRD-K for it. That requirement covers only the command that resumes a session. The sentence was wrong and is taken out. **Rejected:** moving PRD-O, PRD-P and PRD-Q into the analytics-dashboard PRD now (they state what this feature adds, and the owner chose one set of documents, ARD-U).
+**Reason.** The page belongs to the analytics-dashboard feature, and its design already holds how the page answers a waiting session: `docs/features/analytics-dashboard/features/live-sessions/design/live-sessions-design-answers.md`, clauses DSGN-DE to DSGN-DL, built on 2026-12-16 in `src/coworker/dashboard/answers.py`. Earlier versions of this feature's design said that the page offers commands and never runs them, and named analytics-dashboard PRD-K for it. That requirement covers only the command that resumes a session. The sentence was wrong and is taken out. **Rejected:** moving PRD-O, PRD-P and PRD-Q into the analytics-dashboard PRD now (they state what this feature adds, and the owner chose one set of documents, ARD-U).
 
 ### ARD-X — Peers are told again when they change
 
@@ -264,3 +266,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.4 | 2026-12-25 | The owner answered the two questions the review left open: ARD-AC (the reader of a permission prompt is made stronger first) and ARD-AD (a hook enforces the gate and the plan); ARD-P, ARD-R, ARD-T and ARD-AB carry a line on it |
 | 0.5 | 2026-12-25 | After a review of ARD-AC and ARD-AD: what the hook checks and cannot see (ARD-AD, point 5); when a permission prompt is not answered from here, the moment's wait on the page, and no mark for another machine (ARD-AC, points 3 to 5) |
 | 0.6 | 2026-12-25 | ARD-AE: the feature moves under walter-worker; ARD-U struck |
+| 0.7 | 2026-12-26 | ARD-AE: the place changed again, by walter-worker ARD-M |

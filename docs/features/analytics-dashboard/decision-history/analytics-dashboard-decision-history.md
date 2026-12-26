@@ -9,21 +9,23 @@ last_verified: 2026-11-24
 
 # Analytics Dashboard — Decision History
 
-Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
+Decisions about the site as a whole. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DH and ARD-DM are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md). ARD-DI to ARD-DK and ARD-DN are in the part [session search](analytics-dashboard-decision-history-06-session-search.md). ARD-DL is in the part [API cleanup](analytics-dashboard-decision-history-07-api-cleanup.md).
+Decisions about one part of the dashboard are in its sub-feature: [live-sessions](../features/live-sessions/decision-history/live-sessions-decision-history.md), [session-history](../features/session-history/decision-history/session-history-decision-history.md) and [usage-graphs](../features/usage-graphs/decision-history/usage-graphs-decision-history.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/analytics-dashboard-design.md#open-questions).
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-M | 2026-12-12 | A summary also offers any method in the session worth keeping as a skill, as a question the user can accept or ignore. |
-| ARD-L | 2026-12-12 | The outcome summary is one paragraph of 100 to 200 characters. |
-| ARD-K | 2026-12-12 | A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies. |
-| ARD-J | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
-| ARD-I | 2026-12-12 | Resuming is offered as a command to copy, at first for Claude Code sessions only. The page does not run it. |
-| ARD-H | 2026-12-12 | A session's summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary. |
-| ARD-G | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
+| ARD-DO | 2026-12-26 | The dashboard has three sub-features: live-sessions, session-history and usage-graphs. What belongs to the whole site stays here. Identifiers keep their letters. |
+| ARD-DL | 2026-12-25 | The 35 older endpoints under `/api/` that have no caller are removed, with their handlers, their queries, and their tests. The other 14 stay where they are: the page calls 12 of them and tests call 2. |
+| ARD-CY | 2026-12-15 | Every spec page and file page has a bar at its top that leads to the home page, to every project's specs, and to the dashboard. The list of projects is made anew each time it opens. |
+| ARD-CR | 2026-12-14 | Refreshing the memory snapshot and resetting the circuit breaker get no control on the page. |
+| ARD-CL | 2026-12-14 | The left column is drawn as a tree, as in a file manager: groups are folders, and their pages hang below them. |
+| ARD-CI | 2026-12-13 | The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit. |
+| ARD-CH | 2026-12-13 | Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery. |
+| ARD-CG | 2026-12-13 | The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages. |
+| ARD-CF | 2026-12-12 | The site has a home page with two entries, the specs and the dashboard, and every page leads back up. |
 | ARD-N | 2026-11-26 | The dashboard can ask for one password, and it refuses to listen beyond the loopback address without one. Recorded on 2026-12-13. |
 | ARD-E | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | ARD-D | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
@@ -34,53 +36,87 @@ ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-hi
 
 ## Evidence Appendix
 
-### ARD-M
+### ARD-DO
 
-A short overview leaves out reusable methods. The owner wants the summary to point them out and ask whether to keep each one, so that nothing of value is lost.
+The owner asked on 2026-12-26 for specifications in the order of a book, with at most three sub-features below a feature and no third level, and approved this split. The dashboard had 31 documents in one folder, and the documents on live sessions also held the site's left column, the knowledge graph and the tests of every page.
 
-Rejected: turning every such method into a skill without asking. Evidence: the owner's instruction in session `b433a4a3`; DSGN-L.
+A clause, a requirement, a task, a test and a decision stand with the sub-feature whose page they are about. Code, tests and other specifications name the identifiers, so none is changed; the [design](../design/analytics-dashboard-design.md#dsgn-dw) says where each one is. The part on the API cleanup held one decision and one task, and both are now in the entry documents.
 
-**后来的修改。** ARD-CP says what accepting an offer does, which was still open then.
+Rejected: one sub-feature for each former part, which makes six; new identifiers for each sub-feature, which would break the names used in the code. Evidence: the owner's instructions of 2026-12-26; walter-worker [ARD-M](../../walter-worker/decision-history/walter-worker-decision-history.md#ard-m).
 
-### ARD-L
+### ARD-DL
 
-The owner wants an overview short enough to read at a glance in a list of sessions, and gave the length as 100 to 200 Chinese characters.
+The server had two families of endpoints. The page of today reads the 26 under `/api/v2/` and calls all of them. Of the 49 older ones directly under `/api/` it calls 12. Two more are called by tests only and stay (see below). The other 35 had no caller: not the page, not a command, not a hook, and not a skill. Only their own tests called them. They still had to be listed in the design, kept correct, and swept by the tests, so they cost work and gave nothing.
 
-Rejected: a summary in five separate parts with a headline, which the first draft of DSGN-G proposed. Evidence: the owner's instruction in session `b433a4a3`; DSGN-G.
+The 35 removed endpoints, all `GET` unless marked:
 
-### ARD-K
+| Group | Endpoints |
+|---|---|
+| Totals and lists | `/api/overview`, `/api/sessions` (the list only), `/api/activity`, `/api/daily-sessions`, `/api/projects`, `/api/features` |
+| Tools | `/api/tools`, `/api/tool-detail`, `/api/tool-sessions` |
+| Files | `/api/files`, `/api/top-files`, `/api/file-stats`, `/api/file-summary`, `/api/file-detail`, `/api/hotspots` |
+| Skills | `/api/skills`, `/api/skill-detail`, `/api/skill-timeline`, `/api/skill-sessions`, `/api/skill-session-ids`, `/api/skill-mentions` |
+| Knowledge | `/api/knowledge`, `/api/knowledge/{id}/sessions` |
+| Cost and models | `/api/cost-analytics`, `/api/models`, `/api/model-usage`, `/api/efficiency` |
+| Health and errors | `/api/errors`, `/api/session-errors`, `/api/data-quality`, `/api/memory-stats` |
+| Evolution | `/api/evolution/experiences`, `/api/evolution/experiences/{id}` |
+| Memory writes | `POST /api/memory/refresh-snapshot`, `POST /api/memory/reset-circuit` |
 
-The cut was a guard against a provider rejecting long prompts (commit `9ad28ac`), and 194 of 472 recorded sessions exceed it. Prompts and first sentences span a whole session and stay small.
+The module `queries_analytics.py` goes with them, because nothing else called it. Nine of its functions were copies that no endpoint reached even before this change.
 
-Rejected: the first 12,000 characters only; and the whole session, which the owner asked for first and withdrew as too slow. Evidence: the owner's instructions in session `b433a4a3`; DSGN-G.
+Two of the 14 that stay, `/api/sessions/{id}` and `/api/sessions/{id}/messages`, are called by tests only. The owner's list kept them, so they stay.
 
-### ARD-J
+One consequence is recorded here. The memory snapshot can still be refreshed with `coworker memory refresh`. No command resets the circuit breaker: its endpoint was the only way in, and the breaker now clears only when its 24-hour window ends. PRD-D and the memory-platform design said otherwise and are changed to say this. The function `reset_circuit_breaker` stays in `src/coworker/memory/safety.py` with its test, so a command can call it later; nothing calls it now.
 
-The owner runs many sessions in tmux and wants to see on one page which are working, which wait for input, and which are idle.
+Rejected: keeping `POST /api/memory/reset-circuit` alone, or adding a command for it in this change. Nobody called the endpoint, and ARD-CR already relies on the 24-hour window.
 
-Rejected: reading the state from `closed_at`, which is written at the end of every turn. Evidence: the owner's instruction in session `b433a4a3`; DSGN-J.
+Rejected: moving the 14 older endpoints that stay under one prefix now. That is a rename of working endpoints with little gain, and the page and its tests would change for it.
 
-**后来的修改。** ARD-CC added a fourth state, ready.
+Evidence: the owner's message of 2026-12-25 in session `dcaf382f`, which says that endpoints without use can be deleted. The counts were taken from the routes of `src/coworker/dashboard/app.py` at `f4fde25` and from the calls in `src/coworker/dashboard/static/`: 49 older endpoints, 12 called by the page, 2 by tests only, 35 by nothing but their own tests; 26 under `/api/v2/`, all called.
 
-### ARD-I
+The older documents `walter-worker/spec/ai-coworker-spec.md` and the dashboard documents under `self-evolving-agent/` still listed some of these endpoints. They were design history and were deleted on 2026-12-25; their last version is at `07fe388`. DSGN-C of this feature's design is the authority for the interface.
 
-The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.
+### ARD-CY
 
-**后来的修改。** Since 2026-12-14 OpenCode sessions have a command too. They were left out only because their command was unknown (DSGN-I).
+The owner found no way from an SDD page back to the home page, and a spec home that showed one project only. On 8099 the way back was a small pill in the lower right corner of a checkout's pages; the 35 file pages opened from the tiles had none; and the list at `/specs/` was written by hand on 2026-12-13, so its walter-worker card led nowhere.
 
-Rejected: a button that runs the command on the machine. Evidence: the owner's instruction in session `b433a4a3`; DSGN-I.
+Rejected: a bigger pill in the same corner (the owner chose the top); changing the SDD builder in the-super-lab, which serves other sites too. Evidence: the owner's answers of 2026-12-15 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#75.
 
-### ARD-H
+### ARD-CR
 
-The existing summary scores efficiency but does not say what a session achieved. The owner wants that, and wants to replace a summary that is missing or poor.
+The owner did not know what the two were for until it was explained. The page has had neither since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (`memory/safety.py`).
 
-Rejected: keeping earlier summaries as versions; the owner chose to overwrite. Evidence: the owner's instruction in session `b433a4a3`; DSGN-G and DSGN-H.
+Rejected: two buttons on the Memory page. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; the entry design, DSGN-D.
 
-### ARD-G
+### ARD-CL
 
-The owner watches these fields in the terminal and wants the same ones on the page, so that a session reads the same in both places.
+The name of a group was smaller and paler than its pages, and both began at the same place, so the owner could not see the levels. The owner asked for size, ground, and indent that show a tree. This adds to ARD-CG.
 
-Rejected: showing only what the database records, which lacks the tmux session name, effort level, and context use, among others. Evidence: the owner's instruction in session `b433a4a3`; DSGN-F.
+Rejected: folding groups; eleven pages fit into the window, and folding would hide some. Evidence: the owner's instruction of 2026-12-14 in session `7e0f5b0a`; DSGN-CN.
+
+### ARD-CI
+
+The owner asked for the review of this spec and for its commit in one instruction. The review found 21 points in ten files.
+
+Rejected: edits of ten lines each, which would leave the files contradicting each other in between. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; `raw/review/2026-12-13-spec-review-live-sessions-gaps.md`.
+
+### ARD-CH
+
+The owner saw a figure that could not be right, "165 mo", which was the count 16 standing without a gap beside "5 mo ago". No test could have found it, because none opened a page. The owner asked that every function be tested, so that a change never again breaks the data a page shows, and that the test plan be part of what is delivered.
+
+Rejected: tests that search the source text of the page, which pass when the page is broken; checks by hand only. Evidence: the owner's instruction of 2026-12-13 in session `7e0f5b0a`; DSGN-CP; TST-CT to TST-DL.
+
+### ARD-CG
+
+The owner liked CodeBurn's screenshots, asked for its black ground, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.
+
+Rejected: CodeBurn's black ground and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner's three instructions of 2026-12-13 in session `7e0f5b0a`; DSGN-CN; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).
+
+### ARD-CF
+
+The owner does not remember the paths of the pages and wants to move between them by links.
+
+Rejected: nothing was weighed against it. Evidence: the owner's instruction of 2026-12-12 in session `7e0f5b0a`; DSGN-CA.
 
 ### ARD-N
 
@@ -132,3 +168,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.12 | 2026-12-25 | Part 07 on the API cleanup is linked |
 | 0.13 | 2026-12-25 | ARD-DM is in part 05 |
 | 0.14 | 2026-12-25 | ARD-DN is in part 06 |
+| 0.15 | 2026-12-26 | ARD-DO: three sub-features. Their decisions moved there; ARD-CF, ARD-CG, ARD-CH, ARD-CI, ARD-CL, ARD-CR and ARD-CY came from the parts on live sessions and live cards, and ARD-DL from the part on the API cleanup, which is gone |
