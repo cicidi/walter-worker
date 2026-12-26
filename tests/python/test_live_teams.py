@@ -120,8 +120,8 @@ def test_a_session_outside_a_repository_is_its_own_checkout(box, tmp_path):
     assert by_id[ONE]["checkout"] is None
 
 
-def test_a_tech_lead_is_shown_under_its_project(box, tmp_path, monkeypatch):
-    """TST-AN: a session in a catalog project's folder of checkouts names that project and is marked; others are not."""
+def test_a_session_above_the_checkouts_is_shown_under_its_project(box, tmp_path, monkeypatch):
+    """TST-AN: a session in a catalog project's folder of checkouts names that project and is told apart from those in a checkout."""
     from coworker import config
 
     shop = tmp_path / "project" / "shop-worktrees"
@@ -138,11 +138,11 @@ def test_a_tech_lead_is_shown_under_its_project(box, tmp_path, monkeypatch):
 
     by_id = box.sessions()
 
-    assert {sid: s["tech_lead"] for sid, s in by_id.items()} == {LEAD: True, ONE: False, TWO: False, ALONE: False}
+    assert {sid: s["above_checkouts"] for sid, s in by_id.items()} == {LEAD: True, ONE: False, TWO: False, ALONE: False}
     assert (by_id[LEAD]["project"], by_id[LEAD]["checkout"], by_id[LEAD]["lead"]) == ("the-shop", str(shop), False)
 
-    catalog.write_text("projects: [")  # a catalog that cannot be read costs the mark, not the page
-    assert box.sessions()[LEAD]["tech_lead"] is False
+    catalog.write_text("projects: [")  # a catalog that cannot be read costs the place, not the page
+    assert box.sessions()[LEAD]["above_checkouts"] is False
 
 
 def _task(folder: Path, number: int, owner: str, status: str, subject: str) -> None:

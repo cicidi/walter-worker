@@ -755,10 +755,9 @@ function watchLive(root) {
       // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
-      // A tech lead runs in its project's folder of checkouts, and can lead a team there.
-      el.textContent = (s.tech_lead ? "tech lead" + (s.lead || s.team ? " · " : "") : "") + (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
+      el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
         : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
-      el.title = s.tech_lead ? "The tech lead of the project: it runs in the folder that holds the checkouts" : s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
+      el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
       el.textContent = s.task ? "task: " + s.task : "";
@@ -893,11 +892,11 @@ function watchLive(root) {
     sync(board, groups, tops, liveGroup, quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const top of byState ? [] : tops) {
-      // A project's checkouts go by the name of their folder, A to Z, after the folder that holds them, where
-      // the tech lead runs; the project says how its sessions stand.
-      const led = (key) => grouped.get(key).some((s) => s.tech_lead);
+      // A project's checkouts go by the name of their folder, A to Z, after the folder that holds them;
+      // the project says how its sessions stand.
+      const above = (key) => grouped.get(key).some((s) => s.above_checkouts);
       const group = groups.get(top), keys = [...grouped.keys()].filter((key) => projectOf(key) === top)
-        .sort((a, b) => led(b) - led(a) || folderOf(a).localeCompare(folderOf(b), undefined, { sensitivity: "base", numeric: true }) || a.localeCompare(b));
+        .sort((a, b) => above(b) - above(a) || folderOf(a).localeCompare(folderOf(b), undefined, { sensitivity: "base", numeric: true }) || a.localeCompare(b));
       if (!subs.has(group)) subs.set(group, new Map());
       sync(group.lastChild, subs.get(group), keys, liveCheckout, quiet);
       group.querySelector(".live-count").textContent = tally(keys.flatMap((key) => grouped.get(key)));

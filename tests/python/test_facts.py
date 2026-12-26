@@ -2,7 +2,6 @@
 import json
 import os
 import subprocess
-import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -210,11 +209,10 @@ def started(tmp_path):
     # `other` is told things because the entry `all` holds it, and is no project with a folder of checkouts.
     (own / "project.yaml").write_text(
         f"projects:\n- name: the-app\n  local_path: {box}/app\n- name: all\n  local_path: {home}/project\n")
-    # The real command for the one the test is about; the feature's facts and handoff only have to be recognized.
+    # The feature's facts and handoff only have to be recognized.
     coworker = own / "bin" / "coworker"
-    coworker.write_text(f"""#!/usr/bin/env bash
+    coworker.write_text("""#!/usr/bin/env bash
 case "$1 $2" in
-  "lead greet") exec {sys.executable} -c 'from coworker.cli import main; main()' "$@" ;;
   "feature facts") echo "FACTS OF $3" ;;
   "handoff show") echo "HANDOFF OF $3" ;;
 esac
@@ -233,25 +231,24 @@ esac
     return SimpleNamespace(start=start, box=box, home=home, coworker=coworker)
 
 
-def test_a_session_in_a_folder_of_checkouts_is_the_tech_lead(started):
+def test_a_session_in_a_folder_of_checkouts_leads_nothing(started):
     said = started.start(started.box)
-    assert "tech lead of the project the-app" in said and "skill `tech-lead`" in said
-    assert "is not a project" not in said and "has no feature" not in said
+    assert "is not a project" in said and str(started.box / "pay") in said
+    assert "leads no feature" in said and "coworker lead start --checkout" in said and "tech lead" not in said
 
 
 def test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions(started):
     (started.box / "CLAUDE.local.md").write_text("<!-- FEATURE:search START -->\n<!-- FEATURE:search END -->\n")
     said = started.start(started.box)
-    assert "tech lead of the project the-app" in said
+    assert "is not a project" in said and "leads no feature" in said
     assert "Feature: search" not in said and "FACTS OF" not in said and "HANDOFF OF" not in said
 
 
-def test_other_sessions_are_not_told_that_they_are_the_tech_lead(started):
+def test_a_session_in_a_checkout_has_its_own_feature(started):
+    (started.box / "CLAUDE.local.md").write_text("<!-- FEATURE:search START -->\n<!-- FEATURE:search END -->\n")
     (started.box / "pay" / "CLAUDE.local.md").write_text("<!-- FEATURE:pay START -->\n<!-- FEATURE:pay END -->\n")
     inside = started.start(started.box / "pay")
-    assert "Feature: pay" in inside and "FACTS OF pay" in inside and "tech lead" not in inside
-    beside = started.start(started.home / "project" / "other-worktrees")
-    assert "is not a project" in beside and "tech lead" not in beside
+    assert "Feature: pay" in inside and "FACTS OF pay" in inside and "leads no feature" not in inside
 
 
 @pytest.mark.parametrize("broken", ["#!/usr/bin/env bash\necho half a line\nexit 2\n", None])
@@ -259,4 +256,4 @@ def test_a_command_that_fails_or_is_missing_is_not_spoken_of(started, broken):
     """The session starts as in any other folder that holds checkouts."""
     started.coworker.write_text(broken) if broken else started.coworker.unlink()
     said = started.start(started.box)
-    assert "is not a project" in said and "tech lead" not in said and "greet" not in said and "half a line" not in said
+    assert "is not a project" in said and "half a line" not in said
