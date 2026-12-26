@@ -7,6 +7,7 @@ import yaml
 
 SKILLS_DIR = Path(__file__).resolve().parents[2] / "skills"
 REQUIRED = {"name", "version", "description", "triggers", "when-to-use"}
+OPTIONAL = {"aliases", "license", "compatibility", "user-invocable", "disable-model-invocation"}
 
 
 def _skill_files():
@@ -42,6 +43,45 @@ def test_frontmatter_has_required_fields(skill_file):
     assert isinstance(when, str) and when.strip(), f"{skill_file}: when-to-use required and non-empty"
 
 
+def faults(fm):
+    """The rules of skills/SCHEMA.md that a frontmatter breaks, besides the required fields."""
+    found = [f"{key} is not in the schema" for key in fm if key not in REQUIRED | OPTIONAL]
+    if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", str(fm.get("name"))):
+        found.append("name")
+    if not re.fullmatch(r"\d+\.\d+\.\d+", str(fm.get("version"))):
+        found.append("version")
+    if any(t != str(t).lower() for t in fm.get("triggers", [])):
+        found.append("triggers")
+    if "compatibility" in fm and not re.fullmatch(r"[a-z-]+(,[a-z-]+)*", str(fm["compatibility"])):
+        found.append("compatibility")
+    return found + [key for key in ("user-invocable", "disable-model-invocation") if not isinstance(fm.get(key, True), bool)]
+
+
+@pytest.mark.parametrize("skill_file", _skill_files(), ids=lambda p: p.parent.name)
+def test_each_value_follows_the_rule_of_its_field(skill_file):
+    assert faults(_parse_fm(skill_file)[0]) == []
+
+
+def test_names_are_unique():
+    names = [_parse_fm(f)[0]["name"] for f in _skill_files()]
+    assert len(names) == len(set(names))
+
+
+@pytest.mark.parametrize("wrong, named", [
+    ({"color": "red"}, "color is not in the schema"), ({"name": "My_Skill"}, "name"), ({"version": "0.2"}, "version"),
+    ({"triggers": ["PR mode"]}, "triggers"), ({"compatibility": ["claude-code"]}, "compatibility"),
+    ({"user-invocable": "yes please"}, "user-invocable"),
+])
+def test_a_broken_rule_is_found(wrong, named):
+    right = {"name": "a-skill", "version": "0.1.0", "triggers": ["a skill"], "compatibility": "claude-code,opencode"}
+    assert faults(right) == [] and faults(right | wrong) == [named]
+
+
+def test_the_schema_file_names_every_field():
+    text = (SKILLS_DIR / "SCHEMA.md").read_text(encoding="utf-8")
+    assert not [key for key in REQUIRED | OPTIONAL if f"- `{key}`:" not in text]
+
+
 def test_scaffold_conforms(monkeypatch):
     """Running 'coworker skill new test-skill' produces schema-compliant output."""
     from click.testing import CliRunner
@@ -49,13 +89,13 @@ def test_scaffold_conforms(monkeypatch):
     import tempfile
 
     with tempfile.TemporaryDirectory() as tmp:
-        monkeypatch.setenv("COWORKER_HOME", tmp)
+        monkeypatch.setattr("coworker.cli.GLOBAL_DIR", Path(tmp))
         runner = CliRunner()
         monkeypatch.chdir(tmp)
-        result = runner.invoke(main, ["skill", "new", "--project", "test-skill"])
+        result = runner.invoke(main, ["skill", "new", "test-skill"])
         assert result.exit_code == 0
 
-        skill_md = Path(tmp) / ".coworker" / "skills" / "test-skill" / "SKILL.md"
+        skill_md = Path(tmp) / "skills" / "test-skill" / "SKILL.md"
         assert skill_md.exists()
 
         fm, err = _parse_fm(skill_md)
@@ -64,6 +104,7 @@ def test_scaffold_conforms(monkeypatch):
         assert fm["version"] == "0.1.0"
         assert isinstance(fm["triggers"], list) and len(fm["triggers"]) >= 1
         assert fm["when-to-use"].strip()
+        assert faults(fm) == []
 
 
 @pytest.mark.parametrize("skill_file", _skill_files(), ids=lambda p: p.parent.name)

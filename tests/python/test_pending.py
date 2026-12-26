@@ -239,3 +239,27 @@ class TestPromoteKeepsIdeDirsInStep:
 
         sets = [{f.name for f in pathlib.Path(d).glob("*.md")} for d in _ide_dirs]
         assert sets[0] == sets[1], "promoting left the IDE dirs out of step"
+
+
+def test_a_rejected_skill_is_not_approved_later(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from coworker.cli import main
+    from coworker.memory.pending import approve, list_pending, reject, stage_skill
+
+    monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "queue"))
+    monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "skills"))
+    monkeypatch.setattr(pending, "DEFAULT_IDE_COMMAND_DIRS", (str(tmp_path / "commands"),))
+    stage_skill("one skill", "does a thing", 12, "s1")
+    assert reject("one-skill") and not approve("one-skill")
+    assert not (tmp_path / "skills").exists() and list_pending()[0]["status"] == "rejected"
+    said = CliRunner().invoke(main, ["skill", "approve", "one-skill"]).output
+    assert "Not found" not in said and "rejected" in said and "skill new" in said
+
+    stage_skill("one skill", "does a thing", 12, "s2")  # proposed again: the user decides again
+    assert approve("one-skill")
+    assert json.loads((tmp_path / "skills/one-skill/usage.json").read_text())["state"] == "active"
+
+    stage_skill("other", "sudo reboot", 12, "s3")
+    assert not approve("other")
+    assert "sudo" in CliRunner().invoke(main, ["skill", "approve", "other"]).output

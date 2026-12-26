@@ -87,7 +87,7 @@ No test guards PRD-W, the rule on personal data. It is checked by hand (TST-W).
 
 ### DSGN-I — The commit hook for skill versions
 
-`.githooks/pre-commit` serves [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. Git runs it only where the setting `core.hooksPath` is `.githooks`, and nothing in the repository sets that (ARD-J). Whether to install it is core-cli QUES-AC.
+`.githooks/pre-commit` serves [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. Git runs it only where the setting `core.hooksPath` is `.githooks`, and nothing in the repository sets that (ARD-J). It stays an aid for one commit: every pull request is checked by a test (core-cli DSGN-N).
 
 For each staged `skills/*/SKILL.md` that the last commit has, the hook compares the `version:` line of that commit with the one in the working folder. When they are equal it names the file, says how to bypass the hook, and exits 1, which makes Git refuse the commit. A new skill passes. Tried in a throwaway repository on 2026-12-25, it has three defects (QUES-C):
 
@@ -169,3 +169,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-W |
 | 0.4 | 2026-12-26 | DSGN-F: a plain run holds no key (QUES-J); DSGN-J: `seed_dashboard.py` refuses the database in use (QUES-D); both built by IMPL-H |
+| 0.5 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |

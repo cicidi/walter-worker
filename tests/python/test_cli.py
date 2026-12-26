@@ -1,6 +1,5 @@
 from __future__ import annotations
 import json
-import os
 import subprocess
 from pathlib import Path
 import pytest
@@ -10,6 +9,7 @@ from click.testing import CliRunner
 from coworker.cli import main
 from coworker.memory.cli_memory import _short_path
 from coworker.memory.curator import is_due, mark_ran
+from super_lab import super_lab_dir
 
 
 runner = CliRunner()
@@ -93,9 +93,7 @@ class TestSkillReferences:
         assert len(skill_names) > 0, "No skill references found in CLAUDE.local.md"
 
         skills_dir = root / "skills"
-        super_lab_root = Path(
-            os.environ.get("THE_SUPER_LAB_DIR", str(Path.home() / "project" / "the-super-lab"))
-        )
+        super_lab_root = super_lab_dir()
         if not super_lab_root.exists():
             pytest.skip(
                 f"the-super-lab not found at {super_lab_root} (set THE_SUPER_LAB_DIR): "
@@ -456,14 +454,11 @@ class TestSkillNew:
         assert result.exit_code == 0
         assert "Already exists" in result.output
 
-    def test_skill_new_project(self, temp_coworker_dir, temp_project_dir, monkeypatch):
-        """Create a new project-level skill."""
+    def test_skill_new_has_no_project_option(self, temp_coworker_dir, temp_project_dir, monkeypatch):
+        """It wrote into a folder that nothing looks into (QUES-AH)."""
         monkeypatch.chdir(temp_project_dir)
-        result = runner.invoke(
-            main, ["skill", "new", "project-skill", "--project"]
-        )
-        assert result.exit_code == 0
-        assert "Created:" in result.output
+        result = runner.invoke(main, ["skill", "new", "project-skill", "--project"])
+        assert result.exit_code == 2 and not (temp_project_dir / ".coworker" / "skills").exists()
 
 
 # ── Feature List ──────────────────────────────────────────────────────
@@ -2603,26 +2598,7 @@ class TestDashboardBindsToLoopback:
 
 
 class TestSkillNewTellsTheTruthAboutWhereItWrote:
-    """`skill new` printed the same registration line either way.
-
-    It names `path: skills/<name>`, which is relative to ~/.coworker — so after
-    --project, following it would register the global skill rather than the one
-    just created. And nothing discovers a project-local .coworker/skills/ at
-    all: the dashboard, the evolution score and `skill list` read
-    ~/.coworker/skills/ and coworker.yaml.
-    """
-
-    def test_project_says_nothing_discovers_that_directory(
-        self, tmp_path, monkeypatch
-    ):
-        monkeypatch.chdir(tmp_path)
-        result = runner.invoke(main, ["skill", "new", "demo", "--project"])
-
-        assert result.exit_code == 0, result.output
-        assert (tmp_path / ".coworker" / "skills" / "demo" / "SKILL.md").exists()
-        assert "nothing discovers" in result.output, (
-            "a scaffold nothing can see must say so"
-        )
+    """`path: skills/<name>` in the registration line is relative to ~/.coworker."""
 
     def test_global_says_which_base_the_path_is_relative_to(
         self, temp_coworker_dir, monkeypatch

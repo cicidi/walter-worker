@@ -783,16 +783,11 @@ def skill_list():
 
 @skill.command("new")
 @click.argument("name")
-@click.option("--global/--project", "is_global", default=True, help="Target global (default) or project skill dir")
-def skill_new(name, is_global):
+def skill_new(name):
     """Scaffold a new skill."""
     if not valid_skill_name(name):
         raise click.ClickException(f"{name!r} is refused: {SKILL_NAME_RULE}.")
-    if is_global:
-        skill_dir = GLOBAL_DIR / "skills" / name
-    else:
-        skill_dir = Path.cwd() / ".coworker" / "skills" / name
-
+    skill_dir = GLOBAL_DIR / "skills" / name
     skill_dir.mkdir(parents=True, exist_ok=True)
     skill_file = skill_dir / "SKILL.md"
     if skill_file.exists():
@@ -824,20 +819,9 @@ Describe when the AI should invoke this skill.
 3. Step three
 """)
     console.print(f"[green]Created:[/green] {skill_file}")
-    if is_global:
-        console.print("[dim]Register it in coworker.yaml:[/dim]")
-        console.print(f"  skills:\n    - name: {name}\n      path: skills/{name}")
-        console.print("[dim]That path is relative to ~/.coworker, not to the cwd.[/dim]")
-    else:
-        # The same instruction was printed either way, but it names a path under
-        # ~/.coworker — so following it after --project would register the
-        # global skill, not the one just written here.
-        console.print(
-            "[yellow]Note:[/yellow] nothing discovers a project-local "
-            ".coworker/skills/. The dashboard, the evolution score and "
-            "`coworker skill list` read ~/.coworker/skills/ and coworker.yaml, "
-            "so this skill has to be pointed at explicitly to be seen."
-        )
+    console.print("[dim]Register it in coworker.yaml:[/dim]")
+    console.print(f"  skills:\n    - name: {name}\n      path: skills/{name}")
+    console.print("[dim]That path is relative to ~/.coworker, not to the cwd.[/dim]")
 
 
 @skill.command("import")
@@ -915,9 +899,11 @@ def skill_pending(approve_all, item_type):
 @click.argument("skill_id")
 def skill_approve(skill_id):
     """Approve a pending skill for promotion."""
-    from .memory.pending import approve
+    from .memory.pending import approve, refusal
     if approve(skill_id):
         console.print(f"[green]Approved: {skill_id}[/green]")
+    elif why := refusal(skill_id):
+        console.print(f"[red]Not approved:[/red] {why}")
     else:
         console.print(f"[red]Not found: {skill_id}[/red]")
 

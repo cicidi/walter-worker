@@ -40,34 +40,36 @@ Claude Code gets the folder as the skills of the `walter-worker` plugin ([instal
 
 ### DSGN-M — The frontmatter schema
 
-This implements PRD-S and PRD-Y, except for QUES-Z, QUES-AA and QUES-AB. `skills/SCHEMA.md` holds the rules. `tests/python/test_skill_frontmatter.py` checks some of them for every shipped skill.
+This implements PRD-S and PRD-Y. `skills/SCHEMA.md` holds the rules, for the shipped skills only. `tests/python/test_skill_frontmatter.py` checks them for every shipped skill.
 
 | Field | Required | Rule in `SCHEMA.md` | What the test checks |
 |---|---|---|---|
-| `name` | yes | lower-case words joined by dashes, unique in the repository | it is there |
-| `version` | yes | a semantic version such as `0.1.0`, changed when the text changes | it is text and not empty; `0.2` fails, because YAML reads it as a number |
+| `name` | yes | lower-case words joined by dashes, unique in the repository | its form, and that no two are the same |
+| `version` | yes | a semantic version such as `0.1.0`, changed when the text changes | three numbers; that it changes with the text is DSGN-N |
 | `description` | yes | plain text: what the skill does | it is there |
-| `triggers` | yes | a list of lower-case phrases that make the skill relevant | it is a list with at least one item |
+| `triggers` | yes | a list of lower-case phrases that make the skill relevant | it is a list with at least one item, all in lower case |
 | `when-to-use` | yes | plain text: in which situation the skill applies | it is text and not empty |
 | `aliases` | no | more trigger phrases, kept for older skills | nothing |
 | `license` | no | a license identifier such as `MIT` | nothing |
-| `compatibility` | no | a list of the AI tools the skill is written for | nothing |
-| any other | not permitted | | nothing |
+| `compatibility` | no | the AI tools the skill is written for, as text with commas | its form |
+| `user-invocable` | no | `true` or `false`: whether the user can type the skill as a command | its form |
+| `disable-model-invocation` | no | `true` or `false`: whether only the user can start the skill; `pr-mode` has it | its form |
+| any other | not permitted | | there is none |
 
 walter-worker's own code reads three of the fields: `init --project` reads `name` and `description` (`src/coworker/config.py`), and the dashboard reads `description` and `when-to-use` (`src/coworker/dashboard/app.py`). Which fields each AI tool reads is UNKNOWN from this repository.
 
-The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. Without a checkout these tests are skipped (QUES-AG).
+The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. The checkout is the folder in `$THE_SUPER_LAB_DIR`, else `~/project/the-super-lab`, else `~/project/the-super-lab-worktrees/the-super-lab`, which `coworker feature start` makes. Without one these tests are skipped.
 
 ### DSGN-N — Checks on the text of a skill
 
 | What must hold | Test | What it does not see |
 |---|---|---|
-| A `coworker` command in a code block exists (PRD-T) | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli` | A command passes when its first word is real, so a wrong subcommand passes (QUES-AF). Text outside code blocks and comment lines are not read (ARD-M) |
+| A `coworker` command in a code block exists (PRD-T) | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli` | The words are followed through the command tree, so a wrong subcommand fails; options and arguments are not looked at. Text outside code blocks and comment lines are not read (ARD-M) |
 | Each skill that the global template names is shipped (PRD-T) | `test_upgrade_command.py` `test_every_walter_worker_skill_the_template_names_is_shipped` | Names that do not start with `walter-worker-` |
 | No skill names a path of the-super-lab's old name (PRD-T) | `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | It looks for fixed strings only |
 | No `$` followed by a digit (PRD-U) | `test_skill_frontmatter.py` `test_no_positional_parameters` | Nothing: it reads every line |
 
-PRD-V is not enforced. The commit hook `.githooks/pre-commit` refuses a commit that changes a skill's text and not its version (ARD-J), but nothing installs it and no test compares versions (QUES-AC). How the hook works and what is wrong with it is on the page about [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
+PRD-V is checked in every pull request: `test_skill_versions.py` compares each shipped skill with the commit where the branch left `origin/master`, and fails when the text changed and the version did not. On GitHub it must run (`COWORKER_SKILL_VERSIONS: required`), and the job fetches the whole history for it. Without `origin/master` it is skipped. The commit hook `.githooks/pre-commit` does the same for a single commit (ARD-J), but nothing installs it. How the hook works and what is wrong with it is on the page about [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
 
 ### DSGN-O — The file `skill new` writes
 
@@ -75,7 +77,7 @@ This implements PRD-W. A NAME that is not in small letters, digits and dashes is
 
 The frontmatter has the five required fields: `name` is NAME as typed, `version` is `0.1.0`, and the other three hold text to replace. The body has the sections "When to use" and "Steps".
 
-The command does not register the skill. For a global skill it prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `coworker skill list` does not show the skill. With `--project` it prints that nothing looks into a project's `.coworker/skills/` (QUES-AH). It exits with 0 in both cases, and also when the file already exists.
+The command does not register the skill. It prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `coworker skill list` does not show the skill. It exits with 0, also when the file already exists. The option `--project` is gone, because nothing looks into a project's `.coworker/skills/` (QUES-AH).
 
 ### DSGN-P — The record of a proposed skill, and of an approved one
 
@@ -99,9 +101,9 @@ A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is 
 | `pending` | `rejected` | `coworker skill reject`, the Evolution page, or an approval whose safety check fails |
 | `pending` | `expired` | the weekly curator, 30 days after the proposal |
 
-Only the curator looks at the status first (QUES-Q). An approval writes `approved`, runs the check, and writes `rejected` over it when the check fails, so such a record has an `approved_at` and no `rejected_at`. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
+An approval of a `rejected` record is refused (QUES-Q), and the curator looks only at `pending` ones. An approval writes `approved`, runs the check, and writes `rejected` over it when the check fails, so such a record has an `approved_at` and no `rejected_at`. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
 
-An approved skill gets a folder with two files (DSGN-F). `SKILL.md` is written once, and a later approval does not change it. Its frontmatter has a `name` and a `description` only (QUES-AD). `usage.json` is written again at every approval: `provenance` is `agent`, `total_calls` is the count of the proposal, `created_at` and `promoted_at` are the two times, `source_session` is copied, and `state` is `pending` (QUES-AI).
+An approved skill gets a folder with two files (DSGN-F). `SKILL.md` is written once, and a later approval does not change it. Its frontmatter has a `name` and a `description` only; the schema is not for it (QUES-AD). `usage.json` is written again at every approval: `provenance` is `agent`, `total_calls` is the count of the proposal, `created_at` and `promoted_at` are the two times, `source_session` is copied, and `state` is `active`, so the Evolution page counts the skill at once.
 
 ## Open Questions
 
@@ -118,3 +120,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |
 | 0.3 | 2026-12-26 | DSGN-O, DSGN-P: the rule for names (PRD-AG) |
+| 0.4 | 2026-12-26 | DSGN-M to DSGN-P: the schema, the checks, `skill new` and approvals, as built by IMPL-S |

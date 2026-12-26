@@ -119,7 +119,7 @@ This clause covers PRD-FA, PRD-FY.
 
 | Endpoint | Effect |
 |---|---|
-| `POST /api/evolution/approve/{id}` | Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check |
+| `POST /api/evolution/approve/{id}` | Approves a proposed skill and promotes it to the active skills; 404 when unknown; 409 with the reasons, and the item marked rejected, when it fails the safety check; 409 too when it was rejected before |
 | `POST /api/evolution/reject/{id}` | Rejects a proposed skill; 404 when unknown |
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
@@ -388,3 +388,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.40 | 2026-12-26 | DSGN-B: the reason and the button on the Live page and the search (PRD-FW); DSGN-E: every page with a total (PRD-FN); DSGN-CS: totals count what a script ran; the filter "Only mine" (ARD-DW); DSGN-EE added: one page for all switches (PRD-GB); QUES-CI, QUES-CK, QUES-CL, QUES-CM answered by the owner |
 | 0.41 | 2026-12-26 | DSGN-CS: where the code is, and what does not ask it |
 | 0.42 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A says when an address is locked out (PRD-GD) |
+| 0.43 | 2026-12-26 | `POST /api/evolution/approve/{id}` refuses an item that was rejected (core-cli QUES-Q) |

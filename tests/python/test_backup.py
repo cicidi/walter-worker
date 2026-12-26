@@ -333,3 +333,25 @@ def test_restore_copies_claude_state_whole_when_it_is_gone(fake_home):
     backup.restore(dest)
 
     assert json.loads(state.read_text()) == {"mcpServers": {}, "numStartups": 3}
+
+
+def test_restore_takes_only_a_folder_under_the_backups(fake_backup_root, tmp_path, monkeypatch):
+    """Any folder of the right name was copied onto the paths it mirrors."""
+    target = tmp_path / "a.txt"
+    target.write_text("mine")
+    made = backup.snapshot([target], "demo")
+    target.write_text("changed")
+    elsewhere = tmp_path / "20260101-000000-x"
+    copy = elsewhere / str(target.resolve()).lstrip("/")
+    copy.parent.mkdir(parents=True)
+    copy.write_text("from outside")
+    inside = made / "20260101-000000-x"
+    inside.mkdir()
+    monkeypatch.chdir(tmp_path)
+    for given in (elsewhere, elsewhere.name, f"../{elsewhere.name}", inside, fake_backup_root):
+        with pytest.raises((FileNotFoundError, ValueError)):
+            backup.restore(given)
+    assert target.read_text() == "changed"
+    (tmp_path / "link").symlink_to(fake_backup_root)
+    backup.restore(tmp_path / "link" / made.name)
+    assert target.read_text() == "mine"

@@ -37,7 +37,7 @@ The sections, with the settings a project's file may also set in bold:
 |---|---|
 | top level | `profile`: `work` (default) or `personal` |
 | `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
-| `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
+| `tracker` | **`type`**, **`project`** |
 | `session.storage` | `type` (`sqlite` only), `path` |
 | `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
 | `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
@@ -45,7 +45,7 @@ The sections, with the settings a project's file may also set in bold:
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
-**Secrets** (`llm.auth`, `tracker.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
+**Secrets** (`llm.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
 
 **Commands.** `coworker config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `coworker config get KEY` prints one value. `coworker config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is.
 
@@ -62,7 +62,7 @@ The sections, with the settings a project's file may also set in bold:
 
 ## Open Questions
 
-The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Y there is about the settings file.
+The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Y there is about the settings file; it is answered. A file that still holds `tracker.url` or `tracker.auth` works, and `coworker config show` names them as no setting.
 
 ## Change Log
 
@@ -70,3 +70,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-M of install-and-uninstall moved here as DSGN-K (parent ARD-C) |
 | 0.2 | 2026-12-25 | `hooks.rules_file` added to the settings and their readers |
+| 0.3 | 2026-12-26 | DSGN-K: `tracker.url` and `tracker.auth` are gone (QUES-Y) |

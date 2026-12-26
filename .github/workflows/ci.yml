@@ -11,7 +11,10 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      # The whole history: the versions of changed skills are compared with master.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -32,6 +35,7 @@ jobs:
       - run: python -m pytest tests/ -q
         env:
           COWORKER_TMUX_TESTS: required
+          COWORKER_SKILL_VERSIONS: required
           COWORKER_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.coworker/tmux/plugins
 
   # Every function of every dashboard page, used in a real browser. Without

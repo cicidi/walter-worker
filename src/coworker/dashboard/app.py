@@ -376,11 +376,11 @@ def api_evolution_pending():
 
 @app.post("/api/evolution/approve/{item_id}", dependencies=[RequireDashboard])
 def api_evolution_approve(item_id: str):
-    from coworker.memory.pending import approve, failures
+    from coworker.memory.pending import approve, refusal
     ok = approve(item_id)
     if not ok:
-        if why := failures(item_id):
-            raise HTTPException(status_code=409, detail=f"It failed the safety check and is rejected: {'; '.join(why)}")
+        if why := refusal(item_id):
+            raise HTTPException(status_code=409, detail=why)
         raise HTTPException(status_code=404, detail=f"Pending item '{item_id}' not found")
     return {"status": "approved", "id": item_id}
 

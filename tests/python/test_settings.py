@@ -282,3 +282,9 @@ def test_the_dashboard_password_can_be_a_reference_in_the_file(home, monkeypatch
     client = TestClient(dashboard.app)
     assert client.get("/api/v2/site").status_code == 401
     assert client.get("/api/v2/site", auth=("walter", "open-sesame")).status_code == 200
+
+
+def test_a_tracker_setting_that_nothing_read_is_gone(home):
+    write(home / ".coworker/walter-worker.json", {"tracker": {"type": "jira", "url": "https://x.invalid"}})
+    assert settings.get("tracker.type", home) == "jira"
+    assert [name for name in settings.BY_NAME if name.startswith("tracker.")] == ["tracker.type", "tracker.project"]

@@ -1,6 +1,9 @@
 # SKILL.md Frontmatter Schema
 
-Every skill's `SKILL.md` MUST have the following YAML frontmatter.
+Every shipped skill, one in this folder, MUST have the following YAML frontmatter in its
+`SKILL.md`. A skill that `coworker skill approve` makes from a proposal has only `name` and
+`description`, and this schema does not apply to it. `tests/python/test_skill_frontmatter.py`
+checks the rules.
 
 ```yaml
 ---
@@ -23,20 +26,21 @@ when-to-use: >
 aliases:
   - alias-1
 license: MIT
-compatibility:
-  - claude-code
-  - opencode
-  - gemini
+compatibility: claude-code,opencode,gemini
+user-invocable: true
+disable-model-invocation: true
 ---
 ```
 
 **Rules:**
 - `name`: kebab-case, unique within the repo.
-- `version`: semantic versioning. Must be bumped when the skill body changes.
+- `version`: semantic versioning. Must be bumped when the skill's text changes; every pull request is checked for it.
 - `description`: plain text. The AI reads this to understand what the skill does.
 - `triggers`: list of phrases (case-insensitive, lowercase). The AI ORs them — if any phrase appears in the user's request, the skill is relevant.
 - `when-to-use`: plain text. Provides additional context beyond trigger matching. The AI uses this to rule out false positives.
 - `aliases`: alternative trigger phrases (deprecated/subset of triggers; kept for backward compat). optional.
 - `license`: SPDX identifier. optional.
-- `compatibility`: list of IDE/tool names this skill is designed for. optional.
+- `compatibility`: the IDE/tool names this skill is designed for, as text with commas between them. optional.
+- `user-invocable`: `true` or `false`, whether the user can type the skill as a command. optional.
+- `disable-model-invocation`: `true` or `false`, whether only the user can start the skill. optional.
 - No other keys are permitted in the frontmatter.
