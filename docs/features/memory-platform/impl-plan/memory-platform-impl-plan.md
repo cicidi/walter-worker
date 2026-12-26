@@ -17,7 +17,7 @@ No memory step may stop a session: capture without a key returns quietly, and th
 
 ## Acceptance Criteria
 
-The feature is not done while the blocking open questions are open. They are QUES-A (what happens to a bad dump), QUES-J (the edges of folded nodes) and QUES-X (a long session is summarized without its instruction). The first two are built (IMPL-I) and wait for the owner to confirm the choice; QUES-X is not built. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while the blocking open questions are open. They are QUES-A (what happens to a bad dump) and QUES-J (the edges of folded nodes). Both are built (IMPL-I) and wait for the owner to confirm the choice. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -109,11 +109,11 @@ PRD-Z, PRD-AD and PRD-AE.
 
 Depends on: nothing. Blocks: IMPL-Z.
 
-Files: `src/coworker/memory/`, `src/coworker/analytics/knowledge.py`, `outcome.py`, `hooks/on-stop.sh`, `on-session-start.sh`
+Files: `src/coworker/memory/`, `src/coworker/analytics/knowledge.py`, `outcome.py`, `hooks/on-session-start.sh`, `src/coworker/llm_queue.py`
 
 Verify: TST-AN to TST-AP pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #193)
 
 ## IMPL-Z — A failed capture says why
 
@@ -143,3 +143,4 @@ Status: todo
 | 0.10 | 2026-12-25 | Part 02 on the knowledge commands added, IMPL-T to IMPL-W; QUES-X added to the done bar |
 | 0.11 | 2026-12-26 | IMPL-X added |
 | 0.12 | 2026-12-26 | IMPL-Z added |
+| 0.13 | 2026-12-26 | IMPL-X done; QUES-X left the done bar |
