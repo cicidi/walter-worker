@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal) · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd-terminal.html">Analytics Dashboard — PRD: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-decision-history-02-terminal.html" aria-current="page">Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/analytics-dashboard-design-terminal.html">Analytics Dashboard — Design: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-02-terminal.html">Analytics Dashboard — Implementation Plan, part 02 (the dashboard in the terminal)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-terminal.html">Analytics Dashboard — Test Plan: the dashboard in the terminal</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../features/live-sessions/test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../features/session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>decision-history</span> / <span>Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/decision-history/analytics-dashboard-decision-history-02-terminal">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-02-terminal.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--decision-history-part-02-the-dashboard-in-the-terminal">Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</h2>
+<p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decision of 2026-12-26 about a dashboard in the terminal. The behavior is in the <a href="../design/analytics-dashboard-design-terminal.html">design part</a>.</p>
+<p><strong>Identifiers go on from the last one of the whole dashboard,</strong> ARD-DP.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-DQ">ARD-DQ</a></td>
+<td>2026-12-26</td>
+<td>The dashboard gets a version for the terminal, whose look and functions come as close as they can to the web page.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DQ"><a id="ard-dq"></a><a class="id-ref" href="#ARD-DQ">ARD-DQ</a></h4>
+<p>The owner wrote: &quot;另外 dashboard 還要做一個terminal 版本的 樣子,或者功能儘量接近網頁版&quot; (session <code>fc763524</code>, 2026-12-26), and left the rest to the AI for the night. It fits what the owner said in ARD-DJ: the terminal and tmux are the place the owner looks.</p>
+<p>The AI made two choices the owner has not confirmed. They stand as <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CU">QUES-CU</a>, the library, and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CV">QUES-CV</a>, the command&#x27;s name, in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
+<p>Rejected: a program that asks the running web server for its data. It would need the server, and its password where one is set, to show what lies in a file beside it. Rejected: a text browser on the web page, because the page is built by scripts that such browsers do not run.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Created with <a class="id-ref" href="#ARD-DQ">ARD-DQ</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="analytics-dashboard-decision-history.html"><span class="label">Previous</span>Analytics Dashboard — Decision History</a><a class="next" href="../design/analytics-dashboard-design.html"><span class="label">Next</span>Analytics Dashboard — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
