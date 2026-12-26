@@ -246,7 +246,8 @@ def reopen_command(session: dict, live: list[dict]) -> str:
     here = [s["tmux"] for s in live
             if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
     if here:
-        return f"tmux split-window -t {shlex.quote(here[0].split(':')[0] + ':')} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+        # The space makes shlex quote the target: zsh would take a bare =app for the path of a program.
+        return f"tmux split-window -t {shlex.quote(' =' + here[0].split(':')[0] + ':').replace(' ', '', 1)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
     return f"tmux new-session -d -s {shlex.quote(session_name(Path(cwd).name))} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
 
 

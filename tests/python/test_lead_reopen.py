@@ -51,8 +51,10 @@ def test_prints_a_command_with_the_folder_and_the_id_and_starts_nothing(reopen, 
 def test_a_checkout_with_a_running_session_gets_a_pane_in_its_tmux_session(reopen):
     run, live, _ = reopen
     live.append({"id": "other", "state": "working", "cwd": CWD, "tmux": "app:1.0"})
-    argv = shlex.split(run(SID).stdout.strip())
-    assert argv[:4] == ["tmux", "split-window", "-t", "app:"] and argv[-1] == f"claude --resume {SID}"
+    said = run(SID).stdout.strip()
+    argv = shlex.split(said)
+    assert " -t '=app:' " in said  # the exact name, and quoted: zsh expands a bare =app
+    assert argv[:4] == ["tmux", "split-window", "-t", "=app:"] and argv[-1] == f"claude --resume {SID}"
 
 
 def test_a_session_that_runs_now_is_not_reopened(reopen):
