@@ -313,8 +313,8 @@ def test_the_live_board_groups_and_opens(board):
     board.live.put("two", "waiting", waiting="permission")
 
     async def steps(app, pilot):
-        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 2)
-        assert "build it" in flat(app) and app.title.startswith("(1) Live")
+        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 2 and "build it" in flat(app))
+        assert app.title.startswith("(1) Live")
         card = next(c for c in app.screen.query(boards.Card) if c.s["id"] == "one")
         card.focus()
         await pilot.press("enter")
