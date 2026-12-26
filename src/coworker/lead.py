@@ -1,0 +1,253 @@
+"""What a tech lead reads when it starts, and the commands that open sessions (walter-worker-swarm design).
+
+The brief (DSGN-B) lists every project of the catalog, its checkouts, the
+feature each checkout works on and the sessions of the last days, the newest
+first (DSGN-C). Everything here reads; only `start_argv` and `reopen_command`
+describe a program to run, and neither runs it.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shlex
+import sqlite3
+import subprocess
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+DAYS = 10  # the window of the brief (ARD-J)
+TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
+TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
+CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
+FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
+TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
+SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
+LAYOUT_HOOK = (
+    "tmux set-hook -g after-split-window "
+    "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
+    "tmux set-option -g main-pane-width 50%"
+)
+
+
+def _git(folder: str | Path, *args: str) -> str:
+    try:
+        done = subprocess.run(["git", "-C", str(folder), *args], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    return done.stdout if done.returncode == 0 else ""
+
+
+def checkouts(folder: str | Path) -> list[dict]:
+    """The checkouts of the repository `folder` is in: path, branch, and whether git marks it locked."""
+    found, one = [], {}
+    for line in _git(folder, "worktree", "list", "--porcelain").splitlines() + [""]:
+        key, _, value = line.partition(" ")
+        if key == "worktree":
+            one = {"path": value, "branch": "", "locked": False}
+        elif key == "branch":
+            one["branch"] = value.removeprefix("refs/heads/")
+        elif key == "locked":
+            one["locked"] = True
+        elif not line and one:
+            found.append(one)
+            one = {}
+    return found
+
+
+def feature_of(checkout: str | Path) -> dict:
+    """The feature a checkout works on and its main tracker issue, from the block in its CLAUDE.local.md."""
+    try:
+        text = (Path(checkout) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {"feature": "", "tracker_issue": ""}
+    names = FEATURE_MARK.findall(text)
+    issue = TRACKER_LINE.search(text)
+    return {"feature": names[0] if len(names) == 1 else "", "tracker_issue": issue.group(1) if issue else ""}
+
+
+def open_todos(checkout: str | Path) -> list[str]:
+    """The unticked lines of a checkout's docs/state/todo.md."""
+    try:
+        lines = (Path(checkout) / "docs" / "state" / "todo.md").read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    return [line.strip()[5:].strip() for line in lines if line.strip().startswith("- [ ]")]
+
+
+def recent_sessions(conn: sqlite3.Connection, days: int | None = DAYS, now: datetime | None = None) -> list[dict]:
+    """Sessions by their last activity, the newest first (DSGN-C). `days` None lists them all.
+
+    The importer stores the time of a session's last message in `closed_at`;
+    a session with no message has only the time it started.
+    """
+    keys = ("id", "name", "project", "cwd", "model", "feature", "team", "agent_name", "lead_session", "created_at", "last")
+    sql = ("SELECT id, name, project, cwd, model, feature, team, agent_name, lead_session, created_at, "
+           "COALESCE(NULLIF(closed_at, ''), created_at) AS last FROM sessions")
+    args: tuple = ()
+    if days is not None:
+        since = (now or datetime.now(timezone.utc)) - timedelta(days=days)
+        sql, args = sql + " WHERE last >= ?", (since.strftime("%Y-%m-%dT%H:%M:%S"),)
+    return [dict(zip(keys, row)) for row in conn.execute(sql + " ORDER BY last DESC, id", args)]
+
+
+def _stamp(seconds: object, now: datetime) -> str:
+    """A Live record's time of last event as the database writes times; `now` when the record has none."""
+    at = datetime.fromtimestamp(seconds, timezone.utc) if isinstance(seconds, (int, float)) and seconds else now
+    return at.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def _place(cwd: str, places: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """The project and checkout a folder is in: the longest known folder that holds it."""
+    best = ("", "", "")
+    for folder, project, checkout in places:
+        if (cwd == folder or cwd.startswith(folder + "/")) and len(folder) > len(best[0]):
+            best = (folder, project, checkout)
+    return best[1], best[2]
+
+
+def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict],
+          days: int | None = DAYS, now: datetime | None = None) -> dict:
+    """The brief as data. `catalog` is name and local_path per project; `live` the Live page's sessions."""
+    now = now or datetime.now(timezone.utc)
+    projects, places = [], []
+    for entry in catalog:
+        path = entry["local_path"]
+        found = checkouts(path) if Path(path).is_dir() else []
+        remark = "" if found else ("folder is missing" if not Path(path).is_dir() else "not a git repository")
+        container = Path(path).parent
+        if container.name.endswith(CONTAINER):
+            places.append((str(container), entry["name"], ""))
+        for one in found:
+            one.update(feature_of(one["path"]), todos=open_todos(one["path"]), sessions=0, running=0)
+            places.append((one["path"], entry["name"], one["path"]))
+        projects.append({"name": entry["name"], "path": path, "remark": remark, "checkouts": found})
+    running = {s["id"]: s for s in live if s.get("state") != "ended"}
+    by_path = {c["path"]: c for p in projects for c in p["checkouts"]}
+    sessions = recent_sessions(conn, days, now)
+    stored = {s["id"] for s in sessions}
+    # A session that runs now is listed whether or not the importer has stored it yet, and first.
+    sessions[:0] = [{"id": sid, "name": r.get("name"), "project": r.get("project"), "cwd": r.get("cwd"), "model": None,
+                     "feature": None, "team": r.get("team"), "agent_name": r.get("agent_name"),
+                     "lead_session": r.get("lead_session"), "created_at": "", "last": _stamp(r.get("last"), now)}
+                    for sid, r in running.items() if sid not in stored]
+    sessions.sort(key=lambda s: s["last"], reverse=True)
+    for s in sessions:
+        now_ = running.get(s["id"], {})
+        s["state"] = now_.get("state") or "ended"
+        s["tmux"] = now_.get("tmux") or ""
+        s["cwd"] = now_.get("cwd") or s["cwd"] or ""
+        s["asked"] = (now_.get("question") or now_.get("prompt") or "").strip()
+        project, checkout = _place(s["cwd"], places)
+        s["project"], s["checkout"] = project or s["project"] or "", checkout
+        if checkout:
+            by_path[checkout]["sessions"] += 1
+            by_path[checkout]["running"] += s["state"] != "ended"
+    return {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "days": days, "projects": projects, "sessions": sessions}
+
+
+def _ago(stamp: str, now: str) -> str:
+    try:
+        then = datetime.fromisoformat(stamp[:19])
+        minutes = int((datetime.fromisoformat(now[:19]) - then).total_seconds() // 60)
+    except ValueError:
+        return "?"
+    if minutes < 60:
+        return f"{max(minutes, 0)}m"
+    return f"{minutes // 60}h" if minutes < 48 * 60 else f"{minutes // 1440}d"
+
+
+def _cell(text: object, width: int = 60) -> str:
+    one = " ".join(str(text or "").split()).replace("|", "/")
+    return one if len(one) <= width else one[: width - 1] + "…"
+
+
+def _session_row(s: dict, at: str) -> str:
+    where = Path(s["checkout"]).name if s["checkout"] else ("(folder of checkouts)" if s["project"] else Path(s["cwd"]).name)
+    team = f"{s['agent_name']} in {s['team']}" if s["team"] else ""
+    return (f"| {_ago(s['last'], at)} | {s['state']} | {_cell(s['name'], 34)} | {_cell(s['project'], 22)} | "
+            f"{_cell(where, 30)} | {s['tmux']} | {team} | {s['id'][:8]} |")
+
+
+def render(data: dict) -> str:
+    """The brief as Markdown: running sessions, then projects, then the recent sessions."""
+    window = f"the last {data['days']} days" if data["days"] is not None else "all time"
+    sessions, at = data["sessions"], data["at"]
+    running = [s for s in sessions if s["state"] != "ended"]
+    head = "| last | state | name | project | checkout | tmux | team | id |\n|---|---|---|---|---|---|---|---|"
+    out = [f"# Brief at {at}", "", f"Sessions of {window}, the newest first: {len(sessions)}, of which {len(running)} run now.", ""]
+    out += [f"## Running now ({len(running)})", "", head] + [_session_row(s, at) for s in running] + [""]
+    asked = [f"- {_cell(s['name'] or s['id'][:8], 40)}: {_cell(s['asked'], 160)}" for s in running if s["asked"]]
+    out += (["Last asked or asking:", ""] + asked + [""]) if asked else []
+    out += [f"## Projects ({len(data['projects'])})", ""]
+    for p in sorted(data["projects"], key=lambda p: -sum(c["sessions"] for c in p["checkouts"])):
+        out.append(f"### {p['name']} — {p['path']}" + (f" ({p['remark']})" if p["remark"] else ""))
+        for c in p["checkouts"]:
+            feature = f"feature {c['feature']}" + (f" ({c['tracker_issue']})" if c["tracker_issue"] else "") if c["feature"] else "no feature"
+            counts = f"{c['sessions']} session{'s' * (c['sessions'] != 1)}, {c['running']} running" if c["sessions"] else "no session"
+            out.append(f"- `{c['path']}` · branch {c['branch'] or '(none)'}{' · locked' if c['locked'] else ''} · {feature} · {counts}")
+            out += [f"  - open: {_cell(line, 150)}" for line in c["todos"][:TODO_LINES]]
+            if len(c["todos"]) > TODO_LINES:
+                out.append(f"  - and {len(c['todos']) - TODO_LINES} more in {c['path']}/docs/state/todo.md")
+        out.append("")
+    out += [f"## Recent sessions ({len(sessions)})", "", head] + [_session_row(s, at) for s in sessions[:TABLE_ROWS]]
+    if len(sessions) > TABLE_ROWS:
+        out.append(f"\n{len(sessions) - TABLE_ROWS} older ones are left out here; `coworker lead brief --json` has them all.")
+    return "\n".join(out) + "\n"
+
+
+def peers(live: list[dict], checkout: str, session: str = "") -> list[str]:
+    """One line per other session that runs now in `checkout`: its name, its team, what it was last asked (DSGN-J)."""
+    lines = []
+    for s in live:
+        if s.get("state") == "ended" or (s.get("checkout") or s.get("cwd")) != checkout or s.get("id") == session:
+            continue
+        team = f", {s['agent_name']} in team {s['team']}" if s.get("team") else ""
+        asked = _cell(s.get("prompt") or "", 90)
+        lines.append(f"{_cell(s.get('name') or s['id'][:8], 40)} ({s.get('state')}{team}, id {s['id'][:8]})"
+                     + (f", last asked: {asked}" if asked else ""))
+    return lines
+
+
+def projects_root(catalog: list[dict], configured: str = "") -> Path:
+    """The folder that holds all projects: the setting, else the one most catalog projects share (DSGN-D)."""
+    if configured:
+        return Path(configured).expanduser()
+    votes: Counter = Counter()
+    for entry in catalog:
+        parent = Path(entry["local_path"]).parent
+        votes[parent.parent if parent.name.endswith(CONTAINER) else parent] += 1
+    return votes.most_common(1)[0][0] if votes else Path.home() / "project"
+
+
+def find_session(conn: sqlite3.Connection, wanted: str) -> list[dict]:
+    """The sessions `wanted` may mean: an id or its start, or a name; the newest first."""
+    rows = conn.execute(
+        "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR id LIKE ? OR name = ? OR agent_name = ? "
+        "ORDER BY COALESCE(NULLIF(closed_at, ''), created_at) DESC",
+        (wanted, wanted.replace("%", "") + "%", wanted, wanted)).fetchall()
+    return [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
+
+
+def reopen_command(session: dict, live: list[dict]) -> str:
+    """One command that resumes an ended session in a tmux pane of its checkout (DSGN-F). Runs nothing."""
+    cwd = session["cwd"] or str(Path.home())
+    resume = "claude --resume " + shlex.quote(session["id"])
+    here = [s["tmux"] for s in live
+            if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
+    if here:
+        return f"tmux split-window -t {shlex.quote(here[0].split(':')[0] + ':')} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+    return f"tmux new-session -d -s {shlex.quote(Path(cwd).name)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+
+
+def start_argv(checkout: str | Path, panes: bool = True) -> list[str]:
+    """The command that starts a worktree lead in `checkout` (DSGN-H)."""
+    return ["claude", "--teammate-mode", "auto" if panes else "in-process",
+            "--settings", json.dumps({"env": SWITCHES}),
+            "-n", Path(checkout).name + "-lead",
+            "Use the worktree-lead skill, then tell me the tasks you would hand out and wait for my go."]
+
+
+def in_tmux() -> bool:
+    return bool(os.environ.get("TMUX"))

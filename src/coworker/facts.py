@@ -145,7 +145,19 @@ def decisions(config, folder: Path | None) -> list[str]:
     return [" ".join(text.split())[:220] for _, text in rows[:DECISIONS]]
 
 
-def facts(feature: str, root: str) -> str:
+def running_here(root: str, session: str) -> list[str]:
+    """The other sessions that run now in this checkout (walter-worker-swarm DSGN-J); nothing when there is none."""
+    from . import lead
+    from .dashboard import live
+
+    others = lead.peers(live.live_sessions()["sessions"], root, session)
+    if not others:
+        return []
+    return ["- Other sessions running now in this checkout, which share its files and its branch "
+            "(say what you will change before you change a file one of them works on):"] + ["  - " + o for o in others]
+
+
+def facts(feature: str, root: str, session: str = "") -> str:
     config = load_feature(feature)
     try:
         catalog = {p.name: p.local_path for p in load_project_catalog().projects}
@@ -153,6 +165,7 @@ def facts(feature: str, root: str) -> str:
         catalog = {}
     lines = [f"Fixed facts of the feature {feature}, read just now from git, the feature record and the documents:"]
     lines += checkout(root)
+    lines += running_here(root, session)
     others = other_checkouts(feature, root)
     if others:
         lines.append("- Other checkouts of this repo, where work of the feature can be too: " + "; ".join(others))

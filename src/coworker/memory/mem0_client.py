@@ -264,24 +264,27 @@ class Mem0Client:
             if min_score > 0.0:
                 results_list = [r for r in results_list if r.get("score", 0) >= min_score]
 
-            # Auto-increment use_count for retrieved entries (W-5, C-5)
-            for entry in results_list if track_use else []:
-                try:
-                    meta = entry.get("metadata", {})
-                    current_count = int(meta.get("use_count", 0))
-                    entry_id = entry.get("id", "")
-                    if entry_id:
-                        self.update(entry_id, metadata={
-                            "use_count": current_count + 1,
-                            "last_used": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-                        })
-                except Exception:
-                    pass  # Best-effort — don't fail search for tracking
-
+            if track_use:
+                self.mark_used(results_list)
             return results_list
         except Exception as exc:
             logger.error("mem0 search failed: %s", exc)
             return []
+
+    def mark_used(self, entries: list[dict]) -> None:
+        """Count each entry as used once more (W-5, C-5). Best effort: counting never fails a search."""
+        for entry in entries:
+            try:
+                meta = entry.get("metadata", {})
+                current_count = int(meta.get("use_count", 0))
+                entry_id = entry.get("id", "")
+                if entry_id:
+                    self.update(entry_id, metadata={
+                        "use_count": current_count + 1,
+                        "last_used": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    })
+            except Exception:
+                pass
 
     def list_entries(
         self,

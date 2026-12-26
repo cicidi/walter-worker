@@ -197,7 +197,7 @@ if name and opted:
         tell_user(json.loads(where.stdout or "{}").get("message"))
     except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
         pass
-    for command, limit in ((["feature", "facts", name, "-p", project], 3100),
+    for command, limit in ((["feature", "facts", name, "-p", project, "--session", sid], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
         again = "coworker " + " ".join(command)
         try:

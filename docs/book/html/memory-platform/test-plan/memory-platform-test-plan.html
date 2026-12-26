@@ -85,8 +85,8 @@
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a></td>
-<td>Keys are read from <code>~/.coworker/.env</code>, and a memory can be deleted</td>
-<td>No test; not implemented (<a class="id-ref" href="../design/memory-platform-design.html#QUES-D">QUES-D</a>)</td>
+<td>Keys are read from the environment only, and a memory can be deleted</td>
+<td>No test; deleting a memory is not implemented (<a class="id-ref" href="../design/memory-platform-design.html#QUES-D">QUES-D</a>)</td>
 </tr>
 <tr>
 <td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
@@ -197,6 +197,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-C">TST-C</a>: the project of a search</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-H">TST-H</a>: keys are read from the environment only, not from <code>~/.coworker/.env</code></td>
 </tr>
 </tbody></table></div>
       </div>
