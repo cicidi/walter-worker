@@ -72,7 +72,7 @@ def _teammates(entries: list[dict]) -> set[int] | None:
     if not entries:
         return set()
     pids = ",".join(str(entry["pid"]) for entry in entries)
-    # Two -o: the ps of a Mac takes all that follows a = for the title of the column.
+    # One -o each: by POSIX all that follows the = is the title of that column.
     listed = subprocess.run(["ps", "-ww", "-o", "pid=", "-o", "args=", "-p", pids],
                             capture_output=True, encoding="utf-8", errors="replace", timeout=10, check=False)
     rows = [line.split(None, 1) for line in listed.stdout.splitlines()]
@@ -148,11 +148,12 @@ def _entries(before: list[dict]) -> list[dict]:
         place = places.get(entry["pane"])
         if place and entry["pid"] not in teammates:
             now.setdefault(place, dict(zip(("tmux", "window", "pane"), place), session=sid, cwd=entry.get("cwd") or ""))
-    # Not started again yet after a restore: still offered while its pane has a shell.
+    # Not started again yet after a restore: still offered while its pane is there and no other session took it.
+    taken = {places.get(entry["pane"]) for entry in inside.values()}
     for entry in before:
-        pane = panes.get(_place(entry))
-        if entry["session"] not in alive and pane and pane["shell"]:
-            now.setdefault(_place(entry), entry)
+        place = _place(entry)
+        if entry["session"] not in alive and place in panes and place not in taken:
+            now.setdefault(place, entry)
     return list(now.values())
 
 

@@ -170,17 +170,44 @@ def test_a_note_whose_save_is_gone_is_deleted(world):
     assert sorted(path.stem[-1] for path in world.notes.glob("*.json")) == ["2", "3"]
 
 
-def test_sessions_not_started_yet_stay_noted_until_they_run_or_their_pane_is_gone(world):
-    world.session("a")
-    world.session("b")
-    world.write_note(("a", ONE, world.home), ("b", TWO, world.home), ("gone", THREE, world.home))
+def _noted_after(world):
     world.save("2")
     world.call("note")
-    assert world.noted("2") == {ONE: "a", TWO: "b"}
-    world.runs(ONE, world.session("c", RUNS))
-    world.save("3")
-    world.call("note")
-    assert world.noted("3") == {ONE: "c", TWO: "b"}
+    return world.noted("2")
+
+
+@pytest.mark.parametrize("program", ["", "exec cat"], ids=["a shell", "a program, such as vim"])
+def test_a_session_not_started_yet_stays_noted_whatever_its_pane_runs(world, program):
+    world.session("main", program)
+    world.write_note(("main", ONE, world.home))
+    assert _noted_after(world) == {ONE: "main"}
+
+
+def test_it_goes_when_its_pane_is_gone(world):
+    world.session("main")
+    world.write_note(("main", ONE, world.home), ("gone", TWO, world.home))
+    assert _noted_after(world) == {ONE: "main"}
+
+
+def test_it_goes_from_its_old_pane_when_it_runs_again(world):
+    world.session("old")
+    world.write_note(("old", ONE, world.home))
+    world.runs(ONE, world.session("new", RUNS))
+    assert _noted_after(world) == {ONE: "new"}
+
+
+def test_it_goes_when_it_runs_again_outside_tmux(world):
+    world.session("old")
+    world.write_note(("old", ONE, world.home))
+    world.runs(ONE, os.getpid())
+    assert _noted_after(world) == {}
+
+
+@pytest.mark.parametrize(("program", "noted"), [(RUNS, {TWO: "main"}), (TEAMMATE, {})], ids=["a session", "a teammate"])
+def test_it_goes_when_another_session_runs_in_its_pane(world, program, noted):
+    world.write_note(("main", ONE, world.home))
+    world.runs(TWO, world.session("main", program))
+    assert _noted_after(world) == noted
 
 
 def test_the_note_of_a_save_that_changed_nothing_is_written_again(world):
