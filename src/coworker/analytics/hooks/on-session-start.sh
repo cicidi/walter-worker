@@ -30,7 +30,7 @@
 # A session started in the folder of checkouts of a catalog project is told that it
 # is the tech lead of that project, and nothing of a feature (walter-worker-swarm DSGN-D).
 #
-# With a feature, it gives the latest handoff from the tracker, and tells the user when
+# With a feature, it gives the latest handoff and the command that writes one, and tells the user when
 # the tracker_repo option was refused (coworker tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could, and redoes
 # the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry).
@@ -209,7 +209,7 @@ def setting(path, section, key):
         return None
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
-# PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
+# PIPE-H-M). Then the handoff in the diary or the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
 if name and opted:
     # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
@@ -234,7 +234,10 @@ if name and opted:
             msg += f"\n{shown[:limit]}\n[cut at {limit} characters; the rest: `{again}`]\n"
         elif shown:
             msg += f"\n{shown}\n"
-    msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
+    msg += (f" Before you stop, and after a pull request is merged, write a handoff with `coworker handoff write {name} "
+            f"-p {project}`, its text on stdin, instead of a comment of your own: it goes to the diary and the tracker. "
+            "Its first line is `## Handoff — <date> — <branch> @ <checkout>`, with ` — IMPL-<x>` added when it is about "
+            f"one task. End it with <!-- session:{sid} -->; a session that changed "
             "files and wrote none gets an automatic one when it closes.")
 
 # Where the last session stopped. Three records, each optional: the wayfinder
