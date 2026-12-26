@@ -291,7 +291,7 @@ Verify: TST-AP passes; the cases of the analytics-dashboard test plan that read 
 
 Status: todo
 
-A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (`impl-k`, `impl-k-2`, `impl-k: a step`; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of IMPL-M is open, or when its title begins with `lead:`. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built as IMPL-U found that the hook works. The start command gives a lead the hook in the settings it passes, with and without `--print`; `--no-task-hook` leaves it out (design DSGN-H).
+A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (`impl-k`, `impl-k-2`, `impl-k: a step`; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of IMPL-M is open, or when its title begins with `lead:`. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built as IMPL-U found that the hook works: the settings give it `"onFailure": "block"`, because without that a hook that crashes, runs out of time or cannot be started lets the task through (design QUES-N). The start command gives a lead the hook in the settings it passes, with and without `--print`; `--no-task-hook` leaves it out (design DSGN-H).
 
 Depends on: IMPL-M and IMPL-U
 
@@ -303,7 +303,7 @@ Verify: TST-AQ passes; TST-Q is run with the script of IMPL-I.
 
 ## IMPL-U — Two trials with a real session
 
-Status: in progress
+Status: done 2026-12-25 (e601d9b, f0a5a93, 7561bf9)
 
 Two things this plan rests on were never tried, and both are tried here before any code for them is written. For the hook (design QUES-N): one session started with the start command's settings and a trial hook that refuses every task shows whether a hook given that way runs, whether it runs when a teammate creates a task, what Claude Code passes to it, and whether the lead's tasks go through it. For the reader (design QUES-O): the screens of real permission prompts are captured from a pane with `tmux capture-pane`, for a command of several lines, one taller than the pane, a change to a file, a tool whose prompt has no box, and a command that holds border-like lines; with them, how far up the pane's earlier lines can be read. The answers are written into the design's Open Questions and the clauses that depend on them are corrected; when the hook cannot refuse a task, the owner is asked before IMPL-T goes on. The session that runs the trials does not answer a permission prompt for the owner: the owner presses the keys.
 
@@ -327,3 +327,4 @@ Verify: QUES-N and QUES-O have their answers in the design, each with the record
 | 0.6 | 2026-12-25 | After the spec review (ARD-AB): the order follows the files each task changes; IMPL-R added; IMPL-K, IMPL-M, IMPL-N, IMPL-O and IMPL-P say what the review added; IMPL-J names its pull request |
 | 0.7 | 2026-12-25 | The owner's two answers after the review: IMPL-S (the stronger reader of a permission prompt, ARD-AC) and IMPL-T (the hook that refuses a task, ARD-AD); IMPL-T comes after IMPL-M and before IMPL-O and IMPL-P, and IMPL-P also waits for IMPL-S |
 | 0.8 | 2026-12-25 | After the review of those two answers: IMPL-U, the two trials, comes first and blocks IMPL-S and IMPL-T; IMPL-S and IMPL-T say what the review added; a field case does not hold a task open |
+| 0.9 | 2026-12-25 | IMPL-U done: both trials answered; IMPL-T gives the hook `onFailure` |
