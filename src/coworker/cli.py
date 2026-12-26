@@ -1505,23 +1505,7 @@ def restore(backup, yes):
     from . import backup as backup_mod
 
     try:
-        target = Path(backup).expanduser()
-        if not target.is_absolute() and not target.exists():
-            # Accept either the directory name the hint prints
-            # (20260925-113925-upgrade) or just its label (upgrade).
-            named = backup_mod.BACKUP_ROOT / backup
-            if named.is_dir():
-                target = named
-            else:
-                matches = sorted(backup_mod.BACKUP_ROOT.glob(f"*-{backup}"))
-                if not matches:
-                    raise click.ClickException(
-                        f"No backup matching {backup!r} under {backup_mod.BACKUP_ROOT}"
-                    )
-                target = matches[-1]
-        if not target.is_dir():
-            raise click.ClickException(f"No backup directory at {target}")
-
+        target = backup_mod.find(backup)
         if not backup_mod.is_snapshot(target):
             raise click.ClickException(
                 f"{target} was not made by a coworker snapshot (its name is not "

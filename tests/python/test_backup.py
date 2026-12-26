@@ -97,11 +97,57 @@ def test_restore_by_bare_label(fake_backup_root, tmp_path):
     f.write_text("v1", encoding="utf-8")
     dest = backup.snapshot([f], "bare-test")
 
-    # Extract just the label portion from the dest name
-    label = dest.name.split("-", 1)[1] if "-" in dest.name else dest.name
-
-    restored = backup.restore(label)
+    assert dest.name.endswith("-bare-test")
+    restored = backup.restore("bare-test")
     assert any(p.resolve() == f.resolve() for p in restored)
+
+
+def test_a_second_snapshot_in_the_same_second_keeps_the_first(fake_backup_root, tmp_path):
+    """The folder's name has seconds only, and the first copy is the one the user wants back."""
+    f = tmp_path / "settings.json"
+    f.write_text("the original")
+    made = [backup.snapshot([f], "json-sync")]
+    for n in range(3):
+        f.write_text(f"change {n}")
+        made.append(backup.snapshot([f], "json-sync"))
+    kept = [(d / str(f.resolve()).lstrip("/")).read_text() for d in made]
+    assert kept == ["the original", "change 0", "change 1", "change 2"]
+    assert made == sorted(made) and all(backup.is_snapshot(d) for d in made)
+
+
+def test_files_changed_in_one_run_are_restored_as_one(fake_backup_root, tmp_path):
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    for run in ("1", "2"):  # the second run comes within the same second
+        for f in (a, b):
+            f.write_text(run)
+            backup.snapshot([f], "json-sync")
+            f.write_text("changed")
+    assert len(backup.restore("json-sync")) == 2
+    assert (a.read_text(), b.read_text()) == ("2", "2")
+
+
+def test_a_restore_can_be_undone_at_once(fake_backup_root, tmp_path):
+    f = tmp_path / "a.txt"
+    f.write_text("old")
+    saved = backup.snapshot([f], "sync")
+    f.write_text("mine")
+    backup.restore(saved)
+    backup.restore("pre-restore")
+    assert f.read_text() == "mine"
+
+
+def test_a_label_names_only_its_own_backups(fake_backup_root, tmp_path, monkeypatch):
+    f = tmp_path / "a.txt"
+    for stamp, label in (("20260101-000000", "sync"), ("20260102-000000", "json-sync")):
+        copy = fake_backup_root / f"{stamp}-{label}" / str(f.resolve()).lstrip("/")
+        copy.parent.mkdir(parents=True)
+        copy.write_text(label)
+    (tmp_path / "sync").mkdir()  # a folder of that name here does not get in the way
+    monkeypatch.chdir(tmp_path)
+    backup.restore("sync")
+    assert f.read_text() == "sync"
+    with pytest.raises(FileNotFoundError):
+        backup.restore("*")
 
 
 def test_restore_nonexistent_backup_fails(fake_backup_root):
