@@ -151,12 +151,13 @@ def _installed(home: Path, **paths: Path):
         f"{name}@walter-worker": [{"scope": "user", "installPath": str(p)}] for name, p in paths.items()}}))
 
 
-def test_message_names_the_uninstall_script_and_warns_about_restore_pristine(tmp_path):
+def test_message_names_the_uninstall_script(tmp_path):
     home, root = tmp_path / "home", _plugin(tmp_path)
     _write(home / ".coworker" / "install-manifest.json", "{}")
     text = migrate.check(home, root, {})["message"]
     assert f"bash {root}/setup/uninstall.sh" in text
-    assert "do not add its --restore-pristine option" in text
+    # The option restores nothing any more (setup/uninstall.sh), so it is not named.
+    assert "--restore-pristine" not in text
     assert "`sdd_scope: all`" in text and "coworker project add" in text
     # Nothing else is on this machine, so nothing else is asked for.
     assert ".local/bin" not in text and "service install" not in text and "statusline" not in text
@@ -243,6 +244,41 @@ def test_without_a_manifest_every_same_named_folder_is_left_to_the_user(tmp_path
     assert "~/.claude/skills/dashboard" in text
     assert "~/.config/opencode/skills/walter-worker/memory" in text
     assert "uninstall.sh removes" not in text
+
+
+def test_command_files_of_the_old_install_are_left_to_the_user(tmp_path):
+    """~/.claude/commands/init.md, a copy of the init skill, hides the built-in /init."""
+    home, root = tmp_path / "home", _plugin(tmp_path, skills=("init", "dashboard"))
+    _settings(home, {"hooks": {"Stop": [_group("coworker state-update")]}})
+    old = _write(home / ".claude" / "commands" / "init.md", "---\nname: init\n---\n")
+    mine = _write(home / ".claude" / "commands" / "mine.md", "my own command")
+    assert migrate.old_command_files(home, {"init", "dashboard"}, {}) == [old]
+    text = migrate.check(home, root, {})["message"]
+    assert "~/.claude/commands/init.md" in text and "delete them by hand" in text
+    assert "mine.md" not in text and "dashboard.md" not in text
+    assert "uninstall.sh removes" not in text
+    assert old.is_file() and mine.is_file()  # named only; nothing is deleted
+
+
+def test_command_files_claimed_by_the_manifest_are_left_to_uninstall(tmp_path):
+    home, root = tmp_path / "home", _plugin(tmp_path, skills=("init", "dashboard"))
+    claimed = _write(home / ".claude" / "commands" / "init.md", "old copy")
+    _write(home / ".claude" / "commands" / "dashboard.md", "old copy")
+    _write(home / ".coworker" / "install-manifest.json",
+           json.dumps({"schema_version": 2, "files": [str(claimed)]}))
+    text = migrate.check(home, root, {})["message"]
+    assert "uninstall.sh removes 1 skill copies" in text
+    assert "~/.claude/commands/dashboard.md" in text
+    assert "~/.claude/commands/init.md" not in text
+
+
+def test_command_files_are_looked_for_under_claude_config_dir(tmp_path):
+    home, root, elsewhere = tmp_path / "home", _plugin(tmp_path, skills=("init",)), tmp_path / "cfg"
+    _write(home / ".coworker" / "install-manifest.json", "{}")
+    _write(home / ".claude" / "commands" / "init.md", "not the folder Claude Code reads")
+    assert "commands" not in migrate.check(home, root, {"CLAUDE_CONFIG_DIR": str(elsewhere)})["message"]
+    old = _write(elsewhere / "commands" / "init.md", "old copy")
+    assert str(old) in migrate.check(home, root, {"CLAUDE_CONFIG_DIR": str(elsewhere)})["message"]
 
 
 # ── the CLI ─────────────────────────────────────────────────────────────────
@@ -376,7 +412,7 @@ def test_tst_o_a_machine_of_the_old_install_sh(tmp_path):
     out = json.loads(m.session_start())
     assert list(out) == ["systemMessage"]  # only the message: no context, no other work
     text = out["systemMessage"]
-    assert f"bash {m.root}/setup/uninstall.sh" in text and "--restore-pristine" in text
+    assert f"bash {m.root}/setup/uninstall.sh" in text and "--restore-pristine" not in text
     assert "uninstall.sh removes 2 skill copies" in text
     assert (m.home / ".coworker" / "old-install-present").is_file()
     # A resumed session shows nothing and stays off.

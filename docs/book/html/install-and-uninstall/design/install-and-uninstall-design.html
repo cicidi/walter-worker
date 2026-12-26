@@ -296,7 +296,8 @@
 <h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> Moving from the old install</h4>
 <p>At session start the <code>walter-worker</code> plugin treats a machine as having the old install when <code>~/.coworker/install-manifest.json</code> exists, or when <code>~/.claude/settings.json</code> still has a hook whose command contains <code>/.coworker/analytics/hooks/</code> or starts with <code>coworker </code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-L">ARD-L</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a>). While that is true, the plugin&#x27;s hooks do nothing except show one message that gives:</p>
 <ul>
-<li>the full path of the old uninstall script, <code>${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh</code>, and a warning not to use its <code>--restore-pristine</code> option, which would put back a <code>settings.json</code> without the plugin;</li>
+<li>the full path of the old uninstall script, <code>${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh</code>. Its <code>--restore-pristine</code> option is still accepted but restores nothing: the snapshot it copied back already held other tools&#x27; hooks and discarded later edits (<a href="../../../../../tests/setup/test_uninstall.bats"><code>tests/setup/test_uninstall.bats</code></a>);</li>
+<li>the old copies of skills left in <code>~/.claude/commands/</code>, to delete by hand; <code>init.md</code> there hides Claude Code&#x27;s own <code>/init</code> (<a href="../../../../../src/coworker/migrate.py"><code>src/coworker/migrate.py</code></a> <code>old_command_files</code>);</li>
 <li>the instruction to delete an old real file at <code>~/.local/bin/coworker</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>);</li>
 <li>the instruction to run <code>coworker service install</code> to replace hand-made dashboard units and cron lines.</li>
 </ul>
@@ -510,6 +511,90 @@
 <li><strong>The opencode/cursor script</strong> links skills only where nothing is, removes only its own links, and changes <code>config.json</code> only by its own entry; a file that already has the entry is not rewritten.</li>
 </ul>
 <p>Commands that still write under <code>~/.claude/</code> run only when the user runs them, never from a hook: <code>coworker sync</code> (settings permissions, <code>~/.claude/skills/</code>, <code>~/.claude.json</code> MCP servers; <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> <code>sync</code>), approving a pending skill (<code>~/.claude/commands/&lt;id&gt;.md</code>, a new file only; <a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>), and <code>coworker restore</code>. <code>coworker memory refresh</code>, the dashboard&#x27;s refresh button and <code>autoworker</code> write <code>~/CLAUDE.local.md</code>. The old <code>setup/install.sh</code> merges hooks into <code>~/.claude/settings.json</code> and copies skills and commands; it is deleted in <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-K">IMPL-K</a>.</p>
+<h4 id="DSGN-M"><a id="dsgn-m"></a><a class="id-ref" href="#DSGN-M">DSGN-M</a> One settings file</h4>
+<p>Every setting can be written in <code>~/.coworker/walter-worker.json</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-X">ARD-X</a>). The file is optional: without it every setting has its default or the value of its older place. <code>COWORKER_CONFIG</code> names another file, which the tests use. The code is <a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a>.</p>
+<p>For one setting, the first place that has a value wins:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Order</th>
+<th>Place</th>
+<th>Notes</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>its environment variable</td>
+<td>for one run; an empty variable counts as unset</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>&lt;project&gt;/.coworker/walter-worker.json</code></td>
+<td>only in a catalog project or a worktree of one, and never for a setting marked &quot;user file only&quot;</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>~/.coworker/walter-worker.json</code></td>
+<td>the user&#x27;s file</td>
+</tr>
+<tr>
+<td>4</td>
+<td>the place it had before</td>
+<td>the <code>cloud_llm</code> and <code>tracker_repo</code> options (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), <code>sdd_scope</code> in <code>coworker.yaml</code>, the marker files <code>~/.coworker/notify-off</code> and <code>feature-notes/off</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>the default</td>
+<td></td>
+</tr>
+</tbody></table></div>
+<p>The tracker keeps the order of <a class="id-ref" href="#DSGN-E">DSGN-E</a>, in which a project&#x27;s places come before the machine&#x27;s: the project&#x27;s settings file, the project&#x27;s <code>tracker:</code> line, the user&#x27;s settings file, the global <code>tracker:</code> line, the <code>tracker_repo</code> option, then the local folder (<a href="../../../../../src/coworker/tracker.py"><code>src/coworker/tracker.py</code></a> <code>resolve</code>).</p>
+<p>The sections, with the settings a project&#x27;s file may also set in bold:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Section</th>
+<th>Settings</th>
+</tr></thead><tbody>
+<tr>
+<td>top level</td>
+<td><code>profile</code>: <code>work</code> (default) or <code>personal</code></td>
+</tr>
+<tr>
+<td><code>llm</code></td>
+<td><code>provider</code> (<code>claude</code>, or <code>off</code>: no model is asked at all), <code>model</code>, <code>fallback</code> (the <code>cloud_llm</code> values), <code>base_url</code>, <code>auth</code></td>
+</tr>
+<tr>
+<td><code>tracker</code></td>
+<td><strong><code>type</code></strong>, <strong><code>project</code></strong>, <strong><code>url</code></strong>, <code>auth</code></td>
+</tr>
+<tr>
+<td><code>session.storage</code></td>
+<td><code>type</code> (<code>sqlite</code> only), <code>path</code></td>
+</tr>
+<tr>
+<td><code>memory</code></td>
+<td><code>qdrant_url</code>, <code>telemetry</code>, <strong><code>skill_threshold</code></strong>, <strong><code>feature_notes</code></strong></td>
+</tr>
+<tr>
+<td><code>skills</code></td>
+<td><strong><code>auto_apply</code></strong>, <code>rules_file</code>, <code>dir</code>, <code>flags_file</code></td>
+</tr>
+<tr>
+<td><code>hooks</code></td>
+<td><code>sdd_scope</code>, <strong><code>feature_gate</code></strong>, <code>feature_gate_skip</code>, <code>notify</code>, <code>rules_file</code></td>
+</tr>
+<tr>
+<td><code>dashboard</code></td>
+<td><code>user</code>, <code>password</code>, <code>web_dir</code>, <code>projects_root</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Secrets</strong> (<code>llm.auth</code>, <code>tracker.auth</code>, <code>dashboard.password</code>) are never text in the file. A secret is a reference: <code>{&quot;env&quot;: &quot;NAME&quot;}</code> names an environment variable, <code>{&quot;command&quot;: &quot;...&quot;}</code> a command whose output is the secret. <code>coworker config show</code> prints the reference and whether the variable is set, never the value. A plain string is refused (<a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>).</p>
+<p><strong>Commands.</strong> <code>coworker config show</code> lists every setting, its value and where the value came from, and names each value in a file that was not used and why; <code>--json</code> gives the same as JSON. <code>coworker config get KEY</code> prints one value. <code>coworker config set KEY VALUE</code> writes one setting into the user&#x27;s file and keeps the rest; a file that is not valid JSON is left as it is.</p>
+<p><strong>Hooks</strong> do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python&#x27;s standard library, and any error lets the call through (<a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>, <code>skill_gate.py</code>, <code>on-session-start.sh</code>, <code>on-notification.sh</code>).</p>
+<p>What the file changes in the sections above:</p>
+<ul>
+<li><strong><a class="id-ref" href="#DSGN-C">DSGN-C</a>.</strong> The two plugin options still work. <code>llm.fallback</code> and <code>tracker.project</code> are asked before them.</li>
+<li><strong><a class="id-ref" href="#DSGN-D">DSGN-D</a>.</strong> <code>llm.provider: off</code> stops every model call, Haiku included. Every message is passed through <code>coworker.redact</code> before any model is asked, in the one place all calls go through (<a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> <code>LLMClient.chat</code>, <a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>). <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks <code>llm.fallback</code> before <code>cloud_llm</code>.</li>
+<li><strong><a class="id-ref" href="#DSGN-G">DSGN-G</a>.</strong> The opencode/cursor script links the-super-lab&#x27;s <code>personal-skills/</code> only when <code>profile</code> is <code>personal</code>. <code>--personal</code> writes that profile. A machine that has the links and no profile is recorded as personal once (<a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a>). With Claude Code the personal skills remain a plugin of their own (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>).</li>
+<li><strong><a class="id-ref" href="#DSGN-L">DSGN-L</a>.</strong> In a catalog project, <code>hooks.feature_gate: false</code> (for the machine, or in that project&#x27;s own file) and the folders of <code>hooks.feature_gate_skip</code> need no feature for an edit. <code>hooks.sdd_scope</code> replaces the <code>sdd_scope</code> line. One exception to &quot;the model is told nothing outside the catalog&quot;: the skills of <code>skills.auto_apply</code> are named to the model in every folder, because the user wrote that list; a project&#x27;s own list is read only in a catalog project (<a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>).</li>
+<li><strong>Skill order.</strong> <code>skills.rules_file</code> names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of <code>skill_gate.py</code> (<a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>).</li>
+</ul>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>The cases are in the <a href="../test-plan/install-and-uninstall-test-plan.html">test-plan</a>. They cover every requirement (its Traceability table) and these risks in particular: two sessions starting at once, a rebuild that fails offline, an old session after an update, the old install detected without a manifest, purge refused while plugins are installed, and a forced Haiku failure with API keys present. macOS is tested on Apple Silicon and Intel.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -603,6 +688,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.12</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a> added (one settings file, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-X">ARD-X</a>); <a class="id-ref" href="#DSGN-H">DSGN-H</a>: <code>--restore-pristine</code> restores nothing, old command files are listed</td>
+</tr>
 <tr>
 <td>0.11</td>
 <td>2026-12-25</td>

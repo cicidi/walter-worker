@@ -6,7 +6,7 @@ import re
 import tempfile
 from pathlib import Path
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
-from ..templates.local_claude_md import MARKER_DIALECT
+from ..templates.local_claude_md import MARKER_DIALECT, OWN_MARKER, active_feature
 from .. import backup
 
 CLAUDE_GLOBAL_DIR = Path.home() / ".claude"
@@ -430,7 +430,7 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
     return updated.rstrip() + "\n", sum(1 for r in rules if r.enabled)
 
 
-_FEATURE_MARK = re.compile(r"<!-- FEATURE:\S+ START -->")
+_FEATURE_MARK = re.compile(rf"<!-- (?:{OWN_MARKER}|FEATURE):\S+ START -->")
 
 
 def sync_rules() -> list[str]:
@@ -470,10 +470,7 @@ def remove_feature(project_dir: Path | None = None) -> list[str]:
         return actions
 
     content = target.read_text()
-    name = None
-    match = re.search(rf"<!-- {MARKER_DIALECT}:(\S+) START -->", content)
-    if match:
-        name = match.group(1)
+    name = active_feature(content)
     if name:
         from ..templates.local_claude_md import remove_feature_from_local_md
         updated = remove_feature_from_local_md(content, name)

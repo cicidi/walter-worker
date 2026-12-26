@@ -65,16 +65,41 @@ teardown() {
   [ ! -f "$HOME/.coworker/install-manifest.json" ]
 }
 
-@test "restore-pristine can read its own backup" {
-  # The backup lives under an owned dir; removing the directory whole deleted
-  # it before the restore ran, so this option could never succeed.
+@test "restore-pristine no longer copies the old snapshot over settings.json" {
+  # Nothing takes the snapshot any more and it was never pristine: other tools'
+  # hooks were already in it. Copying it back brought stale hooks in and discarded
+  # later edits. The option is still accepted, warns, and the normal path runs,
+  # which removes only walter-worker's own hooks.
+  cat > "$HOME/.claude/settings.json" << 'JSONEOF'
+{"user": "edited-after-install", "hooks": {"Stop": [{"matcher": "", "hooks": [{"type": "command", "command": "coworker memory capture"}, {"type": "command", "command": "echo OTHER-TOOL"}]}]}}
+JSONEOF
+  echo '# my claude md' > "$HOME/.claude/CLAUDE.md"
+  # The snapshot's list of files that did not exist before the install: not deleted either.
+  echo "$HOME/.claude/CLAUDE.md" > "$HOME/.coworker/backups/pristine/absent.txt"
+
   run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh' --restore-pristine"
   [ "$status" -eq 0 ]
+  [[ "$output" == *"--restore-pristine"*"is not restored"* ]]
+  [[ "$output" == *"~/.coworker/backups/pristine/"* ]]
+  [[ "$output" == *"Uninstall complete"* ]]
 
   [ -f "$HOME/.coworker/backups/pristine/settings.json" ]
+  [ "$(cat "$HOME/.claude/CLAUDE.md")" = "# my claude md" ]
+  run python3 -c "
+import json, os
+cfg = json.load(open(os.path.expanduser('~/.claude/settings.json')))
+print(cfg.get('user'), cfg.get('pristine'), [h['command'] for g in cfg['hooks']['Stop'] for h in g['hooks']])
+"
+  [ "$output" = "edited-after-install None ['echo OTHER-TOOL']" ]
+}
+
+@test "restore-pristine without a manifest gives the same warning and restores nothing" {
+  rm "$HOME/.coworker/install-manifest.json"
+  run bash -c "echo y | bash '$REPO_ROOT/setup/uninstall.sh' --restore-pristine"
+  [ "$status" -eq 0 ]
+  [[ "$output" == *"--restore-pristine"*"is not restored"* ]]
   run cat "$HOME/.claude/settings.json"
-  [[ "$output" == *pristine* ]]
-  [ "$output" != *"edited-after-install"* ]
+  [[ "$output" == *"edited-after-install"* ]]
 }
 
 @test "aborts without confirmation" {

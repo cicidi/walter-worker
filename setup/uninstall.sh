@@ -5,7 +5,7 @@ set -euo pipefail
 # walter-worker uninstall.sh — manifest-driven
 # Reads ~/.coworker/install-manifest.json and removes exactly what install.sh
 # recorded. User/third-party files and hook entries are never touched.
-# Option: --restore-pristine restores the pre-install backup snapshot.
+# Option: --restore-pristine is still accepted, but restores nothing (see below).
 # =============================================================================
 
 MANIFEST="$HOME/.coworker/install-manifest.json"
@@ -26,15 +26,21 @@ echo "━━━━━━━━━━━━━━━━━━━━━━━━�
 echo "  Walter Worker — Uninstall"
 echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━"
 
-RESTORE_PRIS=false
-[[ "${1:-}" == "--restore-pristine" ]] && RESTORE_PRIS=true
+# --restore-pristine copied the snapshot install.sh took (~/.coworker/backups/pristine/)
+# over the user's current settings.json and CLAUDE.md. Nothing takes that snapshot any
+# more, and it was never pristine: other tools' hooks were already in it. So it brought
+# stale hooks back and discarded later edits. Old instructions name the option, so it
+# is accepted; it only warns, and the run goes on as without it.
+if [[ "${1:-}" == "--restore-pristine" ]]; then
+  warn "--restore-pristine does nothing now: the old snapshot in ~/.coworker/backups/pristine/ is not restored."
+fi
 
 CLAUDE_SETTINGS="${CLAUDE_CONFIG_DIR:-$HOME/.claude}/settings.json"
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 MIGRATE="$ROOT/src/coworker/migrate.py"
 
-# What the user should check by hand: skill folders that the plugins now provide too,
-# an old ~/.local/bin/coworker, hand-made services, the status line (DSGN-H).
+# What the user should check by hand: skill folders and command files that the plugins
+# now provide too, an old ~/.local/bin/coworker, hand-made services, the status line (DSGN-H).
 by_hand() {
   local steps
   steps=$(python3 -I "$MIGRATE" by-hand "$ROOT" 2>/dev/null) || steps=""
@@ -50,7 +56,7 @@ by_hand() {
 # command runs a script in ~/.coworker/analytics/hooks/ or starts with `coworker `
 # (src/coworker/migrate.py, the same rule the plugin uses to find the old install).
 # Everything else in settings.json stays, and the file is rewritten only when a hook
-# goes. .env, coworker.yaml and the user's data are never touched.
+# goes. coworker.yaml, the user's data and a .env the user put there are never touched.
 if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,sys; sys.exit(0 if json.load(open('$MANIFEST')).get('schema_version') == 2 else 1)" 2>/dev/null; then
   if [[ -f "$MANIFEST" ]]; then
     warn "$MANIFEST has no schema_version: it predates the fix that stopped it"
@@ -58,7 +64,6 @@ if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,sys; sys.exit(0 if json.l
   else
     warn "No install manifest at $MANIFEST, so no file is removed."
   fi
-  $RESTORE_PRIS && warn "--restore-pristine is not used without a manifest; nothing is restored."
   echo "  Only walter-worker's old hooks are removed from $CLAUDE_SETTINGS."
   read -rp "Continue? (y/n) [n]: " CONFIRM || CONFIRM=""
   [[ "${CONFIRM:-n}" != "y" && "${CONFIRM:-n}" != "Y" ]] && echo "Aborted." && exit 0
@@ -88,12 +93,7 @@ if [[ ! -f "$MANIFEST" ]] || ! python3 -c "import json,sys; sys.exit(0 if json.l
 fi
 
 echo ""
-if $RESTORE_PRIS; then
-  warn "This will restore your pre-install backup AND remove all coworker files."
-  warn "Post-install edits to settings.json will be DISCARDED."
-else
-  warn "This will remove AI coworker files and hook entries."
-fi
+warn "This will remove AI coworker files and hook entries."
 read -rp "Continue? (y/n) [n]: " CONFIRM || CONFIRM=""
 CONFIRM="${CONFIRM:-n}"
 [[ "$CONFIRM" != "y" && "$CONFIRM" != "Y" ]] && echo "Aborted." && exit 0
@@ -219,9 +219,8 @@ fi
 #
 # ~/.coworker is recorded as an owned dir, but it also holds data this script
 # promises to keep: analytics/ is reported as "preserved", and backups/ holds
-# the pristine snapshot --restore-pristine needs. Removing the directory whole
-# deleted both, so the closing message was false and the restore below could
-# never find its source.
+# the user's backups. Removing the directory whole deleted both, so the closing
+# message was false.
 echo ""
 # Retire what the removal emptied. install.sh does this after its own prune;
 # here nothing did, so 15 empty ~/.claude/skills/<name>/ survived uninstall,
@@ -265,9 +264,10 @@ python3 -c "
 import json, shutil, os
 m = json.load(open('$MANIFEST'))
 # ~/.coworker is never emptied, even when an older manifest lists it as owned.
-# It holds the user's API keys in .env, coworker.yaml and the memory graph, none
-# of which install.sh writes; emptying it everywhere but analytics/ and backups/
-# deleted all of them. What install.sh does write there is claimed file by file
+# It holds coworker.yaml, the memory graph and maybe a .env of the user's (not
+# read by coworker: API keys come from the environment only), none of which
+# install.sh writes; emptying it everywhere but analytics/ and backups/ deleted
+# all of them. What install.sh does write there is claimed file by file
 # and was removed by the file pass above.
 COWORKER = os.path.normpath(os.path.expanduser('~/.coworker'))
 for d in reversed(sorted(m.get('owned_dirs', []))):
@@ -292,27 +292,3 @@ echo "   Files removed    : $REMOVED_FILES"
 echo "   Hook entries     : coworker entries stripped from settings.json"
 echo "   Analytics data   : ~/.coworker/analytics/ (preserved — delete manually)"
 echo ""
-if $RESTORE_PRIS; then
-  PRIS="$HOME/.coworker/backups/pristine"
-  # A marker, or any file actually in it. Snapshots written before the marker
-  # existed have neither the marker nor, on a fresh machine, any file — and an
-  # empty directory is an empty directory, not a backup.
-  if [[ -f "$PRIS/.taken" || -f "$PRIS/settings.json" || -f "$PRIS/CLAUDE.md" ]]; then
-    log "Restoring pristine backup from $PRIS..."
-    cp "$PRIS/settings.json" "$CLAUDE_SETTINGS" 2>/dev/null || warn "Could not restore settings.json"
-    cp "$PRIS/CLAUDE.md" "$HOME/.claude/CLAUDE.md" 2>/dev/null || warn "Could not restore CLAUDE.md"
-
-    # Files that did not exist before the install. "Pristine" for those is
-    # absent, so restoring means removing what we created — otherwise a fresh
-    # machine restores to a state it was never in.
-    if [[ -f "$PRIS/absent.txt" ]]; then
-      while read -r p; do
-        if [[ -n "$p" && -e "$p" ]]; then
-          rm -f "$p" && log "  removed (was absent before install): $p"
-        fi
-      done < "$PRIS/absent.txt"
-    fi
-  else
-    warn "No pristine backup found at $PRIS"
-  fi
-fi

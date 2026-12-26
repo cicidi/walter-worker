@@ -121,7 +121,7 @@ Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pen
 | Up to five stored notes picked for the session's feature, at each SessionStart event (DSGN-E) | Anthropic, as part of the session's context |
 | The task text given to `memory validate`, sent twice through the Claude Code command line (`claude -p`); the second run is told to search stored memories, so what it finds goes too | Anthropic |
 
-Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CLAUDE.local.md` stay local. mem0 telemetry is off. Keys come only from the process environment; no code reads `~/.coworker/.env`, although the installer tells users to put keys there (QUES-D). There is no command to delete a memory (QUES-D). PRD-H is not met.
+Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CLAUDE.local.md` stay local. mem0 telemetry is off. Keys come only from the process environment, as PRD-H says; no code reads `~/.coworker/.env`. There is no command to delete a memory (QUES-D), so that part of PRD-H is not met.
 
 ### DSGN-I — Graph from Graphify, and wrong-history entries
 
@@ -184,7 +184,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | **QUES-A** | A pending dump with a value outside the allowed types makes `close` fail, is never deleted, and blocks every later merge. Move such dumps aside and continue? | Built 2026-12-14, for the owner to confirm: set aside in `pending/rejected/` (DSGN-B). Found in the code at `a0f4ce0`; no test covers it. | cicidi | yes |
 | **QUES-B** | Graph read, change, and save have no lock, so two merges at once lose updates. Add a lock? | Closed 2026-12-14: a lock is held from reading to saving (DSGN-B). Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-C** | A damaged `graph.json` makes every graph command fail with a traceback. Report it, and keep a backup? | Found in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-D** | Keys are read only from the environment, not from `~/.coworker/.env` as PRD-H and the installer say, and there is no command to delete a memory. Add both? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-D** | Keys are read only from the environment, not from `~/.coworker/.env` as PRD-H and the old installer said, and there is no command to delete a memory. Add both? | Found in the code at `a0f4ce0`. Keys answered 2026-12-25: no reader is added; PRD-H now says the environment only, and the installer that named the file is gone. The delete command is still open. | cicidi | no |
 | **QUES-E** | Capture exits 1 when mem0 is not installed, even with no key set. Check the key first? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the SessionEnd hook discards that status, so no failing hook is reported. | cicidi | no |
 | **QUES-F** | `memory refresh`, `memory wrong-history record`, and `memory wrong-history index` use a wrong-history path relative to the current folder. Run elsewhere, `refresh` erases the block, and `record` and `index` create the folder tree there. Resolve the path from the project? | Found in the code at `a0f4ce0`; widened from `refresh` to all three commands on 2026-11-24. | cicidi | no |
 | **QUES-G** | The knowledge prompt never asks for cards, so cards appear only by chance. Ask for them? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -233,4 +233,5 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.8 | 2026-12-14 | DSGN-B: facts lie under their real session, edges of folded nodes are kept; QUES-B and H closed; QUES-A and J built and waiting for the owner; QUES-R added |
 | 0.9 | 2026-12-14 | DSGN-C: facts and code get their own starting points; DSGN-D and DSGN-I: the weekly scan; QUES-R answered by ARD-I |
 | 0.10 | 2026-12-14 | DSGN-C: a search in a project without notes says so |
-| 0.11 | 2026-12-25 | Staging: nothing resets the counter early (analytics-dashboard ARD-DL) |
+| 0.11 | 2026-12-25 | DSGN-H and QUES-D: keys are read from the environment only; no reader of `~/.coworker/.env` is added |
+| 0.12 | 2026-12-25 | Staging: nothing resets the counter early (analytics-dashboard ARD-DL) |

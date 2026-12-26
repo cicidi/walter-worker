@@ -7,7 +7,7 @@ every project's spec pages, at one address.
 |---|---|---|
 | `/` | The home page: one entry for the dashboard, one for the specs | `src/coworker/dashboard/static/index.html` |
 | `/dashboard/` | The Coworker dashboard | `src/coworker/dashboard/static/dashboard/` and `static/app/` |
-| `/specs/` | A page that lists every project with spec pages | Made by `link_specs.py` each time it is opened, and kept in `web/specs/index.html` |
+| `/specs/` | A page that lists every project with spec pages | Made by `coworker.dashboard.link_specs` each time it is opened, and kept in `specs/index.html` of the website folder |
 | `/specs/<project>/` | That project's spec pages | The project's own `docs/book/html`, through a link |
 
 Every page has a way back, so no address has to be remembered:
@@ -24,15 +24,15 @@ server adds the links as it sends a page; the files are not changed.
 The dashboard was at `/` before the home page. A link to one of its pages kept
 from then, such as `/#/sessions`, goes on to `/dashboard/#/sessions`.
 
-No project's pages are copied here. `web/specs/<project>` is a link to the
-project's `docs/book/html`, so the pages stay with the spec they were built
-from, and a rebuild in the project shows at once. `web/specs/` is not committed:
-the links are different on every machine.
+No project's pages are copied here. `specs/<project>` in the website folder is a
+link to the project's `docs/book/html`, so the pages stay with the spec they
+were built from, and a rebuild in the project shows at once. `web/specs/` is not
+committed: the links are different on every machine.
 
 ## Refresh the links
 
 ```bash
-python3 web/link_specs.py
+~/.coworker/bin/python -m coworker.dashboard.link_specs
 ```
 
 The server runs it each time `/specs/` is opened, so running it by hand is
@@ -45,6 +45,7 @@ is listed at the foot of `/specs/`.
 
 ## Where the server looks
 
-The dashboard serves `web/specs` of the checkout it is installed from. Set
-`COWORKER_WEB_DIR` to use another folder. The pages are behind the same
-password as the dashboard.
+The website folder is `web/` of the checkout when the server runs from a
+checkout, and `~/.coworker/web` when it runs from an installed package, which has
+no checkout above it. Set `COWORKER_WEB_DIR` to use another folder. The pages are
+behind the same password as the dashboard.

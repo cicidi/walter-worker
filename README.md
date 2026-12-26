@@ -63,7 +63,35 @@ walter-worker never edits your `~/.claude/settings.json`, `CLAUDE.md` files or s
 its hooks come with the plugin, and its own data lives in `~/.coworker/`. The SDD
 steering (refusing an edit in a checkout with no feature, feature context at session
 start) acts only in projects of the coworker catalog (`coworker project add`). To have
-it in every git checkout, add the line `sdd_scope: all` to `~/.coworker/coworker.yaml`.
+it in every git checkout, run `coworker config set hooks.sdd_scope all`.
+
+### Settings
+
+Every setting can live in one file, `~/.coworker/walter-worker.json`. A project of the
+catalog may have its own `.coworker/walter-worker.json` for the settings that do not
+decide where data goes. Nothing leaves the machine unless this file, or the `cloud_llm`
+option, says so.
+
+```json
+{
+  "profile": "work",
+  "llm": {"provider": "claude", "fallback": "off"},
+  "tracker": {"type": "github", "project": "you/your-private-tracker"},
+  "skills": {"auto_apply": ["guardrail"]},
+  "hooks": {"feature_gate_skip": ["~/notes"]},
+  "dashboard": {"password": {"env": "COWORKER_DASHBOARD_PASSWORD"}}
+}
+```
+
+```bash
+coworker config show                      # every setting, its value and where it came from
+coworker config set profile personal      # writes one setting, keeps the rest
+coworker config get llm.fallback
+```
+
+A secret is never written in the file: it is `{"env": "NAME"}` or `{"command": "..."}`.
+An environment variable wins over the file; the older places (the plugin options, marker
+files) still work when the file says nothing.
 
 Uninstalling keeps `~/.coworker/` (sessions, memory, settings). `coworker purge` deletes
 it after the plugins are gone; issues in a GitHub tracker stay there.
@@ -105,6 +133,10 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 ```
 /dashboard        # Setup → Import → Launch web UI (http://localhost:8099)
 ```
+
+To keep the dashboard running, run `coworker service install` once. It starts the dashboard at
+login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
+runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
 
 General-purpose dev skills (`/auto-tdd`, `/bug`, `/wayfinder`, `/research`, …) come from **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 

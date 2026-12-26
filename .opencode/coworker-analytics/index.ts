@@ -1,7 +1,7 @@
 import type { Hooks, PluginInput } from "@opencode-ai/plugin"
 import { createSession } from "./session"
 import { Recorder } from "./recorder"
-import { summarise } from "./session-end"
+import { coworkerBin, summarise } from "./session-end"
 
 export default {
 
@@ -93,9 +93,10 @@ export default {
             currentRecorder.writeSessionYaml({ compacted: new Date().toISOString() })
           } catch {}
         }
-        if ($) {
+        const coworker = coworkerBin()
+        if ($ && coworker) {
           try {
-            $.nothrow()`coworker state-update`.quiet()
+            $.nothrow()`${coworker} state-update`.quiet()
           } catch {}
         }
       },

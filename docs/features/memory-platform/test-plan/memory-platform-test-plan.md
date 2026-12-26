@@ -22,7 +22,7 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-E** | PRD-E | Blocks for different projects keep separate markers | `tests/python/test_inject.py` `test_different_project_markers` |
 | **TST-F** | PRD-F | Staging trips after the limit, a damaged counter is handled, and training respects the limit | `tests/python/test_safety.py` `test_trips_after_limit`, `test_corrupt_state_file`; `tests/python/test_train.py` `test_training_respects_the_circuit_breaker` |
 | **TST-G** | PRD-G | A summary is written, and a nonsense `--since` is rejected | `tests/python/test_knowledge.py` `test_summarize_session_writes_the_summary`, `test_get_all_sessions_since_rejects_nonsense` |
-| **TST-H** | PRD-H | Keys are read from `~/.coworker/.env`, and a memory can be deleted | No test; not implemented (QUES-D) |
+| **TST-H** | PRD-H | Keys are read from the environment only, and a memory can be deleted | No test; deleting a memory is not implemented (QUES-D) |
 | **TST-I** | PRD-I | `init` refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository | `tests/memory/test_graph_core.py` `TestScan`; `tests/python/test_cli.py` `test_refuses_to_overwrite_a_populated_graph`; `tests/memory/test_graph_core.py` `TestGraphifySync`, `TestGraphifyEdgeCases` |
 | **TST-J** | PRD-J | Wrong-history entries keep their continuation lines | `tests/python/test_wrong_history.py` `test_the_continuation_is_kept` |
 
@@ -63,3 +63,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.6 | 2026-12-14 | TST-B covers the facts of DSGN-B |
 | 0.7 | 2026-12-14 | TST-C and TST-I: own starting points, the scan |
 | 0.8 | 2026-12-14 | TST-C: the project of a search |
+| 0.9 | 2026-12-25 | TST-H: keys are read from the environment only, not from `~/.coworker/.env` |

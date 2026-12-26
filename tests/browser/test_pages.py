@@ -124,15 +124,14 @@ def test_a_page_whose_data_fails_says_so(page, board):
 
 def test_the_home_page_leads_to_both_parts(page, board):
     page.goto(board.url + "/")
-    expect(page.locator("#specs")).to_have_attribute("aria-disabled", "true")  # no spec pages are linked yet
+    expect(page.locator("#specs")).to_have_attribute("href", "/specs/")
     specs = board.web / "specs"
     (specs / "shop").mkdir(parents=True)
-    (specs / "index.html").write_text("<h1>All specs</h1>")
     (specs / "shop" / "index.html").write_text("<html><body><h1>Shop specs</h1></body></html>")
     page.goto(board.url + "/specs/shop/")
     page.get_by_role("link", name="Dashboard").click()
     page.locator("#nav").get_by_role("link", name="Spec", exact=True).click()
-    expect(page.locator("h1")).to_have_text("All specs")
+    expect(page.locator("h1")).to_have_text("Specs")  # the list, made when it is opened
     page.goto(board.url + "/#/tools")  # the address from before the home page
     expect(page).to_have_url(re.compile("/dashboard/#/tools"))
 

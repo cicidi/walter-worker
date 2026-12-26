@@ -126,7 +126,7 @@ The average number of tool calls per model is over the sessions that made one. T
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md).
+DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -207,6 +207,11 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
 | QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
 | QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
+| QUES-CN | Is `coworker analytics search` the right name for the search command (DSGN-DR)? | Answered by the owner on 2026-12-25: no, the command is `ww search` (ARD-DK). | cicidi | no |
+| QUES-CO | Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner's database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs DSGN-DN lists. | No index, by the AI's choice after the review of 2026-12-25. One can be added later behind the same command. | cicidi | no |
+| QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | The owner removed the memory search from the note on 2026-12-25. Whether it names `ww search` once that is built is open. | cicidi | no |
+| QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | One message, by the AI's choice. | cicidi | no |
+| QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Yes for the first version, by the AI's choice: it is what the handoff and the outcome summary use. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 
 ## Reversibility
@@ -227,6 +232,8 @@ Stopping the server ends all access. The write actions change skill status and p
 | Memory loop | The memory platform's process that, at the end of each session, extracts lessons and candidate skills and stages the skills in `~/.coworker/pending/skills/` for approval |
 | Knowledge cards | Entries in the analytics database's `knowledge` table that `coworker knowledge` derives from recorded sessions |
 | Hook directories | The per-session folders under `~/.coworker/analytics/sessions/` that the analytics listener's hook scripts write while a session runs |
+| Full-text index | A table that lists, for each piece of text, the rows that hold it, so that a search does not read every row (DSGN-DN) |
+| Trigram | A run of three characters. A full-text index can cut text into trigrams, so that it needs no spaces between words (DSGN-DN) |
 
 ## Change Log
 
@@ -261,4 +268,5 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.27 | 2026-12-25 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |
 | 0.28 | 2026-12-25 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
 | 0.29 | 2026-12-25 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |
-| 0.30 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |
+| 0.30 | 2026-12-25 | The session search part is linked; QUES-CN to QUES-CR and two terms added |
+| 0.31 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |

@@ -75,6 +75,18 @@ def test_off_switch_file_silences_it(tmp_path):
     assert not log.exists()
 
 
+def test_the_settings_file_silences_it(tmp_path):
+    """hooks.notify in walter-worker.json (coworker/settings.py); the variable, when set, is asked first."""
+    bindir, log = _fake_bin(tmp_path)
+    file = tmp_path / ".coworker" / "walter-worker.json"
+    file.write_text(json.dumps({"hooks": {"notify": False}}))
+    path = f"{bindir}:/usr/bin:/bin"
+    assert _run(_payload(), tmp_path, path, COWORKER_CONFIG=str(file)).returncode == 0
+    assert not log.exists()
+    assert _run(_payload(), tmp_path, path, COWORKER_CONFIG=str(file), COWORKER_NOTIFY="1").returncode == 0
+    assert log.exists()
+
+
 def test_env_switch_silences_it(tmp_path):
     bindir, log = _fake_bin(tmp_path)
     env = {**os.environ, "HOME": str(tmp_path), "PATH": f"{bindir}:/usr/bin:/bin", "COWORKER_NOTIFY": "0"}

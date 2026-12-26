@@ -384,6 +384,20 @@ def test_tst_h_the_polish_loop_runs_with_zai(machine, tmp_path, cloud_line):
     assert "zai-coding-plan/glm" in calls.read_text()
 
 
+@pytest.mark.parametrize("file, cloud_line, runs", [
+    ({"llm": {"fallback": "zai"}}, "  cloud_llm: off", True),          # the file allows it
+    ({"llm": {"fallback": "off"}}, "  cloud_llm: zai", False),         # the file is asked before the option
+    ({"llm": {"provider": "off", "fallback": "zai"}}, "  cloud_llm: zai", False),  # no model at all
+    ({"hooks": {"notify": False}}, "  cloud_llm: zai", True),          # the file says nothing of it
+])
+def test_the_polish_loop_asks_walter_worker_json_first(machine, tmp_path, monkeypatch, file, cloud_line, runs):
+    settings_file = tmp_path / "walter-worker.json"
+    settings_file.write_text(json.dumps(file))
+    monkeypatch.setenv("COWORKER_CONFIG", str(settings_file))
+    r, calls = _polish(machine, tmp_path, cloud_line)
+    assert (r.returncode == 0 and calls.exists()) if runs else (r.returncode == 1 and not calls.exists()), r.stderr
+
+
 @pytest.mark.parametrize("target", ["coworker.autoworker.engine._spawn_agent", "coworker.memory.validate._run_agent"])
 def test_tst_h_autoworker_and_validate_call_claude_without_routing(machine, monkeypatch, target):
     module_name, func = target.rsplit(".", 1)
