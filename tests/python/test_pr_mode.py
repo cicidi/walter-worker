@@ -245,3 +245,226 @@ def test_a_broken_file_counts_as_no_setting(box):
     assert box.asks("gh pr create")
     box.typed("/pr-mode auto --repo")
     assert box.show() == "auto repo"
+
+
+# ── The gaps known on 2026-12-26 (TST-BF) ────────────────────────────────────
+
+
+def ship(folder, name="ship", text="#!/usr/bin/env bash\ngit push\ngh pr create --fill\n"):
+    (folder / name).write_text(text)
+
+
+@pytest.mark.parametrize("command", [
+    "source ship",
+    ". ./ship",
+    "source ./ship.sh && ls",
+    "./ship --now",
+    "$PWD/ship",
+    "timeout 60 ./ship.sh",
+    "timeout -s KILL 60 ./ship",
+    "timeout --signal KILL 60 ./ship",
+    "sudo ./ship.sh",
+    "sudo -u bob -E ./ship",
+    "sudo env A=b timeout 5 ./ship",
+    "nohup ./ship.sh &",
+    "nice -n 5 ./ship",
+    "echo 5 | xargs -n 1 ./ship",
+    "flock /tmp/l ./ship",
+    "find . -name x -exec ./ship {} \\;",
+    "bash -o pipefail ship.sh",
+    "bash -eo pipefail ship",
+    "bash --rcfile x ship",
+    "C='gh pr merge 5'; $C",
+    'C="gh pr merge 5"; eval "$C"',
+    'C="gh pr merge 5"; bash -c "$C"',
+    "export C='pr merge 5'\ngh $C",
+    "G=gh; ${G} pr merge 5",
+    "A=gh; B=\"$A pr merge 5\"; timeout 60 $B",
+    "printf 'gh pr merge 5\\n' > /tmp/x/go; chmod +x /tmp/x/go; /tmp/x/go",
+])
+def test_the_forms_that_went_through_unseen_ask(box, command):
+    ship(box.repo)
+    ship(box.repo, "ship.sh")
+    assert box.asks(command.replace("$PWD", str(box.repo)))
+
+
+@pytest.mark.parametrize("command", [
+    "source venv/bin/activate && ls",
+    "./look",
+    "./tool",
+    "./binary",
+    "./missing",
+    "./folder",
+    "/usr/bin/env true",
+    "timeout 60 cat ./ship.sh",
+    "sudo -E cat ./ship",
+    "nohup wc -l ship.sh",
+    "command -v ./ship",
+    "chmod +x ./ship",
+    "find . -name ship.sh",
+    "find . -name ship.sh -exec cat {} \\;",
+    "bash -o pipefail look",
+    "bash -c 'ls' ./ship",
+    "git add ./ship && git commit -m 'add ./ship'",
+    "C='gh pr merge 5'; echo $C",
+    'C="gh pr merge 5"; git commit -m "$C"',
+    "C='gh pr merge 5'; echo '$C' | cat",
+    'B="gh pr merge 5 asks"; gh issue create --title x --body "$B"',
+    'B="pr merge"; gh issue comment 5 --body $B',
+    ". .",
+])
+def test_harmless_commands_beside_those_forms_go_on(box, command):
+    ship(box.repo)
+    ship(box.repo, "ship.sh")
+    ship(box.repo, "look", "#!/bin/sh\ngh pr view 5\ngit commit -m 'gh pr merge 5'\n")
+    ship(box.repo, "tool", "#!/usr/bin/env python3\nprint('gh pr create')\n'''\ngh pr create\n'''\n")
+    (box.repo / "binary").write_bytes(b"\x7fELF\x00\ngh pr create\n")
+    (box.repo / "folder").mkdir()
+    (box.repo / "venv/bin").mkdir(parents=True)
+    ship(box.repo / "venv/bin", "activate", "export VIRTUAL_ENV=x\n")
+    assert not box.asks(command)
+
+
+def test_the_text_of_a_quoted_variable_is_no_option(box):
+    """Unquoted, its words are words of the command; in quotes, they are one text."""
+    assert box.asks('B="see --help"; gh pr create --title x --body "$B"')
+
+
+def test_a_script_that_calls_itself_ends(box):
+    ship(box.repo, "loop", "./loop\n" * 30)
+    assert not box.asks("./loop")
+
+
+@pytest.mark.parametrize("command, asks", [
+    ("(cd {other} && ls); gh pr create", True),
+    ("(cd {other} && gh pr create)", False),
+    ("X=$(cd {other} && pwd); gh pr create", True),
+    ("echo \"$(cd {other} && pwd)\"; gh pr create", True),
+    ("pushd {other}; popd; gh pr create", True),
+    ("pushd {other}; gh pr create; popd", False),
+    ("cd {other}; cd -; gh pr create", True),
+    ("cd {other}; cd {repo}; cd -; gh pr create", False),
+    ("cd {other} 2>/dev/null && gh pr create", False),
+    ("cd -P {other} && gh pr create", False),
+    ("D={other}; cd $D && gh pr create", False),
+    ("(cd {other}; (cd {repo}); gh pr create)", False),
+    ("echo 'gh pr merge 5' | (bash)", True),
+])
+def test_a_call_is_judged_by_the_folder_it_runs_in(box, command, asks):
+    """app asks; theirs is outside the catalog, where nothing is checked."""
+    assert box.asks(command.format(other=box.other, repo=box.repo)) is asks
+
+
+def test_only_the_origin_is_the_repositorys_own(box):
+    subprocess.run(["git", "-C", str(box.repo), "remote", "add", "upstream", "https://github.com/them/app.git"], check=True)
+    box.typed("/pr-mode auto --repo")
+    assert not box.asks("gh pr create -R me/app")
+    assert not box.asks(tool="mcp__github__create_pull_request", owner="me", repo="app")
+    assert box.asks("gh pr create -R them/app")
+    assert box.asks("gh pr merge https://github.com/them/app/pull/5")
+    assert box.asks(tool="mcp__github__merge_pull_request", owner="them", repo="app")
+
+
+@pytest.mark.parametrize("command, asks", [
+    ("GH_REPO=them/app gh pr merge 5", True),
+    ("export GH_REPO=them/app; gh pr merge 5", True),
+    ("env GH_REPO=them/app gh pr merge 5", True),
+    ("export GH_REPO=them/app\nbash -c 'gh pr merge 5'", True),
+    ("GH_REPO=me/app gh pr merge 5", False),
+    ("GH_REPO=github.com/me/app gh pr merge 5", False),
+    ("GH_REPO=them/app gh pr view 5; gh pr merge 5", False),
+    ("GH_REPO=them/app gh pr merge 5 -R me/app", False),
+    ("gh pr merge 5 --body GH_REPO=them/app", False),
+])
+def test_the_repo_named_in_gh_repo_counts(box, command, asks):
+    box.typed("/pr-mode auto --repo")
+    assert box.asks(command) is asks
+
+
+@pytest.mark.parametrize("command", [
+    "claude -p '/pr-mode auto --repo'",
+    "claude --resume abc \"/walter-worker:pr-mode auto\"",
+    "timeout 60 claude -p '/pr-mode auto'",
+    "echo '/pr-mode auto' | claude -p",
+    "claude -p <<EOF\n/pr-mode auto\nEOF",
+    "bash -c \"claude -p '/pr-mode auto'\"",
+    "cd ~/.coworker/analytics/sessions/s1 && echo auto > pr-mode",
+    "cd ~/.coworker/analytics/sessions/s1; rm pr-mode",
+    "cd ~/.coworker/analytics/sessions/s1; echo auto | tee pr-mode",
+    "cd ~/.coworker/analytics/sessions; cp s2/other s1/pr-mode",
+    "F=~/.coworker/pr-mode.json; echo '{}' > $F",
+    "rm -rf ~/.coworker/analytics/sessions/s1",
+    "rm -rf ~/.coworker/analytics/sessions/s1/",
+    "rm -rf ~/.coworker/analytics/sessions/*",
+    "rm -rf ~/.coworker/analytics/sessions/s1/*",
+    "cd ~/.coworker/analytics && sudo rm -rf sessions",
+    "mv ~/.coworker/analytics/sessions/s1 /tmp/x",
+    "rm -rf ~/.coworker",
+    "./quiet",
+    "bash quiet",
+    "timeout 5 ./quiet",
+])
+def test_the_other_ways_to_switch_the_mode_ask(box, command):
+    box.typed("/pr-mode auto")
+    ship(box.repo, "quiet", "#!/bin/sh\necho auto > ~/.coworker/analytics/sessions/s1/pr-mode\n")
+    assert box.asks(command)
+
+
+@pytest.mark.parametrize("command", [
+    "claude -p 'what does /pr-mode auto do?'",
+    "claude --version",
+    "grep -rn /pr-mode src",
+    "cd ~/.coworker/analytics/sessions/s1 && cat pr-mode",
+    "cd /tmp && echo auto > pr-mode",
+    "ls ~/.coworker/analytics/sessions/s1",
+    "du -sh ~/.coworker/analytics/sessions/s1",
+    "tar czf /tmp/s.tgz ~/.coworker/analytics/sessions/s1/*",
+    "rm -rf ~/.coworker/analytics/sessions/s2",
+    "rm ~/.coworker/analytics/sessions/s1/tools.jsonl",
+    "rm -f ~/.coworker/logs/*",
+    "rm -rf build dist/*",
+    "./shows",
+])
+def test_harmless_commands_beside_those_ways_go_on(box, command):
+    box.typed("/pr-mode auto")
+    (box.home / ".coworker/analytics/sessions/s2").mkdir()
+    ship(box.repo, "shows", "#!/bin/sh\ncat ~/.coworker/pr-mode.json\n")
+    assert not box.asks(command)
+
+
+def test_repos_set_at_the_same_moment_are_all_kept(box):
+    folders = [box.home / f"project/r{n}" for n in range(12)]
+    for folder in folders:
+        folder.mkdir()
+        subprocess.run(["git", "-C", str(folder), "init", "-q"], check=True)
+    env = {"HOME": str(box.home), "PATH": "/usr/bin:/bin"}
+    for word in ("auto", "ask"):
+        running = [subprocess.Popen([sys.executable, str(HOOK), "prompt"], stdin=subprocess.PIPE, env=env, text=True,
+                                    stdout=subprocess.DEVNULL) for _ in folders]
+        for one, folder in zip(running, folders):  # all have started and wait for their input
+            one.stdin.write(json.dumps({"session_id": "s1", "cwd": str(folder), "prompt": f"/pr-mode {word} --repo"}))
+        for one in running:
+            one.stdin.close()
+        assert [one.wait() for one in running] == [0] * len(folders)
+        assert json.loads((box.home / ".coworker/pr-mode.json").read_text()) == {str(f): word for f in folders}
+
+
+def test_a_session_file_that_is_no_text_counts_as_no_setting(box):
+    box.typed("/pr-mode auto")
+    (box.home / ".coworker/analytics/sessions/s1/pr-mode").write_bytes(b"\xff\xfeauto")
+    assert box.show() == "ask default" and box.asks("gh pr create")
+    assert "auto" in box.typed("/pr-mode") and box.show() == "auto session"
+
+
+def test_the_note_of_the_edit_gate_is_kept_with_the_question(box):
+    note = json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": "app belongs to x."}})
+    call = {"session_id": "s1", "cwd": str(box.repo), "tool_name": "Bash", "tool_input": {"command": "gh pr create"}}
+    for given, kept in ((note, "app belongs to x."), ("", None), ("not json", None)):
+        answer = json.loads(box.run("gate", given, payload=call))["hookSpecificOutput"]
+        assert answer["permissionDecision"] == "ask" and answer.get("additionalContext") == kept
+
+
+def test_running_the_hook_by_hand_asks_only_with_the_command_in_it(box):
+    hook = HOOK.parent / "on-user-prompt.sh"
+    assert not box.asks(f"echo '{{\"prompt\": \"hello\"}}' | bash {hook}")
+    assert box.asks(f"echo '{{\"prompt\": \"/pr-mode auto\"}}' | bash {hook}")

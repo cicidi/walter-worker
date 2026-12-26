@@ -39,10 +39,10 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | **PRD-AD** | The mode is set for one session, or for one repository with all its git worktrees. The session's setting wins over the repository's. Each can be dropped again. |
 | **PRD-AE** | With neither setting, the mode is `ask` in a project of the project catalog. Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to `auto`. |
 | **PRD-AF** | The user switches the mode by typing `/pr-mode` or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
-| **PRD-AG** | Claude does not switch the mode by itself. A tool call that would change it waits for the user's yes, in both modes. Not met for every way of doing it (design QUES-Y). |
+| **PRD-AG** | Claude does not switch the mode by itself. A tool call that would change it waits for the user's yes, in both modes. A program that hides it is not found (Out of Scope). |
 | **PRD-AH** | walter-worker's status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked. |
-| **PRD-AI** | The calls are found in the forms Claude uses: the GitHub command line program `gh`, its `api` command, the GitHub tools of an MCP server, and shell scripts and other shells that run `gh`. Some forms are not found yet (design QUES-T). A command that only mentions such a call goes on. |
-| **PRD-AJ** | The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting. Not met for a session's file that is not UTF-8 text (design QUES-Z). |
+| **PRD-AI** | The calls are found in the forms Claude uses: the GitHub command line program `gh`, its `api` command, the GitHub tools of an MCP server, and shell scripts and other shells that run `gh`. What another program sends by itself, such as `curl` or a Python program, is not found (ARD-T). A command that only mentions such a call goes on. |
+| **PRD-AJ** | The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting. |
 
 ## Out of Scope
 
@@ -64,3 +64,4 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Written from the code at `f723df5a`, after walter-worker PRs #177 and #180 |
+| 0.2 | 2026-12-26 | PRD-AG, PRD-AI and PRD-AJ are met: the sentences about the gaps are gone (IMPL-T) |

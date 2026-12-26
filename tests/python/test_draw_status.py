@@ -104,6 +104,16 @@ def test_on_and_off_change_only_the_status_line(home, tmp_path):
     assert settings(home) == {"model": "x"}
 
 
+def test_on_has_the_line_drawn_again_every_five_seconds(home):
+    CliRunner().invoke(main, ["statusline", "on"])
+    assert settings(home)["statusLine"]["refreshInterval"] == 5
+    for held, after in ((None, 5), (30, 30)):  # one set before the interval was, and one the user chose
+        line = {"type": "command", "command": DRAW, "padding": 2} | ({"refreshInterval": held} if held else {})
+        (home / ".claude/settings.json").write_text(json.dumps({"statusLine": line}))
+        assert CliRunner().invoke(main, ["statusline", "on"]).exit_code == 0
+        assert settings(home)["statusLine"] == line | {"refreshInterval": after}
+
+
 def test_the_users_own_status_line_is_kept_unless_it_is_replaced_by_name(home):
     own = {"statusLine": {"type": "command", "command": "bash mine.sh"}}
     (home / ".claude/settings.json").write_text(json.dumps(own))
