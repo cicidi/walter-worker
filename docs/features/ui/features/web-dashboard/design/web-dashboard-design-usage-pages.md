@@ -23,11 +23,21 @@ Under the table the page names the installed skills that no session on record ev
 
 A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls `MCP:search_code` stand under MCP, as "server not recorded".
 
-A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (QUES-CG), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
+A session that goes on from another holds a copy of it. No copy is stored, so every figure counts it once (below). What a subagent loads or calls counts in the session that started it (QUES-CG), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements PRD-CS.
 
 **The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
-When a session is resumed under a new id, Claude Code copies the old lines into the new record. A call or an answer keeps its id, and a prompt its time and text. The one that a session with an earlier start holds is the original; the importer stores no copy, whichever file it reads first.
+**Copies.** When a session goes on under a new id, which Claude Code calls a fork, it writes the old lines into the new record. A call and an answer keep their id and their time, and a message its time and its text. Two rows are the same one when all of these agree. The id alone does not tell: some models number their calls anew in each session, and `Bash_64` stood in two sessions that had nothing to do with each other. The importer (`copies.py`) stores no copy, whichever file it reads first. The original is found in this order:
+
+1. The new record names the session it was forked from, in a line of the type `derived-from`. The importer keeps the names in `sessions.forked_from`.
+2. Without such a line, which older versions of Claude Code did not write, the session with the earlier start has the original.
+3. A copy often begins with the very first line, and then both have the same start. The session that was stored first keeps the rows: the hook had stored it before the copy was made. Where both are stored already, `coworker analytics repair` takes the one that ended first, since the work went on in the other.
+
+When the copy was stored first, its rows are deleted when the original comes, and the figures of both sessions are made anew. The page of a fork shows what happened in it, and it starts with its own first line; what came before is on the page of the first session. A fork that was opened and left without a word is not stored.
+
+The cost comes from the status line, and Claude Code goes on counting there: seen on 2026-12-26 in two forks, whose figure began with that of the first session. So a fork's own cost is its last figure less what it started with. That is the smaller of two figures: the first one shown for the fork, which the status line hook keeps as `first`, and the last one of the first session. A fork whose last figure is below that began again from zero and keeps its figure. The Live page shows the figure of the status line as it is.
+
+`coworker analytics repair` corrects what was stored before. On a copy of the owner's database on 2026-12-26 it took away 104 calls, 110 answers and 267 messages that stood there twice, and two sessions that old hooks had written beside the same sessions of OpenCode; they named neither the agent nor a start, and all their calls stood in the OpenCode session.
 
 This clause covers PRD-FG, PRD-FH, PRD-FI.
 
@@ -106,4 +116,5 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-FG to PRD-FP |
 | 0.4 | 2026-12-26 | How a copy is told from the original (PRD-FG) |
-| 0.5 | 2026-12-26 | The total of sessions: all, or with "Only mine" the user's own |
+| 0.5 | 2026-12-26 | DSGN-CO: a copy has the same id and time; both sessions often have the same start, so the fork line decides first; how a fork's cost is told; the figures of `repair` |
+| 0.6 | 2026-12-26 | The total of sessions: all, or with "Only mine" the user's own |

@@ -132,13 +132,21 @@ The state depends on the hooks and on the look of Claude Code's dialogs, so a ne
 
 ### DSGN-EF — How sessions relate
 
-The table `session_relations` holds two session ids, the kind, the time, and how it is known. Pairs are stored once.
+The table `session_relations` holds two session ids, the kind, since when, and how it is known: `roster`, `feature` or `command`. A pair is stored once for each kind. For a parent the first id is the one that started the other, for an adversarial pair the one that argues, and for siblings the smaller id.
 
 | Kind | Where it comes from |
 |---|---|
 | parent | The roster: a teammate and its lead ([walter-worker-swarm DSGN-G](../../../../walter-worker-swarm/design/walter-worker-swarm-design.md)) |
-| sibling | Two sessions of one feature whose times overlap, and neither is the parent of the other; those of one team are siblings too |
+| sibling | Two sessions that worked on one feature and were at work at the same time, and neither is the parent of the other; those of one team are siblings too, at whatever time they ran |
 | adversarial | Written by who starts the review: `coworker session relate <id> --against <id>`. It is never guessed |
+
+**One feature.** The features of a session are those of the files it changed, from the log of the feature gate (`edits.jsonl`). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in `sessions.feature` counts as well.
+
+**At work at the same time.** The start and the end of a session do not tell: some stay open for days. The times of its messages and calls make stretches, and a pause of more than 30 minutes ends one, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is no sibling of it.
+
+The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. `coworker analytics repair` fills it for the old ones. On a copy of the owner's database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.
+
+The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 signs or more of a stored one.
 
 A subagent inside a session is no session. No page draws the relations. This clause covers PRD-GC.
 
@@ -157,3 +165,4 @@ The state files are written anew by the hooks and can be deleted. An answer sent
 | 0.1 | 2026-12-26 | Created as the entry of the sub-feature (ARD-DO). DSGN-F and DSGN-J came from the part on the session page; the open questions came from the analytics-dashboard design |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.3 | 2026-12-26 | DSGN-EF added: relations between sessions (PRD-GC) |
+| 0.4 | 2026-12-26 | DSGN-EF: how one feature and one time are decided, the direction of a pair, a pair once for each kind, and ids that are not stored yet |

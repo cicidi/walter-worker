@@ -112,10 +112,10 @@
 </tr>
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
 <td>With keys in the environment a plain run sees none and leaves out the tests marked <code>real</code>; the seed script leaves the default database as it was</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_no_harm.py"><code>tests/python/test_no_harm.py</code></a>: <code>test_only_a_test_marked_real_sees_a_key_and_only_when_asked_for</code>, <code>test_the_seed_script_refuses_the_database_in_use</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
@@ -173,7 +173,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a> to <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
-<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, in the <a href="walter-worker-test-plan-dev-tooling.html#traceability">part</a></td>
+<td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, in the <a href="walter-worker-test-plan-dev-tooling.html#traceability">part</a>; <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a> also <a class="id-ref" href="#TST-X">TST-X</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
@@ -225,6 +225,11 @@
 <td>0.8</td>
 <td>2026-12-26</td>
 <td>New cases for the faults of the review of 2026-12-25</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-X">TST-X</a> passes; it covers <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>, not <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a></td>
 </tr>
 </tbody></table></div>
       </div>

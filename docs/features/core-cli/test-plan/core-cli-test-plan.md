@@ -31,7 +31,7 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | **TST-N** | PRD-K | State update writes nothing from an unmanaged repository under a home folder that has `~/.coworker/` | No test yet; fails today (QUES-L) |
 | **TST-O** | none; the merge is not used by a command (DSGN-G) | With a merge base, a section both sides changed is a conflict and keeps the user's text | `test_semantic_merge.py` `test_both_changed_is_a_conflict`, `test_conflict_merge_keeps_the_users_section` |
 | **TST-P** | PRD-D | Sync keeps or migrates a user's `mcpServers` block found in Claude Code's `settings.json` | No test yet; fails today (QUES-O) |
-| **TST-Q** | PRD-G | `project sync` leaves the user's text after a START marker that has no END marker | No test yet; fails today (QUES-S) |
+| **TST-Q** | PRD-G | `project sync` leaves the user's text after a START marker that has no END marker | `test_claude_adapter.py` `test_project_sync_leaves_a_file_without_the_end_marker_and_names_it`, `test_a_block_without_its_end_marker_is_refused` |
 | **TST-R** | PRD-G | `project add`, `edit`, and `remove` keep the catalog's comments and unknown keys, or back the file up first | No test yet; fails today (QUES-T) |
 
 The cases below also have a result.
@@ -47,12 +47,17 @@ The cases below also have a result.
 | **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python/test_catalog.py`, all tests | pass 2026-12-26 |
 | **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill; no ID leads out of the queue; `init` and `sync` install nothing outside the skills folder | `tests/python/test_skill_names.py`, all tests; `test_outcome.py` `test_an_offer_named_in_another_script_can_be_kept` | pass 2026-12-26 |
 | **TST-AR** | PRD-H, PRD-S, PRD-V | A rejected skill is not approved; `restore` refuses a folder outside the backups; a skill of the global list is found from a project; every shipped skill meets the schema, and a subcommand that does not exist is found in a skill | `tests/python`, new | not run |
+| **TST-AS** | PRD-AH | A restore puts back only the servers | `test_backup.py` `test_restore_puts_back_only_the_mcp_servers_of_claude_state`, `test_restore_leaves_claude_state_alone_when_it_does_not_parse` | pass 2026-12-26 |
+| **TST-AT** | PRD-AI | One step, a backup first, permissions and link kept | `test_claude_adapter.py` `test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink`; `test_opencode_adapter.py`; `test_gemini_adapter.py` | pass 2026-12-26 |
+| **TST-AU** | PRD-AJ | Links, and the version installed | `test_claude_adapter.py` `test_sync_leaves_a_linked_skill_alone`, `test_sync_installs_the_repo_version_of_its_own_skill` | pass 2026-12-26 |
+| **TST-AV** | PRD-AK | A folder made by hand is refused | `test_backup.py` `test_restore_refuses_a_folder_snapshot_did_not_make`; `test_cli.py` `test_a_hand_made_folder_is_refused` | pass 2026-12-26 |
+| **TST-AW** | PRD-AH | Other keys stay; a file that is no JSON object stays as it is | `test_claude_adapter.py` `test_sync_mcp_keeps_the_other_keys_of_the_file`, `test_sync_mcp_leaves_an_unreadable_file_untouched` | pass 2026-12-26 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), and `restore` of a directory outside the backups folder (QUES-V). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), and global skills under `sync --project` (QUES-U). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -60,7 +65,7 @@ Run `test_config.py` and `test_backup.py` first, because every command builds on
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no test, so PRD-A and PRD-E are not yet verified by automation. TST-N, TST-P, TST-Q, and TST-R have no test and would fail today. TST-P to TST-R are tied to blocking open questions, and TST-N to the non-blocking QUES-L.
+Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no test, so PRD-A and PRD-E are not yet verified by automation. TST-N, TST-P, and TST-R have no test and would fail today. TST-P and TST-R are tied to blocking open questions, and TST-N to the non-blocking QUES-L.
 
 ## Traceability
 
@@ -87,6 +92,10 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-AD | TST-L |
 | PRD-AE | TST-AO |
 | PRD-AG | TST-AQ |
+| PRD-AH | TST-AW, TST-AS |
+| PRD-AI | TST-AT |
+| PRD-AJ | TST-AU |
+| PRD-AK | TST-AV |
 
 ## Change Log
 
@@ -108,4 +117,6 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
 | 0.15 | 2026-12-26 | TST-AP and TST-AQ added |
 | 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
-| 0.17 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
+| 0.17 | 2026-12-26 | TST-Q has a test and passes |
+| 0.18 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
+| 0.19 | 2026-12-26 | TST-AS to TST-AW added (PRD-AH to PRD-AK) |

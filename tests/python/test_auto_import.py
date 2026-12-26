@@ -1506,9 +1506,9 @@ def test_the_end_of_a_session_catches_up_on_interrupted_turns(tmp_path, monkeypa
         assert CliRunner().invoke(main, ["analytics", "import-session"], input=payload).exit_code == 0
         return [tuple(r) for r in get_db(db).execute("SELECT session_id, content FROM messages ORDER BY session_id, seq")]
 
-    for f in (ended, closed):
-        ai_mod.import_claude_jsonl(_make_jsonl(f, [_typed("first")]), get_db(db))
-        _make_jsonl(f, [_typed("first"), _typed("stopped", ts="t9")])
+    for f, at in ((ended, "t1"), (closed, "t2")):  # the same words at the same time would be a copy
+        ai_mod.import_claude_jsonl(_make_jsonl(f, [_typed("first", ts=at)]), get_db(db))
+        _make_jsonl(f, [_typed("first", ts=at), _typed("stopped", ts=f"{at}9")])
         later = time.time() + 5
         os.utime(f, (later, later))
     _make_jsonl(unknown, [_typed("a trial")])

@@ -592,8 +592,10 @@ def rules(src: Source, extra: dict) -> list:
 
     def put(rule):
         def switch(on: bool) -> str:
-            folders = len(src.ask("v2_rule_set", rule["id"], on).get("synced") or [])
-            return f"Written to {fmt.many(folders, 'folder')}" if folders else "Saved"
+            said = src.ask("v2_rule_set", rule["id"], on)
+            folders, left = len(said.get("synced") or []), said.get("skipped")
+            return (f"Written to {fmt.many(folders, 'folder')}" if folders else "Saved") + (
+                f". Left as it is, because the end marker of its rules block is missing: {', '.join(left)}" if left else "")
         return switch
 
     def row(r):

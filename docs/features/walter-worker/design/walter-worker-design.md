@@ -38,7 +38,7 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | tmux: configuration, names, save and restore | `src/coworker/tmux/`, `cli_tmux.py`, `tmux_sessions.py` | [tmux design](../../tmux/design/tmux-design.md) | PRD-Q |
 | The Claude status bar | `src/coworker/analytics/draw_status.py` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design.md) | PRD-R |
 | Features | `src/coworker/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
-| Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
+| Session capture and import, relations between sessions | `src/coworker/analytics/`, `cli_session.py` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
 | Web dashboard | `src/coworker/dashboard/` | [web-dashboard design](../../ui/features/web-dashboard/design/web-dashboard-design.md) | PRD-D |
 | Terminal dashboard | `src/coworker/tui/`, `cli_tui.py` | [terminal-dashboard design](../../ui/features/terminal-dashboard/design/terminal-dashboard-design.md) | PRD-R |
 | Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
@@ -230,3 +230,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.15 | 2026-12-26 | DSGN: `coworker` goes (ARD-P); QUES-D and QUES-J answered |
 | 0.16 | 2026-12-26 | Answered: QUES-C, QUES-E, QUES-F, QUES-G, QUES-H, QUES-I |
 | 0.17 | 2026-12-26 | QUES-D and QUES-J: built (IMPL-H) |
+| 0.18 | 2026-12-26 | The table of the code names `cli_session.py` |
