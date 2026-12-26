@@ -1,9 +1,14 @@
 from __future__ import annotations
 import logging
 import re
+import sys
+from functools import lru_cache
 from pathlib import Path
+from typing import Any
+import click
 import yaml
-from .models import CoworkerConfig, FeatureConfig, ProjectCatalog
+from pydantic import ValidationError
+from .models import CoworkerConfig, FeatureConfig, ProjectCatalog, ProjectEntry
 
 logger = logging.getLogger(__name__)
 
@@ -91,6 +96,17 @@ def save_config(config: CoworkerConfig, path: Path) -> None:
 
 # ── Skill Discovery ──────────────────────────────────────────────────────────
 
+SKILL_NAME_RULE = "the name of a skill holds small letters, digits and dashes only, and starts with a letter or a digit"
+
+
+def valid_skill_name(name: str) -> bool:
+    return re.fullmatch(r"[a-z0-9][a-z0-9-]*", name) is not None
+
+
+def leaves_folder(name: str) -> bool:
+    """Whether a file or folder of this name would lie somewhere else than in the folder it is put in."""
+    return name in ("", ".", "..") or "/" in name
+
 
 def discover_project_skills(project_root: Path) -> list:
     """Scan project_root/skills/*/SKILL.md and return Skill objects."""
@@ -161,6 +177,9 @@ def install_project_skills(project_root: Path) -> int:
         src = project_root / skill.path / "SKILL.md"
         if not src.exists():
             continue
+        if leaves_folder(skill.name):
+            logger.warning("Skill not installed, its name is a path: %s in %s", skill.name, src)
+            continue
 
         targets = [
             project_root / rel / f"{skill.name}.md"
@@ -191,17 +210,62 @@ def install_project_skills(project_root: Path) -> int:
 PROJECT_CATALOG_PATH = GLOBAL_DIR / "project.yaml"
 
 
+class CatalogError(click.ClickException):
+    """The whole catalog cannot be read. In a command the message is printed without a stack trace."""
+
+
+def _catalog_data(path: Path) -> list[Any]:
+    text, line, reason = "", 0, ""
+    try:
+        text = path.read_text(encoding="utf-8")
+        data = yaml.safe_load(text) or {}
+    except UnicodeDecodeError as e:
+        line, reason = e.object[:e.start].count(b"\n") + 1, "this is no UTF-8 text"
+    except yaml.reader.ReaderError as e:
+        line, reason = text[:e.position].count("\n") + 1, "a character that YAML does not allow"
+    except yaml.MarkedYAMLError as e:
+        line, reason = e.problem_mark.line + 1 if e.problem_mark else 1, e.problem or "not readable"
+    if reason:
+        raise CatalogError(f"The project catalog {path} is no valid YAML, line {line}: {reason}")
+    entries = (data.get("projects") or []) if isinstance(data, dict) else data
+    if not isinstance(data, dict) or not isinstance(entries, list):
+        raise CatalogError(f"The project catalog {path} has no list of projects under `projects:`")
+    return entries
+
+
+def read_project_catalog(path: Path) -> ProjectCatalog:
+    """The catalog in `path`. A project that is written wrongly costs only itself (core-cli PRD-AA)."""
+    catalog = ProjectCatalog()
+    for number, entry in enumerate(_catalog_data(path) if path.exists() else [], 1):
+        try:
+            catalog.projects.append(ProjectEntry.model_validate(entry))
+        except ValidationError as e:
+            name = entry.get("name") if isinstance(entry, dict) else None
+            what = "; ".join(f"field '{'.'.join(map(str, p['loc']))}': {p['msg']}" if p["loc"] else p["msg"]
+                             for p in e.errors())
+            catalog.wrong.append(entry)
+            catalog.problems.append(f"{path}: project {repr(name) if isinstance(name, str) else f'entry {number}'} "
+                                    f"cannot be read and is left out; it stays in the file. {what}")
+    return catalog
+
+
+@lru_cache(maxsize=None)
+def _tell(problem: str) -> None:
+    """Once in a process: a command reads the catalog several times, and the dashboard every few seconds."""
+    print(problem, file=sys.stderr)
+
+
 def load_project_catalog() -> ProjectCatalog:
-    if not PROJECT_CATALOG_PATH.exists():
-        return ProjectCatalog()
-    with open(PROJECT_CATALOG_PATH) as f:
-        data = yaml.safe_load(f) or {}
-    return ProjectCatalog(**data)
+    catalog = read_project_catalog(PROJECT_CATALOG_PATH)
+    for problem in catalog.problems:
+        _tell(problem)
+    return catalog
 
 
 def save_project_catalog(catalog: ProjectCatalog) -> None:
     GLOBAL_DIR.mkdir(parents=True, exist_ok=True)
     data = catalog.model_dump(exclude_none=True)
+    data["projects"] += catalog.wrong
     with open(PROJECT_CATALOG_PATH, "w") as f:
         yaml.dump(data, f, default_flow_style=False, allow_unicode=True)
 

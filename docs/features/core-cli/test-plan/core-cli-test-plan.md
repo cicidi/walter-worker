@@ -44,8 +44,8 @@ The cases below also have a result.
 | **TST-V** | PRD-N | Moved on 2026-12-26 to [claude-status-bar TST-A](../../ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md) | see there | n/a: moved |
 | **TST-AN** | PRD-AB | A path is stored in full | `test_cli.py` `test_a_path_is_stored_in_full` | pass 2026-12-26 |
 | **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
-| **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python`, new | not run |
-| **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill | `tests/python`, new | not run |
+| **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python/test_catalog.py`, all tests | pass 2026-12-26 |
+| **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill; no ID leads out of the queue; `init` and `sync` install nothing outside the skills folder | `tests/python/test_skill_names.py`, all tests; `test_outcome.py` `test_an_offer_named_in_another_script_can_be_kept` | pass 2026-12-26 |
 | **TST-AR** | PRD-H, PRD-S, PRD-V | A rejected skill is not approved; `restore` refuses a folder outside the backups; a skill of the global list is found from a project; every shipped skill meets the schema, and a subcommand that does not exist is found in a skill | `tests/python`, new | not run |
 | **TST-AS** | PRD-AH | A restore puts back only the servers | `test_backup.py` `test_restore_puts_back_only_the_mcp_servers_of_claude_state`, `test_restore_leaves_claude_state_alone_when_it_does_not_parse` | pass 2026-12-26 |
 | **TST-AT** | PRD-AI | One step, a backup first, permissions and link kept | `test_claude_adapter.py` `test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink`; `test_opencode_adapter.py`; `test_gemini_adapter.py` | pass 2026-12-26 |
@@ -57,7 +57,7 @@ TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), and global skills under `sync --project` (QUES-U). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -117,4 +117,5 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
 | 0.15 | 2026-12-26 | TST-AP and TST-AQ added |
 | 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
-| 0.17 | 2026-12-26 | TST-AS to TST-AW added (PRD-AH to PRD-AK) |
+| 0.17 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
+| 0.18 | 2026-12-26 | TST-AS to TST-AW added (PRD-AH to PRD-AK) |
