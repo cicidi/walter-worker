@@ -169,10 +169,19 @@ else:
     )
 try:
     sys.path.insert(0, os.environ["HOOKS"])
-    from feature_gate import catalogued
+    from feature_gate import catalogued, listed
     opted = catalogued(project) or any(catalogued(h) for h in held)
+    own_file = os.path.join(project, ".coworker", "walter-worker.json") if in_repo and listed(project) else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
-    opted = False
+    opted, own_file = False, ""
+# One value of walter-worker.json (coworker/settings.py), None when it is not there.
+user_file = os.environ.get("COWORKER_CONFIG") or os.path.expanduser("~/.coworker/walter-worker.json")
+def setting(path, section, key):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return (json.load(f).get(section) or {}).get(key)
+    except (OSError, ValueError, AttributeError):
+        return None
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
 # PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
@@ -307,12 +316,33 @@ try:
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
+# Skills the user keeps on in every session: skills.auto_apply in walter-worker.json,
+# the file of a catalog project before the user file (PRD 2026-12-23 P2-1). The
+# user wrote the list, so it holds in every folder, in the catalog or not. A name
+# is a skill name and nothing else: the list is text for the model.
+always = setting(own_file, "skills", "auto_apply") if own_file else None
+if not isinstance(always, list):
+    always = setting(user_file, "skills", "auto_apply")
+always = [s for s in always if isinstance(s, str)
+          and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9:._-]{0,80}", s)][:20] if isinstance(always, list) else []
+auto = ""
+if always:
+    auto = ("Skills the user keeps on in every session (skills.auto_apply in walter-worker.json): {}. "
+            "Load each one with the Skill tool before your first reply and follow it for the whole "
+            "session. When one is not installed, say so in one line and carry on.").format(", ".join(always))
+    msg += " " + auto
 # Notes picked for this feature (coworker memory feature-notes --write, run
 # in the background when a feature is activated). They sit in their own file,
-# so nothing here writes CLAUDE.local.md. An empty file named off turns it off.
+# so nothing here writes CLAUDE.local.md. memory.feature_notes in walter-worker.json
+# turns them off or on; when it says nothing, an empty file named off turns them off.
 # They come last: a sentence added after them would read as part of the last note.
 notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
-if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists(os.path.join(notes_dir, "off")):
+notes_on = setting(user_file, "memory", "feature_notes")
+if isinstance(notes_on, str):
+    notes_on = notes_on.strip().lower() not in ("0", "false", "off", "no")
+if not isinstance(notes_on, bool):
+    notes_on = not os.path.exists(os.path.join(notes_dir, "off"))
+if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and notes_on:
     path = os.path.join(notes_dir, name + ".md")
     picked = [l.strip()[:260] for l in read(path, 4000).splitlines() if l.startswith("- [")][:5]
     try:
@@ -327,5 +357,7 @@ if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists
         )
 if opted:
     out["hookSpecificOutput"]["additionalContext"] = msg
+elif auto:
+    out["hookSpecificOutput"]["additionalContext"] = auto
 print(json.dumps(out))
 '
