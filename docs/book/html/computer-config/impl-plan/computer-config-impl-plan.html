@@ -172,7 +172,7 @@ Choose [0]:</code></pre>
 <hr>
 <h3 id="3-workstream-b-walter-worker-strip">3. Workstream B: walter-worker strip</h3>
 <h4 id="step-b1--remove-installsh-step-16">Step B1 — Remove install.sh Step 16</h4>
-<p>Remove Step 16 (tmux status bar deploy, ~lines 476-506) from <a href="../../../../../setup/install.sh"><code>setup/install.sh</code></a>.</p>
+<p>Remove Step 16 (tmux status bar deploy, ~lines 476-506) from <code>setup/install.sh</code>.</p>
 <p><strong>Verify</strong>: <code>grep -n &quot;status_info\|tmux&quot; setup/install.sh</code> has no residual deploy logic.</p>
 <h4 id="step-b15--exclude-claudestatusline-from-walter-workers-manifest-walk">Step B1.5 — Exclude <code>~/.claude/statusline/</code> from walter-worker&#x27;s manifest walk</h4>
 <p>walter-worker&#x27;s manifest step does <code>os.walk(~/.claude/)</code> recursively, so it would claim <code>~/.claude/statusline/*</code> (claude-tmux-config&#x27;s deployed files) and could delete them on walter-worker uninstall. Add an exclusion so the walk skips <code>~/.claude/statusline/</code> (and <code>~/.tmux/conf.d/</code>). This makes the cross-project conflict resolution bidirectional (spec §6.3).</p>
@@ -181,7 +181,7 @@ Choose [0]:</code></pre>
 <p>The 90-line rich <code>setup/status_info.sh</code> is removed from walter-worker, but <strong>preserved</strong> as <code>claude-tmux-config/assets/status_info-rich.sh</code> (optional enhancement for users who want git/worktree/initiative info). The user&#x27;s current simple version remains the default <code>assets/status_info.sh</code>. This keeps the working code reversible rather than permanently deleting it.</p>
 <p><strong>Verify</strong>: walter-worker <code>setup/status_info.sh</code> gone; rich version lives in claude-tmux-config as optional.</p>
 <h4 id="step-b3--update-affected-tests">Step B3 — Update affected tests</h4>
-<p>Involved: <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <a href="../../../../../tests/setup/test_install.bats"><code>tests/setup/test_install.bats</code></a>, <a href="../../../../../tests/setup/test_update.bats"><code>tests/setup/test_update.bats</code></a>, <a href="../../../../../tests/analytics/test_install.py"><code>tests/analytics/test_install.py</code></a>, <a href="../../../../../tests/analytics/test_data.py"><code>tests/analytics/test_data.py</code></a>.</p>
+<p>Involved: <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>tests/setup/test_install.bats</code>, <code>tests/setup/test_update.bats</code>, <code>tests/analytics/test_install.py</code>, <a href="../../../../../tests/analytics/test_data.py"><code>tests/analytics/test_data.py</code></a>.</p>
 <p><strong>Verify</strong>: run full test suite, all green.</p>
 <h4 id="step-b4--docs-placement--index-update">Step B4 — Docs placement + index update</h4>
 <ul>

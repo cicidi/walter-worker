@@ -215,9 +215,20 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 .live-project { min-width: 0; padding-top: 0.55rem; border-top: 1px solid var(--line-strong); }
 .live-project > h3 { margin: 0 0 0.25rem; font-family: var(--sans); font-weight: 500; font-size: 1.15rem; overflow-wrap: anywhere; }
 .live-count { margin-left: 0.4rem; font-family: var(--sans); font-size: 0.84rem; color: var(--ink-3); }
-.live-project > ul { list-style: none; margin: 0; padding: 0; }
+.live-project > ul, .live-checkout > ul { list-style: none; margin: 0; padding: 0; }
+/* Inside a project, one group per checkout: its folder's name, the branch there, and how many sessions run in it. */
+.live-checkout > h4 { margin: 0.35rem 0 0.3rem; font-family: var(--sans); font-weight: 500; font-size: 0.9rem; overflow-wrap: anywhere; }
+.live-folder { color: var(--clay); }
+.live-folder::before { content: "📂 "; }
+.live-branch { color: var(--forest); }
+.live-branch:not(:empty)::before { content: "🌿 "; }
 .live-item { margin: 0 0 0.6rem; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 10px; background: var(--ocean-700); color: var(--ink-2); }
 .live-item strong { color: var(--ink); font-weight: 600; }
+/* A team's cards stand together, the lead first: a mark beside the name says which it is, and a teammate stands a step in. */
+.live-item [data-live="team"] { padding: 0 0.4rem; border: 1px solid currentColor; border-radius: 6px; font-size: 0.8rem; color: var(--lilac); overflow-wrap: anywhere; }
+.live-item [data-live="team"]:empty, .live-task:has(> :empty) { display: none; }
+.live-item.is-teammate { margin-left: 1.1rem; border-left: 3px solid var(--line-strong); }
+.live-task { margin-top: 0.3rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.9rem; color: var(--ink-2); }
 .live-item [data-live="tmux"], .live-item [data-live="model"], .live-sub, .live-talk, .live-where { font-size: 0.9rem; color: var(--ink-3); }
 /* The tmux place is read as one word: it wraps whole, never in the middle. */
 .live-where, .live-item [data-live="tmux"] { white-space: nowrap; color: var(--bark); }
@@ -290,6 +301,9 @@ button.live-suggestion:hover, button.live-suggestion:focus-visible { border-colo
 .tile-name { display: flex; align-items: center; gap: 0.3rem; color: var(--hue); font-size: 0.8rem; white-space: nowrap; }
 .tile svg { flex: none; width: 0.95rem; height: 0.95rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
 .live-spec .tile b { font-size: 1.1rem; line-height: 1.25; }
+/* The state the document gives itself at its top: draft, final. */
+.tile-state { font-size: 0.76rem; color: var(--ink-2); }
+.tile-state[data-state="final"] { color: var(--forest); }
 a.tile:hover, a.tile:focus-visible { border-color: var(--hue); background: color-mix(in srgb, var(--hue) 22%, transparent); }
 .tile[data-kind="local"] { --hue: var(--crayon); }
 .tile[data-kind="prd"] { --hue: var(--sky); }

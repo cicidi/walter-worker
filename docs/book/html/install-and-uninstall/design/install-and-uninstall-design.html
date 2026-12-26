@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Design · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design.html" aria-current="page"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>design</span> / <span>Install and Uninstall — Design</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/design/install-and-uninstall-design">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Design</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/design/install-and-uninstall-design.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--design">Install and Uninstall — Design</h2>
+<p>How walter-worker meets the <a href="../prd/install-and-uninstall-prd.html">PRD</a>. The reasons for each choice are in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>; the tasks are in the <a href="../impl-plan/install-and-uninstall-impl-plan.html">impl-plan</a> and the checks in the <a href="../test-plan/install-and-uninstall-test-plan.html">test-plan</a>. Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the <a href="../../walter-worker/design/walter-worker-design.html#glossary">walter-worker glossary</a>. Code references are to commit <code>44112ad</code> on <code>master</code>. This feature succeeds <a href="../../walter-worker/features/setup-deploy/design/setup-deploy-design.html">setup-deploy</a> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-P">ARD-P</a>).</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>Installing walter-worker today means cloning the repository, installing the Python package and running a 1,079-line bash script. The script merges hooks into <code>~/.claude/settings.json</code>, copies skills into folders for three tools, writes <code>~/.claude/CLAUDE.md</code>, and records everything in a manifest so that a 284-line uninstall script can remove it again. Every one of those steps has had bugs. The owner now wants walter-worker on several Linux and macOS machines, with each machine&#x27;s data staying on that machine.</p>
+<p>The research for this feature also found three problems in today&#x27;s code. Session text goes to DeepSeek and Gemini when Haiku fails and their keys are set. The <code>[memory]</code> dependencies are incomplete, so memory breaks on a new machine. The hooks call the system <code>python3</code>, which is 3.9 on macOS, and one hook file uses syntax that 3.9 rejects.</p>
+<h3 id="solution">Solution</h3>
+<p>Claude Code gets walter-worker as Claude Code plugins from one marketplace in the walter-worker repository (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-A">ARD-A</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>). Claude Code installs, updates and removes a plugin&#x27;s hooks and skills by itself, so the bash installer and its manifest are no longer needed. opencode and cursor get one small standalone script (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>). Both put exactly one <code>coworker</code> tool at <code>~/.coworker/bin/</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-D">ARD-D</a>). Two plugin options decide the only places data may go besides Anthropic: <code>tracker_repo</code> and <code>cloud_llm</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-E">ARD-E</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>). Uninstalling removes software and keeps <code>~/.coworker/</code>; <code>coworker purge</code> removes the data when the user asks (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-M">ARD-M</a>).</p>
+<h3 id="user-stories">User Stories</h3>
+<p>The stories are in the <a href="../prd/install-and-uninstall-prd.html#user-stories">PRD</a>.</p>
+<h3 id="implementation-decisions">Implementation Decisions</h3>
+<p>The decisions are <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a> in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>. The clauses below state how each one behaves.</p>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> Marketplace and plugins</h4>
+<p>The walter-worker repository holds <code>.claude-plugin/marketplace.json</code>, which lists four plugins (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Plugin</th>
+<th>Source</th>
+<th>Skill folders</th>
+<th>Installed</th>
+</tr></thead><tbody>
+<tr>
+<td><code>walter-worker</code></td>
+<td>the walter-worker repository root</td>
+<td><code>skills/</code></td>
+<td>by the user</td>
+</tr>
+<tr>
+<td><code>the-super-lab</code></td>
+<td>the the-super-lab repository root</td>
+<td><code>skills/</code></td>
+<td>automatically, as a dependency of <code>walter-worker</code></td>
+</tr>
+<tr>
+<td><code>mattpocock-skills</code></td>
+<td>the <code>import-skills/</code> folder of the-super-lab</td>
+<td>that folder: the skills imported from <code>mattpocock/skills</code></td>
+<td>automatically, as a dependency of <code>walter-worker</code></td>
+</tr>
+<tr>
+<td><code>the-super-lab-personal</code></td>
+<td>the <code>personal-skills/</code> folder of the-super-lab</td>
+<td>that folder</td>
+<td>only when the user installs it</td>
+</tr>
+</tbody></table></div>
+<p>The <code>walter-worker</code> plugin also holds the hooks, the option schema and the session-start program (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). No plugin declares a <code>version</code>, so each commit on <code>master</code> is a new plugin version (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-I">ARD-I</a>). Skills are called with the plugin name as a prefix, for example <code>/the-super-lab:spec-write</code>. Claude Code copies only the plugin&#x27;s own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through <code>${CLAUDE_PLUGIN_ROOT}</code> instead (review finding R1).</p>
+<p>A plugin rooted at a repository root always loads that repository&#x27;s <code>skills/</code> folder, whatever its <code>skills</code> list says. The imported and the personal skills are therefore each rooted at their own folder (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>). An imported skill carries the name of the repository it came from, for example <code>/mattpocock-skills:wayfinder</code>. The naming rule is the-super-lab&#x27;s: skill-factory design, DSGN-BE. A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.</p>
+<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> One coworker per machine</h4>
+<p><strong>Layout.</strong> Everything walter-worker installs lives under <code>~/.coworker/</code>, so that purge can remove all of it:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Path</th>
+<th>Holds</th>
+</tr></thead><tbody>
+<tr>
+<td><code>~/.coworker/tools/&lt;build&gt;/</code></td>
+<td>one built environment of <code>coworker</code>, named by its build key</td>
+</tr>
+<tr>
+<td><code>~/.coworker/bin/coworker</code>, <code>~/.coworker/bin/python</code></td>
+<td>links to the program and the Python of the current build; the Python link points to a two-line wrapper in the build that runs the build&#x27;s Python, because a link straight to a virtual environment&#x27;s Python starts it outside that environment</td>
+</tr>
+<tr>
+<td><code>~/.coworker/python/</code>, <code>~/.coworker/cache/uv/</code></td>
+<td>the Python that uv downloads and uv&#x27;s download cache (<code>UV_PYTHON_INSTALL_DIR</code>, <code>UV_CACHE_DIR</code>)</td>
+</tr>
+<tr>
+<td><code>~/.coworker/build.json</code></td>
+<td>the current build key, the source it was built from, and the walter-worker commit when known</td>
+</tr>
+<tr>
+<td><code>~/.local/bin/coworker</code></td>
+<td>a link to <code>~/.coworker/bin/coworker</code>, so terminals, cron and opencode find it (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-R">ARD-R</a>)</td>
+</tr>
+</tbody></table></div>
+<p><strong>Build key.</strong> The build key is a hash of <code>pyproject.toml</code> and the <code>src/</code> tree (without <code>__pycache__</code>, <code>*.pyc</code> and <code>*.egg-info</code>). A commit that changes only documents or tests does not cause a rebuild.</p>
+<p><strong>Who installs it.</strong> One installer program in the walter-worker repository does every build: <a href="../../../../../setup/coworker-installer.sh"><code>setup/coworker-installer.sh</code></a> finds uv and runs <a href="../../../../../src/coworker/installer.py"><code>src/coworker/installer.py</code></a> (standard library only) with a Python 3.11 or later from uv; the top of that file defines its calls and its output. The <code>walter-worker</code> plugin runs it at session start, and the opencode/cursor script runs it on <code>install</code> and <code>update</code>. It installs when <code>~/.coworker/bin/coworker</code> is missing and rebuilds when the build key differs, with these rules:</p>
+<ul>
+<li>It takes a file lock (<code>~/.coworker/install.lock</code>) and checks the build key again after taking it, so two sessions that start together build once.</li>
+<li>It builds into a new <code>tools/&lt;build&gt;/</code> folder and switches the links only after the build succeeds; on failure the old build keeps working, and nothing is written to <code>build.json</code>.</li>
+<li>It keeps the previous build until the next successful build, so running hooks and the dashboard never lose their files.</li>
+<li>The plugin side runs only when a session starts fresh (the <code>startup</code> case of SessionStart), not on resume, clear or compact. It builds from the plugin version Claude Code currently has installed, read from <code>~/.claude/plugins/installed_plugins.json</code>, and not from the session&#x27;s own copy. An old session therefore cannot put an old build back.</li>
+<li>The script side rebuilds on <code>update</code> only when the build key changed and the fetched commit is not older than the one in <code>build.json</code> (<code>git merge-base --is-ancestor</code>; when git cannot tell, it rebuilds). The plugin side applies the same check when a git checkout holds both commits, so a plugin version older than a build the script made does not replace it.</li>
+<li>A development install, made with <code>coworker self-install --editable &lt;checkout&gt;</code>, is marked in <code>build.json</code>; neither the plugin nor the script then rebuilds over it (review finding R16). <code>coworker self-install &lt;checkout&gt;</code> without <code>--editable</code> makes a normal build, which ends the development install.</li>
+</ul>
+<p><strong>How hooks call it.</strong> Hooks call <code>~/.coworker/bin/coworker</code>, and every Python step in a hook, including the <code>python3</code> calls inside the shell hooks, uses <code>~/.coworker/bin/python</code>. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in <a href="../../../../../src/coworker/analytics/hooks/common.sh"><code>src/coworker/analytics/hooks/common.sh</code></a>; until the old installer is removed (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-K">IMPL-K</a>) the <code>coworker</code> on the <code>PATH</code> and the system <code>python3</code> stand in when <code>~/.coworker/bin</code> has none. While there is no <code>coworker</code> at all, every hook other than SessionStart exits at once without output. The plugin&#x27;s <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> runs each shell hook as <code>bash &quot;${CLAUDE_PLUGIN_ROOT}/…&quot;</code>, so a script needs no executable bit.</p>
+<p><strong>First install time.</strong> A first build took 2.5 s to 12 s and a rebuild 0.7 s on Linux; the check before a build takes under 1 ms (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>). The session-start program does the build first and then the rest of its work, so other hooks do not run against a half-built tool. It is <a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>: it runs <code>setup/coworker-installer.sh plugin</code> with the SessionStart payload, then <code>on-session-start.sh</code>, and prints one JSON object whose <code>systemMessage</code> has the installer&#x27;s message first. With no <code>coworker</code> after the installer ran (no uv, or a first build that failed), it prints only the installer&#x27;s message. Its timeout is 180 s, for a first build that also downloads Python on a slow network.</p>
+<p><strong>Without uv.</strong> uv is a prerequisite (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a>). The installer looks for it on the PATH and in <code>~/.local/bin</code>, <code>~/.cargo/bin</code> and <code>/opt/homebrew/bin</code>; with none found, it shows the one-line install command and the hooks do nothing else.</p>
+<p><strong>Dependencies.</strong> The <code>[memory]</code> extra in <code>pyproject.toml</code> declares <code>fastembed</code> and <code>graphifyy</code> (the PyPI name of graphify); without them memory fails on a new machine (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>, section F5).</p>
+<p><strong>Shadowing.</strong> When <code>~/.local/bin/coworker</code> is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-R">ARD-R</a>). A link there that points elsewhere is treated the same way: it is the user&#x27;s, so it is left and the message names where it points (<a class="id-ref" href="#DSGN-L">DSGN-L</a>). The link is created only when nothing is at that path.</p>
+<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> Options and messages</h4>
+<p>The <code>walter-worker</code> plugin declares two options in <code>plugin.json</code> under <code>userConfig</code>, the plugin&#x27;s list of user settings (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §2):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Option</th>
+<th>Type</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td><code>tracker_repo</code></td>
+<td>text, optional</td>
+<td>empty</td>
+<td><code>owner/repo</code> of the user&#x27;s private GitHub tracker (<a class="id-ref" href="#DSGN-E">DSGN-E</a>)</td>
+</tr>
+<tr>
+<td><code>cloud_llm</code></td>
+<td>one of <code>off</code>, <code>deepseek</code>, <code>gemini</code>, <code>zai</code></td>
+<td><code>off</code></td>
+<td>which cloud model may be used when Haiku is not available (<a class="id-ref" href="#DSGN-D">DSGN-D</a>)</td>
+</tr>
+</tbody></table></div>
+<p>Claude Code passes option values only to hooks, as environment variables named <code>CLAUDE_PLUGIN_OPTION_&lt;KEY&gt;</code>. At every session start the hook writes both values into the <code>options:</code> section of <code>~/.coworker/coworker.yaml</code>. Every other part of walter-worker, including commands typed in a terminal, the dashboard, scheduled jobs and the scripts in <code>scripts/</code>, reads only that file. On a machine without Claude Code, the opencode/cursor script asks for the two values at install and writes the same section. A missing value counts as <code>off</code> and empty. <code>cloud_llm</code> lists its four values in the option&#x27;s <code>options</code> field, which Claude Code shows as a picker and checks; that field needs Claude Code v2.1.271 or later (<a href="https://code.claude.com/docs/en/plugins-reference#limit-a-field-to-fixed-options">manifest reference</a>). <code>claude plugin install --config tracker_repo=</code> with an empty value is refused, so an empty tracker is set by leaving the flag out.</p>
+<p><strong>First-session message (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-Q">ARD-Q</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a>).</strong> The first time the plugin&#x27;s session start runs on a machine, it shows the user one message, through the hook&#x27;s <code>systemMessage</code> field (text shown to the user rather than to the model). The message names both options and the command <code>/plugin configure walter-worker@walter-worker</code>. It says that the tracker repository must be private and that without one the tracker stays in a local folder. It also says that turning <code>cloud_llm</code> on sends session content to DeepSeek or Gemini (Z.ai for <code>zai</code>) whenever Haiku is unavailable. A marker file in <code>~/.coworker/</code> keeps it from showing again. Every other message meant for the user (missing uv, old install, public repository, Qdrant steps) uses <code>systemMessage</code> too, because plain hook output goes to the model and is not shown.</p>
+<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> Where data may go</h4>
+<p>After this feature, each outbound path found by the <a href="../../../../features/install-and-uninstall/raw/research/outbound-data-paths.md">outbound research</a> behaves as follows:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Path</th>
+<th>Today (<code>44112ad</code>)</th>
+<th>After</th>
+</tr></thead><tbody>
+<tr>
+<td>Memory extraction at session end (<code>src/coworker/memory/capture.py:299</code>)</td>
+<td>Haiku, then DeepSeek, then Gemini when their keys are set</td>
+<td>Haiku; the model named in <code>cloud_llm</code> only when it is not <code>off</code></td>
+</tr>
+<tr>
+<td>mem0&#x27;s own model setting (<code>src/coworker/memory/mem0_client.py:50-52</code>)</td>
+<td>DeepSeek by default</td>
+<td>the same rule; when no model is allowed, mem0 is run without its model step</td>
+</tr>
+<tr>
+<td>Session summary at session end (<code>src/coworker/analytics/outcome.py:219</code>)</td>
+<td>Haiku, then DeepSeek</td>
+<td>the same rule</td>
+</tr>
+<tr>
+<td>Handoff summary at session start and end (<a href="../../../../../src/coworker/handoff.py"><code>src/coworker/handoff.py</code></a>)</td>
+<td>model chain, then posted to the tracker</td>
+<td>the same model rule; posted only to the tracker <a class="id-ref" href="#DSGN-E">DSGN-E</a> allows</td>
+</tr>
+<tr>
+<td>Dashboard summary button, <code>knowledge</code> commands and skill, <code>memory train</code></td>
+<td>model chain</td>
+<td>the same rule</td>
+</tr>
+<tr>
+<td><code>autoworker</code> and <code>memory validate</code> (<code>src/coworker/autoworker/engine.py:48</code>, <code>src/coworker/memory/validate.py:30</code>)</td>
+<td><code>claude -p</code> with the full environment, which a proxy setting can route to another provider</td>
+<td>the variables that route <code>claude</code> elsewhere are removed, as <code>llm.py:261-265</code> already does</td>
+</tr>
+<tr>
+<td><a href="../../../../../scripts/decision_extractor.py"><code>scripts/decision_extractor.py</code></a>, <a href="../../../../../scripts/gap_filler.py"><code>scripts/gap_filler.py</code></a></td>
+<td>DeepSeek directly</td>
+<td>Haiku by default; DeepSeek only when <code>cloud_llm</code> is <code>deepseek</code></td>
+</tr>
+<tr>
+<td><a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a></td>
+<td>the repository to Z.ai&#x27;s GLM model through opencode</td>
+<td>stops with a message unless <code>cloud_llm</code> is <code>zai</code>; the user sets up the Z.ai key in opencode (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a>)</td>
+</tr>
+<tr>
+<td>Embedding model download (fastembed)</td>
+<td>to <code>/tmp/fastembed_cache</code>, again after every reboot</td>
+<td>once, to <code>~/.coworker/models/</code>; no user data is sent</td>
+</tr>
+</tbody></table></div>
+<p><strong>When Haiku fails</strong> and <code>cloud_llm</code> is <code>off</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>): the job is written to <code>~/.coworker/llm-queue/</code> and retried at the next session start or end. After three failed attempts it is dropped and one line is written to the log. The dashboard shows how many jobs wait. The same holds when no cloud model can stand in for another reason: <code>zai</code> (Z.ai is used only by the polish loop, never for these jobs) or a named model whose key is not set. Only jobs that can be redone later wait: memory extraction, the session summary and the handoff, one JSON file each (kind, payload, attempts, created). <code>coworker llm-queue retry</code> does the retry; the session hooks run it in the background only when a job file exists, and it writes to <code>~/.coworker/logs/llm-queue.log</code>. The dashboard button and the <code>knowledge</code> commands say that the model is not available instead. A handoff that failed is also still picked up by the existing handoff sweep at session start, as before.</p>
+<p><strong>Without the <code>claude</code> command</strong> (an opencode-only machine): Haiku is never available. When <code>cloud_llm</code> is <code>off</code> (or allows no model whose key is set), model features are switched off rather than queued, and the opencode script&#x27;s install message says so (review finding R14).</p>
+<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> Tracker</h4>
+<p>Where tracker items go is decided in this order (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Condition</th>
+<th>Where items go</th>
+</tr></thead><tbody>
+<tr>
+<td>The project&#x27;s <code>CLAUDE.local.md</code> has its own <code>tracker:</code> line</td>
+<td>where that line says, as today</td>
+</tr>
+<tr>
+<td>Else <code>~/.claude/CLAUDE.md</code> has a <code>tracker:</code> line</td>
+<td>where that line says, as today (the owner&#x27;s existing machines name their tracker there)</td>
+</tr>
+<tr>
+<td><code>tracker_repo</code> is set, the repository is private, and <code>gh</code> is logged in</td>
+<td>GitHub issues in that repository</td>
+</tr>
+<tr>
+<td><code>tracker_repo</code> is set but the repository is public, or its visibility cannot be read</td>
+<td>the local folder; the user is told that a public repository is refused</td>
+</tr>
+<tr>
+<td><code>tracker_repo</code> is set but <code>gh</code> is not logged in</td>
+<td>the local folder for this session; the user is told, and the items stay local</td>
+</tr>
+<tr>
+<td><code>tracker_repo</code> is empty</td>
+<td>the local folder</td>
+</tr>
+</tbody></table></div>
+<p>A <code>tracker:</code> line takes <code>github</code> (the checkout&#x27;s own repository, from <code>gh repo view</code>), <code>github:&lt;owner&gt;/&lt;repo&gt;</code>, <code>jira</code> or <code>local</code>. <code>coworker tracker resolve [--project &lt;dir&gt;]</code> prints the decision as one JSON object, <code>{&quot;kind&quot;, &quot;repo&quot;, &quot;path&quot;, &quot;host_label&quot;, &quot;source&quot;, &quot;message&quot;}</code>, for the skills; <code>source</code> is <code>project</code>, <code>global-claude-md</code>, <code>option</code> or <code>default</code>. When the answer is local by default, no <code>gh</code> command runs. The SessionStart hook shows <code>message</code> to the user through <code>systemMessage</code>.</p>
+<p><strong>GitHub.</strong> Every item a machine creates carries the label <code>host:&lt;machine name&gt;</code>, created when missing, and queries filter by both <code>feature:&lt;f&gt;</code> and that label. Each machine therefore has its own main issue for a feature. Issues that carry no <code>host:</code> label at all, made before this feature, are still found by every machine, so existing planning maps keep working; issues with another machine&#x27;s <code>host:</code> label are not. A private result of the visibility check is kept in <code>~/.coworker/tracker-visibility.json</code> for a day, so a session start does not always wait on the network; a public or unreadable result is asked again next time, so a repository made private is used at once. A handoff hook checks the visibility of a repository named by a <code>tracker:</code> line too and writes nothing to one that is not private, as before.</p>
+<p><strong>Machine name.</strong> It is stored in <code>~/.coworker/machine.yaml</code> with a random machine id. The name defaults to <code>scutil --get LocalHostName</code> on macOS and to the hostname on Linux, and the user may change it. A stored name stays the same when the network changes the Mac&#x27;s hostname (review finding R20).</p>
+<p><strong>Local folder.</strong> <code>~/.coworker/tracker/&lt;feature&gt;/</code> holds <code>map.md</code> (the feature&#x27;s planning map) and one <code>issues/NN-&lt;slug&gt;.md</code> file per open question or work ticket. This is the layout wayfinder already uses for offline work, moved from each repository&#x27;s <code>.scratch/</code> folder to this one place; the-super-lab&#x27;s wayfinder and spec-ticket change to match (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-J">IMPL-J</a>). A handoff is appended to <code>map.md</code> as a <code>## Handoff</code> block, as it would be commented on the map issue, and <code>coworker handoff show</code> reads the last one from there. With a local tracker the handoff code runs no <code>gh</code> command at all, so it does not look up open pull requests either. spec-ticket&#x27;s local tickets keep their own file names (<code>_feature.md</code>, <code>IMPL-X-&lt;slug&gt;.md</code>) in the same <code>issues/</code> folder, because the file name is how spec-ticket finds a ticket.</p>
+<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> CLAUDE.md files</h4>
+<p>walter-worker writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> file (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-K">ARD-K</a>). coworker writes only marked blocks in a project&#x27;s <code>CLAUDE.local.md</code>, such as <code>&lt;!-- FEATURE:&lt;name&gt; START --&gt;</code>, and may create that file when it is missing. Two things change from today:</p>
+<ul>
+<li>The STATIC block that <code>coworker project sync</code> writes into the project <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> (<code>src/coworker/adapters/claude.py:366-378</code>) moves into <code>CLAUDE.local.md</code>.</li>
+<li><code>coworker init</code> stops writing <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> (<code>src/coworker/cli.py:268-281</code>).</li>
+</ul>
+<p>The global rules template stays in the repository as a reference file that a user may copy by hand; <code>coworker upgrade</code> no longer merges it.</p>
+<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> Install, update, uninstall, purge and services</h4>
+<p><strong>Claude Code</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-B">ARD-B</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-S">ARD-S</a>):</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Action</th>
+<th>The one step</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>Install</td>
+<td><code>claude plugin marketplace add cicidi/walter-worker</code>, then <code>claude plugin install walter-worker@walter-worker</code>, or <code>/plugin install</code> in a session</td>
+<td><code>walter-worker</code>, <code>the-super-lab</code> and <code>mattpocock-skills</code> are installed; the first session start builds <code>coworker</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), checks for an old install (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), shows the first-session message (<a class="id-ref" href="#DSGN-C">DSGN-C</a>) and, when the user wants the Qdrant server, the manual steps (<a class="id-ref" href="#DSGN-I">DSGN-I</a>)</td>
+</tr>
+<tr>
+<td>Update</td>
+<td>none with automatic updates on, otherwise <code>claude plugin update walter-worker@walter-worker</code></td>
+<td>the next fresh session rebuilds <code>coworker</code> when its build key changed and restarts the dashboard service</td>
+</tr>
+<tr>
+<td>Uninstall</td>
+<td><code>claude plugin uninstall walter-worker@walter-worker --prune -y</code></td>
+<td>Claude Code removes <code>walter-worker</code>, its <code>the-super-lab</code> and <code>mattpocock-skills</code> dependencies and the plugin&#x27;s data folder; <code>~/.coworker/</code> stays</td>
+</tr>
+</tbody></table></div>
+<p>Automatic updates are off by default for third-party marketplaces and are turned on in <code>/plugin</code> under Marketplaces (<a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a> §4).</p>
+<p><strong>opencode and cursor</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-C">ARD-C</a>): one script with <code>install</code>, <code>update</code> and <code>uninstall</code>.</p>
+<ul>
+<li><strong>Install</strong> clones walter-worker and the-super-lab from <code>master</code> into <code>~/.coworker/src/</code>, runs the installer (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), asks for the two options when there is no Claude Code plugin (<a class="id-ref" href="#DSGN-C">DSGN-C</a>), links the walter-worker skills and the the-super-lab <code>skills/</code> and <code>import-skills/</code> into <code>~/.config/opencode/skills/</code> and <code>~/.cursor/skills/</code> (personal skills only on request), and registers the analytics plugin in opencode&#x27;s <code>config.json</code> (today&#x27;s logic: <code>setup/install.sh:763-786</code>; the file is created when it is missing). Running the script is itself the user&#x27;s choice, so the user no longer sets the old <code>opencode.enabled</code> switch by hand: install sets it to <code>true</code> when opencode is present, and uninstall sets it to <code>false</code>. A skill folder that is already there and is not the script&#x27;s own link (an old install copied skills) is left alone and named in the output.</li>
+<li><strong>Update</strong> pulls both clones, runs the installer, and refreshes the links: new skills are linked, links to skills that are gone are removed, and personal skills stay linked when they were.</li>
+<li><strong>Uninstall</strong> removes the links that point into <code>~/.coworker/src/</code>, the <code>config.json</code> entry and <code>~/.coworker/src/</code>, and leaves the rest of <code>~/.coworker/</code>.</li>
+</ul>
+<p>The script is <a href="../../../../../setup/opencode-cursor.sh"><code>setup/opencode-cursor.sh</code></a> (POSIX <code>sh</code>, so the same on Linux and macOS). It needs no checkout:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Action</th>
+<th>The one step</th>
+</tr></thead><tbody>
+<tr>
+<td>Install</td>
+<td>`curl -fsSL https://raw.githubusercontent.com/cicidi/walter-worker/master/setup/opencode-cursor.sh \</td>
+<td>sh -s -- install<code> (add </code>--personal<code> for personal skills; </code>--tracker-repo<code> and </code>--cloud-llm` answer the two questions without a terminal)</td>
+</tr>
+<tr>
+<td>Update</td>
+<td><code>sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh update</code></td>
+</tr>
+<tr>
+<td>Uninstall</td>
+<td><code>sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall</code></td>
+</tr>
+</tbody></table></div>
+<p><strong>Services</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-S">ARD-S</a>): <code>coworker service install</code>, <code>restart</code> and <code>remove</code> manage the dashboard and the scheduled <code>coworker check</code>; <code>coworker service status</code> shows whether each is installed and running. On Linux they are a systemd user unit and a systemd timer (<code>walter-worker-dashboard.service</code>, <code>walter-worker-check.service</code> and <code>.timer</code> in <code>~/.config/systemd/user/</code>); on macOS they are LaunchAgents (<code>com.walter-worker.dashboard</code>, <code>com.walter-worker.check</code> in <code>~/Library/LaunchAgents/</code>). Both run <code>~/.coworker/bin/coworker</code>: the dashboard on <code>127.0.0.1:8099</code>, restarted when it fails, and <code>coworker check</code> every 30 minutes, as the hand-made cron line did. Logs go to <code>~/.coworker/logs/</code>. The services get the <code>PATH</code> and <code>COWORKER_QDRANT_URL</code> of the shell that ran <code>install</code>, and no secret. <code>install</code> names a hand-made <code>coworker-dashboard.service</code> or <code>coworker check</code> cron line it finds, for the user to remove. <code>restart</code> does nothing when no service is installed. A rebuild restarts the dashboard.</p>
+<p><strong>Purge</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-M">ARD-M</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a>): <code>coworker purge</code> refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of <code>~/.coworker/</code> (including the tool, the local tracker, backups, <code>.env</code> with any API keys, and the Qdrant data), the <code>~/.local/bin/coworker</code> link, the services, and the walter-worker blocks in the <code>CLAUDE.local.md</code> of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted <code>.env</code> unasked is why <code>.env</code> is never touched outside a confirmed purge (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-P">ARD-P</a>).</p>
+<p>As built (<a href="../../../../../src/coworker/purge.py"><code>src/coworker/purge.py</code></a>, <a href="../../../../../src/coworker/cli_purge.py"><code>src/coworker/cli_purge.py</code></a>): the user confirms by typing <code>yes</code> at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. <code>coworker purge --dry-run</code> only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (<code>FEATURE</code>/<code>INITIATIVE</code>, <code>COWORKER:STATIC</code>, <code>COWORKER:RULES</code>, <code>MEMORY</code>, <code>WRONG-HISTORY</code>), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. <code>~/.local/bin/coworker</code> is deleted only when it is a link to <code>~/.coworker/bin/coworker</code>. With <code>walter-worker</code> installed only its uninstall command is named, because <code>--prune</code> also removes <code>the-super-lab</code>. Purge refuses, deleting nothing, when the catalog cannot be read or <code>~/.coworker</code> is a link to the home folder or above it. It deletes in this order: services, blocks, link, <code>~/.coworker/</code> last, and it imports nothing after that, since it usually runs from <code>~/.coworker/bin/coworker</code>. The closing note also names a hand-made <code>coworker-qdrant.service</code> when one is present.</p>
+<p><strong>Versions</strong> (PRD goals): <code>coworker status --versions</code> prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.</p>
+<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> Moving from the old install</h4>
+<p>At session start the <code>walter-worker</code> plugin treats a machine as having the old install when <code>~/.coworker/install-manifest.json</code> exists, or when <code>~/.claude/settings.json</code> still has a hook whose command contains <code>/.coworker/analytics/hooks/</code> or starts with <code>coworker </code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-L">ARD-L</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a>). While that is true, the plugin&#x27;s hooks do nothing except show one message that gives:</p>
+<ul>
+<li>the full path of the old uninstall script, <code>${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh</code>, and a warning not to use its <code>--restore-pristine</code> option, which would put back a <code>settings.json</code> without the plugin;</li>
+<li>the instruction to delete an old real file at <code>~/.local/bin/coworker</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>);</li>
+<li>the instruction to run <code>coworker service install</code> to replace hand-made dashboard units and cron lines.</li>
+</ul>
+<p><a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a> stays one more release. It is changed to remove old hooks by their command pattern when the manifest is missing or has no schema version, instead of telling the user to run <code>install.sh</code>, which no longer exists. <code>coworker check</code> learns to find the plugin&#x27;s hooks through <code>installed_plugins.json</code> (<code>src/coworker/cli_check.py:34,85</code>). The status-line helper moves from <code>~/.coworker/analytics/hooks/status_line.py</code> to a <code>coworker statusline</code> command, and the message tells the user to update their status-line setting. The <code>walter-worker-upgrade</code> skill is removed; plugin updates replace it. After the move, <code>setup/install.sh</code> and <code>setup/update.sh</code> are deleted.</p>
+<p>As built (<a href="../../../../../src/coworker/migrate.py"><code>src/coworker/migrate.py</code></a>, <a href="../../../../../src/coworker/cli_migrate.py"><code>src/coworker/cli_migrate.py</code></a>, <a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, <a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a>): <code>coworker migrate check</code> prints <code>{&quot;old&quot;: true|false, &quot;message&quot;: &quot;...&quot;}</code>; the check only reads files, and <code>settings.json</code> is the one under <code>CLAUDE_CONFIG_DIR</code> when that is set. While the old install is there, the session-start hook writes <code>~/.coworker/old-install-present</code>; <code>common.sh</code> and the inline <code>on-correction.py</code> hook of <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> exit at once when it exists, except the old install&#x27;s own copies under <code>~/.coworker/</code>, which keep running from <code>settings.json</code>. The session-start hook clears the file at the first session that finds no old install. The message is shown at each fresh session (source <code>startup</code>), not on resume, clear or compact; a failed build&#x27;s message comes first. A <code>coworker</code> too old to know <code>migrate check</code> gives no answer; the hook then counts the manifest, or a hook path in <code>~/.coworker/analytics/hooks/</code>, as the old install and shows a short message with the uninstall command. Beside the three items above, the message names only what is on the machine: the status line when its setting, or the script it runs, calls <code>~/.coworker/analytics/hooks/status_line.py</code> (change it to <code>coworker statusline</code>); skill folders in <code>~/.claude/skills/</code>, <code>~/.cursor/skills/</code> and <code>~/.config/opencode/skills/{walter-worker,the-super-lab,the-super-lab-personal}/</code> that have the name of a skill the three plugins provide (those the manifest claims are left to <code>uninstall.sh</code>, the rest are listed for the user to delete; nothing deletes them unasked); and, always, that SDD steering now applies only to catalog projects unless the user adds <code>sdd_scope: all</code> (<a class="id-ref" href="#DSGN-L">DSGN-L</a>). <code>coworker statusline</code> runs <code>status_line.py</code> itself, with the same input and arguments; like that script it prints nothing.</p>
+<p><code>uninstall.sh</code> without a manifest, or with one that has no schema version, removes no file: after a typed <code>y</code> it backs up <code>settings.json</code>, removes only the hooks whose command contains <code>/.coworker/analytics/hooks/</code> or starts with <code>coworker </code> (the rule of the check, run from <code>migrate.py</code>), rewrites the file only when one was removed, moves a schema-less manifest into the backup folder so the plugin stops seeing the old install, and lists what to check by hand. <code>--restore-pristine</code> is not used there. With a schema-2 manifest the manifest path runs as before; it now also removes hooks that start with <code>coworker </code>, so no hook that the check counts survives it, and it ends with the same by-hand list. <code>coworker check</code> counts the plugin&#x27;s hooks from <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> in the walter-worker <code>installPath</code> of <code>installed_plugins.json</code>, and fails when a script they name is missing.</p>
+<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> macOS</h4>
+<p>From the <a href="../../../../features/install-and-uninstall/raw/research/macos-gaps.md">macOS research</a>, which was not yet run on a Mac:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Gap</th>
+<th>Handling</th>
+</tr></thead><tbody>
+<tr>
+<td>macOS ships Python 3.9; the package needs 3.11 or later (<code>pyproject.toml:10</code>)</td>
+<td>uv installs a suitable Python into <code>~/.coworker/python/</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
+</tr>
+<tr>
+<td>Hooks call the system <code>python3</code>; <code>src/coworker/analytics/hooks/on-correction.py:43</code> uses syntax 3.9 rejects</td>
+<td>every hook uses <code>~/.coworker/bin/python</code> (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
+</tr>
+<tr>
+<td>The dashboard is kept running only by a systemd unit</td>
+<td><code>coworker service</code> uses a LaunchAgent on macOS (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
+</tr>
+<tr>
+<td>Qdrant has no macOS service and listens on all interfaces by default</td>
+<td>optional, by hand; <code>coworker memory qdrant-steps</code> prints the steps for the system it runs on (<a href="../../../../../src/coworker/qdrant_steps.py"><code>src/coworker/qdrant_steps.py</code></a>); they set <code>QDRANT__SERVICE__HOST=127.0.0.1</code>, publish Docker ports on <code>127.0.0.1</code> only and keep the data in <code>~/.coworker/memory/qdrant-server/</code> (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-O">PRD-O</a>)</td>
+</tr>
+<tr>
+<td>macOS has no <code>setsid</code> command, which the session-end hook uses to keep its work running after the hook returns</td>
+<td>the hook starts its work with <code>~/.coworker/bin/python -m coworker.detach</code>, which forks and calls <code>os.setsid()</code>; the <code>setsid</code> command, then <code>nohup</code>, remain as fallbacks when that Python is missing (<a class="id-ref" href="#QUES-A">QUES-A</a>)</td>
+</tr>
+<tr>
+<td>GNU-only <code>md5sum</code> and <code>find -xtype l</code>, and <code>/proc/uptime</code>, which macOS lacks</td>
+<td>POSIX <code>cksum</code>; <code>find -type l ! -exec test -e {} \;</code>; the session-start hook reads the boot time from <code>sysctl -n kern.boottime</code> when <code>/proc/uptime</code> is missing</td>
+</tr>
+<tr>
+<td>Hooks that still run under the system <code>python3</code> until they move to <code>~/.coworker/bin/python</code></td>
+<td><code>on-correction.py</code> evaluates no `X \</td>
+<td>None<code> annotation (</code>from __future__ import annotations<code>); the hook tests pass with Python 3.9 as </code>python3`</td>
+</tr>
+<tr>
+<td>Queries match home folders with <code>/home/%</code>, so macOS paths under <code>/Users</code> are labelled wrongly</td>
+<td>the query uses the user&#x27;s real home folder</td>
+</tr>
+</tbody></table></div>
+<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> Ownership of sub-problems</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Plugin capabilities and one-step commands</td>
+<td>AI 查</td>
+<td><a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin research</a></td>
+</tr>
+<tr>
+<td>Where <code>coworker</code> lives</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>Where data may go and the cloud switch</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-E">ARD-E</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-F">ARD-F</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-Q">ARD-Q</a></td>
+</tr>
+<tr>
+<td>Tracker layout and privacy</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a></td>
+</tr>
+<tr>
+<td>Plugins, names and versions</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-I">ARD-I</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a></td>
+</tr>
+<tr>
+<td>CLAUDE.md handling</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-K">ARD-K</a></td>
+</tr>
+<tr>
+<td>Migration and uninstall levels</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-L">ARD-L</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-M">ARD-M</a></td>
+</tr>
+<tr>
+<td>Build safety, PATH, services, uv</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-R">ARD-R</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-S">ARD-S</a>, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a>, review report</td>
+</tr>
+<tr>
+<td>macOS gaps</td>
+<td>AI 查</td>
+<td><a href="../../../../features/install-and-uninstall/raw/research/macos-gaps.md">macOS research</a></td>
+</tr>
+<tr>
+<td>Z.ai in the polish-loop script (blind spot)</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a></td>
+</tr>
+<tr>
+<td>Not changing a Claude Code the user already has</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-V">ARD-V</a></td>
+</tr>
+</tbody></table></div>
+<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> Requirement coverage</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Met by</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a> same harness and skills everywhere</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-I">DSGN-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-B">PRD-B</a> data belongs to one machine</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a> (everything under <code>~/.coworker/</code>, nothing synced)</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-C">PRD-C</a> data never leaves the machine</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-E">PRD-E</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-F">PRD-F</a> one step to install, update, uninstall</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a> purge only on request</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-H">PRD-H</a> Haiku by default, cloud only when switched on</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-I">PRD-I</a> configurable private tracker</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>, <a class="id-ref" href="#DSGN-E">DSGN-E</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a> one <code>coworker</code></td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-K">PRD-K</a> opencode and cursor</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a> (machines without <code>claude</code>)</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a> no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> writes</td>
+<td><a class="id-ref" href="#DSGN-F">DSGN-F</a>, <a class="id-ref" href="#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-M">PRD-M</a> personal skills opt-in</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a> move from the old install</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-O">PRD-O</a> optional Qdrant by hand</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a> first-session message</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a></td>
+</tr>
+</tbody></table></div>
+<h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> Non-interference</h4>
+<p>Other people who install walter-worker already have Claude Code, often with many skills, hooks and rules of their own. Installing walter-worker must not change how their Claude Code behaves (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-V">ARD-V</a>). The plugin serves four purposes: it records sessions (monitoring), brings the owner&#x27;s skills, helps users follow SDD, and organizes memory. A user who installs the plugin and does nothing else gets the first, second and fourth. SDD steering, meaning anything that refuses a tool call, or puts instructions or text in front of the model, applies only to projects the user opted in.</p>
+<p><strong>Opted in</strong> means the folder is in a project of the coworker catalog (a <code>local_path:</code> in <code>~/.coworker/project.yaml</code>), or is a worktree whose original repo is in one. A session that starts in a folder that holds such checkouts counts too. One function decides it for every hook: <code>catalogued()</code> in <a href="../../../../../src/coworker/analytics/hooks/feature_gate.py"><code>src/coworker/analytics/hooks/feature_gate.py</code></a>. The owner&#x27;s machine has its projects in the catalog, so they keep today&#x27;s behavior; a repo that is not in the catalog (on 2026-12-16 the owner&#x27;s <code>~/project</code> held 42 such checkouts) gets no steering until it is added with <code>coworker project add</code>. A user who wants SDD steering in every git checkout, as before this feature, puts the line <code>sdd_scope: all</code> in <code>~/.coworker/coworker.yaml</code>; any other value, or none, keeps the catalog rule.</p>
+<p>What each hook does outside the catalog:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Hook</th>
+<th>Outside the catalog</th>
+<th>In the catalog</th>
+</tr></thead><tbody>
+<tr>
+<td>SessionStart (<a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, then <code>on-session-start.sh</code>)</td>
+<td>builds <code>coworker</code> under <code>~/.coworker/</code> on a fresh start (<a class="id-ref" href="#DSGN-B">DSGN-B</a>) and makes the <code>~/.local/bin/coworker</code> link only when nothing is there; records the session; shows the user messages (first-session message, harness check line); tells the model nothing; no tracker or handoff lookup</td>
+<td>as before: feature, facts, handoff, progress, todo, memory hints, harness failures</td>
+</tr>
+<tr>
+<td>PreToolUse (<code>on-pre-tool.sh</code>, <code>feature_gate.py</code>)</td>
+<td>records the call; refuses nothing, adds no note, logs no edit, never runs <code>coworker feature activate</code></td>
+<td>an edit or commit in a checkout without a feature is refused (SDD ARD-DB)</td>
+</tr>
+<tr>
+<td>UserPromptSubmit (<code>on-user-prompt.sh</code>, <code>on-correction.py</code>)</td>
+<td>records the prompt; a correction trace is written under <code>~/.coworker/analytics/traces/</code> and nothing is printed</td>
+<td>the trace line is printed, so the model sees it</td>
+</tr>
+<tr>
+<td>PostToolUse, Stop, Notification</td>
+<td>record into <code>~/.coworker/</code> only; Stop imports the chat and runs the weekly memory curation; Notification shows a desktop alert (off with <code>~/.coworker/notify-off</code> or <code>COWORKER_NOTIFY=0</code>)</td>
+<td>the same</td>
+</tr>
+<tr>
+<td>SessionEnd (<code>on-session-end.sh</code>)</td>
+<td>detached: imports the chat, memory capture and session summary through Haiku (<code>claude -p --safe-mode --no-session-persistence</code>, run in the temp folder)</td>
+<td>also the automatic handoff, which needs the edit log that only catalog projects write</td>
+</tr>
+</tbody></table></div>
+<p>What the plugin touches, and what it does not:</p>
+<ul>
+<li><strong>Writes</strong> only under <code>~/.coworker/</code>, plus the <code>~/.local/bin/coworker</code> link when nothing is at that path (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</li>
+<li><strong>Does not write</strong> <code>~/.claude/settings.json</code>, any <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> (<a class="id-ref" href="#DSGN-F">DSGN-F</a>), <code>~/.claude/skills/</code> or <code>~/.claude/commands/</code>. The plugin&#x27;s hooks and skills are registered by Claude Code itself, and its skills are called with the plugin prefix, so they cannot replace a skill of the same name.</li>
+<li><strong>Writes in a project</strong> only when the user runs a coworker command for it (<code>coworker feature activate</code>, <code>coworker project sync</code>, <code>coworker init</code>), and then only <code>CLAUDE.local.md</code> and the files the command names.</li>
+<li><strong>The opencode/cursor script</strong> links skills only where nothing is, removes only its own links, and changes <code>config.json</code> only by its own entry; a file that already has the entry is not rewritten.</li>
+</ul>
+<p>Commands that still write under <code>~/.claude/</code> run only when the user runs them, never from a hook: <code>coworker sync</code> (settings permissions, <code>~/.claude/skills/</code>, <code>~/.claude.json</code> MCP servers; <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> <code>sync</code>), approving a pending skill (<code>~/.claude/commands/&lt;id&gt;.md</code>, a new file only; <a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>), and <code>coworker restore</code>. <code>coworker memory refresh</code>, the dashboard&#x27;s refresh button and <code>autoworker</code> write <code>~/CLAUDE.local.md</code>. The old <code>setup/install.sh</code> merges hooks into <code>~/.claude/settings.json</code> and copies skills and commands; it is deleted in <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-K">IMPL-K</a>.</p>
+<h3 id="testing-decisions">Testing Decisions</h3>
+<p>The cases are in the <a href="../test-plan/install-and-uninstall-test-plan.html">test-plan</a>. They cover every requirement (its Traceability table) and these risks in particular: two sessions starting at once, a rebuild that fails offline, an old session after an update, the old install detected without a manifest, purge refused while plugins are installed, and a forced Haiku failure with API keys present. macOS is tested on Apple Silicon and Intel.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>See the <a href="../prd/install-and-uninstall-prd.html#out-of-scope">PRD</a>.</p>
+<h3 id="further-notes">Further Notes</h3>
+<p>The research behind this design is in <code>raw/research/</code> of this feature: <a href="../../../../features/install-and-uninstall/raw/research/plugin-capabilities.md">plugin capabilities</a>, <a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">coworker with a plugin</a>, <a href="../../../../features/install-and-uninstall/raw/research/outbound-data-paths.md">outbound data paths</a>, <a href="../../../../features/install-and-uninstall/raw/research/macos-gaps.md">macOS gaps</a>. The review that shaped version 0.2 is <code>raw/review/2026-12-15-spec-review-install-and-uninstall.md</code>.</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<p>The rejected options are recorded per decision in the decision history&#x27;s Evidence Appendix. The main ones: keeping the bash installer (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-A">ARD-A</a>), the plugin&#x27;s own data folder for <code>coworker</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-D">ARD-D</a>), a warning instead of a refusal for public trackers (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>), and injecting the rules template at session start (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-K">ARD-K</a>).</p>
+<h3 id="drawbacks">Drawbacks</h3>
+<ul>
+<li>Skill names get longer because of the plugin prefix (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a>).</li>
+<li>Uninstalling the plugins leaves the <code>coworker</code> tool, its Python and its cache, several hundred MB, until the user purges.</li>
+<li>A machine with both Claude Code and opencode takes one step per tool.</li>
+<li>The first fresh session after an update that changed the code waits for the rebuild, up to about 12 s.</li>
+<li>New machines get no global rules unless the user copies the template.</li>
+<li>Items written to the local folder while <code>gh</code> was logged out stay local and are not moved to GitHub later.</li>
+<li>Claude Code keeps each old plugin version in its cache for 14 days.</li>
+</ul>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A <code>master</code> commit breaks every machine at the next update (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-I">ARD-I</a>)</td>
+<td>CI on Linux and macOS before merge; users without automatic updates can wait</td>
+</tr>
+<tr>
+<td>Two sessions build at once, or a build fails offline</td>
+<td>file lock, build into a new folder, switch only on success (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
+</tr>
+<tr>
+<td>An old session puts back an old build</td>
+<td>build only on a fresh start and from the installed plugin version (<a class="id-ref" href="#DSGN-B">DSGN-B</a>)</td>
+</tr>
+<tr>
+<td>Handoffs from a work machine and a personal one share one repository (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-G">ARD-G</a>)</td>
+<td>each machine&#x27;s items carry its own label; public repositories are refused</td>
+</tr>
+<tr>
+<td>A user installs <code>the-super-lab-personal</code> on a work machine</td>
+<td>it is a separate, named install, never a dependency</td>
+</tr>
+<tr>
+<td>A purge runs while a plugin still rebuilds <code>coworker</code></td>
+<td>purge refuses until the plugins and the script are uninstalled (<a class="id-ref" href="#DSGN-G">DSGN-G</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Question</th>
+<th>Answer so far</th>
+<th>Owner</th>
+<th>Blocking</th>
+</tr></thead><tbody>
+<tr>
+<td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td>On macOS, without <code>setsid</code>, does Claude Code stop the session-end work when it cancels the hook?</td>
+<td>Partly answered 2026-12-16 (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-L">IMPL-L</a>): the work is detached with <code>os.setsid()</code> through <code>coworker.detach</code>, so it leaves the hook&#x27;s process group and session; tested on Linux only. Confirm on a Mac: end a session, then check <code>~/.coworker/logs/summaries.log</code></td>
+<td>agent</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td>The memory platform&#x27;s decision history still records DeepSeek with Gemini as its model chain (memory-platform <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-B">ARD-B</a>).</td>
+<td>Answered 2026-12-16: memory-platform <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-J">ARD-J</a> records the new rule and points to this feature&#x27;s <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-E">ARD-E</a></td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
+<td>Should opencode and cursor get hooks too? (moved from setup-deploy <a class="id-ref" href="#QUES-B">QUES-B</a>)</td>
+<td>Deferred by the owner on 2026-11-23</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
+<td><a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> sends the repository to Z.ai&#x27;s GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed?</td>
+<td>Answered 2026-12-16: off by default, allowed only when <code>cloud_llm</code> is <code>zai</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-U">ARD-U</a>)</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<h3 id="reversibility">Reversibility</h3>
+<p>Each step can be undone. A user can uninstall the plugins and go back to the old install by checking out a commit before this feature and running the old <code>install.sh</code>; <code>~/.coworker/</code> is kept throughout, so no data is lost. The marketplace can be removed with <code>claude plugin marketplace remove walter-worker</code>. A purge cannot be undone, which is why it lists what it will delete and waits for confirmation.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.11</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: four plugins; the imported skills are the <code>mattpocock-skills</code> plugin, rooted at <code>import-skills/</code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>)</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a> as <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-G">IMPL-G</a> built it: the flag file, the message parts, uninstall without a manifest, <code>coworker check</code> and <code>coworker statusline</code></td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: <code>sdd_scope: all</code> keeps SDD steering in every git checkout for a user who wants it</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a> added (non-interference, <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-V">ARD-V</a>): SDD steering only in catalog projects; <a class="id-ref" href="#DSGN-B">DSGN-B</a> shadowing: a link that points elsewhere is left too</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a> and <a class="id-ref" href="#DSGN-C">DSGN-C</a> after <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-F">IMPL-F</a>: where hooks find coworker and Python during the move, the session-start program and its one reply, the <code>cloud_llm</code> picker</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a> after <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-D">IMPL-D</a>: the queue also takes jobs when <code>cloud_llm</code> is <code>zai</code> or the named model has no key; how the retry is run and where it logs</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a> after <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-H">IMPL-H</a>: the script name and its three commands, <code>opencode.enabled</code> set by install and uninstall, <code>config.json</code> created when missing, existing folders left alone</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a> after <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-L">IMPL-L</a>: <code>coworker.detach</code> for the session-end work, portable commands, <code>coworker memory qdrant-steps</code>; <a class="id-ref" href="#QUES-A">QUES-A</a> partly answered</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-16</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a> after <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-C">IMPL-C</a>: installer files, the Python wrapper, the commit check on the plugin side, <code>self-install</code> without <code>--editable</code>, the repeated shadowing message</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td>Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; <a class="id-ref" href="#DSGN-A">DSGN-A</a> now includes <code>import-skills/</code></td>
+</tr>
+<tr>
+<td>0.1</td>
+<td>2026-12-15</td>
+<td>First draft from the planning map <code>cicidi/agent-job-tracker#62</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/install-and-uninstall-decision-history.html"><span class="label">Previous</span>Install and Uninstall — Decision History</a><a class="next" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="label">Next</span>Install and Uninstall — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
