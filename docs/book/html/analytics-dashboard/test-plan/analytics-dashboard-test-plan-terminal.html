@@ -203,6 +203,20 @@
 <td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-GY"><a id="tst-gy"></a><a class="id-ref" href="#TST-GY">TST-GY</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>A page that is left while its data arrives, while a view is drawn, or while a card is made does not end the program; an error on a page that is shown is still raised</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GZ"><a id="tst-gz"></a><a class="id-ref" href="#TST-GZ">TST-GZ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>A permission prompt shows its whole command; a flagged one has no answers and says why; one that follows another question takes no answer for a moment; a tech lead stands first in its project</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><code>python -m pytest tests/tui</code> runs with the rest. It needs no browser. <a class="id-ref" href="#TST-GN">TST-GN</a> runs last.</p>
@@ -231,7 +245,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
-<td><a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GQ">TST-GQ</a></td>
+<td><a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GQ">TST-GQ</a>, <a class="id-ref" href="#TST-GY">TST-GY</a>, <a class="id-ref" href="#TST-GZ">TST-GZ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
@@ -279,6 +293,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-GV">TST-GV</a> to <a class="id-ref" href="#TST-GX">TST-GX</a></td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-GY">TST-GY</a>, from a failure on macOS in the CI run of master; <a class="id-ref" href="#TST-GZ">TST-GZ</a></td>
 </tr>
 </tbody></table></div>
       </div>

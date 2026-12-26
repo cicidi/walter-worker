@@ -49,7 +49,7 @@
 </tr>
 <tr>
 <td>Running list</td>
-<td>What <code>claude agents --json</code> prints: the sessions whose process is alive, with Claude Code&#x27;s own state for each</td>
+<td>What <code>claude agents --json</code> prints: the sessions whose process is alive, with Claude Code&#x27;s own state for each. It leaves out the teammates of an agent team that run in panes of their own; the server adds them from the process list (design of walter-worker-swarm, DSGN-K)</td>
 </tr>
 <tr>
 <td>Board</td>
@@ -753,6 +753,11 @@
 <td>0.41</td>
 <td>2026-12-26</td>
 <td>Moved from the part on live sessions of the analytics-dashboard design (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CN">DSGN-CN</a>, <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CP">DSGN-CP</a> and <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CS">DSGN-CS</a> went to its entry, DSGN-CO and DSGN-CT to DSGN-CW to usage-graphs, and DSGN-CY to session-history</td>
+</tr>
+<tr>
+<td>0.42</td>
+<td>2026-12-26</td>
+<td>Terms: the running list leaves out teammates in panes, and the server adds them (0da6bd21, 9e246e2e, walter-worker-swarm)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -87,7 +87,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Z">TST-Z</a> first, because every other test of a setting builds on them, then the by-hand case <a class="id-ref" href="#TST-AA">TST-AA</a> on a real machine.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case must pass on Linux, and every automated case also in the macOS jobs of the CI. A privacy case (<a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>) that fails blocks the release, with no exceptions.</p>
+<p>Every case must pass on the system the work is done on, Linux or macOS (walter-worker <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-N">ARD-N</a>). A privacy case (<a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>) that fails blocks the release, with no exceptions.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>

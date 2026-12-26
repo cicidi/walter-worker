@@ -109,8 +109,8 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td>Restore by label works, an unknown backup is an error, and declining leaves the file alone</td>
-<td><code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
+<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, and a restore can be undone at once</td>
+<td><code>test_backup.py</code>; <code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
 </tr>
 <tr>
 <td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
@@ -313,6 +313,11 @@
 </tr>
 <tr>
 <td>0.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>: exact labels, backups in one second, undoing a restore</td>
+</tr>
+<tr>
+<td>0.12</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-V">TST-V</a>: the installed version</td>
 </tr>
