@@ -17,7 +17,7 @@ Every file access goes through the name check in DSGN-A. Activation writes only 
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. QUES-M and QUES-N are blocking; both are about the standing rules (part 02).
+The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None is blocking.
 
 ## Execution order
 
@@ -200,3 +200,4 @@ Status: todo
 | 0.13 | 2026-12-26 | IMPL-Q and IMPL-R (done): the PR mode, in part 03 |
 | 0.14 | 2026-12-26 | IMPL-S added |
 | 0.15 | 2026-12-26 | IMPL-U added |
+| 0.16 | 2026-12-26 | QUES-M and QUES-N are closed |

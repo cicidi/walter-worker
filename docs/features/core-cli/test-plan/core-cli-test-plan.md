@@ -31,7 +31,7 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | **TST-N** | PRD-K | State update writes nothing from an unmanaged repository under a home folder that has `~/.coworker/` | No test yet; fails today (QUES-L) |
 | **TST-O** | none; the merge is not used by a command (DSGN-G) | With a merge base, a section both sides changed is a conflict and keeps the user's text | `test_semantic_merge.py` `test_both_changed_is_a_conflict`, `test_conflict_merge_keeps_the_users_section` |
 | **TST-P** | PRD-D | Sync keeps or migrates a user's `mcpServers` block found in Claude Code's `settings.json` | No test yet; fails today (QUES-O) |
-| **TST-Q** | PRD-G | `project sync` leaves the user's text after a START marker that has no END marker | No test yet; fails today (QUES-S) |
+| **TST-Q** | PRD-G | `project sync` leaves the user's text after a START marker that has no END marker | `test_claude_adapter.py` `test_project_sync_leaves_a_file_without_the_end_marker_and_names_it`, `test_a_block_without_its_end_marker_is_refused` |
 | **TST-R** | PRD-G | `project add`, `edit`, and `remove` keep the catalog's comments and unknown keys, or back the file up first | No test yet; fails today (QUES-T) |
 
 The cases below also have a result.
@@ -52,7 +52,7 @@ TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), `restore` of a directory outside the backups folder (QUES-V), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), `restore` of a directory outside the backups folder (QUES-V), and a skill name containing `..` (QUES-W). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -60,7 +60,7 @@ Run `test_config.py` and `test_backup.py` first, because every command builds on
 
 ## Expected Pass Threshold
 
-Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no test, so PRD-A and PRD-E are not yet verified by automation. TST-N, TST-P, TST-Q, and TST-R have no test and would fail today. TST-P to TST-R are tied to blocking open questions, and TST-N to the non-blocking QUES-L.
+Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no test, so PRD-A and PRD-E are not yet verified by automation. TST-N, TST-P, and TST-R have no test and would fail today. TST-P and TST-R are tied to blocking open questions, and TST-N to the non-blocking QUES-L.
 
 ## Traceability
 
@@ -108,3 +108,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
 | 0.15 | 2026-12-26 | TST-AP and TST-AQ added |
 | 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
+| 0.17 | 2026-12-26 | TST-Q has a test and passes |
