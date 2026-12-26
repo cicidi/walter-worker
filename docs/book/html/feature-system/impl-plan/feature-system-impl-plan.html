@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>Every file access goes through the name check in <a class="id-ref" href="../design/feature-system-design.html#DSGN-A">DSGN-A</a>. Activation writes only the given project&#x27;s <code>CLAUDE.local.md</code> and never text outside the feature markers; the code does not fully meet the second part today, because blank lines accumulate (<a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a> in the design). Records keep unknown keys across a load and save.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> are blocking; both are about the standing rules (part 02).</p>
+<p>The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None is blocking.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a>, the only task not built, depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
 <a id="impl-a--records-and-names"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Records and names</h3>
@@ -108,7 +108,7 @@
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-U">IMPL-U</a>.</p>
 <p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BE">TST-BE</a> passes.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #192)</p>
 <a id="impl-u--a-wrong-rules-file-stops-nothing-halfway"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — A wrong rules file stops nothing halfway</h3>
 <p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
@@ -195,6 +195,16 @@
 <td>0.15</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-U">IMPL-U</a> added</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> are closed</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-S">IMPL-S</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

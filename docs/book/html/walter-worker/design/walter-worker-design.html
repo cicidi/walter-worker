@@ -80,8 +80,8 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-C">PRD-C</a></td>
 </tr>
 <tr>
-<td>Session capture and import</td>
-<td><code>src/coworker/analytics/</code></td>
+<td>Session capture and import, relations between sessions</td>
+<td><code>src/coworker/analytics/</code>, <code>cli_session.py</code></td>
 <td><a href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-D">PRD-D</a></td>
 </tr>
@@ -364,7 +364,7 @@
 <tr>
 <td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
 <td><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it?</td>
-<td>It refuses the default database (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). At <code>07fe388</code> the deletion fails, and nothing is lost, when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds rows, which is likely in a database in daily use. Any other database is emptied (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>).</td>
+<td>It refuses the database in use (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>, built by <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a> on 2026-12-26).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -406,7 +406,7 @@
 <tr>
 <td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 <td>With <code>DEEPSEEK_API_KEY</code> exported, a plain <code>python -m pytest tests/</code> sends real requests. Leave the marker <code>real</code> out unless it is asked for?</td>
-<td>Yes: tests marked <code>real</code> run only with <code>-m real</code>, and every other test runs without keys (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs <code>ANTHROPIC_API_KEY</code> can also send results from the real memory store (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</td>
+<td>Yes: tests marked <code>real</code> run only with <code>-m real</code>, and every other test runs without keys (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>, built by <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a> on 2026-12-26).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -661,6 +661,16 @@
 <td>0.16</td>
 <td>2026-12-26</td>
 <td>Answered: <a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-F">QUES-F</a>, <a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>, <a class="id-ref" href="#QUES-I">QUES-I</a></td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-D">QUES-D</a> and <a class="id-ref" href="#QUES-J">QUES-J</a>: built (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>)</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-26</td>
+<td>The table of the code names <code>cli_session.py</code></td>
 </tr>
 </tbody></table></div>
       </div>

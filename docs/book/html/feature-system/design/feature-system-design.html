@@ -57,8 +57,8 @@
 <td>Writes the record and creates <code>docs/features/&lt;name&gt;/</code> in the project with the folders <code>prd</code>, <code>spec</code>, <code>impl-plan</code>, <code>test-plan</code>, <code>decision-history</code>, and <code>how-to</code>. An existing name prints a message and exits 0. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-C">PRD-C</a>.</td>
 </tr>
 <tr>
-<td><code>start NAME [-d] [-p DIR] [--role] [-b BRANCHES]</code></td>
-<td>The role defaults to <code>peer</code> and the branches to <code>main</code>. Creates the record if needed, which also scaffolds <code>docs/features/&lt;name&gt;/</code> in the project exactly as <code>create</code> does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-D">PRD-D</a>.</td>
+<td><code>start NAME [-d] [-p DIR] [--role] [-b BRANCHES] [--no-worktree]</code></td>
+<td>The role defaults to <code>peer</code>. Makes or finds the worktree (below). Creates the record if needed, which also scaffolds <code>docs/features/&lt;name&gt;/</code> in the project exactly as <code>create</code> does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-D">PRD-D</a>.</td>
 </tr>
 <tr>
 <td><code>activate NAME [-p DIR] [--create]</code> / <code>deactivate [-p DIR]</code></td>
@@ -82,6 +82,7 @@
 </tr>
 </tbody></table></div>
 <p>A missing feature in <code>edit</code>, <code>show</code>, <code>activate</code>, or <code>remove</code> is an error with exit status 1.</p>
+<p><strong>The worktree of <code>start</code></strong> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>). A new branch <code>feat/&lt;name&gt;</code> begins at the remote&#x27;s default branch, or at the original&#x27;s <code>HEAD</code> when there is no remote. With <code>--no-worktree</code>, outside git, or when git refuses, which <code>start</code> reports, the feature is activated in the given folder. The branch checked out there is recorded (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>). The <code>feature</code> skill then moves the session into the worktree.</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AT">PRD-AT</a>.</p>
 <a id="dsgn-d--activation"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Activation</h4>
 <p>Activating loads the record and fails with exit status 1 if it does not exist. It then removes every feature block (<a class="id-ref" href="#DSGN-F">DSGN-F</a> names the words) from the project&#x27;s <code>CLAUDE.local.md</code>, creating that file from the template if it is missing, and writes the new block. The block starts with <code>&lt;!-- FEATURE:&lt;name&gt; START --&gt;</code>, ends with <code>&lt;!-- FEATURE:&lt;name&gt; END --&gt;</code>, and contains the heading <code>## Active Feature: &lt;name&gt;</code>, the description, and sections for the goal, approach, testing, recommended skills, projects in scope (a table), key decisions, reference documents, and links, each only when present. The block goes just before a <code>&lt;!-- FEATURE_PLACEHOLDER --&gt;</code> marker when there is one, and at the end of the file otherwise.</p>
@@ -201,7 +202,7 @@
 </tr>
 <tr>
 <td>A write of the standing rules deletes the user&#x27;s text</td>
-<td>Not mitigated today (<a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a>)</td>
+<td>Only the one flag is changed, after a backup, and a file without an end marker is left alone (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>)</td>
 </tr>
 </tbody></table></div>
 <h3 id="open-questions">Open Questions</h3>
@@ -250,7 +251,7 @@
 <tr>
 <td><strong id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></strong></td>
 <td><code>start</code> always records the project under its folder name, because its catalog lookup reads a field that does not exist and the error is swallowed. Should it use the catalog name?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Yes; it does since commit <code>c4e6f857</code> (2026-12-25). Found in the code at <code>a0f4ce0</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -299,14 +300,14 @@
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>A switch of a standing rule rewrites the whole rules file without a backup and drops the user&#x27;s comments and every key outside the six fields, so <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a> fails (<a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-N">DSGN-N</a>). Keep the user&#x27;s text and back the file up?</td>
-<td>Yes, both (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI <a class="id-ref" href="#QUES-T">QUES-T</a>.</td>
+<td>Yes, both (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI <a class="id-ref" href="#QUES-T">QUES-T</a>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>When a <code>CLAUDE.local.md</code> has the rules START marker without the END marker, writing the rules deletes everything after the START marker, without a backup. One switch does this in every folder that takes the rules (<a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-M">DSGN-M</a>). Refuse to write such a file, or stop at the next heading?</td>
-<td>Leave the file as it is and say which marker is missing (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code>: a note after the marker was gone after an activation, and in two projects after one switch (<code>_replace_or_append_block</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). With no rule enabled nothing is deleted. The same kind of gap as core CLI <a class="id-ref" href="#QUES-S">QUES-S</a>.</td>
+<td>Leave the file as it is and say which marker is missing (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. Reproduced on 2026-12-25 at <code>07fe388</code>: a note after the marker was gone after an activation, and in two projects after one switch (<code>_replace_or_append_block</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). With no rule enabled nothing is deleted. The same kind of gap as core CLI <a class="id-ref" href="#QUES-S">QUES-S</a>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -341,7 +342,7 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>A backslash in a rule&#x27;s text is read as a pattern code when an existing rules block is replaced. A rule with <code>\d</code> stops the second activation with a Python error and leaves the folder with no active feature; <code>C:\new</code> is written with a line break in the middle. Insert the text as it is?</td>
-<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
+<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -391,6 +392,13 @@
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td>A session&#x27;s mode file that is not UTF-8 raises an error, and the question hides the edit gate&#x27;s note (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Fix both?</td>
 <td>Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
+<td><code>remove</code> leaves the feature&#x27;s worktree, its branch and the block in the worktree&#x27;s <code>CLAUDE.local.md</code>. Should it clear the block, or name what is left?</td>
+<td>Open. Tried on 2026-12-26.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -522,6 +530,16 @@
 <td>1.14</td>
 <td>2026-12-26</td>
 <td>Answered: <a class="id-ref" href="#QUES-O">QUES-O</a>, <a class="id-ref" href="#QUES-P">QUES-P</a>, <a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-R">QUES-R</a></td>
+</tr>
+<tr>
+<td>1.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+</tr>
+<tr>
+<td>1.16</td>
+<td>2026-12-26</td>
+<td>From the backfill of 2026-12-12: the worktree and the branch of <code>start</code> in <a class="id-ref" href="#DSGN-C">DSGN-C</a> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>); <a class="id-ref" href="#QUES-AA">QUES-AA</a> added; <a class="id-ref" href="#QUES-F">QUES-F</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>
