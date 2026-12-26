@@ -201,6 +201,7 @@ def test_check_writes_the_result_and_exits_1_on_a_failure(tmp_path, monkeypatch)
     assert saved["ok"] is False
     assert [c["name"] for c in saved["checks"]] == ["claude state"]
     assert abs(saved["ts"] - time.time()) < 60
+    assert abs(saved["awake"] - time.monotonic()) < 60  # the hook's clock for a machine that slept
 
 
 def test_check_exits_0_when_nothing_applies_or_all_pass(tmp_path, monkeypatch):

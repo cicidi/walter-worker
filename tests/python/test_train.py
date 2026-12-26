@@ -108,6 +108,18 @@ class TestTrainingStagesApprovableSkills:
         assert items, "nothing was staged"
         assert items[0].get("source_session"), "sandbox will reject this at approval"
 
+    def test_staged_skill_is_described_in_chinese(self):
+        """The owner reads the description to approve the draft (memory-platform ARD-T)."""
+        import re
+
+        from coworker.memory import pending
+        from coworker.memory.train import auto_generate_skills
+
+        auto_generate_skills(self._mem0_returning("deploy-thing", 5), None, None,
+                             min_occurrences=3)
+
+        assert re.search(r"[\u4e00-\u9fff]", pending.list_pending()[0]["description"])
+
     def test_staged_skill_can_be_approved(self):
         from coworker.memory import pending
         from coworker.memory.train import auto_generate_skills

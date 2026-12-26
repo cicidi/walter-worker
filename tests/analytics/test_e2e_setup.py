@@ -62,8 +62,8 @@ def test_dashboard_api():
         client = TestClient(app, base_url="http://localhost")
 
         endpoints = [
-            "/api/overview", "/api/sessions", "/api/skills",
-            "/api/tools", "/api/files", "/api/knowledge", "/api/features",
+            "/api/v2/pulse", "/api/v2/sessions", "/api/v2/tools",
+            "/api/v2/files", "/api/v2/projects", "/api/v2/cost", "/api/v2/health",
         ]
         for ep in endpoints:
             r = client.get(ep)
@@ -71,8 +71,8 @@ def test_dashboard_api():
             data = r.json()
             assert isinstance(data, (list, dict)), f"{ep} should return list or dict"
 
-        r = client.get("/api/sessions?limit=1")
-        sessions = r.json()
+        r = client.get("/api/v2/sessions?limit=1")
+        sessions = r.json()["rows"]
         if sessions:
             sid = sessions[0]["id"]
             r = client.get(f"/api/sessions/{sid}")

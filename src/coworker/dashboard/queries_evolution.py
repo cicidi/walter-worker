@@ -170,40 +170,6 @@ def query_evolution_skills(auto_train: bool = True, project: str = "", status: s
         conn.close()
 
 
-def query_evolution_experiences(auto_train: bool = True, project: str = "", status: str = "active"):
-    """Experience list for the Evolution page (reads from mem0)."""
-    try:
-        from coworker.memory.mem0_client import Mem0Client
-        mem0 = Mem0Client.from_config()
-    except Exception:
-        return []
-    filters: dict = {}
-    if project:
-        filters["project"] = project
-    if auto_train:
-        filters["provenance"] = "agent"
-    if status != "all":
-        filters["state"] = status
-    # list_entries, not search: search bumps use_count/last_used on every hit,
-    # so each page view rewrote 200 entries. Newest first, then the first 200.
-    raw = mem0.list_entries(filters=filters, top_k=_ALL_ENTRIES)
-    raw = sorted(raw, key=lambda r: r.get("created_at") or "", reverse=True)[:200]
-    return [
-        {
-            "id": r.get("id", ""),
-            "memory": r.get("memory", ""),
-            "provenance": r.get("metadata", {}).get("provenance", "manual"),
-            "topic": r.get("metadata", {}).get("topic", ""),
-            "project": r.get("metadata", {}).get("project", ""),
-            "source_session": r.get("metadata", {}).get("source_session", ""),
-            "use_count": r.get("metadata", {}).get("use_count", 0),
-            "last_used": r.get("metadata", {}).get("last_used", ""),
-            "state": r.get("metadata", {}).get("state", "active"),
-        }
-        for r in raw
-    ]
-
-
 def query_evolution_pending():
     """Pending review queue items."""
     try:

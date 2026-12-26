@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-25</td>
+<td>The sentence that describes a skill draft is written in Simplified Chinese. The capture prompt keeps asking for a short English name; the name of an offer stays as the summary model writes it.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-J">ARD-J</a></td>
 <td>2026-12-16</td>
 <td>Language-model calls go to Haiku through <code>claude -p</code>; DeepSeek or Gemini is used only when the plugin option <code>cloud_llm</code> names it, and a job whose Haiku call fails is queued instead. This replaces the model chain of <a class="id-ref" href="#ARD-B">ARD-B</a>; the local vector store and embeddings of <a class="id-ref" href="#ARD-B">ARD-B</a> stay.</td>
@@ -91,6 +96,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
+<p>The owner approves or rejects drafts on the Evolution page and asked for them in Chinese. The model was not told a language, and the 19 drafts that waited on 2026-12-25 were in English. Those 19 were rewritten by hand that day, outside the repository.</p>
+<p>Capture names were English before and stay so, because a name is typed as a command and the new instruction could otherwise turn it Chinese too. The name of an accepted offer is not changed: it is in the language of the prompts, and such a folder works. The owner asked for Chinese text and did not speak about names.</p>
+<p>The same sentence becomes the <code>description:</code> of the installed skill, which Claude reads to decide when to use it, so one sentence serves both readers. A trial on 2026-12-25 with an invented English session gave a Chinese description under an English name from the capture prompt, and a Chinese statement from the offer prompt (model <code>claude-haiku-5-5</code>, one run each).</p>
+<p>Rejected: a language setting, since one person uses this program. Rejected: a second, English sentence kept for the installed skill, because two texts can drift and nobody asked for it. Evidence: the owner&#x27;s message of 2026-12-25 in session <code>dcaf382f</code>; tracker cicidi/agent-job-tracker #101.</p>
 <h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
 <p>An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default (<a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-E</a>, its design <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>). Recorded here so this feature&#x27;s history no longer states the old chain as current (install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#QUES-B">QUES-B</a>). Rejected: editing <a class="id-ref" href="#ARD-B">ARD-B</a> in place, because the log is append-only.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
@@ -141,6 +151,11 @@
 <td>0.5</td>
 <td>2026-12-16</td>
 <td><a class="id-ref" href="#ARD-J">ARD-J</a> added: Haiku first, a cloud model only when <code>cloud_llm</code> names it (install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#QUES-B">QUES-B</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a> added: skill drafts are described in Chinese</td>
 </tr>
 </tbody></table></div>
       </div>
