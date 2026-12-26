@@ -13,7 +13,7 @@ IMPL-A to IMPL-D were written after the code shipped: each records a unit of wor
 
 This plan holds the tasks of the site as a whole. The other tasks are in the plans of the sub-features: [live-sessions](../features/live-sessions/impl-plan/live-sessions-impl-plan.md), [session-history](../features/session-history/impl-plan/session-history-impl-plan.md) and [usage-graphs](../features/usage-graphs/impl-plan/usage-graphs-impl-plan.md). A task named under Depends on or Blocks can stand in another of these plans.
 
-IMPL-EB to IMPL-ED, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-impl-plan-02-terminal.md).
+IMPL-EB to IMPL-EE, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-impl-plan-02-terminal.md).
 
 ## Global Constraints
 

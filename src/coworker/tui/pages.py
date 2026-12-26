@@ -6,16 +6,18 @@ own pages are static/app/pages-*.js; a change there belongs here too.
 """
 from __future__ import annotations
 
-from datetime import datetime
+import re
 from functools import partial
 from pathlib import Path
 
+import termaid
+from rich.cells import cell_len
 from rich.text import Text
 
 from .. import settings
 from ..dashboard import link_specs, live, local_files
 from . import fmt
-from .blocks import (Act, Acts, Bars, Chart, Col, Columns, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Raw,
+from .blocks import (Act, Acts, Bars, Chart, Col, Columns, DocRoot, Docs, Drawing, Files, Fold, Funnel, Head, Heat, Ledger, Lessons, Live, Markdown, Note, Raw,
                      Say, SearchBar, Section, Sub, SwitchedOn, Switches, Table, circles, dim, flow, meter, pill, rich, spark, strong)
 from .source import Refused, Source, clean
 
@@ -838,36 +840,60 @@ def evolution(src: Source, extra: dict) -> list:
 
 # ── Specs ────────────────────────────────────────────────────────────────────
 
+MERMAID = re.compile(r"^```+[ \t]*mermaid[^\n]*\n(.*?)^```+[ \t]*$", re.S | re.M)
+KINDS = ["prd", "design", "impl-plan", "test-plan", "decision-history"]
+
+
+def drawn(source: str) -> list:
+    """A Mermaid diagram drawn with characters, or its source when that cannot be done."""
+    try:
+        text = termaid.render(source)
+        if max(map(cell_len, text.splitlines()), default=0) > 110:
+            text = termaid.render(source, padding_x=1, gap=2)
+    except Exception:
+        text = ""
+    if text.strip():
+        return [Drawing(text.strip("\n"))]
+    return [Note("This diagram cannot be drawn here. Its source:"), Raw(source.strip("\n"))]
+
+
 def document(path: Path) -> list:
     text = path.read_text(encoding="utf-8", errors="replace")
     if text.startswith("---\n") and (end := text.find("\n---\n", 3)) > 0:
         text = text[end + 5:]
-    return [Note(clean(str(path))), Markdown(clean(text))]
+    parts = MERMAID.split(clean(text))  # text and diagram in turn
+    return [Note(clean(str(path))), *(block for i, part in enumerate(parts) if part.strip() for block in (drawn(part) if i % 2 else [Markdown(part)]))]
 
 
-def documents(checkout: Path, folder: Path) -> list:
-    """The Markdown files below a folder of a checkout, each to be read."""
-    rows = [{"name": str(p.relative_to(folder)), "path": p, "changed": p.stat().st_mtime} for p in sorted(folder.rglob("*.md"))
-            if "raw" not in p.parts and local_files.find(checkout, str(p.relative_to(checkout)))]
-    return [Table([Col("name", "Document", grow=1), Col("changed", "Changed", lambda r: _changed(r["changed"]))], rows,
-                  expand=lambda r: document(r["path"]), title=lambda r: r["name"], fill=True, empty="No document is here.")]
+def doc_tree(root: DocRoot) -> dict:
+    """The Markdown files below a folder: {"folders": {name: the same again}, "files": [paths]}."""
+    top: dict = {"folders": {}, "files": []}
+    for path in sorted(root.folder.rglob("*.md")):
+        at = path.relative_to(root.folder)
+        if "raw" in at.parts or not local_files.find(root.checkout, str(path.relative_to(root.checkout))):
+            continue
+        node = top
+        for name in at.parts[:-1]:
+            if name != "features":  # the sub-features stand beside the feature's own documents
+                node = node["folders"].setdefault(name, {"folders": {}, "files": []})
+        node["files"].append(path)
+    return top
 
 
-def _changed(at: float) -> str:
-    return datetime.fromtimestamp(at).strftime("%Y-%m-%d %H:%M")
+def in_reading_order(name: str) -> tuple:
+    """The five kinds of documents in the order they are written, then everything else."""
+    return (KINDS.index(name), "") if name in KINDS else (len(KINDS), name.casefold())
 
 
 def specs(src: Source, extra: dict) -> list:
     root = settings.path("dashboard.projects_root").resolve()
     built, _ = link_specs.discover(root)
     pages = {b["site"].parents[2]: b for b in built}
-    rows = []
+    roots = []
     for repo in link_specs.projects(root):
-        page = pages.get(repo, {})
-        rows.append({"name": repo.name, "repo": repo, "features": sum(1 for p in (repo / link_specs.FEATURES).iterdir() if p.is_dir()),
-                     "updated": page.get("updated"), "stale": page.get("stale")})
-    return [Head("Spec", f"{fmt.many(len(rows), 'project has', 'projects have')} specs below {root}."),
-            Table([Col("name", "Project", grow=1), _n("features", "Features"), Col("updated", "Pages built", lambda r: r["updated"] or "not built", most=20),
-                   Col("stale", "", lambda r: pill("documents are newer", "yellow") if r["stale"] else None)], rows, title=lambda r: r["name"], fill=True,
-                  expand=lambda r: [Head(r["name"], str(r["repo"])), *documents(r["repo"], r["repo"] / link_specs.FEATURES)],
-                  empty="No project here has a docs/features folder.")]
+        page, folder = pages.get(repo, {}), repo / link_specs.FEATURES
+        roots.append(DocRoot(clean(repo.name), repo, folder, rich(
+            dim(f"{fmt.many(sum(1 for p in folder.iterdir() if p.is_dir()), 'feature')}   " + (f"pages built {page['updated']}" if page.get("updated") else "pages not built")),
+            pill("   documents are newer", "yellow") if page.get("stale") else None)))
+    return [Head("Spec", f"{fmt.many(len(roots), 'project has', 'projects have')} specs below {root}."),
+            Docs(roots) if roots else Note("No project here has a docs/features folder.")]

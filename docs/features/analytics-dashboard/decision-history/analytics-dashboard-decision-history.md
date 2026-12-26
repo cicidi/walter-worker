@@ -13,7 +13,7 @@ Decisions about the site as a whole. Newest first. Each decision has an entry in
 
 Decisions about one part of the dashboard are in its sub-feature: [live-sessions](../features/live-sessions/decision-history/live-sessions-decision-history.md), [session-history](../features/session-history/decision-history/session-history-decision-history.md) and [usage-graphs](../features/usage-graphs/decision-history/usage-graphs-decision-history.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/analytics-dashboard-design.md#open-questions).
 
-ARD-DQ and ARD-DR, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-decision-history-02-terminal.md).
+ARD-DQ to ARD-DU, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-decision-history-02-terminal.md).
 
 ## Decision Log
 

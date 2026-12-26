@@ -1004,3 +1004,128 @@ def test_only_the_overview_keeps_its_answers(board):
     src = source.Source()
     src.ask("v2_filters", src.scope())
     assert src.answers is None
+
+
+# ── The rest of a typed text, dim behind the cursor (TST-GV) ─────────────────
+
+def test_right_takes_the_rest_of_a_prompt(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    asks["one"] = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": "Run the tests again"}
+
+    async def steps(app, pilot):
+        await settle(app, pilot)
+        app.known.prompts = [("run away", "elsewhere"), ("Commit the work", "elsewhere"), ("commit and push", app.screen.query_one(boards.Card).s["project"])]
+        await type_in(app, pilot, "ru")
+        await until(pilot, lambda: app.focused._suggestion == "Run the tests again")  # Claude Code's own comes first
+        await pilot.press("right")
+        assert app.focused.value == "Run the tests again" and not sent
+        app.focused.value = ""
+        await pilot.press(*"com")
+        await until(pilot, lambda: app.focused._suggestion == "commit and push")  # then the same project
+        await pilot.press("enter")
+        await until(pilot, lambda: bool(sent))
+        assert sent[0][3] == "com"  # what is only shown is not sent
+        await until(pilot, lambda: ("com", app.screen.query_one(boards.Card).s["project"]) in app.known.prompts)
+    drive_live(steps)
+
+
+def test_right_takes_the_rest_of_a_search(board):
+    async def steps(app, pilot):
+        await settle(app, pilot)
+        assert app.known.prompts and app.known.words  # read from the database
+        app.known.words, app.known.prompts = ["dashboard", "terminal"], [("继续做完", "")]
+        await pilot.press("slash", *'Fix "Term')
+        await until(pilot, lambda: app.focused._suggestion == 'Fix "Terminal')
+        await pilot.press("right", "enter")
+        await settle(app, pilot)
+        assert app.extra == {"q": 'Fix "Terminal'}
+        for typed, whole in (("fix", 'Fix "Terminal'), ("继续", "继续做完"), ("dash", "dashboard")):
+            line = app.screen.query_one("#search", Input)
+            app.screen.set_focus(line)
+            line.value = typed
+            line.cursor_position = len(typed)
+            await until(pilot, lambda: line._suggestion == whole)
+        line.value = "zzz"
+        await pilot.pause(0.2)
+        assert not line._suggestion
+    drive(steps)
+
+
+# ── The specs as a tree, their diagrams, and the arrow keys (TST-GW, TST-GX) ─
+
+SEQUENCE = "```mermaid\nsequenceDiagram\n    participant A as 用户\n    A->>B: ask\n    B-->>A: answer\n```"
+
+
+def _specs(files: dict[str, str], project="readable"):
+    top = pages.settings.path("dashboard.projects_root") / project
+    for name, text in files.items():
+        path = top / "docs" / "features" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return top
+
+
+def _labels(tree) -> list[str]:
+    return [tree.get_node_at_line(i).label.plain.split("   ")[0] for i in range(tree.last_line + 1)]
+
+
+def test_the_specs_are_a_tree(board):
+    _specs({"shop/design/shop-design.md": "# The design", "shop/design/shop-design-cart.md": "# The cart", "shop/prd/shop-prd.md": f"# What\n\n{SEQUENCE}\n\nThe end.",
+            "shop/features/pay/prd/pay-prd.md": "# Pay", "shop/raw/scratch.md": "# no", "shop/research/a.md": "# A"})
+    _specs({"stripes/prd/stripes-prd.md": "# Zebra"}, "zebra")
+
+    async def steps(app, pilot):
+        tree = app.screen.query_one("Branches")
+        assert app.focused is tree and _labels(tree) == ["readable", "zebra"]
+        await pilot.press("right")
+        await until(pilot, lambda: _labels(tree) == ["readable", "shop", "zebra"])
+        await pilot.press("right", "right", "right")
+        await pilot.pause(0.1)
+        assert _labels(tree) == ["readable", "shop", "prd", "design", "pay", "research", "zebra"]  # the order of writing; a sub-feature beside its feature's documents
+        await pilot.press("down", "right")
+        await pilot.pause(0.1)
+        assert _labels(tree)[3:6] == ["design", "shop-design.md", "shop-design-cart.md"]
+        await pilot.press("up", "enter")
+        await until(pilot, lambda: isinstance(app.screen, Detail))
+        await settle(app, pilot)
+        drawn = seen(app)
+        assert "用户" in drawn and "┌" in drawn and "sequenceDiagram" not in drawn
+        await pilot.press("left")  # back, to where it was
+        await pilot.pause(0.2)
+        assert app.focused is tree and tree.cursor_node.label.plain.startswith("prd")
+        await pilot.press("left")
+        assert tree.cursor_node.label.plain == "shop"
+        await pilot.press("left", "left", "left", "left")  # closes shop, goes up, closes the project, leaves the tree
+        await pilot.pause(0.1)
+        assert _labels(tree) == ["readable", "zebra"]
+        assert app.focused.id == "nav"
+    drive(steps, start="spec")
+
+
+def test_a_diagram_that_cannot_be_drawn_shows_its_source(monkeypatch):
+    from coworker.tui import blocks as b
+    assert [type(x) for x in pages.drawn("sankey-beta\n a,b,1")] == [b.Note, b.Raw]
+    assert isinstance(pages.drawn("sequenceDiagram\n A->>B: x")[0], b.Drawing)
+    monkeypatch.setattr(pages.termaid, "render", lambda *a, **kw: _raise("broken"))
+    assert "A->>B" in pages.drawn("sequenceDiagram\n A->>B: x")[1].text
+
+
+@pytest.mark.parametrize("size", [(160, 50), (80, 24)])
+def test_left_leads_to_the_pages_and_right_into_one(board, size):
+    async def steps(app, pilot):
+        for name in ("", "sessions", "rules", "tools"):
+            app.go(name)
+            await settle(app, pilot)
+            await pilot.press("left")
+            assert app.focused.id == "nav", name
+            await pilot.press("right")
+            await pilot.pause(0.1)
+            assert app.path == name and app.focused.id != "nav" and app.screen.query_one("#main") in app.focused.ancestors_with_self
+        app.go("sessions")
+        await settle(app, pilot)
+        await pilot.press("left", "down", "right")  # the page below in the list
+        await settle(app, pilot)
+        assert app.path == "memory" and app.focused.id != "nav"
+        await pilot.press("slash", "a", "b", "left", "X")  # in a text the arrow moves in the text
+        await until(pilot, lambda: app.focused.id == "search" and app.focused.value == "aXb")
+    drive(steps, size=size)

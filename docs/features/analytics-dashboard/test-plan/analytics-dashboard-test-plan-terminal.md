@@ -37,6 +37,9 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-GS** | PRD-EE | A switch that was saved does not take the keys back from another control; an action that ends after another row was opened makes its own screen anew, not the one on top | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GT** | PRD-EB, PRD-EC | A folder that may not be read does not hide the specs of the others; only the Overview keeps what was answered | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GU** | PRD-EB | Halves are rounded up as the web page rounds them, and 4.0 is written 4 | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GV** | PRD-EI | The rest comes from Claude Code's suggestion, then the same project, then the others; the right arrow takes it; Enter sends only what was typed; a search is completed from earlier searches, words, and short prompts | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GW** | PRD-EJ | The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, also with Chinese names; one that cannot be drawn shows its source | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GX** | PRD-EK | From four pages, at two sizes, the left arrow leads to the list and the right arrow into the page pointed at; in a text both move the cursor | `tests/tui/test_tui.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -57,6 +60,9 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-EF | TST-GK, TST-GL, TST-GO, TST-GQ |
 | PRD-EG | TST-GB, TST-GD, TST-GR |
 | PRD-EH | TST-GM |
+| PRD-EI | TST-GV |
+| PRD-EJ | TST-GW |
+| PRD-EK | TST-GX |
 
 ## Change Log
 
@@ -65,3 +71,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.1 | 2026-12-26 | Created with TST-GB to TST-GN |
 | 0.2 | 2026-12-26 | After an independent review of the code: more cases in TST-GB, TST-GE, TST-GK, TST-GL, and TST-GM |
 | 0.3 | 2026-12-26 | TST-GO to TST-GU, after a second review of the code |
+| 0.4 | 2026-12-26 | TST-GV to TST-GX |

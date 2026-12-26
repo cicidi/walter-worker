@@ -21,6 +21,7 @@ from ..dashboard import live
 from . import blocks as b
 from . import fmt, pages
 from .fmt import harmless
+from .hints import PromptHints
 from .source import clean
 from .view import Line
 
@@ -231,7 +232,7 @@ class Moved(ModalScreen):
         self.dismiss()
 
 
-async def deliver(app, sid: str, kept: dict, mark: str, key: str | None, text: str | None) -> None:
+async def deliver(app, sid: str, project: str, kept: dict, mark: str, key: str | None, text: str | None) -> None:
     """One answer, to the question it was given for: `mark` names it, and any other is refused (DSGN-DH).
 
     It belongs to the app and not to the card, so that its outcome is told even
@@ -242,6 +243,8 @@ async def deliver(app, sid: str, kept: dict, mark: str, key: str | None, text: s
     except Exception as e:
         status, stopped = 500, f"It is not known whether the answer arrived: {e}"
     kept["sending"] = False
+    if status == 200 and text and "\n" not in text:
+        app.known.prompts.insert(0, (text, project))
     draft = kept.get("draft")
     if status == 200 and text is not None and draft and draft == {"mark": mark, "text": text}:
         kept["draft"] = None
@@ -292,7 +295,7 @@ class Card(Vertical, can_focus=True):
         for line in self.query(Line):
             if ask and line.mark == ask["mark"]:
                 hint = ("No, and tell Claude what to do instead" if ask["kind"] == "permission" else
-                        ("Send a prompt" + (f"; → takes: {ask['suggestion']}" if ask.get("suggestion") else "")) if ask["kind"] == "prompt" else "Type an answer")
+                        (f"{ask['suggestion']}  (→ takes it)" if ask.get("suggestion") else "Send a prompt") if ask["kind"] == "prompt" else "Type an answer")
                 line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else "")
 
     def interrupted(self) -> None:
@@ -322,7 +325,8 @@ class Card(Vertical, can_focus=True):
             button.mark = mark
             made.append(button)
         if ask["free"] is not None:
-            line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT)
+            line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT,
+                        suggester=PromptHints(self.app.known, self.s["project"] or "", lambda: (self.s["ask"] or {}).get("suggestion")))
             line.mark = mark
             made.append(line)
         for control in made:
@@ -377,7 +381,7 @@ class Card(Vertical, can_focus=True):
         for control in (*self.query(Button), *self.query(Input)):
             control.disabled = True
         self.tell("sending…")
-        self.app.run_worker(deliver(self.app, self.s["id"], self.kept, mark, key, text))
+        self.app.run_worker(deliver(self.app, self.s["id"], self.s["project"] or "", self.kept, mark, key, text))
 
     def tell(self, text: str) -> None:
         for said in self.query(".ask .said").results(Static):
@@ -416,7 +420,7 @@ class Card(Vertical, can_focus=True):
             rules = [{"name": name, "path": checkout / name} for name in ("CLAUDE.md", "CLAUDE.local.md") if (checkout / name).is_file()]
             return [b.Head(self.s["project"] or checkout.name, str(checkout)),
                     *([b.Table([b.Col("name", "Rules", grow=1)], rules, expand=lambda r: pages.document(r["path"]), title=lambda r: r["name"])] if rules else []),
-                    *(pages.documents(checkout, Path(folder)) if folder and Path(folder).is_dir() else [b.Note("The session works on no feature with documents.")])]
+                    b.Docs([b.DocRoot("", checkout, Path(folder))]) if folder and Path(folder).is_dir() else b.Note("The session works on no feature with documents.")]
         self.app.open("Documents of " + called(self.s), made)
 
 
