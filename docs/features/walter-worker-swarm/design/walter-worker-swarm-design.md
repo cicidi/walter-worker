@@ -170,6 +170,8 @@ The hook that already runs when a session starts gives its session id to `cowork
 
 A session that came first would never learn of one that came later, so it is told again (PRD-AC). The hook that runs when the owner types a message to a session compares the sessions that run now in the checkout with the set this session was last told, which is kept in a small file per session under `~/.coworker/`. When the two differ it adds the same lines as at the start, with who came and who left, and stores the new set. When they are the same it adds nothing, so an unchanged checkout costs no tokens. The lines are information: nothing makes the session ask before it changes a file (ARD-X).
 
+A session's own team is left out only of this later comparison, for a lead and for a teammate alike, because Claude Code tells a team itself who came and who left. At its start a session is still told of everyone who shares its files, its team too, and when somebody else comes or goes the list that follows names all who run.
+
 ### DSGN-K — After a lead ends
 
 A lead that exits normally stops its teammates first; Claude Code asks before it does (test run 1). A lead that crashes leaves its teammates running, and a resumed lead cannot reach them (test run 1). In both cases the roster still names every member. The skill gives a new lead these steps (ARD-W):
@@ -438,3 +440,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 1.3 | 2026-12-26 | DSGN-K, found while IMPL-R was built: a question in plain words does not stop `lead tell`, and is named; which names count |
 | 1.4 | 2026-12-26 | DSGN-N, as built by IMPL-P: scroll keys, the rules against a key that was not meant, one more reading before the key. DSGN-K, found while IMPL-R was built: how a teammate in a pane is found |
 | 1.5 | 2026-12-25 | QUES-A: a sub-feature of walter-worker (ARD-AE) |
+| 1.6 | 2026-12-26 | DSGN-J, as built by IMPL-R (29f18662): a session's own team coming or going is no news to it |
