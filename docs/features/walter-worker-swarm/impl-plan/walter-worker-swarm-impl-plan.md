@@ -70,7 +70,7 @@ Verify: TST-D passes.
 
 Status: done 2026-12-25 (PR #149)
 
-The setting `projects_root`, the creation of `<projects_root>/tech-lead` with its `CLAUDE.md` during install and upgrade and by `coworker lead folder`, and the skill `tech-lead` with the rules for instructing a session (DSGN-D, DSGN-E).
+The setting `projects_root`, the creation of `<projects_root>/tech-lead` with its `CLAUDE.local.md` during install and upgrade and by `coworker lead folder`, and the skill `tech-lead` with the rules for instructing a session (DSGN-D, DSGN-E).
 
 Depends on: IMPL-B and IMPL-C
 

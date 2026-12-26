@@ -47,7 +47,8 @@ def configured_root() -> str:
 def ensure_folder() -> tuple[Path, list[str]]:
     """Make <projects_root>/tech-lead with its instruction file when the folder is missing (DSGN-D).
 
-    Returns the folder and what was done. The folder is not put in the project
+    The file is a CLAUDE.local.md, because walter-worker writes no CLAUDE.md
+    (walter-worker design DSGN-F). Returns the folder and what was done. The folder is not put in the project
     catalog: the session-start hook asks a catalog project without a feature
     to create one, and refuses edits there until it has.
     """
@@ -63,8 +64,8 @@ def ensure_folder() -> tuple[Path, list[str]]:
         done.append(f"projects_root is not set; used {folder.parent}, the folder most catalog projects share")
     if not folder.exists():
         folder.mkdir(parents=True)
-        (folder / "CLAUDE.md").write_text(INSTRUCTIONS.format(folder=folder), encoding="utf-8")
-        done.append(f"made {folder} with its CLAUDE.md")
+        (folder / "CLAUDE.local.md").write_text(INSTRUCTIONS.format(folder=folder), encoding="utf-8")
+        done.append(f"made {folder} with its CLAUDE.local.md")
     return folder, done
 
 
@@ -137,7 +138,7 @@ def register_lead(main_group: click.Group) -> None:
 
     @lead_group.command("folder")
     def folder_cmd():
-        """Make the tech-lead folder with its CLAUDE.md when the folder is missing; print where it is."""
+        """Make the tech-lead folder with its CLAUDE.local.md when the folder is missing; print where it is."""
         folder, done = ensure_folder()
         for line in done:
             click.echo(line, err=True)

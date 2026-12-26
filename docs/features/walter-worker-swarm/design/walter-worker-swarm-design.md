@@ -21,7 +21,7 @@ Claude Code has features that solve parts of this: agent teams, messages between
 
 Two layers, each using a Claude Code feature as it is (ARD-A, ARD-H).
 
-The upper layer is the tech lead. It is a plain Claude Code session in a folder of its own. The folder's own `CLAUDE.md` tells a session started there to use the skill `tech-lead`, and the skill runs one command first, `coworker lead brief`, which reads what walter-worker already has on disk and prints where everything stands. To act, the tech lead sends a message to another running session by name and waits for the answer.
+The upper layer is the tech lead. It is a plain Claude Code session in a folder of its own. The folder's own `CLAUDE.local.md` tells a session started there to use the skill `tech-lead`, and the skill runs one command first, `coworker lead brief`, which reads what walter-worker already has on disk and prints where everything stands. To act, the tech lead sends a message to another running session by name and waits for the answer.
 
 The lower layer is one agent team per checkout. A command starts the worktree lead with the right switches inside the tmux session of the checkout. The lead starts teammates, which appear as panes beside it.
 
@@ -74,7 +74,7 @@ The last activity of a session is the time of its newest message or tool call; a
 
 The folder that holds all projects is the setting `projects_root` in `~/.coworker/coworker.yaml`. When it is not set, `coworker self-install` and `coworker upgrade` use the folder that most catalog projects share, and say which one they used. The tech-lead folder is `<projects_root>/tech-lead`. Install and upgrade create it when it is missing and never change a folder that already exists. `coworker lead folder` does the same on its own and prints where the folder is. With an empty catalog and no setting nothing is made.
 
-The folder is made with one file, a `CLAUDE.md` that tells a session started there to use the skill `tech-lead` before it answers; this is what starts the brief. walter-worker otherwise writes no `CLAUDE.md` (walter-worker design DSGN-F); this one is written once, into a folder walter-worker itself makes, and is the owner's from then on. The folder is not put in the project catalog, because the session-start hook asks every catalog project without a feature to create one and refuses edits there until it has. This covers PRD-G. Its name and content are QUES-C.
+The folder is made with one file, a `CLAUDE.local.md` that tells a session started there to use the skill `tech-lead` before it answers; this is what starts the brief. Claude Code loads that file as it loads a `CLAUDE.md`. It is not a `CLAUDE.md`, because walter-worker writes none (walter-worker design DSGN-F, guarded by its test `tests/python/test_tst_n_no_claude_md_writes.py`). The file is written once and is the owner's from then on. The folder is not put in the project catalog, because the session-start hook asks every catalog project without a feature to create one and refuses edits there until it has. This covers PRD-G. Its name and content are QUES-C.
 
 The skill `tech-lead` tells the session to run the brief first, to answer from the brief and the documents it points to, to search with the recent-first rule, and to follow DSGN-E when it instructs another session. It covers PRD-A.
 
@@ -198,7 +198,7 @@ QUES-A to QUES-G each have a brief in the feature's map in the tracker (cicidi/a
 
 ## Reversibility
 
-Everything here can be taken out without loss. `coworker lead brief` and `coworker lead reopen` read and print. `coworker lead start` starts Claude Code and changes no file. The skills can be removed. Agent teams are switched on per session by the start command, so not using the command turns them off. Three things are changed outside the repository: the tech-lead folder with its `CLAUDE.md` (delete the folder), three empty-by-default columns in the analytics database under `~/.coworker/` (they can stay), and the guard line in the owner's tmux restore script, whose backup is beside it.
+Everything here can be taken out without loss. `coworker lead brief` and `coworker lead reopen` read and print. `coworker lead start` starts Claude Code and changes no file. The skills can be removed. Agent teams are switched on per session by the start command, so not using the command turns them off. Three things are changed outside the repository: the tech-lead folder with its `CLAUDE.local.md` (delete the folder), three empty-by-default columns in the analytics database under `~/.coworker/` (they can stay), and the guard line in the owner's tmux restore script, whose backup is beside it.
 
 ## 子问题归属
 
@@ -245,5 +245,5 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | First draft: DSGN-A to DSGN-L, QUES-A to QUES-H |
-| 0.3 | 2026-12-25 | After the spec review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-gaps.md`: permissions, limits of the brief and of reopening, the folder's `CLAUDE.md` and no catalog entry, card order back to ARD-CT, sources, glossary, QUES-I |
+| 0.3 | 2026-12-25 | After the spec review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-gaps.md`: permissions, limits of the brief and of reopening, the folder's `CLAUDE.local.md` and no catalog entry, card order back to ARD-CT, sources, glossary, QUES-I |
 | 0.2 | 2026-12-25 | As built: `closed_at` as last activity, the wider fetch of the search, `coworker lead folder` and the README, the facts command carries the peers, two additions to the Live page, the mock for QUES-H |

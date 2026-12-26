@@ -33,7 +33,7 @@ def test_made_under_the_folder_the_projects_share_and_kept_out_of_the_catalog(mo
 
     assert out.exit_code == 0, out.output
     assert out.stdout.strip().splitlines()[-1] == str(tmp_path / "tech-lead")
-    assert "use the `tech-lead` skill" in (tmp_path / "tech-lead" / "CLAUDE.md").read_text()
+    assert "use the `tech-lead` skill" in (tmp_path / "tech-lead" / "CLAUDE.local.md").read_text()
     assert "projects_root is not set" in out.output and str(tmp_path) in out.output
     # A catalog project without a feature is asked to create one at every session start: the folder stays out.
     assert [p.name for p in load_project_catalog().projects] == ["app", "lib"]
@@ -45,14 +45,14 @@ def test_run_again_it_changes_nothing(monkeypatch, temp_coworker_dir, tmp_path):
     _folder(monkeypatch, temp_coworker_dir)
     note = tmp_path / "tech-lead" / "mine.md"
     note.write_text("my own note")
-    (tmp_path / "tech-lead" / "CLAUDE.md").write_text("edited by the owner")
+    (tmp_path / "tech-lead" / "CLAUDE.local.md").write_text("edited by the owner")
     before = (temp_coworker_dir / "project.yaml").read_text()
 
     out = _folder(monkeypatch, temp_coworker_dir)
 
     assert out.exit_code == 0 and "made" not in out.output
     assert note.read_text() == "my own note"
-    assert (tmp_path / "tech-lead" / "CLAUDE.md").read_text() == "edited by the owner"
+    assert (tmp_path / "tech-lead" / "CLAUDE.local.md").read_text() == "edited by the owner"
     assert (temp_coworker_dir / "project.yaml").read_text() == before
 
 
@@ -84,4 +84,4 @@ def test_upgrade_makes_the_folder_and_a_dry_run_does_not(monkeypatch, temp_cowor
     assert not (tmp_path / "tech-lead").exists()
     out = CliRunner().invoke(main, ["upgrade", "--yes"])
     assert out.exit_code == 0, out.output
-    assert (tmp_path / "tech-lead" / "CLAUDE.md").is_file() and "with its CLAUDE.md" in " ".join(out.output.split())
+    assert (tmp_path / "tech-lead" / "CLAUDE.local.md").is_file() and "with its CLAUDE.local.md" in " ".join(out.output.split())
