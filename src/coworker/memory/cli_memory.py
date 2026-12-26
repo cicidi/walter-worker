@@ -427,8 +427,10 @@ def register_memory_commands(main_group: click.Group) -> None:
     @click.argument("query")
     @click.option("--project", default=None, help="Filter by project")
     @click.option("--limit", default=10, help="Max results")
-    def memory_search(query, project, limit):
-        """Search cross-session memory."""
+    @click.option("--days", type=click.IntRange(min=1), default=None, help="Only notes of the last N days")
+    @click.option("--all", "everything", is_flag=True, help="Notes of all time, without looking at recent ones first")
+    def memory_search(query, project, limit, days, everything):
+        """Search cross-session memory: the last 10 days first, then 30 days, then all (newest session first)."""
         from collections import Counter
 
         from coworker.memory.mem0_client import Mem0Client
@@ -446,7 +448,13 @@ def register_memory_commands(main_group: click.Group) -> None:
         if project:
             # app-worktrees holds the checkouts of app; its notes are kept under app.
             project = filters["project"] = without_container(project)
-        results = mem0.search(query=query, filters=filters if filters else None, top_k=limit)
+        from coworker.memory import recent
+
+        steps = (None,) if everything else ((days,) if days else recent.STEPS)
+        fetched = mem0.search(query=query, filters=filters if filters else None,
+                              top_k=limit if everything else limit * recent.WIDER, track_use=False)
+        results, period = recent.pick(fetched, limit, steps)
+        mem0.mark_used(results)
         if not results and project and not mem0.list_entries(filters={"project": project}, top_k=1):
             # Seven searches in December 2026 named a project that has no notes, and each agent took it for "not known".
             names = Counter((e.get("metadata") or {}).get("project") for e in mem0.list_entries(top_k=100_000))
@@ -455,14 +463,21 @@ def register_memory_commands(main_group: click.Group) -> None:
                 click.echo(f'No notes are kept under the project "{project}", so this says nothing about the question. '
                            f"Search again without --project, or with one of: {known}")
                 return
+        if not results and fetched:
+            click.echo(f"No matching memories in the last {steps[-1]} days; search again without --days.")
+            return
         if not results:
             console.print("[dim]No matching memories found.[/dim]")
             return
+        click.echo(recent.said(period, steps) + "\n")
         for r in results:
             meta = r.get("metadata", {})
+            when = str(r.get("created_at") or "")[:10]
+            session = str(meta.get("source_session") or "")[:8]
             console.print(
                 f"[bold]{meta.get('topic', '?')}[/bold] "
-                f"[dim]({meta.get('type', '?')}, {meta.get('state', '?')})[/dim]\n"
+                f"[dim]({meta.get('type', '?')}, {meta.get('state', '?')}"
+                f"{', ' + when if when else ''}{', session ' + session if session else ''})[/dim]\n"
                 f"  {r.get('memory', '')}\n"
             )
 
