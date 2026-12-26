@@ -205,7 +205,7 @@ Verify: TST-AA passes.
 
 ## IMPL-N — The worktree lead's rules
 
-Status: in progress
+Status: done 2026-12-26, commit `14cff385`
 
 The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K: tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added; one new teammate per task, shut down by name after the lead checked the task and the handoff is written, and what to do when it does not shut down; failed work as the same task under `impl-k-2`; the lead sets the task's status in the plan and marks its ticket on the tracker; handoffs are written with `coworker handoff write`, a teammate's with its task's id; the gate is checked before any task is cut; a task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through; a step a teammate notes for itself begins with its task's id and a step of the lead's own with `lead:`; the lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it; and the four steps after a lead ended, with `coworker lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
 
@@ -233,7 +233,7 @@ Verify: TST-AB and TST-AC pass.
 
 ## IMPL-P — The terminal window
 
-Status: in progress
+Status: done 2026-12-26, commits `ddfb8697`, `0382d037`
 
 `coworker lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each, shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key; a session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
 
