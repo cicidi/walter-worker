@@ -153,7 +153,6 @@ def test_only_claude_then_the_allowed_cloud_model_are_asked(monkeypatch, set_clo
 def ended(db, tmp_path, monkeypatch):
     """The home folder with a transcript for s1, the session that ends."""
     monkeypatch.setenv("HOME", str(tmp_path))
-    monkeypatch.setattr("coworker.analytics.scripted.TEMPORARY", {"/trials"})
     return lambda sid="s1", entry="cli": _transcript(tmp_path, sid, entry)
 
 
@@ -175,9 +174,16 @@ def test_a_session_that_ends_gets_its_summary_once(ended):
     assert outcome.after_end("s1", path, Model({"outcome": "More."})) == ["s1: summarised by deepseek-test"]
 
 
-def test_no_summary_for_what_a_script_ran_or_nobody_wrote_in(ended):
+def test_a_session_a_script_ran_in_a_temporary_folder_gets_its_summary(ended):
+    conn = get_db()
+    conn.execute("UPDATE sessions SET cwd = '/tmp/smoke' WHERE id = 's1'")
+    conn.commit()
+    conn.close()
+    assert outcome.after_end("s1", ended(entry="sdk-cli"), Model(GOOD)) == ["s1: summarised by deepseek-test"]
+
+
+def test_no_summary_for_a_session_nobody_wrote_in(ended):
     asked = Model(GOOD)
-    assert outcome.after_end("s1", ended(entry="sdk-cli"), asked) == ["s1: nothing to summarise"]
     assert outcome.after_end("empty", ended("empty"), asked) == ["empty: nothing to summarise"]
     assert asked.asked is None
 

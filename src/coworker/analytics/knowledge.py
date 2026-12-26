@@ -131,6 +131,7 @@ _SUMMARY_FIELDS = (
     '{"context_to_remember": "", "efficiency_tip": "", '
     '"memory_keywords": "", "efficiency_score": 0.0}'
 )
+_NOTES = ("context_to_remember", "efficiency_tip", "memory_keywords")
 
 
 def _clip(text: str, limit: int) -> str:
@@ -153,6 +154,9 @@ def build_summary_prompt(data: dict) -> str:
     This returned the counts line and nothing else, so the model was asked to
     summarise a session it had not been shown. The header it produced is kept
     as-is; the transcript below it is what made the call meaningful.
+
+    What is over MAX_PROMPT_CHARS comes off the transcript, never off the task below
+    it. Tool calls take at most half of the room, unless the conversation leaves more.
     """
     project = data.get("project") or data.get("cwd", "")
     feature = data.get("feature", "")
@@ -166,27 +170,29 @@ def build_summary_prompt(data: dict) -> str:
         f"Tool calls: {len(tools)}\n"
     )
 
-    body: list[str] = []
+    said: list[str] = []
     for m in messages:
         content = (m.get("content") or "").strip()
         if not content:
             continue
         kind = m.get("type") or m.get("role") or "?"
-        body.append(f"[{kind}] {_clip(content, _MAX_MESSAGE_CHARS)}")
+        said.append(f"[{kind}] {_clip(content, _MAX_MESSAGE_CHARS)}")
 
+    called: list[str] = []
     for t in tools:
         name = t.get("tool") or "?"
         args = (t.get("args") or "").strip()
         ms = t.get("duration_ms")
         suffix = f" ({ms}ms)" if ms else ""
-        body.append(f"[tool] {name}{suffix} {_clip(args, 400)}".rstrip())
+        called.append(f"[tool] {name}{suffix} {_clip(args, 400)}".rstrip())
 
-    prompt = header
-    if body:
-        prompt += "\n## Transcript\n" + "\n".join(body)
-    prompt += f"\n\n## Task\nSummarise the session above. Reply with JSON only:\n{_SUMMARY_FIELDS}\n"
-
-    return _clip(prompt, MAX_PROMPT_CHARS)
+    title = "\n## Transcript\n" if said or called else ""
+    task = f"\n\n## Task\nSummarise the session above. Reply with JSON only:\n{_SUMMARY_FIELDS}\n"
+    room = MAX_PROMPT_CHARS - len(header) - len(title) - len(task) - 1
+    conversation, calls = "\n".join(said), "\n".join(called)
+    calls = _clip(calls, max(room // 2, room - len(conversation)))
+    conversation = _clip(conversation, room - len(calls))
+    return header + title + "\n".join(part for part in (conversation, calls) if part) + task
 
 
 def write_summary(session_id: str, result: dict):
@@ -300,11 +306,7 @@ def get_all_sessions_since(since: str = "yesterday"):
 
 
 def _parse_summary(content: str) -> dict:
-    """Read the model's JSON reply, tolerating prose wrapped around it.
-
-    A model answering conversationally must not take the run down: the session
-    still gets its summary row, and the caller sees the same shape either way.
-    """
+    """Read the model's JSON reply, tolerating prose wrapped around it. Empty when it cannot be read."""
     text = (content or "").strip()
     if not text:
         return {}
@@ -343,7 +345,8 @@ def summarize_session(session_id: str, llm=None) -> dict | None:
     """Summarise one session, plus any knowledge cards it produced.
 
     Returns None for an unknown session, so a caller can tell "no such
-    session" apart from "summarised, with nothing to say".
+    session" apart from a failure. An answer with no notes in it is a failure:
+    nothing is written, so it never replaces good notes with empty ones.
     """
     data = get_session_data(session_id)
     if data is None:
@@ -360,9 +363,11 @@ def summarize_session(session_id: str, llm=None) -> dict | None:
     )
     result = _parse_summary(getattr(response, "content", ""))
 
-    write_summary(session_id, result)
-
     cards = _valid_cards(result.get("cards"), session_id, data.get("project", ""))
+    if not cards and not any(str(result.get(k) or "").strip() for k in _NOTES):
+        raise RuntimeError("the model's answer holds no notes; the stored notes stay as they were")
+
+    write_summary(session_id, result)
     if cards:
         write_knowledge(cards)
 

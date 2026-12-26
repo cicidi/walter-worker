@@ -45,6 +45,10 @@ class ConfigError(Exception):
     """Raised when mem0 configuration is invalid (missing keys, bad paths, etc.)."""
 
 
+class SearchModelMissing(ConfigError):
+    """The model that finds notes by meaning is not here yet; the step can be done later (search_model.py)."""
+
+
 class Mem0Error(Exception):
     """Raised when a mem0 operation fails after all retries."""
 
@@ -111,7 +115,13 @@ class Mem0Client:
 
         Raises:
             ConfigError: mem0 init fails.
+            SearchModelMissing: the embedding model is not downloaded yet. mem0 would fetch it here.
         """
+        from . import search_model
+
+        if embedder_model == search_model.NAME and search_model.missing():
+            raise SearchModelMissing("the model that finds notes by meaning is not on this machine yet. A session start "
+                                     "fetches it in the background (66 MB); by hand: ww memory fetch-model")
         _set_model_cache()
         from mem0 import Memory
 

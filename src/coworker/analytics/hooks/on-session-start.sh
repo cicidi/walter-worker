@@ -36,7 +36,8 @@
 # With a feature, it gives the latest handoff and the command that writes one, and tells the user when
 # the tracker_repo option was refused (coworker tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could, and redoes
-# the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry).
+# the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry). It also
+# has the model that finds notes by meaning downloaded when it is missing (coworker memory fetch-model).
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
@@ -90,6 +91,10 @@ if [[ -n "$CW" ]]; then
   if ls "$HOME"/.coworker/llm-queue/*.json >/dev/null 2>&1; then
     nohup "$CW" llm-queue retry </dev/null >> "$HOME/.coworker/logs/llm-queue.log" 2>&1 &
   fi
+  # The model that finds notes by meaning, 66 MB, once (memory-platform DSGN-A). It has a session of its
+  # own, so that closing this one does not break the download off.
+  "$HOME/.coworker/bin/python" -m coworker.detach -- sh -c '"$CW" memory fetch-model >> "$HOME/.coworker/logs/search-model.log" 2>&1' \
+    </dev/null >/dev/null 2>&1 &
 fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
