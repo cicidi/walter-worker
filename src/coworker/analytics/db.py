@@ -123,9 +123,7 @@ CREATE INDEX IF NOT EXISTS idx_knowledge_session ON knowledge(session_id);
 -- Links knowledge cards to the sessions they were derived from. Read by the
 -- feature artifact scan (cli.py) and the dashboard's knowledge-sessions
 -- endpoint, but declared nowhere - so a fresh database lacked the table and
--- those reads failed with "no such table". Nothing in this codebase writes it;
--- it is populated out of band, so on a fresh install the reads now correctly
--- come back empty instead of erroring.
+-- those reads failed with "no such table". Written with each card (knowledge.py).
 CREATE TABLE IF NOT EXISTS knowledge_sessions (
     knowledge_id INTEGER NOT NULL REFERENCES knowledge(id),
     session_id   TEXT NOT NULL REFERENCES sessions(id),
