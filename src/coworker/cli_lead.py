@@ -9,6 +9,8 @@ from pathlib import Path
 
 import click
 
+from .inbox import inbox_cmd
+
 
 def _catalog() -> list[dict]:
     from .config import load_project_catalog
@@ -130,6 +132,8 @@ def register_lead(main_group: click.Group) -> None:
             return
         os.chdir(root)
         os.execvp(argv[0], argv)
+
+    lead_group.add_command(inbox_cmd)
 
     @lead_group.command("greet", hidden=True)
     @click.argument("folder")

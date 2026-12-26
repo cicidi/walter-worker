@@ -22,10 +22,8 @@ import select
 import shlex
 import shutil
 import sys
-import termios
 import threading
 import time
-import tty
 import unicodedata
 from pathlib import Path
 
@@ -497,6 +495,9 @@ def _work(jobs: queue.Queue, results: queue.Queue, wake: int, project: str, cata
 
 def run(project: str, catalog: list[dict]) -> None:
     """The window in this terminal, until the owner closes it."""
+    import termios  # here, because the whole CLI loads this file, and Windows has neither
+    import tty
+
     fd, out = sys.stdin.fileno(), sys.stdout
     window = Window(project, *os.get_terminal_size(out.fileno()))
     jobs, results, (woken, wake) = queue.Queue(), queue.Queue(), os.pipe()
@@ -606,7 +607,3 @@ def inbox_cmd(folder, everything, count, lines):
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise click.ClickException("The window needs a terminal. --count prints the number of waiting sessions.")
     run(project, catalog)
-
-
-if __name__ == "__main__":
-    inbox_cmd()

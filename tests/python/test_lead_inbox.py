@@ -18,6 +18,7 @@ from click.testing import CliRunner
 from rich.cells import cell_len
 
 from coworker import cli_lead, inbox
+from coworker.cli import main
 from coworker.dashboard import answers, live
 
 SCREENS = Path(__file__).parent / "fixtures" / "live_answers"
@@ -531,7 +532,7 @@ def test_enter_goes_to_the_sessions_pane(machine, monkeypatch):
 
 
 def run(*args) -> tuple[str, str]:
-    done = CliRunner().invoke(inbox.inbox_cmd, list(args), catch_exceptions=False)
+    done = CliRunner().invoke(main, ["lead", "inbox", *args], catch_exceptions=False)
     assert done.exit_code == 0, done.output
     return done.stdout, done.stderr
 
@@ -558,7 +559,7 @@ def test_tmux_prints_two_lines_that_pass_the_panes_folder_and_changes_no_file(ma
 
 
 def test_the_window_needs_a_terminal(machine):
-    done = CliRunner().invoke(inbox.inbox_cmd, ["--folder", str(machine.root)])
+    done = CliRunner().invoke(main, ["lead", "inbox", "--folder", str(machine.root)])
     assert done.exit_code == 1 and "terminal" in done.output
 
 
@@ -610,7 +611,7 @@ def test_the_program_draws_takes_a_key_and_gives_the_terminal_back(tmp_path, mon
         return shown
     try:
         tmux("-f", "/dev/null", "new-session", "-d", "-s", "t", "-x", "40", "-y", "12",
-             f"sh -c '{sys.executable} -m coworker.inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
+             f"sh -c '{sys.executable} -c \"from coworker.cli import main; main()\" lead inbox --all; stty -a | grep -o \" echo \"; echo left; sleep 60'")
         assert "No session waits for you." in until("No session")
         tmux("send-keys", "-t", "t", "q")
         assert "echo" in (shown := until("left")) and "left" in shown and "No session" not in shown
