@@ -21,8 +21,8 @@ This is a part of the [test plan](install-and-uninstall-test-plan.md). Cases go 
 | **TST-BB** | PRD-AQ, PRD-AR | The block goes to the top of an existing file, into a new one, into the target of a link, and into `~/.config/tmux/tmux.conf` when only that is there; the text of the user stays byte for byte; a second run changes nothing; `coworker restore setup` brings the old file back; the saves are for the user only; a running server keeps the user's own values | `tests/python/test_tmux_block.py` | pass 2026-12-26 |
 | **TST-BC** | PRD-AP | The lines the shipped file replaces are found in the owner's file of 2026-12-26 (a copy without paths of a person is the fixture), its `status-right` and `@continuum-restore on` among them, and only on a yes are they taken out; lines of the user's own stay | the same file | pass 2026-12-26 |
 | **TST-BD** | PRD-AT | `--remove` gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes | the same file | pass 2026-12-26 |
-| **TST-BE** | PRD-AU | The check fails without a plugin, without the block and without the call in `status-right`; it is skipped where setup never ran | `tests/python/test_cli_check.py` | not run |
-| **TST-BF** | PRD-AN, PRD-AT | A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there | `tests/hooks/on-session-start.bats`, `tests/python/test_purge.py` | not run |
+| **TST-BE** | PRD-AU | The check fails without a plugin, without the block and without the call in `status-right`; it is skipped where setup never ran | `tests/python/test_cli_check.py` | pass 2026-12-26 |
+| **TST-BF** | PRD-AN, PRD-AT | A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there | `tests/hooks/on-session-start.bats`, `tests/python/test_purge.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 

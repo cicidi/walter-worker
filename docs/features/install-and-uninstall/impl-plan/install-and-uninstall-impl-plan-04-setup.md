@@ -51,7 +51,7 @@ Verify: TST-BB, TST-BC and TST-BD pass.
 
 ## IMPL-AD — Check, session start, purge
 
-Status: todo
+Status: done 2026-12-26
 
 The check `tmux` in `cli_check.py`, the line at session start, the renewal of the two files after an update, and the stop in `purge.py` (DSGN-U, DSGN-T).
 
