@@ -96,7 +96,7 @@ continuum's own restore is off. The first line of the shipped file runs `restore
 2. It does nothing when the server is more than ten seconds old, or when it has run before in this server. The mark is the option `@restored-on-start`.
 3. It sets the mark, remembers which save is the last one, and holds the automatic save for one interval, so that no save of the empty server can take its place.
 4. Two seconds later, when the whole file is read and the plugins are loaded, it goes on in the background. When `@resurrect-dir` now names another folder than before, it looks for the last save there.
-5. tmux-resurrect looks a session up by the beginning of its name (`restore.sh:90` at `cff343c`), so it would not restore `walter-worker` when `walter-worker-ui` is already open. The script therefore makes such a session itself: one whose exact name is missing and for which tmux finds another open session. It gets one placeholder window, with a number the save does not use for it, so that tmux-resurrect makes all windows of the save and starts their programs. Other sessions are left to tmux-resurrect, because it does not start the program of a pane that is already there, and keeps an empty session `0` when it finds more than that one. Two names of the same save need no such care: tmux lists sessions by name, so the shorter one is saved and restored first.
+5. tmux-resurrect looks a session up by the beginning of its name (`restore.sh:90` at `cff343c`), so it would not restore `walter-worker` when `walter-worker-ui` is already open. The script therefore makes such a session itself: one whose exact name is missing and for which tmux finds another open session. It gets one placeholder window, with a number the save does not use for it, so that tmux-resurrect makes all windows of the save and starts their programs. Other sessions are left to tmux-resurrect, because it does not start the program of a pane that is already there, and keeps an empty session `0` when it finds more than that one. When more than one pane is open at that moment, the names in the save count as open sessions too, because a terminal that opens its tabs can open one of them a moment later, and tmux-resurrect would then make windows of `walter-worker` inside `walter-worker-ui`. With a single pane open they do not count, so that the empty session `0` is replaced; two names of the same save are no danger there, because tmux lists sessions by name, so the shorter one is saved and restored first.
 6. It lets tmux-resurrect restore that save, selects the window that was active, and closes the placeholder, but never the only window of a session.
 7. When a session of the save is still missing by its exact name, because a terminal opened another one meanwhile, it does steps 5 and 6 once more.
 
@@ -164,6 +164,8 @@ walter-worker-swarm prints two lines for tmux, the key of its window and the cou
 
 ## Drawbacks
 
+Two rare cases remain after a restore. When exactly one pane is open at the check and a terminal opens a session with a longer name right after it, some windows can stand in that session as well. And a session that the user closes within the seconds of the restore comes back once.
+
 The notes tie walter-worker to the way tmux-resurrect names its saves. The version of the plugin is therefore fixed.
 
 ## Risks and Mitigations
@@ -195,3 +197,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.2 | 2026-12-26 | After the spec review: only the server `default` saves; exact names; sessions are created before the restore; notes outlive a save; another folder, a slow shell and a second restore; file modes |
 | 0.3 | 2026-12-26 | DSGN-F: when a noted session goes, and what is written when Claude Code cannot be asked |
 | 0.4 | 2026-12-26 | DSGN-E: only sessions that tmux would mistake are made first, with a placeholder window; a second pass |
+| 0.5 | 2026-12-26 | DSGN-E: when the names in the save count too; the two cases that remain |
