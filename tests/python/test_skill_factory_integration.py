@@ -1,17 +1,14 @@
 from __future__ import annotations
-import os
 from pathlib import Path
 
 import pytest
 import yaml
 
+from super_lab import super_lab_dir
+
 
 ROOT = Path(__file__).parent.parent.parent
-# Mirrors setup/install.sh's THE_SUPER_LAB_DIR override, so this can point at a
-# different checkout — and so the absence path below is reachable and testable.
-THE_SUPER_LAB_SRC = Path(
-    os.environ.get("THE_SUPER_LAB_DIR", str(Path.home() / "project" / "the-super-lab"))
-)
+THE_SUPER_LAB_SRC = super_lab_dir()
 PROJECT_SKILLS_DIR = ROOT / "skills"
 #: the-super-lab keeps its presentation standards here (its decisions ARD-AJ,
 #: ARD-BX). setup/install.sh installs only folders that have a SKILL.md.
@@ -209,3 +206,16 @@ class TestClaudeMdReferences:
                     ".self-healing/traces exists but is not a directory"
                 )
             # If it doesn't exist, that's OK — it's created on first self-heal
+
+
+def test_the_checkout_is_found_in_both_layouts(tmp_path, monkeypatch):
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.delenv("THE_SUPER_LAB_DIR", raising=False)
+    usual, beside = tmp_path / "project/the-super-lab", tmp_path / "project/the-super-lab-worktrees/the-super-lab"
+    assert super_lab_dir() == usual
+    beside.mkdir(parents=True)
+    assert super_lab_dir() == beside
+    usual.mkdir()
+    assert super_lab_dir() == usual
+    monkeypatch.setenv("THE_SUPER_LAB_DIR", str(tmp_path / "named"))
+    assert super_lab_dir() == tmp_path / "named"

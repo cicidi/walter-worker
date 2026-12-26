@@ -7,6 +7,7 @@ they're covered by manual review when commands are added/removed.
 import re
 from pathlib import Path
 
+import click
 from click.testing import CliRunner
 
 from coworker.cli import main
@@ -101,20 +102,23 @@ def test_all_skill_code_refs_resolve_in_cli():
         refs.extend(_skill_code_commands(skill))
     assert refs, "No coworker command references found in skill code blocks"
 
-    known = _cli_commands()
-    known |= {"state-update", "initiative"}  # deprecated alias, removed after 0.2.0
-    removed = {"import-mcp"}
+    missing = [f"  {cmd!r}  (from {src})" for cmd, src in refs if not _exists(cmd)]
+    assert not missing, "Phantom coworker subcommands in skill code blocks:\n" + "\n".join(missing)
 
-    missing = []
-    for cmd_str, src in refs:
-        if cmd_str in removed:
-            continue
-        if cmd_str in known or cmd_str.split()[0] in known:
-            continue
-        missing.append(f"  {cmd_str!r}  (from {src})")
 
-    assert not missing, (
-        "Phantom coworker subcommands in skill code blocks:\n"
-        + "\n".join(missing)
-        + f"\n\nKnown ({len(known)}): {sorted(known)}"
-    )
+def _exists(words: str) -> bool:
+    """Whether the words after `coworker` lead to a command; what follows the command are its arguments."""
+    at = main
+    for word in words.split():
+        if not isinstance(at, click.Group):
+            return True
+        at = at.commands.get(word)
+        if at is None:
+            return False
+    return True
+
+
+def test_a_subcommand_that_does_not_exist_is_found(tmp_path):
+    skill = tmp_path / "SKILL.md"
+    skill.write_text("```bash\ncoworker analytics dashbord\ncoworker project show shop\ncoworker nothing\n```\n")
+    assert [cmd for cmd, _ in _skill_code_commands(skill) if not _exists(cmd)] == ["analytics dashbord", "nothing"]

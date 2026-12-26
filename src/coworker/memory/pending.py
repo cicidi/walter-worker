@@ -109,7 +109,7 @@ def _promote_to_active(data: dict) -> None:
     usage = {
         "provenance": "agent",
         "total_calls": data.get("tool_call_count", 0),
-        "state": "pending",  # requires user approval to become active
+        "state": "active",
         "created_at": data.get("staged_at", ""),
         "promoted_at": data.get("approved_at", ""),
         "source_session": data.get("source_session", ""),
@@ -214,11 +214,13 @@ def list_pending() -> list[dict]:
 
 
 def approve(skill_id: str) -> bool:
-    """Approve a pending skill — promote to active skills directory."""
+    """Approve a pending skill — promote to active skills directory. One that was rejected stays so."""
     path = _record(skill_id)
     if not path:
         return False
     data = json.loads(path.read_text())
+    if data.get("status") == "rejected":
+        return False
     data["status"] = "approved"
     data["approved_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     path.write_text(json.dumps(data, indent=2))
@@ -243,6 +245,13 @@ def failures(skill_id: str) -> list[str]:
     """Why the safety check refused a skill; empty when it did not."""
     path = _record(skill_id)
     return json.loads(path.read_text()).get("sandbox_failures", []) if path else []
+
+
+def refusal(skill_id: str) -> str:
+    """Why approve() refused a skill, in a sentence; empty when no proposal has this id."""
+    if why := failures(skill_id):
+        return f"It failed the safety check and is rejected: {'; '.join(why)}"
+    return f"It was rejected before. To make it by hand: coworker skill new {skill_id}" if _record(skill_id) else ""
 
 
 def reject(skill_id: str) -> bool:

@@ -62,6 +62,8 @@ def merged_config() -> CoworkerConfig:
 
     # merge: project MCP + skills append to global, project permissions override
     merged = base.model_copy(deep=True)
+    for skill in merged.skills:
+        skill.base = GLOBAL_CONFIG.parent
 
     # add project MCP servers (deduplicate by name)
     existing_names = {s.name for s in merged.mcp}
@@ -76,7 +78,7 @@ def merged_config() -> CoworkerConfig:
     existing_skills = {s.name for s in merged.skills}
     for skill in project.skills:
         if skill.name not in existing_skills:
-            merged.skills.append(skill)
+            merged.skills.append(skill.model_copy(update={"base": find_project_config().parents[1]}))
 
     # project permissions override global
     if project.permissions.allow:

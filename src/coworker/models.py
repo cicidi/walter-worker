@@ -1,4 +1,5 @@
 from __future__ import annotations
+from pathlib import Path
 from typing import Any
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
@@ -16,6 +17,8 @@ class Skill(BaseModel):
     path: str
     description: str = ""
     enabled: bool = True
+    # The folder a relative path starts at: that of the file which names the skill (config.merged_config).
+    base: Path | None = Field(default=None, exclude=True)
 
 
 class Permissions(BaseModel):
