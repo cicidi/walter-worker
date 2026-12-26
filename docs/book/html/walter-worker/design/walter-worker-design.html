@@ -187,11 +187,31 @@
 </tr>
 <tr>
 <td>Hook</td>
-<td>A command Claude Code runs on an event, registered in <code>~/.claude/settings.json</code></td>
+<td>A command Claude Code runs on an event, registered in <code>~/.claude/settings.json</code> or shipped in a plugin&#x27;s <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a></td>
 </tr>
 <tr>
 <td>MCP</td>
 <td>Model Context Protocol, the way AI tools connect to external tool servers</td>
+</tr>
+<tr>
+<td>Harness</td>
+<td>The <code>coworker</code> tool together with the hooks that call it</td>
+</tr>
+<tr>
+<td>Plugin</td>
+<td>A package Claude Code installs, updates and removes by itself: skills, hooks and files</td>
+</tr>
+<tr>
+<td>Marketplace</td>
+<td>A catalog file, <code>.claude-plugin/marketplace.json</code>, that lists the plugins a repository offers</td>
+</tr>
+<tr>
+<td>uv</td>
+<td>A Python package and tool installer; it can also download the Python version a tool needs</td>
+</tr>
+<tr>
+<td>LaunchAgent</td>
+<td>A macOS per-user background service, the counterpart of a systemd user unit on Linux</td>
 </tr>
 <tr>
 <td>Feature</td>

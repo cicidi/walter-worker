@@ -31,7 +31,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
-from ..analytics import status_line
+from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
 from . import answers, queries_v2, spec_progress
@@ -43,6 +43,7 @@ WATCHED_S = 10  # the list was asked this recently: a session that left it close
 NEW_S = 5  # a record with an event this recent is believed: the list may not hold a new session yet
 
 PROMPT_CHARS = 200  # of the user's last prompt
+FRONT_CHARS = 2000  # of a document, read from its start to find the `state` line of the block at its top
 TAIL_BYTES = 512 * 1024  # of a transcript, read from its end to find its last reply's size; more when it is not there
 # Tokens a model's context holds. Measured: the percentage Claude Code's status line shows is of this.
 WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
@@ -318,12 +319,44 @@ def _worked(sid: str) -> tuple[str, str] | None:
         return None  # nothing changed yet, or the line is being written
 
 
+def _state(path: Path) -> str | None:
+    """What the `state` line in the block at the top of a document says: draft, final. None when it has none."""
+    try:
+        with path.open(encoding="utf-8", errors="replace") as file:
+            lines = file.read(FRONT_CHARS).splitlines()
+    except OSError:
+        return None
+    if not lines or lines[0].strip() != "---":
+        return None
+    for line in lines[1:]:
+        if line.strip() == "---":
+            break
+        key, _, value = line.partition(":")
+        if key.strip() == "state":
+            return value.strip().strip("\"'") or None
+    return None
+
+
+def document_states(spec: Path) -> dict[str, str | None]:
+    """The state of each document a feature's folder holds, by its type (walter-worker-swarm DSGN-L).
+
+    A type with no document has no entry; a document with no `state` line has None. The document
+    of a type is the file named after the feature, or the first one where no file has that name.
+    """
+    found = {}
+    for kind in spec_progress.SOFTWARE:
+        files = sorted((spec / kind).glob("*.md"), key=lambda path: (path.name != f"{spec.name}-{kind}.md", path.name))
+        if files:
+            found[kind] = _state(files[0])
+    return found
+
+
 def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = None) -> dict:
-    """The feature a session works on, with the addresses of its pages, and the length of its rule files."""
+    """The feature a session works on, with the addresses of its pages, the state of its documents, and the length of its rule files."""
     try:
         spec, rules, checkout = spec_progress.of_session(edited, cwd, worked)
     except OSError:
-        return {"spec": None, "rules": {}}  # a document was removed while it was being read
+        return {"spec": None, "rules": {}, "documents": None}  # a document was removed while it was being read
     name = _checkout_name(checkout) if checkout else ""
     # A tile leads to the file on the disk, and the feature's name to its built pages, when there are any.
     local = f"/local/{quote(name)}/" if name else None
@@ -333,7 +366,60 @@ def _work(edited: str | None, cwd: str | None, worked: tuple[str, str] | None = 
         built = next((d["page"] for d in spec["documents"] if d["page"]), None)
         spec = {**spec, "documents": documents,
                 "url": f"/checkouts/{quote(name)}/{quote(built)}" if name and built else documents[0]["url"]}
-    return {"spec": spec, "rules": {**rules, "folder": str(checkout) if checkout else None, "url": local}}
+    return {"spec": spec, "rules": {**rules, "folder": str(checkout) if checkout else None, "url": local},
+            "documents": document_states(Path(spec["path"])) if spec and spec.get("path") else None}
+
+
+def _tasks(team: str) -> dict[str, str]:
+    """The task each member of a team works on now, by the member's name there.
+
+    Claude Code keeps a team's tasks as ~/.claude/tasks/<team>/<N>.json. A member's task is the
+    one it owns that is in progress, the lowest number first. A file that cannot be read, or
+    holds something else, is passed over.
+    """
+    doing: dict[str, str] = {}
+    if Path(team).name != team:
+        return doing  # a name with a folder in it is no team's
+    folder = Path.home() / ".claude" / "tasks" / team
+    for path in sorted(folder.glob("*.json"), key=lambda path: (len(path.name), path.name)):
+        try:
+            task = json.loads(path.read_text(encoding="utf-8"))
+            owner = task.get("owner") or task["metadata"]["owner"]
+            if task["status"] == "in_progress" and isinstance(owner, str) and isinstance(task["subject"], str):
+                doing.setdefault(owner, task["subject"])
+        except (OSError, ValueError, LookupError, TypeError, AttributeError):
+            continue
+    return doing
+
+
+def _teams(sids: list[str]) -> dict[str, dict]:
+    """Each session's team, its name there, its lead's session and its task, and whether it leads a team (walter-worker-swarm DSGN-L).
+
+    The database has the first three for a teammate. A session leads a team when the team its id names
+    has a member there. A lead whose row is not stored yet is looked for among the sessions given.
+    """
+    if not sids:
+        return {}
+    marks = ",".join("?" * len(sids))
+    conn = queries_v2.get_db()
+    try:
+        stored = {row[0]: tuple(row)[1:] for row in conn.execute(
+            f"SELECT id, team, agent_name, lead_session FROM sessions WHERE id IN ({marks})", sids)}
+        led = {row[0] for row in conn.execute(
+            f"SELECT DISTINCT team FROM sessions WHERE team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
+    finally:
+        conn.close()
+    found, doing = {}, {}
+    for sid in sids:
+        team, name, lead = stored.get(sid, (None, None, None))
+        prefix = roster.lead_prefix(team)
+        if prefix and not lead:
+            lead = next((other for other in sids if other != sid and other.startswith(prefix)), None)
+        if team and name and team not in doing:
+            doing[team] = _tasks(team)
+        found[sid] = {"team": team, "agent_name": name, "lead": roster.PREFIX + sid[:8] in led, "lead_session": lead,
+                      "task": doing[team].get(name) if team and name else None}
+    return found
 
 
 def live_sessions(now: float | None = None) -> dict:
@@ -372,6 +458,7 @@ def live_sessions(now: float | None = None) -> dict:
     totals = queries_v2.session_totals(list(records))
     # The record has the spec written to since the hooks that keep it were installed; the database, the one before.
     edited = queries_v2.edited_specs([sid for sid, r in records.items() if not r.get("spec")])
+    teams = _teams(list(records))
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -413,6 +500,7 @@ def live_sessions(now: float | None = None) -> dict:
         if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
+        cwd = record.get("cwd") or entry.get("cwd") or None
         sessions.append({
             "id": sid,
             "state": state,
@@ -439,12 +527,15 @@ def live_sessions(now: float | None = None) -> dict:
             "background": background,  # the turn has ended, and a program it started still runs
             "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
             # The folder it runs in, and the branch there: what the status line shows.
-            "cwd": record.get("cwd") or entry.get("cwd") or None,
-            "branch": _branch(record.get("cwd") or entry.get("cwd")),
+            "cwd": cwd,
+            "branch": _branch(cwd),
+            # The top of the repository that folder is in: the page groups a project's sessions by it.
+            "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
+            **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
             "active_min": active,
-            **_work(record.get("spec") or edited.get(sid), record.get("cwd") or entry.get("cwd"), _worked(sid)),
+            **_work(record.get("spec") or edited.get(sid), cwd, _worked(sid)),
         })
     ran = by_script([{"id": s["id"], "cwd": records[s["id"]].get("cwd"), "prompts": s["prompts"]} for s in sessions])
     for session in sessions:
