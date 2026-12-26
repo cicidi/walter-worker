@@ -222,6 +222,25 @@ def test_opencode_config_changes_only_by_our_entry(env):
     assert json.loads(e.oc_config.read_text()) == original
 
 
+def test_opencode_config_is_copied_first_and_replaced_in_one_step(env):
+    """QUES-O: as `coworker sync` does. Through a link, and with the file's own permission bits."""
+    e = env
+    real = e.home / "dotfiles" / "opencode.json"
+    write(real, '{"theme": "x"}')
+    real.chmod(0o640)
+    e.oc_config.parent.mkdir(parents=True)
+    e.oc_config.symlink_to(real)
+    inode = real.stat().st_ino
+    r = run(e, "install", "--tracker-repo", "", "--cloud-llm", "off")
+    assert r.returncode == 0, r.stdout + r.stderr
+    copies = [p.read_text() for p in (e.cw / "backups").rglob("opencode.json")]
+    assert copies == ['{"theme": "x"}']
+    assert e.oc_config.is_symlink() and real.stat().st_ino != inode
+    assert real.stat().st_mode & 0o777 == 0o640
+    assert json.loads(real.read_text())["plugin"] == [e.plugin]
+    assert [p.name for p in real.parent.iterdir()] == ["opencode.json"]
+
+
 def test_personal_skills_only_on_request_and_kept_by_update(env):
     e = env
     (e.home / ".cursor").mkdir()

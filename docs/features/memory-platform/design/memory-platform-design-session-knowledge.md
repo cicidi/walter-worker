@@ -42,26 +42,27 @@ This implements PRD-N and the batch half of PRD-S. `coworker knowledge analyze [
 
 | `--since` value | Sessions selected |
 |---|---|
-| not given, or `yesterday` | Created on or after yesterday's date, so today's sessions are included |
-| `today` | Created on or after today's date |
-| `N days ago` | Created on or after the date N days back |
-| An ISO date such as `2026-07-01`, with or without a time | Created on or after that date; the time of day is ignored |
-| `all`, or the flag `--all` | Every session; `--all` wins when both are given |
+| not given, or `yesterday` | Created yesterday, and only then |
+| `today` | Created today |
+| `N days ago` | Created since the start of the day N days back |
+| An ISO date such as `2026-07-01` | Created since the start of that day |
+| An ISO date with a time, such as `2026-07-01T14:00:00` | Created since that moment |
+| `all`, or the flag `--all` without `--since` | Every session |
 | Anything else | None: the command names the value and the accepted forms, and exits 1 |
 
-The bound is a date from the machine's local clock, compared as text with creation times that the importers store in UTC (`utc_iso` in `src/coworker/analytics/normalize.py`). In a time zone ahead of UTC, `--since today` misses a session from the first hours of the local day (tried with a clock eight hours ahead; QUES-Y).
+A day is a day of the machine's own clock. The command turns its start into UTC, the form in which the importers store creation times (`utc_iso` in `src/coworker/analytics/normalize.py`), and compares the two.
 
 An empty window prints `No sessions found since <value>.` and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints `summarized <done>/<found> sessions (<n> cards)`, and one `skipped <id>: <reason>` line for each failure on the error stream. It exits 1 only when no session was summarized.
 
-The command does not check whether a session has notes already. Each run sends every session in the window again (QUES-Z).
+A session that has notes already is skipped, and the command prints how many there were. `--all` asks for these too: alone it takes every session on record, and with `--since` every session of that window. A row that holds only the outcome summary has no notes.
 
 ### DSGN-N — What is stored
 
-This implements PRD-O and PRD-P, except for QUES-T, QUES-U and QUES-V. Everything goes into the analytics database; the prompt and the model's raw answer are not kept.
+This implements PRD-O and PRD-P. Everything goes into the analytics database; the prompt and the model's raw answer are not kept.
 
 **The notes.** The table `session_summaries` has one row per session, which the notes share with the outcome summary. The commands write only their own columns: `context_to_remember`, `efficiency_tip`, `memory_keywords` and `efficiency_score` from the answer, `last_guide_attempt`, which the prompt never asks for, and `generated_at`. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. The values are not checked: a list where text is expected makes the write fail, and the session is reported as failed (tried).
 
-Nine more columns are written by no command: `sop_workflows`, `effective_operations`, `pitfalls_and_fixes`, `wasted_actions`, `bottlenecks`, `think_action_ratio`, `edit_redundancy`, `loop_count` and `user_wait_minutes`. The first five are fields that PRD-O asks for, so three of its eight fields are met (QUES-T).
+Nine more columns are written by no command: `sop_workflows`, `effective_operations`, `pitfalls_and_fixes`, `wasted_actions`, `bottlenecks`, `think_action_ratio`, `edit_redundancy`, `loop_count` and `user_wait_minutes`. The first five are fields that PRD-O asked for until 2026-12-26. The columns stay, because old rows may hold something in them. `efficiency_score` is a number that the model picks; it has no fixed scale (QUES-T).
 
 **The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. The prompt does not ask for cards (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
 
@@ -69,9 +70,9 @@ Nine more columns are written by no command: `sop_workflows`, `effective_operati
 2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
 3. Otherwise the model is asked whether the two are the same insight (DSGN-O). "Yes" makes it a duplicate, and any failure counts as "no".
 
-A candidate that is not a duplicate is stored in the table `knowledge`. The printed number of cards counts the candidates, including the duplicates that were skipped (QUES-AB). Nothing compares sessions with each other (QUES-U), and nothing writes the table `knowledge_sessions`, which should link a card to its sessions (QUES-V).
+A candidate that is not a duplicate is stored in the table `knowledge`, and one row in the table `knowledge_sessions` links it to its session. The printed number counts only the cards that were stored. A card comes from one session: nothing compares sessions with each other (QUES-U). Cards stored before 2026-12-26 have no link row.
 
-**Who reads it.** `coworker status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`, so it finds none of those stored here. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
+**Who reads it.** `coworker status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
 
 This clause covers PRD-AA.
 
@@ -109,7 +110,7 @@ The options that were rejected are in the [decision history](../decision-history
 |---|---|
 | A long session is sent without its instruction, and the notes that come back are of no use | Header and task always go whole (DSGN-O) |
 | An answer that cannot be read replaces good notes with empty ones | Such an answer writes nothing and is reported as a failure (DSGN-L) |
-| A batch sends sessions again that have notes already | Only the choice of the window limits it (QUES-Z) |
+| A batch sends sessions again that have notes already | They are skipped unless `--all` asks for them (DSGN-M) |
 | One bad session stops a long batch | Each failure is caught and listed (DSGN-M) |
 
 ## Reversibility
@@ -124,3 +125,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.2 | 2026-12-26 | The clauses name the new requirements PRD-AA |
 | 0.3 | 2026-12-26 | DSGN-O: the instruction goes whole, a bad answer changes nothing (PRD-AE) |
 | 0.4 | 2026-12-26 | DSGN-L and DSGN-O as built (IMPL-X). The tool calls do not always go whole: in 202 of the 753 sessions in the owner's database that day they alone are longer than the whole prompt may be, so they get at most half of the room when the conversation needs the rest |
+| 0.5 | 2026-12-26 | DSGN-M: real times, `yesterday` is that day only, sessions with notes are skipped unless `--all` is given. DSGN-N: cards are linked, and only stored cards are counted (IMPL-Y) |

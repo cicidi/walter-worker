@@ -13,7 +13,7 @@ This is a part of the [install and uninstall design](install-and-uninstall-desig
 
 Three pieces stand in the entry file and are not repeated here: DSGN-G has the services that run the check, the test run with its checkout and its tools, and the rule for a machine that slept.
 
-The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py` and `src/coworker/analytics/hooks/on-session-start.sh` at `07fe388`.
+The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py` and `src/coworker/analytics/hooks/on-session-start.sh` at `07fe388`, and corrected on 2026-12-26 with IMPL-AF.
 
 ## Design
 
@@ -21,20 +21,20 @@ The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py
 
 This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
 
-`coworker check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. A skipped check prints nothing and is absent from the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
+`coworker check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. The skipped checks are named together in one last line, `skipped: <names>`, and in the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
 
 `coworker check --tests` does the test run in place of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
 
 | File in `~/.coworker/status/` | Written by | Fields besides `ts`, `time`, `awake` and `ok` |
 |---|---|---|
-| `harness-check.json` | `coworker check` | `checks`: for each check that ran, its `name`, `ok` and `detail` |
+| `harness-check.json` | `coworker check` | `checks`: for each check that ran, its `name`, `ok` and `detail`; `skipped`: the names of the checks that do not apply here |
 | `harness-tests.json` | `coworker check --tests` | `repo` and `commit`; `ruff_ok`; the counts `passed`, `failed`, `skipped` and `error`, each only when pytest names it; `detail`, one sentence |
 
-`ts` is the time of the run in seconds since 1970, `time` the same as local text, `awake` the machine's time awake (DSGN-G), and `ok` the verdict. A result is written to a temporary file in the same folder and then renamed over the old one, so a reader sees the old result or the new one. Neither form touches the other's file (ARD-AD).
+`ts` is the time of the run in seconds since 1970, `time` the same as local text, `awake` the machine's time awake (DSGN-G), and `ok` the verdict. In `harness-check.json`, `ok` is `null` when every check was skipped: nothing was looked at, so nothing passed. A result is written to a temporary file in the same folder and then renamed over the old one, so a reader sees the old result or the new one. Neither form touches the other's file (ARD-AD).
 
-In the test run, `ok` is true only when both ruff and pytest exit with status 0. Each of the two may take 600 seconds. The counts come from pytest's summary line, and no other part of the output is kept (ARD-AF).
+In the test run, `ok` is true only when both ruff and pytest exit with status 0. Each of the two may take 600 seconds. The counts come from pytest's summary line, and no other part of the output is kept (ARD-AF). When a tool did not do its work, `detail` says which one and what happened: it timed out, it could not be started, or it ended with an exit status that means neither success nor findings. When `git` cannot name the commit, `commit` is `unknown`; that alone does not fail the run (QUES-K).
 
-A check handles the errors it expects, such as a file that does not parse. Any other error ends the command with a Python error, and no result is written (QUES-L).
+A check handles the errors it expects, such as a file that does not parse. Any other error is a failure of that check, and the other checks still run (QUES-L). Its detail is `the check itself broke:`, the kind of error, and the file when the error names one. The text of the error is left out, because it can quote what was read.
 
 The command never calls `systemctl`, and it starts ruff and pytest as modules of a Python, not by their names, because a scheduler's environment may lack both the session services and the user's search path (ARD-AA). The test run finds `uv` only through the search path. The services therefore carry the `PATH` of the shell that installed them (DSGN-G).
 
@@ -47,7 +47,7 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 | `dashboard` | the dashboard replies | no dashboard service file is installed |
 | `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
-| `claude state` | `~/.claude.json` holds a key besides `mcpServers` | the file does not exist |
+| `claude state` | `.claude.json` holds a key besides `mcpServers` | the file does not exist |
 | `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `coworker setup` never ran |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. Any HTTP reply passes, also 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
@@ -56,9 +56,9 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 
 **Session data.** The check looks for finished replies that are newer than the newest message in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.coworker/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
 
-**Claude state.** `~/.claude.json` is where Claude Code keeps its own state. An earlier `coworker sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
+**Claude state.** `~/.claude.json` is where Claude Code keeps its own state. With `CLAUDE_CONFIG_DIR` set the file is inside that folder. An earlier `coworker sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
 
-The checks look under `~/.claude` also when `CLAUDE_CONFIG_DIR` names another folder; only the plugin is looked up there (QUES-N).
+**Which folder.** `~/.claude` above stands for Claude Code's folder. When `CLAUDE_CONFIG_DIR` names another one, every check looks there and nowhere else. One function, `claude_dir` in `src/coworker/migrate.py`, names the folder for all of them (QUES-N). The services get the variable of the shell that installed them (DSGN-G), because a scheduler does not know it.
 
 ### DSGN-P What a session start shows
 
@@ -69,18 +69,15 @@ The hook's reply has two parts: `systemMessage`, which is meant for the user, an
 | State of the results | `systemMessage` | `additionalContext`, only in a catalog project |
 |---|---|---|
 | No file, or only old results of a machine that was off or asleep | nothing | nothing |
-| At least one recent result, no failure, none stopped | `Harness check <time>: all passed.` | nothing |
-| A recent result with a failure | `Harness check <time> failed: <names>.` | the same, and: `This concerns the walter-worker installation on this machine, not this project. Tell the user in one line. Do not investigate or fix it unless the user asks.` |
-| A result that counts as stopped | nothing about it | `The scheduled harness check has not run since <time>. Tell the user in one line that it may have stopped.` |
-| A file that cannot be read or lacks a field | nothing | `The harness check result in <folder> could not be read. Tell the user in one line.` |
+| At least one recent result, no failure, none stopped, every file readable | `Harness check <time>: all passed.` | nothing |
+| The same, but the only recent result is one in which every quick check was skipped | `Harness check <time>: nothing was checked.` | nothing |
+| A recent result with a failure | `Harness check <time> failed: <names>.` For each failed result one such sentence, with its own time | the same, and: `This concerns the walter-worker installation on this machine, not this project. Tell the user in one line. Do not investigate or fix it unless the user asks.` |
+| A result that counts as stopped | `The scheduled harness check has not run since <time>. It may have stopped.` For the test run: `harness test run` | the same, and: `Tell the user in one line.` |
+| A file that cannot be read or lacks a field | `The harness check result <file> could not be read.` | the same, and: `Tell the user in one line.` |
 
-The names are those of the failed quick checks, then `tests` when the test run failed. A failure and a stopped check can be told together.
+The names are those of the failed quick checks; for the test run the name is `tests`. Each file is read on its own, so failures, stopped checks and unreadable files are told together, and one never hides another (QUES-I, QUES-J). The time in `all passed` is that of the first recent result.
 
-Three things fall short of the requirements:
-
-- Outside a catalog project the model is told nothing (DSGN-L). The user then hears about a failure, but not about a stopped check or an unreadable result (QUES-M).
-- The time is that of the first recent result, so a failed test run carries the time of the quick checks (QUES-I).
-- One unreadable file hides a failure in the other (QUES-J).
+Outside a catalog project the model is told nothing (DSGN-L). The user gets every sentence in the `systemMessage` column there too (QUES-M). No result, whatever it holds, can fail the start of a session.
 
 The sentences stand before the notes picked for the feature, so that a failure is not read as part of a note.
 
@@ -93,7 +90,7 @@ This implements PRD-AM. `coworker service install` creates it (DSGN-G, ARD-S, AR
 | 子问题 | 归属 | 依据 |
 |---|---|---|
 | Whether Claude Code displays `systemMessage` at session start | AI 查 | QUES-G |
-| Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M |
+| Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M: yes, decided 2026-12-26 |
 | Whether opencode and Cursor installations are checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
 
 ## Further Notes
@@ -111,3 +108,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | 0.1 | 2026-12-25 | First version: DSGN-N to DSGN-R, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
 | 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.3 | 2026-12-26 | DSGN-N, DSGN-O: the fifth quick check, `tmux` |
+| 0.4 | 2026-12-26 | DSGN-N to DSGN-P as IMPL-AF built them: skipped checks are named, a check that breaks is a failed check, each result is told with its own time and in every folder, `CLAUDE_CONFIG_DIR` is followed |

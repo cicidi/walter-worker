@@ -67,15 +67,15 @@
 </tr>
 <tr>
 <td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
-<td><code>knowledge analyze</code> summarizes every recorded session in a window given as <code>--since</code> or <code>--all</code>. One session that fails does not stop the others. The command reports how many of the sessions it found were summarized, and names each one it skipped.</td>
+<td><code>knowledge analyze</code> summarizes the recorded sessions in a window given as <code>--since</code>; the days are those of the machine&#x27;s own clock. It leaves out sessions that have notes already, unless <code>--all</code> asks for them. One session that fails does not stop the others. The command reports how many of the sessions it found were summarized, and names each one it skipped.</td>
 </tr>
 <tr>
 <td><strong id="PRD-O"><a id="prd-o"></a><a class="id-ref" href="#PRD-O">PRD-O</a></strong></td>
-<td>Results are stored only in the local analytics database. A session has at most one set of notes, and summarizing it again replaces them. The notes hold what the <code>knowledge</code> skill promises: reusable workflows, context to remember, effective operations, pitfalls and fixes, wasted actions, bottlenecks, an efficiency tip, and memory keywords.</td>
+<td>Results are stored only in the local analytics database. A session has at most one set of notes, and summarizing it again replaces them. The notes hold four fields: context to remember, an efficiency tip, memory keywords, and an efficiency score.</td>
 </tr>
 <tr>
 <td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
-<td>A knowledge card is stored with its type, title, summary, evidence, session and project, and not twice for the same session. Cards are made only for a pattern that recurs in two or more sessions, as the <code>knowledge</code> skill says.</td>
+<td>A knowledge card is stored with its type, title, summary, evidence, session and project, and not twice for the same session. A card comes from one session and is linked to it.</td>
 </tr>
 <tr>
 <td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
@@ -94,7 +94,7 @@
 <td>Writing the notes of a session again leaves the summary that the dashboard shows as it was.</td>
 </tr>
 </tbody></table></div>
-<p><a class="id-ref" href="#PRD-O">PRD-O</a> and <a class="id-ref" href="#PRD-P">PRD-P</a> take their lists from <a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a>, the text a user of the skill reads. <a class="id-ref" href="#PRD-R">PRD-R</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> of the <a href="../../walter-worker/prd/walter-worker-prd.html">parent PRD</a>, and <a class="id-ref" href="#PRD-Q">PRD-Q</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-H">PRD-H</a> there.</p>
+<p><a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a>, the text a user of the skill reads, promises the same as <a class="id-ref" href="#PRD-O">PRD-O</a> and <a class="id-ref" href="#PRD-P">PRD-P</a>. <a class="id-ref" href="#PRD-R">PRD-R</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-G">PRD-G</a> of the <a href="../../walter-worker/prd/walter-worker-prd.html">parent PRD</a>, and <a class="id-ref" href="#PRD-Q">PRD-Q</a> applies <a class="id-ref" href="memory-platform-prd.html#PRD-H">PRD-H</a> there.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
 <li>The summary shown on a session&#x27;s page: <a href="../../ui/features/web-dashboard/design/web-dashboard-design-session-page.html">analytics-dashboard DSGN-G</a>.</li>
@@ -122,6 +122,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AA">PRD-AA</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-N">PRD-N</a>: days of the machine&#x27;s clock, sessions with notes are left out. <a class="id-ref" href="#PRD-O">PRD-O</a> and <a class="id-ref" href="#PRD-P">PRD-P</a> promise what is written: four fields, and a card from one session (<a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-U">QUES-U</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-Z">QUES-Z</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

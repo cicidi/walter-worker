@@ -1850,6 +1850,35 @@ class TestKnowledgeCommands:
         assert calls == ["ok1", "broken", "ok2"]
         assert "2/3" in result.output
 
+    @pytest.mark.parametrize("args, asked, window", [
+        ([], ["new"], "yesterday"),
+        (["--since", "all"], ["new"], "all"),
+        (["--all"], ["noted", "new"], "all"),
+        (["--since", "today", "--all"], ["noted", "new"], "today"),
+    ])
+    def test_analyze_skips_sessions_that_have_notes(self, monkeypatch, args, asked, window):
+        """Each one would be sent to the model again, and its notes replaced (memory-platform QUES-Z)."""
+        calls, windows = [], []
+        self._patch(monkeypatch, lambda session_id, llm=None: calls.append(session_id) or {"cards": 0}, sessions=[])
+        monkeypatch.setattr("coworker.analytics.cli_knowledge.get_all_sessions_since",
+                            lambda since: windows.append(since) or ["noted", "new"])
+        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted", "elsewhere"})
+
+        result = runner.invoke(main, ["knowledge", "analyze", *args])
+
+        assert result.exit_code == 0, result.output
+        assert (calls, windows) == (asked, [window])
+        assert ("1 session has notes already" in result.output) == ("--all" not in args)
+
+    def test_analyze_has_nothing_to_do_when_all_have_notes(self, monkeypatch):
+        self._patch(monkeypatch, lambda session_id, llm=None: pytest.fail("no session is asked about"), sessions=["noted"])
+        monkeypatch.setattr("coworker.analytics.cli_knowledge.sessions_with_notes", lambda: {"noted"})
+
+        result = runner.invoke(main, ["knowledge", "analyze"])
+
+        assert result.exit_code == 0, result.output
+        assert "--all" in result.output
+
 
 class TestMemoryMetricsCommand:
     """metrics.py computes whether the agent is getting smarter over time.
@@ -2045,21 +2074,15 @@ class TestMemoryCaptureUnderTheStopHook:
     the end of every single session.
     """
 
-    def test_unconfigured_mem0_skips_quietly(self, monkeypatch):
-        from coworker.memory.mem0_client import ConfigError
-
-        def no_config(**kw):
-            raise ConfigError("DEEPSEEK_API_KEY is missing")
-
-        monkeypatch.setattr("coworker.memory.mem0_client.Mem0Client.from_config", no_config)
+    def test_a_machine_without_a_model_skips_quietly(self, monkeypatch):
+        monkeypatch.setattr("coworker.memory.llm.model_available", lambda: False)
 
         result = runner.invoke(
             main, ["memory", "capture"],
             input='{"session_id":"s1","transcript_path":"/tmp/t.txt"}',
         )
 
-        assert result.exit_code == 0, "an unconfigured machine must not fail the hook"
-        assert "DEEPSEEK" not in result.output
+        assert (result.exit_code, result.output) == (0, ""), "an unconfigured machine must not fail the hook"
 
     def test_a_real_failure_is_still_reported(self, monkeypatch):
         def boom(**kw):

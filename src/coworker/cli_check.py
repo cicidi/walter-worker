@@ -37,6 +37,7 @@ from pathlib import Path
 import click
 
 from . import settings
+from .migrate import claude_dir
 
 HOOKS_MARK = "/.coworker/analytics/hooks/"
 #: A finished reply is stored within seconds; one still missing after this long will not come.
@@ -50,6 +51,10 @@ Result = tuple[bool, str] | None  # None: the check does not apply here
 
 def status_dir(home: Path) -> Path:
     return home / ".coworker" / "status"
+
+
+def _shown(path: Path, home: Path) -> str:
+    return f"~/{path.relative_to(home)}" if path.is_relative_to(home) else str(path)
 
 
 def dashboard_port(home: Path) -> int | None:
@@ -113,7 +118,7 @@ def plugin_hooks(home: Path) -> tuple[int, list[str]] | None:
 
 def check_hooks(home: Path) -> Result:
     """The plugin's hooks (installed_plugins.json) and the old install's hooks in settings.json."""
-    settings = home / ".claude" / "settings.json"
+    settings = claude_dir(home) / "settings.json"
     installed = (home / ".coworker" / "install-manifest.json").is_file()
     plugin = plugin_hooks(home)
     ours: list[str] = []
@@ -124,12 +129,12 @@ def check_hooks(home: Path) -> Result:
             commands = [h.get("command") or "" for groups in hooks.values()
                         for g in groups for h in (g.get("hooks") or [])]
         except (ValueError, AttributeError, TypeError):
-            return False, "~/.claude/settings.json could not be read"
+            return False, f"{_shown(settings, home)} could not be read"
         ours = [c for c in commands if HOOKS_MARK in c]
         missing = [tok for c in ours for tok in c.split()
                    if HOOKS_MARK in tok and not Path(os.path.expanduser(tok)).is_file()]
     elif installed and plugin is None:
-        return False, "~/.claude/settings.json is missing"
+        return False, f"{_shown(settings, home)} is missing"
     if plugin is not None:
         missing += plugin[1]
     if not ours and not (plugin and plugin[0]):
@@ -169,7 +174,7 @@ def _finished_replies(transcript: Path):
 
 def check_session_data(home: Path) -> Result:
     """Do finished replies still reach analytics.db."""
-    transcripts = list((home / ".claude" / "projects").glob("*/*.jsonl"))
+    transcripts = list((claude_dir(home) / "projects").glob("*/*.jsonl"))
     if not transcripts:
         return None
     db = settings.chosen_path("session.storage.path") or home / ".coworker" / "analytics" / "analytics.db"
@@ -194,8 +199,11 @@ def check_session_data(home: Path) -> Result:
 
 
 def check_claude_state(home: Path) -> Result:
-    """~/.claude.json still holds Claude Code's own state, not only MCP servers."""
-    path = home / ".claude.json"
+    """~/.claude.json still holds Claude Code's own state, not only MCP servers.
+
+    With CLAUDE_CONFIG_DIR set, Claude Code keeps that file inside the folder it names.
+    """
+    path = (claude_dir(home) if os.environ.get("CLAUDE_CONFIG_DIR") else home) / ".claude.json"
     if not path.is_file():
         return None
     doc = None
@@ -207,10 +215,10 @@ def check_claude_state(home: Path) -> Result:
             if attempt == 0:
                 time.sleep(0.5)
     if not isinstance(doc, dict):
-        return False, "~/.claude.json does not hold a JSON object"
+        return False, f"{_shown(path, home)} does not hold a JSON object"
     if set(doc) <= {"mcpServers"}:
-        return False, "~/.claude.json holds only MCP servers; the rest of Claude Code's state is gone"
-    return True, f"~/.claude.json holds {len(doc)} keys"
+        return False, f"{_shown(path, home)} holds only MCP servers; the rest of Claude Code's state is gone"
+    return True, f"{_shown(path, home)} holds {len(doc)} keys"
 
 
 def _unsaved_sessions(home: Path) -> list[str]:
@@ -290,20 +298,36 @@ def _stamp() -> dict:
 
 
 def run_quick(home: Path) -> dict:
-    checks = []
+    """The verdict `ok` is None when every check was skipped: nothing was looked at, so nothing passed."""
+    checks, skipped = [], []
     for name, fn in QUICK.items():
-        result = fn(home)
-        if result is not None:
+        try:
+            result = fn(home)
+        except Exception as e:  # the kind of error and the file, never its text: that can quote what was read
+            file = getattr(e, "filename", None)
+            result = False, f"the check itself broke: {type(e).__name__}" + (f" ({file})" if file else "")
+        if result is None:
+            skipped.append(name)
+        else:
             checks.append({"name": name, "ok": result[0], "detail": result[1]})
-    return {**_stamp(), "ok": all(c["ok"] for c in checks), "checks": checks}
+    return {**_stamp(), "ok": all(c["ok"] for c in checks) if checks else None, "checks": checks, "skipped": skipped}
 
 
 def _run(cmd: list[str], repo: Path, timeout: int) -> tuple[int, str]:
+    """Exit status and output; -1 when it ran out of time, 127 (as in a shell) when it could not be started."""
     try:
         r = subprocess.run(cmd, cwd=repo, capture_output=True, text=True, timeout=timeout)
         return r.returncode, r.stdout + r.stderr
     except subprocess.TimeoutExpired:
         return -1, ""
+    except OSError:
+        return 127, ""
+
+
+def _trouble(tool: str, rc: int, timeout: int) -> str:
+    if rc == -1:
+        return f"{tool} timed out after {timeout} s"
+    return f"{tool} could not be started" if rc == 127 else f"{tool} ended with exit status {rc}"
 
 
 def tests_checkout() -> Path | None:
@@ -339,10 +363,11 @@ def _python_for(repo: Path) -> tuple[list[str], list[str]] | None:
 
 def run_tests(repo: Path) -> dict:
     """ruff and pytest in `repo`. Counts and a verdict only; never the output."""
-    _, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
+    git_rc, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
+    commit = commit.strip() if git_rc == 0 else "unknown"
     pythons = _python_for(repo)
     if pythons is None:
-        return {**_stamp(), "ok": False, "repo": str(repo), "commit": commit.strip(),
+        return {**_stamp(), "ok": False, "repo": str(repo), "commit": commit,
                 "detail": "this Python has no pytest and ruff, and uv is not on PATH"}
     ruff_rc, _ = _run([*pythons[0], "-m", "ruff", "check", "src", "tests"], repo, TEST_TIMEOUT)
     rc, out = _run([*pythons[1], "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
@@ -352,14 +377,16 @@ def run_tests(repo: Path) -> dict:
     summaries = [ln for ln in out.splitlines() if re.search(r"\d+ \w+.* in [\d.]+s", ln)]
     last = summaries[-1] if summaries else ""
     counts = {word: int(n) for n, word in re.findall(r"(\d+) (passed|failed|skipped|error)", last)}
-    if rc == -1:
-        detail = f"pytest timed out after {TEST_TIMEOUT} s"
+    if rc in (-1, 127):
+        detail = _trouble("pytest", rc, TEST_TIMEOUT)
     else:
         detail = ", ".join(f"{n} {word}" for word, n in counts.items()) or "pytest printed no summary"
     if ruff_rc != 0:
-        detail += "; ruff reports findings"
+        detail += "; " + ("ruff reports findings" if ruff_rc == 1 else _trouble("ruff", ruff_rc, TEST_TIMEOUT))
+    if git_rc != 0:
+        detail += "; " + _trouble("git", git_rc, 30)
     return {**_stamp(), "ok": rc == 0 and ruff_rc == 0, "repo": str(repo),
-            "commit": commit.strip(), "ruff_ok": ruff_rc == 0, **counts, "detail": detail}
+            "commit": commit, "ruff_ok": ruff_rc == 0, **counts, "detail": detail}
 
 
 def write_result(path: Path, data: dict) -> None:
@@ -402,4 +429,6 @@ def register_check(main_group: click.Group) -> None:
             write_result(status_dir(home) / "harness-check.json", result)
             for c in result["checks"]:
                 click.echo(f"[{result['time']}] {'ok    ' if c['ok'] else 'FAILED'} {c['name']}: {c['detail']}")
-        sys.exit(0 if result["ok"] else 1)
+            if result["skipped"]:
+                click.echo(f"[{result['time']}] skipped: {', '.join(result['skipped'])}")
+        sys.exit(1 if result["ok"] is False else 0)

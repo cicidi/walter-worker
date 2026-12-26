@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="feature-system--test-plan-the-pr-mode">Feature System — Test Plan: the PR mode</h2>
 <p>This is a part of the <a href="feature-system-test-plan.html">test plan</a>. It tests the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Identifiers go on from the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a>.</p>
-<p>Unless another file is named, the tests are in <a href="../../../../../tests/python/test_pr_mode.py"><code>tests/python/test_pr_mode.py</code></a>. They ran on 2026-12-26 on Linux against commit <code>f723df5a</code>. They use a temporary home folder and never call GitHub.</p>
+<p>Unless another file is named, the tests are in <a href="../../../../../tests/python/test_pr_mode.py"><code>tests/python/test_pr_mode.py</code></a>. They ran on 2026-12-26 on Linux against commit <code>f723df5a</code>; <a class="id-ref" href="#TST-BF">TST-BF</a> ran against the change of <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. They use a temporary home folder and never call GitHub.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -114,15 +114,15 @@
 </tr>
 <tr>
 <td><strong id="TST-BF"><a id="tst-bf"></a><a class="id-ref" href="#TST-BF">TST-BF</a></strong></td>
-<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
-<td>Each form named in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-X">QUES-X</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a> asks in <code>ask</code>; a gate that fails asks; two switches at once are both kept; a file that is no text stops nothing; the edit gate&#x27;s note is shown with the question</td>
-<td><a href="../../../../../tests/python/test_pr_mode.py"><code>tests/python/test_pr_mode.py</code></a>, <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a></td>
-<td>not run</td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td>Each form named in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-X">QUES-X</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a> asks, and harmless commands beside them go on; a gate that fails asks; switches at the same moment are all kept; a file that is no text stops nothing; the edit gate&#x27;s note is shown with the question; <code>coworker statusline on</code> writes <code>refreshInterval</code></td>
+<td><code>test_the_forms_that_went_through_unseen_ask</code>, <code>test_harmless_commands_beside_those_forms_go_on</code>, <code>test_the_text_of_a_quoted_variable_is_no_option</code>, <code>test_a_script_that_calls_itself_ends</code>, <code>test_a_call_is_judged_by_the_folder_it_runs_in</code>, <code>test_only_the_origin_is_the_repositorys_own</code>, <code>test_the_repo_named_in_gh_repo_counts</code>, <code>test_the_other_ways_to_switch_the_mode_ask</code>, <code>test_harmless_commands_beside_those_ways_go_on</code>, <code>test_running_the_hook_by_hand_asks_only_with_the_command_in_it</code>, <code>test_repos_set_at_the_same_moment_are_all_kept</code>, <code>test_a_session_file_that_is_no_text_counts_as_no_setting</code>, <code>test_the_note_of_the_edit_gate_is_kept_with_the_question</code>; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;each form of the call reaches the gate, and commands beside them print nothing&quot;, &quot;a gate that cannot start or read its input asks; for other commands nothing is said&quot;, &quot;the note of the edit gate is shown together with the question&quot;; <a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_on_has_the_line_drawn_again_every_five_seconds</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
 <p>No test covers:</p>
 <ul>
-<li>the limits in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a>;</li>
+<li>the calls of other programs, which stay unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>), and <code>find &lt;folder&gt; -delete</code>;</li>
 <li>the GraphQL requests that create a pull request or switch on merging by itself, and the MCP tool that switches it on;</li>
 <li>an error while a call is judged;</li>
 <li>a call that names another repository in a session set to <code>auto</code>;</li>
@@ -147,7 +147,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
@@ -159,7 +159,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
-<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="#TST-BF">TST-BF</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
@@ -185,6 +185,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BF">TST-BF</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BF">TST-BF</a> names its tests and passes</td>
 </tr>
 </tbody></table></div>
       </div>

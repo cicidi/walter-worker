@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import click
 
-from .knowledge import get_all_sessions_since, summarize_session
+from .knowledge import get_all_sessions_since, sessions_with_notes, summarize_session
 
 
 def _run(session_ids: list[str], llm) -> tuple[int, int, list[str]]:
@@ -69,14 +69,15 @@ def register_knowledge_commands(main_group: click.Group) -> None:
     @click.option(
         "--since",
         default=None,
-        help="'yesterday' (default), 'today', 'N days ago', an ISO date, or 'all'.",
+        help="'yesterday' (that day only; the default), 'today', 'N days ago', an ISO date, or 'all'.",
     )
-    @click.option("--all", "all_sessions", is_flag=True, help="Every session on record.")
+    @click.option("--all", "all_sessions", is_flag=True,
+                  help="Also the sessions that have notes already, and without --since every session on record.")
     def knowledge_analyze(since, all_sessions):
-        """Summarise every session in the window."""
+        """Summarise every session in the window that has no notes yet."""
         from ..memory.llm import LLMClient, model_available
 
-        window = "all" if all_sessions else (since or "yesterday")
+        window = since or ("all" if all_sessions else "yesterday")
 
         try:
             session_ids = get_all_sessions_since(window)
@@ -86,6 +87,14 @@ def register_knowledge_commands(main_group: click.Group) -> None:
         if not session_ids:
             click.echo(f"No sessions found since {window}.")
             return
+        if not all_sessions:
+            noted = sessions_with_notes().intersection(session_ids)
+            session_ids = [s for s in session_ids if s not in noted]
+            if noted:
+                click.echo(f"{len(noted)} {'session has' if len(noted) == 1 else 'sessions have'} notes already; "
+                           "--all summarizes them again")
+            if not session_ids:
+                return
         if not model_available():
             raise click.ClickException("The model is not available: there is no `claude` command, "
                                        "and cloud_llm allows no cloud model with its key set.")

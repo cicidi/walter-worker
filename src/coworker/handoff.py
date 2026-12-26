@@ -31,7 +31,7 @@ from pathlib import Path
 from threading import Thread
 from typing import NamedTuple
 
-from . import flags
+from . import flags, settings
 from .config import FEATURE_NAME_RE, load_feature, save_feature
 from .constants import STATE_DIR
 from .redact import redact
@@ -797,6 +797,10 @@ def auto(session: str, transcript: str = "", llm=None) -> list[str]:
     rows = read_edits(folder)
     if not session or "/" in session or not rows:
         return []
+    if not settings.get("hooks.auto_handoff"):
+        # It stays without one: switched on again, the model is not asked about every session that ended meanwhile.
+        (folder / "handoff-done").write_text(str(rows[-1]["ts"]), encoding="utf-8")
+        return []
     done = []
     with open(folder / "handoff.lock", "w", encoding="utf-8") as lock:
         # SessionEnd and a sweep can come to the same session at the same time.
@@ -909,6 +913,8 @@ def _running(folder: Path) -> bool | None:
 
 def owed(limit: int = 3, now: float | None = None) -> list[tuple[str, list[dict]]]:
     """Sessions that changed something, ended without a handoff and have none yet, latest first."""
+    if not settings.get("hooks.auto_handoff"):
+        return []
     now = now or time.time()
     found = []
     for log in sorted(_home("analytics", "sessions").glob("*/edits.jsonl"), key=os.path.getmtime, reverse=True):

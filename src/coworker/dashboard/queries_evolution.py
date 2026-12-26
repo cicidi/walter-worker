@@ -37,8 +37,8 @@ def _list_skills(provenance=None):
 _ALL_ENTRIES = 100_000
 
 
-def _count_agent_experiences(mem0_client=None):
-    """Count mem0 entries with agent provenance.
+def _count_agent_experiences(mem0_client=None, ran=()):
+    """Count mem0 entries with agent provenance, without those of the sessions in `ran`.
 
     Uses list_entries, not search: search bumps use_count and last_used on
     every hit, so counting with search(top_k=1000) rewrote 1000 entries per
@@ -48,7 +48,8 @@ def _count_agent_experiences(mem0_client=None):
         from coworker.memory.mem0_client import Mem0Client
         if mem0_client is None:
             mem0_client = Mem0Client.from_config()
-        return len(mem0_client.list_entries(filters={"provenance": "agent"}, top_k=_ALL_ENTRIES))
+        return sum((e.get("metadata") or {}).get("source_session") not in ran
+                   for e in mem0_client.list_entries(filters={"provenance": "agent"}, top_k=_ALL_ENTRIES))
     except Exception:
         return 0
 
@@ -59,8 +60,8 @@ def _count_pending():
     return sum(item.get("status") == "pending" for item in list_pending())
 
 
-def _uses(conn) -> dict[str, list[tuple[str, str]]]:
-    """Skill or command name → (session, time) of each use: loaded through the Skill tool, or typed as /name."""
+def _uses(conn, ran=()) -> dict[str, list[tuple[str, str]]]:
+    """Skill or command name → (session, time) of each use outside `ran`: loaded through the Skill tool, or typed as /name."""
     uses: dict[str, list[tuple[str, str]]] = {}
     for name, session, ts in conn.execute("""
             SELECT COALESCE(json_extract(args, '$.skill'), json_extract(args, '$.name')), session_id, ts
@@ -69,9 +70,14 @@ def _uses(conn) -> dict[str, list[tuple[str, str]]]:
             SELECT LTRIM(SUBSTR(content, INSTR(content, '<command-name>') + 14,
                                 INSTR(content, '</command-name>') - INSTR(content, '<command-name>') - 14), '/'), session_id, ts
             FROM messages WHERE type = 'user' AND LTRIM(content, ' \n') LIKE '<command-%</command-name>%'"""):
-        if name:
+        if name and session not in ran:
             uses.setdefault(name, []).append((session, ts or ""))
     return uses
+
+
+def _total(conn, ran=()) -> int:
+    """How many sessions there are outside `ran`."""
+    return sum(sid not in ran for sid, in conn.execute("SELECT id FROM sessions"))
 
 
 def _installed(name: str) -> bool:
@@ -81,7 +87,7 @@ def _installed(name: str) -> bool:
     return (claude / "skills" / name / "SKILL.md").is_file() or (claude / "commands" / f"{name}.md").is_file()
 
 
-def evolution_inputs() -> tuple[list[dict], int, int]:
+def evolution_inputs(ran=()) -> tuple[list[dict], int, int]:
     """The three inputs the score is defined over, read from analytics.db.
 
     Spec §7: "Collection: logged to analytics.db per session ... Exact formulas
@@ -90,15 +96,15 @@ def evolution_inputs() -> tuple[list[dict], int, int]:
     compute its own score from a separate JSON store that nothing wrote, and
     therefore always reported 0.
 
-    Returns (agent-created skills, sessions that used one of them, total sessions).
+    Returns (agent-created skills, sessions that used one of them, total sessions), without the sessions in `ran`.
     The second was the sessions that used any skill at all, which made the reuse
     rate 29% when 1% of the sessions had used a skill an agent wrote.
     """
     conn = _get_db_conn()
     try:
         skills = _list_skills(provenance="agent")
-        total = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-        uses = _uses(conn)
+        total = _total(conn, ran)
+        uses = _uses(conn, ran)
     finally:
         conn.close()
     for skill in skills:
@@ -124,25 +130,25 @@ def evolution_score(skills, sessions_with_auto, total_sessions):
     return min(100, int(reuse * 40 + active_skills * 5))
 
 
-def query_evolution_overview():
+def query_evolution_overview(ran=()):
     """Stat cards for the Evolution page."""
-    skills, sessions_with_auto, total_sessions = evolution_inputs()
+    skills, sessions_with_auto, total_sessions = evolution_inputs(ran)
     return {
         "auto_trained_skills": len(skills),
-        "auto_trained_experiences": _count_agent_experiences(),
+        "auto_trained_experiences": _count_agent_experiences(ran=ran),
         "pending_review": _count_pending(),
         "skill_reuse_rate": round(sessions_with_auto / max(total_sessions, 1), 4),
         "evolution_score": evolution_score(skills, sessions_with_auto, total_sessions),
     }
 
 
-def query_evolution_skills(auto_train: bool = True, project: str = "", status: str = "active"):
+def query_evolution_skills(auto_train: bool = True, project: str = "", status: str = "active", ran=()):
     """Skill list for the Evolution page."""
     conn = _get_db_conn()
     try:
         all_skills = _list_skills()
-        total_sessions = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
-        uses = _uses(conn)
+        total_sessions = _total(conn, ran)
+        uses = _uses(conn, ran)
         results = []
         for skill in all_skills:
             if auto_train and skill.get("provenance") != "agent":

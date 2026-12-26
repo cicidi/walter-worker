@@ -31,12 +31,12 @@ def clean(value):
 @dataclass
 class Source:
     """The global filters, and one method to ask with."""
-    filters: dict = field(default_factory=lambda: {"ide": "", "model": "", "project": "", "days": 0})
+    filters: dict = field(default_factory=lambda: {"ide": "", "model": "", "project": "", "days": 0, "mine": False})
 
     answers: list | None = None  # given a list, it keeps what was answered, to tell whether a page has changed
 
-    def scope(self, scripted: bool = False, **over) -> queries_v2.Filters:
-        return web._filters(**{**self.filters, **over}, scripted=scripted)
+    def scope(self, **over) -> queries_v2.Filters:
+        return web._filters(**{**self.filters, **over})
 
     def ask(self, name: str, *args, **kw):
         """Calls web.api_<name>. A refusal of the server becomes a sentence."""
@@ -51,4 +51,4 @@ class Source:
     def words(self) -> str:
         f = self.filters
         parts = [p for p in (f["ide"], f["model"], f["project"] and "project " + f["project"]) if p]
-        return ", ".join([*parts, f"last {f['days']} days" if f["days"] else "all time"])
+        return ", ".join([*parts, f"last {f['days']} days" if f["days"] else "all time", *(["only your own sessions"] if f["mine"] else [])])

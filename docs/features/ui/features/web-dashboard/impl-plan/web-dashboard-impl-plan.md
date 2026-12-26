@@ -211,7 +211,7 @@ Files: `src/coworker/dashboard/queries*.py`, `app.py`, the pages in `static/app/
 
 Verify: TST-HH and TST-HI pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #199)
 
 ## IMPL-EI — Reason and retry, and one page for all switches
 
@@ -219,11 +219,11 @@ The Live page and the search say why they failed and offer a button (DSGN-B). Th
 
 Depends on: nothing. Blocks: nothing.
 
-Files: `static/app/pages-core.js`, the page Flags, `src/coworker/flags.py`, `settings.py`, `app.py`
+Files: `static/app/pages-core.js`, `pages-flags.js`, `main.js`, `ui.js`, `src/coworker/switches.py`, `settings.py`, `app.py`, `tui/pages.py`; for the new settings `facts.py`, `handoff.py`, `llm_queue.py`, `memory/cli_memory.py`, `on-session-start.sh`
 
 Verify: TST-HJ and TST-HK pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #195)
 
 ## Change Log
 
@@ -255,3 +255,5 @@ Status: todo
 | 0.24 | 2026-12-26 | IMPL-EG to IMPL-EI added |
 | 0.25 | 2026-12-26 | IMPL-DI is done |
 | 0.26 | 2026-12-26 | IMPL-EG is done |
+| 0.27 | 2026-12-26 | IMPL-EH is done |
+| 0.28 | 2026-12-26 | IMPL-EI is done |
