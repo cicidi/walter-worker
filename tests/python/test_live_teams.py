@@ -220,7 +220,7 @@ def test_document_stage(box):
 
 # ---- teammates in panes, which Claude Code's list leaves out (IMPL-R) --------------------------------
 
-CLAUDE = "/home/u/.local/share/claude/versions/2.1.349"
+CLAUDE = "/home/u/.local/share/claude/versions/2.1.349"  # as ps showed it on 2026-12-26
 
 
 @pytest.fixture
@@ -228,7 +228,7 @@ def machine(box, monkeypatch):
     """What `claude agents`, tmux and ps say; `begin` writes the start of a teammate's transcript."""
     now = time.time()
     said = {"claude": json.dumps([{"sessionId": LEAD, "pid": 300, "status": "busy", "name": "app-lead"}]),
-            "tmux": "300\tapp\t0.0\t%1\n410\tapp\t0.1\t%2\n420\tapp\t0.2\t%3\n", "ps": ""}
+            "tmux": "".join(f"{pid}\tapp\t0.{n}\t%{n + 1}\t/dev/pts/{pid}\n" for n, pid in enumerate((300, 410, 420))), "ps": ""}
 
     def begin(sid: str, name: str, ago: float, team: str = TEAM) -> None:
         folder = box.home / ".claude" / "projects" / "p"
@@ -238,14 +238,14 @@ def machine(box, monkeypatch):
         (folder / f"{sid}.jsonl").write_text("".join(json.dumps(line) + "\n" for line in lines))
 
     def processes(*rows: tuple[int, str, str]) -> None:
-        said["ps"] = "".join(f"  {pid}     1    {since} {args}\n" for pid, since, args in ((300, "2-01:00:00", "claude"), *rows))
+        said["ps"] = "".join(f"  {pid}     1 pts/{pid}    {since} {args}\n" for pid, since, args in ((300, "2-01:00:00", "claude"), *rows))
     monkeypatch.setattr(live, "running", RUNNING)
     monkeypatch.setattr(live, "_begun", {})
     monkeypatch.setattr(live, "_claude", lambda: "claude")
     monkeypatch.setattr(live, "_run", lambda *command: said[command[0]])
     monkeypatch.setattr(live.answers, "read", lambda pane, question: None)
     processes()
-    return begin, processes
+    return begin, processes, said
 
 
 def mate(name: str, team: str = TEAM) -> str:
@@ -253,7 +253,7 @@ def mate(name: str, team: str = TEAM) -> str:
 
 
 def test_a_teammate_in_a_pane_is_running_though_the_list_leaves_it_out(box, machine):
-    begin, processes = machine
+    begin, processes, _ = machine
     begin(ONE, "impl-1", 598)  # not imported yet: the database has no row of it
     begin(TWO, "impl-2", 300)
     box.run(LEAD)
@@ -266,32 +266,81 @@ def test_a_teammate_in_a_pane_is_running_though_the_list_leaves_it_out(box, mach
         LEAD: ("%1", "app:0.0"), ONE: ("%2", "app:0.1"), TWO: ("%3", "app:0.2")}
     by_id = box.sessions()
     assert (by_id[ONE]["state"], by_id[ONE]["name"], by_id[ONE]["tmux"]) == ("idle", "impl-1", "app:0.1")
+    # Its team is known before the import has it, so it is never taken for a second lead.
+    assert (by_id[ONE]["team"], by_id[ONE]["agent_name"], by_id[ONE]["lead_session"], by_id[LEAD]["lead"]) == (TEAM, "impl-1", LEAD, True)
     assert by_id[TWO]["state"] == "unknown"
     assert "state=idle" in (box.records / ONE).read_text()
 
 
 def test_a_teammate_whose_process_is_gone_has_ended(box, machine):
-    begin, _ = machine
+    begin, _, _ = machine
     begin(ONE, "impl-1", 598)
     box.run(ONE, state="idle")
     assert ONE not in live._ask_claude() and box.sessions()[ONE]["state"] == "ended"
 
 
-def test_a_process_is_never_given_a_session_that_may_be_another_ones(box, machine):
-    begin, processes = machine
+def no_pane(alive: dict) -> set:
+    return {sid for sid, entry in alive.items() if entry.get("unsure") and not entry.get("pane") and not entry.get("tmux")}
+
+
+def test_a_process_is_not_given_the_session_of_an_earlier_teammate_of_that_name(box, machine):
+    begin, processes, _ = machine
     for sid in (ONE, TWO):
         box.run(sid)
-    begin(ONE, "impl-1", 5000)  # an earlier teammate of the same name; the one that runs has no transcript yet
-    processes((410, "10:00", mate("impl-1")))
+    begin(ONE, "impl-1", 5000)
+    processes((410, "10:00", mate("impl-1")))  # it has no transcript yet
     assert set(live._ask_claude()) == {LEAD}
     begin(TWO, "impl-1", 590)
-    assert live._ask_claude()[TWO]["pid"] == 410 and ONE not in live._ask_claude()
-    processes((410, "10:00", mate("impl-1")), (420, "10:00", mate("impl-1")))  # two under one name
+    alive = live._ask_claude()
+    assert set(alive) == {LEAD, TWO} and alive[TWO]["pane"] == "%2"
+
+
+def test_two_that_fit_get_no_pane_and_are_not_ended(box, machine):
+    begin, processes, _ = machine
+    for sid in (ONE, TWO):
+        begin(sid, "impl-1", 500)
+        box.run(sid, state="idle", last=int(time.time()) - 60)
+    processes((410, "10:00", mate("impl-1")))  # two sessions, one process
+    assert no_pane(live._ask_claude()) == {ONE, TWO}
+    assert {box.sessions()[sid]["state"] for sid in (ONE, TWO)} == {"idle"}
+    (box.records / TWO).unlink()
+    processes((410, "10:00", mate("impl-1")), (420, "10:00", mate("impl-1")))  # one session, two processes
+    assert no_pane(live._ask_claude()) == {ONE}
+    assert "state=idle" in (box.records / ONE).read_text()
+
+
+@pytest.mark.parametrize("args", [
+    mate("impl-1", "session-00000000"), mate("impl-1", TEAM[:-2]).split(" --agent-name")[0],  # another team; cut off by ps
+    f"grep -- {mate('impl-1')}", f"zsh -c {mate('impl-1')}", f"claude -p what is {mate('impl-1')}", f"claude -p {mate('impl-1')[len(CLAUDE) + 1:]}",
+    mate("impl-1").replace("/claude/versions/2.1.349", "/claude-notes/run"), mate("impl-10"),
+])
+def test_only_claude_code_itself_started_as_that_teammate_counts(box, machine, args):
+    begin, processes, _ = machine
+    begin(ONE, "impl-1", 598)
+    box.run(ONE)
+    processes((410, "10:00", args))
     assert set(live._ask_claude()) == {LEAD}
-    # Another team's member, and a program whose text only names a teammate.
-    processes((410, "10:00", mate("impl-1", "session-00000000")), (420, "10:00", f"grep -- {mate('impl-1')}"),
-              (430, "10:00", f"claude -p what is {mate('impl-1')}"))
-    assert set(live._ask_claude()) == {LEAD}
+
+
+def test_a_teammate_does_not_end_because_ps_says_nothing(box, machine):
+    begin, _, said = machine
+    begin(ONE, "impl-1", 598)
+    begin(TWO, "impl-2", 598)
+    box.run(ONE, state="idle")
+    box.run(TWO, state="ended")
+    said["ps"] = ""
+    by_id = box.sessions()
+    assert (by_id[ONE]["state"], by_id[TWO]["state"]) == ("idle", "ended")
+    assert "state=idle" in (box.records / ONE).read_text()
+
+
+def test_a_session_started_below_anothers_pane_has_no_pane_for_keys(box, machine):
+    """`claude -p`, started by the session in pane %1, is in Claude Code's list too."""
+    _, _, said = machine
+    said["claude"] = json.dumps([{"sessionId": LEAD, "pid": 300}, {"sessionId": ALONE, "pid": 305}])
+    said["ps"] += "  305   300 ?    00:10 claude -p audit\n"
+    alive = live._ask_claude()
+    assert (alive[LEAD]["pane"], alive[ALONE]["pane"], alive[ALONE]["tmux"]) == ("%1", None, "app:0.0")
 
 
 @pytest.mark.parametrize(("text", "seconds"), [("00:07", 7), ("05:01", 301), ("01:00:02", 3602), ("2-01:00:00", 176400), ("?", None)])
