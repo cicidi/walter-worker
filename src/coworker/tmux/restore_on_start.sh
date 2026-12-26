@@ -46,16 +46,31 @@ close_placeholders() {
   done
 }
 
+# Whether a session of the save $1 is not there.
+session_missing() {
+  awk -F '\t' '$1 == "pane" && !seen[$2]++ { print $2 }' "$1" |
+    while IFS= read -r session; do
+      tmux has-session -t "=$session" || echo missing
+    done | grep -q missing
+}
+
+restore_once() {
+  placeholders=$(create_shadowed_sessions "$save")
+  ln -sfn "$save" last
+  "$plugin/scripts/restore.sh"
+  [ -z "$placeholders" ] || close_placeholders <<<"$placeholders"
+}
+
 restore() {
   # By now the whole tmux.conf is read, and with it a @resurrect-dir of the user.
   sleep 2
   folder=$(saves_folder)
   [ "$folder" = "$early_folder" ] || save=$(readlink "$folder/last")
   cd "$folder" && [ -f "$save" ] || return
-  placeholders=$(create_shadowed_sessions "$save")
-  ln -sfn "$save" last
-  "$plugin/scripts/restore.sh"
-  [ -z "$placeholders" ] || close_placeholders <<<"$placeholders"
+  restore_once
+  # A terminal can open walter-worker-ui after the check above and before
+  # walter-worker is made. Once more, then, but not for ever.
+  if session_missing "$save"; then restore_once; fi
 }
 
 [ -x "$plugin/scripts/restore.sh" ] || exit 0

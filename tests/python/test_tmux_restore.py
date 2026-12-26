@@ -1,8 +1,10 @@
 """Restoring the sessions when the tmux server starts (tmux DSGN-E, TST-E)."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
+import sys
 import time
 from pathlib import Path
 
@@ -67,16 +69,18 @@ def panes(server) -> set[tuple[str, str, str, str]]:
 
 
 def wait_for_restore(server) -> None:
-    wait_for(lambda: restores(server), timeout=20, what="the restore")
+    """The hook that counts runs shortly before the restore script is finished:
+    what the script does last, closing its placeholders, has to be waited for."""
+    wait_for(lambda: restores(server), timeout=30, what="the restore")
 
 
 def wait_for_panes(server, expected) -> None:
-    """A pane shows its folder only when its shell runs."""
+    """Until the server has these panes and no other."""
     expected = {(s, str(w), str(p), str(f)) for s, w, p, f in expected}
     try:
-        wait_for(lambda: panes(server) >= expected, timeout=5)
+        wait_for(lambda: panes(server) == expected, timeout=30)
     except AssertionError:
-        assert panes(server) >= expected
+        assert panes(server) == expected  # shows the difference
 
 
 def test_a_fresh_server_restores_the_last_save_once(server):
@@ -90,14 +94,11 @@ def test_a_fresh_server_restores_the_last_save_once(server):
     server.start()
     assert server.tmux("show", "-gv", "@restored-on-start") == "1"
     wait_for_restore(server)
-    wait_for_panes(server, saved)
-    assert len([p for p in panes(server) if p[0] != "main"]) == len(saved)
+    wait_for_panes(server, [*saved, ("main", 0, 0, server.home)])
 
-    server.tmux("kill-session", "-t", "=beta")
     server.tmux("source-file", str(server.home / ".tmux.conf"))
     time.sleep(RESTORED)
     assert restores(server) == 1
-    assert server.run("has-session", "-t", "=beta").returncode != 0
 
 
 def test_what_is_saved_comes_back_after_a_restart(server):
@@ -106,13 +107,12 @@ def test_what_is_saved_comes_back_after_a_restart(server):
     server.tmux("new-window", "-d", "-t", "=alpha:4", "-c", str(folder_of(server, "work/four")))
     expected = {("alpha", "0", "0", str(server.home / "work")), ("alpha", "4", "0", str(server.home / "work/four"))}
     wait_for_panes(server, expected)
-    time.sleep(2.5)  # the script of this first server finds no save and ends
     server.tmux("run-shell", f"{server.tmux('show', '-gv', '@resurrect-save-script-path')} quiet")
     server.kill()
 
     server.start("other")
     wait_for_restore(server)
-    wait_for_panes(server, expected)
+    wait_for_panes(server, {*expected, ("other", "0", "0", str(server.home))})
 
 
 def test_an_old_server_restores_nothing(server):
@@ -141,7 +141,7 @@ def test_a_save_made_meanwhile_does_not_take_the_place(server):
     server.start()
     write_save(server, "20260101T000100", [("main", 0, 0, server.home)])
     wait_for_restore(server)
-    wait_for_panes(server, saved)
+    wait_for_panes(server, [*saved, ("main", 0, 0, server.home)])
     assert os.readlink(good.parent / "last") == good.name
 
 
@@ -154,7 +154,6 @@ def test_a_session_whose_name_begins_another_comes_back(server):
     server.start("walter-worker-ui", folder_of(server, "walter-worker-ui"))
     wait_for_restore(server)
     wait_for_panes(server, saved)
-    assert len(panes(server)) == 2
 
 
 def test_the_users_folder_of_the_saves_is_followed(server):
@@ -164,8 +163,7 @@ def test_the_users_folder_of_the_saves_is_followed(server):
     write_save(server, "20260101T000000", saved, folder="my-saves")
     server.start()
     wait_for_restore(server)
-    wait_for_panes(server, saved)
-    assert server.run("has-session", "-t", "=wrong").returncode != 0
+    wait_for_panes(server, [*saved, ("main", 0, 0, server.home)])
 
 
 def test_without_a_save_nothing_happens(server):
@@ -205,7 +203,7 @@ def test_a_plain_tmux_is_replaced_and_the_programs_run_again(server):
     server.start("0")
     server.attach("0")
     expected = [f"{name}:{window}.0 less" for name in names for window in (0, 1)]
-    wait_for(lambda: programs(server) == expected, timeout=20, what=f"{expected}")
+    wait_for(lambda: programs(server) == expected, timeout=30, what=f"{expected}")
 
 
 @pytest.mark.parametrize("base", ["0", "1"])
@@ -220,5 +218,82 @@ def test_a_shadowed_session_comes_back_whole(server, base, attached):
     if attached:
         server.attach("walter-worker-ui")
     expected = [f"walter-worker:{w}.{p} less" for _, w, p, _ in saved] + [f"walter-worker-ui:{base}.0 sh"]
-    wait_for(lambda: programs(server) == expected, timeout=20, what=f"{expected}")
+    wait_for(lambda: programs(server) == expected, timeout=30, what=f"{expected}")
+    # The placeholder is gone, so the active window was selected before.
     assert server.tmux("display", "-p", "-t", "=walter-worker:", "#{window_index}") == "3"
+
+
+def open_a_terminal_during_the_restore(server) -> None:
+    """Around restore.sh: walter-worker-ui appears after the check of the script
+    and before walter-worker is made. After the first pass a window is opened,
+    and a save of this moment takes the place of the last one."""
+    script = server.home / ".coworker/tmux/plugins/tmux-resurrect/scripts/restore.sh"
+    script.rename(script.with_name("real.sh"))
+    script.write_text("""#!/usr/bin/env bash
+echo x >> ~/passes
+[ "$(wc -l < ~/passes)" -gt 1 ] || tmux new-session -d -s walter-worker-ui
+"$(dirname "$0")/real.sh"
+if [ "$(wc -l < ~/passes)" -eq 1 ]; then
+  tmux new-window -d -t =alpha:9
+  ln -sfn meanwhile.txt ~/.tmux/resurrect/last
+fi
+""")
+    script.chmod(0o755)
+
+
+def passes(server) -> int:
+    return (server.home / "passes").read_text().count("x")
+
+
+@pytest.mark.parametrize("attached", [False, True])
+def test_a_session_missed_during_the_restore_comes_in_a_second_pass(server, attached):
+    open_a_terminal_during_the_restore(server)
+    (server.home / "text").write_text("line\n" * 500)
+    saved = [(name, window, 0, server.home) for name in ("alpha", "walter-worker") for window in (0, 2, 4)]
+    good = write_save(server, "20260101T000000", saved, command="less text", active=2)
+    (good.parent / "meanwhile.txt").write_text("pane\twrong\t0\t1\t:*\t0\tt\t:/\t1\tsh\t:\n")
+    server.start()
+    if attached:
+        server.attach()
+
+    def there():
+        # Not walter-worker-ui: the first pass took it for walter-worker and
+        # made the windows 2 and 4 in it.
+        return [line for line in programs(server) if line.startswith(("alpha:", "walter-worker:", "wrong:"))]
+
+    expected = [
+        "alpha:0.0 less", "alpha:2.0 less", "alpha:4.0 less", "alpha:9.0 sh",
+        "walter-worker:0.0 less", "walter-worker:2.0 less", "walter-worker:4.0 less",
+    ]
+    wait_for(lambda: there() == expected, timeout=30, what=f"{expected}")
+    assert server.tmux("display", "-p", "-t", "=walter-worker:", "#{window_index}") == "2"
+    assert os.readlink(good.parent / "last") == good.name
+    assert passes(server) == 2
+
+
+def test_two_passes_type_each_resume_command_once(server):
+    """With the real `coworker tmux resume`; only Claude Code is a stand-in."""
+    open_a_terminal_during_the_restore(server)
+    ids = {name: f"{n}aaaaaaa-1111-4222-8333-444444444444" for n, name in enumerate(("alpha", "walter-worker"))}
+    save = write_save(server, "20260101T000000", [(name, 0, 0, server.home) for name in ids])
+    notes = folder_of(server, ".coworker/tmux/claude")
+    (notes / f"{save.stem}.json").write_text(json.dumps([
+        {"tmux": name, "window": 0, "pane": 0, "session": sid, "cwd": str(server.home)} for name, sid in ids.items()
+    ]))
+    (server.home / ".coworker/bin/coworker").write_text(
+        f"""#!/bin/sh
+{sys.executable} -c 'from coworker.cli import main; main()' "$@" && echo x >> ~/restores
+"""
+    )
+    claude = server.root / "bin" / "claude"
+    claude.parent.mkdir()
+    claude.write_text("#!/bin/sh\necho '[]'\n")
+    claude.chmod(0o755)
+    server.env["PATH"] = f"{claude.parent}{os.pathsep}{server.env['PATH']}"
+    server.start()
+
+    wait_for(lambda: restores(server) == 2, timeout=60, what="the end of both calls of resume")
+    assert passes(server) == 2
+    for name, sid in ids.items():
+        screen = server.tmux("capture-pane", "-p", "-J", "-t", f"={name}:0.0")
+        assert screen.count(f"claude --resume {sid}") == 1, screen
