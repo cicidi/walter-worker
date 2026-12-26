@@ -54,7 +54,7 @@ Data is read outside the thread that draws, so the screen answers while a page l
 
 ### DSGN-EB — The screen and the keys
 
-The pages stand on the left in the groups of the web page, with one group more, Documents, for the specs. The filters stand above the page. On the pages they do not apply to, a line says so. Below 110 columns the left column is hidden until `n` opens it. This implements PRD-EC, PRD-ED, and PRD-EG.
+The pages stand on the left in the groups of the web page, with one group more, Documents, for the specs. The filters stand above the page, on the same pages as on the web, with "Only mine" as a box to tick (web-dashboard DSGN-CS). Where not all of them apply, a line says so. Below 110 columns the left column is hidden until `n` opens it. This implements PRD-EC, PRD-ED, and PRD-EG.
 
 | Key | What it does |
 |---|---|
@@ -183,3 +183,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.5 | 2026-12-26 | DSGN-EB: the rest of a typed text, the tree of specs with drawn diagrams, and the arrow keys (ARD-DS to ARD-DU) |
 | 0.6 | 2026-12-26 | DSGN-EC: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S |
 | 0.7 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |
+| 0.8 | 2026-12-26 | DSGN-EB: the filter "Only mine" |
