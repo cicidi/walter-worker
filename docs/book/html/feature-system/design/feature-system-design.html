@@ -131,14 +131,15 @@
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AQ">PRD-AQ</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AR">PRD-AR</a>.</p>
 <p><code>--tracker-issue</code> of <code>edit</code> sets the main issue. A state note with nothing in it is left out.</p>
 <a id="dsgn-j--feature-flags"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
-<p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>coworker flag</code> and the dashboard&#x27;s Flags page switch them.</p>
+<p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>coworker flag</code> and the dashboard&#x27;s Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-ee">DSGN-EE</a>).</p>
 <p>Every folder in <code>~/.claude/skills</code> is a flag <code>skill:&lt;name&gt;</code>, on by default. <code>skill_gate.py</code> refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user&#x27;s rules file names for it have run (<a class="id-ref" href="#DSGN-K">DSGN-K</a>). Hooks and tools read the file with the standard library.</p>
 <p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>.</p>
 <a id="dsgn-k--switches-of-the-gate-skills-kept-on-and-skill-order"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Switches of the gate, skills kept on, and skill order</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-R">PRD-R</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-S">PRD-S</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-T">PRD-T</a>. The settings named here are in the settings file (core-cli <a class="id-ref" href="#DSGN-K">DSGN-K</a>). What the hooks do outside the catalog is install-and-uninstall <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a>.</p>
 <p><strong>The gate and the skills kept on.</strong> In a catalog project, <code>hooks.feature_gate: false</code> (for the machine, or in that project&#x27;s own file) and the folders of <code>hooks.feature_gate_skip</code> need no feature for an edit. <code>hooks.sdd_scope</code> replaces the <code>sdd_scope</code> line. One exception to &quot;the model is told nothing outside the catalog&quot;: the skills of <code>skills.auto_apply</code> are named to the model in every folder, because the user wrote that list; a project&#x27;s own list is read only in a catalog project (<a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>).</p>
+<p><strong>The handoff written at the end.</strong> With <code>hooks.auto_handoff: false</code> no session gets one (<a class="id-ref" href="#DSGN-H">DSGN-H</a>), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. One that was killed meanwhile is still found by the next sweep.</p>
 <p><strong>Skill order.</strong> <code>skills.rules_file</code> names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of <code>skill_gate.py</code> (<a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>).</p>
-<p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>.</p>
 <a id="dsgn-l-to-dsgn-p--the-standing-rules"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a> — The standing rules</h4>
 <p>In the part <a href="feature-system-design-standing-rules.html">the standing rules</a>: the user&#x27;s rules file, the rules block that activation writes beside the feature&#x27;s block, the dashboard&#x27;s switch, and the folders a switch is written into.</p>
 <a id="dsgn-q-to-dsgn-u--the-pr-mode"></a><h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a> to <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a> — The PR mode</h4>
@@ -342,56 +343,56 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>A backslash in a rule&#x27;s text is read as a pattern code when an existing rules block is replaced. A rule with <code>\d</code> stops the second activation with a Python error and leaves the folder with no active feature; <code>C:\new</code> is written with a line break in the middle. Insert the text as it is?</td>
-<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
+<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
 <td>Calls by <code>curl</code>, Python or <code>hub</code>, and some script forms, are not found (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Cover them?</td>
-<td>Read the likely forms too: <code>source</code>, a script without <code>.sh</code> or behind another program, a shell option with a value, a command in a variable. What other programs send stays unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>). Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>Read the likely forms too: <code>source</code>, a script without <code>.sh</code> or behind another program, a shell option with a value, a command in a variable. What other programs send stays unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>). Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. Tried on 2026-12-26 at <code>f723df5a</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
 <td>When the PR mode&#x27;s script cannot start or read its input, the call goes on (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Should it ask?</td>
-<td>It asks. Tried on 2026-12-26 with a broken payload.</td>
+<td>It asks, for a call that has the words the hook looks for. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. Tried on 2026-12-26 with a broken payload.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
 <td>Two sessions that set a repository&#x27;s PR mode at once can lose one setting. Add a lock?</td>
-<td>Yes, hold a lock. Inferred from <code>switch</code> in <code>pr_mode.py</code>; not reproduced.</td>
+<td>Yes, hold a lock. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>; its test showed the lost settings first.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-W"><a id="ques-w"></a><a class="id-ref" href="#QUES-W">QUES-W</a></td>
 <td>The PR mode&#x27;s shortcut and <code>refreshInterval</code> are set by hand on each machine (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>). Should <code>coworker</code> write them?</td>
-<td><code>coworker statusline on</code> writes <code>refreshInterval: 5</code>. The shortcut stays the user&#x27;s own to add, because the file is theirs; the skill shows it. UNKNOWN</td>
+<td><code>coworker statusline on</code> writes <code>refreshInterval: 5</code>. The shortcut stays the user&#x27;s own to add, because the file is theirs; the skill shows it. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-X"><a id="ques-x"></a><a class="id-ref" href="#QUES-X">QUES-X</a></td>
 <td>After a subshell, <code>popd</code> or <code>cd -</code>, and in a fork, a call can be judged by the wrong repository (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Fix?</td>
-<td>Follow <code>popd</code>, <code>cd -</code> and the end of a subshell, take only the origin for the repository&#x27;s own, and read <code>GH_REPO</code>. Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>Follow <code>popd</code>, <code>cd -</code> and the end of a subshell, take only the origin for the repository&#x27;s own, and read <code>GH_REPO</code>. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. Tried on 2026-12-26 at <code>f723df5a</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td><code>claude -p &#x27;/pr-mode auto&#x27;</code> and three other ways switch the PR mode without the question (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Close them?</td>
-<td>They ask. Tried on the gate on 2026-12-26, not live.</td>
+<td>They ask. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. Tried on the gate on 2026-12-26, not live.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td>A session&#x27;s mode file that is not UTF-8 raises an error, and the question hides the edit gate&#x27;s note (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Fix both?</td>
-<td>Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26.</td>
+<td>Read such a file as if it were not there, and show the note together with the question. Built by <a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>. Tried on 2026-12-26.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -534,12 +535,22 @@
 <tr>
 <td>1.15</td>
 <td>2026-12-26</td>
-<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+<td><a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>); <a class="id-ref" href="#QUES-U">QUES-U</a> names the calls that ask</td>
 </tr>
 <tr>
 <td>1.16</td>
 <td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> are built (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
+</tr>
+<tr>
+<td>1.17</td>
+<td>2026-12-26</td>
 <td>From the backfill of 2026-12-12: the worktree and the branch of <code>start</code> in <a class="id-ref" href="#DSGN-C">DSGN-C</a> (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AY">PRD-AY</a>, <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AZ">PRD-AZ</a>); <a class="id-ref" href="#QUES-AA">QUES-AA</a> added; <a class="id-ref" href="#QUES-F">QUES-F</a> answered</td>
+</tr>
+<tr>
+<td>1.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: the Flags page has the other switches too; <a class="id-ref" href="#DSGN-K">DSGN-K</a>: the setting <code>hooks.auto_handoff</code></td>
 </tr>
 </tbody></table></div>
       </div>

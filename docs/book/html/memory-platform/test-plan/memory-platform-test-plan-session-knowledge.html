@@ -53,15 +53,15 @@
 <td><strong id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a></td>
 <td>A batch goes on after one session fails and reports two of three; an empty window says so; <code>yesterday</code>, <code>all</code> and an ISO date select the right sessions</td>
-<td>CLI <code>test_analyze_keeps_going_after_one_bad_session</code>, <code>test_analyze_says_so_when_nothing_matches</code>; <code>test_get_all_sessions_since_yesterday</code>, <code>test_get_all_sessions_since_all</code>, <code>test_get_all_sessions_since_honours_an_iso_date</code></td>
+<td>CLI <code>test_analyze_keeps_going_after_one_bad_session</code>, <code>test_analyze_says_so_when_nothing_matches</code>; <code>test_a_window_is_the_days_of_this_machines_clock</code>, <code>test_get_all_sessions_since_all</code>, <code>test_get_all_sessions_since_honours_an_iso_date</code></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
 <td><strong id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a></td>
 <td>With the clock eight hours ahead of UTC, a session of 01:00 local time is in the window of <code>--since today</code></td>
-<td>by hand: compare the stored time with the bound</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a></td>
+<td><code>test_a_window_is_the_days_of_this_machines_clock</code>, in three time zones</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></strong></td>
@@ -87,9 +87,9 @@
 <tr>
 <td><strong id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
-<td>The notes hold all eight fields, and a card stands for a pattern of two or more sessions and is linked to them</td>
-<td>No test; not implemented (<a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-U">QUES-U</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-V">QUES-V</a>)</td>
-<td>not run</td>
+<td>The notes hold the four fields; a card has one link to its session, and one that is there already is neither stored nor counted</td>
+<td><code>test_write_summary</code>, <code>test_write_knowledge_skips_duplicate</code>, <code>test_summarize_counts_only_the_cards_it_stored</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
@@ -131,7 +131,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> first, because the commands build on that module, then <code>TestKnowledgeCommands</code> and the cases by hand. None needs a network or a key.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every automated case must pass. <a class="id-ref" href="#TST-AC">TST-AC</a> and <a class="id-ref" href="#TST-AG">TST-AG</a> stay open until the owner answers their questions.</p>
+<p>Every automated case must pass. No case is open.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -181,6 +181,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AE">TST-AE</a> and <a class="id-ref" href="#TST-AI">TST-AI</a> pass, each with an automated test (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a> and <a class="id-ref" href="#TST-AG">TST-AG</a> pass (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

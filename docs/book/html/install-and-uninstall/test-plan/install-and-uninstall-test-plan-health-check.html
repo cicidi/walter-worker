@@ -136,24 +136,24 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
 <td>only the test run failed, and both results are recent</td>
 <td>the sentence has the test run&#x27;s time</td>
-<td>by hand</td>
-<td>fail 2026-12-25: it has the time of the quick checks (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-I">QUES-I</a>)</td>
+<td>bats: &quot;a failed test run has its own time, not that of the quick checks&quot;</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
 <td>the quick result cannot be read, and the test run failed</td>
 <td>both are told</td>
-<td>by hand</td>
-<td>fail 2026-12-25: only the unreadable result is told (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-J">QUES-J</a>)</td>
+<td>bats: &quot;a result that cannot be read does not hide a failure in the other one&quot;</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
 <td>a stopped check, then an unreadable result, in a folder outside the catalog</td>
 <td>the user is told</td>
-<td>by hand</td>
-<td>fail 2026-12-25: nobody is told (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-M">QUES-M</a>)</td>
+<td>bats: &quot;a stopped check and an unreadable result are told to the user outside the catalog too&quot;</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></td>
@@ -173,18 +173,18 @@
 </tr>
 <tr>
 <td id="TST-FN"><a id="tst-fn"></a><a class="id-ref" href="#TST-FN">TST-FN</a></td>
-<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AI">PRD-AI</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
 <td>each case of <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in a temporary home folder</td>
 <td>the sentence has the right time, both failures are named, nothing checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is told outside the catalog too</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td>check: <code>test_a_skipped_check_is_named_and_nothing_checked_is_no_pass</code>, <code>test_a_check_that_breaks_is_a_failed_check_and_the_others_still_run</code>, <code>test_the_checks_follow_claude_config_dir</code>, <code>test_test_run_says_what_happened_to_ruff</code>, <code>test_test_run_keeps_no_error_text_of_git_as_the_commit</code>, <code>test_a_tool_that_is_missing_is_no_python_error</code>; service: <code>test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them</code>; bats: the tests of <a class="id-ref" href="#TST-AU">TST-AU</a> to <a class="id-ref" href="#TST-AW">TST-AW</a>, &quot;a failing harness check names the checks and says it is not about this project&quot;, &quot;a run in which nothing was checked is not called passed&quot;, &quot;a test run that stopped is named as such, with its own time&quot;</td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
-<p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), a test result older than 36 hours, a skipped check shown as passed (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a>), <code>git</code> or ruff failing (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-K">QUES-K</a>), an error that a check does not expect (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-L">QUES-L</a>), another configuration folder (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
+<p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Any order. The test files share no state.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every automated case must pass on the system the work is done on, Linux or macOS (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>). <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a> and <a class="id-ref" href="#TST-AW">TST-AW</a> fail today and wait for the owner&#x27;s answer to their questions.</p>
+<p>Every automated case must pass on the system the work is done on, Linux or macOS (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>).</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -192,7 +192,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a></td>
-<td><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
+<td><a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-FN">TST-FN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
@@ -220,15 +220,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AI">PRD-AI</a></td>
-<td><a class="id-ref" href="#TST-AR">TST-AR</a></td>
+<td><a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-FN">TST-FN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
-<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-FN">TST-FN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
-<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-FN">TST-FN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AL">PRD-AL</a></td>
@@ -263,6 +263,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>New cases for the faults of the review of 2026-12-25</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a> and <a class="id-ref" href="#TST-FN">TST-FN</a> pass (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html#IMPL-AF">IMPL-AF</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

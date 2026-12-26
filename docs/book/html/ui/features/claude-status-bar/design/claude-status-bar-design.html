@@ -44,7 +44,7 @@
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
 <a id="dsgn-a--coworker-statusline"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>coworker statusline</code></h4>
-<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>coworker statusline on</code> sets that to <code>~/.coworker/bin/coworker statusline draw</code>, after a backup of <code>settings.json</code>. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
+<p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>coworker statusline on</code> sets that to <code>~/.coworker/bin/coworker statusline draw</code>, drawn again every 5 seconds (<code>refreshInterval</code>), after a backup of <code>settings.json</code>. An interval of the user&#x27;s own is kept. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. This meets <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-D">PRD-D</a> and <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-E">PRD-E</a>.</p>
 <p><code>draw</code> (<a href="../../../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints the four rows of <a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-A">PRD-A</a>. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-B">PRD-B</a>).</p>
 <p>Two figures differ from what Claude Code reports, for a session whose model was put in Claude&#x27;s place by a router (<a class="id-ref" href="../prd/claude-status-bar-prd.html#PRD-C">PRD-C</a>). The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
 <p>The version is the first seven characters of the commit that the installed <code>coworker</code> was built from, and the day of the build, both from <code>~/.coworker/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
@@ -204,6 +204,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: the colors, the PR mode, the installed version, the path of the project, and the name and ID apart, as built on master</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: <code>on</code> writes <code>refreshInterval</code> (feature-system QUES-W)</td>
 </tr>
 </tbody></table></div>
       </div>
