@@ -21,6 +21,7 @@ from ..dashboard import live
 from . import blocks as b
 from . import fmt, pages
 from .fmt import harmless
+from .gone import gone, while_shown
 from .hints import PromptHints
 from .source import clean
 from .view import Line
@@ -271,6 +272,8 @@ class Card(Vertical, can_focus=True):
 
     def show(self, s: dict, sessions: list[dict], now: float) -> None:
         self.s, self.sessions, self.now = s, sessions, now
+        if gone(self):
+            return
         color = b.tone(COLOR.get(s["state"], "muted"))
         self.border_title = Content.assemble((f" {called(s)} ", f"bold {b.INK}"), (LABEL.get(s["state"], s["state"]) + READY_FOR.get(s["ready_for"], "") + " ", f"bold {color}"),
                                              (fmt.age(now - s["since"]) if s["since"] else "", color))
@@ -304,6 +307,7 @@ class Card(Vertical, can_focus=True):
         self.app.push_screen(Moved(called(self.s), (self.kept.get("draft") or {}).get("text", "")))
 
     @work(exclusive=True, group="ask")
+    @while_shown
     async def ask(self) -> None:
         """What the session waits on, with the answers to send. Each control holds the mark of its question."""
         box, ask = self.query_one(".ask"), self.s["ask"]
@@ -452,6 +456,8 @@ class Board(Vertical):
         self.load()
 
     def tick(self) -> None:
+        if gone(self):
+            return
         self.ticks += 1
         if self.ticks % POLL_S == 0:
             self.load()
@@ -460,6 +466,7 @@ class Board(Vertical):
                 card.show(card.s, card.sessions, time.time() - self.ahead)
 
     @work(group="live")
+    @while_shown
     async def load(self) -> None:
         if self.asking:
             return  # a slow machine: the answer that is on its way is awaited, not asked for again
@@ -487,6 +494,7 @@ class Board(Vertical):
             self.by_state = self.app.live_by_state = event.button.name == "state"
         self.run_worker(self.draw())
 
+    @while_shown
     async def draw(self) -> None:
         async with self.drawing:  # one at a time: a view chosen while the board is laid waits for it
             await self._draw(self.by_state)

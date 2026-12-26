@@ -19,6 +19,7 @@ from textual.widgets.option_list import Option
 from . import blocks as b
 from . import pages
 from .fmt import harmless
+from .gone import while_shown
 from .hints import Known, SearchHints
 from .source import Source
 from .view import SEARCH_HINT, Line, widgets, words
@@ -59,6 +60,7 @@ class Page(VerticalScroll, can_focus=True):
     take = False  # whether the page takes the keys when it is made: not when they went elsewhere, or to a part of it, meanwhile
 
     @work(exclusive=True)
+    @while_shown
     async def fill(self, make, quiet: bool = False, focus: bool = True, still=lambda: True, shown=lambda: None) -> None:
         """`quiet`: what is shown stays until the new is made, and stays for good when `make` gives None or `still` says no."""
         self.take = focus

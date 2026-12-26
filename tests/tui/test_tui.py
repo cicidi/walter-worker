@@ -5,6 +5,7 @@ import asyncio
 import json
 import re
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
@@ -321,7 +322,7 @@ def test_the_live_board_groups_and_opens(board):
         await pilot.pause(0.1)
         assert card.kept["open"] and "folder" in flat(app)
         press(app, "By state")
-        await until(pilot, lambda: len(app.screen.query("#columns > .checkout")) == 4)
+        await until(pilot, lambda: len(app.screen.query("#columns > .checkout")) == 4 and len(app.screen.query(boards.Card)) == 2)
         titles = [str(b.border_title) for b in app.screen.query(".checkout")]
         assert titles == ["idle  0", "working  1", "waiting  1", "ready  0"]
         card = next(c for c in app.screen.query(boards.Card) if c.s["id"] == "one")
@@ -1129,3 +1130,88 @@ def test_left_leads_to_the_pages_and_right_into_one(board, size):
         await pilot.press("slash", "a", "b", "left", "X")  # in a text the arrow moves in the text
         await until(pilot, lambda: app.focused.id == "search" and app.focused.value == "aXb")
     drive(steps, size=size)
+
+
+# ── A page that is left while it works (TST-GY) ─────────────────────────────
+
+
+@pytest.mark.parametrize("work", ["the states arrive", "a view is chosen"])
+def test_a_board_that_is_left_while_it_draws_does_not_end_the_program(board, monkeypatch, work):
+    """Textual takes the cards away first and the board last. What the board does in between finds nothing to draw on."""
+    held, let_go, drew = threading.Event(), threading.Event(), []
+    real, draw = boards.live.live_sessions, boards.Board._draw
+
+    def slow():
+        if held.is_set():
+            let_go.wait(5)
+        return real()
+
+    async def between(self):
+        assert not self.query("#none")
+        if work == "a view is chosen":
+            self.run_worker(self.draw())
+        let_go.set()
+        await until_true(lambda: drew)
+        await asyncio.sleep(0.1)
+
+    async def seen_draw(self, by_state):
+        if let_go.is_set() and not self.query("#none"):
+            drew.append(True)
+        await draw(self, by_state)
+    monkeypatch.setattr(boards.live, "live_sessions", slow)
+    monkeypatch.setattr(boards.Board, "_draw", seen_draw)
+
+    async def steps(app, pilot):
+        old = app.screen.query_one(boards.Board)
+        await until(pilot, lambda: not old.asking)
+        monkeypatch.setattr(boards.Board, "on_unmount", between, raising=False)
+        held.set()
+        old.load()
+        await until(pilot, lambda: old.asking)
+        app.go("rules")
+        await until(pilot, lambda: bool(drew) and not old.is_attached)
+        await settle(app, pilot)
+        assert "could not load" not in flat(app)
+    drive_live(steps)
+
+
+async def until_true(ready):
+    for _ in range(200):
+        if ready():
+            return
+        await asyncio.sleep(0.02)
+    raise AssertionError("it did not happen in time")
+
+
+def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():
+    from types import SimpleNamespace
+
+    from coworker.tui.gone import while_shown
+
+    @while_shown
+    async def job(self):
+        raise ValueError("broken")
+
+    def widget(there=True, taken=False, page_taken=False):
+        page, made = SimpleNamespace(_pruning=page_taken), SimpleNamespace(is_attached=there, _pruning=taken)
+        made.ancestors_with_self = [made, page]
+        return made
+    for left in (widget(taken=True), widget(there=False), widget(page_taken=True)):
+        asyncio.run(job(left))
+    with pytest.raises(ValueError):
+        asyncio.run(job(widget()))
+
+
+def test_a_card_that_comes_when_its_board_is_left_does_not_end_the_program(board):
+    """Textual makes nothing inside a widget that is mounted on one being taken away, but tells it that it is mounted."""
+    board.live.put("one", "busy")
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query(boards.Card)))
+        app.screen.query_one(boards.Board)._pruning = True  # and it stays so: what is left runs on until the program ends
+        old = app.screen.query_one(boards.Card)
+        await old.query_one(".face").remove()
+        old.drawn = None
+        old.on_mount()
+        app.screen.query_one(boards.Board).tick()
+    drive_live(steps)

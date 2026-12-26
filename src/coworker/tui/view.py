@@ -21,6 +21,7 @@ from textual.widgets import Markdown as MarkdownView
 
 from . import blocks as b
 from . import fmt, pages
+from .gone import while_shown
 from .hints import SearchHints
 
 
@@ -67,6 +68,7 @@ class Grid(DataTable):
             self.set_interval(3, self.follow)
 
     @work(group="states")
+    @while_shown
     async def follow(self) -> None:
         """A session that starts or ends while the table is shown changes its state there."""
         if self.asking:
@@ -234,6 +236,7 @@ class Fold(Collapsible):
             self.load()
 
     @work
+    @while_shown
     async def load(self) -> None:
         if self.asked:
             return
@@ -294,6 +297,7 @@ class Acts(Vertical):
             self.run_act(act, event.button)
 
     @work
+    @while_shown
     async def run_act(self, act: b.Act, button: Button) -> None:
         said = self.query_one(".said", Static)
         button.disabled = True
@@ -336,6 +340,7 @@ class Switches(Vertical):
         self.put(event.switch, event.value)
 
     @work
+    @while_shown
     async def put(self, switch: Switch, value: bool) -> None:
         said = switch.parent.query_one(".said", Static)
         count = self.screen.query(".switched-on")
@@ -409,6 +414,7 @@ class DocTree(Branches):
             self.read(event.node)
 
     @work(group="read")
+    @while_shown
     async def read(self, node) -> None:
         try:
             found = await asyncio.to_thread(pages.doc_tree, node.data)
@@ -523,6 +529,7 @@ class Lessons(Vertical):
         self.load()
 
     @work(exclusive=True)
+    @while_shown
     async def load(self) -> None:
         out = self.query_one(".lesson-rows")
         try:
