@@ -1,12 +1,13 @@
 ---
 name: tech-lead
-version: 0.2.0
+version: 0.3.0
 description: Use when one session should know a project, its checkouts and its Claude sessions, and pass the owner's instructions to the running ones. Run it at the start of a session opened in a project's folder of checkouts (<project>-worktrees), or when the user asks "what is everyone working on", "which sessions are waiting", "tell the session in X to ...".
 triggers:
   - tech lead
   - what is everyone working on
   - which sessions are waiting
   - brief me
+  - start work on this feature
 when-to-use: When the user wants an overview of one project's checkouts and sessions, or wants an instruction passed to another running session
 license: MIT
 compatibility: claude-code
@@ -105,6 +106,23 @@ It prints one tmux command that resumes the session in a pane of its checkout.
 It runs nothing; give the command to the owner, or run it only when the owner
 says so. It refuses a session that runs now (send that one a message) and a
 session of another tool than Claude Code.
+
+### 6. Starting work in a checkout
+
+When the owner wants work started on a feature, find its checkout in the brief and run:
+
+```bash
+coworker lead start --print --checkout <the checkout's full path>
+```
+
+It starts nothing. It prints two commands: the first goes to the tmux session
+named after the checkout's folder and makes it when there is none, the second
+starts the worktree lead there. Give the owner both, unchanged and as two
+separate steps, because the second is typed after the first has switched the
+terminal. The owner runs them. Never run either yourself, and start no session
+in any other way.
+
+When it refuses, tell the owner what it says the checkout lacks.
 
 ## Reporting
 

@@ -1,7 +1,8 @@
-"""Starting a worktree lead (walter-worker-swarm TST-H, TST-V)."""
+"""Starting a worktree lead (walter-worker-swarm TST-H, TST-V, TST-Z)."""
 from __future__ import annotations
 
 import json
+import os
 import shlex
 import subprocess
 
@@ -40,8 +41,15 @@ def _start(monkeypatch, tmp_path, *args, tmux=True):
     return _run(monkeypatch, _checkout(monkeypatch, tmp_path), *args, tmux=tmux)
 
 
+def _start_inside(monkeypatch, tmp_path, *args, tmux=True):
+    """The start command run in the checkout itself."""
+    at = _checkout(monkeypatch, tmp_path)
+    monkeypatch.chdir(at)
+    return _run(monkeypatch, at, *args, tmux=tmux)
+
+
 def test_inside_tmux_the_call_has_mode_auto_and_both_switches(monkeypatch, tmp_path):
-    out, ran = _start(monkeypatch, tmp_path, "--print")
+    out, ran = _start_inside(monkeypatch, tmp_path, "--print")
     assert out.exit_code == 0 and not ran, out.output
     argv = shlex.split(out.stdout.strip().splitlines()[-1])
     assert argv[:3] == ["claude", "--teammate-mode", "auto"]
@@ -60,11 +68,11 @@ def test_without_print_it_runs_claude_in_the_checkout(monkeypatch, tmp_path):
 
 
 def test_outside_tmux_it_stops_unless_no_panes(monkeypatch, tmp_path):
-    out, ran = _start(monkeypatch, tmp_path, "--print", tmux=False)
+    out, ran = _start_inside(monkeypatch, tmp_path, "--print", tmux=False)
     assert out.exit_code != 0 and not ran
     assert "not inside tmux" in out.output and "--no-panes" in out.output
 
-    out, _ = _start(monkeypatch, tmp_path, "--print", "--no-panes", tmux=False)
+    out, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-panes", tmux=False)
     assert out.exit_code == 0
     assert shlex.split(out.stdout.strip().splitlines()[-1])[:3] == ["claude", "--teammate-mode", "in-process"]
 
@@ -116,3 +124,51 @@ def test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there(monkeypatch
     out, ran = _run(monkeypatch, box)
     assert out.exit_code != 0 and not ran
     assert "2. search" in out.output
+
+
+def _tmux_calls(step, tmp_path, inside, exists):
+    """What the printed tmux step calls, run by sh with a stand-in for tmux that only writes its arguments down."""
+    log, stub = tmp_path / "calls", tmp_path / "bin" / "tmux"
+    stub.parent.mkdir(exist_ok=True)
+    stub.write_text(f"#!/bin/sh\nprintf '%s\\n' \"$@\" -- >> '{log}'\n[ \"$1\" != has-session ] || exit {0 if exists else 1}\n")
+    stub.chmod(0o755)
+    log.write_text("")
+    env = {"PATH": f"{stub.parent}:{os.environ['PATH']}", **({"TMUX": "/tmp/x,1,0"} if inside else {})}
+    subprocess.run(["sh", "-c", step], env=env, check=True)
+    return [call.split("\n") for call in log.read_text().removesuffix("\n--\n").split("\n--\n")]
+
+
+def test_printed_for_another_folder_a_tmux_step_comes_first_and_nothing_starts(monkeypatch, tmp_path):
+    for tmux in (False, True):
+        out, ran = _start(monkeypatch, tmp_path, "--print", tmux=tmux)
+        assert out.exit_code == 0 and not ran, out.output
+        step, start = out.stdout.splitlines()
+        at = str(tmp_path / "search")
+        assert shlex.split(start)[:6] == ["cd", at, "&&", "claude", "--teammate-mode", "auto"]
+        make, see = ["new-session", "-d", "-s", "search", "-c", at], ["has-session", "-t", "=search:"]
+        assert _tmux_calls(step, tmp_path, False, False) == [see, make, ["attach-session", "-t", "=search:"]]
+        assert _tmux_calls(step, tmp_path, True, True) == [see, ["switch-client", "-t", "=search:"]]
+        assert " =search" not in step  # zsh reads an unquoted =word as the path of a program
+
+
+def test_a_folder_name_with_shell_characters_stays_one_argument(monkeypatch, tmp_path):
+    at = _checkout(monkeypatch, tmp_path, folder=tmp_path / "it's v1.2; $(touch x) & co")
+    out, ran = _run(monkeypatch, at, "--print", tmux=False)
+    assert out.exit_code == 0 and not ran, out.output
+    step, start = out.stdout.splitlines()
+    name = "it's v1_2; $(touch x) & co"  # tmux itself writes _ for a dot
+    assert _tmux_calls(step, tmp_path, False, False)[1:] == [
+        ["new-session", "-d", "-s", name, "-c", str(at)], ["attach-session", "-t", f"={name}:"]]
+    argv = shlex.split(start)
+    assert argv[:4] == ["cd", str(at), "&&", "claude"] and argv[argv.index("-n") + 1] == at.name + "-lead"
+
+
+def test_printed_for_another_folder_without_panes_needs_no_tmux(monkeypatch, tmp_path):
+    out, _ = _start(monkeypatch, tmp_path, "--print", "--no-panes", tmux=False)
+    assert out.exit_code == 0, out.output
+    assert shlex.split(out.stdout)[:6] == ["cd", str(tmp_path / "search"), "&&", "claude", "--teammate-mode", "in-process"]
+
+
+def test_starting_in_another_folder_still_asks_for_tmux(monkeypatch, tmp_path):
+    out, ran = _start(monkeypatch, tmp_path, tmux=False)
+    assert out.exit_code != 0 and not ran and "not inside tmux" in out.output

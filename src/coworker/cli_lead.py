@@ -92,7 +92,7 @@ def register_lead(main_group: click.Group) -> None:
 
     @lead_group.command("start")
     @click.option("--no-panes", is_flag=True, help="Start outside tmux: teammates then run inside the lead, without panes")
-    @click.option("--print", "only_print", is_flag=True, help="Print the command and do not run it")
+    @click.option("--print", "only_print", is_flag=True, help="Print the command and do not run it; for another folder, the tmux step that goes there first")
     @click.option("--checkout", default=".", type=click.Path(exists=True, file_okay=False), help="The checkout (default: current)")
     def start_cmd(no_panes, only_print, checkout):
         """Start a worktree lead in a checkout: agent teams on, the task tools on, named <folder>-lead."""
@@ -105,7 +105,8 @@ def register_lead(main_group: click.Group) -> None:
         lacks = lead.missing(root)
         if lacks:
             raise click.ClickException(f"A lead cannot hand out work in {root}:\n  - " + "\n  - ".join(lacks))
-        if not lead.in_tmux() and not no_panes:
+        elsewhere = root != Path.cwd()
+        if not lead.in_tmux() and not no_panes and not (only_print and elsewhere):
             raise click.ClickException(
                 "This shell is not inside tmux, so the teammates would get no panes of their own. "
                 "Run it in a tmux window, or pass --no-panes to keep the teammates inside the lead.")
@@ -113,7 +114,11 @@ def register_lead(main_group: click.Group) -> None:
         click.echo("A wider pane for the lead (optional, not installed; it changes every split of every "
                    "tmux session of this server): " + lead.LAYOUT_HOOK, err=True)
         if only_print:
-            click.echo(shlex.join(argv))
+            if elsewhere and not no_panes:
+                click.echo("1. Go to the checkout's tmux session; it is made when there is none:", err=True)
+                click.echo(lead.enter_command(root))
+                click.echo("2. There, at a shell prompt (open a new window when the pane is in use), start the lead:", err=True)
+            click.echo((f"cd {shlex.quote(str(root))} && " if elsewhere else "") + shlex.join(argv))
             return
         os.chdir(root)
         os.execvp(argv[0], argv)

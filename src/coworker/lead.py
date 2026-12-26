@@ -2,8 +2,8 @@
 
 The brief (DSGN-B) lists one project of the catalog, its checkouts, the
 feature each checkout works on and the sessions of the last days, the newest
-first (DSGN-C). Everything here reads; only `start_argv` and `reopen_command`
-describe a program to run, and neither runs it.
+first (DSGN-C). Everything here reads; only `start_argv`, `enter_command` and
+`reopen_command` describe a program to run, and none runs it.
 """
 from __future__ import annotations
 
@@ -274,6 +274,16 @@ def start_argv(checkout: str | Path, panes: bool = True) -> list[str]:
             "--settings", json.dumps({"env": SWITCHES}),
             "-n", Path(checkout).name + "-lead",
             "Use the worktree-lead skill, then tell me the tasks you would hand out and wait for my go."]
+
+
+def enter_command(checkout: str | Path) -> str:
+    """One shell line that makes the tmux session named after the checkout's folder when there is none, and goes to it (DSGN-H)."""
+    name = re.sub(r"[.:]", "_", Path(checkout).name)  # as tmux itself changes the name
+    # "=" asks for this exact name. It stands in quotes, because zsh reads a bare =word as the path of a program.
+    target = "'='" + shlex.quote(name + ":")
+    return (f"tmux has-session -t {target} 2>/dev/null || "
+            f"tmux new-session -d -s {shlex.quote(name)} -c {shlex.quote(str(checkout))}; "
+            f'if [ -n "$TMUX" ]; then tmux switch-client -t {target}; else tmux attach-session -t {target}; fi')
 
 
 def in_tmux() -> bool:
