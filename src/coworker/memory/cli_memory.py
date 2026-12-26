@@ -312,9 +312,10 @@ def register_memory_commands(main_group: click.Group) -> None:
         session — the cheap half of capture. process_turn, the per-PostToolUse
         half, is an LLM call per tool call and stays unwired.
 
-        Exits 0 without a word when mem0 is not configured, so a machine with
-        no API key is quiet rather than reporting the same thing after every
-        session. A genuine failure still exits non-zero and says why.
+        Exits 0 without a word when no model may be asked, so a machine that is
+        not set up is quiet rather than reporting the same thing after every
+        session. A genuine failure exits non-zero, says why, and leaves its
+        kind in ~/.coworker/memory/audit.log.
         """
         import json as _json
         import sys
@@ -336,38 +337,20 @@ def register_memory_commands(main_group: click.Group) -> None:
             raise click.ClickException("Hook payload has no transcript_path")
 
         from coworker.llm_queue import put
-        from coworker.memory.capture import process_session_end
-        from coworker.memory.llm import LLMClient, model_available
-        from coworker.memory.mem0_client import ConfigError, Mem0Client, SearchModelMissing
+        from coworker.memory.capture import capture_session
+        from coworker.memory.llm import model_available
+        from coworker.memory.mem0_client import SearchModelMissing
 
         job = {"session_id": session_id, "transcript_path": transcript_path, "cwd": payload.get("cwd") or ""}
 
         if not model_available():
             return  # no `claude` command and no cloud model allowed: model features are off (DSGN-D)
         try:
-            mem0 = Mem0Client.from_config()
+            result = capture_session(**job)
         except SearchModelMissing:
             put("capture", session_id, job)
             console.print("Queued: the search model is still to be fetched; done at a later session start or end.")
             return
-        except ConfigError:
-            # The Stop hook runs this at the end of every session, so an
-            # unconfigured machine must be distinguishable from a broken one.
-            # A missing API key is a state to leave alone; repeating it at the
-            # user after every session is noise, not a signal.
-            return
-        except Exception as exc:
-            raise click.ClickException(f"mem0 unavailable: {exc}")
-
-        try:
-            result = process_session_end(
-                mem0_client=mem0,
-                llm_client=LLMClient(),
-                session_id=session_id,
-                transcript_path=transcript_path,
-                audit_dir="~/.coworker/memory/",
-                cwd=payload.get("cwd") or "",
-            )
         except Exception as exc:
             raise click.ClickException(f"{session_id}: {exc}")
 

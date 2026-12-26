@@ -74,11 +74,11 @@ QUES-T to QUES-V and QUES-Y to QUES-AB: real times in the window, sessions with 
 
 Depends on: IMPL-X. Blocks: nothing.
 
-Files: `src/coworker/analytics/knowledge.py`, `src/coworker/cli_analytics.py`, `skills/knowledge/SKILL.md`
+Files: `src/coworker/analytics/knowledge.py`, `src/coworker/analytics/cli_knowledge.py`, `skills/knowledge/SKILL.md`
 
 Verify: TST-AQ passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #196)
 
 ## Change Log
 
@@ -87,3 +87,4 @@ Status: todo
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show |
 | 0.2 | 2026-12-26 | IMPL-Y added |
 | 0.3 | 2026-12-26 | QUES-X closed |
+| 0.4 | 2026-12-26 | IMPL-Y done |

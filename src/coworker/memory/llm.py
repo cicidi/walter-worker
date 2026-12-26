@@ -210,7 +210,7 @@ class LLMClient:
                 continue
 
         raise ModelUnavailable(f"All LLM providers exhausted. Last error: {last_error}",
-                               retry_later=all(p["provider"] == "claude" for p in providers))
+                               retry_later=all(p["provider"] == "claude" for p in providers)) from last_error
 
     # ------------------------------------------------------------------
     # Internal helpers

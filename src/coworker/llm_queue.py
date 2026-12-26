@@ -61,13 +61,9 @@ def count() -> int:
 
 
 def _capture(payload: dict) -> None:
-    from .memory.capture import process_session_end
-    from .memory.llm import LLMClient
-    from .memory.mem0_client import Mem0Client
+    from .memory.capture import capture_session
 
-    result = process_session_end(mem0_client=Mem0Client.from_config(), llm_client=LLMClient(),
-                                 session_id=payload["session_id"], transcript_path=payload["transcript_path"],
-                                 audit_dir="~/.coworker/memory/", cwd=payload.get("cwd") or "")
+    result = capture_session(payload["session_id"], payload["transcript_path"], payload.get("cwd") or "")
     if result.error:
         raise RuntimeError(result.error)
 

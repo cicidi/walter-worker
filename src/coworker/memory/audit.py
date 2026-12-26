@@ -38,10 +38,11 @@ def write_audit_record(
         ms: Latency in milliseconds.
         status: ``"ok"`` or ``"error"``.
         ts: ISO-8601 timestamp (auto-generated if None).
-        reason: Why an error happened. JSON-quoted onto the end of the line,
-            so it stays one line and the space-split fields before it keep
-            their positions. Without it an error record said only "error":
-            the exception went to stderr, which the session-end hook discards.
+        reason: The kind of failure, never text of the session. JSON-quoted
+            onto the end of the line, so it stays one line and the space-split
+            fields before it keep their positions. Without it an error record
+            said only "error": the exception went to stderr, which the
+            session-end hook discards.
     """
     ts = ts or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     record = AUDIT_LOG_FORMAT.format(

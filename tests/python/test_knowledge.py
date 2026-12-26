@@ -3,7 +3,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime
+import time
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
@@ -384,12 +385,14 @@ def test_write_knowledge_skips_duplicate(knowledge_db, monkeypatch):
             "evidence": [],
         }
     ]
-    k_mod.write_knowledge(cards)
-    # Write again — should skip duplicate
-    k_mod.write_knowledge(cards)
+    assert k_mod.write_knowledge(cards) == 1
+    # Write again — should skip duplicate, and count nothing
+    assert k_mod.write_knowledge(cards) == 0
 
     rows = knowledge_db.execute("SELECT * FROM knowledge").fetchall()
     assert len(rows) == 1
+    links = knowledge_db.execute("SELECT knowledge_id, session_id FROM knowledge_sessions").fetchall()
+    assert [tuple(r) for r in links] == [(rows[0]["id"], "s1")]
 
 
 def test_write_knowledge_empty_list(knowledge_db):
@@ -399,23 +402,55 @@ def test_write_knowledge_empty_list(knowledge_db):
     assert len(rows) == 0
 
 
-def test_get_all_sessions_since_yesterday(knowledge_db):
+@pytest.fixture
+def zone(monkeypatch):
+    """Sets the clock of this machine to a time zone."""
+    def go(name):
+        monkeypatch.setenv("TZ", name)
+        time.tzset()
+    yield go
+    monkeypatch.undo()
+    time.tzset()
+
+
+@pytest.mark.parametrize("name", ["Asia/Shanghai", "UTC", "America/Los_Angeles"])
+def test_a_window_is_the_days_of_this_machines_clock(knowledge_db, zone, name):
+    """The local date was compared with times in UTC, and `yesterday` held today's sessions too (QUES-Y)."""
     from coworker.analytics.knowledge import get_all_sessions_since
 
-    today = datetime.now().strftime("%Y-%m-%d")
-    knowledge_db.execute(
-        "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
-        ("s_recent", "claude", today),
-    )
-    knowledge_db.execute(
-        "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
-        ("s_old", "claude", "2020-01-01"),
-    )
+    zone(name)
+    today = datetime.now().replace(minute=0, second=0, microsecond=0)
+    day = timedelta(days=1)
+    for sid, at in (("today-01", today.replace(hour=1)), ("yesterday-01", today.replace(hour=1) - day),
+                    ("yesterday-23", today.replace(hour=23) - day), ("before-23", today.replace(hour=23) - 2 * day)):
+        knowledge_db.execute("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude', ?)",
+                             (sid, at.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")))
     knowledge_db.commit()
 
-    ids = get_all_sessions_since("yesterday")
-    assert "s_recent" in ids
-    assert "s_old" not in ids
+    assert get_all_sessions_since("today") == ["today-01"]
+    assert get_all_sessions_since("yesterday") == ["yesterday-01", "yesterday-23"]
+    assert get_all_sessions_since("2 days ago") == ["before-23", "yesterday-01", "yesterday-23", "today-01"]
+    assert get_all_sessions_since((today - day).strftime("%Y-%m-%d")) == ["yesterday-01", "yesterday-23", "today-01"]
+    assert get_all_sessions_since((today.replace(hour=22) - day).strftime("%Y-%m-%dT%H:%M:%S")) == ["yesterday-23", "today-01"]
+
+
+def test_a_session_with_only_an_outcome_has_no_notes(knowledge_db):
+    from coworker.analytics.knowledge import sessions_with_notes
+
+    for sid, notes in (("noted", "keep this"), ("outcome-only", None), ("empty", "")):
+        knowledge_db.execute("INSERT INTO sessions (id, ide, created_at) VALUES (?, 'claude', '')", (sid,))
+        knowledge_db.execute("INSERT INTO session_summaries (session_id, context_to_remember, generated_at) VALUES (?, ?, '')", (sid, notes))
+    knowledge_db.commit()
+
+    assert sessions_with_notes() == {"noted"}
+
+
+def test_summarize_counts_only_the_cards_it_stored(knowledge_db):
+    from coworker.analytics.knowledge import summarize_session
+
+    _seed_session(knowledge_db)
+    llm = _FakeLLM('{"context_to_remember": "x", "cards": [{"type": "trap", "title": "a lock"}]}')
+    assert [summarize_session("s1", llm=llm)["cards"] for _ in range(2)] == [1, 0]
 
 
 def test_get_all_sessions_since_all(knowledge_db):
@@ -619,9 +654,9 @@ def test_get_all_sessions_since_honours_an_iso_date(knowledge_db):
     from coworker.analytics.knowledge import get_all_sessions_since
 
     for sid, when in (
-        ("s_ancient", "2020-01-01"),
-        ("s_at_edge", "2026-07-01"),
-        ("s_after", "2026-07-15"),
+        ("s_ancient", "2020-01-01T00:00:00.000Z"),
+        ("s_at_edge", "2026-07-02T00:00:00.000Z"),
+        ("s_after", "2026-07-15T00:00:00.000Z"),
     ):
         knowledge_db.execute(
             "INSERT INTO sessions (id, ide, created_at) VALUES (?, ?, ?)",
