@@ -32,7 +32,7 @@ Quotes, `$( )`, and other signs in sent text arrived as text and ran nothing. Th
 
 The list of answers depends on Claude Code's version, and a permission prompt's answers are not in any hook. The server therefore reads the screen of the session's tmux pane (`tmux capture-pane`) each time it gives the live states of a waiting session, and finds the dialog at its foot: the question or the title, and the numbered answers. What the hooks recorded is used only when the pane cannot be read, and then the card offers no answers to click.
 
-Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the reader takes the tool's name, the purpose line Claude Code writes under it, and the command in its box (ARD-DM). The command can hold a secret, so it is given only to this machine (DSGN-DI) and is kept nowhere; elsewhere commands stay off the card (DSGN-CB). The reader also reads the pane's lines above the screen and flags a prompt whose whole command it cannot be sure to show (design of walter-worker-swarm, DSGN-N); no answer is taken for a flagged prompt. This is not built yet: IMPL-S of walter-worker-swarm builds it, and until then the command is left out.
+Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the reader takes the tool's name, the purpose line Claude Code writes under it, and the command in its box (ARD-DM). The command can hold a secret, so it is given only to this machine (DSGN-DI) and is kept nowhere; elsewhere commands stay off the card (DSGN-CB). The reader also reads the pane's lines above the screen and flags a prompt whose whole command it cannot be sure to show (design of walter-worker-swarm, DSGN-N); no answer is taken for a flagged prompt. Built by IMPL-S of walter-worker-swarm.
 
 A text question's answers come from the text of the reply (ARD-DC). A line that starts with a number or a capital letter and a point, a bracket, or a colon is an answer, as is a table row that starts so; the letter or number is what is sent. An answer is the recommended one when it carries "(Recommended)", "推荐", or "建议", or when the reply says "I recommend B" or "建议选 B". When none is found, the card offers only the line of free text.
 
@@ -71,7 +71,7 @@ The server listens on every network interface and asks a password of every reque
 - the name it was sent to, in its `Host` header, is `localhost`, `127.0.0.1`, or `[::1]`, so that a foreign name pointed at this machine is refused;
 - it carries no header a proxy adds, such as `X-Forwarded-For` or `Forwarded`, because a proxy on this machine would make any request look local.
 
-The live states tell the page whether this request could send, so that the buttons are drawn only where they work. The same checks decide whether the command of a permission prompt is given (ARD-DM). Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened.
+The live states tell the page whether this request could send, so that the buttons are drawn only where they work. The same checks decide whether the command of a permission prompt is given (ARD-DM). Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened for the owner's own account. Another account on this machine is a different case: when the dashboard has no password, it can read the command here although it could not attach to the owner's tmux. A proxy on this machine that adds no forwarding header, and the far end of an SSH tunnel, look like this machine too.
 
 ## DSGN-DJ — The question finder
 
@@ -105,3 +105,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.2 | 2026-12-16 | DSGN-DK, the suggested prompt, and DSGN-DL, the figures |
 | 0.3 | 2026-12-16 | DSGN-DL adds working (ARD-DH) |
 | 0.4 | 2026-12-25 | DSGN-DF and DSGN-DG: a permission prompt's command is read, is part of the mark, and is shown on this machine (ARD-DM). Not built yet: IMPL-S of the feature walter-worker-swarm builds it |
+| 0.5 | 2026-12-26 | IMPL-S of walter-worker-swarm is built (7f66fcb5, 578b8a43). Another machine gets the answer "Yes, and don't ask again" without its end, which names the command. DSGN-DI says for whom the check can be wrong |

@@ -233,7 +233,7 @@ Verify: TST-AB and TST-AC pass.
 
 ## IMPL-P — The terminal window
 
-Status: todo
+Status: in progress
 
 `coworker lead inbox`: a terminal program that lists the waiting sessions of the project, one tab each, shows the question or the permission prompt that the page's reader finds on the session's pane, a permission prompt with its command, and sends the owner's answer through the page's answer entry, which checks the pane before any key; a session outside tmux is shown with the remark that it is answered in its own terminal. The keys are those of the design's table; nothing is sent to a pane in copy mode or in a window with synchronized panes, an answer that allows something from now on needs its key twice, and a permission prompt whose command the reader marks as cut is shown without a way to answer. `--folder` names the folder whose project is shown, `--count` prints the number of waiting sessions, `--tmux` prints the two lines for the owner's tmux configuration, and `--all` covers every project (design DSGN-N). What the window shows and what it sends are computed apart from the drawing, so that they can be tested without a terminal.
 
@@ -275,7 +275,7 @@ Verify: TST-AO passes, and TST-J passes again.
 
 ## IMPL-S — The stronger reader of a permission prompt
 
-Status: in progress
+Status: done 2026-12-26 (7f66fcb5, 578b8a43, 6edbaa2b)
 
 The page's reader takes the text in the box of a permission prompt with the prompt and makes the mark from it too, so that a prompt with another command has another mark. It reads the pane's lines above the visible screen as well, and flags a prompt as not safe to answer in the three cases of design DSGN-N; no answer is taken for a flagged prompt, nor for a permission prompt that came without its command. The Live page's card shows the command to a browser on this machine; another machine gets neither the command nor the mark of a permission prompt. A new permission prompt under an open box takes no click for a moment. The command is kept nowhere (design DSGN-N; analytics-dashboard design DSGN-DF, DSGN-DG and DSGN-DI, changed by that feature's ARD-DM). The rules follow the screens that IMPL-U captured. The case TST-EW of the analytics-dashboard test plan, which says today that the command is left out, is changed in the same pull request.
 
