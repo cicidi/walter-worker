@@ -25,6 +25,7 @@ from . import backup
 
 SHIPPED = Path(__file__).parent / "tmux"
 FILES = ("tmux.conf", "restore_on_start.sh")
+TMUX_NEEDED = (3, 2)
 
 START = "# >>> walter-worker tmux >>>"
 END = "# <<< walter-worker tmux <<<"
@@ -38,6 +39,25 @@ READ_AT_LOAD = {"@resurrect-save", "@resurrect-restore", "@continuum-boot", "@co
 
 class BlockError(Exception):
     """The user's file is not changed; the text says why."""
+
+
+# ── the version ─────────────────────────────────────────────────────────────
+
+def tmux_version() -> str | None:
+    """What `tmux -V` says after the word tmux, such as 3.4 or 3.2a; None when there is no tmux."""
+    try:
+        said = subprocess.run(["tmux", "-V"], capture_output=True, text=True, timeout=10, check=False).stdout
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return said.strip().removeprefix("tmux ") or None
+
+
+def new_enough(version: str | None) -> bool:
+    """3.2 or later. A build without a number, such as `master`, counts as new."""
+    if not version:
+        return False
+    number = re.search(r"(\d+)\.(\d+)", version)
+    return not number or (int(number[1]), int(number[2])) >= TMUX_NEEDED
 
 
 # ── files ───────────────────────────────────────────────────────────────────

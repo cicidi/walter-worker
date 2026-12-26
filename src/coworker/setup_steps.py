@@ -6,7 +6,6 @@ does it, and returns False when the machine is not as it should be afterwards.
 from __future__ import annotations
 
 import os
-import re
 import shlex
 import shutil
 import subprocess
@@ -21,8 +20,8 @@ import click
 from . import backup, migrate, tmux_block
 from .adapters.claude import _write_json_atomic
 from .cli_migrate import switch_status_line
+from .tmux_block import TMUX_NEEDED, new_enough, tmux_version
 
-TMUX_NEEDED = (3, 2)
 #: The two plugins and the commit each is fetched at (tmux ARD-D).
 PLUGINS = {
     "tmux-resurrect": "cff343cf9e81983d3da0c8562b01616f12e8d548",
@@ -64,23 +63,6 @@ def _run(command: list[str]) -> bool:
 
 
 # ── tmux ────────────────────────────────────────────────────────────────────
-
-def tmux_version() -> str | None:
-    """What `tmux -V` says after the word tmux, such as 3.4 or 3.2a; None when there is no tmux."""
-    try:
-        said = subprocess.run(["tmux", "-V"], capture_output=True, text=True, timeout=10, check=False).stdout
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    return said.strip().removeprefix("tmux ") or None
-
-
-def new_enough(version: str | None) -> bool:
-    """3.2 or later. A build without a number, such as `master`, counts as new."""
-    if not version:
-        return False
-    number = re.search(r"(\d+)\.(\d+)", version)
-    return not number or (int(number[1]), int(number[2])) >= TMUX_NEEDED
-
 
 def install_command() -> list[str] | None:
     if sys.platform == "darwin":
