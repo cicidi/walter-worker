@@ -63,6 +63,10 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-AC** | The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name. |
 | **PRD-AD** | The model that finds notes by meaning is downloaded in the background. No session waits for it; until it is there, the steps that need it are put off, not lost. |
 | **PRD-AE** | Good notes are never replaced by an answer that cannot be read, and a long session is sent with its whole instruction; what is cut is the conversation. |
+| **PRD-AF** | A lesson that is stored already is not stored a second time. The stored one notes the session in which it came up again. |
+| **PRD-AG** | When the model's answer at the end of a session is cut off, the lessons that arrived whole are kept. |
+| **PRD-AH** | A session of a feature starts with up to five notes about it: only what the user said, dated, with a warning that a note can be out of date. One setting turns this off. |
+| **PRD-AI** | Looking at a note does not count as using it: the dashboard, the curator, the check for copies and the pick of notes for a feature leave its use count alone. |
 
 PRD-M to PRD-S, which say in full what PRD-G asks for, are in the part [the knowledge commands](memory-platform-prd-session-knowledge.md).
 
@@ -88,3 +92,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.8 | 2026-12-25 | The part on the knowledge commands added, PRD-M to PRD-S; Resources name the `claude` command (ARD-J) |
 | 0.9 | 2026-12-26 | PRD-V to PRD-AC added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.10 | 2026-12-26 | PRD-Z turned around by the owner; PRD-AD and PRD-AE added |
+| 0.11 | 2026-12-26 | PRD-AF to PRD-AI added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |

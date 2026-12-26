@@ -44,7 +44,7 @@ This clause covers PRD-AU.
 | Command | Behavior |
 |---|---|
 | `create NAME [-d] [-p DIR]` | Writes the record and creates `docs/features/<name>/` in the project with the folders `prd`, `spec`, `impl-plan`, `test-plan`, `decision-history`, and `how-to`. An existing name prints a message and exits 0. Implements PRD-C. |
-| `start NAME [-d] [-p DIR] [--role] [-b BRANCHES]` | The role defaults to `peer` and the branches to `main`. Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
+| `start NAME [-d] [-p DIR] [--role] [-b BRANCHES] [--no-worktree]` | The role defaults to `peer`. Makes or finds the worktree (below). Creates the record if needed, which also scaffolds `docs/features/<name>/` in the project exactly as `create` does; an existing record is reused with a notice. It then adds the project to the scope if missing, saves, and activates. Implements PRD-D. |
 | `activate NAME [-p DIR] [--create]` / `deactivate [-p DIR]` | See DSGN-D. `--create` registers a new name without making documentation folders. |
 | `edit NAME [-p DIR] [...]` | Changes the description, adds a project (`name:role:branches`), a link (`Title\|URL`), a decision (`date\|decision\|rationale\|by`; only the first three `\|` separate, and the block names nobody when `by` is left out), or a reference document (`Title\|path`), or archives. A project already in scope is refused with exit status 1, and then no option of the command is saved. It accepts `-p DIR` but ignores it, because the record is shared by all projects. Implements PRD-F. |
 | `list [-p DIR] [-v]` / `show NAME [-p DIR]` | `list` prints every feature with its status and marks the one active in the project. A record file that cannot be read appears as a row whose description is `[error: ...]`, and the command still succeeds. `show` prints the record as YAML; it accepts `-p DIR` but ignores it. Neither changes a record or a project file. Both create the empty folder `~/.coworker/features/` when neither it nor the old `initiatives/` folder exists, even when the name is invalid (QUES-I). Implements PRD-G. |
@@ -52,6 +52,8 @@ This clause covers PRD-AU.
 | `remove NAME [-p DIR] [--force]` | See DSGN-E. |
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
+
+**The worktree of `start`** (PRD-AY). A new branch `feat/<name>` begins at the remote's default branch, or at the original's `HEAD` when there is no remote. With `--no-worktree`, outside git, or when git refuses, which `start` reports, the feature is activated in the given folder. The branch checked out there is recorded (PRD-AZ). The `feature` skill then moves the session into the worktree.
 
 This clause covers PRD-AT.
 
@@ -214,7 +216,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | **QUES-C** | On a machine with only `~/.coworker/initiatives/`, `remove` fails half-way, because it deletes the record from the new folder. The current project's block is already removed, the record survives in `initiatives/`, the other projects' blocks are not swept, and the command exits 1. The feature is still listed but is deactivated in this project only. Fix the path, or ship a migration? | Found in the code at `a0f4ce0`; no test covers it. | cicidi | no |
 | **QUES-D** | `edit --add-decision` splits its value only at the first `\|`, so the rationale and decided-by parts stay glued into the decision text with their `\|` separators, the decided-by field is always empty, and the block shows `(by )` for every decision added this way. `edit --add-project` with a project already in scope returns before saving, discarding other options given in the same command. Fix both so PRD-F holds? | Yes, as PRD-F says; both fixed on 2026-12-26 (DSGN-C). | cicidi | no |
 | **QUES-E** | `create` scaffolds `spec/`; the spec standard uses `design/`. Change the scaffold? | Open. | cicidi | no |
-| **QUES-F** | `start` always records the project under its folder name, because its catalog lookup reads a field that does not exist and the error is swallowed. Should it use the catalog name? | Found in the code at `a0f4ce0`. | cicidi | no |
+| **QUES-F** | `start` always records the project under its folder name, because its catalog lookup reads a field that does not exist and the error is swallowed. Should it use the catalog name? | Yes; it does since commit `c4e6f857` (2026-12-25). Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-G** | Each activation in a file with the placeholder marker adds one blank line outside the block, and deactivation adds one more (DSGN-D), so PRD-E fails. Should removal also consume the blank line after the block, as the adapter already does for its static block? | Found in the code at `a0f4ce0`; no test checks that the file is unchanged after activating and deactivating. | cicidi | no |
 | **QUES-H** | A project's role is free text; `start` and `edit` store any value. Should the commands accept only `upstream`, `downstream`, and `peer`? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-I** | `list` and `show` create the empty folder `~/.coworker/features/` when no record folder exists, even for an invalid name, and that folder then wins over a later-restored `initiatives/` folder. Should reads stop creating the folder? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -235,6 +237,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Follow `popd`, `cd -` and the end of a subshell, take only the origin for the repository's own, and read `GH_REPO`. Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
 | QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Tried on the gate on 2026-12-26, not live. | cicidi | no |
 | QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26. | cicidi | no |
+| QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Open. Tried on 2026-12-26. | cicidi | no |
 
 ## Reversibility
 
@@ -268,3 +271,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.12 | 2026-12-26 | The clauses name the new requirements PRD-AK to PRD-AW |
 | 1.13 | 2026-12-26 | QUES-M, QUES-N and QUES-S answered (PRD-AX); QUES-T to QUES-Z decided (IMPL-T) |
 | 1.14 | 2026-12-26 | Answered: QUES-O, QUES-P, QUES-Q, QUES-R |
+| 1.15 | 2026-12-26 | From the backfill of 2026-12-12: the worktree and the branch of `start` in DSGN-C (PRD-AY, PRD-AZ); QUES-AA added; QUES-F answered |

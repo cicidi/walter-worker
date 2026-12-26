@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The analytics listener records what happens in Claude Code sessions so that walter-worker can later show statistics, summarize sessions, and learn from them. It has two halves. Hooks (commands Claude Code runs on events such as "the user sent a prompt" or "a tool finished") append records to per-session files under `~/.coworker/analytics/sessions/<session id>/`. Importers then load those files, and Claude Code's own session transcripts, into a local SQLite database at `~/.coworker/analytics/analytics.db`, which the [analytics dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md) and the [memory platform](../../memory-platform/prd/memory-platform-prd.md) read. A third, smaller hook watches prompts for signs that the user is correcting the agent and writes a draft note when it finds one. OpenCode, another AI coding tool in the terminal, is covered only through the session metadata it keeps itself.
+The analytics listener records what happens in Claude Code sessions so that walter-worker can later show statistics, summarize sessions, and learn from them. It has two halves. Hooks (commands Claude Code runs on events such as "the user sent a prompt" or "a tool finished") append records to per-session files under `~/.coworker/analytics/sessions/<session id>/`. Importers then load those files, and Claude Code's own session transcripts, into a local SQLite database at `~/.coworker/analytics/analytics.db`, which the [analytics dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md) and the [memory platform](../../memory-platform/prd/memory-platform-prd.md) read. A third, smaller hook watches prompts for signs that the user is correcting the agent and writes a draft note when it finds one. Sessions of OpenCode, another AI coding tool in the terminal, are read from the database it keeps itself.
 
 This document states what the listener must do. The [design](../design/analytics-listener-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`, and against `634adf1` for walter-worker PRs #22 and #23.
 
@@ -38,7 +38,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-A** | Each prompt the user submits and each tool call, before and after it runs, is appended to that session's files with a timestamp and a per-session sequence number. |
 | **PRD-B** | A hook never blocks the session: it finishes quickly and exits successfully even when it cannot write. |
 | **PRD-C** | Records that arrive without a session id are kept apart from attributed sessions instead of being lost or mixed in. |
-| **PRD-D** | The importers load hook records, Claude Code transcripts, and OpenCode session metadata into the database. Running an import twice gives the same database. |
+| **PRD-D** | The importers load hook records, Claude Code transcripts, and OpenCode sessions into the database. Running an import twice gives the same database. |
 | **PRD-E** | The database location can be overridden with the `COWORKER_ANALYTICS_DB` environment variable, and the database is created with its full schema on first use. |
 | **PRD-F** | When a prompt reads as a correction of the agent, a draft trace is written for later review. |
 | **PRD-G** | All recorded data stays on the machine. Secrets in prompts and tool inputs are not stored in plain text. |
@@ -52,6 +52,8 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-O** | The tool calls and tokens of a sub-agent count in the session that started it. Its tokens are kept under its own model. |
 | **PRD-P** | The cost the status line last reported for a session is stored in the database for the history and overview pages. The Live page reads the status line directly. |
 | **PRD-Q** | Each call of a skill is recorded with the skill's name and counted once, however it was recorded. |
+| **PRD-R** | When Claude waits for the user, one desktop alert names the session's folder; at most one per session in 30 seconds. The user can switch it off, and it never disturbs the session. |
+| **PRD-S** | Whatever recorded a session, the database holds its times in UTC in one form, one name for each tool, and counts taken from the stored rows. |
 
 ## Out of Scope
 
@@ -71,3 +73,4 @@ bash and python3 for the hooks; Python with the walter-worker package for the im
 | 0.4 | 2026-11-24 | Out of Scope names the SessionEnd hook (walter-worker PR #22); facts rechecked at `634adf1` |
 | 0.5 | 2026-12-25 | Out of Scope names install-and-uninstall in place of setup-deploy, which is deleted |
 | 0.6 | 2026-12-26 | PRD-I to PRD-Q added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.7 | 2026-12-26 | PRD-R and PRD-S added from the backfill of 2026-12-12; OpenCode sessions are imported whole |

@@ -47,6 +47,7 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-HI** | PRD-FN | Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all | `tests/browser`, new | not run |
 | **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; it comes back and one press loads them | `tests/browser`, new | not run |
 | **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none | `tests/python` and `tests/browser`, new | not run |
+| **TST-HL** | PRD-GD | No password, a wrong one, ten wrong ones, the right one meanwhile and later | `tests/python/test_dashboard_auth.py` | pass 2026-12-26 |
 
 The open questions are in the [design](../design/web-dashboard-design.md#open-questions).
 
@@ -85,6 +86,7 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-FY | TST-DH; `test_dashboard_v2.py` `test_health_tells_an_open_gap_from_an_old_one` |
 | PRD-GA | TST-HH |
 | PRD-GB | TST-HK |
+| PRD-GD | TST-HL |
 
 ## Change Log
 
@@ -119,4 +121,5 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.27 | 2026-12-26 | Traceability of PRD-FN, PRD-FQ to PRD-FY; TST-ET run |
 | 0.28 | 2026-12-26 | TST-HF to TST-HK added |
 | 0.29 | 2026-12-26 | TST-ES names its test and its result |
-| 0.30 | 2026-12-26 | TST-HF and TST-HG are automated and pass |
+| 0.30 | 2026-12-26 | TST-HL added (PRD-GD) |
+| 0.31 | 2026-12-26 | TST-HF and TST-HG are automated and pass |
