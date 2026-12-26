@@ -135,6 +135,12 @@ class TmuxServer:
     def kill_all(self) -> None:
         for server in (*self._others, self):
             server.kill()
+        # A restore that is still at work would start a new server on this socket.
+        # Its programs name the folder of this test, and no other program does.
+        wait_for(self._no_program_left, what="the end of the programs of this test")
+
+    def _no_program_left(self) -> bool:
+        return subprocess.run(["pkill", "-KILL", "-f", str(self.root)], check=False).returncode == 1
 
     def install_plugins(self) -> Path:
         """Put tmux-resurrect and tmux-continuum where setup puts them, or skip."""

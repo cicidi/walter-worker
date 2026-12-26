@@ -271,6 +271,35 @@ def test_a_session_missed_during_the_restore_comes_in_a_second_pass(server, atta
     assert passes(server) == 2
 
 
+def test_no_window_lands_in_the_session_a_terminal_opens(server):
+    """As the test before, with two panes open at the check and both names in the save."""
+    (server.home / ".tmux.conf").write_text(BLOCK + "new-session -d -s second\n")
+    open_a_terminal_during_the_restore(server)
+    (server.home / "text").write_text("line\n" * 500)
+    places = [("alpha", 0), ("walter-worker", 0), ("walter-worker", 2), ("walter-worker", 4), ("walter-worker-ui", 1)]
+    write_save(server, "20260101T000000", [(*place, 0, server.home) for place in places], command="less text", active=2)
+    server.start()
+    expected = [
+        "alpha:0.0 less", "alpha:9.0 sh", "main:0.0 sh", "second:0.0 sh",
+        "walter-worker:0.0 less", "walter-worker:2.0 less", "walter-worker:4.0 less",
+        "walter-worker-ui:0.0 sh", "walter-worker-ui:1.0 less",
+    ]
+    wait_for(lambda: programs(server) == expected, timeout=30, what=f"{expected}")
+    assert server.tmux("display", "-p", "-t", "=walter-worker:", "#{window_index}") == "2"
+    assert passes(server) == 1
+
+
+def test_two_names_of_the_save_come_back_beside_open_panes(server):
+    (server.home / ".tmux.conf").write_text(BLOCK + "new-session -d -s second\n")
+    (server.home / "text").write_text("line\n" * 500)
+    saved = [(name, window, 0, server.home) for name in ("walter-worker", "walter-worker-ui") for window in (0, 1)]
+    write_save(server, "20260101T000000", saved, command="less text", active=1)
+    server.start()
+    expected = ["main:0.0 sh", "second:0.0 sh", *(f"{name}:{window}.0 less" for name, window, _, _ in saved)]
+    wait_for(lambda: programs(server) == expected, timeout=30, what=f"{expected}")
+    assert server.tmux("display", "-p", "-t", "=walter-worker:", "#{window_index}") == "1"
+
+
 def test_two_passes_type_each_resume_command_once(server):
     """With the real `coworker tmux resume`; only Claude Code is a stand-in."""
     open_a_terminal_during_the_restore(server)

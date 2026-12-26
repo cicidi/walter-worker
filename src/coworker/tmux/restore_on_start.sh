@@ -23,14 +23,23 @@ saves_folder() (
 # session of the save $1 first, with one placeholder window under a number that
 # the save does not use. tmux-resurrect then makes all windows of the save, and
 # starts their programs, which it does not do in a pane that is there before.
+# With more than one pane open, a terminal may open walter-worker-ui at any
+# moment, so the other names in the save count too. With one pane they do not:
+# tmux-resurrect closes a plain session 0 only when it finds nothing else.
 # Prints the placeholder, the session and its active window in the save.
 create_shadowed_sessions() {
-  awk -F '\t' '
+  awk -F '\t' -v panes="$(tmux list-panes -a | wc -l)" '
     $1 == "pane" { if ($3 >= spare[$2]) spare[$2] = $3 + 1; if ($4 == 1) active[$2] = $3 }
-    END { for (s in spare) print s "\t" spare[s] "\t" active[s] }' "$1" |
-    while IFS=$tab read -r session spare active; do
+    END {
+      for (s in spare) {
+        longer = 0
+        if (panes > 1) for (other in spare) if (other != s && index(other, s) == 1) longer = 1
+        print s "\t" spare[s] "\t" longer "\t" active[s]
+      }
+    }' "$1" |
+    while IFS=$tab read -r session spare longer active; do
       tmux has-session -t "=$session" && continue
-      tmux has-session -t "$session" || continue
+      [ "$longer" = 1 ] || tmux has-session -t "$session" || continue
       window=$(tmux new-session -d -P -F '#{window_id}' -s "$session") || continue
       tmux move-window -s "$window" -t "=$session:$spare"
       printf '%s\t%s\t%s\n' "$window" "$session" "$active"
