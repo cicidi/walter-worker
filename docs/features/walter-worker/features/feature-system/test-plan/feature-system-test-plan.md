@@ -40,6 +40,7 @@ The cases below also have a result.
 | **TST-R** | PRD-L | Flags keep their default, save at once, refuse an off skill; the start hook says a handoff was not loaded | `test_flags.py`; `on-session-start.bats` | pass 2026-12-16 |
 | **TST-S** | PRD-O | Every reader finds a `WW-FEATURE` block, and it counts before a `FEATURE` block | `test_own_marker.py`; `on-session-start.bats` | pass 2026-12-25 |
 | **TST-T** | PRD-O | Activation writes `WW-FEATURE`, and an old block of walter-worker's is rewritten once | No test yet (IMPL-I) | not run |
+| **TST-V** | PRD-Q | The facts have a line for each project in scope with its context and stack, read from both sides of upstream and downstream; a project of which nothing is known has none. The lines keep to their share of the facts, a folder that cannot be scanned costs only its stack, and a project the catalog does not hold is named | `test_facts.py` `test_each_project_in_scope_comes_with_its_context_and_its_stack`, `test_what_another_project_says_of_this_one_counts_too`, `test_a_project_folder_that_cannot_be_scanned_costs_only_its_stack`, `test_the_context_of_many_projects_leaves_room_for_the_rest`; `test_cli.py` `test_start_resolves_project_name_from_catalog` | pass 2026-12-25 |
 
 Not covered by any test today: the backup taken before the cross-project sweep (TST-K), the file staying unchanged across repeated activation (TST-L, QUES-G), the old `initiatives/` folder (QUES-C), an active-feature lookup on an old marker (QUES-B), and how the command line reports an invalid name (QUES-A). These gaps are tracked in the [design](../design/feature-system-design.md#open-questions).
 
@@ -70,6 +71,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-M | TST-O |
 | PRD-N | TST-Q |
 | PRD-O | TST-S, TST-T |
+| PRD-Q | TST-V |
 
 ## Change Log
 
@@ -86,3 +88,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 0.9 | 2026-12-14 | TST-N: a dead process is found at once |
 | 1.0 | 2026-12-16 | TST-N: skeleton handoff; TST-R: feature flags |
 | 1.1 | 2026-12-25 | TST-S and TST-T: the marker of its own (ARD-I) |
+| 1.2 | 2026-12-25 | TST-V: the context of each project in scope (PRD-Q) |

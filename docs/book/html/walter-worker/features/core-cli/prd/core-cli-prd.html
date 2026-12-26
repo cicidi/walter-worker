@@ -107,6 +107,10 @@
 <td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
 <td><code>state-update</code> appends a progress note to the managed project&#x27;s state file, and does nothing outside a managed project.</td>
 </tr>
+<tr>
+<td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
+<td>A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. <code>project edit</code> records them.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>A Cursor adapter: <code>sync</code> does not write Cursor configuration; skills reach Cursor through the installer (<a href="../../setup-deploy/prd/setup-deploy-prd.html">setup-deploy</a>). Expanding <code>$VARIABLE</code> references or reading <code>~/.coworker/.env</code> for secrets: values are copied as written (<a class="id-ref" href="../design/core-cli-design.html#QUES-G">QUES-G</a> in the design). The feature commands, analytics, memory, and the auto-worker.</p>
@@ -132,6 +136,11 @@
 <td>0.3</td>
 <td>2026-11-24</td>
 <td><a class="id-ref" href="#PRD-D">PRD-D</a>: <code>sync</code> adds no hook (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-L">PRD-L</a>: owners, on-call, Slack channels and deploy facts in the catalog</td>
 </tr>
 </tbody></table></div>
       </div>

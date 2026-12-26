@@ -116,8 +116,12 @@
 <p>The main issue comes from the record&#x27;s <code>tracker_issue</code>, else from the <code>feature:&lt;name&gt;</code> label. With two or more matches nothing is written. With none, <code>auto</code> opens <code>[&lt;name&gt;] feature</code> and stores its number in the record.</p>
 <p><code>redact.py</code> holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-M">PRD-M</a>). Output goes to <code>~/.coworker/logs/handoff.log</code>. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag <code>handoff-skeleton</code>).</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The fixed facts</h4>
-<p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a>.</p>
+<p>The rules are PIPE-H-M in the-super-lab. <code>coworker feature facts NAME</code> prints them and the SessionStart hook passes them on before the handoff. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-N">PRD-N</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>.</p>
 <p>People and dependencies are lists of a name and a note in the record, set with <code>edit --add-person</code> and <code>--add-dependency</code>. The same name again replaces the note. The rest is read when asked, the repository&#x27;s other checkouts included: the work can be on their branch.</p>
+<p>For each project in scope the facts have one line, <code>Context of &lt;project&gt;</code>, so that a feature&#x27;s first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI <a class="id-ref" href="#DSGN-E">DSGN-E</a>). It ends with the stack found in the project&#x27;s folder: language, frameworks, test command and lint command, by the scan of <code>coworker init</code>. The stack is a guess from the files, so the line says <code>stack by scan</code>. A part that is not known is left out, and a project of which nothing is known has no line. Upstream and downstream are read from both sides: when <code>api</code> names <code>web</code> downstream, <code>web</code> has <code>api</code> upstream.</p>
+<p>The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command <code>coworker project show</code>.</p>
+<p>A project in scope that the catalog does not hold is named in one line with the command that records it, <code>coworker project add</code>. A catalog that cannot be read is said in one line; the other facts are still given.</p>
+<p><code>feature create</code> makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.</p>
 <p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, <code>&lt;repo&gt;-worktrees</code>, has the repository&#x27;s name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.</p>
 <h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
 <p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>coworker flag</code> and the dashboard&#x27;s Flags page switch them.</p>
@@ -342,6 +346,11 @@
 <td>1.2</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-F">DSGN-F</a> names <a class="id-ref" href="../prd/feature-system-prd.html#PRD-O">PRD-O</a>; <a class="id-ref" href="#DSGN-G">DSGN-G</a> and <a class="id-ref" href="#DSGN-J">DSGN-J</a> point to the settings file; <a class="id-ref" href="#QUES-L">QUES-L</a> added</td>
+</tr>
+<tr>
+<td>1.3</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the context of each project in scope (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
