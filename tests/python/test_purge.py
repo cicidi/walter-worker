@@ -70,7 +70,6 @@ def env(tmp_path, monkeypatch):
         ".env": "DEEPSEEK_API_KEY=not-a-real-key\n",
         "memory/qdrant-server/storage/segment": "v" * 5000,
         "analytics.db": "d" * 2048,
-        "features/demo.yaml": "name: demo\n",
     }
     for rel, text in files.items():
         (cw / rel).parent.mkdir(parents=True, exist_ok=True)
@@ -467,22 +466,21 @@ def test_nothing_to_purge(env):
 
 # ── units ───────────────────────────────────────────────────────────────────
 
-def test_strip_blocks_keeps_everything_else_byte_for_byte(env):
-    text, names = purge.strip_blocks(LOCAL_MD, env.home)
+def test_strip_blocks_keeps_everything_else_byte_for_byte():
+    text, names = purge.strip_blocks(LOCAL_MD)
     assert text == KEPT_MD
     assert names == BLOCK_NAMES
 
 
-def test_strip_blocks_leaves_unclosed_and_foreign_markers(env):
+def test_strip_blocks_leaves_unclosed_and_foreign_markers():
     text = ("a\n<!-- FEATURE:x START -->\nno end\n<!-- PROTECTED START -->\nuser\n"
-            "<!-- PROTECTED END -->\n<!-- FEATURE:y START -->\n<!-- FEATURE:z END -->\n"
-            "<!-- FEATURE:theirs START -->\nno such feature here\n<!-- FEATURE:theirs END -->\n")
-    assert purge.strip_blocks(text, env.home) == (text, [])
+            "<!-- PROTECTED END -->\n<!-- FEATURE:y START -->\n<!-- FEATURE:z END -->\n")
+    assert purge.strip_blocks(text) == (text, [])
 
 
-def test_strip_blocks_old_initiative_marker(env):
+def test_strip_blocks_old_initiative_marker():
     text = "a\n<!-- INITIATIVE:old START -->\nx\n<!-- INITIATIVE:old END -->\nb\n"
-    assert purge.strip_blocks(text, env.home) == ("a\nb\n", ["INITIATIVE:old"])
+    assert purge.strip_blocks(text) == ("a\nb\n", ["INITIATIVE:old"])
 
 
 @pytest.mark.parametrize("n,text", [(0, "0 B"), (1023, "1023 B"), (1024, "1.0 KB"),

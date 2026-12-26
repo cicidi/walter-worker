@@ -116,7 +116,7 @@ name = None
 if os.path.isfile(local_md):
     with open(local_md, encoding="utf-8", errors="replace") as f:
         local_text = f.read()
-    # Its own word, WW-FEATURE, counts before FEATURE, which another harness writes too.
+    # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
     m = (re.search(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->", local_text)
          or re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", local_text))
     name = m.group(1) if m else None

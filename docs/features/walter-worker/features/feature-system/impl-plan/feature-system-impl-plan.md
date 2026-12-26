@@ -91,13 +91,13 @@ Verify: TST-S passes.
 
 ## IMPL-I — Writers of the own marker
 
-Status: done 2026-12-25 (commits `772b102`, `05b378d`)
+Status: done 2026-12-25 (commits `772b102`, `05b378d`); taken back by IMPL-N
 
 `coworker feature activate` writes `WW-FEATURE`. An older block that is walter-worker's is replaced at the next activation in that checkout; until then it is read as before (DSGN-F, ARD-J).
 
 Depends on: IMPL-H.
 
-Blocks: none.
+Blocks: IMPL-N.
 
 Verify: TST-T passes.
 
@@ -143,6 +143,18 @@ Verify: TST-V passes.
 **挡住：** 无
 **完成标准：** TST-X passes.
 
+## IMPL-N `FEATURE` written again
+
+Status: done 2026-12-25
+
+`coworker feature activate` and the migration in `coworker upgrade` write `FEATURE`. Activation, deactivation and `coworker purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
+
+Depends on: IMPL-I.
+
+Blocks: none.
+
+Verify: TST-S and TST-T pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -157,3 +169,4 @@ Verify: TST-V passes.
 | 0.8 | 2026-12-25 | IMPL-J (done): the context of each project in scope (PRD-Q) |
 | 0.9 | 2026-12-25 | IMPL-I done (ARD-J) |
 | 0.10 | 2026-12-25 | IMPL-K to IMPL-M moved here from install-and-uninstall (IMPL-S to IMPL-U) |
+| 0.11 | 2026-12-25 | IMPL-N: `FEATURE` written again (ARD-K) |

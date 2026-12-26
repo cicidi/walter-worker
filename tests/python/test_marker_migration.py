@@ -34,11 +34,11 @@ An initiative I wrote about myself.
 
 NEW = """# Personal Working Context
 
-<!-- WW-FEATURE:demo START -->
+<!-- FEATURE:demo START -->
 ## Active Feature: demo
 
 > the demo
-<!-- WW-FEATURE:demo END -->
+<!-- FEATURE:demo END -->
 
 <!-- FEATURE_PLACEHOLDER -->
 
@@ -62,16 +62,16 @@ def test_rewrites_markers_heading_and_placeholder():
 
 def test_matches_the_form_the_code_writes():
     # What activation writes next must replace the migrated block cleanly.
-    block = "<!-- WW-FEATURE:demo START -->\n## Active Feature: demo\n<!-- WW-FEATURE:demo END -->"
+    block = "<!-- FEATURE:demo START -->\n## Active Feature: demo\n<!-- FEATURE:demo END -->"
     out = inject_feature_into_local_md(migrate_text(OLD), block)
-    assert out.count("<!-- WW-FEATURE:demo START -->") == 1
+    assert out.count("<!-- FEATURE:demo START -->") == 1
     assert out.count("<!-- FEATURE_PLACEHOLDER -->") == 1
 
 
 def test_loose_spacing_and_duplicate_placeholder():
     text = "<!--INITIATIVE:x  START-->\n<!-- FEATURE_PLACEHOLDER -->\n<!-- INITIATIVE_PLACEHOLDER -->\n"
     out = migrate_text(text)
-    assert out.startswith("<!-- WW-FEATURE:x START -->\n")
+    assert out.startswith("<!-- FEATURE:x START -->\n")
     assert out.count("<!-- FEATURE_PLACEHOLDER -->") == 1
     assert "INITIATIVE" not in out
 

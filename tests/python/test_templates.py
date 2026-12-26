@@ -155,10 +155,10 @@ class TestLocalTemplate:
 
     def test_inject_feature_no_duplicates(self):
         content = generate_local_claude_md()
-        block = """<!-- WW-FEATURE:test START -->
+        block = """<!-- FEATURE:test START -->
 ## Active Feature: test
 > test desc
-<!-- WW-FEATURE:test END -->"""
+<!-- FEATURE:test END -->"""
         updated = inject_feature_into_local_md(content, block)
         assert "FEATURE:test" in updated
         updated2 = inject_feature_into_local_md(updated, block)
