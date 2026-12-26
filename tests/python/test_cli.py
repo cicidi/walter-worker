@@ -148,6 +148,16 @@ class TestProjectShow:
         assert result.exit_code != 0  # a missing entity is a failure
         assert "not found" in result.output.lower()
 
+    def test_show_prints_the_entry_as_it_is_stored(self, temp_coworker_dir):
+        """Square brackets were read as colors and left out, and a long value was broken into two lines."""
+        import yaml
+
+        url = "https://status.example.com/" + "a-long-path/" * 10
+        runner.invoke(main, ["project", "add", "shop", "--path", "/tmp/shop"])
+        runner.invoke(main, ["project", "edit", "shop", "--deploy", "note=see [docs] and [/] here", "--deploy", f"url={url}"])
+        result = runner.invoke(main, ["project", "show", "shop"])
+        assert yaml.safe_load(result.output)["deploy"] == {"note": "see [docs] and [/] here", "url": url}
+
 
 # ── Project Add ──────────────────────────────────────────────────────────
 
@@ -160,6 +170,21 @@ class TestProjectAdd:
         )
         assert result.exit_code == 0
         assert "Added project" in result.output
+
+    def test_a_path_is_stored_in_full(self, temp_coworker_dir, tmp_path, monkeypatch):
+        """The project skill adds with `--path .`; stored like that, it named whatever folder a reader was in."""
+        from coworker.config import load_project_catalog
+
+        (tmp_path / "shop").mkdir()
+        monkeypatch.chdir(tmp_path / "shop")
+        monkeypatch.setenv("HOME", str(tmp_path))
+        stored = lambda: load_project_catalog().projects[0].local_path  # noqa: E731
+        runner.invoke(main, ["project", "add", "shop", "--path", "."])
+        assert stored() == str((tmp_path / "shop").resolve())
+        runner.invoke(main, ["project", "edit", "shop", "--path", "../other"])
+        assert stored() == str((tmp_path / "other").resolve())
+        runner.invoke(main, ["project", "edit", "shop", "--path", "~/home-shop"])
+        assert stored() == str((tmp_path / "home-shop").resolve())
 
     def test_project_add_duplicate(self, temp_coworker_dir):
         """Adding a duplicate project shows a warning."""
