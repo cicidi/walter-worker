@@ -290,11 +290,12 @@ class World:
         return found
 
     def own(self) -> list[int]:
-        """The processes that run with this test's own home folder: the dashboard, the probe, and what a hook left behind."""
-        mark, found = f"HOME={self.home}".encode(), []
+        """The processes with this test's home folder or PATH: the dashboard, the probe, what a hook left behind, and a
+        Claude that lost its pane, as one that was stopped on purpose does."""
+        home, path_mark, found = f"HOME={self.home}".encode(), f"PATH={self.bin}:".encode(), []
         for path in Path("/proc").glob("[0-9]*/environ"):
             try:
-                if mark in path.read_bytes().split(b"\0"):
+                if any(e == home or e.startswith(path_mark) for e in path.read_bytes().split(b"\0")):
                     found.append(int(path.parent.name))
             except OSError:
                 continue

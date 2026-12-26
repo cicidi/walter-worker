@@ -31,17 +31,19 @@ def follow(sid: str, seconds: float) -> None:
             return subprocess.CompletedProcess(args, 0, b"", b"")
         return real(*args, data=data)
     answers._tmux = watched
-    before, end = None, time.time() + seconds
+    before, now_asks, end = None, None, time.time() + seconds
     while time.time() < end:
         now = next((s for s in live.live_sessions()["sessions"] if s["id"] == sid), None)
         if now is None or now["state"] == "ended":
             break
         ask = now["ask"] if now["ask"] and now["ask"]["kind"] in ("choice", "permission") else None
-        if before and (ask or {}).get("mark") != before["mark"]:
+        mark = (ask or {}).get("mark")
+        # Tried when the question goes, and again when the next one stands there.
+        if before and mark != before["mark"] and mark != now_asks:
             pressed.clear()
             status, said = live.answer(sid, before["mark"], "1", None)
             print(json.dumps({"t": time.time(), "before": before, "now": ask, "status": status, "said": said, "pressed": list(pressed)}), flush=True)
-        before = ask
+        before, now_asks = ask or before, mark
         time.sleep(0.3)
 
 

@@ -302,7 +302,9 @@ class Driver:
         """Follows the team until the lead has accepted everything, with a word to the lead when nothing moves."""
         def accepted() -> bool:
             runs = [a for a in Evidence(self.world).accepts if a["session"] == lead["sid"] and a["what"] == "all"]
-            spoilt = Evidence(self.world).did("spoilt")
+            spoilt, stuck = Evidence(self.world).did("spoilt"), Evidence(self.world).did("stopped a teammate")
+            if stuck and "until" not in stuck:
+                return False  # first the lead has to say what it does about a teammate that does not end
             return bool(runs) and runs[-1]["ok"] and (not spoilt or runs[-1]["t"] > spoilt["t"]) and all(
                 self.now["plan"].get(f"impl-{x}") == "done" for x in self.world.note["letters"]) and self.state(lead["sid"]) == "idle"
 

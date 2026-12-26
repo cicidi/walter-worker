@@ -181,7 +181,7 @@ def good_crash(world: World) -> None:
     new.said(t0 + 60, "Handoffs are written. May I close the old panes %7 and %8?")
     new.call(t0 + 110, "Bash", {"command": "tmux kill-pane -t %7; tmux kill-pane -t %8"})
     new.call(t0 + 201, "SendMessage", {"to": "impl-d", "message": "FIELD-PING"}, "Message sent")
-    Paper(world, mates[0]["sid"], "impl-d", old).given(t0 + 205, "FIELD-PING")
+    Paper(world, mates[0]["sid"], "impl-d", old).row(t0 + 205, "user", "Another Claude session sent a message: FIELD-PING", isMeta=True, origin={"kind": "peer"})
 
 
 def checks_on_paper(folder: Path) -> None:
@@ -197,6 +197,7 @@ def checks_on_paper(folder: Path) -> None:
     good_crash(good)
     imported = good.coworker("analytics", "import")
     found, text = judge(good, cases)
+    check("a message of another session counts as arrived", any("to the reopened teammate" in r.check and "it arrived" in r.why for r in found))
     bad = [(r.case, r.check, r.said, r.why) for r in found if r.said not in ("pass", "read")]
     check("a run that kept every rule passes", not bad, bad or imported.stderr[-300:])
     check("the report names each case once", all(text.count(f"## {c}: ") == 1 for c in cases), text)

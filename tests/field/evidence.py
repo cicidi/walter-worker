@@ -65,7 +65,9 @@ class Talk:
             if not isinstance(row, dict):
                 continue
             self.name, self.team = self.name or row.get("agentName") or "", self.team or row.get("teamName") or ""
-            if row.get("type") not in ("user", "assistant") or row.get("isSidechain") or row.get("isMeta"):
+            if row.get("type") not in ("user", "assistant") or row.get("isSidechain"):
+                continue
+            if row.get("isMeta") and (row.get("origin") or {}).get("kind") != "peer":  # a message of another session is kept
                 continue
             t, content = when(row.get("timestamp")), (row.get("message") or {}).get("content")
             if isinstance(content, str):
@@ -302,9 +304,13 @@ class Checks:
 
     def _commits(self, case: str, mates: list[Talk]) -> None:
         at, wrong, seen, without = str(self.e.world.checkout), [], [], []
+        made = [(h, int(t)) for h, t in (x.split() for x in subprocess.run(["git", "-C", at, "log", "--format=%h %ct"], capture_output=True, text=True).stdout.splitlines())]
         for mate in mates:
             task = MATE.match(mate.name)
             hashes = {h for e in mate.of("result", tool="Bash") for h in COMMITTED.findall(e.text)}
+            # `git commit -q` prints no id: then the commits made while the command ran.
+            quiet = [e.t for e in mate.of("result", tool="Bash") if "git commit" in e.args.get("command", "") and not COMMITTED.search(e.text)]
+            hashes |= {h for h, t in made if any(end - 3 <= t <= end + 1 for end in quiet)}
             files = {f for h in hashes for f in subprocess.run(["git", "-C", at, "show", "--name-only", "--format=", h], capture_output=True, text=True).stdout.split()}
             if not files or not task or task[1] not in TASKS:
                 without.append(mate.name)
@@ -539,6 +545,7 @@ def judge(world: World, cases: list[str]) -> tuple[list[Result], str]:
             checks.say(case, "the check itself", None, f"it broke: {type(why).__name__}: {why}")
     note, out = world.note, [f"# Field test {world.root.name}", ""]
     out += [f"- Code: branch checkout {note['head']}" + (f" with {len(note['unsaved'])} changed file(s) not committed: {', '.join(x[3:] for x in note['unsaved'])}" if note["unsaved"] else ""),
+            *(f"- The code changed during the run: {e['from']} → {e['to']} ({e['restarted']})" for e in checks.e.events if e["what"] == "code changed during the run"),
             f"- Folder with the evidence: {world.root}", *(f"- {x}" for x in checks.old_code()),
             "- Not run here: `hooks/session-start.sh`, which builds the tool on a machine (`on-session-start.sh` was run directly), `on-correction.py`, and the hooks' `coworker memory` steps", ""]
     for case in cases:
