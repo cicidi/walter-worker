@@ -34,11 +34,11 @@ Two of the four statements that insert messages replace rows in that way (`auto_
 
 ## DSGN-DN — The search reads the messages; there is no index
 
-A search reads the text of the stored messages at the moment it runs. It looks at every row of `messages` that has text, together with the session the row belongs to. Nothing is stored for the search: no second table, no copy of the text, and nothing that an importer would have to keep up to date.
+A search reads the text of the stored messages at the moment it runs. It looks at every row of `messages` that has text, together with the session the row belongs to. Nothing is stored for the search: no second table, no copy of the text, and nothing that an importer would have to keep up to date. The database is opened for reading only. While it is read, SQLite may put two helper files without text beside it; the next program that writes the database removes them.
 
 Two things follow. A message is found as soon as the import that stored it has ended, because the search reads the table the import wrote. A message that was replaced or removed is not found, because its text is no longer there. This implements PRD-DN and PRD-DR.
 
-Reading everything is fast enough. It took 7 to 13 milliseconds (DSGN-DM), and the requirement is under one second. If text kept arriving at the rate of the fullest month, 5.2 MB a month, a search would take a second after more than ten years. This is an estimate from the two measured figures.
+Reading everything is fast enough. It took 7 to 13 milliseconds (DSGN-DM), and the requirement is under one second. If text kept arriving at the rate of the fullest month, 5.2 MB a month, a search would take a second after more than ten years. This is an estimate from the two measured figures. As built, with secrets replaced, a search takes 14 to 90 milliseconds on this database (review of 2026-12-25), so a second is two years away at the earliest.
 
 The other way is a full-text index. A full-text index is a table that lists, for each piece of text, the rows that hold it, so that a search does not read every row. SQLite builds one with its module FTS5. For text without spaces between words, such as Chinese, the index is made of trigrams, which are runs of three characters. The first version does not have one (QUES-CO), for reasons that were measured:
 
@@ -56,7 +56,7 @@ What `messages` does not hold is not searched. Tool results are in another table
 
 The listener stores prompts as they were typed, so a prompt can hold a key or a password (its DSGN-E; its QUES-A is open). The search command sends nothing anywhere. But when Claude runs it in a session, the text it prints becomes part of that session and goes to the provider of the session's model.
 
-So before a piece of text is printed, as text or as JSON, the keys, tokens, and passwords in it are replaced. The program already has this redaction and uses it where text leaves the machine, in the handoff and in the outcome summary. Its patterns are fixed, so it can miss a secret of a form it does not know (QUES-CR). The Session page shows the same text as it was stored, to the owner only. This implements PRD-DT.
+So before a piece of text is printed, as text or as JSON, the keys, tokens, and passwords in it are replaced. The same is done to the name of the session, and control characters are printed as spaces. The program already has this redaction and uses it where text leaves the machine, in the handoff and in the outcome summary. Its patterns are fixed, so it can miss a secret of a form it does not know (QUES-CR). The Session page shows the same text as it was stored, to the owner only. This implements PRD-DT.
 
 ## DSGN-DP — What a query finds
 
@@ -93,7 +93,7 @@ The command is `ww search` (ARD-DK). `ww` is a second, short name of the `cowork
 | Case | What the command does |
 |---|---|
 | Sessions are found | Prints them as DSGN-DQ says and ends with exit code 0 |
-| No message holds the terms | Prints one line that says so, with the terms, lists nothing, and ends with exit code 0 |
+| No message holds the terms | Prints one line that says so, with the terms and with the project and the date when they were given, lists nothing, and ends with exit code 0 |
 | No words are given, or every argument is empty or only spaces | Prints how the command is used and ends with exit code 2 |
 | An option has a value that is not allowed: a limit under 1 or over 100, or a date that is not `YYYY-MM-DD` | Says which value is wrong and ends with exit code 2 |
 | A term begins with `-` | It is typed after `--`, as in `ww search -- --resume`. Without `--` the command reads it as an option and ends with exit code 2 |
@@ -137,3 +137,4 @@ Removing the command removes the search. Nothing was stored for it, so nothing i
 | 0.1 | 2026-12-25 | Created with DSGN-DM to DSGN-DR, from tracker ticket 95 |
 | 0.2 | 2026-12-25 | The command is `ww search` (ARD-DK) |
 | 0.3 | 2026-12-25 | After the review: no index in the first version (DSGN-DN), secrets are replaced (DSGN-DO), each argument is one term, time zone, invalid values |
+| 0.4 | 2026-12-25 | As built: opened for reading only and the time it takes (DSGN-DN), names and control characters (DSGN-DO), the line for no finds (DSGN-DR) |

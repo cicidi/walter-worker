@@ -154,7 +154,9 @@ def import_session(session_dir: Path, conn_or_path=None):
                         # row via INSERT OR IGNORE. Fall back to the line number,
                         # which is unique within the file.
                         (session_id, m.get("seq", line_no), m.get("type", ""),
-                         m.get("content", ""), m.get("ts", "")),
+                         # In UTC, as every other importer stores it: the hooks write local
+                         # time with an offset, and times are compared as text.
+                         m.get("content", ""), utc_iso(m.get("ts", "")) or m.get("ts", "")),
                     )
                 except json.JSONDecodeError:
                     continue
