@@ -124,6 +124,7 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 /project          # Add, list, sync projects — auto-injects into CLAUDE.md
 /feature       # Create, activate, manage cross-project features
 /status           # Show what's configured and active
+/pr-mode          # Whether Claude stops for your yes before it opens or merges a pull request
 ```
 
 **Memory & knowledge:**
@@ -183,7 +184,7 @@ walter-worker writes into managed comment blocks — your own content is never t
 
 ## Skill Management
 
-**Operational skills** — `/dashboard` `/feature` `/project` `/memory` `/knowledge` `/status` — live here.
+**Operational skills** — `/dashboard` `/feature` `/project` `/memory` `/knowledge` `/status` `/pr-mode` — live here.
 
 **Development skills** — `/auto-tdd` `/bug` `/wayfinder` `/to-spec` `/implement` … — live in **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 

@@ -2,6 +2,13 @@
 source "${0%/*}/common.sh"
 [[ -n "$CW" ]] || exit 0
 raw=$(cat)
+
+# /pr-mode is carried out here and never reaches Claude (see pr_mode.py). No turn
+# begins, so nothing is recorded: the session would stay "working" for ever.
+if [[ "$raw" == *pr-mode* ]]; then
+  reply=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" prompt 2>/dev/null) || true
+  if [[ -n "$reply" ]]; then printf '%s\n' "$reply"; exit 0; fi
+fi
 ensure_session "$raw"
 
 # record.py builds the line with json.dumps and numbers it under a lock;

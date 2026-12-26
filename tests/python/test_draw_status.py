@@ -178,3 +178,16 @@ def test_it_names_the_walter_worker_that_is_installed(home, tmp_path):
         assert "session: demo" in said and "walter-worker:" not in said
     build.write_text('{"commit": "352aff046e23b07991b5a534b1651a06767d522d", "built_at": "2026-12-26T12:00:00+00:00"}')
     assert re.search(r"walter-worker: 352aff0 12-2[67]", draw(told(tmp_path)))
+
+
+def test_it_shows_the_pr_mode_and_what_set_it(home, tmp_path, monkeypatch):
+    monkeypatch.setattr(draw_status.pr_mode.feature_gate, "HOME", str(home))
+    folder = tmp_path / "shop"
+    (folder / ".git").mkdir(parents=True)
+    assert "PR:" not in draw(told(folder)), "a repo outside the catalog is not checked"
+    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: shop\n  local_path: {folder}\n")
+    assert "PR: ask (default)" in draw(told(folder))
+    kept = home / ".coworker/analytics/sessions/abc-123/pr-mode"
+    kept.parent.mkdir(parents=True)
+    kept.write_text("auto\n")
+    assert "PR: auto (session)" in draw(told(folder))
