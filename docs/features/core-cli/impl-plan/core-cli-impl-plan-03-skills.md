@@ -65,9 +65,22 @@ Verify: TST-AR passes.
 
 Status: todo
 
+## IMPL-T — A backup before a skill is refreshed
+
+The answer to QUES-AJ.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/adapters/claude.py`
+
+Verify: TST-AX passes.
+
+Status: done 2026-12-26 (PR #@PR@)
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-O to IMPL-Q, a record of shipped work |
 | 0.2 | 2026-12-26 | IMPL-S added |
+| 0.3 | 2026-12-26 | IMPL-T added and done |

@@ -52,6 +52,7 @@ The cases below also have a result.
 | **TST-AU** | PRD-AJ | Links, and the version installed | `test_claude_adapter.py` `test_sync_leaves_a_linked_skill_alone`, `test_sync_installs_the_repo_version_of_its_own_skill` | pass 2026-12-26 |
 | **TST-AV** | PRD-AK | A folder made by hand is refused | `test_backup.py` `test_restore_refuses_a_folder_snapshot_did_not_make`; `test_cli.py` `test_a_hand_made_folder_is_refused` | pass 2026-12-26 |
 | **TST-AW** | PRD-AH | Other keys stay; a file that is no JSON object stays as it is | `test_claude_adapter.py` `test_sync_mcp_keeps_the_other_keys_of_the_file`, `test_sync_mcp_leaves_an_unreadable_file_untouched` | pass 2026-12-26 |
+| **TST-AX** | PRD-D | In a checkout, a copy of a shipped skill that the user edited is in a backup folder after `sync`, and only the file that differs; a second `sync` makes no backup | `test_claude_adapter.py` `test_sync_copies_an_edited_skill_before_it_replaces_it` | pass 2026-12-26 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
@@ -74,7 +75,7 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-A | TST-A |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-E, TST-F, TST-P |
+| PRD-D | TST-D, TST-E, TST-F, TST-P, TST-AX |
 | PRD-E | TST-G |
 | PRD-F | TST-H |
 | PRD-G | TST-I, TST-Q, TST-R |
@@ -120,3 +121,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.17 | 2026-12-26 | TST-Q has a test and passes |
 | 0.18 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
 | 0.19 | 2026-12-26 | TST-AS to TST-AW added (PRD-AH to PRD-AK) |
+| 0.20 | 2026-12-26 | TST-AX added (QUES-AJ) |

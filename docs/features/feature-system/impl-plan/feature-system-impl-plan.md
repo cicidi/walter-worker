@@ -181,6 +181,18 @@ Verify: TST-BG passes.
 
 Status: todo
 
+## IMPL-V — Removing a feature reaches its worktree
+
+The answer to QUES-AA (DSGN-E).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/cli.py`, `src/coworker/features/worktree.py`
+
+Verify: TST-BJ passes.
+
+Status: done 2026-12-26 (PR #@PR@)
+
 ## Change Log
 
 | Version | Date | Description |
@@ -202,3 +214,4 @@ Status: todo
 | 0.15 | 2026-12-26 | IMPL-U added |
 | 0.16 | 2026-12-26 | QUES-M and QUES-N are closed |
 | 0.17 | 2026-12-26 | IMPL-S is done |
+| 0.18 | 2026-12-26 | IMPL-V added and done |

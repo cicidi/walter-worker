@@ -71,12 +71,13 @@ In a worktree with no `CLAUDE.local.md`, activation first copies the original ch
 
 ### DSGN-E — Removal
 
-`remove` asks for confirmation unless `--force` is given; answering no prints "Cancelled." and exits 0. After confirmation it works in four steps, and a failure in one step stops the steps after it:
+`remove` asks for confirmation unless `--force` is given; answering no prints "Cancelled." and exits 0. After confirmation it works in five steps, and a failure in one step stops the steps after it:
 
 1. It deactivates the feature in the current project if it is active there.
 2. It deletes the record. On a machine with only the old `initiatives/` folder this step fails today, after step 1 has already run (QUES-C).
-3. It removes the feature's block from the `CLAUDE.local.md` of every other project in the project catalog (the list kept by `coworker project`) that has the block. Before changing each file it copies it into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
-4. It prints the documentation folders it kept.
+3. It removes the feature's block from every other `CLAUDE.local.md` that has the block: of each project in the project catalog (the list kept by `coworker project`), and of each worktree of those projects and of the current one. Before changing each file it copies it into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
+4. It names the worktrees and the branch that are left, and prints the commands that remove them: `git worktree remove` and `git branch -d`. Git refuses both while work is not committed or not merged. The command never runs them, because a worktree or a branch can hold work that is nowhere else (QUES-AA). A worktree counts when it is the folder `start` makes, when it is on the branch `feat/<name>`, or when its `CLAUDE.local.md` had the block. Of the branches only `feat/<name>` is named.
+5. It prints the documentation folders it kept.
 
 This implements PRD-H and PRD-J. Activation and deactivation in the current project take no backup; PRD-J asks for one only in other projects.
 
@@ -237,7 +238,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Follow `popd`, `cd -` and the end of a subshell, take only the origin for the repository's own, and read `GH_REPO`. Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
 | QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | They ask. Tried on the gate on 2026-12-26, not live. | cicidi | no |
 | QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26. | cicidi | no |
-| QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Open. Tried on 2026-12-26. | cicidi | no |
+| QUES-AA | `remove` leaves the feature's worktree, its branch and the block in the worktree's `CLAUDE.local.md`. Should it clear the block, or name what is left? | Tried on 2026-12-26. **Answer (2026-12-26, the lead, on the owner's order to decide):** both; it never deletes a worktree or a branch itself. Built (DSGN-E). | cicidi | no |
 
 ## Reversibility
 
@@ -273,3 +274,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.14 | 2026-12-26 | Answered: QUES-O, QUES-P, QUES-Q, QUES-R |
 | 1.15 | 2026-12-26 | QUES-M, QUES-N and QUES-S are built (IMPL-S) |
 | 1.16 | 2026-12-26 | From the backfill of 2026-12-12: the worktree and the branch of `start` in DSGN-C (PRD-AY, PRD-AZ); QUES-AA added; QUES-F answered |
+| 1.17 | 2026-12-26 | DSGN-E: `remove` clears the block in worktrees too, and names the worktrees and the branch that are left; QUES-AA answered |
