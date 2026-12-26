@@ -63,9 +63,9 @@ When the server named `default` runs, setup lets it read the user's whole file, 
 
 **At the start of a session** (PRD-AN). When tmux is missing or older than 3.2, or setup never ran, the session-start hook shows one line through `systemMessage`: what is missing, and `coworker setup`. It does so at a fresh start and at most once a day.
 
-**In `coworker check`** (PRD-AU). A fifth quick check, `tmux`, looks at the version, the two plugins and the block. When a server named `default` runs, it also looks whether its `status-right` calls the save, and whether the last save is older than ten minutes although the sessions changed. On a machine where setup never ran the check is skipped, as others are when their part is not used (DSGN-O).
+**In `coworker check`** (PRD-AU). A fifth quick check, `tmux`, looks at the version, the two plugins and the block. When a server named `default` runs, it also looks whether its `status-right` calls the save, and whether the last save misses a session. It names each session that has been open for more than ten minutes and is not in the last save, when that save is older than ten minutes too and a terminal has been attached for that long; without a terminal tmux draws no status bar and so saves nothing. A change of windows or panes alone is not noticed, because tmux gives no time for it. On a machine where setup never ran the check is skipped, as others are when their part is not used (DSGN-O).
 
-**After an update.** The shipped configuration can change with a new version. The installer of DSGN-B does not touch `~/.coworker/tmux/`; the session start copies the two files again when setup ran before and they differ. They are walter-worker's own files, so no question is asked.
+**After an update.** The shipped configuration can change with a new version. The installer of DSGN-B does not touch `~/.coworker/tmux/`; a fresh session start copies the two files again when setup ran before and they differ. A session that is compacted does not, because it still runs the hook of the old version and would bring the old files back. They are walter-worker's own files, so no question is asked.
 
 
 ## Change Log
@@ -76,3 +76,4 @@ When the server named `default` runs, setup lets it read the user's whole file, 
 | 0.2 | 2026-12-26 | After the spec review: what was taken out is kept and put back; which file the server reads; two more kinds of line; private saves; the version after an install |
 | 0.3 | 2026-12-26 | Exit status; which lines are not shown; what `--remove` does with the status bar and the keys |
 | 0.4 | 2026-12-26 | A `tmux.service` of the user's is named before the question |
+| 0.5 | 2026-12-26 | DSGN-U: when a save counts as missing, and only a fresh start renews the files |
