@@ -197,6 +197,14 @@ def test_a_line_that_was_not_taken_is_said(pane, monkeypatch):
     assert "still stands in the prompt line" in lead.tell(SID, TEXT)
 
 
+def test_a_question_in_plain_words_is_named_as_the_owners():
+    session = {"id": SID, "name": "impl-k", "pane": "%9", "state": "idle", "question": None, "reply": "Is it? Yes."}
+    assert lead.told(session) == f"Sent to impl-k (id {SID}, pane %9)."
+    said = lead.told({**session, "state": "waiting", "question": "Merge it\nnow?\x1b[2J"})
+    assert "stays the owner's to answer: Merge it now?" in said and "\x1b" not in said
+    assert "owner's to answer: Is it?" in lead.told({**session, "state": "unknown"})
+
+
 # ---- which session is meant ----------------------------------------------------------------------
 
 

@@ -462,6 +462,16 @@ def tell(sid: str, text: str) -> str:
     return ""
 
 
+def told(s: dict) -> str:
+    """What the caller of `tell` reads after the line was sent: to whom, and the question it may be taken as a reply to."""
+    # A record that was closed while the session ran has no question any more, but still how the reply ended.
+    asked = s.get("question") or (s.get("reply") if s.get("state") == "unknown" and re.search(r"[?？]", s.get("reply") or "") else "")
+    line = f"Sent to {s.get('name') or s.get('agent_name') or 'the session'} (id {s['id']}, pane {s.get('pane') or 'unknown'})."
+    if asked:
+        line += f" Its last reply ended with a question, which stays the owner's to answer: {_cell(asked, 300)}"
+    return "".join(c for c in line if c.isprintable())
+
+
 def task_hook() -> dict:
     """The settings of the hook that refuses a task (ARD-AD): this Python and this coworker's script, by full path.
 
