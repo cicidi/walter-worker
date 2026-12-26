@@ -958,6 +958,25 @@ def test_a_team_stands_together_and_the_tab_counts_who_waits(page, board):
     expect(page).to_have_title("Overview · Coworker")
 
 
+def test_a_tech_lead_stands_under_its_project_before_the_checkouts(page, board, monkeypatch):
+    """DSGN-L: a session in a project's folder of checkouts is marked, and its folder comes first, whatever its name."""
+    box = board.home / "project" / "shop-worktrees"
+    for folder in ("shop", "a-fix"):  # by name, both would stand before shop-worktrees
+        (box / folder / ".git").mkdir(parents=True)
+    catalog = board.home / ".coworker" / "project.yaml"
+    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    catalog.write_text(f"projects:\n- name: shop\n  local_path: {box}/shop\n")
+    board.live.put("new-1", name="main one", cwd=str(box / "shop"))
+    board.live.put("new-2", name="fixer", cwd=str(box / "a-fix"))
+    board.live.put("new-3", name="zulu", cwd=str(box))
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-project")).to_have_count(1)
+    expect(page.locator(".live-checkout .live-folder")).to_have_text(["shop-worktrees", "a-fix", "shop"])
+    expect(page.locator(".live-checkout [data-live=name]")).to_have_text(["zulu", "fixer", "main one"])
+    expect(item(page, "zulu").locator("[data-live=team]")).to_have_text("tech lead")
+    expect(item(page, "main one").locator("[data-live=team]")).to_be_hidden()
+
+
 def test_a_tile_says_the_state_of_its_document(page, board):
     """DSGN-L: the state a document gives itself at its top stands on its tile; one that says nothing has none."""
     spec = board.repo / "docs/features/search"

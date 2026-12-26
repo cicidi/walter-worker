@@ -1,4 +1,4 @@
-"""What the Live data says of a team, a task and a feature's documents (walter-worker-swarm TST-K, TST-L, TST-M)."""
+"""What the Live data says of a team, a task and a feature's documents (walter-worker-swarm TST-K, TST-L, TST-M, TST-AN)."""
 from __future__ import annotations
 
 import json
@@ -116,6 +116,31 @@ def test_a_session_outside_a_repository_is_its_own_checkout(box, tmp_path):
 
     assert (by_id[ALONE]["checkout"], by_id[ALONE]["branch"]) == (str(tmp_path / "loose"), None)
     assert by_id[ONE]["checkout"] is None
+
+
+def test_a_tech_lead_is_shown_under_its_project(box, tmp_path, monkeypatch):
+    """TST-AN: a session in a catalog project's folder of checkouts names that project and is marked; others are not."""
+    from coworker import config
+
+    shop = tmp_path / "project" / "shop-worktrees"
+    other = tmp_path / "project" / "other-worktrees"  # of no catalog project
+    for folder in (shop / "shop" / ".git", shop / "notes", other / "other" / ".git"):
+        folder.mkdir(parents=True)
+    catalog = tmp_path / "project.yaml"
+    catalog.write_text(f"projects:\n- name: the-shop\n  local_path: {shop}/shop\n- name: app\n  local_path: {box.repo}\n")
+    monkeypatch.setattr(config, "PROJECT_CATALOG_PATH", catalog)
+    box.run(LEAD, cwd=shop)
+    box.run(ONE, cwd=shop / "shop")
+    box.run(TWO, cwd=other)
+    box.run(ALONE, cwd=box.repo.parent)  # holds the project app, and its name does not end in -worktrees
+
+    by_id = box.sessions()
+
+    assert {sid: s["tech_lead"] for sid, s in by_id.items()} == {LEAD: True, ONE: False, TWO: False, ALONE: False}
+    assert (by_id[LEAD]["project"], by_id[LEAD]["checkout"], by_id[LEAD]["lead"]) == ("the-shop", str(shop), False)
+
+    catalog.write_text("projects: [")  # a catalog that cannot be read costs the mark, not the page
+    assert box.sessions()[LEAD]["tech_lead"] is False
 
 
 def _task(folder: Path, number: int, owner: str, status: str, subject: str) -> None:

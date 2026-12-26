@@ -31,9 +31,11 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import quote
 
+from .. import config
 from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
+from ..lead import CONTAINER, led_project
 from . import answers, queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
@@ -422,6 +424,18 @@ def _teams(sids: list[str]) -> dict[str, dict]:
     return found
 
 
+def _led(folders: set[str]) -> dict[str, str]:
+    """The project each of these folders holds the checkouts of (walter-worker-swarm DSGN-L); the others are left out."""
+    folders = {f for f in folders if f.rstrip("/").endswith(CONTAINER)}
+    if not folders:
+        return {}  # the usual case: the catalog is not read
+    try:
+        catalog = [{"name": p.name, "local_path": p.local_path} for p in config.load_project_catalog().projects]
+    except Exception:  # noqa: BLE001 - a catalog that cannot be read costs the mark, not the page
+        return {}
+    return {f: name for f in folders if (name := led_project(f, catalog))}
+
+
 def live_sessions(now: float | None = None) -> dict:
     """Every session that had an event in the last two days: its state and its totals so far.
 
@@ -459,6 +473,8 @@ def live_sessions(now: float | None = None) -> dict:
     # The record has the spec written to since the hooks that keep it were installed; the database, the one before.
     edited = queries_v2.edited_specs([sid for sid, r in records.items() if not r.get("spec")])
     teams = _teams(list(records))
+    folders = {sid: r.get("cwd") or (alive or {}).get(sid, {}).get("cwd") or "" for sid, r in records.items()}
+    led = _led(set(folders.values()))
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
@@ -500,7 +516,7 @@ def live_sessions(now: float | None = None) -> dict:
         if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
-        cwd = record.get("cwd") or entry.get("cwd") or None
+        cwd = folders[sid] or None
         sessions.append({
             "id": sid,
             "state": state,
@@ -525,12 +541,13 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "background": background,  # the turn has ended, and a program it started still runs
-            "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            "project": led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
             # The folder it runs in, and the branch there: what the status line shows.
             "cwd": cwd,
             "branch": _branch(cwd),
             # The top of the repository that folder is in: the page groups a project's sessions by it.
             "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
+            "tech_lead": folders[sid] in led,  # it runs in its project's folder of checkouts
             **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
