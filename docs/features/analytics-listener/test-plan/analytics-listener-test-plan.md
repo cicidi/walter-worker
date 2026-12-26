@@ -35,6 +35,7 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-P** | PRD-J | The project of a folder | `test_analytics_normalize.py` `test_project_from_cwd` | pass 2026-12-26 |
 | **TST-Q** | PRD-M | A repair keeps what it cannot import again | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
 | **TST-R** | PRD-P | The cost comes from the status line | `test_status_line.py` `test_the_cost_of_a_session_comes_from_the_status_line` | pass 2026-12-26 |
+| **TST-S** | PRD-I | The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that | `tests/analytics/test_hooks.py` `test_the_live_state_holds_no_text_of_a_command` | pass 2026-12-26 |
 
 The following behavior is not covered by any test today:
 
@@ -66,7 +67,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-F | TST-F |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
-| PRD-I | TST-O; no test that a command is left out |
+| PRD-I | TST-O, TST-S |
 | PRD-J | TST-P |
 | PRD-K | TST-K |
 | PRD-L | TST-K |
@@ -92,3 +93,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 1.0 | 2026-12-25 | TST-N added: skill calls of hook records; TST-D names it |
 | 1.1 | 2026-12-25 | One table with a Result for every case, each run on that day; TST-F passes (QUES-G answered); TST-D names a renamed test |
 | 1.2 | 2026-12-26 | Traceability of PRD-I to PRD-Q; TST-O to TST-R added |
+| 1.3 | 2026-12-26 | TST-S added: the state file holds no command |
