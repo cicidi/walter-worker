@@ -52,6 +52,9 @@ RULES = {
     "reopening": ["lead reopen", "outside any team", "message"],
     # ARD-M
     "the tech lead's part": ["across the checkouts of a project", "tech-lead"],
+    # TST-O of 2026-12-26: a lead with teams on looked for a tool to create a team, found none and stopped
+    "how it sees that teams are on": ["CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS", "`1`", "no separate tool", "ordinary subagents"],
+    "how a teammate is started": ["one new teammate", "`Agent` tool", "`name`"],
     # What the team of 2026-12-26 learned
     "a first part before the dependency": ["depends on", "first part", "collide", "words that free"],
     "checks a clean copy": ["git archive HEAD", "unfinished work"],

@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.2.0
+version: 0.2.1
 description: Use when one checkout's implementation plan should be worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -28,9 +28,10 @@ You never lead a second checkout or another project.
 
 - One small task: do it yourself, without a team.
 - Work across the checkouts of a project: that is the `tech-lead` skill.
-- Agent teams are off. Check first: if you have no tool to create a team or a
-  teammate, say so and name the start command; do not imitate a team with
-  ordinary subagents without telling the owner.
+- Agent teams are off. Check first: `echo "$CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS"`
+  prints `1` when they are on. There is no separate tool to create a team, so a
+  missing one says nothing. When they are off, say so and name the start command;
+  do not imitate a team with ordinary subagents without telling the owner.
 
 ## Process
 
@@ -76,7 +77,9 @@ unless the owner already said to go ahead.
 
 ### 2. One new teammate per task
 
-Each task gets one new teammate, named after it (`impl-k`). When you hand the
+Each task gets one new teammate, named after it (`impl-k`). Start it with the
+`Agent` tool and give it that `name`: with agent teams on, a named agent is a
+teammate, and the team exists as soon as the first one starts. When you hand the
 task out, set its status in the plan to `in progress`. Never give a teammate a
 second task: its name would no longer say what it did.
 
