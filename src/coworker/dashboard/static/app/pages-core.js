@@ -11,8 +11,13 @@ function scopeText() {
   if (f.model) parts.push(f.model);
   if (f.project) parts.push("project " + f.project);
   parts.push(f.days ? `last ${f.days} days` : "all time");
+  if (f.mine) parts.push("only your own sessions");
   return parts.join(", ");
 }
+
+// A total of tokens or cost that only some of the sessions have says so; it is not what all of them used.
+export const some = (having, all) => (having && having < all ? `${fmt.n(having)} of ${fmt.n(all)} sessions` : null);
+export const partly = (r, having, text) => (some(having, r.sessions) ? [text, h("div", { class: "part" }, some(having, r.sessions))] : text);
 
 export function pageHead(title, ...lead) {
   return h("header", { class: "page-head" }, h("h1", null, title), lead.length ? h("p", { class: "lead" }, lead) : null);
@@ -167,7 +172,7 @@ const NOT_LOADED = "This part could not load. The rest of the page is complete."
 
 // The Overview follows the work while it is open: it is drawn again when its figures have changed.
 export async function overview() {
-  const memory = api("v2/memory-roi"); // takes about a second, so it is asked once and kept
+  const memory = api("v2/memory-roi", {}, { filtered: "mine" }); // takes about a second, so it is asked once and kept
   memory.catch(() => {});
   const ask = (part) => api("v2/" + part, {}, { filtered: true });
   const load = (usage) => Promise.all([ask("pulse"), ask("friction"), ask("adoption"), usage]);
@@ -215,8 +220,7 @@ function usageSection(us) {
 
 function overviewParts(p, fr, ad, us, memory) {
   const k = p.kpis;
-  // A total that only some of the sessions have is not what all of them used.
-  const from = (having) => (having && having < k.sessions ? `from ${fmt.n(having)} of ${fmt.n(k.sessions)} sessions` : null);
+  const from = (having) => (some(having, k.sessions) ? "from " + some(having, k.sessions) : null);
   // The time range picks sessions by when they began; a long session can be at work today and not be among them.
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."),
     us && us.periods.some((r) => r.sessions || r.skill_uses) ? usageSection(us) : null);
@@ -268,9 +272,7 @@ function overviewParts(p, fr, ad, us, memory) {
         ]),
         rows: p.recent, expand: sessionDetail,
       }),
-      h("p", null, link("All sessions", href("sessions")))),
-    p.by_script ? note(`${fmt.n(p.by_script)} more run by a script or in a temporary folder are not counted, here and on every page with these filters. `,
-      link("Show them", href("sessions", { scripts: "show" }))) : null);
+      h("p", null, link("All sessions", href("sessions")))));
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -997,11 +999,10 @@ export async function livePage() {
 }
 
 // The search bar of the Session history. The words stand in the page's address, so a reload and a filter keep them.
-function searchBar(q, scripts) {
-  const kept = scripts ? { scripts: "show" } : {};
+function searchBar(q) {
   const input = h("input", { type: "search", name: "q", value: q, "aria-label": "Search the sessions",
     placeholder: "Words said in a session; put a phrase in \"quotes\"" });
-  const go = (words) => { location.hash = href("sessions", { ...kept, q: words.trim() }).slice(1); };
+  const go = (words) => { location.hash = href("sessions", { q: words.trim() }).slice(1); };
   return h("form", { class: "filters inline session-search", role: "search", onsubmit: (e) => { e.preventDefault(); go(input.value); } },
     h("label", { class: "filter grow" }, h("span", null, "Search what was said"), input),
     h("button", { type: "submit", class: "copy" }, "Search"),
@@ -1009,16 +1010,15 @@ function searchBar(q, scripts) {
 }
 
 // The sessions found, in the owner's order of columns (DSGN-DX). A session without a summary is described by what was found in it.
-async function searchPage(q, scripts) {
-  const head = (lead) => [pageHead("Session history", lead), searchBar(q, scripts)];
+async function searchPage(q) {
+  const head = (lead) => [pageHead("Session history", lead), searchBar(q)];
   let d;
-  try { d = await api("v2/sessions/search", { q, scripted: String(scripts) }, { filtered: true }); }
+  try { d = await api("v2/sessions/search", { q }, { filtered: true }); }
   catch (e) { return h("div", { class: "history-page" }, head(null), empty("The search did not work.", e.message)); }
   const words = d.terms.map((t) => `“${t}”`).join(" and "), n = d.rows.length;
   const root = h("div", { class: "history-page" },
     head(!n ? `No recorded message holds ${words}.` : n < d.most ? `${fmt.n(n)} ${n === 1 ? "session holds" : "sessions hold"} ${words} in one message, the newest first.`
       : `The ${fmt.n(n)} newest sessions that hold ${words} in one message. Add a word to find fewer.`),
-    scripts ? null : note("Sessions run by a script or in a temporary folder are not searched. ", link("Search them too", href("sessions", { q, scripts: "show" }))),
     table({
       resize: "search", emptyText: "Nothing was found. All words must stand in one message, and the filters above apply.",
       cols: [
@@ -1041,18 +1041,14 @@ async function searchPage(q, scripts) {
 }
 
 export async function sessionsPage(extra) {
-  if ((extra.q || "").trim()) return searchPage(extra.q.trim(), extra.scripts === "show");
+  if ((extra.q || "").trim()) return searchPage(extra.q.trim());
   const sort = extra.sort || "recent";
-  const scripts = extra.scripts === "show"; // a script's sessions are left out unless asked for
-  const data = await api("v2/sessions", { limit: 10000, sort, scripted: String(scripts) }, { filtered: true });
-  const to = (key, on) => href("sessions", { sort: key, ...(on ? { scripts: "show" } : {}) });
+  const data = await api("v2/sessions", { limit: 10000, sort }, { filtered: true });
   const root = h("div", { class: "history-page" },
     pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
-    searchBar("", scripts),
+    searchBar(""),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
-      h("a", { href: to(key, scripts), "aria-pressed": String(sort === key), role: "button" }, label))),
-    data.by_script ? note(`${fmt.n(data.by_script)} run by a script or in a temporary folder${scripts ? "" : " are not listed"}. `,
-      link(scripts ? "Leave them out" : "Show them", to(sort, !scripts))) : null,
+      h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
       limit: 50,
       resize: "sessions",
@@ -1242,9 +1238,6 @@ export async function filesPage() {
 
 // ── Projects ─────────────────────────────────────────────────────────────────
 
-// A total that only some of a project's sessions have says so; it is not the project's whole.
-const partly = (r, having, text) => (having && having < r.sessions ? [text, h("div", { class: "part" }, `${fmt.n(having)} of ${fmt.n(r.sessions)} sessions`)] : text);
-
 export async function projectsPage() {
   const [rows, asked] = await Promise.all([api("v2/projects", {}, { filtered: true }), orNothing(api("v2/projects/graph"))]);
   const graph = asked || { nodes: [], edges: [] };
@@ -1287,11 +1280,11 @@ export async function projectsPage() {
 // ── Data health ──────────────────────────────────────────────────────────────
 
 export async function healthPage() {
-  const d = await api("v2/health");
+  const d = await api("v2/health", {}, { filtered: "mine" });
   const weak = d.checks.filter((c) => c.recent_share != null && c.recent_share < 0.6);
   const share = (part, all, of) => (of == null ? null : meter(of, 1, `${fmt.pct(of, 0)} (${fmt.n(part)} of ${fmt.n(all)})`, of < 0.6 ? "red" : "green"));
   return h("div", null,
-    pageHead("Data health", "How much of each field is actually recorded, over your own sessions. A low share in the last 30 days is a gap that is still open; one over all time only is old."),
+    pageHead("Data health", "How much of each field is actually recorded. A low share in the last 30 days is a gap that is still open; one over all time only is old."),
     weak.length ? finding("warn", `In the last 30 days ${weak.length} of ${d.checks.length} fields were recorded for less than 60%: ${weak.map((c) => c.name).join(", ")}.`)
       : finding("good", "In the last 30 days every field was recorded for at least 60%."),
     table({

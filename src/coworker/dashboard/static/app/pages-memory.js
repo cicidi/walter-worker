@@ -75,7 +75,7 @@ async function missedDetail(x) {
 function recallSection(r) {
   const astray = r.missed.filter((x) => x.no_notes?.length).length;
   const open = { expand: (x) => sessionDetail({ id: x.session_id }) };
-  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or on the command line. Found means that something came back, not that it fitted the question. Sessions a script ran are left out.",
+  return section("Recall", "A lookup is the agent asking memory a question during a session, through the memory tools or on the command line. Found means that something came back, not that it fitted the question.",
     finding(r.sessions > r.of / 20 ? "good" : "bad", `${fmt.n(r.calls)} lookups in ${fmt.n(r.sessions)} of ${fmt.n(r.of)} sessions. The most recent was ${fmt.ago(r.last)}.`),
     r.calls ? ledger([
       { label: "Found something", value: fmt.n(r.found) },
@@ -139,7 +139,7 @@ function browser(store) {
     const mine = ++token;
     out.replaceChildren(note("Loading…"));
     try {
-      const d = await api("v2/memories", { ...state, limit: 300 });
+      const d = await api("v2/memories", { ...state, limit: 300 }, { filtered: "mine" });
       if (mine !== token) return;
       out.replaceChildren(
         note(d.error ? "The lesson store could not be read: " + d.error : `${fmt.n(d.total)} lessons match${d.total > d.rows.length ? `; the newest ${d.rows.length} are listed` : ""}.`),
@@ -185,7 +185,7 @@ function graph() {
 }
 
 export async function memoryPage() {
-  const m = await api("v2/memory-roi");
+  const m = await api("v2/memory-roi", {}, { filtered: "mine" });
   const ratio = m.store && m.recall.calls ? Math.round(m.store.total / m.recall.calls) : null;
   return h("div", null,
     pageHead("Is the memory work paying off?", "Memory is a pipeline: sessions are captured into lessons, lessons are stored, and stored lessons should come back in later sessions. Each stage is measured where it leaves a trace."),
@@ -210,7 +210,7 @@ function actions(buttons, done) {
 }
 
 export async function evolutionPage() {
-  const [ov, skills, pending] = await Promise.all([api("evolution/overview"), api("evolution/skills", { status: "all" }), api("evolution/pending")]);
+  const [ov, skills, pending] = await Promise.all([api("evolution/overview", {}, { filtered: "mine" }), api("evolution/skills", { status: "all" }, { filtered: "mine" }), api("evolution/pending")]);
   const waiting = pending.filter((p) => p.status === "pending"), expired = pending.filter((p) => p.status === "expired");
   const away = skills.filter((s) => s.state === "active" && !s.installed).length;
   const draftCols = [

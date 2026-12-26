@@ -326,13 +326,13 @@ def _count_by(items: list[dict], key: str) -> dict[str, int]:
 
 
 @app.get("/api/evolution/overview")
-def api_evolution_overview():
-    return queries.query_evolution_overview()
+def api_evolution_overview(mine: bool = False):
+    return queries.query_evolution_overview(ran=_ran(mine))
 
 
 @app.get("/api/evolution/skills")
-def api_evolution_skills(auto_train: bool = True, project: str = "", status: str = "active"):
-    return queries.query_evolution_skills(auto_train=auto_train, project=project, status=status)
+def api_evolution_skills(auto_train: bool = True, project: str = "", status: str = "active", mine: bool = False):
+    return queries.query_evolution_skills(auto_train=auto_train, project=project, status=status, ran=_ran(mine))
 
 
 @app.get("/api/evolution/skills/{name}")
@@ -423,10 +423,13 @@ def api_session_messages(session_id: str):
 
 # ── v2: the redesigned dashboard. Every route takes the global filters. ──────
 
-def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0,
-             scripted: bool = False) -> queries_v2.Filters:
-    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days),
-                              ran=queries_v2.ran_by_script(), scripted=scripted)
+def _ran(mine: bool = False) -> tuple[str, ...]:
+    """The sessions "Only mine" leaves out. Finding them reads transcripts, so it is done only when it is on."""
+    return queries_v2.ran_by_script() if mine else ()
+
+
+def _filters(ide: str = "", model: str = "", project: str = "", days: int = 0, mine: bool = False) -> queries_v2.Filters:
+    return queries_v2.Filters(ide=ide, model=model, project=project, days=max(0, days), ran=_ran(mine))
 
 
 V2Filters = Depends(_filters)
@@ -577,13 +580,13 @@ def api_v2_usage(f: queries_v2.Filters = V2Filters):
 
 
 @app.get("/api/v2/health")
-def api_v2_health():
-    return queries_v2.health(ran=queries_v2.ran_by_script())
+def api_v2_health(mine: bool = False):
+    return queries_v2.health(ran=_ran(mine))
 
 
 @app.get("/api/v2/memory-roi")
-def api_v2_memory_roi():
-    return queries_memory_roi.memory_roi(ran=queries_v2.ran_by_script())
+def api_v2_memory_roi(mine: bool = False):
+    return queries_memory_roi.memory_roi(ran=_ran(mine))
 
 
 @app.get("/api/v2/memory/graph-answer")
@@ -592,8 +595,8 @@ def api_v2_graph_answer(q: str):
 
 
 @app.get("/api/v2/memories")
-def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200):
-    return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit)
+def api_v2_memories(q: str = "", project: str = "", type: str = "", state: str = "", limit: Limit = 200, mine: bool = False):
+    return queries_memory_roi.memories(q=q, project=project, type_=type, state=state, limit=limit, ran=_ran(mine))
 
 
 @app.get("/api/v2/rules")
