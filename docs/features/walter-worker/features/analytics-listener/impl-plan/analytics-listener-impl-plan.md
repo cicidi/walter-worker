@@ -51,7 +51,7 @@ Verify: `tests/python/test_import_data.py` `test_import_session_basic` and `test
 
 Score prompts and write draft traces (DSGN-D). Depends on: nothing. Blocks: nothing.
 
-Verify: no passing positive test exists yet; `tests/python/test_correction_detector.py::test_correction_detected` is marked expected-to-fail, and all four tests in that file run a hook path that does not exist, so the negative tests pass without running the detector (QUES-G).
+Verify: TST-F. `tests/python/test_correction_detector.py` `test_correction_detected` passes, and the negative tests run the detector, since PR #51 (`78f0335`) fixed the hook path the tests ran (QUES-G).
 
 ## IMPL-F — Skill calls of hook records
 
@@ -71,3 +71,4 @@ Verify: TST-N passes.
 | 0.4 | 2026-11-24 | PRs #22 and #23: counter lock, stop-hook import (IMPL-B now depends on IMPL-D), new tests; QUES-J left the done bar; QUES-P added; commit `634adf1`; Depends on and Blocks labels |
 | 0.5 | 2026-12-14 | IMPL-B and IMPL-D: import at the end of a session |
 | 0.6 | 2026-12-25 | IMPL-F: skill calls of hook records (walter-worker PR #144) |
+| 0.7 | 2026-12-25 | IMPL-E Verify: the detector's tests pass since PR #51 |

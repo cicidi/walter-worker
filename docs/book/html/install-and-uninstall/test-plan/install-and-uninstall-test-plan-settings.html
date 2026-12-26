@@ -146,7 +146,7 @@
 <td>the owner&#x27;s Linux machine after the merge, with the <code>coworker</code> the dashboard runs from</td>
 <td><code>coworker config show</code> lists every setting with a source; <code>coworker config set</code> of a setting in a scratch file writes it, and a plain-text secret is refused</td>
 <td>by hand: run <code>coworker config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>coworker config set hooks.sdd_scope all</code> and <code>coworker config set llm.auth &lt;text&gt;</code></td>
-<td>未跑</td>
+<td>通过 2026-12-25</td>
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -215,6 +215,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-AI">TST-AI</a> run by hand with the installed <code>coworker</code> after PR #154 was merged: all 29 settings listed with a source; passed</td>
+</tr>
 <tr>
 <td>0.1</td>
 <td>2026-12-25</td>

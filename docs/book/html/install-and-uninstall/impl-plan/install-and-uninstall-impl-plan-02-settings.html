@@ -43,7 +43,7 @@
 <li>No test reads the real <code>~/.coworker/walter-worker.json</code>. pytest points <code>COWORKER_CONFIG</code> at a file that does not exist unless a test says otherwise (<a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>); the tests of the file itself and the bats tests use a temporary home folder.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>Every task below is 已完成, and every automated case of the <a href="../test-plan/install-and-uninstall-test-plan-settings.html">test plan part</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AH">TST-AH</a>, has passed. The by-hand case <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AI">TST-AI</a> is not run yet. Two open questions of the design do not block: <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-E">QUES-E</a>, about the settings that are accepted and not yet read, and <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>, about the two commands the model switch does not reach.</p>
+<p>Every task below is 已完成, and every automated case of the <a href="../test-plan/install-and-uninstall-test-plan-settings.html">test plan part</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AH">TST-AH</a>, has passed. The by-hand case <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AI">TST-AI</a> passed on 2026-12-25 with the installed build. Two open questions of the design do not block: <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-E">QUES-E</a>, about the settings that are accepted and not yet read, and <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>, about the two commands the model switch does not reach.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the other settings tasks read what it defines. <a class="id-ref" href="#IMPL-P">IMPL-P</a> to <a class="id-ref" href="#IMPL-U">IMPL-U</a> each depend only on <a class="id-ref" href="#IMPL-O">IMPL-O</a> and could proceed in parallel. <a class="id-ref" href="#IMPL-V">IMPL-V</a> and <a class="id-ref" href="#IMPL-W">IMPL-W</a> touch the install scripts and hooks only, depend on nothing, and could proceed at any time.</p>
 <h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> The settings module and the config commands</h3>
@@ -88,6 +88,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>Acceptance Criteria: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-settings.html#TST-AI">TST-AI</a> passed</td>
+</tr>
 <tr>
 <td>0.1</td>
 <td>2026-12-25</td>

@@ -34,92 +34,7 @@
         <h2 id="analytics-listener--test-plan">Analytics Listener — Test Plan</h2>
 <p>Each case names the requirement from the <a href="../prd/analytics-listener-prd.html">PRD</a> it covers and the test that implements it at commit <code>634adf1</code>. Hook tests run the scripts with sample payloads against a temporary home directory; importer tests use temporary databases.</p>
 <h3 id="test-cases">Test Cases</h3>
-<div class="table-wrap"><table><thead><tr>
-<th>ID</th>
-<th>Covers</th>
-<th>Case</th>
-<th>Test</th>
-</tr></thead><tbody>
-<tr>
-<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a></td>
-<td>A submitted prompt is recorded, and content and working folders with quotes stay valid JSON and YAML</td>
-<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_user_prompt_is_recorded</code>, <code>test_prompt_content_is_json_escaped</code>, <code>test_session_yaml_is_valid_when_cwd_contains_a_quote</code></td>
-</tr>
-<tr>
-<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-B">PRD-B</a></td>
-<td>Each <code>on-*.sh</code> file contains the text <code>python3 -c</code> at most once, and the stop hook stays quiet with no message files. The text count ignores the interpreters started by <code>common.sh</code> and <code>record.py</code>, and no test checks that a hook exits successfully when it cannot write</td>
-<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_each_hook_starts_at_most_one_interpreter</code>; <a href="../../../../../../../tests/hooks/on-stop.bats"><code>tests/hooks/on-stop.bats</code></a> &quot;stays quiet when the session has no message files&quot;</td>
-</tr>
-<tr>
-<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-C">PRD-C</a></td>
-<td><code>once</code> does not import directories whose names start with <code>_</code>. No test covers the hook-side quarantine or checks that <code>import</code> skips <code>_unattributed</code>, which it does not (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>)</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_run_once_hooks_skips_dot_and_underscore_dirs</code></td>
-</tr>
-<tr>
-<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>Hook sessions, Claude Code transcripts, and OpenCode metadata are imported, before and after tool records are paired, and creating the schema twice works; a transcript re-import adds no duplicates. Only <a class="id-ref" href="#TST-N">TST-N</a> re-runs a hook-directory import</td>
-<td><a href="../../../../../../../tests/python/test_import_data.py"><code>tests/python/test_import_data.py</code></a> <code>test_import_session_basic</code>, <code>test_import_session_pre_and_post_merge</code>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_basic</code>, <code>test_import_opencode_skips_existing</code>, <code>test_import_claude_jsonl_reimport_appends_without_double_counting</code>, <code>test_cli_import_session_reads_hook_payload</code>, <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code>; <a href="../../../../../../../tests/analytics/test_e2e_setup.py"><code>tests/analytics/test_e2e_setup.py</code></a> <code>test_db_idempotent</code></td>
-</tr>
-<tr>
-<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
-<td>A fresh database has the full schema, and migrations are repeatable</td>
-<td><a href="../../../../../../../tests/python/test_db_migration.py"><code>tests/python/test_db_migration.py</code></a> <code>test_fresh_database_has_token_columns</code>, <code>test_rename_migration_is_idempotent</code></td>
-</tr>
-<tr>
-<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a></td>
-<td>A correction writes a draft trace</td>
-<td><code>tests/python/test_correction_detector.py::test_correction_detected</code>, marked expected-to-fail; the test file also runs a hook path that does not exist (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-G">QUES-G</a>)</td>
-</tr>
-<tr>
-<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a></td>
-<td>Secrets are not stored in plain text</td>
-<td>No test; not implemented (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>)</td>
-</tr>
-<tr>
-<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-H">PRD-H</a></td>
-<td>A directory whose session id is in the database and that is older than 30 days is pruned; a recent one and one the database never saw are kept. No test checks that the directory itself was imported (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-K">QUES-K</a>)</td>
-<td><a href="../../../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>test_an_imported_old_session_is_pruned</code>, <code>test_an_imported_recent_session_is_kept</code>, <code>test_a_session_the_database_never_saw_is_kept</code></td>
-</tr>
-<tr>
-<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>A transcript whose typed prompt is a plain string stores that prompt</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_stores_typed_prompt_string</code>, <code>test_import_claude_jsonl_typed_prompt_without_prompt_source</code></td>
-</tr>
-<tr>
-<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a></td>
-<td>A newline in a payload field and parallel tool calls give valid lines with unique numbers; no test sends a non-JSON payload or a null duration</td>
-<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_tool_id_with_newline_keeps_fields_in_place</code>, <code>test_parallel_tool_calls_get_valid_unique_seqs</code></td>
-</tr>
-<tr>
-<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_end_of_a_session_catches_up_on_interrupted_turns</code>, <code>test_a_session_in_which_nothing_happened_is_not_stored</code>, <code>test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
-</tr>
-<tr>
-<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_what_a_sub_agent_did_counts_in_its_session</code>, <code>test_import_opencode_full_session</code></td>
-</tr>
-<tr>
-<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
-<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td>A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost</td>
-<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_records_tool_errors</code>, <code>test_import_claude_jsonl_ignores_replayed_tool_calls</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_a_model_has_its_own_name</code></td>
-</tr>
-</tbody></table></div>
-<p>The case below also has a result.</p>
+<p>A result of pass 2026-12-25 means that every test the row names passed on that day, on Linux, on the code of commit <code>66ae380</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Covers</th>
@@ -127,6 +42,97 @@
 <th>Test</th>
 <th>Result</th>
 </tr></thead><tbody>
+<tr>
+<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a></td>
+<td>A submitted prompt is recorded, and content and working folders with quotes stay valid JSON and YAML</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_user_prompt_is_recorded</code>, <code>test_prompt_content_is_json_escaped</code>, <code>test_session_yaml_is_valid_when_cwd_contains_a_quote</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-B">PRD-B</a></td>
+<td>Each <code>on-*.sh</code> file contains the text <code>python3 -c</code> at most once, and the stop hook stays quiet with no message files. The text count ignores the interpreters started by <code>common.sh</code> and <code>record.py</code>, and no test checks that a hook exits successfully when it cannot write</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_each_hook_starts_at_most_one_interpreter</code>; <a href="../../../../../../../tests/hooks/on-stop.bats"><code>tests/hooks/on-stop.bats</code></a> &quot;stays quiet when the session has no message files&quot;</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-C">PRD-C</a></td>
+<td><code>once</code> does not import directories whose names start with <code>_</code>. No test covers the hook-side quarantine or checks that <code>import</code> skips <code>_unattributed</code>, which it does not (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>)</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_run_once_hooks_skips_dot_and_underscore_dirs</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>Hook sessions, Claude Code transcripts, and OpenCode metadata are imported, before and after tool records are paired, and creating the schema twice works; a transcript re-import adds no duplicates. Only <a class="id-ref" href="#TST-N">TST-N</a> re-runs a hook-directory import</td>
+<td><a href="../../../../../../../tests/python/test_import_data.py"><code>tests/python/test_import_data.py</code></a> <code>test_import_session_basic</code>, <code>test_import_session_pre_and_post_merge</code>; <a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_basic</code>, <code>test_import_opencode_skips_unchanged_and_reimports_updated</code>, <code>test_import_claude_jsonl_reimport_appends_without_double_counting</code>, <code>test_cli_import_session_reads_hook_payload</code>, <code>test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked</code>; <a href="../../../../../../../tests/analytics/test_e2e_setup.py"><code>tests/analytics/test_e2e_setup.py</code></a> <code>test_db_idempotent</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
+<td>A fresh database has the full schema, and migrations are repeatable</td>
+<td><a href="../../../../../../../tests/python/test_db_migration.py"><code>tests/python/test_db_migration.py</code></a> <code>test_fresh_database_has_token_columns</code>, <code>test_rename_migration_is_idempotent</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a></td>
+<td>A correction writes a draft trace</td>
+<td><a href="../../../../../../../tests/python/test_correction_detector.py"><code>tests/python/test_correction_detector.py</code></a> <code>test_correction_detected</code>; the tests run the hook at its real path since PR #51 (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-G">QUES-G</a>)</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a></td>
+<td>Secrets are not stored in plain text</td>
+<td>No test; not implemented (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>)</td>
+<td>n/a: not implemented, no test (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>)</td>
+</tr>
+<tr>
+<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-H">PRD-H</a></td>
+<td>A directory whose session id is in the database and that is older than 30 days is pruned; a recent one and one the database never saw are kept. No test checks that the directory itself was imported (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-K">QUES-K</a>)</td>
+<td><a href="../../../../../../../tests/python/test_curator.py"><code>tests/python/test_curator.py</code></a> <code>test_an_imported_old_session_is_pruned</code>, <code>test_an_imported_recent_session_is_kept</code>, <code>test_a_session_the_database_never_saw_is_kept</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>A transcript whose typed prompt is a plain string stores that prompt</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_stores_typed_prompt_string</code>, <code>test_import_claude_jsonl_typed_prompt_without_prompt_source</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-A">PRD-A</a></td>
+<td>A newline in a payload field and parallel tool calls give valid lines with unique numbers; no test sends a non-JSON payload or a null duration</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_tool_id_with_newline_keeps_fields_in_place</code>, <code>test_parallel_tool_calls_get_valid_unique_seqs</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>The end of a session imports a turn the user interrupted, also of another session whose terminal was closed; a session unknown to the database stays out, and one in which nothing happened is not stored</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_the_end_of_a_session_catches_up_on_interrupted_turns</code>, <code>test_a_session_in_which_nothing_happened_is_not_stored</code>, <code>test_run_once_leaves_out_hook_dirs_of_sessions_that_did_nothing</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_what_a_sub_agent_did_counts_in_its_session</code>, <code>test_import_opencode_full_session</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost</td>
+<td><a href="../../../../../../../tests/python/test_auto_import.py"><code>tests/python/test_auto_import.py</code></a> <code>test_import_claude_jsonl_records_tool_errors</code>, <code>test_import_claude_jsonl_ignores_replayed_tool_calls</code>, <code>test_import_opencode_full_session</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_a_model_has_its_own_name</code></td>
+<td>pass 2026-12-25</td>
+</tr>
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
@@ -138,7 +144,6 @@
 <p>The following behavior is not covered by any test today:</p>
 <ul>
 <li>The redaction that <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> asks for (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-A">QUES-A</a>).</li>
-<li>The correction detector firing, because its tests run a file that does not exist (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-G">QUES-G</a>).</li>
 <li>Re-running a hook-directory import, except for its skill counts, which <a class="id-ref" href="#TST-N">TST-N</a> covers (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-E">QUES-E</a>).</li>
 <li>Hook records from a payload that is not JSON, or with a null duration (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-J">QUES-J</a>).</li>
 <li>The hook-side quarantine, and <code>import</code> of <code>_unattributed</code> (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-L">QUES-L</a>).</li>
@@ -242,6 +247,11 @@
 <td>1.0</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-N">TST-N</a> added: skill calls of hook records; <a class="id-ref" href="#TST-D">TST-D</a> names it</td>
+</tr>
+<tr>
+<td>1.1</td>
+<td>2026-12-25</td>
+<td>One table with a Result for every case, each run on that day; <a class="id-ref" href="#TST-F">TST-F</a> passes (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-G">QUES-G</a> answered); <a class="id-ref" href="#TST-D">TST-D</a> names a renamed test</td>
 </tr>
 </tbody></table></div>
       </div>
