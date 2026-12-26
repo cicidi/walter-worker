@@ -222,12 +222,12 @@ class TestPromoteKeepsIdeDirsInStep:
         monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))
         method = 'Use it when: a "fix" touches stored figures.\n# 先复制数据库'
 
-        pending.stage_skill("核对: 数据", method, 10, "s")
-        assert pending.approve("核对:-数据") is True
+        pending.stage_skill("Check Data", method, 10, "s")
+        assert pending.approve("check-data") is True
 
         for d in _ide_dirs:
-            file = pathlib.Path(d) / "核对:-数据.md"
-            assert _parse_skill_frontmatter(file) == ("核对:-数据", method)
+            file = pathlib.Path(d) / "check-data.md"
+            assert _parse_skill_frontmatter(file) == ("check-data", method)
             assert method in file.read_text().split("---\n")[2]
 
     def test_the_two_dirs_stay_equal(self, tmp_path, monkeypatch, _ide_dirs):

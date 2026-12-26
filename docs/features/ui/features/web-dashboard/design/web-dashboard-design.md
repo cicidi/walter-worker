@@ -207,7 +207,7 @@ The Live board is no figure: it leaves such sessions out and says under it how m
 
 The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
 
-Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`. `/api/v2/sessions/live` gives `by_script` for each session. The other endpoints read transcripts only with `mine=true` (`_ran` in `app.py`). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 of the owner's database, of which 188 were left out.
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `analytics/scripted.py`; memory capture and the outcome summary do not ask it (memory-platform DSGN-A). `/api/v2/sessions/live` gives `by_script` for each session. The other endpoints read transcripts only with `mine=true` (`_ran` in `app.py`). Finding the sessions cost about 8 ms for 519 sessions; on 2026-12-26 it cost 10 to 18 ms for the 729 of the owner's database, of which 188 were left out.
 
 This clause covers PRD-FQ, PRD-GA.
 
@@ -386,4 +386,5 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.38 | 2026-12-26 | DSGN-DW: PRD-EI to PRD-EK, ARD-DS to ARD-DU |
 | 0.39 | 2026-12-26 | The clauses name the new requirements PRD-EX to PRD-FY; DSGN-B, DSGN-CS and the limit of the list say what is built |
 | 0.40 | 2026-12-26 | DSGN-B: the reason and the button on the Live page and the search (PRD-FW); DSGN-E: every page with a total (PRD-FN); DSGN-CS: totals count what a script ran; the filter "Only mine" (ARD-DW); DSGN-EE added: one page for all switches (PRD-GB); QUES-CI, QUES-CK, QUES-CL, QUES-CM answered by the owner |
-| 0.41 | 2026-12-26 | As built (IMPL-EH): DSGN-B, which filters stand above which page; DSGN-C, `mine` and `left_out`; DSGN-CS, what "Only mine" leaves out and when transcripts are read |
+| 0.41 | 2026-12-26 | DSGN-CS: where the code is, and what does not ask it |
+| 0.42 | 2026-12-26 | As built (IMPL-EH): DSGN-B, which filters stand above which page; DSGN-C, `mine` and `left_out`; DSGN-CS, what "Only mine" leaves out and when transcripts are read |

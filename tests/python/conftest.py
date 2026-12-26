@@ -207,6 +207,14 @@ def _no_real_claude(monkeypatch, request):
 
 
 @pytest.fixture(autouse=True)
+def _no_download_of_the_search_model(monkeypatch, request):
+    """No test downloads the 66 MB model: to a test it is there, and a process it starts finds no network for it."""
+    if "real" not in request.keywords:
+        monkeypatch.setattr("coworker.memory.search_model.ready", lambda: True)
+        monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+
+
+@pytest.fixture(autouse=True)
 def _isolate_analytics_db(tmp_path, monkeypatch):
     """Point the analytics database at a temp file for every test.
 

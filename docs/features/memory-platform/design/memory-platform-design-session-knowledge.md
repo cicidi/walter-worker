@@ -31,10 +31,10 @@ This implements PRD-M and the single-session half of PRD-S. The command takes fo
 
 1. It reads the session's row, its messages in order, and its tool calls from the analytics database. An id with no row ends the command with `No session with id '<id>'` and exit status 1.
 2. It builds one prompt (DSGN-O).
-3. It asks the model and reads the answer as a JSON object. If the answer is not valid JSON, the text from the first `{` to the last `}` is tried. If that fails too, the answer counts as an empty object.
+3. It asks the model and reads the answer as a JSON object. If the answer is not valid JSON, the text from the first `{` to the last `}` is tried. If that fails too, or when the notes are empty and no card came with them, the step fails.
 4. It writes the notes and the cards (DSGN-N), prints `summarized <id> (<n> cards)`, and exits 0.
 
-When no model may be asked, or none answers, the command says so and exits 1. Nothing is written, and the job does not wait in the queue that capture uses. Because of step 3, an answer that cannot be read is not a failure: it is stored as empty notes and reported as a success (QUES-W).
+When no model may be asked, or none answers, the command says so and exits 1. Nothing is written, and the job does not wait in the queue that capture uses. An answer that cannot be read or holds no notes is a failure too: the command says so and exits 1, and the stored notes stay (PRD-AE).
 
 ### DSGN-M — `knowledge analyze`
 
@@ -77,27 +77,27 @@ This clause covers PRD-AA.
 
 ### DSGN-O — What is sent to the model
 
-The instruction, the field names and the tool calls always go whole; the conversation is cut to what room is left. An answer that is empty or no JSON changes nothing and is reported as a failure. This clause covers PRD-AE.
+The header, the instruction and the field names always go whole. The conversation and the tool calls share the room that is left, and what does not fit is cut from their ends. An answer that is empty or no JSON changes nothing and is reported as a failure (DSGN-L). This clause covers PRD-AE.
 
-This implements PRD-Q, except for QUES-X. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the [privacy table](memory-platform-design.md#dsgn-h--privacy-and-keys) and [DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction) say how.
+This implements PRD-Q. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the [privacy table](memory-platform-design.md#dsgn-h--privacy-and-keys) and [DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction) say how.
 
 **The summary request** is one message per session, built in this order:
 
 | Part | Content | Bound |
 |---|---|---|
 | Header | The project's name, or the working folder when there is none; the feature; the number of messages and of tool calls | none |
-| Messages | Each stored message that has text, with its type | 1,500 characters each |
-| Tool calls | After all messages: each tool's name, its duration and its arguments. Results are not sent | 400 characters of arguments each |
+| Messages | Each stored message that has text, with its type | 1,500 characters each; all together what the tool calls leave free |
+| Tool calls | After all messages: each tool's name, its duration and its arguments. Results are not sent | 400 characters of arguments each; all together half of the room, or what the messages leave free when that is more |
 | Task | The instruction to summarize and answer with JSON only, with the four field names | none |
 | Whole prompt | Everything above | 12,000 characters |
 
-The whole prompt is bounded by cutting its end, and the task is at the end. **A long session is therefore sent without its instruction** (QUES-X). Tried on 2026-12-25: with seven messages of 5,000 characters the prompt had 10,798 characters and was complete. With eight it had 12,000, and the task, the field names and the tool calls were all gone; the text ended in `…[truncated]`. `knowledge summarize` sends that prompt and stores whatever comes back.
+The room is what 12,000 characters leave after the header and the task. A part that is cut ends in `…[truncated]`. Until 2026-12-26 the end of the whole prompt was cut, and the task stands there, so a session with eight long messages was sent without its instruction (QUES-X).
 
 **The duplicate question** is asked only in stage 3 of DSGN-N. It holds the title, type and summary of up to five stored cards and of the candidate, with no bound on their length.
 
 ## Open Questions
 
-The feature has one table of open questions, in the [entry file](memory-platform-design.md#open-questions). QUES-T to QUES-AB there are about the knowledge commands, and so is QUES-G. QUES-X is blocking.
+The feature has one table of open questions, in the [entry file](memory-platform-design.md#open-questions). QUES-T to QUES-AB there are about the knowledge commands, and so is QUES-G.
 
 ## Alternatives Considered
 
@@ -107,8 +107,8 @@ The options that were rejected are in the [decision history](../decision-history
 
 | Risk | Mitigation |
 |---|---|
-| A long session is sent without its instruction, and the notes that come back are of no use | Not mitigated (QUES-X) |
-| An answer that cannot be read replaces good notes with empty ones | Not mitigated; the command reports success (QUES-W) |
+| A long session is sent without its instruction, and the notes that come back are of no use | Header and task always go whole (DSGN-O) |
+| An answer that cannot be read replaces good notes with empty ones | Such an answer writes nothing and is reported as a failure (DSGN-L) |
 | A batch sends sessions again that have notes already | Only the choice of the window limits it (QUES-Z) |
 | One bad session stops a long batch | Each failure is caught and listed (DSGN-M) |
 
@@ -123,3 +123,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge design (DSGN-A to DSGN-E there), checked against the code at `07fe388`. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary |
 | 0.2 | 2026-12-26 | The clauses name the new requirements PRD-AA |
 | 0.3 | 2026-12-26 | DSGN-O: the instruction goes whole, a bad answer changes nothing (PRD-AE) |
+| 0.4 | 2026-12-26 | DSGN-L and DSGN-O as built (IMPL-X). The tool calls do not always go whole: in 202 of the 753 sessions in the owner's database that day they alone are longer than the whole prompt may be, so they get at most half of the room when the conversation needs the rest |

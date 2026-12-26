@@ -91,7 +91,17 @@ def test_the_settings_name_the_hook_that_checks_a_task_unless_it_is_left_out(mon
     printed, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-task-hook")
     _, ran = _start_inside(monkeypatch, tmp_path, "--no-task-hook")
     for argv in (shlex.split(printed.stdout), ran[0][1]):
-        assert list(_settings(argv)) == ["env"]
+        assert "TaskCreated" not in _settings(argv)["hooks"]
+
+
+def test_the_settings_name_the_hook_that_moves_the_teammates_panes_only_when_there_are_panes(monkeypatch, tmp_path):
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print")
+    entry, = _settings(shlex.split(printed.stdout))["hooks"]["PostToolUse"]
+    python, *_, script, session = shlex.split(entry["hooks"][0]["command"])
+    assert entry["matcher"] == "Agent" and python == sys.executable and os.path.isfile(script) and script.endswith("team_panes.py")
+    assert session.endswith("search-swarm") and f"tmux switch-client -t {session}\n" in printed.stderr
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-panes")
+    assert "PostToolUse" not in _settings(shlex.split(printed.stdout))["hooks"] and "switch-client" not in printed.stderr
 
 
 def test_without_print_it_runs_claude_in_the_checkout(monkeypatch, tmp_path):
@@ -319,3 +329,12 @@ def test_a_lead_that_checks_its_own_checkout_does_not_stop_itself(monkeypatch, t
         unset()
         out, ran = _run(monkeypatch, at, "--print", "--no-panes")
         assert out.exit_code != 0 and not ran and "9c63d18b" in out.output
+
+
+@pytest.mark.parametrize("project, folder, name", [
+    ("walter-worker", "walter-worker-ui", "walter-worker-ui-swarm"), ("walter-worker", "walter-worker", "walter-worker-swarm"),
+    ("walter-worker", "prd-backfill", "walter-worker-prd-backfill-swarm"), ("app", "apples", "app-apples-swarm"),
+    ("my.shop", "pay:1", "my_shop-pay_1-swarm"), ("", "search", "search-swarm")])
+def test_the_teammates_session_names_the_project_once(project, folder, name):
+    from coworker import lead
+    assert lead.team_session(f"/any/{folder}", project) == name

@@ -474,6 +474,20 @@ def test_build_summary_prompt_is_bounded():
     assert len(prompt) <= MAX_PROMPT_CHARS
 
 
+@pytest.mark.parametrize("messages, calls", [(8, 1), (50, 1), (0, 500), (50, 500)])
+def test_a_long_session_is_sent_with_its_whole_instruction(messages, calls):
+    """PRD-AE: the end of the prompt was cut, and the instruction stands at the end."""
+    from coworker.analytics.knowledge import _SUMMARY_FIELDS, MAX_PROMPT_CHARS, build_summary_prompt
+
+    data = {"project": "shop", "messages": [{"type": "user", "content": "x" * 5000}] * messages,
+            "tool_calls": [{"tool": "Bash", "args": "pytest " + "y" * 300}] * calls}
+    prompt = build_summary_prompt(data)
+    assert len(prompt) <= MAX_PROMPT_CHARS
+    assert prompt.startswith("Project: shop") and prompt.endswith(f"## Task\nSummarise the session above. Reply with JSON only:\n{_SUMMARY_FIELDS}\n")
+    assert "[tool] Bash pytest" in prompt
+    assert not messages or prompt.count("x") > 5000, "the conversation keeps at least half of the room"
+
+
 class _FakeLLM:
     """Stands in for LLMClient — records the messages it was handed."""
 
@@ -530,18 +544,48 @@ def test_summarize_session_unknown_id_returns_none(knowledge_db):
     assert summarize_session("nope", llm=_FakeLLM("{}")) is None
 
 
-def test_summarize_session_survives_a_non_json_reply(knowledge_db):
-    """A chatty model must not take the whole run down."""
+BAD_ANSWERS = ["", "Sure! Here you go:", "{}", "[]", '{"context_to_remember": " ", "efficiency_tip": "", "memory_keywords": ""}']
+
+
+@pytest.mark.parametrize("answer", BAD_ANSWERS)
+def test_an_answer_without_notes_leaves_the_stored_ones_and_is_a_failure(knowledge_db, monkeypatch, answer):
+    """PRD-AE: such an answer replaced good notes with empty ones, and was reported as a success."""
+    from click.testing import CliRunner
+
+    from coworker.analytics.knowledge import summarize_session
+    from coworker.cli import main
+
+    _seed_session(knowledge_db)
+    summarize_session("s1", llm=_FakeLLM('{"context_to_remember": "good"}'))
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: _FakeLLM(answer))
+    said = CliRunner().invoke(main, ["knowledge", "summarize", "s1"])
+    assert said.exit_code == 1 and "stored notes stay" in said.output and "summarized" not in said.output
+    assert [r[0] for r in knowledge_db.execute("SELECT context_to_remember FROM session_summaries")] == ["good"]
+
+
+def test_a_batch_reports_the_bad_answer_and_goes_on(knowledge_db, monkeypatch):
+    from click.testing import CliRunner
+
+    from coworker.cli import main
+
+    for sid in ("s1", "s2"):
+        _seed_session(knowledge_db, sid)
+    replies = iter(["no json", '{"context_to_remember": "good"}'])
+    client = _FakeLLM("")
+    ask = client.chat
+    monkeypatch.setattr(client, "chat", lambda *a, **k: setattr(client, "reply", next(replies)) or ask(*a, **k))
+    monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: client)
+    monkeypatch.setattr("coworker.memory.llm.model_available", lambda: True)
+    said = CliRunner().invoke(main, ["knowledge", "analyze", "--all"])
+    assert said.exit_code == 0 and "summarized 1/2 sessions" in said.output and "s1: " in said.output
+    assert [tuple(r) for r in knowledge_db.execute("SELECT session_id, context_to_remember FROM session_summaries")] == [("s2", "good")]
+
+
+def test_an_answer_with_cards_alone_is_kept(knowledge_db):
     from coworker.analytics.knowledge import summarize_session
 
     _seed_session(knowledge_db)
-    result = summarize_session("s1", llm=_FakeLLM("Sure! Here you go:"))
-
-    assert result["session_id"] == "s1"
-    row = knowledge_db.execute(
-        "SELECT session_id FROM session_summaries WHERE session_id = 's1'"
-    ).fetchone()
-    assert row is not None
+    assert summarize_session("s1", llm=_FakeLLM('{"cards": [{"type": "trap", "title": "a lock"}]}'))["cards"] == 1
 
 
 def test_summarize_session_writes_knowledge_cards(knowledge_db):

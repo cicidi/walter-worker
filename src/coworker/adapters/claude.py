@@ -5,6 +5,7 @@ import shutil
 import re
 import tempfile
 from pathlib import Path
+from ..config import leaves_folder
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 from ..templates.local_claude_md import MARKER_DIALECT, active_feature
 from .. import backup
@@ -322,6 +323,9 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     skills_dir.mkdir(parents=True, exist_ok=True)
     for skill in config.skills:
         if not skill.enabled:
+            continue
+        if leaves_folder(skill.name):
+            actions.append(f"  [warn] skill not installed, its name is a path: {skill.name}")
             continue
         skill_path = Path(skill.path)
         if not skill_path.is_absolute():

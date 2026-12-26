@@ -1240,7 +1240,7 @@ export async function filesPage() {
 
 export async function projectsPage() {
   const [rows, asked] = await Promise.all([api("v2/projects", {}, { filtered: true }), orNothing(api("v2/projects/graph"))]);
-  const graph = asked || { nodes: [], edges: [] };
+  const graph = asked || { left_out: [], nodes: [], edges: [] };
   const max = Math.max(...rows.map((r) => r.sessions), 1);
   const sessionsOf = Object.assign(Object.create(null), Object.fromEntries(rows.map((r) => [r.project, r.sessions])));
   const linked = new Set(graph.edges.flatMap((e) => [e.from, e.to]));
@@ -1252,7 +1252,8 @@ export async function projectsPage() {
   return h("div", null,
     pageHead("Projects", `${fmt.n(rows.length)} projects have recorded sessions.`),
     section("How the projects depend on each other", "From your project catalog. An arrow goes from an upstream project to the project that needs it.",
-      drawn || (!asked ? note(NOT_LOADED) : graph.problem ? finding("warn", "Nothing is drawn: " + graph.problem + ". ", h("code", null, "coworker project list"), " says what is wrong with it.") : null) || note("No project in the catalog names an upstream or a downstream project. Record one with ", h("code", null, "coworker project edit <name> --add-upstream <other>"), "."),
+      drawn || (!asked ? note(NOT_LOADED) : graph.problem ? finding("warn", "Nothing is drawn: " + graph.problem + ". ", h("code", null, "coworker project list"), " says what is wrong with it.") : null) || (graph.left_out.length ? null : note("No project in the catalog names an upstream or a downstream project. Record one with ", h("code", null, "coworker project edit <name> --add-upstream <other>"), ".")),
+      graph.left_out.length ? finding("warn", "Written wrongly in the catalog and left out: " + graph.left_out.join(", ") + ". ", h("code", null, "coworker project list"), " says what is wrong.") : null,
       circles(graph.edges) ? finding("warn", "These are upstream of each other: " + circles(graph.edges) + ".") : null,
       drawn && alone.length ? note("With no upstream or downstream recorded: " + alone.join(", ") + ".") : null),
     table({
