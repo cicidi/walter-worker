@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.2.1
+version: 0.2.2
 description: Use when one checkout's implementation plan should be worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -65,7 +65,8 @@ its test plan and `docs/state/todo.md`.
   plan needs either, ask the owner: the plan is changed first, then the list.
 - Write into each task the files it may change and the test or command that
   shows it is done. Tasks that change the same file are put in order: the later
-  one is blocked by the earlier one and waits.
+  one is blocked by the earlier one and waits. Set that on the task list itself,
+  with `TaskUpdate` and `addBlockedBy`; a sentence in the task is not enough.
 - A step a teammate notes for itself begins with its task's id
   (`impl-k: write the tests`). A step of your own begins with `lead:`
   (`lead: acceptance run`); never give such a task to a teammate.

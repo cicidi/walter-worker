@@ -22,7 +22,7 @@ RULES = {
     "passes a refusal on": ["hook", "refuse", "message", "owner", "(not|never) rename"],
     "labels of steps": ["`impl-k: ", "`lead: ", "never give"],
     "each task names its files": ["files it may change"],
-    "same file, one after the other": ["same file", "order", "waits"],
+    "same file, one after the other": ["same file", "order", "waits", "`TaskUpdate`", "`addBlockedBy`"],
     "one new teammate per task": ["one new teammate", "named after"],
     "status when handed out": ["status", "`in progress`", "hand"],
     "how many at once": ["three to five", "unless the owner"],
