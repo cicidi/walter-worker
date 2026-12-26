@@ -4,6 +4,7 @@ fixtures/tmux_by_hand.conf is a configuration as it was put together by hand
 before walter-worker shipped one, with the home folder written as $HOME.
 """
 import json
+import shutil
 import stat
 from pathlib import Path
 
@@ -259,3 +260,27 @@ def test_the_server_reads_the_old_setup_again_after_remove(server):
     assert "old" not in server.tmux("show", "-gv", "status-right")
     remove(server.home)
     assert server.tmux("show", "-gv", "status-right") == "#(/x/continuum_save.sh) old"
+
+
+def key(server, name):
+    return server.run("list-keys", "-T", "prefix", name).stdout
+
+
+def test_remove_unbinds_only_the_keys_that_call_walter_workers_plugin(server):
+    server.install_plugins()
+    (server.home / ".tmux.conf").write_text("bind-key C-s display-message mine\n")
+    server.start()
+    setup(server.home)
+    assert ".coworker/tmux/plugins" in key(server, "C-r") and "mine" in key(server, "C-s")
+    remove(server.home)
+    assert not key(server, "C-r") and "mine" in key(server, "C-s")
+
+
+def test_a_plugin_the_users_file_loads_has_its_keys_after_remove(server):
+    shutil.copytree(server.install_plugins(), server.home / ".tmux" / "plugins")
+    (server.home / ".tmux.conf").write_text("run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux\n")
+    server.start()
+    setup(server.home, answer=True)
+    assert all(".coworker/tmux/plugins" in key(server, name) for name in ("C-s", "C-r"))
+    remove(server.home)
+    assert all("/.tmux/plugins/tmux-resurrect/" in key(server, name) for name in ("C-s", "C-r"))

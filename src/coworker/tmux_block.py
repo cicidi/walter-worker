@@ -486,6 +486,9 @@ def leave_server(home: Path) -> str:
         _tmux("set-option", "-gu", option)
     if str(folder(home)) in _tmux("show-options", "-gqv", "status-right").stdout:
         _tmux("set-option", "-gu", "status-right")
+    for key in ("C-s", "C-r"):      # tmux-resurrect's; a plugin the user's file loads binds them again below
+        if f"{folder(home)}/" in _tmux("list-keys", "-T", "prefix", key).stdout:
+            _tmux("unbind-key", "-T", "prefix", key)
     return reload(home)
 
 
