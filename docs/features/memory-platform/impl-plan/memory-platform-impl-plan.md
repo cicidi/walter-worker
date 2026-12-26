@@ -85,7 +85,7 @@ Verify: `tests/memory/test_graph_core.py` `TestScan` and `tests/memory/test_quer
 
 ## IMPL-R — Skill drafts described in Chinese
 
-**Status:** in progress
+**Status:** done 2026-12-25 (PR #147)
 
 The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese sentence (DSGN-F, ARD-T). Depends on: nothing. Blocks: nothing.
 
@@ -102,3 +102,4 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 | 0.5 | 2026-12-14 | IMPL-I added |
 | 0.6 | 2026-12-14 | IMPL-J added |
 | 0.7 | 2026-12-25 | IMPL-R added |
+| 0.8 | 2026-12-25 | IMPL-R done (PR #147) |
