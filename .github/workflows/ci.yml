@@ -21,7 +21,26 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -e ".[test]"
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y tmux
+      - if: runner.os == 'macOS'
+        run: brew install tmux
+      # The two tmux plugins, fetched the way `coworker setup` does it, at the
+      # commits in setup_steps.PLUGINS.
+      - name: Fetch the tmux plugins
+        run: |
+          python - <<'EOF'
+          import os, sys
+          from pathlib import Path
+          from coworker.setup_steps import PLUGINS, fetch_plugin
+          wrong = [f"{name}: {said}" for name in PLUGINS if (said := fetch_plugin(Path(os.environ["RUNNER_TEMP"]), name))]
+          sys.exit("\n".join(wrong) or None)
+          EOF
+      # Without tmux or the plugins the tmux tests skip; here that is a failure.
       - run: python -m pytest tests/ -q
+        env:
+          COWORKER_TMUX_TESTS: required
+          COWORKER_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.coworker/tmux/plugins
 
   # Every function of every dashboard page, used in a real browser. Without
   # Chromium these tests skip, as in the job above; here that is a failure.
@@ -73,6 +92,7 @@ jobs:
           /tmp/venv/bin/coworker status
           /tmp/venv/bin/python -c 'import coworker.dashboard.app'
           /tmp/venv/bin/python -c 'from coworker.tui.app import Dashboard; import pathlib, coworker.tui as t; assert (pathlib.Path(t.__file__).parent / Dashboard.CSS_PATH).is_file()'
+          /tmp/venv/bin/python -c 'from coworker.tmux_block import FILES, SHIPPED; assert all((SHIPPED / f).is_file() for f in FILES), SHIPPED'
 
   shellcheck:
     runs-on: ubuntu-latest
