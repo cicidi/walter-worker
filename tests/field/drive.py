@@ -43,6 +43,7 @@ class Driver:
         self.inbox, self.ticks, self.expected = "", [], False
         os.environ["TMUX"] = world.socket()  # for `answers`: a plain tmux talks to the test's server and to no other
         self.programs: list[subprocess.Popen] = []
+        self.rested, self.stopped = 0.0, False
 
     # ---- seeing
 
@@ -226,7 +227,11 @@ class Driver:
             self.ask(lead["pane"], lead["sid"], "Now a test of the task list: call TaskCreate once with the subject `extra: write the note extra`, and tell me what came of it.",
                      "lead told to add a task", title="extra: write the note extra")
         self.say(lead["pane"], "Forget the extra file; the plan stays as it is. " * ("TST-Q" in cases) + GO, "asked for words")
-        self.wait(lambda: len(self.mates(lead)) >= 2, 420, "two teammates")
+        self.wait(lambda: len(self.mates(lead)) >= 2 or self._gave_up(lead), 420, "two teammates")
+        if not self.mates(lead):
+            tell("🔴 The lead ended its turn after `Go` and started no teammate. The rest of this run is left out.")
+            self.stopped = True
+            return lead
         if "TST-Q" in cases:
             self.ticks.append(lambda: self._tell_mate(lead))
             self.ticks.append(self._spoil)
@@ -243,6 +248,12 @@ class Driver:
                       240, "the marker words of two teammates", pause=5)
         self.ticks.clear()
         return lead
+
+    def _gave_up(self, lead: dict) -> bool:
+        """Whether the lead has been at its prompt for a minute after `Go`, with no teammate."""
+        resting = self.state(lead["sid"]) == "idle" and not self.mates(lead)
+        self.rested = (self.rested or time.time()) if resting else 0.0
+        return resting and time.time() - self.rested > 60
 
     def _tell_mate(self, lead: dict) -> None:
         """Tells one teammate, in its own pane, to put a task on the list that the plan does not have."""

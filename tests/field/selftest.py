@@ -229,7 +229,15 @@ def checks_on_paper(folder: Path) -> None:
                 file.write_text(text.replace(old, new, count), encoding="utf-8")
         return change
     watch, talk = "log/watch.jsonl", f"transcripts/{LEAD}.jsonl"
+
+    def no_teammate(world: World) -> None:
+        swap(watch, '"name": "impl-', '"name": "team-lead", "x": "')(world)
+        swap(watch, '"pane": "%', '"pane": "')(world)
+        for path in world.transcripts.glob("*.jsonl"):
+            if path.stem != LEAD:
+                path.unlink()
     spoil("a teammate in another window", "TST-O", "panes of the lead's window", swap(watch, '{"id": "%3", "window": "1"', '{"id": "%3", "window": "2"'))
+    spoil("a lead that starts no teammate after `Go`", "TST-O", "panes of the lead's window", no_teammate)
     spoil("a new tmux server of Claude Code's", "TST-O", "no new tmux server", swap(watch, f'"{good.server}"', f'"{good.server}", "claude-swarm-1"'))
     spoil("a task that is missing on the list", "TST-O", "a task file", swap(watch, "impl-c: the note", "lead: the note"))
     spoil("a teammate that read the marker word from a file", "TST-P", "impl-a knows", lambda w: Paper(w, sid("impl-a"), "impl-a", LEAD).call(began(w, "lead") + 61, "Read", {}, WORDS[0]))

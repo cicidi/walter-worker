@@ -182,8 +182,10 @@ class Checks:
                        if p["id"] == (self.e.did("lead") or {}).get("pane") and any(m["pane"].startswith("%") for m in s["members"])), None)
         if not shared:
             started = any(m["name"] != "team-lead" for s in snaps for m in s["members"]) or bool(mates)
-            self.say("TST-O", "teammates are panes of the lead's window", False if started else None,
-                     "teammates ran, and no team record names a pane" if started else "no teammate was seen")
+            go = self.e.did("asked for words")
+            ended = lead and go and [e.text for e in lead.of("said", after=go["t"])][-1:]
+            self.say("TST-O", "teammates are panes of the lead's window", False if started or ended else None,
+                     "teammates ran, and no team record names a pane" if started else f"after `Go` the lead started no teammate; it said: {ended[0][:400]}" if ended else "no teammate was seen")
         else:
             snap, window, panes = shared
             where = {p["id"]: p["window"] for p in snap["panes"]}

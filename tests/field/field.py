@@ -73,7 +73,7 @@ def real(cases: list[str], base: str) -> int:
     driver, main = Driver(world), [c for c in cases if c != "TST-AJ"]
     try:
         lead = driver.team(main) if main else None
-        if "TST-AJ" in cases:
+        if "TST-AJ" in cases and not driver.stopped:
             if lead:
                 driver.retire(lead)
             driver.crash()
