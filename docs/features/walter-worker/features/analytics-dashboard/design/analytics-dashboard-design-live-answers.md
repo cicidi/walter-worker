@@ -32,21 +32,21 @@ Quotes, `$( )`, and other signs in sent text arrived as text and ran nothing. Th
 
 The list of answers depends on Claude Code's version, and a permission prompt's answers are not in any hook. The server therefore reads the screen of the session's tmux pane (`tmux capture-pane`) each time it gives the live states of a waiting session, and finds the dialog at its foot: the question or the title, and the numbered answers. What the hooks recorded is used only when the pane cannot be read, and then the card offers no answers to click.
 
-Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the card shows the tool's name and the purpose line Claude Code writes under it, and not the command in its box, which can hold a secret; the same rule keeps commands off the card elsewhere (DSGN-CB).
+Only the dialog is taken from the screen, never the rest of it. Of a permission prompt the reader takes the tool's name, the purpose line Claude Code writes under it, and the command in its box (ARD-DM). The command can hold a secret, so it is given only to this machine (DSGN-DI) and is kept nowhere; elsewhere commands stay off the card (DSGN-CB). The reader also reads the pane's lines above the screen and flags a prompt whose whole command it cannot be sure to show (design of walter-worker-swarm, DSGN-N); no answer is taken for a flagged prompt. This is not built yet: IMPL-S of walter-worker-swarm builds it, and until then the command is left out.
 
 A text question's answers come from the text of the reply (ARD-DC). A line that starts with a number or a capital letter and a point, a bracket, or a colon is an answer, as is a table row that starts so; the letter or number is what is sent. An answer is the recommended one when it carries "(Recommended)", "推荐", or "建议", or when the reply says "I recommend B" or "建议选 B". When none is found, the card offers only the line of free text.
 
-Each question the card shows carries a mark of what it saw: a short fingerprint (hash) computed from the question and its answers, which changes when either changes. An answer names that mark.
+Each question the card shows carries a mark of what it saw: a short fingerprint (hash) computed from the question and its answers, and for a permission prompt from its command too (ARD-DM); it changes when any of them changes. Another machine gets no mark for a permission prompt. An answer names that mark.
 
 ## DSGN-DG — What the card shows
 
 A waiting card shows, under the two sunken boxes of DSGN-DC, a box that is open also on a folded card:
 
-- what the session waits for: the question, or "permission: Bash — Create empty file", and for a dialog of several questions each one in turn;
+- what the session waits for: the question, or "permission: Bash — Create empty file" with the command below it (ARD-DM), and for a dialog of several questions each one in turn;
 - the answers as buttons in their order, the recommended one in the accent color with a ★, each with the key it sends;
 - a line of free text with a Send button. On a choice dialog it gives "Type something else"; on a permission prompt it gives "No" and then the text, which tells Claude what to do instead.
 
-On another machine the box shows the same question and answers as text, without buttons or the line, and says "answer on this machine". A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
+On another machine the box shows the same question and answers as text, without buttons or the line and without the command of a permission prompt, and says "answer on this machine". A flagged prompt says "answer in the terminal". A new permission prompt under an open box takes no click for a moment and says that it is new (ARD-DM). A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and "answer in the terminal".
 
 After a click the buttons are disabled and the box says "sent". When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
 
@@ -71,7 +71,7 @@ The server listens on every network interface and asks a password of every reque
 - the name it was sent to, in its `Host` header, is `localhost`, `127.0.0.1`, or `[::1]`, so that a foreign name pointed at this machine is refused;
 - it carries no header a proxy adds, such as `X-Forwarded-For` or `Forwarded`, because a proxy on this machine would make any request look local.
 
-The live states tell the page whether this request could send, so that the buttons are drawn only where they work. Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened.
+The live states tell the page whether this request could send, so that the buttons are drawn only where they work. The same checks decide whether the command of a permission prompt is given (ARD-DM). Someone who logs in to this machine over SSH and sends a request from there passes these checks; that person can already attach to the tmux session and type, so nothing new is opened.
 
 ## DSGN-DJ — The question finder
 
@@ -104,3 +104,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.1 | 2026-12-16 | Created with DSGN-DE to DSGN-DJ, from tracker ticket 76 |
 | 0.2 | 2026-12-16 | DSGN-DK, the suggested prompt, and DSGN-DL, the figures |
 | 0.3 | 2026-12-16 | DSGN-DL adds working (ARD-DH) |
+| 0.4 | 2026-12-25 | DSGN-DF and DSGN-DG: a permission prompt's command is read, is part of the mark, and is shown on this machine (ARD-DM). Not built yet: IMPL-S of the feature walter-worker-swarm builds it |
