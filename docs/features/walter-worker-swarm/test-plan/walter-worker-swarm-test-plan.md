@@ -43,9 +43,11 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-R** | PRD-N | A teammate that was shut down is resumed by its session id in a new pane and states the first task it was given | By hand, as in test runs 1 and 3 | pass 2026-12-25 |
 | **TST-S** | PRD-O, PRD-P, PRD-Q | With a real lead and two teammates running, the Live page in a browser shows them grouped under their project and checkout with the lead first, and the browser console shows no error | By hand with Playwright | not run |
 
-| **TST-T** | PRD-A, PRD-B | A session started in the tech-lead folder and asked one question ("what is everyone working on?") reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: `coworker lead folder`, then `claude -n tech-lead` in that folder; compare the answer with `coworker lead brief --json` | not run |
+| **TST-T** | PRD-A, PRD-B | A session started in the tech-lead folder and asked one question ("what is everyone working on?") reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: `coworker lead folder`, then `claude -n tech-lead` in that folder; compare the answer with `coworker lead brief --json` | pass 2026-12-25 |
 
 The three cases marked pass were run on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is `../raw/research/2026-12-25-agent-teams-field-test.md`. They go back to not run when Claude Code's behavior or the case changes. TST-S was run in part on 2026-12-25: the page was opened with 8 real sessions, grouped by project and checkout, with no console error; no real team was running, so the team marks were seen in the automated cases only, and the case stays not run.
+
+TST-T was run on 2026-12-25 with the installed tool: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session's answer.
 
 ## Test Execution Order
 
@@ -84,3 +86,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 0.1 | 2026-12-25 | TST-A to TST-S |
 | 0.2 | 2026-12-25 | Results of the automated cases TST-A to TST-M; TST-S run in part |
 | 0.3 | 2026-12-25 | After the spec review: TST-T and TST-U added; TST-C, TST-G, TST-I, TST-J, TST-K say what their tests show; TST-N covers PRD-E only |
+| 0.4 | 2026-12-25 | TST-T run by hand after the merge: pass |

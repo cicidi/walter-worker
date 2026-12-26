@@ -192,8 +192,9 @@
 <td>not run</td>
 </tr>
 </tbody></table></div>
-<p>| <strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong> | <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a> | A session started in the tech-lead folder and asked one question (&quot;what is everyone working on?&quot;) reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: <code>coworker lead folder</code>, then <code>claude -n tech-lead</code> in that folder; compare the answer with <code>coworker lead brief --json</code> | not run |</p>
+<p>| <strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong> | <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a> | A session started in the tech-lead folder and asked one question (&quot;what is everyone working on?&quot;) reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: <code>coworker lead folder</code>, then <code>claude -n tech-lead</code> in that folder; compare the answer with <code>coworker lead brief --json</code> | pass 2026-12-25 |</p>
 <p>The three cases marked pass were run on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes. <a class="id-ref" href="#TST-S">TST-S</a> was run in part on 2026-12-25: the page was opened with 8 real sessions, grouped by project and checkout, with no console error; no real team was running, so the team marks were seen in the automated cases only, and the case stays not run.</p>
+<p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 with the installed tool: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>The automated cases run first, in any order, with <code>pytest</code>. <a class="id-ref" href="#TST-S">TST-S</a> follows, because it needs the page built. The field cases <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-Q">TST-Q</a> run last and once per release of this feature, after a Claude Code update, or when the start command changes.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -292,6 +293,11 @@
 <td>0.3</td>
 <td>2026-12-25</td>
 <td>After the spec review: <a class="id-ref" href="#TST-T">TST-T</a> and <a class="id-ref" href="#TST-U">TST-U</a> added; <a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-K">TST-K</a> say what their tests show; <a class="id-ref" href="#TST-N">TST-N</a> covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a> only</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-T">TST-T</a> run by hand after the merge: pass</td>
 </tr>
 </tbody></table></div>
       </div>
