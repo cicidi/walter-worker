@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.2.5
+version: 0.2.6
 description: Use when one checkout's implementation plan should be worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -98,8 +98,9 @@ Tell every teammate, in its first message:
 
 - the task, its files with their paths from the checkout's root, its check, and
   how to label its own steps;
-- to commit only its own files, adding each by path, because other sessions have
-  uncommitted work in the same folder;
+- to commit only its own files, with `git add <paths>` and
+  `git commit -m "…" -- <paths>`: other sessions have uncommitted work in the same
+  folder, and a commit without paths takes what they have staged;
 - to write to you, not to change a file outside its list, when it needs one;
 - to stay when it is finished, until you have checked the work and asked for its
   handoff.
@@ -150,7 +151,9 @@ the whole test suite, and what the test plan lists).
 Work that fails is the same task again, so it goes back without asking the owner:
 first set the task's status in the plan back to `in progress`, then give it to a
 new teammate with the next number, `impl-k-2`, with the failure text and the id of the
-session that did it before.
+session that did it before. This holds too when somebody outside the team changed
+the file after the task was done: the plan says what is right. Undo no commit of
+theirs; the new teammate repairs the file, and your last report names the commit.
 
 Only when all of it passes do you report the work as done and open the one pull
 request, when the owner asked for one. Before you write that report, open the
