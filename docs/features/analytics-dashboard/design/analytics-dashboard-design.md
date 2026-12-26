@@ -191,7 +191,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 | Sub-feature | Requirements | Clauses | Decisions |
 |---|---|---|---|
-| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EH | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ, ARD-DR |
+| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EK | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ to ARD-DU |
 | [live-sessions](../features/live-sessions/design/live-sessions-design.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
 | [session-history](../features/session-history/design/session-history-design.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
 | [usage-graphs](../features/usage-graphs/design/usage-graphs-design.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
@@ -322,3 +322,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.34 | 2026-12-26 | Three sub-features (ARD-DO): DSGN-DW says where each identifier is; DSGN-CA, DSGN-CN, DSGN-CP and DSGN-CS came from the part on live sessions; the open questions of a sub-feature moved to its design |
 | 0.35 | 2026-12-26 | The part on the terminal is linked; QUES-CU and QUES-CV |
 | 0.36 | 2026-12-26 | QUES-CU and QUES-CV are answered (ARD-DR) |
+| 0.37 | 2026-12-26 | DSGN-DW: PRD-EI to PRD-EK, ARD-DS to ARD-DU |

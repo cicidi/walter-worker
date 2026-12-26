@@ -50,7 +50,7 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-K** | `state-update` appends a progress note to the managed project's state file, and does nothing outside a managed project. |
 | **PRD-L** | A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. `project edit` records them. |
 | **PRD-M** | `skill import` brings the skills of a folder on this machine into Claude Code, called as `/coworker:<skill>`. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since. |
-| **PRD-N** | walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user's own is not replaced unless the user says so. |
+| **PRD-N** | walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user's own is not replaced unless the user says so. It is off until the user switches it on, and the README says how. It names the version of walter-worker that is installed (ARD-O). |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
 
@@ -74,3 +74,4 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.6 | 2026-12-25 | Part on the settings file added: PRD-O to PRD-Q, moved from install-and-uninstall |
 | 0.7 | 2026-12-25 | Part on the shipped skills added: PRD-R to PRD-Y |
 | 0.8 | 2026-12-25 | PRD-B, PRD-G, PRD-I: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); Python 3.11 |
+| 0.9 | 2026-12-26 | PRD-N: off by default, and the installed version |

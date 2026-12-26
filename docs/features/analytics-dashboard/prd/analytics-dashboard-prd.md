@@ -23,7 +23,7 @@ The dashboard has three sub-features. What concerns the whole site is here; what
 | [session-history](../features/session-history/prd/session-history-prd.md) | Past sessions: one opened session, its summary, the command that resumes it, and the search |
 | [usage-graphs](../features/usage-graphs/prd/usage-graphs-prd.md) | How much was done, what was used, and the graphs of projects, skills and knowledge |
 
-The dashboard in the terminal, PRD-EB to PRD-EH, shows the same pages without a browser. It is in the part [terminal](analytics-dashboard-prd-terminal.md).
+The dashboard in the terminal, PRD-EB to PRD-EK, shows the same pages without a browser. It is in the part [terminal](analytics-dashboard-prd-terminal.md).
 
 ## Goals and Success Metrics
 

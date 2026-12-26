@@ -1,7 +1,7 @@
 ---
 name: walter-worker-fix
 compatibility: claude-code,opencode
-version: 0.2.0
+version: 0.2.1
 description: Fix the walter-worker project itself, then distribute via upgrade. Use when user asks to fix an issue and it's
   in walter-worker source code (not just usage/config).
 triggers:
@@ -74,8 +74,10 @@ gh pr create --base master
 gh pr checks --watch
 ```
 
-Merge the pull request only when the user has said that agents may merge in
-this repo. Otherwise report its link and stop here.
+The PR mode decides whether `gh pr create` and `gh pr merge` stop for the user
+(the `pr-mode` skill). In `ask`, the call itself asks: do not work around it, and
+when the user says no, report the link and stop here. In `auto`, go on, and say in
+the reply which pull request was opened or merged. Never switch the mode yourself.
 
 ### 5. Distribute
 

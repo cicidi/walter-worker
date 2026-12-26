@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="feature-system-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -43,8 +43,8 @@
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a></td>
-<td>An invalid name is rejected</td>
-<td><code>test_features_manager.py::test_create_invalid_name</code></td>
+<td>An invalid name is rejected by every command, in one clear line and with a status that is not 0</td>
+<td><code>test_features_manager.py::test_create_invalid_name</code>; <code>test_cli.py</code> <code>test_a_bad_name_is_one_clear_line</code></td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
@@ -79,13 +79,13 @@
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a></td>
-<td>Edit options change the record, and archiving sets the status</td>
-<td><code>test_cli.py</code> <code>TestFeatureEdit</code>, <code>TestFeatureArchive</code></td>
+<td>Edit options change the record, a decision is stored in its four parts, archiving sets the status, and a refused option leaves the record as it was</td>
+<td><code>test_cli.py</code> <code>TestFeatureEdit</code>, <code>TestFeatureEditEdgeCases</code>, <code>TestFeatureArchive</code></td>
 </tr>
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-G">PRD-G</a></td>
-<td><code>list</code> and <code>show</code> print without writing</td>
+<td><code>list</code> and <code>show</code> print without writing, and the text as it is stored</td>
 <td><code>test_cli.py</code> <code>TestFeatureList</code>, <code>TestFeatureShow</code></td>
 </tr>
 <tr>
@@ -392,6 +392,11 @@
 <td>1.7</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a>: the standing rules, in a part of their own</td>
+</tr>
+<tr>
+<td>1.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-G">TST-G</a> and <a class="id-ref" href="#TST-H">TST-H</a>: every command and a bad name, a refused option, square brackets</td>
 </tr>
 </tbody></table></div>
       </div>

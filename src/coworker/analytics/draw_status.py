@@ -14,9 +14,11 @@ import socket
 import subprocess
 import time
 import unicodedata
+from datetime import datetime
 from pathlib import Path
 
 from ..templates.local_claude_md import active_feature
+from .hooks import pr_mode
 
 COLORS = {"green": 71, "red": 131, "orange": 172, "yellow": 220, "blue": 39, "soft": 108, "gray": 243, "silver": 250,
           "teal": 43, "gold": 214, "lavender": 183, "sky": 117, "peach": 216, "mint": 121, "coral": 209, "rose": 211}
@@ -150,7 +152,6 @@ def earlier_turns(data) -> tuple[int, str]:
     except (OSError, TypeError):
         return 0, ""
     try:
-        from datetime import datetime
         return count, datetime.fromisoformat(first.replace("Z", "+00:00")).astimezone().strftime("%H:%M")
     except ValueError:
         return count, ""
@@ -166,6 +167,16 @@ def feature(*folders: str) -> str:
         if name:
             return name
     return ""
+
+
+def pull_requests(data, folder: str) -> str:
+    """The PR mode and what set it; nothing where it is not checked."""
+    try:
+        found = pr_mode.mode_at(str(at(data, "session_id", default="")), folder)
+    except (OSError, ValueError):
+        return ""
+    return item("🔀 PR", f"{paint(found[0], 'green' if found[0] == 'ask' else 'yellow')} {paint(f'({found[1]})', 'gray')}", "orange") \
+        if found else ""
 
 
 def length(ms: float) -> str:
@@ -217,6 +228,16 @@ def fold(items: list[str], width: int) -> list[str]:
     return lines
 
 
+def version(home: Path) -> str:
+    """The walter-worker that is installed: the commit it was built from and the day. Its package version never changes."""
+    try:
+        build = json.loads((home / ".coworker" / "build.json").read_text(encoding="utf-8"))
+        day = datetime.fromisoformat(build["built_at"]).astimezone().strftime("%m-%d")
+        return f"{paint(build['commit'][:7], 'gold')} {paint(day, 'gray')}"
+    except (OSError, ValueError, KeyError, TypeError):  # not built by the installer, or by an older one
+        return ""
+
+
 def here() -> str:
     try:
         return os.getcwd()
@@ -241,10 +262,13 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     commit = git(folder, "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad%x09%s").partition("\t") if top else ("", "", "")
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
-    shown = "~" + folder[len(str(home)):] if folder == str(home) or folder.startswith(f"{home}{os.sep}") else folder
-    pane = tmux()
+
+    def short(path: str) -> str:
+        return "~" + path[len(str(home)):] if path == str(home) or path.startswith(f"{home}{os.sep}") else path
+    named = item("🪪 session name", paint(at(data, "session_name", default="-"), "silver"), "blue")
+    pane, installed = tmux(), version(home)
     rows = [
-        [item("📁 project", paint(os.path.basename(top or folder), "teal", True), "green"),
+        [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
@@ -257,10 +281,12 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
          item("⏱️ elapsed", paint(length(elapsed), scale(elapsed / 1000, 1800, 3600))),
          item("⚡ avg_api", paint(f"{average:.1f}s" if average >= 1 else f"{average * 1000:.0f}ms", scale(average, 3, 8)) if count else "-", "blue")],
         [item("🌿 branch", paint(git(folder, "rev-parse", "--abbrev-ref", "HEAD") or "-", "mint"), "green"),
+         pull_requests(data, folder),
          item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
          item("📝 local_change", change(*changed), "orange"),
          item("💬 last_commit", f"{paint(commit[2][:40] or '-', 'coral')} {paint(commit[0], 'gray')}", "blue")],
-        [f"📂 {paint(shown, 'orange')}",
-         item("🪪 session", paint(f"{at(data, 'session_name', default='')}#{session}", "silver"), "blue")],
+        [named + " " * 6 + item("session ID", paint(session, "silver"), "blue"),
+         item("📂 folder", paint(short(folder), "orange"), "orange") if top and os.path.realpath(folder) != os.path.realpath(top) else "",
+         item("🧰 walter-worker", installed, "green") if installed else ""],
     ]
     return "\n".join(line for row in rows for line in fold(row, columns()))

@@ -21,10 +21,13 @@ from ..dashboard import live
 from . import blocks as b
 from . import fmt, pages
 from .fmt import harmless
+from .gone import gone, while_shown
+from .hints import PromptHints
 from .source import clean
 from .view import Line
 
 POLL_S = 3
+NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question takes no answer
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
@@ -78,7 +81,7 @@ def groups(sessions: list[dict], now: float, by_state: bool, scripts: bool) -> t
                 continue
         key = (s["state"] if s["state"] in COLUMNS else "idle", "") if by_state else (s["project"] or "no project", s["checkout"] or "")
         held.setdefault(key, []).append(s)
-    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), _az(Path(k[1]).name), k[1]))
+    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), not any(s["tech_lead"] for s in held[k]), _az(Path(k[1]).name), k[1]))
     return [(*key, in_order(held[key])) for key in keys], ran
 
 
@@ -178,6 +181,8 @@ class Face(b.Drawn):
                 rows[-1].append("…")
             out.extend(rows)
 
+        if s["tech_lead"]:
+            out.append(Text("tech lead of the project", style=b.TONE["lilac"]))
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             out.append(Text(f"lead · {fmt.many(mates, 'teammate')}", style=b.TONE["lilac"]))
@@ -231,7 +236,7 @@ class Moved(ModalScreen):
         self.dismiss()
 
 
-async def deliver(app, sid: str, kept: dict, mark: str, key: str | None, text: str | None) -> None:
+async def deliver(app, sid: str, project: str, kept: dict, mark: str, key: str | None, text: str | None) -> None:
     """One answer, to the question it was given for: `mark` names it, and any other is refused (DSGN-DH).
 
     It belongs to the app and not to the card, so that its outcome is told even
@@ -242,6 +247,8 @@ async def deliver(app, sid: str, kept: dict, mark: str, key: str | None, text: s
     except Exception as e:
         status, stopped = 500, f"It is not known whether the answer arrived: {e}"
     kept["sending"] = False
+    if status == 200 and text and "\n" not in text:
+        app.known.prompts.insert(0, (text, project))
     draft = kept.get("draft")
     if status == 200 and text is not None and draft and draft == {"mark": mark, "text": text}:
         kept["draft"] = None
@@ -268,6 +275,8 @@ class Card(Vertical, can_focus=True):
 
     def show(self, s: dict, sessions: list[dict], now: float) -> None:
         self.s, self.sessions, self.now = s, sessions, now
+        if gone(self):
+            return
         color = b.tone(COLOR.get(s["state"], "muted"))
         self.border_title = Content.assemble((f" {called(s)} ", f"bold {b.INK}"), (LABEL.get(s["state"], s["state"]) + READY_FOR.get(s["ready_for"], "") + " ", f"bold {color}"),
                                              (fmt.age(now - s["since"]) if s["since"] else "", color))
@@ -287,12 +296,26 @@ class Card(Vertical, can_focus=True):
         elif ask:
             self.hint()  # a suggestion can come later than its question, under the hands of someone typing
 
+    def new(self) -> bool:
+        return time.monotonic() < self.kept.get("until", 0)
+
+    def settled(self) -> None:
+        if not self.new() and not self.kept.get("sending"):
+            for control in (*self.query(Button), *self.query(Input)):
+                control.disabled = False
+            self.tell(self.closed())
+
+    def closed(self) -> str:
+        """Why this question takes no answer here."""
+        flag = (self.s["ask"] or {}).get("flag")
+        return f"answer in the terminal: {flag}" if flag else ""
+
     def hint(self) -> None:
         ask, draft = self.s["ask"], self.kept.get("draft")
         for line in self.query(Line):
             if ask and line.mark == ask["mark"]:
                 hint = ("No, and tell Claude what to do instead" if ask["kind"] == "permission" else
-                        ("Send a prompt" + (f"; → takes: {ask['suggestion']}" if ask.get("suggestion") else "")) if ask["kind"] == "prompt" else "Type an answer")
+                        (f"{ask['suggestion']}  (→ takes it)" if ask.get("suggestion") else "Send a prompt") if ask["kind"] == "prompt" else "Type an answer")
                 line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else "")
 
     def interrupted(self) -> None:
@@ -301,6 +324,7 @@ class Card(Vertical, can_focus=True):
         self.app.push_screen(Moved(called(self.s), (self.kept.get("draft") or {}).get("text", "")))
 
     @work(exclusive=True, group="ask")
+    @while_shown
     async def ask(self) -> None:
         """What the session waits on, with the answers to send. Each control holds the mark of its question."""
         box, ask = self.query_one(".ask"), self.s["ask"]
@@ -309,12 +333,18 @@ class Card(Vertical, can_focus=True):
         if typing and lines and lines.first().mark != mark:
             self.interrupted()
             typing = False
+        if ask:
+            if ask["kind"] == "permission" and self.kept.get("asked", mark) != mark:
+                self.kept["until"] = time.monotonic() + NEW_PROMPT_S  # an answer meant for the question before it must not land here
+            self.kept["asked"] = mark
         await box.remove_children()
         if not ask:
             return
         made = []
         if ask["kind"] not in ("text", "prompt"):
             made.append(Static(b.rich((ask["kind"] + " ", b.TONE["yellow"]), plain(ask["question"]))))
+        if ask.get("command"):  # whole: what is allowed here has been shown (walter-worker-swarm DSGN-N)
+            made.append(Static(Text(ask["command"], style=b.INK), classes="raw command"))
         for a in ask["answers"]:
             button = Button(Content(harmless(f"{'★ ' if a['recommended'] else ''}{a['key']}. {plain(a['label'])}")), name=a["key"], compact=True,
                             classes="answer" + (" recommended" if a["recommended"] else ""))
@@ -322,12 +352,16 @@ class Card(Vertical, can_focus=True):
             button.mark = mark
             made.append(button)
         if ask["free"] is not None:
-            line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT)
+            line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT,
+                        suggester=PromptHints(self.app.known, self.s["project"] or "", lambda: (self.s["ask"] or {}).get("suggestion")))
             line.mark = mark
             made.append(line)
         for control in made:
-            control.disabled = bool(self.kept.get("sending"))
-        mounted = box.mount_all([*made, Static("", classes="said")])
+            control.disabled = bool(self.kept.get("sending")) or self.new()
+        said = "This is a new prompt." if self.new() else self.closed()
+        mounted = box.mount_all([*made, Static(words_dim(said), classes="said")])
+        if self.new():
+            self.set_timer(self.kept["until"] - time.monotonic() + 0.05, self.settled)
         self.hint()
         await mounted
         if typing and (line := box.query(Input)):
@@ -370,14 +404,14 @@ class Card(Vertical, can_focus=True):
         self.send(event.button.mark, event.button.name, None)
 
     def send(self, mark: str, key: str | None, text: str | None) -> None:
-        if self.kept.get("sending"):
+        if self.kept.get("sending") or self.new():
             return
         self.kept["sending"] = True
         self.focus(scroll_visible=False)
         for control in (*self.query(Button), *self.query(Input)):
             control.disabled = True
         self.tell("sending…")
-        self.app.run_worker(deliver(self.app, self.s["id"], self.kept, mark, key, text))
+        self.app.run_worker(deliver(self.app, self.s["id"], self.s["project"] or "", self.kept, mark, key, text))
 
     def tell(self, text: str) -> None:
         for said in self.query(".ask .said").results(Static):
@@ -385,7 +419,7 @@ class Card(Vertical, can_focus=True):
 
     def sent(self, status: int, stopped: str, text: str | None) -> None:
         for control in (*self.query(Button), *self.query(Input)):
-            control.disabled = False
+            control.disabled = self.new()
             if status == 200 and isinstance(control, Input) and control.value == text:
                 control.value = ""
         self.tell("sent" if status == 200 else stopped)
@@ -416,7 +450,7 @@ class Card(Vertical, can_focus=True):
             rules = [{"name": name, "path": checkout / name} for name in ("CLAUDE.md", "CLAUDE.local.md") if (checkout / name).is_file()]
             return [b.Head(self.s["project"] or checkout.name, str(checkout)),
                     *([b.Table([b.Col("name", "Rules", grow=1)], rules, expand=lambda r: pages.document(r["path"]), title=lambda r: r["name"])] if rules else []),
-                    *(pages.documents(checkout, Path(folder)) if folder and Path(folder).is_dir() else [b.Note("The session works on no feature with documents.")])]
+                    b.Docs([b.DocRoot("", checkout, Path(folder))]) if folder and Path(folder).is_dir() else b.Note("The session works on no feature with documents.")]
         self.app.open("Documents of " + called(self.s), made)
 
 
@@ -448,6 +482,8 @@ class Board(Vertical):
         self.load()
 
     def tick(self) -> None:
+        if gone(self):
+            return
         self.ticks += 1
         if self.ticks % POLL_S == 0:
             self.load()
@@ -456,6 +492,7 @@ class Board(Vertical):
                 card.show(card.s, card.sessions, time.time() - self.ahead)
 
     @work(group="live")
+    @while_shown
     async def load(self) -> None:
         if self.asking:
             return  # a slow machine: the answer that is on its way is awaited, not asked for again
@@ -483,6 +520,7 @@ class Board(Vertical):
             self.by_state = self.app.live_by_state = event.button.name == "state"
         self.run_worker(self.draw())
 
+    @while_shown
     async def draw(self) -> None:
         async with self.drawing:  # one at a time: a view chosen while the board is laid waits for it
             await self._draw(self.by_state)

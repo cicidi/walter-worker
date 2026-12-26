@@ -15,9 +15,21 @@ record_state tool-start "$tool" "$detail" "$spec"
 
 # The calls that change files: refused in a checkout with no feature. What it
 # prints is the reply to Claude Code (see feature_gate.py).
+said=""
 if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit)$ || ( "$tool" == Bash && "$raw" == *commit* ) ]]; then
-  printf '%s' "$raw" | "$PY" "${0%/*}/feature_gate.py" 2>/dev/null || true
+  said=$(printf '%s' "$raw" | "$PY" "${0%/*}/feature_gate.py" 2>/dev/null) || true
 fi
+
+# A call that opens or merges a pull request waits for the user while the PR mode is ask
+# (see pr_mode.py). One reply is printed for a call: a refusal, else the question.
+if [[ "$raw" == *pr-mode* || "$raw" == *pr_mode* || "$tool" == mcp__*pull_request* \
+      || ( "$tool" =~ ^(Bash|Monitor)$ && "$raw" == *gh* && ( "$raw" == *pr* || "$raw" == *api* ) ) ]]; then
+  if [[ "$said" != *'"deny"'* ]]; then
+    asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate 2>/dev/null) || true
+    [[ -n "$asks" ]] && said=$asks
+  fi
+fi
+[[ -n "$said" ]] && printf '%s\n' "$said"
 
 # A skill switched off on the dashboard's Flags page is refused (coworker/flags.py).
 if [[ "$tool" == Skill ]]; then
