@@ -132,18 +132,15 @@ def accept(session_id: str, name: str) -> dict:
 
 
 def due(session_id: str, transcript: Path) -> bool:
-    """Whether a session that ended has something new to summarise. One that a script ran has not."""
-    from .scripted import ran_by_script
-
+    """Whether a session that ended has something new to summarise."""
     conn = get_db()
     try:
-        row = conn.execute("""SELECT s.cwd, (SELECT MAX(ts) FROM messages WHERE session_id = s.id) AS last,
+        row = conn.execute("""SELECT (SELECT MAX(ts) FROM messages WHERE session_id = s.id) AS last,
                 (SELECT outcome_at FROM session_summaries WHERE session_id = s.id) AS at
             FROM sessions s WHERE s.id = ?""", (session_id,)).fetchone()
     finally:
         conn.close()
-    return bool(row and row["last"] and row["last"] > (row["at"] or "") and transcript.is_file()
-                and not ran_by_script(transcript, row["cwd"] or ""))
+    return bool(row and row["last"] and row["last"] > (row["at"] or "") and transcript.is_file())
 
 
 def killed() -> list[tuple[str, Path]]:
