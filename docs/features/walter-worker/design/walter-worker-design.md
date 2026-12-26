@@ -40,7 +40,7 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../../analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
 | Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
 | Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
-| Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
+| The lead of a feature, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
 <a id="dsgn-k"></a>

@@ -26,7 +26,7 @@ This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision 
 ## Acceptance Criteria
 
 - Every automated case of the test plan passes, and every field and by-hand case has been run and passes.
-- A tech lead started in a project's folder of checkouts, given only a first question, names the project's checkouts and its sessions of the last 10 days (TST-T).
+- A lead started in a feature's checkout, given only a first question, says where that feature stands and names its sessions of the last 10 days, and speaks of no other feature (TST-T).
 - A question that a real session waits on is answered from the terminal window, and the session goes on (TST-AK).
 - A lead started in this checkout hands out the open tasks of this plan under their ids and nothing else, and a task the plan does not have is refused when the lead tries to create it (TST-Q, TST-AQ).
 - A permission prompt shows its command in the window before it can be answered there (TST-AK).
@@ -315,6 +315,20 @@ Files: new screens under `tests/python/fixtures/live_answers/`, a record under `
 
 Verify: QUES-N and QUES-O have their answers in the design, each with the record it rests on.
 
+## IMPL-V — One lead per feature
+
+Status: in progress
+
+The tech lead of a project is taken out (ARD-AF). `coworker lead brief` covers the checkout it is run in and its one feature, stops in a folder that is no checkout, and has no `--project` (design DSGN-B). The session-start hook tells a session in a folder of checkouts that it leads no feature (DSGN-D). The skill `tech-lead` is removed; the skill `worktree-lead` says what a lead reads and how it instructs another session of its feature (DSGN-A, DSGN-E). The Live page shows no tech-lead mark (DSGN-L). It undoes the tech lead of IMPL-K and what IMPL-L says of the skill `tech-lead`.
+
+Depends on: IMPL-K, IMPL-L and IMPL-N
+
+Blocks: nothing
+
+Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `skills/`, and their tests.
+
+Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done by hand.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -329,3 +343,4 @@ Verify: QUES-N and QUES-O have their answers in the design, each with the record
 | 0.8 | 2026-12-25 | After the review of those two answers: IMPL-U, the two trials, comes first and blocks IMPL-S and IMPL-T; IMPL-S and IMPL-T say what the review added; a field case does not hold a task open |
 | 0.9 | 2026-12-25 | IMPL-U done: both trials answered; IMPL-T gives the hook `onFailure` |
 | 1.0 | 2026-12-25 | The path of the raw folder follows the move (ARD-AE) |
+| 1.1 | 2026-12-26 | IMPL-V: one lead per feature (ARD-AF) |

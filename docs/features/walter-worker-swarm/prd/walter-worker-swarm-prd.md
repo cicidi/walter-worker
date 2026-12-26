@@ -13,7 +13,7 @@ last_verified: 2026-12-25
 
 The owner works on several projects at once. Each project is a git repository, each piece of work in it (a feature) has its own checkout of the repository (a git worktree), and each checkout may have several Claude Code sessions working in it. Today the owner goes from terminal to terminal to find out which session does what, which one waits for an answer, and which one stopped halfway.
 
-This feature adds three things on top of what Claude Code already offers. The first is a **tech lead** for each project: one Claude Code session, started in the folder that holds the project's checkouts, that knows every checkout and every session of that project, and that the owner can ask and instruct instead of visiting each session (ARD-M). The second is a **worktree team**: inside one checkout, one session (the worktree lead) splits the work among a few other sessions (teammates), using Claude Code's own agent teams. An agent team is an experimental Claude Code feature in which one session starts others, sends them messages and shares a task list with them ([official page](https://code.claude.com/docs/en/agent-teams.md)). The third is a **terminal window** that shows the questions the project's sessions wait on and lets the owner answer them there, without any model in between (ARD-P).
+This feature adds three things on top of what Claude Code already offers. The first is a **lead** for each feature: one Claude Code session, started in the feature's checkout, that knows where this one feature stands and which sessions work on it, and that the owner can ask and instruct instead of visiting each of them. It looks after no other feature (ARD-AF). The second is the lead's **team**: a feature often needs several sessions, each with work of its own, so the lead splits the work among a few other sessions (teammates), using Claude Code's own agent teams. An agent team is an experimental Claude Code feature in which one session starts others, sends them messages and shares a task list with them ([official page](https://code.claude.com/docs/en/agent-teams.md)). The third is a **terminal window** that shows the questions the project's sessions wait on and lets the owner answer them there, without any model in between (ARD-P).
 
 The product is an agentic development environment whose first rule is that a requirement, its design and its way of being verified are talked through and written down before code is written, and that every document can be traced afterwards. Two requirements below, the gate (PRD-AA) and the trace (PRD-AB), make that rule hold in the work of a team (ARD-R). The owner went through this document again on 2026-12-25; what changed is in the decision history from ARD-L on. The terms roster, brief, project catalog, analytics database and tracker are explained in the [glossary](../design/walter-worker-swarm-design.md#glossary) at the end of the design. This document states what the feature must do. The [design](../design/walter-worker-swarm-design.md) states how, and holds the open questions. Decisions and the options they rejected are in the [decision history](../decision-history/walter-worker-swarm-decision-history.md). Facts about Claude Code's behavior come from three test runs on 2026-12-25 with Claude Code 2.1.349, recorded in `../raw/research/2026-12-25-agent-teams-field-test.md`.
 
@@ -21,18 +21,18 @@ The product is an agentic development environment whose first rule is that a req
 
 | Goal | Success metric |
 |---|---|
-| One session answers "where does this project stand" | A tech lead started in an empty conversation in a project's folder of checkouts lists every checkout of the project and its sessions of the last 10 days, without the owner naming any of them |
-| The owner does not have to visit each session | From the tech lead, an instruction reaches a running session in another folder and its answer comes back. A question that a session waits on is seen and answered in one terminal window, and the answer reaches the session without a model turn |
-| Work in one checkout is shared out and finished | A worktree lead gives named teammates the tasks of the implementation plan, every task is finished, and the acceptance run passes before the owner is asked anything that does not block |
-| Nothing is lost when a session closes | For any session of the last 10 days, the owner can find which folder and team it belonged to, and which checkout and feature that folder holds today, and reopen it with its history. A new tech lead reads what the last sessions of each feature handed over |
+| One session answers "where does this feature stand" | A lead started in an empty conversation in a feature's checkout says what is done, what is open and which sessions of the last 10 days worked on it, without the owner naming any of them, and speaks of no other feature |
+| The owner does not have to visit each session | From the lead, an instruction reaches a running session of its feature and its answer comes back. A question that a session waits on is seen and answered in one terminal window, and the answer reaches the session without a model turn |
+| Work in one checkout is shared out and finished | A lead gives named teammates the tasks of the implementation plan, every task is finished, and the acceptance run passes before the owner is asked anything that does not block |
+| Nothing is lost when a session closes | For any session of the last 10 days, the owner can find which folder and team it belonged to, and which checkout and feature that folder holds today, and reopen it with its history. A new lead reads what the last sessions of its feature handed over |
 | The Live page shows the whole picture | Every running session of every project appears under its project and checkout, with its team and its task |
 | Work can be traced | From a requirement the owner can find the task that built it, its ticket and the session that did it |
 
 ## User Stories
 
-As the owner, I want to open one session in a project and ask which of its features are in progress and which sessions wait for me, so that I do not walk through fifteen terminals.
+As the owner, I want each feature to have one lead that I can ask where it stands, so that I do not walk through the terminals of all its sessions.
 
-As the owner, I want to tell the tech lead "ask the session on feature X to finish and report", so that I can stay in one conversation.
+As the owner, I want to give a feature's lead an instruction for the sessions that work on it, so that I can stay in one conversation for that feature.
 
 As the owner, I want to see the question a session waits on in a small window of my terminal and pick the answer there, so that answering costs no tokens and I do not have to find that session's pane.
 
@@ -48,24 +48,26 @@ As a session working in a checkout, I want to know which other sessions work in 
 
 The requirements are in seven groups. They stay in this one document; a document that grows too long is split into parts (ARD-AE).
 
-### Tech lead
+<a id="tech-lead"></a>
+
+### The lead and its feature
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | There is one tech lead per project. It is an ordinary Claude Code session started in the project's folder of checkouts, the folder `<project>-worktrees` that holds one checkout per feature. Any number may be started one after the other, and a new one can replace the last at any time: what it knows it reads at start from the project catalog, git, the analytics database, the tracker, the spec documents and the handoffs of PRD-T (ARD-M, ARD-O). |
-| **PRD-B** | At start the tech lead gets a brief. The brief covers its project: every checkout with its branch and its active feature, where each feature stands, and the sessions. |
-| **PRD-C** | Sessions in the brief are listed by their last activity, newest first, regardless of checkout. The brief covers the last 10 days unless a longer period is asked for (ARD-J, ARD-V). |
+| **PRD-A** | There is one lead per feature. It is an ordinary Claude Code session started in the feature's checkout. It reads the records of that feature only: the checkout's `CLAUDE.local.md`, the feature's issue on the tracker, and what these two point to, the feature's spec documents, its handoffs and its unfinished work. It does not read or manage another feature of the project. A new lead can replace the last at any time, because it reads all it needs at its start (ARD-AF, ARD-O). |
+| **PRD-B** | At start the lead gets a brief of its feature: the checkout with its branch, the tracker issue, where the feature stands, and the sessions that work or worked in the checkout. Run outside a checkout, the brief names no feature and says where to run it (ARD-AF). |
+| **PRD-C** | Sessions in the brief are listed by their last activity, newest first. The brief covers the last 10 days unless a longer period is asked for (ARD-J, ARD-V). |
 | **PRD-D** | A search of earlier sessions and notes looks at the last 10 days first, widens to 30 days and then to everything only when nothing at all was found, and lists results by session, newest first (ARD-J, ARD-V). |
-| **PRD-E** | The tech lead can tell which sessions are running now and the state of each, can send an instruction to a running session by its name, and receives that session's answer. |
-| **PRD-F** | For a session that has ended, the tech lead can give the command that reopens it, with its history, in the tmux session of its checkout. tmux is the terminal program that keeps several terminals in one window, each called a pane. |
-| **PRD-G** | A session started in a project's folder of checkouts is told at its start that it is the tech lead of that project and that it reads the brief first. No folder is made for tech leads, and no instruction file is placed in the folder of checkouts (ARD-M). |
-| **PRD-S** | Asked to start work on a feature, the tech lead prints the command that starts a worktree lead in that feature's checkout, in a tmux session named after the checkout's folder. The owner runs it; the tech lead starts no session itself (ARD-N, ARD-S). |
+| **PRD-E** | The lead can tell which sessions of its feature are running now and the state of each, can send an instruction to one of them by its name, and receives that session's answer. |
+| **PRD-F** | For a session of its feature that has ended, the lead can give the command that reopens it, with its history, in the tmux session of its checkout. tmux is the terminal program that keeps several terminals in one window, each called a pane. |
+| **PRD-G** | A session started in a project's folder of checkouts, the folder `<project>-worktrees`, leads nothing. It is told that the folder only holds checkouts and that a lead is started in one of them. A feature named in an instruction file of that folder is not taken for the session's (ARD-AF). |
+| **PRD-S** | The command that starts a lead can also be printed for another checkout. It then has a step that goes to the tmux session named after the checkout's folder. The owner runs it; no session starts a lead by itself (ARD-S, ARD-AF). |
 
 ### Worktree team
 
 | ID | Requirement |
 |---|---|
-| **PRD-H** | One worktree lead works in one checkout and runs one agent team there. Every teammate works in that same folder and branch and loads the same `CLAUDE.md` and `CLAUDE.local.md`. A lead never manages another checkout or another project, and a checkout ends with one pull request (ARD-B, ARD-G). |
+| **PRD-H** | The lead works in its feature's checkout and runs one agent team there. Every teammate works in that same folder and branch and loads the same `CLAUDE.md` and `CLAUDE.local.md`. A lead never manages another feature, another checkout or another project, and a checkout ends with one pull request (ARD-B, ARD-G, ARD-AF). "Worktree lead" in this document is this lead. |
 | **PRD-I** | One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate appears as a pane of the same window and no second tmux server is started (ARD-I). Each checkout has a tmux session of its own, named after the checkout's folder; nothing enforces it (ARD-S). |
 | **PRD-R** | A worktree lead starts only in a checkout that is ready: its own `CLAUDE.local.md` names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is no checkout, or a checkout that lacks one of the three, is refused with what it lacks, and a lead found in such a folder hands out no task (ARD-AA). |
 | **PRD-AA** | A worktree lead hands out no task while the feature's design has an open question marked blocking. It says which question blocks and waits (ARD-R). |
@@ -88,7 +90,7 @@ The requirements are in seven groups. They stay in this one document; a document
 
 | ID | Requirement |
 |---|---|
-| **PRD-O** | The Live page of the dashboard groups sessions by project and, inside a project, by checkout, and marks which sessions form a team and which one leads it. A session started in a project's folder of checkouts is shown under that project as its tech lead. |
+| **PRD-O** | The Live page of the dashboard groups sessions by project and, inside a project, by checkout, and marks which sessions form a team and which one leads it. A session started in a project's folder of checkouts is shown under that project, before its checkouts. |
 | **PRD-P** | A teammate's card shows the task of the team's task list that it has taken, when it has one. Showing a tracker ticket is not in this version. |
 | **PRD-Q** | Each feature on the page shows how far its documents are: which of PRD, design and test plan exist and which are final. |
 
@@ -99,7 +101,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | ID | Requirement |
 |---|---|
 | **PRD-T** | Before a session stops, and after a pull request is merged, the session writes a handoff: what was done, what is left, what was decided and not yet written into the spec, and what comes next. The same text goes to two places: the handoff diary of the feature, a file in the feature's checkout that is only added to, and the feature's issue on the tracker (ARD-O). |
-| **PRD-U** | Whoever reads the handoff of a feature, a new session or the tech lead's brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate's handoff about one task is listed with the feature's handoff and never taken for it (ARD-O, ARD-AB). |
+| **PRD-U** | Whoever reads the handoff of a feature, a new session or the lead's brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate's handoff about one task is listed with the feature's handoff and never taken for it (ARD-O, ARD-AB). |
 
 ### Terminal window
 
@@ -123,9 +125,8 @@ How the page itself behaves, including how it answers a waiting session, is stat
 - A separate checkout per worker and a merge queue between them (ARD-B).
 - Opening terminal windows or tabs automatically. The owner opens them (ARD-C).
 - One team across several checkouts or projects. Claude Code cannot place a teammate in another folder (ARD-G).
-- One tech lead for all projects. The Live page is where all projects are seen together (ARD-M).
-- A tech lead that starts sessions itself. It prints the command and the owner runs it (ARD-N).
-- Passing each session's messages through the tech lead's conversation. The terminal window shows the questions instead (ARD-P).
+- A session that leads several features, a whole project or all projects. The Live page is where they are seen together (ARD-AF).
+- Passing each session's messages through a lead's conversation. The terminal window shows the questions instead (ARD-P).
 - Reconnecting a restarted lead to teammates that survived it. Claude Code refuses it; PRD-N covers what is done instead.
 - On the Live page: reopening an ended session with one click, starting a session in a checkout, and the small additions listed in `../raw/research/2026-12-25-ade-ui-comparison.md`. They wait (ARD-T).
 - macOS with iTerm2. It was not tested.
@@ -148,3 +149,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.4 | 2026-12-25 | After the spec review (ARD-AA, ARD-AB): PRD-R says what a ready checkout is; PRD-J says where failed work goes; PRD-O shows the tech lead; PRD-U keeps a task's handoff apart; PRD-N reworded |
 | 0.5 | 2026-12-25 | The owner's two answers after the review: PRD-AD, a permission prompt shows its command before it is answered (ARD-AC), and PRD-AE, a task is checked when it is created (ARD-AD) |
 | 0.6 | 2026-12-25 | The place of the documents: ARD-AE |
+| 0.7 | 2026-12-26 | One lead per feature, and no tech lead of a project any more (ARD-AF): PRD-A, PRD-B, PRD-C, PRD-E, PRD-F, PRD-G, PRD-H, PRD-O, PRD-S |

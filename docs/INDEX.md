@@ -149,7 +149,7 @@ Covers lessons, knowledge graph, model calls.
 
 ## 7. Several sessions: walter-worker-swarm
 
-Covers tech lead, teams of sessions.
+Covers the lead of a feature, teams of sessions.
 
 - [walter-worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
 - [walter-worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)

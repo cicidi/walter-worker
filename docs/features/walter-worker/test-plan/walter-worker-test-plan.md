@@ -23,7 +23,7 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-F** | PRD-F | The review loop and `find-issues` behave as specified | [autoworker test plan](../../autoworker/test-plan/autoworker-test-plan.md) |
 | **TST-G** | PRD-G | No hook stops a session through its own failure | The hook cases in the analytics-listener and memory-platform test plans |
 | **TST-H** | PRD-H | No session content leaves the machine except where documented | No automated test; checked by review of each design's privacy section |
-| **TST-I** | PRD-I | The tech lead, the teams and the list of sessions behave as specified | [walter-worker-swarm test plan](../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
+| **TST-I** | PRD-I | The lead of a feature, its team and the list of sessions behave as specified | [walter-worker-swarm test plan](../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
