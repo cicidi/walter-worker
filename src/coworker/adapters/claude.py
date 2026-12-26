@@ -39,6 +39,15 @@ class OpenBlock(click.ClickException):
     """A block has its start marker and no end marker, so nobody can say where it ends."""
 
 
+def _refuse_open_feature(content: str, target: Path) -> None:
+    """It would stay the active feature, and the next run could take the user's text below it as its block."""
+    from ..templates.local_claude_md import open_feature_block
+
+    if marker := open_feature_block(content):
+        raise OpenBlock(f"{target}: the block {marker} has no end marker of its own. Add <!-- {marker} END --> where it "
+                        f"ends, or delete the marker <!-- {marker} START -->. The file was not changed")
+
+
 def _block_pattern(start: str, end: str) -> re.Pattern:
     """A block from its start to its own end marker, with the blank lines that follow."""
     first, last = re.escape(start), re.escape(end)
@@ -420,6 +429,7 @@ def inject_feature(
         from ..templates.local_claude_md import generate_local_claude_md
         content = generate_local_claude_md()
 
+    _refuse_open_feature(content, target)
     from ..templates.local_claude_md import inject_feature_into_local_md
     updated = inject_feature_into_local_md(content, block)
     try:
@@ -501,6 +511,7 @@ def remove_feature(project_dir: Path | None = None) -> list[str]:
         return actions
 
     content = target.read_text()
+    _refuse_open_feature(content, target)
     name = active_feature(content)
     if name:
         from ..templates.local_claude_md import remove_feature_from_local_md

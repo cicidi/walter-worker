@@ -1,8 +1,10 @@
 """`coworker purge`: delete all walter-worker data, only after the user types yes (DSGN-G, PRD-G)."""
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 import click
 
@@ -26,13 +28,22 @@ def _confirmed() -> bool:
     return answer.strip().lower() == "yes"
 
 
+def _refuse(exc: Exception) -> NoReturn:
+    said = str(exc)
+    click.echo(said if isinstance(exc, purge.PurgeError) else f"{said}. Nothing was deleted.", err=True)
+    sys.exit(1)
+
+
 def register_purge(main_group: click.Group) -> None:
     @main_group.command("purge")
     @click.option("--dry-run", is_flag=True, help="Only list what purge would delete.")
     def purge_cmd(dry_run: bool):
         """Delete all walter-worker data on this machine: ~/.coworker/, the coworker link, the services and the blocks in CLAUDE.local.md files. Asks first."""
         home = Path.home()
-        blocking = purge.blockers(home)
+        try:
+            blocking = purge.blockers(home)
+        except (purge.PurgeError, OSError, subprocess.SubprocessError) as exc:
+            _refuse(exc)
         if blocking:
             click.echo("walter-worker is still in use on this machine. Run this first, in this order. Purge "
                        "would delete what these commands need, or the next session start would rebuild it:", err=True)
@@ -44,9 +55,8 @@ def register_purge(main_group: click.Group) -> None:
             click.echo("", err=True)
         try:
             plan = purge.plan(home)
-        except purge.PurgeError as exc:
-            click.echo(str(exc), err=True)
-            sys.exit(1)
+        except (purge.PurgeError, OSError, subprocess.SubprocessError) as exc:
+            _refuse(exc)
         if plan.empty():
             click.echo("Nothing to purge: no walter-worker data on this machine.")
             return
