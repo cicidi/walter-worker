@@ -32,6 +32,7 @@
       
       <div class="doc-body">
         <h2 id="claudemd-redesign-implementation-plan">CLAUDE.md Redesign Implementation Plan</h2>
+<blockquote class="callout" data-label="NOTE"><p><strong>Historical.</strong> Kept for its reasons and its history. What holds today is specified in <a href="../../walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a> and <a href="../../walter-worker/features/core-cli/prd/core-cli-prd.html">core-cli</a>.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>For agentic workers:</strong> Use TDD — each task writes tests first, then implements. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p></blockquote>
 <p><strong>Goal:</strong> Implement the three-layer CLAUDE.md architecture (Global → Project → Local) in walter-worker, generate canonical templates, update init/install/update/initiative commands, and dogfood on walter-worker itself.</p>
 <p><strong>Architecture:</strong> New <code>templates/</code> module holds canonical template content. New <code>semantic_merge.py</code> handles CLAUDE.md updates. CLI <code>init</code> generates the new project structure. Initiatives inject into <code>CLAUDE.local.md</code> instead of <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. Install script uses new global template.</p>

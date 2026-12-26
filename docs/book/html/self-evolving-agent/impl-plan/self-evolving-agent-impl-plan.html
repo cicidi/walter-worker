@@ -32,6 +32,7 @@
       
       <div class="doc-body">
         <h2 id="self-evolving-agent--implementation-plan">Self-Evolving Agent — Implementation Plan</h2>
+<blockquote class="callout" data-label="NOTE"><p><strong>Historical.</strong> Kept for its reasons and its history. What holds today is specified in <a href="../../walter-worker/features/memory-platform/prd/memory-platform-prd.html">memory-platform</a> and <a href="../../walter-worker/features/autoworker/prd/autoworker-prd.html">autoworker</a>.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p><strong>For agentic workers:</strong> REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (<code>- [ ]</code>) syntax for tracking.</p></blockquote>
 <p class="impl-goal"><strong>Goal:</strong> Build a self-evolving agent platform — mem0 memory substrate, dual-IDE capture hooks, self-evolution engine, auto-worker QA loop, and Evolution dashboard page. All real infrastructure: real mem0, real SQLite, real DeepSeek Flash, real Claude SDK.</p>
 <p><strong>Architecture:</strong> 7 waves, 17 tasks. Wave 1 (mem0 + DB) → Wave 2 (capture) → Wave 3 (engine + injection + pending) → Wave 4 (curator + training) → Wave 5 (dashboard) → Wave 6 (auto-worker) → Wave 7 (hooks + deploy).</p>
