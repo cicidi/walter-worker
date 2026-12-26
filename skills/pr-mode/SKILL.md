@@ -1,6 +1,6 @@
 ---
 name: pr-mode
-version: 0.1.0
+version: 0.1.1
 description: Switch whether Claude stops for the user's yes before it opens or merges a pull request, for this session or for the whole repo. Typed by the user as /pr-mode.
 triggers:
   - pr mode
@@ -14,7 +14,7 @@ disable-model-invocation: true
 
 # pr-mode
 
-| Mode | What happens at `gh pr create`, `gh pr merge` and the same calls of the GitHub tools |
+| Mode | What happens at `gh pr create`, `gh pr merge`, a shell script that runs them, and the same calls of the GitHub tools |
 |---|---|
 | `ask` (default) | The call waits for the user's yes, in every permission mode |
 | `auto` | The call goes on |

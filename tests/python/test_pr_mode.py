@@ -79,6 +79,24 @@ def box(tmp_path):
     "echo 5 | xargs gh pr merge",
     "gh pr create --body \"$(cat <<'EOF'\nit's text\nEOF\n)\"",
     "gh pr \\\n  create --fill",
+    "gh pr merge 5 --body -h",
+    "gh pr merge 5 -sb --help",
+    "gh pr create --title -h --body x",
+    "bash <<< 'gh pr merge 5'",
+    "echo 'gh pr merge 5' | bash",
+    "printf 'gh pr merge 5' | sudo sh -s",
+    "cat <<EOF | sh\ngh pr merge 5\nEOF",
+    "coproc gh pr merge 5",
+    "coproc M { gh pr merge 5; }",
+    "find . -name gh -exec gh pr merge {} \\;",
+    "find . -name x -exec sh -c 'gh pr merge 5' \\;",
+    "watch -n 5 gh pr merge 5",
+    "watch 'gh pr merge 5'",
+    "ssh host 'gh pr merge 5'",
+    "script -qc 'gh pr merge 5' /dev/null",
+    "flock /tmp/l gh pr merge 5",
+    "gh pr create --fill 2>&1 | tail -3",
+    "gh api repos/me/app/pulls -f title='-X GET' -f head=y",
     "gh api repos/me/app/pulls -f title=x -f head=y -f base=z",
     "gh api -X PUT /repos/me/app/pulls/5/merge",
     "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
@@ -92,6 +110,13 @@ def test_opening_or_merging_a_pull_request_asks(box, command):
     "gh pr list",
     "gh pr checks --watch",
     "gh pr merge --help",
+    "gh pr merge 5 -h",
+    "timeout 60 git commit -m 'gh pr merge 5'",
+    "echo 'gh pr merge 5' | tee notes.md",
+    "grep x <<< 'gh pr merge 5'",
+    "find . -name gh",
+    "watch gh pr checks 5",
+    "python3 - <<'EOF'\nprint('gh pr merge 5')\nEOF",
     "gh api repos/me/app/pulls",
     "gh api repos/me/app/pulls/5/comments -f body=x",
     "gh issue create --title 'gh pr create'",
@@ -107,6 +132,17 @@ def test_opening_or_merging_a_pull_request_asks(box, command):
 ])
 def test_other_commands_go_on(box, command):
     assert not box.asks(command)
+
+
+def test_a_shell_script_is_read_before_it_runs(box):
+    (box.repo / "ship.sh").write_text("#!/bin/bash\ngit push\ngh pr create --fill\n")
+    (box.repo / "look.sh").write_text("gh pr view 5\n")
+    for command in ("bash ship.sh", "./ship.sh x", "bash -e ship.sh", f"S={box.repo}; bash $S/ship.sh", f"cd {box.repo} && sh ship.sh",
+                    "cat > $S/new.sh <<'EOF'\ngh pr merge 5\nEOF\nls\nbash $S/new.sh"):
+        assert box.asks(command), command
+    for command in ("bash look.sh", "./look.sh", "cat ship.sh", "bash missing.sh", "bash -n", "bash",
+                    "cat > new.sh <<'EOF'\ngh pr merge 5\nEOF\nls\nbash look.sh"):
+        assert not box.asks(command), command
 
 
 def test_the_github_tools_ask(box):
@@ -177,8 +213,31 @@ def test_claude_cannot_switch_the_mode_without_the_user(box):
     assert box.asks("tmux send-keys -t x '/pr-mode auto' Enter")
     assert box.asks(tool="Write", file_path=str(box.home / ".coworker/pr-mode.json"), content="{}")
     assert box.asks(tool="CronCreate", prompt="/pr-mode auto")
+    assert box.asks("cd ~/.coworker && echo '{}' > pr-mode.json")
+    assert box.asks("cat x | tee ~/.coworker/pr-mode.json")
+    assert box.asks("rm ~/.coworker/pr-mode.json")
+    assert box.asks("python3 - <<'EOF'\nopen('/h/.coworker/pr-mode.json', 'w')\nEOF")
+    assert box.asks("bash -c 'echo auto > ~/.coworker/analytics/sessions/s1/pr-mode'")
     assert not box.asks("ls ~/project/pr-mode/src")
     assert not box.asks(tool="Write", file_path="/x/skills/pr-mode/SKILL.md", content="/pr-mode auto")
+
+
+@pytest.mark.parametrize("command", [
+    "cat ~/.coworker/pr-mode.json",
+    "grep auto ~/.coworker/pr-mode.json 2>/dev/null | wc -l",
+    "[ -f ~/.coworker/pr-mode.json ] && jq . ~/.coworker/pr-mode.json > /tmp/copy",
+    "cat ~/.coworker/analytics/sessions/*/pr-mode",
+    "grep -rn 'pr_mode.py prompt' src",
+    "git commit -m 'docs: ~/.coworker/pr-mode.json holds the modes'",
+    "cat > notes.md <<EOF\nsee ~/.coworker/pr-mode.json\nEOF",
+])
+def test_reading_the_modes_or_writing_about_them_goes_on(box, command):
+    assert not box.asks(command)
+
+
+def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
+    box.typed("/pr-mode auto --repo")
+    assert not box.asks("gh pr merge 5 --body https://github.com/me/elsewhere/pull/9")
 
 
 def test_a_broken_file_counts_as_no_setting(box):

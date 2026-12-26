@@ -74,6 +74,11 @@ _call() {
   [[ "$output" == *'"ask"'* ]]
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"mcp__github__merge_pull_request\",\"tool_input\":{}}"
   [[ "$output" == *'"ask"'* ]]
+  printf 'gh pr create --fill\n' > "$PROJ/ship.sh"
+  for run in "bash ship.sh" "./ship.sh"; do
+    _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"$run\"}}"
+    [[ "$output" == *'"ask"'* ]]
+  done
   # The checkout has no feature, so the commit is refused; that reply goes before the question.
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m x && gh pr create\"}}"
   [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
