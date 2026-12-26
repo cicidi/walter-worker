@@ -325,7 +325,7 @@ Depends on: IMPL-K, IMPL-L and IMPL-N
 
 Blocks: nothing
 
-Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `skills/`, and their tests.
+Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/tui/board.py`, `skills/`, and their tests.
 
 Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done by hand.
 

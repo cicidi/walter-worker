@@ -81,7 +81,7 @@ def groups(sessions: list[dict], now: float, by_state: bool, scripts: bool) -> t
                 continue
         key = (s["state"] if s["state"] in COLUMNS else "idle", "") if by_state else (s["project"] or "no project", s["checkout"] or "")
         held.setdefault(key, []).append(s)
-    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), not any(s["tech_lead"] for s in held[k]), _az(Path(k[1]).name), k[1]))
+    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), not any(s["above_checkouts"] for s in held[k]), _az(Path(k[1]).name), k[1]))
     return [(*key, in_order(held[key])) for key in keys], ran
 
 
@@ -181,8 +181,6 @@ class Face(b.Drawn):
                 rows[-1].append("…")
             out.extend(rows)
 
-        if s["tech_lead"]:
-            out.append(Text("tech lead of the project", style=b.TONE["lilac"]))
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             out.append(Text(f"lead · {fmt.many(mates, 'teammate')}", style=b.TONE["lilac"]))
