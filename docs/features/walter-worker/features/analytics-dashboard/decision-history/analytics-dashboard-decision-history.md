@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DH are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md). ARD-DI to ARD-DK are in the part [session search](analytics-dashboard-decision-history-06-session-search.md). ARD-DL is in the part [API cleanup](analytics-dashboard-decision-history-07-api-cleanup.md).
+ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DH and ARD-DM are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md). ARD-DI to ARD-DK are in the part [session search](analytics-dashboard-decision-history-06-session-search.md). ARD-DL is in the part [API cleanup](analytics-dashboard-decision-history-07-api-cleanup.md).
 
 ## Decision Log
 
@@ -130,3 +130,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.10 | 2026-12-25 | ARD-I: OpenCode sessions have a command too |
 | 0.11 | 2026-12-25 | Part 06 on session search is linked |
 | 0.12 | 2026-12-25 | Part 07 on the API cleanup is linked |
+| 0.13 | 2026-12-25 | ARD-DM is in part 05 |

@@ -9,16 +9,37 @@ last_verified: 2026-12-25
 
 # walter-worker Swarm — Decision History
 
-Decisions about the tech lead and the worktree team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session. ARD-K is the exception: it is the author's proposal and waits for the owner (design QUES-I).
+Decisions about the tech lead and the worktree team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
+
+On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-K | 2026-12-25 | Proposed by the author, not yet confirmed by the owner (design QUES-I): the first version builds the tasks IMPL-A to IMPL-I of the implementation plan. Reopening sessions from the page waits; whether a terminal version is built is design QUES-H. |
+| ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
+| ARD-AC | 2026-12-25 | Before the window answers permission prompts, the code that reads a prompt from the screen is made stronger, for the Live page and the window alike: the command of the prompt is shown, and the mark covers it. The owner. |
+| ARD-AB | 2026-12-25 | Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first. |
+| ARD-AA | 2026-12-25 | A worktree lead starts only in a checkout that is ready: it names one feature, the feature has a record, and its spec has the four documents a lead works from. Recorded afterwards from pull request 155. |
+| ARD-Z | 2026-12-25 | Answered for the owner: the three kinds of test stay. Automated tests cover what needs no Claude, a field-test script covers what real sessions do, and the owner looks at what only a real terminal shows. |
+| ARD-Y | 2026-12-25 | Answered for the owner: how the Live page behaves is written in the analytics-dashboard documents. This feature's documents state only what it adds to the page, and no longer say that the page never runs a command. |
+| ARD-X | 2026-12-25 | Answered for the owner: a session is told about the other sessions in its checkout when it starts, and again when that set changes. It is information only. |
+| ARD-W | 2026-12-25 | Answered for the owner: after a lead ended, a new lead finds the old teammates in the roster, has each one that still runs write its handoff, shuts it down, and starts a new teammate for each unfinished task. Reopening an old session stays possible by hand. |
+| ARD-V | 2026-12-25 | Answered for the owner: the window is 10 days, then 30 days, then everything, and it widens only when nothing at all was found. It applies inside one project. |
+| ARD-U | 2026-12-25 | This feature stays at the top level, in one set of documents. A document that grows too long is split into parts; the feature is not split into sub-features. |
+| ARD-T | 2026-12-25 | This round builds seven things, listed in the appendix. Reopening an ended session from the Live page, starting a session from the page, and the small additions to the page wait. It replaces ARD-K. |
+| ARD-S | 2026-12-25 | Each checkout has a tmux session of its own, named after the checkout's folder. Nothing enforces it: the start command that the tech lead prints makes or enters that session. |
+| ARD-R | 2026-12-25 | "Talk it through first, and be able to trace it afterwards" becomes rules: a task can be followed from its requirement to the session that did it, and a lead hands out no work while the design has a blocking open question. |
+| ARD-Q | 2026-12-25 | A lead takes its tasks from the implementation plan only, never from its own judgment. One task gets one new teammate, and the lead shuts that teammate down when its task is done. |
+| ARD-P | 2026-12-25 | A question that a session waits on is shown by the terminal, not passed through the tech lead's conversation. A small pop-up window lists the waiting sessions, one tab each, and types the owner's answer straight into the session's pane, for questions and for permission prompts, as the Live page does. |
+| ARD-O | 2026-12-25 | A tech lead may be replaced at any time. Each feature keeps a handoff diary in its checkout and the same handoff on the tracker; a reader takes both and uses the newer one. A priority among features is a decision like any other and goes through the decision history. |
+| ARD-N | 2026-12-25 | A tech lead knows where things stand, passes messages on, and prints the command that starts a worktree lead. It starts no session itself. |
+| ARD-M | 2026-12-25 | There is one tech lead per project, not one for all projects. It is a session started in the project's folder of checkouts, and there is no tech-lead folder. It replaces ARD-H. |
+| ARD-L | 2026-12-25 | The owner authorized rewriting the five documents of this feature in one go, in edits larger than the usual limit. |
+| ~~ARD-K~~ | 2026-12-25 | ~~Proposed by the author, not yet confirmed by the owner (design QUES-I): the first version builds the tasks IMPL-A to IMPL-I of the implementation plan. Reopening sessions from the page waits; whether a terminal version is built is design QUES-H.~~ Replaced by [ARD-T](#ard-t--what-this-round-builds). |
 | ARD-J | 2026-12-25 | Recent sessions come first and are listed newest first. The brief shows a window of the last days; a search looks at that window and widens only when it finds nothing. The length of the window and the steps of widening are design QUES-B; 10 days is used until it is answered. |
 | ARD-I | 2026-12-25 | A worktree lead is started inside tmux, in teammate mode `auto`, with the task tools switched on through `--settings`. The owner's tmux restore script skips every tmux server but the everyday one. |
-| ARD-H | 2026-12-25 | There are two layers. A tech lead, above, is a plain session with a skill, started in a tech-lead folder of its own; it reaches other sessions with Claude Code's messages between sessions and keeps no state of its own. Below it, each checkout has its own team. |
+| ~~ARD-H~~ | 2026-12-25 | ~~There are two layers. A tech lead, above, is a plain session with a skill, started in a tech-lead folder of its own; it reaches other sessions with Claude Code's messages between sessions and keeps no state of its own. Below it, each checkout has its own team.~~ Replaced by [ARD-M](#ard-m--one-tech-lead-per-project-no-folder), which keeps the two layers. |
 | ARD-G | 2026-12-25 | One lead manages one checkout of one project, never several. |
 | ARD-F | 2026-12-16 | Parallel work inside a checkout uses Claude Code's agent teams. Confirmed again on 2026-12-25. |
 | ARD-E | 2026-12-16 | No three-dimensional hive view. Listing the workers in one session is enough. |
@@ -29,9 +50,158 @@ Decisions about the tech lead and the worktree team. Newest first. Each decision
 
 ## Evidence Appendix
 
+### ARD-AD — A hook enforces the gate and the plan
+
+**Status.** The owner, 2026-12-25, in answer to design QUES-L. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
+
+**Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
+
+What it rests on: Claude Code runs a hook named `TaskCreated` when a task is being created, and the hook can refuse the task: "Exit with code 2 to prevent creation and send feedback" (<https://code.claude.com/docs/en/agent-teams.md>, read 2026-12-25). It was not tried here; what is still unknown is design QUES-N, and the trial IMPL-U answers it before the hook is built.
+
+Answered for the owner:
+
+1. The hook is given to a lead in the settings that the start command already passes for its switches, so only a session started with `coworker lead start` has it. **Rejected:** installing it for every session, as walter-worker's other hooks are. Every Claude session makes tasks for its own to-do list, and those have nothing to do with a plan.
+2. When the plan or the Open Questions table cannot be read, the task is refused, as the gate does at the start (ARD-AB, point 5).
+3. A second teammate of a task (`impl-k-2`) passes, because it is the same task of the plan.
+4. The owner can start a lead without the hook, with `--no-task-hook`, for the case that the hook itself is at fault. A lead cannot take the hook off itself, because it is given when the lead starts.
+5. The hook checks how a task is labelled, because the team's task list is also where each session notes its own steps. A step of a task begins with the task's id (`impl-k: write the tests`), and a step of the lead's own begins with `lead:`. So the hook does not stop a lead that puts other work under such a label; it stops a lead that drifts, and the task names on the Live page show the rest. A task of the plan is open unless its status says done or dropped. **Rejected:** refusing every title that is not exactly a plan id (every session's own checklist would be refused, and the lead would pass each refusal on to the owner).
+
+**Rejected:** waiting for TST-Q, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner's own edits made through that session, and git shows such an edit.
+
+### ARD-AC — The reader of a permission prompt is made stronger first
+
+**Status.** The owner, 2026-12-25, in answer to design QUES-M. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
+
+**Reason.** The owner had decided that permission prompts are answered in the window as on the Live page (ARD-P). The review found two weaknesses that the page has too. The owner sees the tool and its purpose line, which Claude writes itself, but not the command. And the mark that is compared before a key is sent is made from those words alone, so two prompts in a row for the same tool with the same purpose line have the same mark; an answer meant for the first can land on the second. In a team this is likelier, because a teammate's permission prompts appear in the lead's session one after the other (<https://code.claude.com/docs/en/agent-teams.md>). An approved command cannot be taken back. The owner was shown both ways and said "do both". So the reader is changed first, and the window answers permission prompts only with the changed reader.
+
+The reader belongs to the Live page, and its documents said until now that the command is left out because it can hold a secret. That rule is changed there, as ARD-DM of the feature analytics-dashboard (ARD-Y: the page's behavior is written in its own documents).
+
+Answered for the owner:
+
+1. The command is given only to this machine: to the window, and to a browser on the machine the sessions run on. Another machine that opens the page sees the tool and the purpose line, as today. This keeps what the old rule was for. **Rejected:** showing the command to every reader of the page.
+2. The command is read from the pane's screen each time and is kept nowhere: not in the database and not in a log.
+3. A prompt is answered in its pane, not from the window or the page, whenever the reader cannot be sure that it shows the whole command: the command is longer than what was read, the prompt has no box the reader knows, or a line that looks like one of Claude Code's borders stands where none should be. The last case is a command made to draw a second, harmless-looking prompt inside its own box; the review showed on a prepared screen that today's reader is taken in by it. **Rejected:** showing the part that fits, which is again approving what was not seen.
+4. On the page, a new permission prompt under an open box takes no click for a moment, so that a click meant for the first does not land on the second.
+5. Another machine gets no mark for a permission prompt, because a mark made from the command would let it test a guess of the command.
+
+**Rejected:** leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner's answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.
+
+### ARD-AB — Details settled after the spec review
+
+**Status.** Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md`. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design QUES-J).
+
+**Reason.** Two reviewers read the rewritten documents against the code and the official pages. These eight points had to be settled for the documents to agree with the code and with each other:
+
+1. In a project's folder of checkouts the session is the tech lead, also when the folder's own `CLAUDE.local.md` names a feature (design DSGN-D). Such a file exists on this machine, and the hook would otherwise give a tech lead one feature's facts. **Rejected:** deleting or changing that file (it is the owner's).
+2. A reading adds to the diary the tracker's handoffs that it lacks, and a handoff about one task carries the plan's id (DSGN-M). Sessions write to the tracker today as a skill of another project tells them, and with one teammate per task the newest handoff would otherwise be about one task. **Rejected:** changing that other project's skill in this plan.
+3. A lead reaches an old teammate with `coworker lead tell`, which sends only to an empty prompt line, and addresses panes by their id (DSGN-K). **Rejected:** letting the lead type with tmux itself (a line typed into a pane that shows a question answers the question).
+4. The start command stops when a lead already runs in the checkout (DSGN-H). **Rejected:** leaving it to the owner to notice.
+5. The gate stops when the Open Questions table cannot be read, and only the owner changes its Blocking column (DSGN-H).
+6. Work that fails the acceptance run is the same task again and goes to a second teammate of that task, `impl-k-2`, without asking the owner (DSGN-I). **Rejected:** treating it as a new task, which the plan does not have.
+7. In the window, text is typed after `i`, tabs keep their place, an answer that allows something from now on needs its key twice, and nothing is sent to a pane in copy mode or in a window with synchronized panes (DSGN-N). The seventh point goes beyond "as on the page" in one place, the second key.
+8. The window is given the current pane's folder, because a pop-up and the status bar do not know it (DSGN-N).
+
+Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design QUES-L), and whether permission prompts are made safer before the window answers them (design QUES-M).
+
+**后来的修改。** The owner answered both on the same day, with yes: ARD-AD for the hook and ARD-AC for the permission prompts.
+
+### ARD-AA — A lead starts only in a ready checkout
+
+**Status.** Recorded afterwards, on 2026-12-25, by the session that rewrote the documents. The requirement (PRD-R) and its code came with pull request 155 of walter-worker, whose change-log line in the PRD names the owner and that day. The owner's own words were not found by this session: UNKNOWN; ask the owner or the session that made pull request 155.
+
+**Reason.** As the design states it (DSGN-H): a lead has one checkout, and a teammate cannot be placed in another folder (ARD-G), so a lead started in the wrong folder cannot be moved later. A lead cuts its tasks from the implementation plan and checks them against the test plan, so a checkout without them has nothing to hand out. **Rejected:** UNKNOWN; none is recorded.
+
+### ARD-Z — Three kinds of test
+
+**Status.** Answered for the owner (tracker issue 109, design QUES-G).
+
+**Reason.** The three test runs of 2026-12-25 and the key test of the same day were done this way: what needs no Claude is tested with prepared data, and what Claude Code itself does is tested with real sessions in a tmux server of their own. The part of the terminal window that reads a question and sends an answer can be tested with a prepared screen text, so it is automated. **Rejected:** putting the field cases into the ordinary test run (they cost tokens and need a terminal).
+
+### ARD-Y — Where the Live page's requirements are written
+
+**Status.** Answered for the owner (tracker issue 108, design QUES-F).
+
+**Reason.** The page belongs to the analytics-dashboard feature, and its design already holds how the page answers a waiting session: `docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-answers.md`, clauses DSGN-DE to DSGN-DL, built on 2026-12-16 in `src/coworker/dashboard/answers.py`. Earlier versions of this feature's design said that the page offers commands and never runs them, and named analytics-dashboard PRD-K for it. That requirement covers only the command that resumes a session. The sentence was wrong and is taken out. **Rejected:** moving PRD-O, PRD-P and PRD-Q into the analytics-dashboard PRD now (they state what this feature adds, and the owner chose one set of documents, ARD-U).
+
+### ARD-X — Peers are told again when they change
+
+**Status.** Answered for the owner (tracker issue 115).
+
+**Reason.** The owner's requirement of 2026-12-25 is that the sessions of one checkout know of each other. Told only at its start, a session that came first never learns of one that came later. Telling it again only when the set changed costs a few lines. **Rejected:** telling it at every prompt (the same lines again and again); making a session ask before it changes a file (inside a team the lead already gives each task its files, PRD-J).
+
+### ARD-W — After a lead ended
+
+**Status.** Answered for the owner (tracker issue 107, design QUES-E), after the owner asked on 2026-12-25 whether a lead can find its old sessions again and talk to them.
+
+**Reason.** The roster still names every member. A resumed lead cannot take the old teammates back into its team: it does not list them, and a message to one is refused (test run 1). They can still be reached in two other ways. A teammate that survived keeps working when text is typed into its pane (test run 1), and a sentence sent from outside with tmux is taken as the user's message (key test, `../raw/research/2026-12-25-terminal-window-and-send-keys.md`). A lead that crashed gave its teammates no time to write a handoff, so the new lead asks each survivor for one first. **Rejected:** starting replacements at once (the handoff would be missing); keeping the old sessions as the default (they are outside any team and have no task list). Three points are not tested yet and are design QUES-K.
+
+### ARD-V — The window is 10, 30, all
+
+**Status.** Answered for the owner (tracker issue 104, design QUES-B). The owner said "do it your way" on 2026-12-25 when shown this answer.
+
+**Reason.** It is what was built and tested (TST-C, TST-D), and it is one number that can be changed in one place. Since ARD-M the brief covers one project, so the window applies inside that project. **Rejected:** 7 days (the owner named both; nothing speaks for changing what is built); widening when fewer than some number were found (a second number to tune).
+
+### ARD-U — Top level, one set of documents
+
+**Reason.** The owner, 2026-12-25 (tracker issue 103): the feature stays where it is, and one set of documents is written to the end. Other features of this repository's code are at the top level too (`docs/features/install-and-uninstall/`, `docs/features/memory-platform/`), and the standard allows both places. The five documents had 673 lines together on that day, far below the limits. The parts of the feature depend on each other, are built in one checkout and end in one pull request. **Rejected:** moving it under `docs/features/walter-worker/features/` (every path and link changes and no behavior does); one sub-feature per part (about thirty documents of some twenty lines each).
+
+### ARD-T — What this round builds
+
+**Reason.** The owner agreed to this list on 2026-12-25 (tracker issue 118). Items that rest on answers made for the owner are marked so in their own entries. This round builds:
+
+1. One tech lead per project (ARD-M): the brief covers the project, a session started in the folder of checkouts is told it is the tech lead, and the tech-lead folder with what was built around it is taken out.
+2. The tech lead prints the command that starts a worktree lead (ARD-N, ARD-S).
+3. The rules of the worktree lead (ARD-Q, ARD-R, ARD-W).
+4. The handoff diary (ARD-O).
+5. The terminal window and the count in the tmux status bar (ARD-P).
+6. Telling peers again when they change (ARD-X).
+7. What was left: the field-test script and the field cases, with the three untested points of ARD-W.
+
+Waiting: reopening an ended session from the Live page with one click, starting a session in a checkout from the page, and the small additions to the page listed in `../raw/research/2026-12-25-ade-ui-comparison.md`. **Rejected:** building those now (the owner's standing preference is to build little and keep by hand what can be done by hand, and the terminal window covers half of them).
+
+**后来的修改。** Two things were added to the round on the same day: the stronger reader of a permission prompt (ARD-AC) and the hook that enforces the gate and the plan (ARD-AD).
+
+### ARD-S — One tmux session per checkout
+
+**Status.** The first sentence is the owner's, 2026-12-25: "one worktree, one tmux, several panes". The rest was answered for the owner (tracker issue 114).
+
+**Reason.** It is how the owner already works: on 2026-12-25 `tmux list-sessions` showed a session `walter-worker` for the project and a session `walter-worker-swarm` for this checkout. The reopen command already makes a session named after the checkout's folder when none exists (design DSGN-F), and a team's panes are made in the lead's own window (test run 2). **Rejected:** checking the session's name in the start command (it would refuse a lead for a habit, not for a fault); one tmux session per project with a window per checkout.
+
+### ARD-R — Talk first, trace afterwards
+
+**Reason.** The owner, 2026-12-25 (tracker issue 116), chose the fullest of three options. The product's first rule is that requirement, design and verification are talked through and written down before code. Until now only one requirement carried it, the document stage on the Live page (PRD-Q). Two rules are added. A task carries its id from the implementation plan, its teammate carries the task's name, its ticket is marked when it is accepted, and the handoff names the session, so a requirement can be followed to the session that built it. And a lead hands out nothing while the design has a blocking open question. **Rejected:** showing the document stage only (nothing then keeps a lead from starting on an unfinished design); the trace without the gate.
+
+**后来的修改。** ARD-AD adds a hook that applies the gate each time a task is created; this entry had the gate as a rule of the start command and the skill.
+
+### ARD-Q — Tasks from the plan, one teammate per task
+
+**Reason.** The owner, 2026-12-25 (tracker issue 106). Claude Code's task list starts empty and knows nothing of the implementation plan; a lead without a rule cuts the work by its own judgment. This session did so: of the three tasks it proposed, one was a task of the plan cut in two and one came from the test plan. The owner asked for a rule in the skill `worktree-lead` that the work is cut by the implementation plan. The owner also asked that the end of a teammate be explicit: a teammate does not end by itself, it goes idle and could take other work, so the lead shuts it down by name. Answered for the owner: teammates take work from the team's task list while they work, and the lead marks the task's ticket on the tracker when the task is accepted (design QUES-D). **Rejected:** letting an idle teammate take the next task (its name would no longer say what it did); teammates claiming tickets on the tracker directly (two lists that can disagree).
+
+### ARD-P — Questions in a terminal window, answered by keys
+
+**Reason.** The owner, 2026-12-25 (tracker issue 113). The owner first asked that a session's question be passed to the tech lead's session and answered there, and asked what it costs. Passing every message through a model costs a turn for each and fills the tech lead's context with other sessions' text. The states and last questions of all sessions are already recorded by hooks, without a model. The owner chose to have the terminal show the question, in a small window that pops up or folds out, with a tab per session and something to choose from, and to have the window type the answer into the session's pane. The key test of that day showed that it works (`../raw/research/2026-12-25-terminal-window-and-send-keys.md`), and the Live page already does the same with a check before every key (analytics-dashboard design, DSGN-DH). Asked about permission prompts, the owner said: the same as the page, both can be answered. Answered for the owner (tracker issue 117, design QUES-H): the window is a tmux pop-up and the count stands in the tmux status bar. **Rejected:** passing every action of every session into the tech lead's conversation; a panel inside Claude Code (it lives in one session, needs a wide terminal, and nobody has used that interface on this machine); jumping to the pane as the only way to answer.
+
+**后来的修改。** ARD-AC changes one sentence: permission prompts are answered in the window only once the reader shows the prompt's command and the mark covers it, and the page changes with it.
+
+### ARD-O — Handoff diary and tracker, the newer one wins
+
+**Reason.** The owner, 2026-12-25 (tracker issue 113). A tech lead that is replaced loses what the owner told it. The owner asked that a handoff be written before a session ends, per feature, in the feature's checkout, "like a diary", and that the tracker keep following every feature as well; a reader takes both, compares them, and uses the newer, "because neither is certain to be complete". Asked where an instruction about priorities would go, the owner said that such a thing is a decision: it goes into the decision history, and from there it changes the order or the content of the implementation plan. Answered for the owner (tracker issue 123): the diary is `docs/state/handoff.md`, it holds the same text as the handoff on the tracker, and the newest entry of each place is compared by its time. **Rejected:** a place of the tech lead's own for what it was told; one long-lived tech lead that remembers (its context fills).
+
+### ARD-N — What a tech lead does
+
+**Reason.** The owner, 2026-12-25 (tracker issue 113), chose the middle of three options. Asked to start work on a feature, a tech lead that only knows and passes on can say no more than "run the start command yourself in that checkout". Printing the command, with the tmux step of ARD-S, lets the owner copy and run it. **Rejected:** a tech lead that starts the lead itself (the lead's permission prompts would appear in a pane nobody is looking at, and the owner opens terminals by hand, ARD-C).
+
+### ARD-M — One tech lead per project, no folder
+
+**Reason.** The owner, 2026-12-25 (tracker issue 113): there is one tech lead for each project; it manages the project's folder of checkouts, `<project>-worktrees`, and through it the features of that project; and no tech-lead folder is wanted, that one kind of folder is enough. What still holds of ARD-H: there are two layers; the tech lead is a plain session with a skill; it reaches other sessions with Claude Code's messages between sessions, because a team cannot cross folders (ARD-G); below it each checkout has its own team. No session sees all projects any more: the Live page does. Answered for the owner (tracker issue 124): the hook that runs at the start of a session recognizes a session started in a folder of checkouts and tells it that it is the tech lead, and no instruction file is placed there, because Claude Code loads the instruction files of parent folders into every session below them. The folder `~/project/tech-lead` was moved to the trash on 2026-12-25 at the owner's word. **Rejected:** one tech lead for all projects (ARD-H); an instruction file in the folder of checkouts.
+
+### ARD-L — The five documents may be rewritten in one go
+
+**Reason.** The owner, 2026-12-25: after the interview the owner agreed to the summary and said to make a new branch and start changing the five documents. The decisions above change most sections, which cannot be done in edits of ten lines. **Rejected:** many small edits (the documents would contradict each other between them).
+
 ### ARD-K — First version is the read side
 
-**Status.** The author's proposal. The owner stated the goal below; the cut was inferred from it.
+**Status.** The author's proposal, never confirmed. Replaced by ARD-T on 2026-12-25.
 
 **Reason.** The owner asked on 2026-12-25 for the specs to be finished and the work merged, and stated the goal as: the tech lead can manage all sessions, and the dashboard shows what every working session is doing. Reading comes before writing in every plan of this project, and the read side already meets that goal. **Rejected:** building the terminal version first (only a mock was asked for); letting the page run commands that reopen sessions (the dashboard's own rule is that it offers the command and never runs it, analytics-dashboard PRD-K).
 
@@ -39,11 +209,15 @@ Decisions about the tech lead and the worktree team. Newest first. Each decision
 
 **Reason.** The owner said on 2026-12-25 that the tech lead should put the sessions of the last days first and widen the search only when they hold nothing, with results by session from newest to oldest. The owner named both "a week" and "10 days"; 10 is used until QUES-B is answered. **Rejected:** searching everything every time (658 sessions were in the analytics database on 2026-12-25, counted with a query of `~/.coworker/analytics/analytics.db`, and old ones drown the current work).
 
+**后来的修改。** ARD-V settles the length of the window and the steps of widening, which this entry left open.
+
 ### ARD-I — Lead inside tmux, mode auto, task tools on
 
 **Reason.** Test run 2 showed that a lead started inside tmux splits its own window and starts no second tmux server, and that the shared task list works once `CLAUDE_CODE_ENABLE_TODO_TOOLS` is passed in `--settings`. Test run 1 showed that a lead outside tmux in mode `tmux` starts a second server, in which the owner's restore script reopened 15 saved sessions. Mode `auto` never starts a second server: outside tmux it runs teammates inside the lead's process. The guard line was added to `~/.tmux/scripts/restore_on_start.sh` on 2026-12-25 and tested. Source: `../raw/research/2026-12-25-agent-teams-field-test.md`; [task tool availability](https://code.claude.com/docs/en/tools-reference.md#task-tool-availability). **Rejected:** mode `tmux` outside tmux (the second server); exporting the variable in the shell (the official page says split-pane teammates do not inherit it).
 
 ### ARD-H — Two layers, disposable tech lead
+
+**Status.** Replaced by ARD-M on 2026-12-25. The two layers and the messages between sessions still hold; the tech-lead folder and the one tech lead for all projects do not.
 
 **Reason.** The owner wants one place that manages several projects, each with several features, each with several sessions, and wants to be able to start a new tech lead at any time (2026-12-25). An agent team cannot be that place: it lives in one folder, ends with its lead, and cannot be found again after the lead is resumed (test run 1). Messages between sessions work across folders: in test run 3 a tech lead in one folder instructed a lead in another, which asked its two teammates and answered. **Rejected:** one large team under the tech lead (teammates cannot work in another folder); a tech lead that remembers (its context fills, and a second tech lead would know nothing).
 
@@ -80,3 +254,7 @@ Decisions about the tech lead and the worktree team. Newest first. Each decision
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | ARD-A to ARD-K |
+| 0.2 | 2026-12-25 | After the owner's interview: ARD-L to ARD-Z; ARD-H replaced by ARD-M and ARD-K by ARD-T; ARD-J amended by ARD-V |
+| 0.3 | 2026-12-25 | After the spec review: ARD-AA (the ready checkout of PRD-R, recorded afterwards) and ARD-AB (eight details answered for the owner) |
+| 0.4 | 2026-12-25 | The owner answered the two questions the review left open: ARD-AC (the reader of a permission prompt is made stronger first) and ARD-AD (a hook enforces the gate and the plan); ARD-P, ARD-R, ARD-T and ARD-AB carry a line on it |
+| 0.5 | 2026-12-25 | After a review of ARD-AC and ARD-AD: what the hook checks and cannot see (ARD-AD, point 5); when a permission prompt is not answered from here, the moment's wait on the page, and no mark for another machine (ARD-AC, points 3 to 5) |

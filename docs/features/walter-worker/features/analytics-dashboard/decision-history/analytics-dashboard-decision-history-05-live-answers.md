@@ -11,12 +11,13 @@ last_verified: 2026-12-16
 
 This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-16 about answering a waiting session from the Live page. The behavior is in the [design part on live answers](../design/analytics-dashboard-design-live-answers.md). Choices the AI made and the owner has not confirmed are open questions in the [entry design](../design/analytics-dashboard-design.md#open-questions).
 
-**Identifiers go on from part 04,** which ends at ARD-DA.
+**Identifiers go on from part 04,** which ends at ARD-DA. ARD-DM, of 2026-12-25, is here too, because it changes a rule of this part.
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DM | 2026-12-25 | A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only. |
 | ARD-DH | 2026-12-16 | Working is marked by a moving figure too: 🧑‍💻, typing. |
 | ARD-DG | 2026-12-16 | Each skill on the Tools and skills page has a wave of its weekly uses over the last 13 weeks, after Last used. |
 | ARD-DF | 2026-12-16 | Idle, waiting and ready are marked by a moving figure: 🧑‍🌾, 🙋, 🙆. |
@@ -26,6 +27,16 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 | ARD-DB | 2026-12-16 | A waiting card can be answered from the page: choice dialogs, permission prompts, text questions, and a line of free text. It replaces ARD-CB. |
 
 ## Evidence Appendix
+
+### ARD-DM
+
+The owner, 2026-12-25, in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.
+
+Until now the card left the command out, because it can hold a secret (DSGN-DF). So the owner allowed a command unseen, and two like prompts in a row had the same mark.
+
+Answered for the owner: the command goes only to this machine and is kept nowhere; a prompt whose whole command the reader cannot be sure to show is answered in the terminal; a new prompt on the page takes no click for a moment; another machine gets no mark of it.
+
+Rejected: showing the command to every machine that opens the page. Evidence: the owner's answer of 2026-12-25 in session f6a4fba2.
 
 ### ARD-DH
 
@@ -79,3 +90,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.2 | 2026-12-16 | Added ARD-DE and ARD-DF |
 | 0.3 | 2026-12-16 | Added ARD-DG |
 | 0.4 | 2026-12-16 | Added ARD-DH |
+| 0.5 | 2026-12-25 | Added ARD-DM: the command of a permission prompt is read and shown on this machine |
