@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-health-check.html" aria-current="page">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-health-check.html" aria-current="page">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -36,7 +36,7 @@
 <p>Identifiers go on from the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which ends at <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>.</p>
 <h3 id="overview">Overview</h3>
 <p>Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). <code>coworker check</code> replaces them: it runs on a schedule, and the next session start shows its result.</p>
-<p>It is not the dashboard&#x27;s Data health page, which shows how completely each field is recorded and belongs to <a href="../../analytics-dashboard/prd/analytics-dashboard-prd.html">analytics-dashboard</a>.</p>
+<p>It is not the dashboard&#x27;s Data health page, which shows how completely each field is recorded and belongs to <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Goal</th>
@@ -119,6 +119,10 @@
 <td id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></td>
 <td>On a machine where the services are installed, the quick checks run every half hour. The test run is added, twice a day, only where the user names a source checkout.</td>
 </tr>
+<tr>
+<td id="PRD-AY"><a id="prd-ay"></a><a class="id-ref" href="#PRD-AY">PRD-AY</a></td>
+<td>A service started from a Claude session uses the system&#x27;s own <code>rm</code>, not the stand-in that guards Claude&#x27;s commands.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <ul>
@@ -145,6 +149,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First version: <a class="id-ref" href="#PRD-AB">PRD-AB</a> to <a class="id-ref" href="#PRD-AM">PRD-AM</a>, from the draft in walter-worker PR #141, checked against the code at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-AY">PRD-AY</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

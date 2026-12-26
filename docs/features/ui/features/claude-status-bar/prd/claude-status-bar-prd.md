@@ -30,7 +30,7 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | The bar shows, in four rows: project, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; folder, session name and the start of the session id. |
+| **PRD-A** | The bar shows, in four rows: the project's path, feature, tmux session, user and machine, start time; model, effort, how full the context is, cost, prompts, time, average time of the model for a prompt; branch, lines Claude changed, lines not committed, last commit; session name, session ID, the folder when it is another one, and the installed version. Where the PR mode is checked, the mode is in it too. |
 | **PRD-B** | It looks the same on Linux and on a Mac. In a narrow terminal a row goes on in the next line, and no item is split. |
 | **PRD-C** | For a model that a router put in Claude's place, the cost is worked out from that model's own prices and the context is measured against its own size. |
 | **PRD-D** | The user switches the bar on and off with one command. Switching changes only this one setting, after a backup. |
@@ -57,3 +57,4 @@ Claude Code can show the output of a command under its prompt. walter-worker shi
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | PRD-A: the path, the PR mode and the installed version, as built on master |

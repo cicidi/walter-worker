@@ -25,7 +25,7 @@ IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-i
 
 ## Acceptance Criteria
 
-The feature is done when every task below is 已完成, every case in the test-plan has passed on Linux and on macOS (Apple Silicon and Intel), the owner's own machines have moved from the old install (TST-O), and the open questions QUES-A and QUES-B in the design have answers.
+The feature is done when every task below is 已完成, every case in the test-plan has passed on the system the work is done on (walter-worker ARD-N), the owner's own machines have moved from the old install (TST-O), and the open questions QUES-A and QUES-B in the design have answers.
 
 ## Execution order
 

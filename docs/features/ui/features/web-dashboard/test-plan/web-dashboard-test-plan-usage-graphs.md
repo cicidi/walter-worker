@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 It holds the cases for the [PRD](../prd/web-dashboard-prd-usage-graphs.md), whose behavior is in the [design](../design/web-dashboard-design-usage-graphs.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Test Cases
 
@@ -57,6 +57,15 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DV | TST-FR, TST-FT, TST-FV |
 | PRD-DW | TST-FS, TST-FU, TST-FV |
 | PRD-DX | TST-FS, TST-FU, TST-FV |
+| PRD-FG | TST-CS |
+| PRD-FH | TST-DF |
+| PRD-FI | TST-DF |
+| PRD-FJ | TST-DY |
+| PRD-FK | TST-DY |
+| PRD-FL | TST-DZ |
+| PRD-FM | TST-DI |
+| PRD-FO | TST-DX |
+| PRD-FP | TST-DX |
 
 ## Change Log
 
@@ -65,4 +74,5 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.1 | 2026-12-25 | Created with TST-FR to TST-FV, each run |
 | 0.2 | 2026-12-25 | After review: the cases on failure, circles and widths; run again |
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard test plan (ARD-DO); the cases for PRD-CS, PRD-CW, PRD-CX, PRD-DM and two for PRD-B came from the parts on live sessions and live answers |
-| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.5 | 2026-12-26 | Traceability of PRD-FG to PRD-FM, PRD-FO, PRD-FP |

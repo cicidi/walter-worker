@@ -44,7 +44,7 @@ walter-worker shows its user what happens in three places: the status bar under 
 - **Limits:** this round reorganizes what exists and changes nothing the dashboards show.
 - **Preferences:** the status bar first, then the web dashboard, then the terminal dashboard.
 - **Time:** not apply; the owner set no date.
-- **Resources:** the owner's Linux machine; macOS runners in GitHub Actions.
+- **Resources:** the owner's Linux machine; a Mac, to test there.
 - **Tools:** Claude Code, a browser, a terminal with 256 colors.
 
 
@@ -53,3 +53,4 @@ walter-worker shows its user what happens in three places: the status bar under 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | Resources: a Mac instead of macOS runners (walter-worker ARD-N) |

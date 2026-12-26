@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="memory-platform-prd.html" aria-current="page"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-prd-session-knowledge.html">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design-session-knowledge.html">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="memory-platform-prd.html" aria-current="page"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-prd-session-knowledge.html">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design-session-knowledge.html">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -117,6 +117,34 @@
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
 <td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and <code>coworker memory validate</code>, are not covered.</td>
 </tr>
+<tr>
+<td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
+<td>Each fact added to the graph since 2026-12-14 names the sessions it came from.</td>
+</tr>
+<tr>
+<td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
+<td><code>memory query</code> picks its starting points for facts and for code apart, so that code does not crowd out facts.</td>
+</tr>
+<tr>
+<td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
+<td>Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Y"><a id="prd-y"></a><a class="id-ref" href="#PRD-Y">PRD-Y</a></strong></td>
+<td><code>memory search</code> for a project that has no notes says so.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
+<td>A session in a temporary folder, or run by a script with at most one prompt, adds nothing to the memory. The owner has not confirmed this yet (analytics-dashboard QUES-CI).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
+<td>When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
+<td>The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name.</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a> to <a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-S">PRD-S</a>, which say in full what <a class="id-ref" href="#PRD-G">PRD-G</a> asks for, are in the part <a href="memory-platform-prd-session-knowledge.html">the knowledge commands</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -168,6 +196,11 @@
 <td>0.8</td>
 <td>2026-12-25</td>
 <td>The part on the knowledge commands added, <a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a> to <a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-S">PRD-S</a>; Resources name the <code>claude</code> command (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-J">ARD-J</a>)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-V">PRD-V</a> to <a class="id-ref" href="#PRD-AC">PRD-AC</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

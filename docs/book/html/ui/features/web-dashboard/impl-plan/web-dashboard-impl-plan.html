@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Implementation Plan · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-impl-plan.html" aria-current="page">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>impl-plan</span> / <span>Web Dashboard — Implementation Plan</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Implementation Plan</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--implementation-plan">Web Dashboard — Implementation Plan</h2>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-D">IMPL-D</a> were written after the code shipped: each records a unit of work that exists at commit <code>a0f4ce0</code>, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the <a href="../design/web-dashboard-design.html">design</a>.</p>
+<p>This plan holds the tasks of the site as a whole. The other tasks are in its parts: <a href="web-dashboard-impl-plan-02-live-sessions.html">live sessions</a>, <a href="web-dashboard-impl-plan-03-live-cards.html">live cards</a>, <a href="web-dashboard-impl-plan-04-live-answers.html">answers</a>, <a href="web-dashboard-impl-plan-05-session-history.html">session history</a>, <a href="web-dashboard-impl-plan-06-session-search.html">search</a> and <a href="web-dashboard-impl-plan-07-usage-graphs.html">usage and graphs</a>. A task named under Depends on or Blocks can stand in another of them. IMPL-EB to IMPL-ED are in the plan of <a href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html">terminal-dashboard</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<p>Bind to the loopback address unless told otherwise. Every write endpoint requires the dashboard header. No read endpoint may return a server error on an empty or new database. When endpoints without a caller are removed (<a class="id-ref" href="#IMPL-DV">IMPL-DV</a>), an endpoint the page calls keeps its address and its answer, and no test that covers a remaining endpoint, the login, or the check on write requests is removed.</p>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The feature is done when the tasks below are done, their Verify lines pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None of them is blocking.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because the server needs the database the <a href="../../../../analytics-listener/impl-plan/analytics-listener-impl-plan.html">analytics listener</a> defines (its <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a>). <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> depends on <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>, because the page reads through the read interface and posts skill status changes to the write interface.</p>
+<h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Server and launch</h3>
+<p>The FastAPI application, the launch command with port, host, and database options, and the loopback default with its warning (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-A">DSGN-A</a>).</p>
+<p>Depends on: the analytics listener&#x27;s database. Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code> and <code>test_an_explicit_host_is_honoured_and_warned_about</code> pass.</p>
+<p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
+<h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — Read interface</h3>
+<p>The read endpoints, including one session&#x27;s detail and timeline (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-C">DSGN-C</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-E">IMPL-E</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-J">IMPL-J</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-K">IMPL-K</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-L">IMPL-L</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_no_get_route_returns_5xx</code>, <code>test_returns_200_with_null_session_for_missing_id</code>, <code>test_returns_200_with_full_detail</code>, and <code>test_returns_200_with_interleaved_timeline</code> pass.</p>
+<p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
+<h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Write interface</h3>
+<p>The write endpoints behind the dashboard header (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-D">DSGN-D</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>. Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_a_bare_post_is_refused</code> passes.</p>
+<p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
+<h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Front end</h3>
+<p>The static pages with their filters, session view, and error panels (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a>). The first front end was replaced later; its pages are those of <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-E">IMPL-E</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-J">IMPL-J</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-K">IMPL-K</a>, <a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-L">IMPL-L</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> <code>test_the_dashboards_own_js_sends_the_header</code> passes; it checks that every POST in the page&#x27;s script carries the header. <code>tests/browser/</code> passes (<a class="id-ref" href="#IMPL-CN">IMPL-CN</a>).</p>
+<p>Status: done 2026-11-24 (<code>a0f4ce0</code>)</p>
+<h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Foreign pages are kept out</h3>
+<p>Without a password only local names are answered, no WebSocket is offered, a limit below 1 is refused, and a draft that fails the safety check says so. No file of a spec site, pictures included, can reach the dashboard (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CK">DSGN-CK</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-N">TST-N</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-O">TST-O</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DV">TST-DV</a> pass.</p>
+<p>Status: done 2026-12-14 (097974a)</p>
+<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — The Overview refreshes itself</h3>
+<p>The Overview follows the recorded figures while it is open, without disturbing the user (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Verify: <code>test_the_overview_follows_the_work_while_it_is_open</code> in <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> passes.</p>
+<p>Status: done 2026-12-14 (ccc55bd)</p>
+<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Missing figures stay apart from zero</h3>
+<p>The endpoints under <code>/api/v2/</code> give null for a figure nobody recorded, and the pages show it as a dash (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-E">DSGN-E</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-E">TST-E</a> pass.</p>
+<p>Status: done 2026-12-14 (0ca8d73)</p>
+<h3 id="IMPL-CA"><a id="impl-ca"></a><a class="id-ref" href="#IMPL-CA">IMPL-CA</a> — The home page and the way back</h3>
+<p>The page at <code>/</code>, the dashboard at <code>/dashboard/</code>, the links the server adds to spec pages (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CA">DSGN-CA</a>).</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CI">IMPL-CI</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> passes.</p>
+<p>Status: done 2026-12-12 (PR #75)</p>
+<h3 id="IMPL-CL"><a id="impl-cl"></a><a class="id-ref" href="#IMPL-CL">IMPL-CL</a> — The look and the left column</h3>
+<p>The colors, the panels, the groups of the left column, and the split of the Sessions page into Live and Session history (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>).</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CK">IMPL-CK</a>.</p>
+<p>Verify: every page is opened in a browser without an error in its console, and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_navigation_groups_the_pages</code> passes.</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
+<h3 id="IMPL-CN"><a id="impl-cn"></a><a class="id-ref" href="#IMPL-CN">IMPL-CN</a> — A browser test for every function of the pages</h3>
+<p>Start the dashboard on known data, use each page in Chromium, and compare what it shows with figures counted by hand. Run the tests in CI in a job of their own (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CK">IMPL-CK</a>. Blocks: <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>.</p>
+<p>Verify: <code>tests/browser</code> passes, and it fails when one of these is done to the code: a count raised by one, the polling taken out, an address of the interface misspelled, the space between two columns removed.</p>
+<p>Status: done 2026-12-13 (PR #83)</p>
+<h3 id="IMPL-CO"><a id="impl-co"></a><a class="id-ref" href="#IMPL-CO">IMPL-CO</a> — What the review and the browser tests of 2026-12-13 found in the code</h3>
+<p>Give spec pages an origin of their own (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CK">DSGN-CK</a>), show unmarked tasks as unmarked and not as undone, read the marks in all forms the spec standard allows (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CJ">DSGN-CJ</a>), leave the question part of web addresses out (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CF">DSGN-CF</a>), tell questions about code from questions about the last step (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CD">DSGN-CD</a>), keep a hook&#x27;s newer event (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>), and raise the contrast of the spec panel (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>). The browser tests showed that every page was loaded and drawn twice, because its main script stood under two addresses; it now has one.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>. Blocks: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CP">IMPL-CP</a>, <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CS">IMPL-CS</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-CT">TST-CT</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DA">TST-DA</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DC">TST-DC</a>, <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-DD">TST-DD</a>, and <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DK">TST-DK</a> pass.</p>
+<p>Status: done 2026-12-13 (PR #83)</p>
+<h3 id="IMPL-CR"><a id="impl-cr"></a><a class="id-ref" href="#IMPL-CR">IMPL-CR</a> — The left column as a tree</h3>
+<p>Draw the groups as folders with a band and the pages below them on a line, smaller and moved in (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-CT">TST-CT</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-DR">TST-DR</a> pass, and the column is looked at in a wide and a narrow window.</p>
+<p>Status: done 2026-12-14 (PR #87)</p>
+<h3 id="IMPL-CT"><a id="impl-ct"></a><a class="id-ref" href="#IMPL-CT">IMPL-CT</a> — One project per repository</h3>
+<p>Name a session&#x27;s project by its repository also when it runs in <code>&lt;repo&gt;-worktrees</code>, rename the sessions and files recorded under that folder&#x27;s name, and keep each checkout&#x27;s folder in the file tree (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DT">TST-DT</a> pass, and no project on the pages of the real data ends in <code>-worktrees</code>.</p>
+<p>Status: done 2026-12-14 (43e1801)</p>
+<h3 id="IMPL-CU"><a id="impl-cu"></a><a class="id-ref" href="#IMPL-CU">IMPL-CU</a> — Sessions of scripts stand apart</h3>
+<p>Tell the sessions a script ran and the trials in a temporary folder from the user&#x27;s, and leave them out of the board, the Session history, and every figure under the filters until asked for (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CS">DSGN-CS</a>).</p>
+<p>Depends on: <a class="id-ref" href="web-dashboard-impl-plan-02-live-sessions.html#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DU">TST-DU</a> pass.</p>
+<p>Status: done 2026-12-14 (45ac979)</p>
+<h3 id="IMPL-DI"><a id="impl-di"></a><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> — The way back on spec pages</h3>
+<p><strong>状态：</strong> 进行中（tracker #75）</p>
+<p>The server puts a thin bar at the top of every page it serves from a project&#x27;s spec pages, a checkout&#x27;s pages, and a file of a tile (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>), in place of the links in the lower right corner. It makes the list at <code>/specs/</code> each time the list is asked for, with <a href="../../../../../../../src/coworker/dashboard/link_specs.py"><code>src/coworker/dashboard/link_specs.py</code></a> (in <code>web/</code> until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="web-dashboard-impl-plan-03-live-cards.html#IMPL-DK">IMPL-DK</a></p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-ES">TST-ES</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-ET">TST-ET</a> pass, <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-CA">TST-CA</a> still passes, and on port 8099 every kind of spec page has the bar and the list shows every project.</p>
+<h3 id="IMPL-DV"><a id="impl-dv"></a><a class="id-ref" href="#IMPL-DV">IMPL-DV</a> — Older endpoints without a caller are removed</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（PR #146）</p>
+<p>The 35 older endpoints under <code>/api/</code> that have no caller are removed from <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a>, with the query functions only they used and the tests that called only them (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). The read interface (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-C">DSGN-C</a>) and the write interface (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-D">DSGN-D</a>) of the <a href="../design/web-dashboard-design.html">design</a> list what remains.</p>
+<p><strong>依赖：</strong> 无</p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> and <code>test_every_route_answers_on_a_new_database</code> in <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> pass, the browser tests in <code>tests/browser/</code> pass, and no file under <code>src/coworker/dashboard/static/</code> calls an address that has no endpoint.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-11-04</td>
+<td>Draft (never committed)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-24</td>
+<td>Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-11-24</td>
+<td>Review fixes: <a class="id-ref" href="#IMPL-C">IMPL-C</a> blocks <a class="id-ref" href="#IMPL-D">IMPL-D</a>; the JavaScript header test moved to <a class="id-ref" href="#IMPL-D">IMPL-D</a>; session detail tests added to <a class="id-ref" href="#IMPL-B">IMPL-B</a>; blocking <a class="id-ref" href="../design/web-dashboard-design.html#QUES-G">QUES-G</a> and <a class="id-ref" href="../design/web-dashboard-design.html#QUES-H">QUES-H</a> named in Acceptance Criteria (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-E">ARD-E</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions; added a status line to each task</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Dependencies on lines of their own; <a class="id-ref" href="#IMPL-D">IMPL-D</a> points to the browser tests</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-E">IMPL-E</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added; the WebSocket taken out of <a class="id-ref" href="#IMPL-B">IMPL-B</a>; <a class="id-ref" href="../design/web-dashboard-design.html#QUES-G">QUES-G</a> and <a class="id-ref" href="../design/web-dashboard-design.html#QUES-H">QUES-H</a> no longer block</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-J">IMPL-J</a> added</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-K">IMPL-K</a> added</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-L">IMPL-L</a> added</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-05-session-history.html#IMPL-F">IMPL-F</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-G">IMPL-G</a> added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../design/web-dashboard-design.html#QUES-K">QUES-K</a> is answered</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-15</td>
+<td>Part 04 on live cards is linked</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-16</td>
+<td>Part 05 on live answers is linked</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-25</td>
+<td>Part 06 on session search is linked</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-25</td>
+<td>Part 07 on the API cleanup is linked</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-25</td>
+<td>Part 08 on usage by period and two graphs is linked</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-impl-plan-06-session-search.html#IMPL-DZ">IMPL-DZ</a> is in part 06</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-26</td>
+<td>Three sub-features (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>): their tasks moved there; <a class="id-ref" href="#IMPL-CA">IMPL-CA</a>, <a class="id-ref" href="#IMPL-CL">IMPL-CL</a>, <a class="id-ref" href="#IMPL-CN">IMPL-CN</a>, <a class="id-ref" href="#IMPL-CO">IMPL-CO</a>, <a class="id-ref" href="#IMPL-CR">IMPL-CR</a>, <a class="id-ref" href="#IMPL-CT">IMPL-CT</a>, <a class="id-ref" href="#IMPL-CU">IMPL-CU</a> and <a class="id-ref" href="#IMPL-DI">IMPL-DI</a> came from the parts on live sessions and live cards, and <a class="id-ref" href="#IMPL-DV">IMPL-DV</a> from the part on the API cleanup, which is gone</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-26</td>
+<td>Part 02 on the terminal is linked</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-26</td>
+<td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-impl-plan-07-usage-graphs.html"><span class="label">Previous</span>Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a><a class="next" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="label">Next</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

@@ -83,4 +83,4 @@ Rejected: keeping the page read-only, as ARD-CB had it. Evidence: the owner's me
 | 0.4 | 2026-12-16 | Added ARD-DH |
 | 0.5 | 2026-12-25 | Added ARD-DM: the command of a permission prompt is read and shown on this machine |
 | 0.6 | 2026-12-26 | Moved from part 05 of the analytics-dashboard decision history (ARD-DO); ARD-DG, the wave of a skill's use, is in usage-graphs |
-| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

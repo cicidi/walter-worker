@@ -37,6 +37,8 @@ A feature name must match lowercase letters and digits joined by single hyphens,
 
 A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the name, a description, a goal, an approach, a testing note, recommended skills, a status (`active` until archived), the creation date, the projects in scope (each with a name, a role, and branches), links (each with a title, a URL, and an optional description that the block shows), decisions (date, decision, rationale, decided by), reference documents, artifacts, and remaining work. A project's role is free text that defaults to `peer`. By convention it is `upstream`, `downstream`, or `peer`, but no command checks it, and any other text is stored and shown as given (QUES-H). The goal, approach, testing note, recommended skills, link descriptions, artifacts, and remaining work have no command-line setter; they are edited in the YAML file. This implements PRD-B.
 
+This clause covers PRD-AU.
+
 ### DSGN-C — Commands
 
 | Command | Behavior |
@@ -50,6 +52,8 @@ A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the na
 | `remove NAME [-p DIR] [--force]` | See DSGN-E. |
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
+
+This clause covers PRD-AT.
 
 ### DSGN-D — Activation
 
@@ -76,7 +80,7 @@ This implements PRD-H and PRD-J. Activation and deactivation in the current proj
 
 ### DSGN-F — The old "initiative" name
 
-**The marker word (ARD-K).** This implements PRD-O. Activation writes `FEATURE` and replaces every earlier feature block, whatever its name and whichever of the three words it has: `FEATURE`, `WW-FEATURE` or `INITIATIVE`. `coworker purge` removes the same blocks. `WW-FEATURE` was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the `WW-FEATURE` block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The tech lead's brief keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
+**The marker word (ARD-K).** This implements PRD-O. Activation writes `FEATURE` and replaces every earlier feature block, whatever its name and whichever of the three words it has: `FEATURE`, `WW-FEATURE` or `INITIATIVE`. `coworker purge` removes the same blocks. `WW-FEATURE` was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the `WW-FEATURE` block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The brief of a feature's lead keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
 
 When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `coworker upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the form written today in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `coworker initiative` group are deprecated and go after 0.2.0 (ARD-F). `coworker initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
 
@@ -92,6 +96,12 @@ Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.
 
 The settings file can turn the gate off for the machine, for one catalog project, or for named folders (DSGN-K).
 
+A worktree made for a feature stands in the folder `<project>-worktrees` (PRD-AV).
+
+This clause covers PRD-AS.
+
+A worktree that takes a feature also gets a copy of the original's `CLAUDE.local.md` when it has none.
+
 ### DSGN-H — The handoff
 
 The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
@@ -101,6 +111,8 @@ The session start hook saves the process id and start time of Claude in the sess
 The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
 `redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
+
+This clause covers PRD-AL, PRD-AM, PRD-AO.
 
 ### DSGN-I — The fixed facts
 
@@ -120,11 +132,21 @@ A session's notes are stored under the folder name of the repository's original 
 
 Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
 
+When these facts or the handoff cannot be loaded, the session is told so, with the command that reads them (PRD-AN).
+
+When the tracker is a local folder, the note gives the number of tickets of the feature that are not done (PRD-AP).
+
+This clause covers PRD-AQ, PRD-AR.
+
+`--tracker-issue` of `edit` sets the main issue. A state note with nothing in it is left out.
+
 ### DSGN-J — Feature flags
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
+
+This clause covers PRD-AW.
 
 ### DSGN-K — Switches of the gate, skills kept on, and skill order
 
@@ -134,9 +156,15 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
+This clause covers PRD-AK.
+
 ### DSGN-L to DSGN-P — The standing rules
 
 In the part [the standing rules](feature-system-design-standing-rules.md): the user's rules file, the rules block that activation writes beside the feature's block, the dashboard's switch, and the folders a switch is written into.
+
+### DSGN-Q to DSGN-U — The PR mode
+
+In the part [the PR mode](feature-system-design-pr-mode.md): when Claude stops before it opens or merges a pull request.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -200,6 +228,13 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-Q | Deactivating leaves the rules block, and the folder keeps getting switches until every rule is off; after that a switch no longer reaches it. The Rules page says that a switch reaches folders "that have an active feature". Should deactivation remove the block, or is it meant to outlive the feature? | Reproduced on 2026-12-25 at `07fe388`. PR #42 says "an active feature or a rules block" and gives no reason for the second half. | cicidi | no |
 | QUES-R | The comment on top of the rules file tells the user to edit `enabled` there, but such an edit reaches no folder until the next activation or switch, and no command creates the file, adds a rule, switches one, or writes the blocks. Is a `coworker rules` command wanted? | `src/coworker/cli.py` has no such command at `07fe388`. | cicidi | no |
 | QUES-S | A backslash in a rule's text is read as a pattern code when an existing rules block is replaced. A rule with `\d` stops the second activation with a Python error and leaves the folder with no active feature; `C:\new` is written with a line break in the middle. Insert the text as it is? | Reproduced on 2026-12-25 at `07fe388` (`pattern.sub(block_text, content)` in `_replace_or_append_block`, `src/coworker/adapters/claude.py`). `coworker project sync` uses the same function for its block. | cicidi | no |
+| QUES-T | Calls by `curl`, Python or `hub`, and some script forms, are not found (DSGN-T). Cover them? | Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-U | When the PR mode's script cannot start or read its input, the call goes on (DSGN-S). Should it ask? | Tried on 2026-12-26 with a broken payload. | cicidi | no |
+| QUES-V | Two sessions that set a repository's PR mode at once can lose one setting. Add a lock? | Inferred from `switch` in `pr_mode.py`; not reproduced. | cicidi | no |
+| QUES-W | The PR mode's shortcut and `refreshInterval` are set by hand on each machine (DSGN-R, DSGN-U). Should `coworker` write them? | UNKNOWN | cicidi | no |
+| QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | Tried on the gate on 2026-12-26, not live. | cicidi | no |
+| QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Tried on 2026-12-26. | cicidi | no |
 
 ## Reversibility
 
@@ -229,3 +264,5 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.8 | 2026-12-25 | DSGN-D, DSGN-F: `FEATURE` is written again and every feature block is walter-worker's; QUES-L answered anew (ARD-K) |
 | 1.9 | 2026-12-25 | DSGN-L to DSGN-P: the standing rules, in a part of their own; QUES-M to QUES-S added (ARD-L to ARD-P) |
 | 1.10 | 2026-12-26 | DSGN-A, DSGN-C: a bad name is one line and exit status 2; `edit` splits a decision into its four parts and saves all options or none; QUES-A and QUES-D answered |
+| 1.11 | 2026-12-26 | DSGN-Q to DSGN-U: the PR mode, in a part of its own; QUES-T to QUES-Z added (ARD-Q to ARD-U) |
+| 1.12 | 2026-12-26 | The clauses name the new requirements PRD-AK to PRD-AW |

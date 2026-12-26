@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — PRD: the PR mode · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-prd-pr-mode.html" aria-current="page">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>prd</span> / <span>Feature System — PRD: the PR mode</span></nav>
+    <article class="doc" data-doc="feature-system/prd/feature-system-prd-pr-mode">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — PRD: the PR mode</h1>
+        <p class="source">Canonical: docs/features/feature-system/prd/feature-system-prd-pr-mode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--prd-the-pr-mode">Feature System — PRD: the PR mode</h2>
+<p>This is a part of the <a href="feature-system-prd.html">feature system PRD</a>. The behavior is in the <a href="../design/feature-system-design-pr-mode.html">design part</a>. Identifiers go on from the part <a href="feature-system-prd-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-prd-standing-rules.html#PRD-AB">PRD-AB</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>A pull request (PR) asks for a branch to be merged into the main line of a repository on GitHub. The owner wants to be asked before Claude opens or merges one, but not in every session: when a piece of work has been handed over whole, each question only holds it up.</p>
+<p>The PR mode is a switch with two positions. In <code>ask</code>, Claude Code stops at such a call and waits for the user&#x27;s yes. In <code>auto</code>, the call goes on. The mode can be set for one session or for a whole repository, and the status line shows it. Before this, the wish was only a written rule, and a session could overlook it.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>No pull request without the user</td>
+<td>In <code>ask</code>, no call of the kinds in <a class="id-ref" href="#PRD-AI">PRD-AI</a> runs before the user has said yes</td>
+</tr>
+<tr>
+<td>No question where none is wanted</td>
+<td>In <code>auto</code>, and for commands that open or merge nothing, the PR mode asks nothing. The exceptions are <a class="id-ref" href="#PRD-AG">PRD-AG</a> and a call that names another repository (<a class="id-ref" href="#PRD-AE">PRD-AE</a>)</td>
+</tr>
+<tr>
+<td>The user knows which mode holds</td>
+<td>The status line shows the mode and what set it</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As a developer who reviews every pull request, I want Claude to stop before it opens or merges one, so that nothing reaches GitHub without my yes.</li>
+<li>As a developer who handed over a whole task, I want to switch the question off for that session with two keys, so that the work is finished without me.</li>
+<li>As a developer with a small repository of my own, I want to switch it off for that repository, so that I need not do it in each session.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
+<td>In the mode <code>ask</code>, a call that opens or merges a pull request waits for the user&#x27;s yes, whatever permission mode Claude Code is in. In the mode <code>auto</code> it goes on, except as <a class="id-ref" href="#PRD-AE">PRD-AE</a> says.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
+<td>The mode is set for one session, or for one repository with all its git worktrees. The session&#x27;s setting wins over the repository&#x27;s. Each can be dropped again.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
+<td>With neither setting, the mode is <code>ask</code> in a project of the project catalog. Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to <code>auto</code>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AF"><a id="prd-af"></a><a class="id-ref" href="#PRD-AF">PRD-AF</a></strong></td>
+<td>The user switches the mode by typing <code>/pr-mode</code> or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
+<td>Claude does not switch the mode by itself. A tool call that would change it waits for the user&#x27;s yes, in both modes. Not met for every way of doing it (design <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
+<td>walter-worker&#x27;s status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></strong></td>
+<td>The calls are found in the forms Claude uses: the GitHub command line program <code>gh</code>, its <code>api</code> command, the GitHub tools of an MCP server, and shell scripts and other shells that run <code>gh</code>. Some forms are not found yet (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>). A command that only mentions such a call goes on.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
+<td>The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting. Not met for a session&#x27;s file that is not UTF-8 text (design <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a>).</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is no security boundary (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>).</li>
+<li>Pushes, comments, reviews and closing a pull request.</li>
+<li>Other AI tools than Claude Code.</li>
+<li>A place in the list that Shift+Tab goes through, and a mode in the status line that can be clicked (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-S">ARD-S</a>).</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li>Limits: the hooks use only Python&#x27;s standard library.</li>
+<li>Preferences: the owner asked for the shortcut Ctrl+P, then R.</li>
+<li>Time: not apply; the work is done.</li>
+<li>Resources: not apply.</li>
+<li>Tools: Claude Code with the walter-worker plugin. For the status line, <code>coworker statusline on</code> (<a href="../../core-cli/design/core-cli-design.html">core CLI</a> <a class="id-ref" href="../design/feature-system-design.html#DSGN-J">DSGN-J</a>).</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Written from the code at <code>f723df5a</code>, after walter-worker PRs #177 and #180</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-prd.html"><span class="label">Previous</span>Feature System — PRD</a><a class="next" href="feature-system-prd-standing-rules.html"><span class="label">Next</span>Feature System — PRD: the standing rules</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

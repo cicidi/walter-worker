@@ -18,6 +18,7 @@ dependencies = [
     "uvicorn>=0.23",
     # `ww dashboard`, the dashboard in the terminal
     "textual>=8.0,<9",
+    "termaid>=0.16,<0.17",  # draws Mermaid diagrams with characters; its 0.x releases may change the interface
 ]
 
 [project.optional-dependencies]
@@ -54,7 +55,6 @@ markers = [
     "real: tests that require real API keys (DEEPSEEK_API_KEY) and external services",
     "integration: exercises real external services such as mem0; skipped when unavailable",
     "real_notes_refresh: the test calls the real refresh_in_background (conftest replaces it otherwise)",
-    "real_tech_lead_folder: the test calls the real ensure_folder (conftest replaces it otherwise)",
 ]
 
 [tool.setuptools.package-data]

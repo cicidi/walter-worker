@@ -43,6 +43,15 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-F** | When a prompt reads as a correction of the agent, a draft trace is written for later review. |
 | **PRD-G** | All recorded data stays on the machine. Secrets in prompts and tool inputs are not stored in plain text. |
 | **PRD-H** | Raw session directories are removed once they are imported and old; the database itself is kept until the user deletes it. |
+| **PRD-I** | The present state of each running session is kept on the machine and follows each event. It holds no text of a command. |
+| **PRD-J** | A session under a `project` folder belongs to its repository; checkouts in `<repo>` and `<repo>-worktrees` are one project. Elsewhere its folder name counts. |
+| **PRD-K** | A turn the user interrupted, and the last work of a stored session whose terminal was closed, are recorded later, at the latest when any session ends. |
+| **PRD-L** | A session in which nothing happened is not stored. |
+| **PRD-M** | `coworker analytics repair` backs up the database, removes invented and duplicate sessions, and imports again what is still there; OpenCode only while its support is on. |
+| **PRD-N** | A tool call is recorded with the time from the call to its result, when the source has both. |
+| **PRD-O** | The tool calls and tokens of a sub-agent count in the session that started it. Its tokens are kept under its own model. |
+| **PRD-P** | The cost the status line last reported for a session is stored in the database for the history and overview pages. The Live page reads the status line directly. |
+| **PRD-Q** | Each call of a skill is recorded with the skill's name and counted once, however it was recorded. |
 
 ## Out of Scope
 
@@ -61,3 +70,4 @@ bash and python3 for the hooks; Python with the walter-worker package for the im
 | 0.3 | 2026-11-24 | Review fixes: memory platform linked, OpenCode explained; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-11-24 | Out of Scope names the SessionEnd hook (walter-worker PR #22); facts rechecked at `634adf1` |
 | 0.5 | 2026-12-25 | Out of Scope names install-and-uninstall in place of setup-deploy, which is deleted |
+| 0.6 | 2026-12-26 | PRD-I to PRD-Q added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

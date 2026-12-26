@@ -12,7 +12,7 @@ import re
 import shutil
 import tempfile
 import time
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 
 BACKUP_ROOT = Path.home() / ".coworker" / "backups"
@@ -30,6 +30,14 @@ def _mirror(p: Path) -> Path:
     return Path(str(p.resolve()).lstrip("/"))
 
 
+_STAMP, _STAMP_LEN = "%Y%m%d-%H%M%S", 15
+
+
+def _labelled(label: str) -> list[Path]:
+    """The snapshot folders with exactly this label, the newest last."""
+    return sorted(d for d in BACKUP_ROOT.glob("*") if d.is_dir() and is_snapshot(d) and d.name[_STAMP_LEN + 1:] == label)
+
+
 def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     """Copy each existing path into a fresh timestamped backup dir.
 
@@ -39,15 +47,20 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     first can never delete the backup it is about to read.
     """
     label = _safe_label(label or "snapshot")
-    ts = datetime.now().strftime("%Y%m%d-%H%M%S")
-    dest = BACKUP_ROOT / f"{ts}-{label}"
+    found = [p for p in (Path(p).expanduser() for p in paths) if p.exists()]
+    # Snapshots of one label and second share a folder, so a run that changes several
+    # files is restored as one. A copy already there is the older state, the one the
+    # user wants back: it is never written over, a folder one second later is made.
+    # Never one before the label's newest: prune() would take it for the oldest.
+    stamp = max([datetime.now().strftime(_STAMP), *(d.name[:_STAMP_LEN] for d in _labelled(label))])
+    dest = BACKUP_ROOT / f"{stamp}-{label}"
+    if any(os.path.lexists(dest / _mirror(p)) for p in found):
+        stamp = (datetime.strptime(stamp, _STAMP) + timedelta(seconds=1)).strftime(_STAMP)
+        dest = BACKUP_ROOT / f"{stamp}-{label}"
     dest.mkdir(parents=True, exist_ok=True)
 
     n = 0
-    for p in paths:
-        p = Path(p).expanduser()
-        if not p.exists():
-            continue
+    for p in found:
         target = dest / _mirror(p)
         target.parent.mkdir(parents=True, exist_ok=True)
         if p.is_dir():
@@ -173,6 +186,21 @@ def _restore_claude_state(snap: Path, live: Path) -> bool:
     return True
 
 
+def find(name: str | Path) -> Path:
+    """The backup folder that a folder name, a label (its newest one) or a path means."""
+    given = Path(name).expanduser()
+    if not given.is_absolute():
+        if (BACKUP_ROOT / given).is_dir():
+            return BACKUP_ROOT / given
+        if labelled := _labelled(str(name)):
+            return labelled[-1]
+    if given.is_dir():
+        return given
+    if given.is_absolute():
+        raise FileNotFoundError(f"Backup dir not found: {given}")
+    raise FileNotFoundError(f"No backup matching label {str(name)!r} under {BACKUP_ROOT}")
+
+
 def restore(backup_dir) -> list[Path]:
     """Restore every file under backup_dir to its mirrored absolute path.
 
@@ -187,15 +215,7 @@ def restore(backup_dir) -> list[Path]:
     `pre-restore`, so a restore can itself be undone. ~/.claude.json gets only
     its `mcpServers` key back; see _restore_claude_state.
     """
-    bd = Path(backup_dir).expanduser()
-    if not bd.is_absolute() and not (bd.is_dir() and is_snapshot(bd)):
-        # bare label, also when a folder of that name is here: pick newest matching *-<label>
-        matches = sorted(BACKUP_ROOT.glob(f"*-{bd}"))
-        if not matches:
-            raise FileNotFoundError(f"No backup matching label {bd!r} under {BACKUP_ROOT}")
-        bd = matches[-1]
-    if not bd.is_dir():
-        raise FileNotFoundError(f"Backup dir not found: {bd}")
+    bd = find(backup_dir)
 
     if not is_snapshot(bd):
         raise ValueError(

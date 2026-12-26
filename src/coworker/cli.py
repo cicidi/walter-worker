@@ -256,7 +256,10 @@ def init(is_global, is_project):
 
         project_config = Path.cwd() / PROJECT_CONFIG_NAME
         project_config.parent.mkdir(parents=True, exist_ok=True)
-        project_config.write_text(PROJECT_CONFIG_TEMPLATE)
+        # The template holds nothing the scan found. In the home folder this is the global file.
+        existing_config = project_config.exists()
+        if not existing_config:
+            project_config.write_text(PROJECT_CONFIG_TEMPLATE)
 
         # Install project skills to .claude/commands/
         from .config import install_project_skills
@@ -266,7 +269,10 @@ def init(is_global, is_project):
                 f"[green]Installed {installed} project skills to .claude/commands/[/green]"
             )
 
-        console.print(f"[green]Created:[/green] {project_config}")
+        if existing_config:
+            console.print(f"[yellow]Already exists:[/yellow] {project_config}")
+        else:
+            console.print(f"[green]Created:[/green] {project_config}")
 
         docs_dir = Path.cwd() / "docs"
         docs_dir.mkdir(parents=True, exist_ok=True)
@@ -476,6 +482,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
         # elsewhere — and reported zero sessions when that database did not
         # exist, rather than the configured one's count.
         from .analytics.db import _default_db_path
+        from .analytics.normalize import project_from_cwd
 
         db_path = _default_db_path()
         if db_path.exists():
@@ -483,7 +490,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
             row = conn.execute(
                 "SELECT COUNT(DISTINCT id) FROM sessions "
                 "WHERE feature = ? AND project = ?",
-                (feature_name, project_dir.name),
+                (feature_name, project_from_cwd(str(project_dir))),
             ).fetchone()
             if row:
                 result["sessions"] = row[0]
@@ -744,12 +751,6 @@ def upgrade(dry_run, auto_confirm):
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
-    if not dry_run:
-        from . import cli_lead
-
-        folder, done = cli_lead.ensure_folder()
-        for line in done:
-            console.print(f"tech-lead folder {folder}: {line}", soft_wrap=True)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
@@ -1507,23 +1508,7 @@ def restore(backup, yes):
     from . import backup as backup_mod
 
     try:
-        target = Path(backup).expanduser()
-        if not target.is_absolute() and not (target.is_dir() and backup_mod.is_snapshot(target)):
-            # Accept either the directory name the hint prints
-            # (20260925-113925-upgrade) or just its label (upgrade).
-            named = backup_mod.BACKUP_ROOT / backup
-            if named.is_dir():
-                target = named
-            else:
-                matches = sorted(backup_mod.BACKUP_ROOT.glob(f"*-{backup}"))
-                if not matches:
-                    raise click.ClickException(
-                        f"No backup matching {backup!r} under {backup_mod.BACKUP_ROOT}"
-                    )
-                target = matches[-1]
-        if not target.is_dir():
-            raise click.ClickException(f"No backup directory at {target}")
-
+        target = backup_mod.find(backup)
         if not backup_mod.is_snapshot(target):
             raise click.ClickException(
                 f"{target} was not made by a coworker snapshot (its name is not "
@@ -1572,17 +1557,48 @@ def restore(backup, yes):
 
 @main.group()
 def handoff():
-    """The feature's handoff in the tracker. The hooks call these."""
+    """The feature's handoff, in the checkout's diary and in the tracker."""
+
+
+@handoff.command("write")
+@click.argument("feature_name")
+@click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
+@click.option("--file", "-f", "text", type=click.File(encoding="utf-8"), default="-", help="The text (default: stdin)")
+@click.option("--session", envvar="CLAUDE_CODE_SESSION_ID", default="", help="The session that writes it")
+def handoff_write(feature_name, proj_dir, text, session):
+    """Add a handoff to the checkout's diary and to the feature's issue on the tracker.
+
+    The text starts with: ## Handoff — <date> — <branch> @ <checkout>, and with — IMPL-<x> at the end of
+    that line when it is about one task.
+    """
+    from .handoff import excluded_text, write
+    try:
+        done = write(feature_name, str(Path(proj_dir).resolve()), text.read(), session)
+    except ValueError as exc:
+        raise click.ClickException(str(exc))
+    click.echo(f"In the diary: {done.diary}" if done.diary else
+               "Not in a diary: the folder is in no git checkout, or the diary could not be written.")
+    if done.excluded:
+        click.echo(excluded_text(done.excluded))
+    if done.tracker:
+        click.echo(f"On the tracker: {done.tracker}" + (f"\nBut {done.why}" if done.why else ""))
+    else:
+        later = "" if not done.diary else (" The next `coworker handoff write` sends it." if done.retry else
+                                           " A later write sends it once that is settled.")
+        click.echo(f"NOT on the tracker: {done.why}.{later}")
+    if not done.diary and not done.tracker:
+        raise click.ClickException("The handoff is kept nowhere.")
 
 
 @handoff.command("show")
 @click.argument("feature_name")
 @click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
 @click.option("--session", default="", help="The session it is shown to")
-def handoff_show(feature_name, proj_dir, session):
+@click.option("--task", default="", help="A task of the plan, such as IMPL-K: its last handoff is given in full too")
+def handoff_show(feature_name, proj_dir, session, task):
     """Print the handoff a new session should read."""
     from .handoff import show
-    click.echo(show(feature_name, str(Path(proj_dir).resolve()), session))
+    click.echo(show(feature_name, str(Path(proj_dir).resolve()), session, task=task))
 
 
 @handoff.command("auto")

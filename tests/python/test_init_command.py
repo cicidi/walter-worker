@@ -38,3 +38,16 @@ def test_init_leaves_a_handwritten_claude_md_alone(tmp_path, monkeypatch):
     assert result.exit_code == 0, f"init failed: {result.output}"
     assert (tmp_path / "CLAUDE.md").read_text(encoding="utf-8") == original
     assert "CLAUDE.md" not in result.output.replace("CLAUDE.local.md", "")
+
+
+def test_a_second_init_keeps_the_users_own_config(tmp_path, monkeypatch):
+    """The template holds nothing that was found by the scan, so writing it again could only lose settings."""
+    monkeypatch.chdir(tmp_path)
+    assert CliRunner().invoke(main, ["init", "--project"], input="y\n").exit_code == 0
+    config = tmp_path / ".coworker" / "coworker.yaml"
+    mine = 'version: "1"\nmcp:\n  - name: mine\n    command: x\n'
+    config.write_text(mine, encoding="utf-8")
+    result = CliRunner().invoke(main, ["init", "--project"], input="y\n")
+    assert result.exit_code == 0, result.output
+    assert config.read_text(encoding="utf-8") == mine
+    assert "Already exists" in result.output

@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-dev-tooling.html" aria-current="page">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-test-plan-dev-tooling.html" aria-current="page">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -125,6 +125,13 @@
 <td>by hand: its eight <code>DELETE</code> statements on temporary databases, never the script on a real one</td>
 <td>fail 2026-12-25: a database without rows in <code>replies</code>, <code>graph_queries</code> and <code>knowledge_sessions</code> is emptied (<a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a>)</td>
 </tr>
+<tr>
+<td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
+<td>No file names a personal folder or an address</td>
+<td>by hand: <code>git grep</code> for the home folder and the mail address</td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Lint first, because it is the fastest, then pytest, then <code>bats</code>. A developer with exported keys uses the command in <a href="../design/walter-worker-design-dev-tooling.html">DSGN-F</a>, because a plain run sends real requests.</p>
@@ -163,6 +170,10 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
 <td><a class="id-ref" href="#TST-T">TST-T</a>, <a class="id-ref" href="#TST-U">TST-U</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -174,6 +185,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a> to <a class="id-ref" href="#TST-U">TST-U</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-W">TST-W</a> added, with the traceability of <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
 </tr>
 </tbody></table></div>
       </div>

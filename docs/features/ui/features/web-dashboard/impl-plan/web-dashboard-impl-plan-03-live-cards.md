@@ -109,4 +109,4 @@ A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame 
 | 0.3 | 2026-12-15 | IMPL-DJ, the tmux label (ARD-CZ), and IMPL-DK, the file panel (ARD-DA) |
 | 0.4 | 2026-12-25 | IMPL-DI: the list is made by `src/coworker/dashboard/link_specs.py`, moved in walter-worker PR #144 |
 | 0.5 | 2026-12-26 | Moved from part 04 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DI is in the plan of the site |
-| 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 It builds the [part on graphs](../design/web-dashboard-design-usage-periods.md), DSGN-DS to DSGN-DU, for tracker ticket cicidi/agent-job-tracker#100, and the [part on the pages](../design/web-dashboard-design-usage-pages.md). IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ were done before, with the board of live sessions; tasks they name that are not here are in the plan of [live-sessions](web-dashboard-impl-plan-02-live-sessions.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Global Constraints
 
@@ -130,4 +130,4 @@ The skills of `/api/v2/tools` carry `trend`, the uses in each 7 days of the last
 | 0.1 | 2026-12-25 | Created with IMPL-DW to IMPL-DY, all three built |
 | 0.2 | 2026-12-25 | The corrections after review (commit `5e7ca44`) |
 | 0.3 | 2026-12-26 | Moved from part 08 of the analytics-dashboard implementation plan (ARD-DO); IMPL-CM, IMPL-CX to IMPL-DA and IMPL-DQ came from the parts on live sessions and live answers |
-| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

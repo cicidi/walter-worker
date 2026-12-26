@@ -75,4 +75,4 @@ Rejected: improving the memory search instead. The owner does not yet know wheth
 | 0.4 | 2026-12-25 | ARD-DN: the note names `ww search`; QUES-CO to QUES-CR are answered |
 | 0.5 | 2026-12-26 | Moved from part 06 of the analytics-dashboard decision history (ARD-DO) |
 | 0.6 | 2026-12-26 | ARD-DP replaces ARD-DJ |
-| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

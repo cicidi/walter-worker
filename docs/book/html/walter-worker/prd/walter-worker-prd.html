@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="walter-worker-prd.html" aria-current="page"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-prd.html" aria-current="page"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="walter-worker--prd">walter-worker — PRD</h2>
 <h3 id="overview">Overview</h3>
-<p>walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer&#x27;s machine. Its command-line tool is <code>coworker</code>. It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.</p>
+<p>walter-worker is a Python package and a set of shell scripts that set up and support AI coding tools on a developer&#x27;s machine. Its command-line tool is <code>coworker</code>, with the second name <code>ww</code> (<a class="id-ref" href="#PRD-X">PRD-X</a>). It keeps the configuration of Claude Code, Gemini CLI, and OpenCode in one place, deploys skills into those tools and Cursor, records sessions and shows them on a local dashboard, remembers lessons across sessions, and can run an unattended review loop.</p>
 <p>This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The <a href="../design/walter-worker-design.html">parent design</a> holds the module map and the glossary used by every area. Facts were checked against the code at commit <code>a0f4ce0</code>.</p>
 <p>The older product documents were deleted on 2026-12-26; their last version is at <code>07fe388</code> (<a href="../decision-history/walter-worker-decision-history.html#ard-l">ARD-L</a>).</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
@@ -76,7 +76,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
-<td>Sessions are recorded locally and shown on a local dashboard; see <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a> and <a href="../../analytics-dashboard/prd/analytics-dashboard-prd.html">analytics-dashboard</a>.</td>
+<td>Sessions are recorded locally and shown on a local dashboard; see <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a> and <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</td>
 </tr>
 <tr>
 <td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
@@ -96,12 +96,24 @@
 </tr>
 <tr>
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td>One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</td>
+<td>One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
+<td>walter-worker brings the tmux it needs, set up and with sessions that come back after a restart; see <a href="../../tmux/prd/tmux-prd.html">tmux</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
+<td>The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see <a href="../../ui/prd/ui-prd.html">ui</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
+<td>The product is called walter-worker. Its program has two names, <code>ww</code> and <code>coworker</code>, and both work. Whether <code>coworker</code> is given up is not decided.</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a> to <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-prd-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>Tmux and status-line presentation belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.</p>
+<p>The terminal program itself (WezTerm) and the shell belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <p>Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the <code>claude</code> command for the review loop. API keys for a language-model provider where an area says so.</p>
 <h3 id="change-log">Change Log</h3>
@@ -139,6 +151,16 @@
 <td>0.6</td>
 <td>2026-12-26</td>
 <td>The areas are features at the top level (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-Q">PRD-Q</a> (tmux) and <a class="id-ref" href="#PRD-R">PRD-R</a> (ui) added; tmux and the status line are no longer out of scope (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-O">ARD-O</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-X">PRD-X</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

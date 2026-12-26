@@ -11,7 +11,7 @@ last_verified: 2026-12-13
 
 It holds the owner's decisions since 2026-12-12 about the board of running sessions. Decisions about a card are in [part 02](web-dashboard-decision-history-03-live-cards.md), and those about answering a session in [part 03](web-dashboard-decision-history-04-live-answers.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design-live-sessions.md#open-questions).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Decision Log
 
@@ -114,4 +114,4 @@ Rejected: showing only what the database records, which lacks the tmux session n
 | 0.7 | 2026-12-14 | Added ARD-CN, ARD-CP, ARD-CQ, ARD-CR, and ARD-CS |
 | 0.8 | 2026-12-16 | ARD-CB is superseded by ARD-DB |
 | 0.9 | 2026-12-26 | Moved from part 03 of the analytics-dashboard decision history (ARD-DO). ARD-G and ARD-J came from its entry; the decisions about the site, the summary and the usage pages went to their own documents |
-| 0.10 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.10 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

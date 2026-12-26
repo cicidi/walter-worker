@@ -30,11 +30,11 @@ This implements PRD-R. The folder holds the schema file and ten skill folders, e
 | `init` | 0.1.0 | Scan a project and write its configuration | DSGN-A |
 | `knowledge` | 0.1.0 | Summarize recorded sessions into the database, or into note cards for the note program Obsidian | [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-G, for the database |
 | `memory` | 0.2.0 | Search stored memories and the knowledge graph | [memory-platform](../../memory-platform/design/memory-platform-design.md) |
+| `pr-mode` | 0.1.1 | Switch whether Claude asks before it opens or merges a pull request | [feature-system](../../feature-system/design/feature-system-design-pr-mode.md) DSGN-R |
 | `project` | 0.1.0 | Keep the project catalog | DSGN-E |
 | `status` | 0.2.0 | Run `coworker status` and explain its sections | DSGN-D |
-| `tech-lead` | 0.1.0 | Know every checkout and session of a project, and pass instructions on | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-D |
-| `walter-worker-fix` | 0.2.0 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
-| `worktree-lead` | 0.1.0 | Lead several sessions that work on the plan of one checkout | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
+| `walter-worker-fix` | 0.2.1 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
+| `worktree-lead` | 0.3.0 | Lead one feature, and the sessions that work on its plan | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
 
 Claude Code gets the folder as the skills of the `walter-worker` plugin ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-A). The skill `walter-worker-upgrade` was taken out on 2026-12-16 (commit `b40eaa4`), because a plugin is updated by Claude Code itself.
 
@@ -116,3 +116,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
+| 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |

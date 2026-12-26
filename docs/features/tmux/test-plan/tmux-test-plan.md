@@ -23,7 +23,7 @@ Cases for the [PRD](../prd/tmux-prd.md) as designed in the [design](../design/tm
 | **TST-F** | PRD-B | `open` makes a session named after the checkout's folder, also from a folder inside it and for a name with a dot; a second call enters it; a session of that name in another folder is refused with a hint at `--name` | `tests/python/test_cli_tmux.py` | pass 2026-12-26 |
 | **TST-G** | PRD-F, PRD-I | `note` writes the panes and ids beside the last save, no text of a conversation and no teammate, and deletes notes without a save; after a restore and one more save the sessions not started yet are still noted; when Claude Code cannot be asked the old note stays; in a server of another name it writes nothing; the note can be read by the user only | `tests/python/test_tmux_sessions.py` | pass 2026-12-26 |
 | **TST-H** | PRD-F | `resume` types the command without Enter into a pane with a shell, with a `cd` before it when the folder is another; it waits for a shell that starts slowly; it types once, also when it runs twice; it types nothing into a pane that runs a program or is gone, nor for a session that runs, nor for an id of another form, nor when Claude Code cannot be asked | the same file | pass 2026-12-26 |
-| **TST-I** | PRD-A to PRD-F | TST-A to TST-H on macOS | the CI job `test` on the macOS runners, with tmux installed | not run |
+| **TST-I** | PRD-A to PRD-F | TST-A to TST-H on macOS | by hand on a Mac with tmux installed: `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` (walter-worker ARD-N) | not run |
 | **TST-J** | PRD-A, PRD-C, PRD-G | On the owner's machine the options in force before and after setup are compared, and none is lost; every session still runs | By hand: `tmux show -g` before and after | not run |
 | **TST-K** | PRD-E, PRD-F | After a restart of the machine the sessions are back and the panes hold their resume commands | By hand, at the owner's next restart | not run |
 
@@ -56,3 +56,4 @@ TST-A to TST-J pass before the work is called done. TST-K is noted when it was r
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | After the spec review: cases for names, other servers, slow shells, a second restore, and private saves |
+| 0.3 | 2026-12-26 | TST-I: by hand on a Mac, because no CI job runs on one (walter-worker ARD-N) |

@@ -30,7 +30,10 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
-# With a feature, it gives the latest handoff from the tracker, and tells the user when
+# A session started in a folder of checkouts is told what the folder holds and how a lead
+# is started in one of them, and nothing of a feature (walter-worker-swarm DSGN-D).
+#
+# With a feature, it gives the latest handoff and the command that writes one, and tells the user when
 # the tracker_repo option was refused (coworker tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could, and redoes
 # the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry).
@@ -174,6 +177,10 @@ if not in_repo:
         entries = []
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
+# A lead has one feature, and a folder of checkouts has none: a feature named there is not of the session.
+of_checkouts = bool(held) and os.path.basename(cwd.rstrip("/")).endswith("-worktrees")
+if of_checkouts:
+    name = None
 if name:
     msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
            "CLAUDE.local.md of a parent folder belongs to other work.")
@@ -186,6 +193,10 @@ elif held:
         "read them before working in it. Editing a file in a checkout of a "
         "catalog project that has no feature is refused, and the refusal says what to do."
     )
+    if of_checkouts:
+        msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
+                "coworker lead start --checkout <folder>. A feature named in a CLAUDE.local.md of this folder "
+                "does not belong to this session.")
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
@@ -232,7 +243,7 @@ def setting(path, section, key):
         return None
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
-# PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
+# PIPE-H-M). Then the handoff in the diary or the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
 if name and opted:
     # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
@@ -257,7 +268,10 @@ if name and opted:
             msg += f"\n{shown[:limit]}\n[cut at {limit} characters; the rest: `{again}`]\n"
         elif shown:
             msg += f"\n{shown}\n"
-    msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
+    msg += (f" Before you stop, and after a pull request is merged, write a handoff with `coworker handoff write {name} "
+            f"-p {project}`, its text on stdin, instead of a comment of your own: it goes to the diary and the tracker. "
+            "Its first line is `## Handoff — <date> — <branch> @ <checkout>`, with ` — IMPL-<x>` added when it is about "
+            f"one task. End it with <!-- session:{sid} -->; a session that changed "
             "files and wrote none gets an automatic one when it closes.")
 
 # Where the last session stopped. Three records, each optional: the wayfinder
@@ -303,7 +317,7 @@ items = [l.strip()[5:].strip()[:160] for l in read(todo).splitlines() if l.strip
 if items:
     notes.append("Unfinished in {} ({}): {}.".format(todo, len(items), "; ".join(items[:10])))
 
-if notes:
+if notes and not of_checkouts:
     msg += (" Where the last session stopped: " + " ".join(notes) +
             " Start by telling the user where things stand and what you would do next.")
 if in_repo:

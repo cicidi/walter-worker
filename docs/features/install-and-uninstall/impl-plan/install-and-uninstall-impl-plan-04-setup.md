@@ -27,7 +27,7 @@ IMPL-AB first. IMPL-AC and IMPL-AD can be done side by side after it. IMPL-AE is
 
 ## IMPL-AB — The frame of `coworker setup`, tmux and the plugins
 
-Status: done 2026-12-26
+Status: done 2026-12-26 (8829da05)
 
 `src/coworker/cli_setup.py` and `setup_steps.py`: the list of steps, the options, the question, the steps for tmux, the plugins, `claude-tmux` and the status bar (DSGN-S). The step for the configuration is called here and built in IMPL-AC.
 
@@ -39,7 +39,7 @@ Verify: TST-AY, TST-AZ, TST-BA and claude-status-bar TST-C pass.
 
 ## IMPL-AC — The block in `~/.tmux.conf`
 
-Status: done 2026-12-26
+Status: done 2026-12-26 (8829da05)
 
 `src/coworker/tmux_block.py`: writing, updating and removing the block, and finding the lines the shipped file replaces (DSGN-T).
 
@@ -51,7 +51,7 @@ Verify: TST-BB, TST-BC and TST-BD pass.
 
 ## IMPL-AD — Check, session start, purge
 
-Status: done 2026-12-26
+Status: done 2026-12-26 (eb1e1af8)
 
 The check `tmux` in `cli_check.py`, the line at session start, the renewal of the two files after an update, and the stop in `purge.py` (DSGN-U, DSGN-T).
 
@@ -71,7 +71,7 @@ Depends on: IMPL-AB, IMPL-AC, IMPL-AD
 
 Blocks: none
 
-Verify: the CI jobs `test` on Linux and macOS run the tmux tests and skip none of them.
+Verify: the CI job `test` runs the tmux tests and skips none of them.
 
 
 ## Change Log
@@ -79,3 +79,4 @@ Verify: the CI jobs `test` on Linux and macOS run the tmux tests and skip none o
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | The CI job runs on Linux only (walter-worker ARD-N) |

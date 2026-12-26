@@ -93,4 +93,4 @@ The route and the page of DSGN-DX, and the division of the line of DSGN-DY. The 
 | 0.4 | 2026-12-25 | IMPL-DZ, the note at the start of a session |
 | 0.5 | 2026-12-26 | Moved from part 06 of the analytics-dashboard implementation plan (ARD-DO) |
 | 0.6 | 2026-12-26 | IMPL-EA, the search bar |
-| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

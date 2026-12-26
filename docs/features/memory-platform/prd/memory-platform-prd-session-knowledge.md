@@ -41,6 +41,7 @@ These notes are not the summary that the dashboard shows for a session. That one
 | **PRD-Q** | The commands send session content only in the requests the design names, and each request has a stated upper bound that still leaves room for the instruction to the model. Which model may be asked, and what is taken out first, follows PRD-K and PRD-L. |
 | **PRD-R** | The commands never run from a session's hooks, so they cannot block or slow a session. |
 | **PRD-S** | Each failure ends with a message that names its cause and with a non-zero exit status: an unknown session id, a `--since` value that is not understood, no model that may be asked, and a batch in which no session could be summarized. The first three send nothing. |
+| **PRD-AA** | Writing the notes of a session again leaves the summary that the dashboard shows as it was. |
 
 PRD-O and PRD-P take their lists from `skills/knowledge/SKILL.md`, the text a user of the skill reads. PRD-R applies PRD-G of the [parent PRD](../../walter-worker/prd/walter-worker-prd.md), and PRD-Q applies PRD-H there.
 
@@ -59,3 +60,4 @@ A model that may be asked, as in the [entry file](memory-platform-prd.md#resourc
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge PRD (PRD-A to PRD-G there), checked against the code at `07fe388` |
 | 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
+| 0.3 | 2026-12-26 | PRD-AA added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

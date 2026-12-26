@@ -961,10 +961,11 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
                               {"sessionId": "bare", "pid": 500}]),
-        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id`.
-        "tmux": "100\tmain\t0.0\t%1\n200\twork\t0.0\t%2\n400\twork\t0.1\t%3\n",
+        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id terminal`.
+        "tmux": "100\tmain\t0.0\t%1\t/dev/pts/1\n200\twork\t0.0\t%2\t/dev/pts/2\n400\twork\t0.1\t%3\t/dev/pts/3\n",
         # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
-        "ps": "  100     1\n  250   100\n  300   250\n  400     1\n  410   400\n  500     1\n",
+        "ps": "".join(f"  {pid}  {parent} {terminal} 10:00 x\n" for pid, parent, terminal in (
+            (100, 1, "pts/1"), (250, 100, "pts/1"), (300, 250, "pts/1"), (400, 1, "pts/3"), (410, 400, "pts/3"), (500, 1, "?"))),
     }
     monkeypatch.setattr(live, "_claude", lambda: "claude")
     monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])

@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-This is a sub-feature of [ui](../../../prd/ui-prd.md). It was the feature `analytics-dashboard` until 2026-12-26 (ARD-DS). The web dashboard is a local web page, started with `coworker analytics dashboard`, that shows what the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `coworker knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
+This is a sub-feature of [ui](../../../prd/ui-prd.md). It was the feature `analytics-dashboard` until 2026-12-26 (ARD-DV). The web dashboard is a local web page, started with `coworker analytics dashboard`, that shows what the [analytics listener](../../../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `coworker knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
 
 This document states what the dashboard must do. The [design](../design/web-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -23,7 +23,7 @@ What concerns the whole site is here; what concerns one part of it is in a part 
 | [session history](web-dashboard-prd-session-history.md), [search](web-dashboard-prd-session-search.md) | Past sessions: one opened session, its summary, the command that resumes it, and the search |
 | [usage and graphs](web-dashboard-prd-usage-graphs.md) | How much was done, what was used, and the graphs of projects, skills and knowledge |
 
-The dashboard in the terminal, PRD-EB to PRD-EH, shows the same pages without a browser. It is a sub-feature of its own, [terminal-dashboard](../../terminal-dashboard/prd/terminal-dashboard-prd.md).
+The dashboard in the terminal, PRD-EB to PRD-EK, shows the same pages without a browser. It is a sub-feature of its own, [terminal-dashboard](../../terminal-dashboard/prd/terminal-dashboard-prd.md).
 
 ## Goals and Success Metrics
 
@@ -53,6 +53,16 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
+| **PRD-FN** | On the Overview and the Projects page, a total of tokens or cost that comes from only some of the sessions says from how many of how many. |
+| **PRD-FQ** | Sessions that a script started are left out of the lists and of the figures under the filters. The page says how many there are and can list them. |
+| **PRD-FR** | An address from before a change of the site's paths leads to the new address. |
+| **PRD-FS** | The home page of the specs is made anew from the projects on the disk at each opening. A project that is gone has no link there. |
+| **PRD-FT** | Without a password, the server answers only requests made to the machine's own names, so no other website can read the data. |
+| **PRD-FU** | Spec pages and the files in them are kept apart from the dashboard: a script in them cannot read its data with the user's login. |
+| **PRD-FV** | On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are apart (PRD-FU). |
+| **PRD-FW** | When the data of a page fails to load, the page says why and offers a button to try again; the search has no button. The Live page keeps its last states and says nothing. |
+| **PRD-FX** | When a proposed skill is approved but fails the safety check, the page shows the reason. |
+| **PRD-FY** | The Data health page counts only the user's own sessions and shows the last 30 days beside all time. |
 
 ## Out of Scope
 
@@ -82,4 +92,5 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.14 | 2026-12-25 | PRD-DY is in the session search part |
 | 0.15 | 2026-12-26 | Three sub-features (ARD-DO): PRD-G, PRD-I, PRD-J, PRD-K and PRD-M moved to session-history, PRD-H and PRD-L to live-sessions; PRD-CA, PRD-CQ, PRD-CR and PRD-CT, which concern the whole site, came from the part on live sessions |
 | 0.16 | 2026-12-26 | The part on the terminal is linked |
-| 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DS) |
+| 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
+| 0.18 | 2026-12-26 | PRD-FN, PRD-FQ to PRD-FY added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

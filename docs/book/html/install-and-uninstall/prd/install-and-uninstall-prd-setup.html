@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — PRD: setup of the terminal · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-prd-setup.html" aria-current="page">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>prd</span> / <span>Install and Uninstall — PRD: setup of the terminal</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/prd/install-and-uninstall-prd-setup">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — PRD: setup of the terminal</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/prd/install-and-uninstall-prd-setup.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--prd-setup-of-the-terminal">Install and Uninstall — PRD: setup of the terminal</h2>
+<p>This is a part of the <a href="install-and-uninstall-prd.html">install and uninstall PRD</a>. It says how a machine gets tmux, its plugins and the Claude status bar. What they do is in <a href="../../tmux/prd/tmux-prd.html">tmux</a> and <a href="../../ui/features/claude-status-bar/prd/claude-status-bar-prd.html">claude-status-bar</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>A Claude Code plugin cannot install a system program and must not change a user&#x27;s files unasked. Installing the plugin therefore stays as it is, and one command, <code>coworker setup</code>, does the rest with the user watching.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>A new machine is ready in two steps</td>
+<td>After installing the plugin and running <code>coworker setup</code>, <code>coworker check</code> reports no fault about tmux</td>
+</tr>
+<tr>
+<td>Nothing of the user&#x27;s is lost</td>
+<td>After <code>coworker setup --remove</code>, <code>~/.tmux.conf</code> is as it was before</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner with a new Mac, I run one command and have the tmux and the status bar I know.</li>
+<li>As a user with a tmux configuration of my own, I see what will change before it changes, and I can take it back.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-AN"><a id="prd-an"></a><a class="id-ref" href="#PRD-AN">PRD-AN</a></strong></td>
+<td>tmux is required. When it is missing or too old, the user is told at the next fresh session, with the command that puts it right. walter-worker&#x27;s other parts keep working until then.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AO"><a id="prd-ao"></a><a class="id-ref" href="#PRD-AO">PRD-AO</a></strong></td>
+<td>One command, <code>coworker setup</code>, brings a machine to the full state: tmux, its two plugins, walter-worker&#x27;s tmux configuration, <code>claude-tmux</code>, and the Claude status bar. It works on Linux and on macOS.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AP"><a id="prd-ap"></a><a class="id-ref" href="#PRD-AP">PRD-AP</a></strong></td>
+<td>Setup first shows everything it will do and asks once. It asks separately before it uses <code>sudo</code>, and before it changes something the user made.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a></strong></td>
+<td>Every file of the user&#x27;s is backed up before it is changed, and can be brought back with <code>coworker restore</code>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a></strong></td>
+<td>Setup can be run again at any time. What is in place is left alone.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
+<td>The plugins are fetched at a fixed commit, which is checked after the download.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a></strong></td>
+<td><code>coworker setup --remove</code> takes out what setup put in, and leaves tmux itself, the saved tmux sessions and everything of the user&#x27;s own.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AU"><a id="prd-au"></a><a class="id-ref" href="#PRD-AU">PRD-AU</a></strong></td>
+<td><code>coworker check</code> reports when tmux, a plugin or the block in <code>~/.tmux.conf</code> is missing, and when nothing is being saved.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Windows, and Linux systems without apt, dnf or pacman: there the user installs tmux by hand.</li>
+<li>The terminal program and the shell; they belong to the computer-config repository.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<p>As in the <a href="install-and-uninstall-prd.html#resources-needed">entry file</a>, and in addition git for the plugins, and <code>cargo</code> for a user who wants <code>claude-tmux</code>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-prd-settings.html"><span class="label">Previous</span>Install and Uninstall — PRD: settings and switches</a><a class="next" href="../decision-history/install-and-uninstall-decision-history.html"><span class="label">Next</span>Install and Uninstall — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

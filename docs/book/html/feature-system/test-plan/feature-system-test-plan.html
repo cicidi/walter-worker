@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="feature-system-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -43,8 +43,8 @@
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a></td>
-<td>An invalid name is rejected</td>
-<td><code>test_features_manager.py::test_create_invalid_name</code></td>
+<td>An invalid name is rejected by every command, in one clear line and with a status that is not 0</td>
+<td><code>test_features_manager.py::test_create_invalid_name</code>; <code>test_cli.py</code> <code>test_a_bad_name_is_one_clear_line</code></td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
@@ -79,13 +79,13 @@
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a></td>
-<td>Edit options change the record, and archiving sets the status</td>
-<td><code>test_cli.py</code> <code>TestFeatureEdit</code>, <code>TestFeatureArchive</code></td>
+<td>Edit options change the record, a decision is stored in its four parts, archiving sets the status, and a refused option leaves the record as it was</td>
+<td><code>test_cli.py</code> <code>TestFeatureEdit</code>, <code>TestFeatureEditEdgeCases</code>, <code>TestFeatureArchive</code></td>
 </tr>
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-G">PRD-G</a></td>
-<td><code>list</code> and <code>show</code> print without writing</td>
+<td><code>list</code> and <code>show</code> print without writing, and the text as it is stored</td>
 <td><code>test_cli.py</code> <code>TestFeatureList</code>, <code>TestFeatureShow</code></td>
 </tr>
 <tr>
@@ -209,8 +209,50 @@
 <td>Given a rules file that says a skill needs two others; the skill is called before, between and after them; a refused call; a skill the user typed; another session; a skill with no rule; rules as JSON and under <code>rules:</code>; no usable rules: the skill is refused until both have run, and a refused call does not count as a run; a typed skill counts; another session starts with nothing; a skill with no rule runs; both file forms are read; without usable rules nothing is refused</td>
 <td><a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>: <code>test_a_skill_is_refused_until_what_it_needs_has_run</code>, <code>test_a_refused_call_does_not_count_as_a_run</code>, <code>test_a_skill_the_user_typed_counts</code>, <code>test_another_session_starts_with_nothing</code>, <code>test_a_skill_with_no_rule_runs</code>, <code>test_the_rules_may_be_json_or_sit_under_rules</code>, <code>test_without_usable_rules_nothing_is_refused</code></td>
 </tr>
+<tr>
+<td><strong id="TST-AY"><a id="tst-ay"></a><a class="id-ref" href="#TST-AY">TST-AY</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AP">PRD-AP</a></td>
+<td>The start note counts open tickets</td>
+<td><a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a> &quot;reports the wayfinder map, open tickets and unfinished todo lines&quot;</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AZ"><a id="tst-az"></a><a class="id-ref" href="#TST-AZ">TST-AZ</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AQ">PRD-AQ</a></td>
+<td>People and dependencies are recorded once</td>
+<td><code>test_facts.py</code> <code>test_edit_records_people_and_dependencies_once</code>; <code>test_feature_worktree.py</code> <code>test_the_main_issue_is_in_the_block_and_goes_with_the_feature</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BA"><a id="tst-ba"></a><a class="id-ref" href="#TST-BA">TST-BA</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AR">PRD-AR</a></td>
+<td>Other checkouts are named</td>
+<td><code>test_facts.py</code> <code>test_the_other_checkouts_are_named_and_only_those_of_the_feature_when_there_are_many</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BB"><a id="tst-bb"></a><a class="id-ref" href="#TST-BB">TST-BB</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AS">PRD-AS</a></td>
+<td>A new worktree takes the feature</td>
+<td><code>test_feature_gate.py</code> <code>test_a_new_worktree_takes_the_feature_the_session_used_in_that_repo</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BC"><a id="tst-bc"></a><a class="id-ref" href="#TST-BC">TST-BC</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AT">PRD-AT</a></td>
+<td><code>activate</code> creates a new name</td>
+<td><code>test_feature_worktree.py</code> <code>test_activate_create_registers_a_new_name_and_copies_the_notes</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-BD"><a id="tst-bd"></a><a class="id-ref" href="#TST-BD">TST-BD</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AV">PRD-AV</a></td>
+<td>Where the worktree stands</td>
+<td><code>test_feature_worktree.py</code> <code>test_an_original_in_its_worktrees_folder_gets_features_beside_it</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
-<p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>.</p>
+<p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
 <p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_features_manager.py</code> first, because they check the record layer the commands build on. Then <code>test_local_claude_md.py</code>, then the feature classes in <code>test_cli.py</code>.</p>
@@ -300,6 +342,58 @@
 <tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-T">PRD-T</a></td>
 <td><a class="id-ref" href="#TST-Y">TST-Y</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AL">PRD-AL</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AM">PRD-AM</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AN">PRD-AN</a></td>
+<td><a class="id-ref" href="#TST-R">TST-R</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AO">PRD-AO</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AP">PRD-AP</a></td>
+<td><a class="id-ref" href="#TST-AY">TST-AY</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AQ">PRD-AQ</a></td>
+<td><a class="id-ref" href="#TST-AZ">TST-AZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AR">PRD-AR</a></td>
+<td><a class="id-ref" href="#TST-BA">TST-BA</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AS">PRD-AS</a></td>
+<td><a class="id-ref" href="#TST-BB">TST-BB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AT">PRD-AT</a></td>
+<td><a class="id-ref" href="#TST-BC">TST-BC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AU">PRD-AU</a></td>
+<td><a class="id-ref" href="#TST-G">TST-G</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AV">PRD-AV</a></td>
+<td><a class="id-ref" href="#TST-BD">TST-BD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a></td>
+<td><a class="id-ref" href="#TST-R">TST-R</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -393,10 +487,25 @@
 <td>2026-12-25</td>
 <td><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a>: the standing rules, in a part of their own</td>
 </tr>
+<tr>
+<td>1.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-G">TST-G</a> and <a class="id-ref" href="#TST-H">TST-H</a>: every command and a bad name, a refused option, square brackets</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a>: the PR mode, in a part of their own</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a> to <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>; <a class="id-ref" href="#TST-AY">TST-AY</a> to <a class="id-ref" href="#TST-BD">TST-BD</a> added</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html"><span class="label">Previous</span>Feature System — Implementation Plan, part 02 (the standing rules)</a><a class="next" href="feature-system-test-plan-standing-rules.html"><span class="label">Next</span>Feature System — Test Plan: the standing rules</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html"><span class="label">Previous</span>Feature System — Implementation Plan, part 03 (the PR mode)</a><a class="next" href="feature-system-test-plan-pr-mode.html"><span class="label">Next</span>Feature System — Test Plan: the PR mode</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

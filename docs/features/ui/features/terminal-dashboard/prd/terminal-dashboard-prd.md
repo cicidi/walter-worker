@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Terminal Dashboard — PRD
 
-This is a sub-feature of [ui](../../../prd/ui-prd.md). It was a part of the PRD of [web-dashboard](../../web-dashboard/prd/web-dashboard-prd.md) until 2026-12-26 (web-dashboard ARD-DS). It holds what the owner asked for on 2026-12-26: a version of the dashboard that runs in the terminal and comes as close as it can to the web page, in look and in function. Tracker ticket cicidi/agent-job-tracker#131.
+This is a sub-feature of [ui](../../../prd/ui-prd.md). It was a part of the PRD of [web-dashboard](../../web-dashboard/prd/web-dashboard-prd.md) until 2026-12-26 (web-dashboard ARD-DV). It holds what the owner asked for on 2026-12-26: a version of the dashboard that runs in the terminal and comes as close as it can to the web page, in look and in function. Tracker ticket cicidi/agent-job-tracker#131.
 
 **Identifiers go on from those of the web dashboard, which ended at** PRD-EA.
 
@@ -44,6 +44,9 @@ The owner works in tmux. The dashboard is a web page, so looking at it means lea
 | **PRD-EF** | The Live page follows the running sessions by itself. An answer being typed is never lost, and it goes only to the question it was typed for. |
 | **PRD-EG** | It can be used from 80 columns by 24 lines up, with keys alone. A table that does not fit leaves out its least important columns or can be moved sideways. |
 | **PRD-EH** | Recorded text cannot steer the terminal: a control character in a prompt or a reply does nothing. |
+| **PRD-EI** | While the user types, the likely rest of the text stands dim behind the cursor, as in Claude Code. The right arrow takes it. It is never sent unless it was taken. |
+| **PRD-EJ** | The specs are a tree: project, feature, kind of document, document. A Mermaid diagram in a document, such as a sequence diagram, is drawn, with nothing more to install. |
+| **PRD-EK** | The left arrow leads from a page to the list of pages, and the right arrow back into a page. |
 
 ## Out of Scope
 
@@ -54,7 +57,7 @@ The drawn picture of the knowledge graph is not provided; its points and links a
 - **Limits:** the Python the program itself needs, and a terminal that shows colors.
 - **Preferences:** closeness to the web page is the owner's (ARD-DQ).
 - **Time:** not apply.
-- **Resources:** one more Python package, Textual (QUES-CU).
+- **Resources:** two more Python packages: Textual, which draws the screen (ARD-DR), and termaid, which draws diagrams (ARD-DU).
 - **Tools:** Textual, which is built on Rich. The program uses Rich already.
 
 ## Change Log
@@ -62,4 +65,5 @@ The drawn picture of the knowledge graph is not provided; its points and links a
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with PRD-EB to PRD-EH, from tracker ticket 131 |
-| 0.2 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DS) |
+| 0.2 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV) |
+| 0.3 | 2026-12-26 | PRD-EI to PRD-EK: the rest of a typed text, the tree of specs and drawn diagrams, the arrow keys |

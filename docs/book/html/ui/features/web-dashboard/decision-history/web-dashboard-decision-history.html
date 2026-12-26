@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Decision History · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history.html" aria-current="page">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>decision-history</span> / <span>Web Dashboard — Decision History</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/decision-history/web-dashboard-decision-history">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Decision History</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--decision-history">Web Dashboard — Decision History</h2>
+<p>Decisions about the site as a whole. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.</p>
+<p>Decisions about one part of the dashboard are in parts of this document: <a href="web-dashboard-decision-history-02-live-sessions.html">live sessions</a>, <a href="web-dashboard-decision-history-03-live-cards.html">live cards</a>, <a href="web-dashboard-decision-history-04-live-answers.html">answers</a>, <a href="web-dashboard-decision-history-05-session-history.html">session history</a>, <a href="web-dashboard-decision-history-06-session-search.html">search</a> and <a href="web-dashboard-decision-history-07-usage-graphs.html">usage and graphs</a>. ARD-DQ to ARD-DU are in the history of <a href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html">terminal-dashboard</a>. Choices the AI made and the owner has not confirmed are not here; they are open questions in the <a href="../design/web-dashboard-design.html#open-questions">design</a>.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-DV">ARD-DV</a></td>
+<td>2026-12-26</td>
+<td>The feature analytics-dashboard becomes <code>web-dashboard</code>, a sub-feature of <code>ui</code>. Its three sub-features become parts of its documents, and the dashboard in the terminal becomes the sub-feature <code>terminal-dashboard</code>. Identifiers keep their letters.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-DO">ARD-DO</a></td>
+<td>2026-12-26</td>
+<td>The dashboard has three sub-features: live-sessions, session-history and usage-graphs. What belongs to the whole site stays here. Identifiers keep their letters.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-DL">ARD-DL</a></td>
+<td>2026-12-25</td>
+<td>The 35 older endpoints under <code>/api/</code> that have no caller are removed, with their handlers, their queries, and their tests. The other 14 stay where they are: the page calls 12 of them and tests call 2.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CY">ARD-CY</a></td>
+<td>2026-12-15</td>
+<td>Every spec page and file page has a bar at its top that leads to the home page, to every project&#x27;s specs, and to the dashboard. The list of projects is made anew each time it opens.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CR">ARD-CR</a></td>
+<td>2026-12-14</td>
+<td>Refreshing the memory snapshot and resetting the circuit breaker get no control on the page.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CL">ARD-CL</a></td>
+<td>2026-12-14</td>
+<td>The left column is drawn as a tree, as in a file manager: groups are folders, and their pages hang below them.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CI">ARD-CI</a></td>
+<td>2026-12-13</td>
+<td>The fixes of the review of 2026-12-13 are applied to the spec in one pass, larger than the limit for a single edit.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CH">ARD-CH</a></td>
+<td>2026-12-13</td>
+<td>Every function of every page has an automated test in a real browser. A change of the code or a decision changes the design, the implementation plan, and the test plan in the same delivery.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CG">ARD-CG</a></td>
+<td>2026-12-13</td>
+<td>The site keeps the colors of Benjamin Blue and takes the layout of CodeBurn: a grouped left column and panels. Running sessions and past sessions are two pages.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CF">ARD-CF</a></td>
+<td>2026-12-12</td>
+<td>The site has a home page with two entries, the specs and the dashboard, and every page leads back up.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-11-26</td>
+<td>The dashboard can ask for one password, and it refuses to listen beyond the loopback address without one. Recorded on 2026-12-13.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-E">ARD-E</a></td>
+<td>2026-11-24</td>
+<td>The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner&#x27;s 2026-11-24 instruction to decide the approach (&quot;你自己看着弄&quot;).</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-D">ARD-D</a></td>
+<td>2026-11-24</td>
+<td>Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-A">ARD-A</a></td>
+<td>2026-11-24</td>
+<td>The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-C">ARD-C</a></td>
+<td>2026-09-25</td>
+<td>Every write request must carry the header <code>X-Coworker-Dashboard: 1</code>; requests without it are refused with 403.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-F">ARD-F</a></td>
+<td>2026-09-25</td>
+<td>The server binds to <code>127.0.0.1</code> by default, offers a <code>--host</code> option to bind elsewhere, and prints a warning when bound to a host other than <code>127.0.0.1</code> or <code>::1</code>. Before this decision the server bound to every interface (<code>0.0.0.0</code>) while announcing itself as localhost. This restates <a class="id-ref" href="#ARD-B">ARD-B</a> with the correct date and commit.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-B">ARD-B</a></del></td>
+<td><del>2026-07-26</del></td>
+<td><del>The server binds to <code>127.0.0.1</code> by default and warns when told to bind elsewhere.</del> Superseded by <a href="#ard-f">ARD-F</a>.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DV"><a id="ard-dv"></a><a class="id-ref" href="#ARD-DV">ARD-DV</a></h4>
+<p>The owner asked on 2026-12-26 for one feature of what the user sees, with the web dashboard and the terminal dashboard as two of its three sub-features (<a href="../../../decision-history/ui-decision-history.html">ui ARD-A</a>). With two levels, the former sub-features have no level left, so they became parts, and the owner agreed.</p>
+<p>Rejected: a third level; changing the name <code>analytics-dashboard</code> in the comments of the code, which would touch some 30 files that other sessions work on and change nothing else.</p>
+<h4 id="ARD-DO"><a id="ard-do"></a><a class="id-ref" href="#ARD-DO">ARD-DO</a></h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-DV">ARD-DV</a> (2026-12-26): the three sub-features are parts of the documents now. What this decision says about identifiers and about where a clause stands still holds.</p>
+<p>The owner asked on 2026-12-26 for specifications in the order of a book, with at most three sub-features below a feature and no third level, and approved this split. The dashboard had 31 documents in one folder, and the documents on live sessions also held the site&#x27;s left column, the knowledge graph and the tests of every page.</p>
+<p>A clause, a requirement, a task, a test and a decision stand with the sub-feature whose page they are about. Code, tests and other specifications name the identifiers, so none is changed; the <a href="../design/web-dashboard-design.html#dsgn-dw">design</a> says where each one is. The part on the API cleanup held one decision and one task, and both are now in the entry documents.</p>
+<p>Rejected: one sub-feature for each former part, which makes six; new identifiers for each sub-feature, which would break the names used in the code. Evidence: the owner&#x27;s instructions of 2026-12-26; walter-worker <a href="../../../../walter-worker/decision-history/walter-worker-decision-history.html#ard-m">ARD-M</a>.</p>
+<h4 id="ARD-DL"><a id="ard-dl"></a><a class="id-ref" href="#ARD-DL">ARD-DL</a></h4>
+<p>The server had two families of endpoints. The page of today reads the 26 under <code>/api/v2/</code> and calls all of them. Of the 49 older ones directly under <code>/api/</code> it calls 12. Two more are called by tests only and stay (see below). The other 35 had no caller: not the page, not a command, not a hook, and not a skill. Only their own tests called them. They still had to be listed in the design, kept correct, and swept by the tests, so they cost work and gave nothing.</p>
+<p>The 35 removed endpoints, all <code>GET</code> unless marked:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Group</th>
+<th>Endpoints</th>
+</tr></thead><tbody>
+<tr>
+<td>Totals and lists</td>
+<td><code>/api/overview</code>, <code>/api/sessions</code> (the list only), <code>/api/activity</code>, <code>/api/daily-sessions</code>, <code>/api/projects</code>, <code>/api/features</code></td>
+</tr>
+<tr>
+<td>Tools</td>
+<td><code>/api/tools</code>, <code>/api/tool-detail</code>, <code>/api/tool-sessions</code></td>
+</tr>
+<tr>
+<td>Files</td>
+<td><code>/api/files</code>, <code>/api/top-files</code>, <code>/api/file-stats</code>, <code>/api/file-summary</code>, <code>/api/file-detail</code>, <code>/api/hotspots</code></td>
+</tr>
+<tr>
+<td>Skills</td>
+<td><code>/api/skills</code>, <code>/api/skill-detail</code>, <code>/api/skill-timeline</code>, <code>/api/skill-sessions</code>, <code>/api/skill-session-ids</code>, <code>/api/skill-mentions</code></td>
+</tr>
+<tr>
+<td>Knowledge</td>
+<td><code>/api/knowledge</code>, <code>/api/knowledge/{id}/sessions</code></td>
+</tr>
+<tr>
+<td>Cost and models</td>
+<td><code>/api/cost-analytics</code>, <code>/api/models</code>, <code>/api/model-usage</code>, <code>/api/efficiency</code></td>
+</tr>
+<tr>
+<td>Health and errors</td>
+<td><code>/api/errors</code>, <code>/api/session-errors</code>, <code>/api/data-quality</code>, <code>/api/memory-stats</code></td>
+</tr>
+<tr>
+<td>Evolution</td>
+<td><code>/api/evolution/experiences</code>, <code>/api/evolution/experiences/{id}</code></td>
+</tr>
+<tr>
+<td>Memory writes</td>
+<td><code>POST /api/memory/refresh-snapshot</code>, <code>POST /api/memory/reset-circuit</code></td>
+</tr>
+</tbody></table></div>
+<p>The module <code>queries_analytics.py</code> goes with them, because nothing else called it. Nine of its functions were copies that no endpoint reached even before this change.</p>
+<p>Two of the 14 that stay, <code>/api/sessions/{id}</code> and <code>/api/sessions/{id}/messages</code>, are called by tests only. The owner&#x27;s list kept them, so they stay.</p>
+<p>One consequence is recorded here. The memory snapshot can still be refreshed with <code>coworker memory refresh</code>. No command resets the circuit breaker: its endpoint was the only way in, and the breaker now clears only when its 24-hour window ends. <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-D">PRD-D</a> and the memory-platform design said otherwise and are changed to say this. The function <code>reset_circuit_breaker</code> stays in <a href="../../../../../../../src/coworker/memory/safety.py"><code>src/coworker/memory/safety.py</code></a> with its test, so a command can call it later; nothing calls it now.</p>
+<p>Rejected: keeping <code>POST /api/memory/reset-circuit</code> alone, or adding a command for it in this change. Nobody called the endpoint, and <a class="id-ref" href="#ARD-CR">ARD-CR</a> already relies on the 24-hour window.</p>
+<p>Rejected: moving the 14 older endpoints that stay under one prefix now. That is a rename of working endpoints with little gain, and the page and its tests would change for it.</p>
+<p>Evidence: the owner&#x27;s message of 2026-12-25 in session <code>dcaf382f</code>, which says that endpoints without use can be deleted. The counts were taken from the routes of <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> at <code>f4fde25</code> and from the calls in <code>src/coworker/dashboard/static/</code>: 49 older endpoints, 12 called by the page, 2 by tests only, 35 by nothing but their own tests; 26 under <code>/api/v2/</code>, all called.</p>
+<p>The older documents <code>walter-worker/spec/ai-coworker-spec.md</code> and the dashboard documents under <code>self-evolving-agent/</code> still listed some of these endpoints. They were design history and were deleted on 2026-12-25; their last version is at <code>07fe388</code>. <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-C">DSGN-C</a> of this feature&#x27;s design is the authority for the interface.</p>
+<h4 id="ARD-CY"><a id="ard-cy"></a><a class="id-ref" href="#ARD-CY">ARD-CY</a></h4>
+<p>The owner found no way from an SDD page back to the home page, and a spec home that showed one project only. On 8099 the way back was a small pill in the lower right corner of a checkout&#x27;s pages; the 35 file pages opened from the tiles had none; and the list at <code>/specs/</code> was written by hand on 2026-12-13, so its walter-worker card led nowhere.</p>
+<p>Rejected: a bigger pill in the same corner (the owner chose the top); changing the SDD builder in the-super-lab, which serves other sites too. Evidence: the owner&#x27;s answers of 2026-12-15 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#75.</p>
+<h4 id="ARD-CR"><a id="ard-cr"></a><a class="id-ref" href="#ARD-CR">ARD-CR</a></h4>
+<p>The owner did not know what the two were for until it was explained. The page has had neither since it was rebuilt, the snapshot can be refreshed from the command line, and the breaker counts anew after 24 hours (<code>memory/safety.py</code>).</p>
+<p>Rejected: two buttons on the Memory page. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; the entry design, <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-D">DSGN-D</a>.</p>
+<h4 id="ARD-CL"><a id="ard-cl"></a><a class="id-ref" href="#ARD-CL">ARD-CL</a></h4>
+<p>The name of a group was smaller and paler than its pages, and both began at the same place, so the owner could not see the levels. The owner asked for size, ground, and indent that show a tree. This adds to <a class="id-ref" href="#ARD-CG">ARD-CG</a>.</p>
+<p>Rejected: folding groups; eleven pages fit into the window, and folding would hide some. Evidence: the owner&#x27;s instruction of 2026-12-14 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>.</p>
+<h4 id="ARD-CI"><a id="ard-ci"></a><a class="id-ref" href="#ARD-CI">ARD-CI</a></h4>
+<p>The owner asked for the review of this spec and for its commit in one instruction. The review found 21 points in ten files.</p>
+<p>Rejected: edits of ten lines each, which would leave the files contradicting each other in between. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <code>raw/review/2026-12-13-spec-review-live-sessions-gaps.md</code>.</p>
+<h4 id="ARD-CH"><a id="ard-ch"></a><a class="id-ref" href="#ARD-CH">ARD-CH</a></h4>
+<p>The owner saw a figure that could not be right, &quot;165 mo&quot;, which was the count 16 standing without a gap beside &quot;5 mo ago&quot;. No test could have found it, because none opened a page. The owner asked that every function be tested, so that a change never again breaks the data a page shows, and that the test plan be part of what is delivered.</p>
+<p>Rejected: tests that search the source text of the page, which pass when the page is broken; checks by hand only. Evidence: the owner&#x27;s instruction of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CP">DSGN-CP</a>; <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-CT">TST-CT</a> to <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-sessions.html#TST-DL">TST-DL</a>.</p>
+<h4 id="ARD-CG"><a id="ard-cg"></a><a class="id-ref" href="#ARD-CG">ARD-CG</a></h4>
+<p>The owner liked CodeBurn&#x27;s screenshots, asked for its black ground, looked at the result the same day, and went back to the colors of the Benjamin theme. The groups of the left column and the split into two pages stayed.</p>
+<p>Rejected: CodeBurn&#x27;s black ground and grey panels, tried on 2026-12-13 and not merged. Evidence: the owner&#x27;s three instructions of 2026-12-13 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CN">DSGN-CN</a>; https://github.com/getagentseal/codeburn (screenshots read 2026-12-13).</p>
+<h4 id="ARD-CF"><a id="ard-cf"></a><a class="id-ref" href="#ARD-CF">ARD-CF</a></h4>
+<p>The owner does not remember the paths of the pages and wants to move between them by links.</p>
+<p>Rejected: nothing was weighed against it. Evidence: the owner&#x27;s instruction of 2026-12-12 in session <code>7e0f5b0a</code>; <a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CA">DSGN-CA</a>.</p>
+<h4 id="ARD-N"><a id="ard-n"></a><a class="id-ref" href="#ARD-N">ARD-N</a></h4>
+<p>The dashboard runs all the time and is opened from other machines of the owner&#x27;s network, and it shows full prompts. <a class="id-ref" href="#ARD-C">ARD-C</a> had left a login out because only the same machine could reach the page. The change was made without a record in this log; the review of 2026-12-13 found the spec still saying that there is no login.</p>
+<p>Rejected: UNKNOWN, since nothing was written down at the time. Evidence: walter-worker commit <code>7e545bf</code>; <code>BasicAuthMiddleware</code> in <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> and <code>analytics_dashboard</code> in <a href="../../../../../../../src/coworker/cli_analytics.py"><code>src/coworker/cli_analytics.py</code></a> at <code>ac18924</code>.</p>
+<h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
+<p>The 2026-11-24 review of this spec (<code>raw/review/2026-11-24-spec-review-analytics-dashboard-gaps.md</code>) found fifteen findings rated 3 or higher. Applying them under the 10-line/200-character edit limit would take many dozens of small edits across five documents. The owner told the AI to decide the approach (&quot;你自己看着弄&quot;). Rejected: splitting the pass into edits under the limit, which would leave the documents inconsistent between edits. Evidence: the owner&#x27;s instruction of 2026-11-24; the review report above.</p>
+<h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
+<p>The 2026-11-24 fact pass found five gaps between the requirements and the code (<a class="id-ref" href="../design/web-dashboard-design.html#QUES-A">QUES-A</a> to <a class="id-ref" href="../design/web-dashboard-design.html#QUES-E">QUES-E</a>). The spec standard&#x27;s conflict rule is to report and ask, never to pick a side silently. Rejected: lowering the requirements to match the code. Evidence: the design&#x27;s Open Questions, each citing the code at <code>a0f4ce0</code>.</p>
+<h4 id="ARD-A"><a id="ard-a"></a><a class="id-ref" href="#ARD-A">ARD-A</a></h4>
+<p>The drafts named Flask instead of FastAPI, called the dashboard read-only although it has five write endpoints, and described a trace waterfall, session replay, diff view, and heatmap that do not exist. Rejected: correcting them in many small edits. Evidence: the drafts in the shared checkout at <code>docs/features/walter-worker/features/analytics-dashboard/</code>; <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a> at <code>a0f4ce0</code>.</p>
+<h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
+<p>The write endpoints approve and reject skills, rewrite <code>~/CLAUDE.local.md</code>, and reset the circuit breaker. A plain cross-site form post needs no browser permission check, so any page the user visited could reach them on localhost. A custom header forces that check, which this server does not answer. Rejected: a login, which the loopback-only default does not otherwise need. Evidence: walter-worker commit <code>3834ee8</code>; the docstring of <code>require_dashboard_header</code> at <code>a0f4ce0</code>.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-N">ARD-N</a> added a login for the case beyond loopback. The header is still required.</p>
+<h4 id="ARD-F"><a id="ard-f"></a><a class="id-ref" href="#ARD-F">ARD-F</a></h4>
+<p><a class="id-ref" href="#ARD-B">ARD-B</a> gave the wrong date and commit. Commit <code>af4cb48</code> (2026-07-26) only moved a hard-coded <code>127.0.0.1</code> while splitting <code>cli.py</code> into modules; it added no option and no warning. Commit <code>b9f9e85</code> (2026-09-25), titled &quot;the dashboard listened on every interface and said it was localhost&quot;, added the <code>--host</code> option with the <code>127.0.0.1</code> default and the warning, after a period in which the server bound to <code>0.0.0.0</code>. The reason is unchanged from <a class="id-ref" href="#ARD-B">ARD-B</a>: the database holds full prompts and tool inputs, and binding to every interface exposes them to the local network. Rejected: binding to all interfaces by default for convenience on remote machines. Evidence: walter-worker commit <code>b9f9e85</code>; <code>git log -S&#x27;0.0.0.0&#x27; -- src/coworker/cli_analytics.py</code>; <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code>; the review at <code>raw/review/2026-11-24-spec-review-analytics-dashboard-gaps.md</code> (W1).</p>
+<h4 id="ARD-B"><a id="ard-b"></a><a class="id-ref" href="#ARD-B">ARD-B</a></h4>
+<p>Superseded by <a class="id-ref" href="#ARD-F">ARD-F</a>, which corrects the date and the commit. The database holds full prompts and tool inputs. Binding to every interface would expose them to the local network. Rejected: binding to all interfaces by default for convenience on remote machines. Evidence: walter-worker commit <code>af4cb48</code>; <a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_the_default_host_is_loopback</code>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-11-24</td>
+<td>Created with <a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-D">ARD-D</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-11-24</td>
+<td>Review fixes: added <a class="id-ref" href="#ARD-E">ARD-E</a> (edit-size authorization) and <a class="id-ref" href="#ARD-F">ARD-F</a>, which supersedes <a class="id-ref" href="#ARD-B">ARD-B</a> with the correct date and commit <code>b9f9e85</code></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-12</td>
+<td>Added <a class="id-ref" href="web-dashboard-decision-history-02-live-sessions.html#ARD-G">ARD-G</a> to <a class="id-ref" href="web-dashboard-decision-history-05-session-history.html#ARD-M">ARD-M</a> for the Sessions page additions</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-13</td>
+<td>Added <a class="id-ref" href="#ARD-N">ARD-N</a>, a decision of 2026-11-26 that had no record</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="web-dashboard-decision-history-05-session-history.html#ARD-M">ARD-M</a> points to <a class="id-ref" href="web-dashboard-decision-history-05-session-history.html#ARD-CP">ARD-CP</a></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-15</td>
+<td>Part 04 on live cards is linked</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#ARD-CY">ARD-CY</a> to <a class="id-ref" href="web-dashboard-decision-history-03-live-cards.html#ARD-DA">ARD-DA</a> join part 04: the way back on spec pages, the tmux label, the side panel</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-16</td>
+<td>Part 05 on live answers is linked</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-decision-history-05-session-history.html#ARD-I">ARD-I</a>: OpenCode sessions have a command too</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-25</td>
+<td>Part 06 on session search is linked</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-25</td>
+<td>Part 07 on the API cleanup is linked</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a> is in part 05</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="web-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a> is in part 06</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-DO">ARD-DO</a>: three sub-features. Their decisions moved there; <a class="id-ref" href="#ARD-CF">ARD-CF</a>, <a class="id-ref" href="#ARD-CG">ARD-CG</a>, <a class="id-ref" href="#ARD-CH">ARD-CH</a>, <a class="id-ref" href="#ARD-CI">ARD-CI</a>, <a class="id-ref" href="#ARD-CL">ARD-CL</a>, <a class="id-ref" href="#ARD-CR">ARD-CR</a> and <a class="id-ref" href="#ARD-CY">ARD-CY</a> came from the parts on live sessions and live cards, and <a class="id-ref" href="#ARD-DL">ARD-DL</a> from the part on the API cleanup, which is gone</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>Part 02 on the terminal is linked</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="#ARD-DV">ARD-DV</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-decision-history-07-usage-graphs.html"><span class="label">Previous</span>Web Dashboard — Decision History, part 07 (usage and graphs)</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

@@ -27,6 +27,8 @@ A resumed session holds a copy of the session it goes on from. A use of a skill 
 
 **The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
+This clause covers PRD-FG, PRD-FH, PRD-FI.
+
 ## DSGN-CT — What the Memory page judges
 
 A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):
@@ -37,6 +39,8 @@ A verdict on the Memory page, which the Overview repeats when it is bad, must sa
 - **The total of sessions.** One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (DSGN-CS), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.
 
 This implements PRD-B.
+
+This clause covers PRD-FO, PRD-FP.
 
 ## DSGN-CU — What the Evolution page counts
 
@@ -53,6 +57,8 @@ A skill an agent wrote lies in `~/.coworker/skills`, which no Claude Code sessio
 
 The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements PRD-B.
 
+This clause covers PRD-FJ, PRD-FK.
+
 ## DSGN-CV — The knowledge graph
 
 `graph.html` draws `GET /api/graph` on a canvas, without a library. The Evolution page opens it in a frame.
@@ -66,6 +72,8 @@ The bars of every page take the color of their tone again: green, red, and yello
 | Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
 
 Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements PRD-CW.
+
+This clause covers PRD-FL.
 
 ## DSGN-CW — Whether asking memory helps
 
@@ -93,4 +101,5 @@ Whether the points of the graph answer the question is left to the reader: the s
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with DSGN-CO and DSGN-CT to DSGN-CW, moved from the part on live sessions of the analytics-dashboard design (ARD-DO) |
-| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.3 | 2026-12-26 | The clauses name the new requirements PRD-FG to PRD-FP |

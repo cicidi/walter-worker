@@ -60,8 +60,21 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-R** | The user can switch the edit gate off for the whole machine, for one catalog project, or for named folders. |
 | **PRD-S** | The user can list skills that are on in every session. Each new session is told to load them. |
 | **PRD-T** | The user can write rules that say which skills must have run in a session before another skill may run. A call of a skill by the model that breaks a rule is refused and told why. A skill the user types is never refused. |
+| **PRD-AK** | The edit gate and the note at session start act only in projects of the catalog; one setting makes both act in every git checkout. The user's list of skills is named everywhere. |
+| **PRD-AL** | The handoff of a session that was killed after it changed files is written when the next session starts. A session that is only idle has not ended. |
+| **PRD-AM** | When a feature has no main issue on the tracker, the first automatic handoff opens one. |
+| **PRD-AN** | When the handoff or the facts of the feature could not be loaded, the new session is told so, with the command that reads them. |
+| **PRD-AO** | When the model twice gives no usable handoff, one is written from the git history alone. |
+| **PRD-AP** | When the tracker is a local folder, a new session is told how many tickets of its feature are not done. |
+| **PRD-AQ** | `edit` also records the people involved, what the feature depends on, and its main issue on the tracker. |
+| **PRD-AR** | A new session is told the repository's other checkouts, or only those of its feature when there are many. State notes with nothing in them are left out. |
+| **PRD-AS** | A worktree with no feature takes, at its first edit, the feature this session last used in the repository, and a copy of the original's `CLAUDE.local.md` if it has none. |
+| **PRD-AT** | `activate` can create a feature that does not exist yet, when the user asks for that with an option. |
+| **PRD-AU** | A decision is kept in four parts: the date, the decision, the reason, and who decided. |
+| **PRD-AV** | The worktree of a feature is made in the folder `<project>-worktrees`, beside the original checkout when that is there too. |
+| **PRD-AW** | The user can switch the behaviors that have a flag, and each skill in `~/.claude/skills`, on or off, also on the dashboard. Claude is refused a skill that is off. |
 
-PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md).
+PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md). PRD-AC to PRD-AJ, the question before a pull request, are in the part [the PR mode](feature-system-prd-pr-mode.md).
 
 ## Out of Scope
 
@@ -87,3 +100,5 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.10 | 2026-12-25 | PRD-R to PRD-T, the switches of the edit gate and the skill settings, moved here from install-and-uninstall (PRD-W to PRD-Y) |
 | 0.11 | 2026-12-25 | PRD-O: the word is `FEATURE` again (ARD-K) |
 | 0.12 | 2026-12-25 | PRD-U to PRD-AB: the standing rules, in a part of their own (ARD-L to ARD-P) |
+| 0.13 | 2026-12-26 | PRD-AC to PRD-AJ: the PR mode, in a part of its own (ARD-Q to ARD-U) |
+| 0.14 | 2026-12-26 | PRD-AK to PRD-AW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

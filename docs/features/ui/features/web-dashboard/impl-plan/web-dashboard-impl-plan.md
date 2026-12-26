@@ -215,4 +215,4 @@ The 35 older endpoints under `/api/` that have no caller are removed from `src/c
 | 0.20 | 2026-12-25 | IMPL-DZ is in part 06 |
 | 0.21 | 2026-12-26 | Three sub-features (ARD-DO): their tasks moved there; IMPL-CA, IMPL-CL, IMPL-CN, IMPL-CO, IMPL-CR, IMPL-CT, IMPL-CU and IMPL-DI came from the parts on live sessions and live cards, and IMPL-DV from the part on the API cleanup, which is gone |
 | 0.22 | 2026-12-26 | Part 02 on the terminal is linked |
-| 0.23 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DS) |
+| 0.23 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |

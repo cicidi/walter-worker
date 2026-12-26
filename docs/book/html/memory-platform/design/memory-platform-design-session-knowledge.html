@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd-session-knowledge.html">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-design-session-knowledge.html" aria-current="page">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd-session-knowledge.html">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-design-session-knowledge.html" aria-current="page">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -52,7 +52,7 @@
 <td>The outcome summary</td>
 <td>The end of a session, or the button on the session&#x27;s page</td>
 <td>The outcome columns of the table <code>session_summaries</code></td>
-<td><a href="../../analytics-dashboard/features/session-history/design/session-history-design-page.html">analytics-dashboard DSGN-G</a> and <a href="../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.html">DSGN-CY</a></td>
+<td><a href="../../ui/features/web-dashboard/design/web-dashboard-design-session-page.html">analytics-dashboard DSGN-G</a> and <a href="../../ui/features/web-dashboard/design/web-dashboard-design-live-board.html">DSGN-CY</a></td>
 </tr>
 <tr>
 <td>The knowledge commands</td>
@@ -117,6 +117,7 @@
 </ol>
 <p>A candidate that is not a duplicate is stored in the table <code>knowledge</code>. The printed number of cards counts the candidates, including the duplicates that were skipped (<a class="id-ref" href="memory-platform-design.html#QUES-AB">QUES-AB</a>). Nothing compares sessions with each other (<a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a>), and nothing writes the table <code>knowledge_sessions</code>, which should link a card to its sessions (<a class="id-ref" href="memory-platform-design.html#QUES-V">QUES-V</a>).</p>
 <p><strong>Who reads it.</strong> <code>coworker status</code> counts a feature&#x27;s rows in <code>session_summaries</code>, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through <code>knowledge_sessions</code>, so it finds none of those stored here. The dashboard&#x27;s Memory page counts the notes apart from the outcome summaries. <a href="../../../../../scripts/bridge_to_obsidian.py"><code>scripts/bridge_to_obsidian.py</code></a> exports both tables.</p>
+<p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a>.</p>
 <h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — What is sent to the model</h4>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-Q">PRD-Q</a>, except for <a class="id-ref" href="memory-platform-design.html#QUES-X">QUES-X</a>. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the <a href="memory-platform-design.html#dsgn-h--privacy-and-keys">privacy table</a> and <a href="memory-platform-design.html#dsgn-j--the-model-switch-and-the-redaction">DSGN-J</a> say how.</p>
 <p><strong>The summary request</strong> is one message per session, built in this order:</p>
@@ -191,6 +192,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created from the backfilled session-knowledge design (<a class="id-ref" href="memory-platform-design.html#DSGN-A">DSGN-A</a> to <a class="id-ref" href="memory-platform-design.html#DSGN-E">DSGN-E</a> there), checked against the code at <code>07fe388</code>. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a></td>
 </tr>
 </tbody></table></div>
       </div>

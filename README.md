@@ -149,6 +149,7 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 /project          # Add, list, sync projects — auto-injects into CLAUDE.md
 /feature       # Create, activate, manage cross-project features
 /status           # Show what's configured and active
+/pr-mode          # Whether Claude stops for your yes before it opens or merges a pull request
 ```
 
 **Memory & knowledge:**
@@ -165,7 +166,8 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 **In a terminal:**
 ```
 ww search <words>   # Find an earlier session by words said in it; prints the command that resumes it
-ww dashboard        # The dashboard in the terminal: the pages and actions of the web one, no server needed
+ww dashboard        # The dashboard in the terminal: the pages and actions of the web one, no server needed.
+                    # ← leads to the list of pages; ? lists the keys
 ```
 
 `ww` is a short name of the `coworker` program: both names run the same commands. `ww search --help` lists the options.
@@ -174,8 +176,14 @@ To keep the dashboard running, run `coworker service install` once. It starts th
 login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
 runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
 
-`coworker statusline on` shows a status line under the prompt of Claude Code: project, feature,
-model, context, cost, branch. One of your own is kept unless you add `--replace`; `off` takes it away.
+**The status line is not switched on by the installation.** It is the text under the prompt of Claude
+Code: project path, feature, model, context, cost, branch, and the installed version of walter-worker.
+
+```
+coworker statusline on             # Show it. A status line of your own is kept, and the command says so
+coworker statusline on --replace   # Show it in place of your own; settings.json is backed up first
+coworker statusline off            # Take it away again
+```
 
 `coworker skill import <folder>` copies the skills of a folder on this machine into Claude Code,
 called as `/coworker:<skill>`. Without a folder it looks for a `skill-factory` checkout.
@@ -201,7 +209,7 @@ walter-worker writes into managed comment blocks — your own content is never t
 
 ## Skill Management
 
-**Operational skills** — `/dashboard` `/feature` `/project` `/memory` `/knowledge` `/status` — live here.
+**Operational skills** — `/dashboard` `/feature` `/project` `/memory` `/knowledge` `/status` `/pr-mode` — live here.
 
 **Development skills** — `/auto-tdd` `/bug` `/wayfinder` `/to-spec` `/implement` … — live in **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 

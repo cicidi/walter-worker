@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html" aria-current="page">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-prd-dev-tooling.html" aria-current="page">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -71,7 +71,7 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
-<td>Every pull request and every push to <code>master</code> runs these checks on clean machines: the Python tests and the shell tests on Linux and macOS, the dashboard&#x27;s pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts.</td>
+<td>Every pull request and every push to <code>master</code> runs these checks on clean Linux machines: the Python tests and the shell tests, the dashboard&#x27;s pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. The tests are run on the system the work is done on: on Linux for work done on Linux, on the Mac for work done on a Mac. Nothing waits for the other system.</td>
 </tr>
 <tr>
 <td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
@@ -97,6 +97,10 @@
 <td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
 <td>A script that sends data to another machine is documented with what it sends and where. A script that deletes or overwrites the user&#x27;s data does so only when the user asked for exactly that.</td>
 </tr>
+<tr>
+<td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
+<td>The public repository holds no path of a personal folder and no other personal data of the user.</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#PRD-L">PRD-L</a> is the rule at the top of <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <a class="id-ref" href="#PRD-M">PRD-M</a> is from the repository&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and the comment on the lint job, and <a class="id-ref" href="#PRD-P">PRD-P</a> applies <a class="id-ref" href="walter-worker-prd.html#PRD-H">PRD-H</a> and the backup rule in <a class="id-ref" href="../design/walter-worker-design.html#DSGN-B">DSGN-B</a> of the parent to scripts.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -118,6 +122,16 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#PRD-J">PRD-J</a> to <a class="id-ref" href="#PRD-P">PRD-P</a>, checked against the repository at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-J">PRD-J</a>: tests run on the system the work is done on (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-W">PRD-W</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

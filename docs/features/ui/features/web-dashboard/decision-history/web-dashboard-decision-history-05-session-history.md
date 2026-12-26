@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 Decisions about the page of past sessions: the summary of a session, the methods it offers, and the command that resumes it. Decisions about the search are in [part 02](web-dashboard-decision-history-06-session-search.md). The behavior is in the [design](../design/web-dashboard-design-session-history.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 ## Decision Log
 
@@ -71,4 +71,4 @@ Rejected: keeping earlier summaries as versions; the owner chose to overwrite. E
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with ARD-H, ARD-I, ARD-K, ARD-L, ARD-M and ARD-CP, moved from the analytics-dashboard decision history (ARD-DO) |
-| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

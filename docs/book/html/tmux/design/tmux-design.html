@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmux — Design · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/tmux-prd.html"><span class="tree-ord">1</span>tmux — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/tmux-decision-history.html"><span class="tree-ord">2</span>tmux — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="tmux-design.html" aria-current="page"><span class="tree-ord">3</span>tmux — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/tmux-impl-plan.html"><span class="tree-ord">4</span>tmux — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/tmux-test-plan.html"><span class="tree-ord">5</span>tmux — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>tmux</span> / <span>design</span> / <span>tmux — Design</span></nav>
+    <article class="doc" data-doc="tmux/design/tmux-design">
+      <header class="doc-head">
+        <p class="eyebrow">tmux</p>
+        <h1>tmux — Design</h1>
+        <p class="source">Canonical: docs/features/tmux/design/tmux-design.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="tmux--design">tmux — Design</h2>
+<p>How walter-worker meets the <a href="../prd/tmux-prd.html">PRD</a>. Decisions are in the <a href="../decision-history/tmux-decision-history.html">decision history</a>. How tmux, its plugins and this configuration get onto a machine is <a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html">install-and-uninstall DSGN-S to DSGN-U</a>.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>The owner&#x27;s tmux was put together by hand: a <code>~/.tmux.conf</code> of 42 lines, two plugins cloned into <code>~/.tmux/plugins/</code>, and three scripts in <code>~/.tmux/scripts/</code>. None of it was under version control. walter-worker relies on it, and on another machine it is missing.</p>
+<p>Two faults of the plugins had been repaired there and must not come back. tmux-continuum restores nothing when more than one tmux program runs at the start, as when a terminal opens all its tabs after a restart, and then saves the nearly empty server over the last good save. And it does not begin to save when another tmux server runs, such as one that a team of Claude Code sessions started (<code>continuum.tmux</code> at <code>0698e8f</code>, <code>another_tmux_server_running</code>; seen on a trial server on 2026-12-26).</p>
+<p>One thing never worked: a pane that ran Claude Code comes back as an empty shell. tmux-resurrect starts again only programs of a short list, and Claude Code is not one (<code>scripts/variables.sh</code> at <code>cff343c</code>).</p>
+<h3 id="solution">Solution</h3>
+<p>walter-worker ships the configuration as a file of its own and has the user&#x27;s <code>~/.tmux.conf</code> read it. The two plugins do the saving and the restoring; a small script of walter-worker decides when to restore. Beside each save, <code>coworker</code> notes the Claude Code session of each pane, and after a restore types the command that resumes it.</p>
+<h3 id="user-stories">User Stories</h3>
+<p>In the <a href="../prd/tmux-prd.html#user-stories">PRD</a>.</p>
+<h3 id="implementation-decisions">Implementation Decisions</h3>
+<p><a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-F">ARD-F</a> in the <a href="../decision-history/tmux-decision-history.html">decision history</a>.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-a"></a>
+<h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The files</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Path</th>
+<th>Holds</th>
+<th>Written by</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="../../../../../src/coworker/tmux/tmux.conf"><code>src/coworker/tmux/tmux.conf</code></a>, <code>restore_on_start.sh</code></td>
+<td>the shipped configuration and the restore script</td>
+<td>the package</td>
+</tr>
+<tr>
+<td><code>~/.coworker/tmux/tmux.conf</code>, <code>~/.coworker/tmux/restore_on_start.sh</code></td>
+<td>their copies on this machine</td>
+<td><code>coworker setup</code>, and again after an update</td>
+</tr>
+<tr>
+<td><code>~/.coworker/tmux/plugins/</code></td>
+<td>the two plugins</td>
+<td><code>coworker setup</code></td>
+</tr>
+<tr>
+<td><code>~/.coworker/tmux/claude/</code></td>
+<td>one file for each save, with the Claude Code sessions of its panes</td>
+<td><code>coworker tmux note</code></td>
+</tr>
+<tr>
+<td>the first block of <code>~/.tmux.conf</code></td>
+<td>one line that reads the shipped configuration</td>
+<td><code>coworker setup</code></td>
+</tr>
+<tr>
+<td><code>~/.tmux/resurrect/</code>, or <code>~/.local/share/tmux/resurrect/</code> when the first is missing</td>
+<td>the saves</td>
+<td>tmux-resurrect, by its own rule</td>
+</tr>
+</tbody></table></div>
+<p>The folder of the saves holds the command line of every pane, which can contain a prompt or a password given as an argument. Setup therefore sets it, and <code>~/.coworker/tmux/claude/</code>, to mode 0700. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-I">PRD-I</a>.</p>
+<p>The block is the first thing in the user&#x27;s file:</p>
+<pre><code># &gt;&gt;&gt; walter-worker tmux &gt;&gt;&gt;
+source-file -q ~/.coworker/tmux/tmux.conf
+# &lt;&lt;&lt; walter-worker tmux &lt;&lt;&lt;</code></pre>
+<p>It comes first so that whatever the user writes below it is read later and wins, and because the restore must begin before the first save. An option that a plugin reads only when it is loaded, such as <code>@resurrect-save</code>, must stand above the block; setup says so when it finds one below. <code>-q</code> keeps tmux quiet when the file is gone. Where the user has no <code>~/.tmux.conf</code> but has <code>~/.config/tmux/tmux.conf</code>, the block goes there. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-G">PRD-G</a>.</p>
+<a id="dsgn-b"></a>
+<h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — The settings</h4>
+<p>The shipped file sets what the owner&#x27;s file set (<a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a>): the terminal <code>tmux-256color</code> with 24-bit color, <code>allow-passthrough</code>, <code>COLORTERM</code> for new sessions, mouse and clipboard on. <code>tmux-256color</code> is used only where <code>infocmp</code> knows it, otherwise <code>screen-256color</code>. Entries of the lists <code>terminal-overrides</code> and <code>update-environment</code> are added only when they are missing, so that reading the file again adds nothing. The folder of <code>tmux</code> itself is added to the server&#x27;s <code>PATH</code>, because a server that a Mac&#x27;s terminal program starts may lack Homebrew&#x27;s.</p>
+<p>An option that an older tmux does not know is set with <code>set -q</code>, which says nothing. The prefix key followed by Ctrl-c opens <code>claude-tmux</code> in a pop-up; when the program is missing, the pop-up says how to install it (<a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a>).</p>
+<p>The status bar (<a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a>) has the ground <code>#102D46</code>. On the left stands the name of the session in yellow. On the right stands the folder of the current pane. The folder is written by tmux&#x27;s own format, with the home folder replaced by <code>~</code>, so no script runs for it. Only <code>$HOME</code> itself or <code>$HOME/</code> is replaced: <code>/home/x2</code> is not <code>~2</code>. The current window stands on yellow. The colors are the palette of <a href="../../ui/prd/ui-prd.html#functional-requirements">ui PRD-C</a>.</p>
+<a id="dsgn-c"></a>
+<h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Names</h4>
+<p><code>coworker tmux open [FOLDER]</code> makes or enters the tmux session of a checkout. Its name is the name of the checkout&#x27;s folder, and a folder inside a checkout counts as the checkout. tmux does not allow a dot or a colon in a name and puts <code>_</code> in their place; the command does the same, so that it finds the session again. Inside tmux it switches to the session, outside it attaches. When a session of that name stands in another folder, the command says so and takes a name with <code>--name</code>. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-B">PRD-B</a>.</p>
+<p>Every command that names a session names it exactly, as <code>=name:</code>, or uses the id of a pane. Without <code>=</code>, tmux takes <code>walter-worker</code> for <code>walter-worker-ui</code> when only the second exists.</p>
+<p>The start command of a team (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm DSGN-H</a>) uses the same rule for the name.</p>
+<a id="dsgn-d"></a>
+<h4 id="DSGN-D"><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Saving</h4>
+<p>tmux-continuum saves when tmux draws the status bar and a minute has passed (<code>@continuum-save-interval 1</code>). It normally puts its call into <code>status-right</code> by itself, but not when another tmux server runs. The shipped <code>status-right</code> therefore names the call itself (<a class="id-ref" href="../prd/tmux-prd.html#PRD-D">PRD-D</a>), with an absolute path, so that continuum recognizes it and adds no second one. The call stands under the condition <code>#{==:#{b:socket_path},default}</code>: continuum&#x27;s own guard is passed by here, and a server of another name must not write over the saves (<a class="id-ref" href="../prd/tmux-prd.html#PRD-E">PRD-E</a>). A user who sets <code>status-right</code> below the block takes the call away; <code>coworker check</code> then reports that nothing is saved (<a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-u">install-and-uninstall DSGN-U</a>).</p>
+<p>tmux-resurrect keeps saves for 30 days and at least five (its own default).</p>
+<a id="dsgn-e"></a>
+<h4 id="DSGN-E"><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Restoring once</h4>
+<p>continuum&#x27;s own restore is off. The first line of the shipped file runs <code>restore_on_start.sh</code>, the owner&#x27;s script, with these rules (<a class="id-ref" href="../prd/tmux-prd.html#PRD-E">PRD-E</a>):</p>
+<ol>
+<li>It does nothing in a tmux server other than the one named <code>default</code>.</li>
+<li>It does nothing when the server is more than ten seconds old, or when it has run before in this server. The mark is the option <code>@restored-on-start</code>.</li>
+<li>It sets the mark, remembers which save is the last one, and holds the automatic save for one interval, so that no save of the empty server can take its place.</li>
+<li>Two seconds later, when the whole file is read and the plugins are loaded, it goes on in the background. When <code>@resurrect-dir</code> now names another folder than before, it looks for the last save there.</li>
+<li>tmux-resurrect looks a session up by the beginning of its name (<code>restore.sh:90</code> at <code>cff343c</code>), so it would not restore <code>walter-worker</code> when <code>walter-worker-ui</code> is already open. The script therefore makes such a session itself: one whose exact name is missing and for which tmux finds another open session. It gets one placeholder window, with a number the save does not use for it, so that tmux-resurrect makes all windows of the save and starts their programs. Other sessions are left to tmux-resurrect, because it does not start the program of a pane that is already there, and keeps an empty session <code>0</code> when it finds more than that one. When more than one pane is open at that moment, the names in the save count as open sessions too, because a terminal that opens its tabs can open one of them a moment later, and tmux-resurrect would then make windows of <code>walter-worker</code> inside <code>walter-worker-ui</code>. With a single pane open they do not count, so that the empty session <code>0</code> is replaced; two names of the same save are no danger there, because tmux lists sessions by name, so the shorter one is saved and restored first.</li>
+<li>It lets tmux-resurrect restore that save, selects the window that was active, and closes the placeholder, but never the only window of a session.</li>
+<li>When a session of the save is still missing by its exact name, because a terminal opened another one meanwhile, it does steps 5 and 6 once more.</li>
+</ol>
+<p>It uses no <code>readlink -f</code>, which older Macs lack.</p>
+<a id="dsgn-f"></a>
+<h4 id="DSGN-F"><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Claude Code sessions come back</h4>
+<p>After each save tmux-resurrect runs <code>coworker tmux note</code>. The hook names <code>~/.coworker/bin/coworker</code> and does nothing when it is missing. The command asks for the running Claude Code sessions and the id of each one&#x27;s pane, by the functions of the Live page (<a href="../../../../../src/coworker/dashboard/live.py"><code>src/coworker/dashboard/live.py</code></a>), asks tmux for the session, window and pane number of that id, and writes them to <code>~/.coworker/tmux/claude/&lt;name of the save&gt;.json</code>: the tmux session, window and pane, the session&#x27;s id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.</p>
+<p>Two rules keep a note from being lost. An entry of the note before stays as long as its pane exists, whatever program runs there. It goes when its session runs again, when another Claude Code session runs in that pane, or when the pane is gone. Otherwise the first save after a restore would drop every session the user has not started yet. And when Claude Code cannot be asked, the entries of the note before are kept and written under the name of the new save, because <code>resume</code> reads the note of the last save.</p>
+<p>When a save changes nothing, tmux-resurrect deletes it and the last save stays the last; the note is then written for that one, so a conversation begun since is in it.</p>
+<p>After a restore tmux-resurrect runs <code>coworker tmux resume</code>, which goes on in the background. For each noted session it looks at the pane at that place. It types <code>claude --resume &lt;id&gt;</code> into it, without Enter, when all of this holds: the pane exists, a shell runs in it, nothing was typed for this session there before, the session does not run anywhere, Claude Code can be asked for that, and the id has the form of a session id. When the pane stands in another folder, which happens when the terminal opened the session before the restore, it types <code>cd &lt;the noted folder&gt; &amp;&amp; claude --resume &lt;id&gt;</code>, with the folder quoted for the shell.</p>
+<p>A shell that is still starting shows another program, so each pane is looked at again for up to 30 seconds. A pane that is given up goes to the log and stays noted. What was typed is marked in the pane option <code>@coworker-resume</code>, so a second restore does not type into the same line. The user starts it with Enter or deletes the line. This meets <a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a>. The command can also be run by hand; <code>--list</code> prints what it would type.</p>
+<p>Teammates of a team are not noted: a restarted lead cannot take them back (walter-worker-swarm design, DSGN-K). They are told apart by their process, which Claude Code starts with the name of its parent session.</p>
+<a id="dsgn-g"></a>
+<h4 id="DSGN-G"><a class="id-ref" href="#DSGN-G">DSGN-G</a> — The names of the commands</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Command</th>
+<th>Does</th>
+</tr></thead><tbody>
+<tr>
+<td><code>coworker tmux open [FOLDER] [--name N]</code></td>
+<td>makes or enters the session of a checkout</td>
+</tr>
+<tr>
+<td><code>coworker tmux note</code></td>
+<td>writes the note beside the last save; called after each save</td>
+</tr>
+<tr>
+<td><code>coworker tmux resume [--list]</code></td>
+<td>types the resume commands; called after a restore</td>
+</tr>
+</tbody></table></div>
+<p><code>ww</code> is a short name of <code>coworker</code>, so <code>ww tmux open</code> is the same. <code>note</code> and <code>resume</code> never fail towards tmux: an error goes to <code>~/.coworker/logs/tmux.log</code>.</p>
+<h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Sub-problem</th>
+<th>Owner</th>
+<th>Evidence</th>
+</tr></thead><tbody>
+<tr>
+<td>Whether tmux belongs to walter-worker</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-A">ARD-A</a></td>
+</tr>
+<tr>
+<td>What the configuration holds</td>
+<td>人决定</td>
+<td>the owner&#x27;s files, <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-B">ARD-B</a></td>
+</tr>
+<tr>
+<td>Where the user&#x27;s file is changed, and who wins</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-C">ARD-C</a></td>
+</tr>
+<tr>
+<td>Whether a resumed session starts by itself</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-E">ARD-E</a>, <a class="id-ref" href="#QUES-A">QUES-A</a></td>
+</tr>
+<tr>
+<td>Whether a shipped <code>claude-tmux</code> is allowed</td>
+<td>AI 查</td>
+<td>its license is AGPL-3.0-only (crates.io, 2026-12-26), <a class="id-ref" href="../decision-history/tmux-decision-history.html#ARD-F">ARD-F</a></td>
+</tr>
+<tr>
+<td>Whether the scripts work on a Mac</td>
+<td>AI 查</td>
+<td>UNKNOWN until <a class="id-ref" href="../test-plan/tmux-test-plan.html#TST-I">TST-I</a> runs there</td>
+</tr>
+</tbody></table></div>
+<h3 id="testing-decisions">Testing Decisions</h3>
+<p>Everything runs against a tmux server of the test&#x27;s own: <code>TMUX_TMPDIR</code> and <code>HOME</code> are folders of the test, <code>TMUX</code> is not set, and the server there is named <code>default</code>, because restoring and noting work only for that name. <code>tmux -L</code> is only for the cases with a server of another name. This way no test touches the sessions of the person who runs it. Tests that need tmux skip where it is missing; CI installs it. A restart of the machine is tried by hand.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>As in the <a href="../prd/tmux-prd.html#out-of-scope">PRD</a>.</p>
+<h3 id="further-notes">Further Notes</h3>
+<p>The two scripts <code>status_info.sh</code> and <code>git_branch.sh</code> in the owner&#x27;s <code>~/.tmux/scripts/</code> are not taken over: tmux writes the folder itself, and nothing calls the second.</p>
+<p>walter-worker-swarm prints two lines for tmux, the key of its window and the count of waiting sessions, for the user to add. When its pull request 171 is merged, the shipped configuration can hold them (<a class="id-ref" href="#QUES-B">QUES-B</a>).</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<ul>
+<li>The block at the end of the user&#x27;s file. Rejected: walter-worker&#x27;s settings would then win over the user&#x27;s.</li>
+<li>Writing the whole <code>~/.tmux.conf</code>. Rejected: it is the user&#x27;s file.</li>
+<li><code>@resurrect-processes</code> with <code>claude</code>. Rejected: it starts the command line of the time of the save, which is mostly <code>claude</code> alone, so a new and empty session would open.</li>
+<li>tpm, the plugin manager of tmux. Rejected: it follows the newest version of each plugin, and it is one more thing to install.</li>
+</ul>
+<h3 id="drawbacks">Drawbacks</h3>
+<p>Two rare cases remain after a restore. When exactly one pane is open at the check and a terminal opens a session with a longer name right after it, some windows can stand in that session as well. And a session that the user closes within the seconds of the restore comes back once.</p>
+<p>The notes tie walter-worker to the way tmux-resurrect names its saves. The version of the plugin is therefore fixed.</p>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A resume command is typed into a pane where something runs</td>
+<td>It is typed only where a shell runs, and without Enter</td>
+</tr>
+<tr>
+<td>Two servers write the same saves</td>
+<td>The save, the script and the note work only for the server named <code>default</code></td>
+</tr>
+<tr>
+<td>A save holds private text</td>
+<td>Its folder can be read by the user only; the user is told (<a class="id-ref" href="../prd/tmux-prd.html#PRD-I">PRD-I</a>)</td>
+</tr>
+<tr>
+<td>The user already loads the plugins</td>
+<td>Setup shows these lines and offers to take them out (<a href="../../install-and-uninstall/design/install-and-uninstall-design-setup.html#dsgn-t">install-and-uninstall DSGN-T</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Question</th>
+<th>Answer so far</th>
+<th>Owner</th>
+<th>Blocking</th>
+</tr></thead><tbody>
+<tr>
+<td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td>After a restart, should the Claude sessions start by themselves, instead of waiting for Enter?</td>
+<td>Built so by the AI&#x27;s choice: they wait. Fourteen sessions that start together use memory and may each ask something.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td>Should the shipped configuration hold the key and the count of the waiting sessions (walter-worker-swarm PRD-V to PRD-X)?</td>
+<td>Yes, by the AI&#x27;s choice, once pull request 171 is merged.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
+<td>Should a tab of the terminal wait until the restore is done, instead of the script repairing what a tab does meanwhile (<a class="id-ref" href="#DSGN-E">DSGN-E</a> steps 5 to 7)?</td>
+<td>Not built. The proposal is a lock with <code>tmux wait-for -L</code>: the script holds it, and a tab takes and releases it before <code>new-session -A</code>. Tried by another session on private servers of tmux 3.4: a waiting tab came in after the lock was released. Not tried: a real start, many tabs, macOS. It needs a longest wait, because a restore that hangs would lock out every tab, and the terminal would have to call a command of walter-worker.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<h3 id="reversibility">Reversibility</h3>
+<p><code>coworker setup --remove</code> takes the block out of <code>~/.tmux.conf</code>. The saves stay, and the plugins can be used without walter-worker.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>After the spec review: only the server <code>default</code> saves; exact names; sessions are created before the restore; notes outlive a save; another folder, a slow shell and a second restore; file modes</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-F">DSGN-F</a>: when a noted session goes, and what is written when Claude Code cannot be asked</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: only sessions that tmux would mistake are made first, with a placeholder window; a second pass</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: when the names in the save count too; the two cases that remain</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-C">QUES-C</a>: a lock that tabs wait for</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/tmux-decision-history.html"><span class="label">Previous</span>tmux — Decision History</a><a class="next" href="../impl-plan/tmux-impl-plan.html"><span class="label">Next</span>tmux — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

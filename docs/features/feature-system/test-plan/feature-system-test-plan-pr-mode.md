@@ -1,0 +1,64 @@
+---
+feature: feature-system
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Feature System — Test Plan: the PR mode
+
+This is a part of the [test plan](feature-system-test-plan.md). It tests the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Identifiers go on from the part [the standing rules](feature-system-test-plan-standing-rules.md), which ends at TST-AN.
+
+Unless another file is named, the tests are in `tests/python/test_pr_mode.py`. They ran on 2026-12-26 on Linux against commit `f723df5a`. They use a temporary home folder and never call GitHub.
+
+## Test Cases
+
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
+| TST-AO | PRD-AC, PRD-AI | Each form of opening or merging a pull request that the test lists asks | `test_opening_or_merging_a_pull_request_asks` | pass 2026-12-26 |
+| TST-AP | PRD-AI | Commands that open or merge nothing, or only mention such a call, go on | `test_other_commands_go_on`, `test_a_link_in_the_message_is_not_the_repo_of_the_call` | pass 2026-12-26 |
+| TST-AQ | PRD-AI | A shell script that holds such a call asks, also when the same command wrote it; one without it goes on | `test_a_shell_script_is_read_before_it_runs` | pass 2026-12-26 |
+| TST-AR | PRD-AI | The GitHub tools of an MCP server that create or merge ask; those that read or review go on | `test_the_github_tools_ask` | pass 2026-12-26 |
+| TST-AS | PRD-AD, PRD-AF | The session wins over the repository and the repository over the default; `reset` drops a setting; the bare command switches to the other mode; a wrong word changes nothing | `test_the_session_wins_over_the_repo_and_the_repo_over_the_default`, `test_with_no_word_it_switches_to_the_other_mode`, `test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing` | pass 2026-12-26 |
+| TST-AT | PRD-AD, PRD-AE | A repository's setting holds in its worktrees and nowhere else; a call is judged by the repository it runs in; an unknown repository asks; one outside the catalog is left alone until it is set | `test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else`, `test_the_command_is_judged_by_the_repo_it_runs_in`, `test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set` | pass 2026-12-26 |
+| TST-AU | PRD-AG | A call that would switch the mode asks, also in `auto`; reading the files or writing about them goes on | `test_claude_cannot_switch_the_mode_without_the_user`, `test_reading_the_modes_or_writing_about_them_goes_on` | pass 2026-12-26 |
+| TST-AV | PRD-AC, PRD-AF | A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call | `test_other_prompts_are_not_touched`; `tests/hooks/on-user-prompt.bats` "/pr-mode is carried out and starts no turn", "a prompt that only mentions it is recorded as any other"; `tests/hooks/on-pre-tool.bats` "opening a pull request asks, and one reply is printed for a call" | pass 2026-12-26 |
+| TST-AW | PRD-AH, PRD-AJ | The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting | `tests/python/test_draw_status.py` `test_it_shows_the_pr_mode_and_what_set_it`; `test_a_broken_file_counts_as_no_setting` | pass 2026-12-26 |
+| TST-AX | PRD-AC, PRD-AF, PRD-AH | In a live Claude Code session the question appears in the default, auto and bypassPermissions modes, both shortcuts switch the mode, and the status line follows | by hand: put a harmless program named `gh` first in the `PATH`, start Claude Code in `tmux`, let it run `gh pr create` in each permission mode, then press the shortcuts and watch the status line | pass 2026-12-26 |
+
+No test covers:
+
+- the limits in QUES-T to QUES-Z;
+- the GraphQL requests that create a pull request or switch on merging by itself, and the MCP tool that switches it on;
+- an error while a call is judged;
+- a call that names another repository in a session set to `auto`;
+- the reply to `--repo` in a session with a setting of its own.
+
+## Test Execution Order
+
+TST-AS and TST-AT first, because the gate asks them for the mode. Then TST-AO to TST-AR and TST-AU, then the hooks (TST-AV) and the status line (TST-AW). TST-AX comes last, on the installed plugin.
+
+## Expected Pass Threshold
+
+Every case must pass.
+
+## Traceability
+
+| Requirement | Test cases |
+|---|---|
+| PRD-AC | TST-AO, TST-AV, TST-AX |
+| PRD-AD | TST-AS, TST-AT |
+| PRD-AE | TST-AT |
+| PRD-AF | TST-AS, TST-AV, TST-AX |
+| PRD-AG | TST-AU |
+| PRD-AH | TST-AW, TST-AX |
+| PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR |
+| PRD-AJ | TST-AW |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-26 | Written with one or more cases per requirement, from the tests of PRs #177 and #180 |

@@ -11,13 +11,13 @@ last_verified: 2026-11-24
 
 Decisions about the site as a whole. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-Decisions about one part of the dashboard are in parts of this document: [live sessions](web-dashboard-decision-history-02-live-sessions.md), [live cards](web-dashboard-decision-history-03-live-cards.md), [answers](web-dashboard-decision-history-04-live-answers.md), [session history](web-dashboard-decision-history-05-session-history.md), [search](web-dashboard-decision-history-06-session-search.md) and [usage and graphs](web-dashboard-decision-history-07-usage-graphs.md). ARD-DQ and ARD-DR are in the history of [terminal-dashboard](../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design.md#open-questions).
+Decisions about one part of the dashboard are in parts of this document: [live sessions](web-dashboard-decision-history-02-live-sessions.md), [live cards](web-dashboard-decision-history-03-live-cards.md), [answers](web-dashboard-decision-history-04-live-answers.md), [session history](web-dashboard-decision-history-05-session-history.md), [search](web-dashboard-decision-history-06-session-search.md) and [usage and graphs](web-dashboard-decision-history-07-usage-graphs.md). ARD-DQ to ARD-DU are in the history of [terminal-dashboard](../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/web-dashboard-design.md#open-questions).
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-DS | 2026-12-26 | The feature analytics-dashboard becomes `web-dashboard`, a sub-feature of `ui`. Its three sub-features become parts of its documents, and the dashboard in the terminal becomes the sub-feature `terminal-dashboard`. Identifiers keep their letters. |
+| ARD-DV | 2026-12-26 | The feature analytics-dashboard becomes `web-dashboard`, a sub-feature of `ui`. Its three sub-features become parts of its documents, and the dashboard in the terminal becomes the sub-feature `terminal-dashboard`. Identifiers keep their letters. |
 | ARD-DO | 2026-12-26 | The dashboard has three sub-features: live-sessions, session-history and usage-graphs. What belongs to the whole site stays here. Identifiers keep their letters. |
 | ARD-DL | 2026-12-25 | The 35 older endpoints under `/api/` that have no caller are removed, with their handlers, their queries, and their tests. The other 14 stay where they are: the page calls 12 of them and tests call 2. |
 | ARD-CY | 2026-12-15 | Every spec page and file page has a bar at its top that leads to the home page, to every project's specs, and to the dashboard. The list of projects is made anew each time it opens. |
@@ -37,7 +37,7 @@ Decisions about one part of the dashboard are in parts of this document: [live s
 
 ## Evidence Appendix
 
-### ARD-DS
+### ARD-DV
 
 The owner asked on 2026-12-26 for one feature of what the user sees, with the web dashboard and the terminal dashboard as two of its three sub-features ([ui ARD-A](../../../decision-history/ui-decision-history.md)). With two levels, the former sub-features have no level left, so they became parts, and the owner agreed.
 
@@ -45,7 +45,7 @@ Rejected: a third level; changing the name `analytics-dashboard` in the comments
 
 ### ARD-DO
 
-**后来的修改。** ARD-DS (2026-12-26): the three sub-features are parts of the documents now. What this decision says about identifiers and about where a clause stands still holds.
+**后来的修改。** ARD-DV (2026-12-26): the three sub-features are parts of the documents now. What this decision says about identifiers and about where a clause stands still holds.
 
 The owner asked on 2026-12-26 for specifications in the order of a book, with at most three sub-features below a feature and no third level, and approved this split. The dashboard had 31 documents in one folder, and the documents on live sessions also held the site's left column, the knowledge graph and the tests of every page.
 
@@ -179,4 +179,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.14 | 2026-12-25 | ARD-DN is in part 06 |
 | 0.15 | 2026-12-26 | ARD-DO: three sub-features. Their decisions moved there; ARD-CF, ARD-CG, ARD-CH, ARD-CI, ARD-CL, ARD-CR and ARD-CY came from the parts on live sessions and live cards, and ARD-DL from the part on the API cleanup, which is gone |
 | 0.16 | 2026-12-26 | Part 02 on the terminal is linked |
-| 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DS) |
+| 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |

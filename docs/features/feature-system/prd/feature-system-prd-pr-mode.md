@@ -1,0 +1,66 @@
+---
+feature: feature-system
+type: prd
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Feature System — PRD: the PR mode
+
+This is a part of the [feature system PRD](feature-system-prd.md). The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers go on from the part [the standing rules](feature-system-prd-standing-rules.md), which ends at PRD-AB.
+
+## Overview
+
+A pull request (PR) asks for a branch to be merged into the main line of a repository on GitHub. The owner wants to be asked before Claude opens or merges one, but not in every session: when a piece of work has been handed over whole, each question only holds it up.
+
+The PR mode is a switch with two positions. In `ask`, Claude Code stops at such a call and waits for the user's yes. In `auto`, the call goes on. The mode can be set for one session or for a whole repository, and the status line shows it. Before this, the wish was only a written rule, and a session could overlook it.
+
+## Goals and Success Metrics
+
+| Goal | Success metric |
+|---|---|
+| No pull request without the user | In `ask`, no call of the kinds in PRD-AI runs before the user has said yes |
+| No question where none is wanted | In `auto`, and for commands that open or merge nothing, the PR mode asks nothing. The exceptions are PRD-AG and a call that names another repository (PRD-AE) |
+| The user knows which mode holds | The status line shows the mode and what set it |
+
+## User Stories
+
+- As a developer who reviews every pull request, I want Claude to stop before it opens or merges one, so that nothing reaches GitHub without my yes.
+- As a developer who handed over a whole task, I want to switch the question off for that session with two keys, so that the work is finished without me.
+- As a developer with a small repository of my own, I want to switch it off for that repository, so that I need not do it in each session.
+
+## Functional Requirements
+
+| ID | Requirement |
+|---|---|
+| **PRD-AC** | In the mode `ask`, a call that opens or merges a pull request waits for the user's yes, whatever permission mode Claude Code is in. In the mode `auto` it goes on, except as PRD-AE says. |
+| **PRD-AD** | The mode is set for one session, or for one repository with all its git worktrees. The session's setting wins over the repository's. Each can be dropped again. |
+| **PRD-AE** | With neither setting, the mode is `ask` in a project of the project catalog. Another repository is left alone until a mode is set. A call whose repository cannot be told asks. So does a call that names a repository other than the one it runs in, unless the session itself is set to `auto`. |
+| **PRD-AF** | The user switches the mode by typing `/pr-mode` or with a keyboard shortcut. The switch holds from the next call on, starts no turn of the model, and is answered with the mode that now holds. |
+| **PRD-AG** | Claude does not switch the mode by itself. A tool call that would change it waits for the user's yes, in both modes. Not met for every way of doing it (design QUES-Y). |
+| **PRD-AH** | walter-worker's status line shows the mode and whether the session, the repository or the default set it. It shows nothing where nothing is checked. |
+| **PRD-AI** | The calls are found in the forms Claude uses: the GitHub command line program `gh`, its `api` command, the GitHub tools of an MCP server, and shell scripts and other shells that run `gh`. Some forms are not found yet (design QUES-T). A command that only mentions such a call goes on. |
+| **PRD-AJ** | The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting. Not met for a session's file that is not UTF-8 text (design QUES-Z). |
+
+## Out of Scope
+
+- Stopping a program that hides the call on purpose. The PR mode stops mistakes; it is no security boundary (design QUES-T).
+- Pushes, comments, reviews and closing a pull request.
+- Other AI tools than Claude Code.
+- A place in the list that Shift+Tab goes through, and a mode in the status line that can be clicked (ARD-S).
+
+## Resources Needed
+
+- Limits: the hooks use only Python's standard library.
+- Preferences: the owner asked for the shortcut Ctrl+P, then R.
+- Time: not apply; the work is done.
+- Resources: not apply.
+- Tools: Claude Code with the walter-worker plugin. For the status line, `coworker statusline on` ([core CLI](../../core-cli/design/core-cli-design.md) DSGN-J).
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-26 | Written from the code at `f723df5a`, after walter-worker PRs #177 and #180 |

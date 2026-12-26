@@ -19,9 +19,11 @@ import json
 import re
 import subprocess
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
-from datetime import datetime, timezone
 from pathlib import Path
+from typing import TextIO
 
 from . import settings
 from .config import FEATURE_NAME_RE
@@ -203,15 +205,20 @@ def map_path(feature: str) -> Path:
     return feature_dir(feature) / "map.md"
 
 
-def append_handoff(feature: str, text: str, now: float | None = None) -> Path:
-    """Append a handoff block to the feature's map.md, as a comment on the map issue would be."""
-    path = map_path(feature)
+@contextmanager
+def appending(path: Path, title: str) -> Iterator[TextIO]:
+    """The file opened to add to its end, locked: several sessions can write at the same time."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    written = datetime.fromtimestamp(time.time() if now is None else now, timezone.utc)
     with open(path, "a", encoding="utf-8") as f:
-        # Two sessions can close at the same time.
         fcntl.flock(f, fcntl.LOCK_EX)
         if f.seek(0, 2) == 0:
-            f.write(f"# {feature}\n")
-        f.write(f"\n{text.rstrip()}\n<!-- written:{written.strftime('%Y-%m-%dT%H:%M:%SZ')} -->\n")
+            f.write(f"# {title}\n")
+        yield f
+
+
+def append_handoff(feature: str, text: str) -> Path:
+    """Append a handoff, which carries its time line, to the feature's map.md, as a comment on the map issue would be."""
+    path = map_path(feature)
+    with appending(path, feature) as f:
+        f.write(f"\n{text.rstrip()}\n")
     return path

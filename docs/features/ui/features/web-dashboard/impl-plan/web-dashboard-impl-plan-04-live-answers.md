@@ -107,4 +107,4 @@ Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, AR
 | 0.6 | 2026-12-16 | IMPL-DR done (PR #136) |
 | 0.7 | 2026-12-25 | IMPL-DL notes ARD-DM |
 | 0.8 | 2026-12-26 | Moved from part 05 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DQ, the wave of a skill's use, is in usage-graphs |
-| 0.9 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.9 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

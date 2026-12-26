@@ -11,7 +11,7 @@ last_verified: 2026-12-13
 
 It holds the tasks for the [board](../design/web-dashboard-design-live-board.md). The tasks for the cards are in [part 02](web-dashboard-impl-plan-03-live-cards.md), and those for answers in [part 03](web-dashboard-impl-plan-04-live-answers.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 Each task has a status line in the form DSGN-CL gives. This plan is the first to use it. A task named under Depends on or Blocks, or in the order below, can stand in the plan of the [site](web-dashboard-impl-plan.md), of [session-history](web-dashboard-impl-plan-05-session-history.md) or of [usage-graphs](web-dashboard-impl-plan-07-usage-graphs.md).
 
@@ -202,13 +202,13 @@ Verify: the tests of TST-CK, TST-DM, and TST-DP pass.
 
 Status: done 2026-12-14 (240c8fa)
 
-## IMPL-DE — A program in the background does not hide a question
+## IMPL-EF — A program in the background does not hide a question
 
 Read from Claude Code's own file whether a turn runs or only a program it started, and let the question or the last step of the reply decide the state then (DSGN-CC).
 
 Depends on: IMPL-CF. Blocks: nothing.
 
-Verify: the tests of TST-EE pass.
+Verify: the tests of TST-HE pass.
 
 Status: done 2026-12-14
 
@@ -235,4 +235,5 @@ Status: done 2026-12-14
 | 0.17 | 2026-12-14 | IMPL-DB, IMPL-DC, and IMPL-DD added |
 | 0.18 | 2026-12-14 | IMPL-DE added |
 | 0.19 | 2026-12-26 | Moved from part 03 of the analytics-dashboard implementation plan (ARD-DO); the tasks of the site, of the summary and of the usage pages went to their own plans |
-| 0.20 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.20 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.21 | 2026-12-26 | IMPL-DE of this part is IMPL-EF, and TST-EE is TST-HE: the numbers were taken twice |

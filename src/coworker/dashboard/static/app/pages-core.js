@@ -514,14 +514,16 @@ const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
 
 // What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
 const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
-function askParts(s, canSend) {
+const NEW_PROMPT_MS = 1500; // how long a permission prompt that follows another question takes no click
+function askParts(s, canSend, follows) {
   const { ask } = s;
   const prompt = ask.kind === "prompt"; // a session at its empty prompt: it takes a new prompt (DSGN-DK)
   if (prompt && !canSend && !ask.suggestion) return [];
   const said = h("span", { class: "live-ask-note", role: "status" },
-    canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
+    ask.flag ? "answer in the terminal: " + ask.flag : canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
   const controls = [];
   const send = async (answer) => {
+    if (controls.some((el) => el.disabled)) return; // one was sent, or the prompt is new
     for (const el of controls) el.disabled = true;
     said.textContent = "sending…";
     try {
@@ -561,7 +563,14 @@ function askParts(s, canSend) {
   }
   const asked = ask.kind === "text" || prompt ? null : h("div", { class: "live-ask-q" },
     h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
-  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
+  // The whole command, with no edge to scroll past: what is allowed here has been shown (walter-worker-swarm DSGN-N).
+  const command = ask.command ? h("pre", { class: "raw", style: { maxHeight: "none" } }, ask.command) : null;
+  if (follows && ask.kind === "permission" && controls.length) { // a click meant for the question before it
+    for (const el of controls) el.disabled = true;
+    said.textContent = "This is a new prompt.";
+    setTimeout(() => { for (const el of controls) el.disabled = false; said.textContent = ""; }, NEW_PROMPT_MS);
+  }
+  return [asked, command, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
 }
 
 // Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
@@ -588,6 +597,14 @@ function watchCards(board) {
   };
   document.addEventListener("pointerdown", seen, true);
   document.addEventListener("click", away, true);
+  const left = (li) => later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+  // Chrome sends no pointerout when the text under the pointer was replaced a moment before; what the pointer reaches next says where it was.
+  const reached = (e) => {
+    if (!board.isConnected) return void document.removeEventListener("pointerover", reached, true);
+    const li = e.relatedTarget?.closest?.(".live-item:not(.is-leaving)");
+    if (e.pointerType !== "touch" && li && board.contains(li) && !li.contains(e.target)) left(li);
+  };
+  document.addEventListener("pointerover", reached, true);
   board.addEventListener("pointerover", (e) => {
     const li = card(e);
     if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
@@ -596,7 +613,7 @@ function watchCards(board) {
   board.addEventListener("pointerout", (e) => {
     const li = card(e);
     if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
-    later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+    left(li);
   });
   board.addEventListener("click", (e) => {
     const li = card(e), touch = pointer === "touch";
@@ -746,8 +763,8 @@ function watchLive(root) {
       // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
       const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
       const lead = data.sessions.find((m) => m.id === s.lead_session);
-      el.textContent = s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
-        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "";
+      el.textContent = (s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "");
       el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
       el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
     } else if (field === "task") {
@@ -826,11 +843,14 @@ function watchLive(root) {
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
     } else if (field === "ask") {
       // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
-      const sign = s.ask ? `${s.ask.mark}\n${data.can_send}\n${s.ask.suggestion || ""}` : "";
+      // Another machine gets no mark of a permission prompt, so its words count too.
+      const sign = s.ask ? JSON.stringify([s.ask.mark, data.can_send, s.ask.suggestion, s.ask.question, s.ask.answers]) : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new suggestion
-      el.replaceChildren(...(s.ask ? askParts(s, data.can_send) : []));
+      const follows = el.dataset.mark !== undefined && el.dataset.mark !== s.ask?.mark; // it showed another question before
+      if (s.ask) el.dataset.mark = s.ask.mark;
+      el.replaceChildren(...(s.ask ? askParts(s, data.can_send, follows) : []));
       const box = el.querySelector(".live-free");
       if (typed && box) box.value = typed;
     } else if (field === "doing") {
@@ -880,9 +900,11 @@ function watchLive(root) {
     sync(board, groups, tops, liveGroup, quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const top of byState ? [] : tops) {
-      // A project's checkouts go by the name of their folder, A to Z; the project says how its sessions stand.
+      // A project's checkouts go by the name of their folder, A to Z, after the folder that holds them;
+      // the project says how its sessions stand.
+      const above = (key) => grouped.get(key).some((s) => s.above_checkouts);
       const group = groups.get(top), keys = [...grouped.keys()].filter((key) => projectOf(key) === top)
-        .sort((a, b) => folderOf(a).localeCompare(folderOf(b), undefined, { sensitivity: "base", numeric: true }) || a.localeCompare(b));
+        .sort((a, b) => above(b) - above(a) || folderOf(a).localeCompare(folderOf(b), undefined, { sensitivity: "base", numeric: true }) || a.localeCompare(b));
       if (!subs.has(group)) subs.set(group, new Map());
       sync(group.lastChild, subs.get(group), keys, liveCheckout, quiet);
       group.querySelector(".live-count").textContent = tally(keys.flatMap((key) => grouped.get(key)));

@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="install-and-uninstall--test-plan">Install and Uninstall — Test Plan</h2>
 <p>Cases that show the <a href="../prd/install-and-uninstall-prd.html">PRD</a> is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the <a href="../impl-plan/install-and-uninstall-impl-plan.html">impl-plan</a>. &quot;A clean machine&quot; means a fresh user account, or a container, with <code>uv</code> installed, no <code>~/.coworker/</code> and no walter-worker plugin.</p>
-<p>TST-W to TST-AI are in the part <a href="install-and-uninstall-test-plan-settings.html">settings and switches</a>. <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AJ">TST-AJ</a> to <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> are in the part <a href="install-and-uninstall-test-plan-health-check.html">the health check</a>.</p>
+<p>TST-W to TST-AI are in the part <a href="install-and-uninstall-test-plan-settings.html">settings and switches</a>. <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AJ">TST-AJ</a> to <a class="id-ref" href="install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> are in the part <a href="install-and-uninstall-test-plan-health-check.html">the health check</a>. <a class="id-ref" href="install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> are in the part <a href="install-and-uninstall-test-plan-setup.html">setup of the terminal</a>.</p>
 <h3 id="test-cases">Test Cases</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -56,7 +56,7 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-O">PRD-O</a></td>
 <td>the same on macOS, Apple Silicon and Intel, with only the built-in Python</td>
 <td>install succeeds and every hook exits 0 during one scripted session</td>
-<td>CI macOS jobs</td>
+<td>on a Mac: <code>pytest tests/</code> and <code>bats tests/setup/ tests/hooks/</code>; until 2026-12-26 CI macOS jobs</td>
 <td>部分通过：2026-12-25 CI 的 macOS 任务（pytest 和 bats，Apple Silicon 和 Intel）在 PR #134 的提交 <code>45ad64b</code> 上通过；真实的 plugin 安装和一次会话没有在 Mac 上跑</td>
 </tr>
 <tr>
@@ -219,6 +219,22 @@
 <td>automated shell test on each system</td>
 <td>部分通过：pytest <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a>（模拟）；2026-12-25 业主机器（Linux systemd）<code>coworker service install</code> 后 dashboard 和 check 定时器都是 active；<code>remove</code> 和 launchd 未跑</td>
 </tr>
+<tr>
+<td id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a></td>
+<td>opencode support off, then on</td>
+<td>its sessions are imported only when it is on</td>
+<td><code>test_auto_import.py</code> <code>test_run_once_imports_opencode_only_when_enabled</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+<td>the marketplace file</td>
+<td>every plugin of the-super-lab names <code>master</code></td>
+<td>by hand: read <code>.claude-plugin/marketplace.json</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <ol>
@@ -228,7 +244,7 @@
 <li>Then the by-hand cases on real machines: <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>.</li>
 </ol>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case must pass on Linux. <a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-R">TST-R</a> and <a class="id-ref" href="#TST-U">TST-U</a> must also pass on macOS, Apple Silicon and Intel. A privacy case (<a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>) that fails blocks the release, with no exceptions.</p>
+<p>Every case must pass on the system the work is done on, Linux or macOS (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>). <a class="id-ref" href="#TST-B">TST-B</a> and <a class="id-ref" href="#TST-R">TST-R</a> are about macOS and are run when somebody works on a Mac. A privacy case (<a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>) that fails blocks the release, with no exceptions.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -298,6 +314,22 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a></td>
 <td><a class="id-ref" href="#TST-S">TST-S</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AW">PRD-AW</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a></td>
+<td><a class="id-ref" href="#TST-BG">TST-BG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+<td><a class="id-ref" href="#TST-BI">TST-BI</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -305,6 +337,16 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td>Part on setup of the terminal added: <a class="id-ref" href="install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a></td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a> to <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a>; <a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-BI">TST-BI</a> added</td>
+</tr>
 <tr>
 <td>0.8</td>
 <td>2026-12-25</td>
@@ -348,7 +390,7 @@
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html"><span class="label">Previous</span>Install and Uninstall — Implementation Plan, part 03 (the health check)</a><a class="next" href="install-and-uninstall-test-plan-health-check.html"><span class="label">Next</span>Install and Uninstall — Test Plan: the health check</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html"><span class="label">Previous</span>Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a><a class="next" href="install-and-uninstall-test-plan-health-check.html"><span class="label">Next</span>Install and Uninstall — Test Plan: the health check</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

@@ -43,7 +43,7 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Terminal dashboard | `src/coworker/tui/`, `cli_tui.py` | [terminal-dashboard design](../../ui/features/terminal-dashboard/design/terminal-dashboard-design.md) | PRD-R |
 | Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
 | Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
-| Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
+| The lead of a feature, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
 <a id="dsgn-k"></a>
@@ -68,6 +68,8 @@ The specifications have two levels, and a feature has at most three sub-features
 ### DSGN-B — Rules every area follows
 
 Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
+
+The package installs one program under two names, `ww` and `coworker` (PRD-X). Whether `coworker` is given up is not decided.
 
 ### DSGN-C — Shared home layout
 
@@ -147,7 +149,7 @@ Facts that span areas, such as the home folder layout, live here and must be kep
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the areas and removed, renamed to the current standard, or kept as they are? | Removed, by the owner's decision of 2026-12-26 (ARD-L). | cicidi | no |
-| **QUES-B** | The areas record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| **QUES-B** | The areas record 14 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
 | QUES-C | The commit hook `.githooks/pre-commit` refuses a deleted `SKILL.md`, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed? | All three were seen in a throwaway repository on 2026-12-25 (DSGN-I). Whether to install the hook is core-cli QUES-AC. | cicidi | no |
 | QUES-D | `scripts/seed_dashboard.py` deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it? | At `07fe388` the deletion fails, and nothing is lost, when `replies`, `graph_queries` or `knowledge_sessions` holds rows, which is likely in a database in daily use. Any other database is emptied (DSGN-J). | cicidi | yes |
 | QUES-E | Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted? | Listed in DSGN-J. `migrate_frontmatter.py` has done its work and would now remove a key from three skills; `bridge_to_obsidian.py` deletes notes without a copy. | cicidi | no |
@@ -223,4 +225,5 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
 | 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |
 | 0.12 | 2026-12-26 | DSGN-K: two levels and the order of the specifications (ARD-M) |
-| 0.13 | 2026-12-26 | tmux, the Claude status bar and the terminal dashboard in the module map; the chapters; three terms (ARD-N) |
+| 0.13 | 2026-12-26 | tmux, the Claude status bar and the terminal dashboard in the module map; the chapters; three terms (ARD-O) |
+| 0.14 | 2026-12-26 | The clauses name the new requirements PRD-X |

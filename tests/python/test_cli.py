@@ -2677,6 +2677,24 @@ class TestStatusHonoursTheConfiguredDatabase:
             "the scan must count the configured database, not a hardcoded one"
         )
 
+    def test_the_sessions_are_found_from_a_worktree_too(self, tmp_path, monkeypatch):
+        """A session is stored under the repo's name; the folder of a worktree has another."""
+        import sqlite3
+
+        from coworker import cli as cli_mod
+        from coworker.analytics.db import SCHEMA
+        from coworker.models import FeatureConfig
+
+        db = tmp_path / "configured.db"
+        with sqlite3.connect(db) as conn:
+            conn.executescript(SCHEMA)
+            conn.execute("INSERT INTO sessions (id, ide, project, feature, created_at) VALUES ('s1','claude','shop','feat','2026-01-01')")
+        monkeypatch.setattr("coworker.analytics.db._default_db_path", lambda: db)
+        for folder in ("shop", "shop/src", "shop-worktrees/shop-fix"):
+            at = tmp_path / "project" / folder
+            at.mkdir(parents=True)
+            assert cli_mod._scan_feature_progress("feat", at, FeatureConfig(name="feat"))["sessions"] == 1, folder
+
 
 def test_tests_never_see_the_real_project_catalog():
     from coworker import config

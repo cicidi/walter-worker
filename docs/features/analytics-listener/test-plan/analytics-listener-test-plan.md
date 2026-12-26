@@ -31,6 +31,10 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-M** | PRD-D | The tool calls, tokens and files of a sub-agent count in its session and turn, its instructions are no prompt, and only a sub-agent that went on is read again | `tests/python/test_auto_import.py` `test_what_a_sub_agent_did_counts_in_its_session`, `test_import_opencode_full_session` | pass 2026-12-25 |
 | **TST-L** | PRD-D | A tool call from a transcript has the time from the call to its result; a reply has its model, under its own name, and its cost | `tests/python/test_auto_import.py` `test_import_claude_jsonl_records_tool_errors`, `test_import_claude_jsonl_ignores_replayed_tool_calls`, `test_import_opencode_full_session`; `tests/python/test_analytics_normalize.py` `test_a_model_has_its_own_name` | pass 2026-12-25 |
 | **TST-N** | PRD-D | Hook records: each skill call counts once, also after a second import | `tests/python/test_import_data.py` `test_import_session_counts_every_skill_call`, `test_import_session_again_adds_only_new_skill_calls` | pass 2026-12-25 |
+| **TST-O** | PRD-I | The state follows the events | `tests/analytics/test_hooks.py` `test_the_live_state_follows_the_events` | pass 2026-12-26 |
+| **TST-P** | PRD-J | The project of a folder | `test_analytics_normalize.py` `test_project_from_cwd` | pass 2026-12-26 |
+| **TST-Q** | PRD-M | A repair keeps what it cannot import again | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
+| **TST-R** | PRD-P | The cost comes from the status line | `test_status_line.py` `test_the_cost_of_a_session_comes_from_the_status_line` | pass 2026-12-26 |
 
 The following behavior is not covered by any test today:
 
@@ -62,6 +66,15 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-F | TST-F |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
+| PRD-I | TST-O; no test that a command is left out |
+| PRD-J | TST-P |
+| PRD-K | TST-K |
+| PRD-L | TST-K |
+| PRD-M | TST-Q |
+| PRD-N | TST-L |
+| PRD-O | TST-M |
+| PRD-P | TST-R |
+| PRD-Q | TST-N |
 
 ## Change Log
 
@@ -78,3 +91,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 0.9 | 2026-12-14 | TST-M added |
 | 1.0 | 2026-12-25 | TST-N added: skill calls of hook records; TST-D names it |
 | 1.1 | 2026-12-25 | One table with a Result for every case, each run on that day; TST-F passes (QUES-G answered); TST-D names a renamed test |
+| 1.2 | 2026-12-26 | Traceability of PRD-I to PRD-Q; TST-O to TST-R added |

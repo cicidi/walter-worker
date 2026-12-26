@@ -64,6 +64,8 @@ Both graphs use one drawing. It is built from SVG nodes in the page's own script
 - For a screen reader the drawing has one label that says each edge in words, "pay comes before shop".
 - A graph with no edge is not drawn. The page says what is missing and gives the command that records it: `coworker project edit <name> --add-upstream <other>`, or `coworker config set skills.rules_file <path>`.
 
+This clause covers PRD-FV.
+
 ## Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -91,4 +93,5 @@ The three routes and the three sections of the pages can be removed without touc
 | 0.1 | 2026-12-25 | Created with DSGN-DS to DSGN-DU |
 | 0.2 | 2026-12-25 | After review: circles, equal widths, sections that fail alone, a catalog that cannot be read; the figures differ from the filter bar's |
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
-| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.5 | 2026-12-26 | The clauses name the new requirements PRD-FV |

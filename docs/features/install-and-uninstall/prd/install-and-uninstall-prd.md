@@ -58,6 +58,10 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | PRD-N | A machine that was set up with the old `install.sh` can move to the new install without running hooks twice or showing the same skill twice. |
 | PRD-O | The Qdrant vector-database server stays optional. When the user wants it, on Linux or macOS, the user installs it by hand, and walter-worker gives the steps. |
 | PRD-P | After installing, the user is told once which options exist, how to set them, and what turning on a cloud model would send off the machine. |
+| PRD-AV | The Claude Code plugin changes no setting, hook or skill of the user. The opencode/cursor script adds only its own entry and links. A command or skill of the same name stays. |
+| PRD-AW | One command installs, shows, restarts and removes the services that run in the background, on Linux and on macOS. |
+| PRD-AX | Support for opencode is off until the opencode/cursor script is installed on a machine that has opencode. While it is off, no session of opencode is imported. |
+| PRD-AZ | Installing and updating take the newest state of the branch `master`. |
 
 ## Out of Scope
 
@@ -73,7 +77,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 - **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs tmux 3.2 or later (PRD-AN) and `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
 - **Preferences:** Claude Code plugins over scripts; simple maintenance; privacy first. The owner decides data questions and leaves install mechanics to the agent (decision history introduction).
 - **Time:** No deadline was set by the owner (2026-12-15).
-- **Resources:** An Apple Silicon Mac and an Intel Mac, or macOS runners in GitHub Actions, to test PRD-A on macOS.
+- **Resources:** A Mac, to test PRD-A on macOS when somebody works on one.
 - **Tools:** The Claude Code plugin system (`claude plugin`), `uv`, `gh`, opencode and cursor.
 
 ## Change Log
@@ -81,6 +85,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 | Version | Date | Change |
 |---|---|---|
 | 0.7 | 2026-12-26 | Part on setup of the terminal added: PRD-AN to PRD-AU |
+| 0.8 | 2026-12-26 | PRD-AV to PRD-AZ added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.6 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.5 | 2026-12-25 | Part on the health check added: PRD-AB to PRD-AM |
 | 0.4 | 2026-12-25 | Eight requirements of the settings part moved to other features (parent ARD-C) |

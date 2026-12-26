@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tmux — Test Plan · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/tmux-prd.html"><span class="tree-ord">1</span>tmux — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/tmux-decision-history.html"><span class="tree-ord">2</span>tmux — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/tmux-design.html"><span class="tree-ord">3</span>tmux — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/tmux-impl-plan.html"><span class="tree-ord">4</span>tmux — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="tmux-test-plan.html" aria-current="page"><span class="tree-ord">5</span>tmux — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>tmux</span> / <span>test-plan</span> / <span>tmux — Test Plan</span></nav>
+    <article class="doc" data-doc="tmux/test-plan/tmux-test-plan">
+      <header class="doc-head">
+        <p class="eyebrow">tmux</p>
+        <h1>tmux — Test Plan</h1>
+        <p class="source">Canonical: docs/features/tmux/test-plan/tmux-test-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="tmux--test-plan">tmux — Test Plan</h2>
+<p>Cases for the <a href="../prd/tmux-prd.html">PRD</a> as designed in the <a href="../design/tmux-design.html">design</a>. Every automated case starts a tmux server of its own.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a></td>
+<td>A server that reads the shipped file has the owner&#x27;s settings of 2026-12-26 in force, and prints no error; reading it three times adds no entry twice; without a <code>tmux-256color</code> in the terminal database <code>screen-256color</code> is used</td>
+<td><a href="../../../../../tests/python/test_tmux_conf.py"><code>tests/python/test_tmux_conf.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a></td>
+<td>The left of the bar holds the name of the session. The right holds the folder, with <code>~</code> for the home folder and the whole path elsewhere, also for a folder whose name begins like the home folder&#x27;s</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-G">PRD-G</a></td>
+<td>A setting below the block wins over the shipped one</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a></td>
+<td>The bar calls the save also when another tmux server runs, and only once. A server of another name, with a client attached, writes no save. Without the plugins and without <code>claude-tmux</code> the server starts without a message</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-E"><a id="tst-e"></a><a class="id-ref" href="#TST-E">TST-E</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-E">PRD-E</a></td>
+<td>A fresh server restores the last save once; a second reading of the file, an old server and a server of another name restore nothing; a save made meanwhile does not take the place of the one restored; <code>walter-worker</code> comes back when <code>walter-worker-ui</code> is already open; <code>@resurrect-dir</code> below the block is followed</td>
+<td><a href="../../../../../tests/python/test_tmux_restore.py"><code>tests/python/test_tmux_restore.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-F"><a id="tst-f"></a><a class="id-ref" href="#TST-F">TST-F</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-B">PRD-B</a></td>
+<td><code>open</code> makes a session named after the checkout&#x27;s folder, also from a folder inside it and for a name with a dot; a second call enters it; a session of that name in another folder is refused with a hint at <code>--name</code></td>
+<td><a href="../../../../../tests/python/test_cli_tmux.py"><code>tests/python/test_cli_tmux.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-I">PRD-I</a></td>
+<td><code>note</code> writes the panes and ids beside the last save, no text of a conversation and no teammate, and deletes notes without a save; after a restore and one more save the sessions not started yet are still noted; when Claude Code cannot be asked the old note stays; in a server of another name it writes nothing; the note can be read by the user only</td>
+<td><a href="../../../../../tests/python/test_tmux_sessions.py"><code>tests/python/test_tmux_sessions.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a></td>
+<td><code>resume</code> types the command without Enter into a pane with a shell, with a <code>cd</code> before it when the folder is another; it waits for a shell that starts slowly; it types once, also when it runs twice; it types nothing into a pane that runs a program or is gone, nor for a session that runs, nor for an id of another form, nor when Claude Code cannot be asked</td>
+<td>the same file</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-I"><a id="tst-i"></a><a class="id-ref" href="#TST-I">TST-I</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a> to <a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-H">TST-H</a> on macOS</td>
+<td>by hand on a Mac with tmux installed: <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> (walter-worker ARD-N)</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-G">PRD-G</a></td>
+<td>On the owner&#x27;s machine the options in force before and after setup are compared, and none is lost; every session still runs</td>
+<td>By hand: <code>tmux show -g</code> before and after</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-E">PRD-E</a>, <a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a></td>
+<td>After a restart of the machine the sessions are back and the panes hold their resume commands</td>
+<td>By hand, at the owner&#x27;s next restart</td>
+<td>not run</td>
+</tr>
+</tbody></table></div>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a> in CI, <a class="id-ref" href="#TST-J">TST-J</a>, and <a class="id-ref" href="#TST-K">TST-K</a> at the next restart.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p><a class="id-ref" href="#TST-A">TST-A</a> to <a class="id-ref" href="#TST-J">TST-J</a> pass before the work is called done. <a class="id-ref" href="#TST-K">TST-K</a> is noted when it was run.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-A">PRD-A</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-J">TST-J</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-B">PRD-B</a></td>
+<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-I">TST-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-C">PRD-C</a></td>
+<td><a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-J">TST-J</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-D">PRD-D</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-E">PRD-E</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-F">PRD-F</a></td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>, <a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-G">PRD-G</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-J">TST-J</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-H">PRD-H</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/tmux-prd.html#PRD-I">PRD-I</a></td>
+<td><a class="id-ref" href="#TST-G">TST-G</a>, install-and-uninstall TST-BB</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>After the spec review: cases for names, other servers, slow shells, a second restore, and private saves</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-I">TST-I</a>: by hand on a Mac, because no CI job runs on one (walter-worker ARD-N)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../impl-plan/tmux-impl-plan.html"><span class="label">Previous</span>tmux — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

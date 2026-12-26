@@ -23,7 +23,13 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-F** | PRD-F | The review loop and `find-issues` behave as specified | [autoworker test plan](../../autoworker/test-plan/autoworker-test-plan.md) |
 | **TST-G** | PRD-G | No hook stops a session through its own failure | The hook cases in the analytics-listener and memory-platform test plans |
 | **TST-H** | PRD-H | No session content leaves the machine except where documented | No automated test; checked by review of each design's privacy section |
-| **TST-I** | PRD-I | The tech lead, the teams and the list of sessions behave as specified | [walter-worker-swarm test plan](../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
+| **TST-I** | PRD-I | The lead of a feature, its team and the list of sessions behave as specified | [walter-worker-swarm test plan](../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
+
+This case belongs to no area:
+
+| ID | Covers | Case | Where | Result |
+|---|---|---|---|---|
+| **TST-V** | PRD-X | `ww` and `coworker` start the same program | by hand: `ww --help` and `coworker --help` | pass 2026-12-26 |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -49,6 +55,7 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | PRD-H | TST-H |
 | PRD-I | TST-I |
 | PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability) |
+| PRD-X | TST-V |
 
 ## Change Log
 
@@ -59,3 +66,4 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.3 | 2026-12-25 | Part added: developer tooling, TST-J to TST-U; the known failure removed, because commit `f6f760f` made the test accept that folder |
 | 0.4 | 2026-12-26 | The older test plan is deleted (ARD-L) |
 | 0.5 | 2026-12-26 | The areas are features at the top level (ARD-M) |
+| 0.6 | 2026-12-26 | Traceability of PRD-X; TST-V added |

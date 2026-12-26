@@ -7,6 +7,7 @@ import shutil
 import subprocess
 
 from textual import events, on, work
+from textual.actions import SkipAction
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
@@ -18,6 +19,8 @@ from textual.widgets.option_list import Option
 from . import blocks as b
 from . import pages
 from .fmt import harmless
+from .gone import while_shown
+from .hints import Known, SearchHints
 from .source import Source
 from .view import SEARCH_HINT, Line, widgets, words
 
@@ -57,6 +60,7 @@ class Page(VerticalScroll, can_focus=True):
     take = False  # whether the page takes the keys when it is made: not when they went elsewhere, or to a part of it, meanwhile
 
     @work(exclusive=True)
+    @while_shown
     async def fill(self, make, quiet: bool = False, focus: bool = True, still=lambda: True, shown=lambda: None) -> None:
         """`quiet`: what is shown stays until the new is made, and stays for good when `make` gives None or `still` says no."""
         self.take = focus
@@ -92,7 +96,7 @@ class Page(VerticalScroll, can_focus=True):
 class Detail(Screen):
     """An opened row. What opens from it stands on top, and Escape goes back one step."""
 
-    BINDINGS = [Binding("escape,backspace", "leave", "Back"), Binding("r", "app.reload", "Reload")]
+    BINDINGS = [Binding("escape,backspace,left", "leave", "Back"), Binding("r", "app.reload", "Reload")]
 
     def __init__(self, title: str, make):
         super().__init__(classes="detail")
@@ -116,7 +120,7 @@ class Dashboard(App):
     CSS_PATH = "app.tcss"
     ENABLE_COMMAND_PALETTE = False
     HORIZONTAL_BREAKPOINTS = [(0, "-narrow"), (110, "-wide")]
-    BINDINGS = [Binding("slash", "search", "Search", key_display="/"), Binding("f", "filters", "Filters"), Binding("n", "pages", "Pages"),
+    BINDINGS = [Binding("slash", "search", "Search", key_display="/"), Binding("f", "filters", "Filters"), Binding("n", "pages", "Pages", key_display="← n"), Binding("left", "pages", show=False), Binding("right", "into_page", show=False),
                 Binding("left_square_bracket", "step(-1)", "Previous page", key_display="[", show=False),
                 Binding("right_square_bracket", "step(1)", "Next page", key_display="]", show=False), Binding("r", "reload", "Reload"),
                 Binding("question_mark", "keys", "Keys", key_display="?"), Binding("q", "quit", "Quit")]
@@ -128,6 +132,7 @@ class Dashboard(App):
         self.choices: dict[str, list[str]] = {"ide": [], "model": [], "project": []}
         self.overview_sign = ""  # of the Overview that is shown
         self.path, self.extra = start, ({"q": q} if q else {})
+        self.known = Known()  # what a typed text is completed with
         self.live_by_state = False
         self.live_kept: dict[str, dict] = {}  # session → what its card keeps while the board is made anew or left
         self.live_names: dict[str, str] = {}  # a closed session keeps the name it had
@@ -153,7 +158,7 @@ class Dashboard(App):
                         yield Select(RANGES, value=0, allow_blank=False, name="days", id="filter-days", compact=True)
                         yield Button("Clear", id="clear", compact=True)
                     yield Static(words("This page always shows everything; the filters apply to the other pages.", b.INK3), id="unfiltered")
-                    yield Line(placeholder=SEARCH_HINT, id="early")
+                    yield Line(placeholder=SEARCH_HINT, id="early", suggester=SearchHints(self.known))
                     yield Page(id="main")
         yield Footer(show_command_palette=False)
 
@@ -161,6 +166,7 @@ class Dashboard(App):
         self._terminal("\x1b[22;2t")  # the window's own title comes back at the end
         self.set_interval(REFRESH_S, self.follow)
         self.options()
+        self.learn()
         self.show()
 
     def on_unmount(self) -> None:
@@ -270,6 +276,18 @@ class Dashboard(App):
 
     # ── The filters ──────────────────────────────────────────────────────────
 
+    @work(group="hints")
+    async def learn(self) -> None:
+        try:
+            await asyncio.to_thread(self.known.load)
+        except Exception:
+            return  # the lines work without hints
+
+    def search_for(self, words: str, **kept) -> None:
+        if words and words not in self.known.searches:
+            self.known.searches.insert(0, words)
+        self.go("sessions", q=words, **kept)
+
     @work(exclusive=True, group="options")
     async def options(self) -> None:
         try:
@@ -372,7 +390,7 @@ class Dashboard(App):
     @on(Input.Submitted, "#early")
     def _searched(self, event: Input.Submitted) -> None:
         self.early.display = False
-        self.go("sessions", q=event.value.strip())
+        self.search_for(event.value.strip())
 
     def action_filters(self) -> None:
         if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:
@@ -384,6 +402,21 @@ class Dashboard(App):
             self.screen.add_class("nav-open")
             self.screen.query_one("#main", Page).take = False
             self.screen.query_one("#nav").focus()
+
+    def action_into_page(self) -> None:
+        """From the list of pages into the page it points at."""
+        nav = self.screen_stack[0].query_one("#nav", OptionList)
+        if self.focused is not nav or nav.highlighted is None:
+            raise SkipAction
+        path = nav.get_option_at_index(nav.highlighted).id.removeprefix("page-")
+        self.screen.remove_class("nav-open")
+        main = self.screen.query_one("#main", Page)
+        if path != self.path:
+            self.go(path)
+        elif main.busy:
+            main.take = True
+        else:
+            self.screen.set_focus(main.query(".fill").first() if main.query(".fill") else main, scroll_visible=False)
 
     def action_step(self, by: int) -> None:
         at = [p[0] for p in PAGES].index(self.path)

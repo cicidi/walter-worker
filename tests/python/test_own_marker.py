@@ -76,7 +76,7 @@ def test_a_merge_keeps_a_section_with_an_own_block():
     assert "the user's real active context" in section[0].current_content
 
 
-def test_the_tech_lead_brief_reads_the_own_marker(tmp_path):
+def test_the_brief_reads_the_own_marker(tmp_path):
     assert lead.feature_of(checkout(tmp_path, OWN))["feature"] == "mine"
     assert lead.feature_of(checkout(tmp_path, SHARED + OWN))["feature"] == "mine"
     assert lead.feature_of(checkout(tmp_path, SHARED))["feature"] == "theirs"

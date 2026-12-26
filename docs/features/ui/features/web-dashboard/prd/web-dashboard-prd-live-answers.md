@@ -50,6 +50,7 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 | **PRD-DK** | A card whose session sits at its empty prompt, waiting or not, takes a new prompt from this machine, and shows the prompt Claude Code suggests there; a click puts that suggestion in the box to send or change (ARD-DE). |
 | **PRD-DL** | The state of a card is marked by a small moving figure: a person typing for working, a farmer at work for idle, a raised hand for waiting, a person making OK for ready (ARD-DF, ARD-DH). |
 | **PRD-DJ** | Text the owner types is sent as text and never run; neither the dashboard nor its logs keep it. |
+| **PRD-EW** | A permission prompt after another question takes no answer for a moment, on the page and in the terminal dashboard. So no key meant for the first question approves it. |
 
 ## Out of Scope
 
@@ -73,4 +74,5 @@ A session that does not run in tmux cannot be answered from the page; the card s
 | 0.4 | 2026-12-16 | PRD-DL adds working (ARD-DH) |
 | 0.5 | 2026-12-25 | PRD-DD and PRD-DG: the command of a permission prompt, on this machine only (ARD-DM) |
 | 0.6 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO); PRD-DM, the wave of a skill's use, is in usage-graphs |
-| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.8 | 2026-12-26 | PRD-EW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

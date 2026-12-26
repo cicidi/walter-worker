@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="walter-worker-design.html" aria-current="page"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="walter-worker-design.html" aria-current="page"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -51,7 +51,7 @@
 </tr></thead><tbody>
 <tr>
 <td>Install, update, uninstall, services, health check</td>
-<td><a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, <code>setup/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <code>cli_check.py</code>, <code>purge.py</code>, <code>migrate.py</code></td>
+<td><a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>, <code>setup/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a>, <code>cli_setup.py</code>, <code>cli_check.py</code>, <code>purge.py</code>, <code>migrate.py</code></td>
 <td><a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-A">PRD-A</a></td>
 </tr>
@@ -60,6 +60,18 @@
 <td><a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, <code>settings.py</code>, <code>cli_config.py</code>, <code>config.py</code>, <code>adapters/</code>, <code>semantic_merge.py</code>, <code>backup.py</code></td>
 <td><a href="../../core-cli/design/core-cli-design.html">core-cli design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-B">PRD-B</a></td>
+</tr>
+<tr>
+<td>tmux: configuration, names, save and restore</td>
+<td><code>src/coworker/tmux/</code>, <code>cli_tmux.py</code>, <code>tmux_sessions.py</code></td>
+<td><a href="../../tmux/design/tmux-design.html">tmux design</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-Q">PRD-Q</a></td>
+</tr>
+<tr>
+<td>The Claude status bar</td>
+<td><a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a></td>
+<td><a href="../../ui/features/claude-status-bar/design/claude-status-bar-design.html">claude-status-bar design</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-R">PRD-R</a></td>
 </tr>
 <tr>
 <td>Features</td>
@@ -74,10 +86,16 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-D">PRD-D</a></td>
 </tr>
 <tr>
-<td>Dashboard</td>
+<td>Web dashboard</td>
 <td><code>src/coworker/dashboard/</code></td>
-<td><a href="../../analytics-dashboard/design/analytics-dashboard-design.html">analytics-dashboard design</a></td>
+<td><a href="../../ui/features/web-dashboard/design/web-dashboard-design.html">web-dashboard design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-D">PRD-D</a></td>
+</tr>
+<tr>
+<td>Terminal dashboard</td>
+<td><code>src/coworker/tui/</code>, <code>cli_tui.py</code></td>
+<td><a href="../../ui/features/terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard design</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-R">PRD-R</a></td>
 </tr>
 <tr>
 <td>Memory and knowledge</td>
@@ -92,7 +110,7 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-F">PRD-F</a></td>
 </tr>
 <tr>
-<td>Tech lead, teams and the list of running sessions</td>
+<td>The lead of a feature, teams and the list of running sessions</td>
 <td><a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>, <code>cli_lead.py</code>, <code>analytics/roster.py</code></td>
 <td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm design</a></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-I">PRD-I</a></td>
@@ -124,42 +142,48 @@
 </tr>
 <tr>
 <td>2</td>
+<td>tmux</td>
+<td>the terminal every session runs in: names, colors, save and restore</td>
+</tr>
+<tr>
+<td>3</td>
 <td>core-cli</td>
 <td>configuration, the project catalog, skills</td>
 </tr>
 <tr>
-<td>3</td>
+<td>4</td>
 <td>feature-system</td>
 <td>daily work: features, handoff, rules</td>
 </tr>
 <tr>
-<td>4</td>
-<td>analytics-dashboard</td>
-<td>the web pages; sub-features live-sessions, session-history, usage-graphs</td>
+<td>5</td>
+<td>ui</td>
+<td>what the user sees; sub-features claude-status-bar, web-dashboard, terminal-dashboard</td>
 </tr>
 <tr>
-<td>5</td>
+<td>6</td>
 <td>analytics-listener</td>
 <td>recording and importing the sessions the pages show</td>
 </tr>
 <tr>
-<td>6</td>
+<td>7</td>
 <td>memory-platform</td>
 <td>lessons and the knowledge graph</td>
 </tr>
 <tr>
-<td>7</td>
+<td>8</td>
 <td>walter-worker-swarm</td>
 <td>several sessions together</td>
 </tr>
 <tr>
-<td>8</td>
+<td>9</td>
 <td>autoworker</td>
 <td>unattended runs</td>
 </tr>
 </tbody></table></div>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
 <p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>coworker restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
+<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). Whether <code>coworker</code> is given up is not decided.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
@@ -195,7 +219,8 @@
 <p>A change is specified in the feature that owns the code it changes, by the module map (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository&#x27;s own checks, tests and scripts are specified in this parent feature, in the part <a href="walter-worker-design-dev-tooling.html">developer tooling</a>. <code>prd-2026-12-23-fixes</code> was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:</p>
 <ul>
 <li>What a setting does is written with the feature that reads it; the file and the <code>config</code> commands are core-cli&#x27;s.</li>
-<li>A page of the dashboard is analytics-dashboard&#x27;s, also when it shows another feature&#x27;s data. Which of its three sub-features holds an identifier is in its <a href="../../analytics-dashboard/design/analytics-dashboard-design.html#dsgn-dw">DSGN-DW</a>.</li>
+<li>A page of the dashboard is web-dashboard&#x27;s, also when it shows another feature&#x27;s data. The code, older pull requests and the list below call it <code>analytics-dashboard</code>, its name until 2026-12-26. Which of its parts holds an identifier is in its <a href="../../ui/features/web-dashboard/design/web-dashboard-design.html#dsgn-dw">DSGN-DW</a>.</li>
+<li>What stands in tmux&#x27;s configuration is tmux&#x27;s; that <code>coworker setup</code> installs it is install-and-uninstall&#x27;s. How Claude Code&#x27;s status bar looks is claude-status-bar&#x27;s.</li>
 <li>What a hook tells or refuses about features and skills is feature-system&#x27;s; that the hook runs at all is install-and-uninstall&#x27;s.</li>
 </ul>
 <p>Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-K">ARD-K</a>).</p>
@@ -290,7 +315,7 @@
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>Each area&#x27;s test plan lists its cases; the <a href="../test-plan/walter-worker-test-plan.html">parent test plan</a> lists how to run them all.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>Tmux presentation and skill authoring are outside this feature, as stated in the <a href="../prd/walter-worker-prd.html#out-of-scope">parent PRD</a>.</p>
+<p>The terminal program and skill authoring are outside this feature, as stated in the <a href="../prd/walter-worker-prd.html#out-of-scope">parent PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
 <p>The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit <code>07fe388</code>, and a document that still needs one as evidence names its path there (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-L">ARD-L</a>). <code>docs/features/self-evolving-agent/wrong-history/</code> stays, because <a href="../../../../../src/coworker/memory/wrong_history.py"><code>src/coworker/memory/wrong_history.py</code></a> reads and writes it.</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
@@ -324,7 +349,7 @@
 </tr>
 <tr>
 <td><strong id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></strong></td>
-<td>The areas record 15 blocking questions: analytics-listener <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-I">QUES-I</a>, QUES-K, QUES-P; autoworker <a class="id-ref" href="#QUES-A">QUES-A</a>; core-cli <a class="id-ref" href="#QUES-B">QUES-B</a>, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-J">QUES-J</a>, QUES-X. Which are fixed first?</td>
+<td>The areas record 14 blocking questions: analytics-listener <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-I">QUES-I</a>, QUES-K, QUES-P; autoworker <a class="id-ref" href="#QUES-A">QUES-A</a>; core-cli QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform <a class="id-ref" href="#QUES-A">QUES-A</a>, <a class="id-ref" href="#QUES-J">QUES-J</a>, QUES-X. Which are fixed first?</td>
 <td>Listed in each area design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform <a class="id-ref" href="#QUES-I">QUES-I</a> and analytics-listener <a class="id-ref" href="#QUES-J">QUES-J</a>.</td>
 <td>cicidi</td>
 <td>no</td>
@@ -535,6 +560,18 @@
 <td>A button that shows or hides a part of a page and tells screen readers which it is (<code>aria-expanded</code>)</td>
 </tr>
 <tr>
+<td>tmux</td>
+<td>A program that keeps terminals running in named sessions, each with windows and panes, also when nobody looks at them</td>
+</tr>
+<tr>
+<td>Pop-up</td>
+<td>A small window that tmux 3.2 and later draws over the panes</td>
+</tr>
+<tr>
+<td>Status bar</td>
+<td>Two lines have this name: tmux&#x27;s, at the foot of the terminal, and Claude Code&#x27;s, under its prompt. The specifications say which</td>
+</tr>
+<tr>
 <td>tmux place</td>
 <td>The tmux session, window, and pane a session runs in</td>
 </tr>
@@ -604,6 +641,16 @@
 <td>0.12</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-K">DSGN-K</a>: two levels and the order of the specifications (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-26</td>
+<td>tmux, the Claude status bar and the terminal dashboard in the module map; the chapters; three terms (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-O">ARD-O</a>)</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -1,0 +1,247 @@
+"""The PR mode: which calls the gate stops for the user, and how /pr-mode switches it. Run as the hooks run it."""
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+HOOK = Path(__file__).resolve().parents[2] / "src/coworker/analytics/hooks/pr_mode.py"
+
+
+@pytest.fixture
+def box(tmp_path):
+    home = tmp_path / "home"
+    repo, other = home / "project/app", home / "project/theirs"
+    for folder in (repo, other):
+        folder.mkdir(parents=True)
+        git = ["git", "-C", str(folder), "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run([*git, "init", "-q"], check=True)
+        subprocess.run([*git, "commit", "-q", "--allow-empty", "-m", "x"], check=True)
+        subprocess.run([*git, "remote", "add", "origin", f"git@github.com:me/{folder.name}.git"], check=True)
+    tree = home / "project/app-tree"
+    subprocess.run(["git", "-C", str(repo), "worktree", "add", "-q", str(tree)], check=True, capture_output=True)
+    (home / ".coworker").mkdir()
+    (home / ".coworker/project.yaml").write_text(f"projects:\n- name: app\n  local_path: {repo}\n")
+
+    class Box:
+        pass
+
+    b = Box()
+    b.home, b.repo, b.other, b.tree = home, repo, other, tree
+
+    def run(*args, payload=None):
+        r = subprocess.run([sys.executable, str(HOOK), *map(str, args)], input=json.dumps(payload or {}),
+                           capture_output=True, text=True, env={"HOME": str(home), "PATH": "/usr/bin:/bin"})
+        assert r.returncode == 0 and not r.stderr, r.stderr
+        return r.stdout
+
+    def asks(command=None, tool="Bash", cwd=None, session="s1", **args):
+        said = run("gate", payload={"session_id": session, "cwd": str(cwd or repo), "tool_name": tool,
+                                    "tool_input": {"command": command} if command else args})
+        if not said:
+            return False
+        answer = json.loads(said)["hookSpecificOutput"]
+        assert answer["permissionDecision"] == "ask" and answer["permissionDecisionReason"]
+        return True
+
+    def typed(prompt, cwd=None, session="s1"):
+        said = run("prompt", payload={"session_id": session, "cwd": str(cwd or repo), "prompt": prompt})
+        if not said:
+            return ""
+        answer = json.loads(said)
+        assert answer["decision"] == "block"
+        return answer["reason"]
+
+    b.run, b.asks, b.typed = run, asks, typed
+    b.show = lambda cwd=None, session="s1": run("show", session, cwd or repo).strip()
+    return b
+
+
+@pytest.mark.parametrize("command", [
+    "gh pr create --fill",
+    "gh pr new",
+    "gh pr merge 5 --squash --auto",
+    "git push && gh pr create --title 'a b' --body x",
+    "cd /tmp; /usr/bin/gh pr merge 5",
+    "GH_TOKEN=x gh pr merge 5",
+    "gh pr --repo me/app merge 5",
+    "gh -R me/app pr merge 5",
+    "URL=$(gh pr create --fill)",
+    'echo "made $(gh pr create --fill)"',
+    "echo `gh pr create`",
+    "timeout 60 gh pr merge 5",
+    "if true; then gh pr merge 5; fi",
+    "for n in 1 2; do\n  gh pr merge $n\ndone",
+    "bash -c 'gh pr merge 5'",
+    'eval "gh pr merge 5"',
+    "bash <<'EOF'\ngh pr merge 5\nEOF",
+    "echo 5 | xargs gh pr merge",
+    "gh pr create --body \"$(cat <<'EOF'\nit's text\nEOF\n)\"",
+    "gh pr \\\n  create --fill",
+    "gh pr merge 5 --body -h",
+    "gh pr merge 5 -sb --help",
+    "gh pr create --title -h --body x",
+    "bash <<< 'gh pr merge 5'",
+    "echo 'gh pr merge 5' | bash",
+    "printf 'gh pr merge 5' | sudo sh -s",
+    "cat <<EOF | sh\ngh pr merge 5\nEOF",
+    "coproc gh pr merge 5",
+    "coproc M { gh pr merge 5; }",
+    "find . -name gh -exec gh pr merge {} \\;",
+    "find . -name x -exec sh -c 'gh pr merge 5' \\;",
+    "watch -n 5 gh pr merge 5",
+    "watch 'gh pr merge 5'",
+    "ssh host 'gh pr merge 5'",
+    "script -qc 'gh pr merge 5' /dev/null",
+    "flock /tmp/l gh pr merge 5",
+    "gh pr create --fill 2>&1 | tail -3",
+    "gh api repos/me/app/pulls -f title='-X GET' -f head=y",
+    "gh api repos/me/app/pulls -f title=x -f head=y -f base=z",
+    "gh api -X PUT /repos/me/app/pulls/5/merge",
+    "gh api graphql -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'",
+])
+def test_opening_or_merging_a_pull_request_asks(box, command):
+    assert box.asks(command)
+
+
+@pytest.mark.parametrize("command", [
+    "gh pr view 5",
+    "gh pr list",
+    "gh pr checks --watch",
+    "gh pr merge --help",
+    "gh pr merge 5 -h",
+    "timeout 60 git commit -m 'gh pr merge 5'",
+    "echo 'gh pr merge 5' | tee notes.md",
+    "grep x <<< 'gh pr merge 5'",
+    "find . -name gh",
+    "watch gh pr checks 5",
+    "python3 - <<'EOF'\nprint('gh pr merge 5')\nEOF",
+    "gh api repos/me/app/pulls",
+    "gh api repos/me/app/pulls/5/comments -f body=x",
+    "gh issue create --title 'gh pr create'",
+    "git commit -m 'gh pr merge is gated'",
+    "git commit -m \"docs: say what gh pr create does\"",
+    "git commit -m \"$(cat <<'EOF'\nfeat: x\n\ngh pr merge 5 asks\nEOF\n)\"",
+    "grep -rn 'gh pr create' src",
+    "echo gh pr merge",
+    "ls # gh pr merge 5",
+    "cat > notes.md <<EOF\ngh pr merge 5\nEOF",
+    "git merge origin/master",
+    "cat 'unclosed",
+])
+def test_other_commands_go_on(box, command):
+    assert not box.asks(command)
+
+
+def test_a_shell_script_is_read_before_it_runs(box):
+    (box.repo / "ship.sh").write_text("#!/bin/bash\ngit push\ngh pr create --fill\n")
+    (box.repo / "look.sh").write_text("gh pr view 5\n")
+    for command in ("bash ship.sh", "./ship.sh x", "bash -e ship.sh", f"S={box.repo}; bash $S/ship.sh", f"cd {box.repo} && sh ship.sh",
+                    "cat > $S/new.sh <<'EOF'\ngh pr merge 5\nEOF\nls\nbash $S/new.sh"):
+        assert box.asks(command), command
+    for command in ("bash look.sh", "./look.sh", "cat ship.sh", "bash missing.sh", "bash -n", "bash",
+                    "cat > new.sh <<'EOF'\ngh pr merge 5\nEOF\nls\nbash look.sh"):
+        assert not box.asks(command), command
+
+
+def test_the_github_tools_ask(box):
+    for tool in ("mcp__github__create_pull_request", "mcp__github__merge_pull_request"):
+        assert box.asks(tool=tool, owner="me", repo="app")
+    assert not box.asks(tool="mcp__github__get_pull_request", owner="me", repo="app")
+    assert not box.asks(tool="mcp__github__create_pull_request_review", owner="me", repo="app")
+
+
+def test_the_session_wins_over_the_repo_and_the_repo_over_the_default(box):
+    assert box.show() == "ask default"
+    box.typed("/pr-mode auto --repo")
+    assert box.show() == "auto repo" and not box.asks("gh pr create")
+    box.typed("/pr-mode ask")
+    assert box.show() == "ask session" and box.asks("gh pr create")
+    assert box.show(session="s2") == "auto repo"
+    box.typed("/pr-mode reset")
+    assert box.show() == "auto repo"
+    box.typed("/pr-mode reset --repo")
+    assert box.show() == "ask default"
+
+
+def test_with_no_word_it_switches_to_the_other_mode(box):
+    assert "auto" in box.typed("/pr-mode")
+    assert box.show() == "auto session"
+    box.typed("/walter-worker:pr-mode")
+    assert box.show() == "ask session"
+
+
+def test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else(box):
+    box.typed("/pr-mode auto --repo", cwd=box.tree)
+    assert box.show() == box.show(cwd=box.tree) == "auto repo"
+    assert not box.asks("gh pr create", cwd=box.tree)
+    assert box.show(cwd=box.other) == ""
+
+
+def test_the_command_is_judged_by_the_repo_it_runs_in(box):
+    box.typed("/pr-mode auto --repo")
+    assert not box.asks(f"cd {box.repo} && gh pr create", cwd=box.home)
+    assert not box.asks("gh pr merge https://github.com/me/app/pull/5")
+    assert box.asks("gh pr merge 5 -R me/elsewhere"), "another repo than the one it runs in"
+    assert box.asks("gh pr create", cwd=box.home), "no repo to be found"
+
+
+def test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set(box):
+    assert not box.asks("gh pr create", cwd=box.other)
+    box.typed("/pr-mode ask --repo", cwd=box.other)
+    assert box.asks("gh pr create", cwd=box.other)
+
+
+def test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing(box):
+    assert "checkout" in box.typed("/pr-mode auto --repo", cwd=box.home)
+    assert "/pr-mode" in box.typed("/pr-mode sometimes")
+    assert not (box.home / ".coworker/pr-mode.json").exists() and box.show() == "ask default"
+
+
+def test_other_prompts_are_not_touched(box):
+    for prompt in ("what does /pr-mode auto do?", "/pr-model auto", "<note>/pr-mode auto</note>", "/pr-mode auto\nand merge"):
+        assert box.typed(prompt) == "", prompt
+    assert box.show() == "ask default"
+
+
+def test_claude_cannot_switch_the_mode_without_the_user(box):
+    box.typed("/pr-mode auto")
+    assert box.asks("echo '{}' > ~/.coworker/pr-mode.json")
+    assert box.asks("echo auto > ~/.coworker/analytics/sessions/s1/pr-mode")
+    assert box.asks("echo '{}' | python3 src/coworker/analytics/hooks/pr_mode.py prompt")
+    assert box.asks("tmux send-keys -t x '/pr-mode auto' Enter")
+    assert box.asks(tool="Write", file_path=str(box.home / ".coworker/pr-mode.json"), content="{}")
+    assert box.asks(tool="CronCreate", prompt="/pr-mode auto")
+    assert box.asks("cd ~/.coworker && echo '{}' > pr-mode.json")
+    assert box.asks("cat x | tee ~/.coworker/pr-mode.json")
+    assert box.asks("rm ~/.coworker/pr-mode.json")
+    assert box.asks("python3 - <<'EOF'\nopen('/h/.coworker/pr-mode.json', 'w')\nEOF")
+    assert box.asks("bash -c 'echo auto > ~/.coworker/analytics/sessions/s1/pr-mode'")
+    assert not box.asks("ls ~/project/pr-mode/src")
+    assert not box.asks(tool="Write", file_path="/x/skills/pr-mode/SKILL.md", content="/pr-mode auto")
+
+
+@pytest.mark.parametrize("command", [
+    "cat ~/.coworker/pr-mode.json",
+    "grep auto ~/.coworker/pr-mode.json 2>/dev/null | wc -l",
+    "[ -f ~/.coworker/pr-mode.json ] && jq . ~/.coworker/pr-mode.json > /tmp/copy",
+    "cat ~/.coworker/analytics/sessions/*/pr-mode",
+    "grep -rn 'pr_mode.py prompt' src",
+    "git commit -m 'docs: ~/.coworker/pr-mode.json holds the modes'",
+    "cat > notes.md <<EOF\nsee ~/.coworker/pr-mode.json\nEOF",
+])
+def test_reading_the_modes_or_writing_about_them_goes_on(box, command):
+    assert not box.asks(command)
+
+
+def test_a_link_in_the_message_is_not_the_repo_of_the_call(box):
+    box.typed("/pr-mode auto --repo")
+    assert not box.asks("gh pr merge 5 --body https://github.com/me/elsewhere/pull/9")
+
+
+def test_a_broken_file_counts_as_no_setting(box):
+    (box.home / ".coworker/pr-mode.json").write_text("{not json")
+    assert box.asks("gh pr create")
+    box.typed("/pr-mode auto --repo")
+    assert box.show() == "auto repo"

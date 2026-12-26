@@ -16,7 +16,7 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | ID | Covers | Case | Pytest test |
 |---|---|---|---|
 | **TST-A** | PRD-A | `init --global` creates the global configuration and does not overwrite it | No test yet |
-| **TST-B** | PRD-B | `init --project` creates the project configuration, writes no `CLAUDE.md`, and keeps the user's text in `CLAUDE.local.md` | `test_init_command.py` `test_init_project_creates_coworker_dir`, `test_init_project_writes_no_claude_md`, `test_init_leaves_a_handwritten_claude_md_alone`; `test_cli.py` `test_user_text_survives_a_second_init` |
+| **TST-B** | PRD-B | `init --project` creates the project configuration, writes no `CLAUDE.md`, and keeps an existing configuration and the user's text in `CLAUDE.local.md` | `test_init_command.py` `test_init_project_creates_coworker_dir`, `test_init_project_writes_no_claude_md`, `test_init_leaves_a_handwritten_claude_md_alone`, `test_a_second_init_keeps_the_users_own_config`; `test_cli.py` `test_user_text_survives_a_second_init` |
 | **TST-C** | PRD-C | Project servers replace same-named global ones, global skills win a clash, and empty project permissions do not override | `test_config.py` `test_project_overrides_global_mcp_same_name`, `test_project_skills_dedup_by_name`, `test_project_empty_permissions_do_not_override` |
 | **TST-D** | PRD-D | Sync keeps the user's permissions, hooks, and MCP servers, adds no state-update hook and removes an old one, writes MCP to `~/.claude.json`, and skips identical writes | `test_adapter_sync_safety.py` `test_permissions_user_entries_survive`, `test_foreign_hook_survives_sync`, `test_sync_adds_no_state_update_hook`, `test_claude_adapter.py` `test_sync_removes_existing_state_update_hook`, `test_adapter_sync_safety.py` `test_mcp_written_to_claude_json_not_settings`, `test_identical_write_is_a_noop` |
 | **TST-E** | PRD-D | A retired server walter-worker wrote is removed and the user's server never is | `test_gemini_adapter.py` `test_our_retired_server_is_removed`, `test_the_users_server_is_never_removed` |
@@ -26,7 +26,7 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | **TST-I** | PRD-G | Catalog commands reject duplicates and unknown names, and `project sync` writes the static block | `test_cli.py` `test_project_add_duplicate`, `test_project_remove_missing`, `test_project_show_missing`, `test_project_sync` |
 | **TST-J** | PRD-H | `skill new` refuses to overwrite; approval promotes the skill to both command folders, in a file whose header can be read and whose text holds the description, and rejection marks the item rejected | `test_cli.py` `test_skill_new_duplicate`; `test_pending.py` `test_approve`, `test_reject`, `test_promote_writes_to_both`, `test_the_file_can_be_read_and_says_the_method` |
 | **TST-K** | PRD-I | `upgrade` leaves `~/.claude/CLAUDE.md` alone, creates none, names the template, and has no `--force`; old markers are rewritten with a backup, and a dry run writes nothing | `test_upgrade_command.py` `test_upgrade_leaves_the_global_claude_md_alone`, `test_upgrade_creates_no_global_claude_md`, `test_upgrade_names_the_template_to_copy_by_hand`, `test_upgrade_has_no_force_option`; `test_marker_migration.py` |
-| **TST-L** | PRD-J | Restore by label works, an unknown backup is an error, and declining leaves the file alone | `test_cli.py` `test_it_restores_by_label`, `test_an_unknown_backup_is_an_error`, `test_declining_leaves_the_file_alone` |
+| **TST-L** | PRD-J | Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, and a restore can be undone at once | `test_backup.py`; `test_cli.py` `test_it_restores_by_label`, `test_an_unknown_backup_is_an_error`, `test_declining_leaves_the_file_alone` |
 | **TST-M** | PRD-K | State update is silent in a folder with no marker up to a home folder that has no `.coworker/`, writes one file for two stops, and writes at the project root | `test_state_update.py` `test_state_update_noop_outside_coworker`, `test_two_stops_one_file`; `test_cli.py` `test_writes_to_the_root_not_the_cwd` |
 | **TST-N** | PRD-K | State update writes nothing from an unmanaged repository under a home folder that has `~/.coworker/` | No test yet; fails today (QUES-L) |
 | **TST-O** | none; the merge is not used by a command (DSGN-G) | With a merge base, a section both sides changed is a conflict and keeps the user's text | `test_semantic_merge.py` `test_both_changed_is_a_conflict`, `test_conflict_merge_keeps_the_users_section` |
@@ -42,6 +42,8 @@ The cases below also have a result.
 | **TST-T** | PRD-L | `project edit` drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads | `tests/python/test_cli.py` `test_project_edit_cleans_what_it_is_given`, `test_project_edit_takes_a_person_a_channel_and_the_on_call_away`, `test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret`, `test_a_catalog_written_by_hand_still_loads` | pass 2026-12-25 |
 | **TST-U** | PRD-M | The skills of a folder become the plugin `coworker`; a second import updates what changed there and keeps what was edited here; a dry run writes nothing; a skill that a plugin has is left out unless named; `.env` and links out of the skill are not copied; skill-factory is found through the catalog and in a usual place; a folder made by someone else is not touched | `tests/python/test_skill_import.py`, all tests; by hand: 26 skills imported into a scratch folder, and `claude plugin details coworker` listed all 26 | pass 2026-12-25 |
 | **TST-V** | PRD-N | Moved on 2026-12-26 to [claude-status-bar TST-A](../../ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md) | see there | n/a: moved |
+| **TST-AN** | PRD-AB | A path is stored in full | `test_cli.py` `test_a_path_is_stored_in_full` | pass 2026-12-26 |
+| **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
@@ -75,6 +77,12 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-L | TST-S, TST-T |
 | PRD-M | TST-U |
 | PRD-N | TST-V |
+| PRD-Z | TST-T |
+| PRD-AA | TST-T |
+| PRD-AB | TST-AN |
+| PRD-AC | TST-L |
+| PRD-AD | TST-L |
+| PRD-AE | TST-AO |
 
 ## Change Log
 
@@ -91,3 +99,6 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.9 | 2026-12-25 | Part on the shipped skills added: TST-AB to TST-AM |
 | 0.10 | 2026-12-25 | TST-B, TST-K, TST-O follow the code: no `CLAUDE.md` is written |
 | 0.11 | 2026-12-26 | TST-V moved to claude-status-bar (ui ARD-A) |
+| 0.12 | 2026-12-26 | TST-L: exact labels, backups in one second, undoing a restore |
+| 0.13 | 2026-12-26 | TST-V: the installed version |
+| 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |

@@ -38,7 +38,7 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | ID | Requirement |
 |---|---|
 | **PRD-A** | `init --global` creates `~/.coworker/coworker.yaml` from a template when it is missing and never overwrites it. |
-| **PRD-B** | `init --project` detects the project's language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, `CLAUDE.local.md`, and `.gitignore` entries. It writes no `CLAUDE.md`. A file that already exists is backed up before it is overwritten, and the user's text in `CLAUDE.local.md` survives. |
+| **PRD-B** | `init --project` detects the project's language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, `CLAUDE.local.md`, and `.gitignore` entries. It writes no `CLAUDE.md`. What already exists stays: a configuration file is kept as it is; in `CLAUDE.local.md` only the facts on the project are renewed, after a backup; `.gitignore` only gets missing lines. |
 | **PRD-C** | The effective configuration is the global file merged with the nearest project file, with documented precedence. An invalid file is reported with a message naming the file, not a stack trace. |
 | **PRD-D** | `sync` writes the configured MCP servers, permissions, and skills into each selected tool, and adds no hook (ARD-G). It keeps every entry the user wrote, removes only entries it wrote earlier that are no longer configured, and backs up a file before changing it. A failure in one tool does not stop the others. |
 | **PRD-E** | No configuration command makes a network request. |
@@ -51,6 +51,12 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-L** | A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. `project edit` records them. |
 | **PRD-M** | `skill import` brings the skills of a folder on this machine into Claude Code, called as `/coworker:<skill>`. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since. |
 | **PRD-N** | Moved on 2026-12-26: the status line is [claude-status-bar](../../ui/features/claude-status-bar/prd/claude-status-bar-prd.md) PRD-A to PRD-G. |
+| **PRD-Z** | A deploy fact that looks like a key or a password is refused and not written into the catalog. |
+| **PRD-AA** | Owners, on-call names or deploy facts written by hand in another form do not stop the rest of the catalog from being read. |
+| **PRD-AB** | `project add` and `project edit` store the full path of a project, also when the user types `.` or `~`. |
+| **PRD-AC** | A new backup never replaces an older one, also when two are made in the same second. |
+| **PRD-AD** | `restore` by label takes only a label that is exactly the same, and the newest backup with it. |
+| **PRD-AE** | With an active feature, `status` counts the stored sessions of that feature in the repository and in its worktrees under `<repo>-worktrees`. |
 
 PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md). PRD-R to PRD-Y, the skills this repository ships and the records of proposed skills, are in the part [the shipped skills](core-cli-prd-skills.md).
 
@@ -75,3 +81,5 @@ Python 3.11 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.7 | 2026-12-25 | Part on the shipped skills added: PRD-R to PRD-Y |
 | 0.8 | 2026-12-25 | PRD-B, PRD-G, PRD-I: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); Python 3.11 |
 | 0.9 | 2026-12-26 | PRD-N moved to claude-status-bar (ui ARD-A) |
+| 0.10 | 2026-12-26 | PRD-N: off by default, and the installed version |
+| 0.11 | 2026-12-26 | PRD-Z to PRD-AE added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); PRD-B: what exists is kept (design QUES-B) |

@@ -77,4 +77,4 @@ Rejected: keeping closed sessions last; the newest state first in a column. Evid
 | 0.2 | 2026-12-15 | ARD-CY: a bar at the top of every spec page, and a list of every project's specs |
 | 0.3 | 2026-12-15 | ARD-CZ, the tmux label, and ARD-DA, the file panel |
 | 0.4 | 2026-12-26 | Moved from part 04 of the analytics-dashboard decision history (ARD-DO); ARD-CY, the way back on spec pages, stays with the site |
-| 0.5 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.5 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

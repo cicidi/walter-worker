@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 It holds the tasks for the [part on an opened session](../design/web-dashboard-design-session-page.md). The tasks for the search are in [part 02](web-dashboard-impl-plan-06-session-search.md).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](../design/web-dashboard-design.md#dsgn-dw).
 
 IMPL-B, IMPL-C and IMPL-D are in the plan of the [site](web-dashboard-impl-plan.md), and IMPL-CV in that of [live-sessions](web-dashboard-impl-plan-02-live-sessions.md).
 
@@ -92,4 +92,4 @@ Status: done 2026-12-14 (240c8fa)
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with IMPL-E, IMPL-F, IMPL-J, IMPL-K, IMPL-L and IMPL-DC, moved from the analytics-dashboard implementation plan (ARD-DO) |
-| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

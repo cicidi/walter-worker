@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Terminal Dashboard — Design
 
-This is a sub-feature of [ui](../../../design/ui-design.md). It was a part of the design of [web-dashboard](../../web-dashboard/design/web-dashboard-design.md) until 2026-12-26 (web-dashboard ARD-DS). It says how the dashboard is shown in a terminal. The requirements are in the [PRD part](../prd/terminal-dashboard-prd.md), and the decisions in the [decision history part](../decision-history/terminal-dashboard-decision-history.md). What a page shows is in the designs of the web pages and is not repeated here.
+This is a sub-feature of [ui](../../../design/ui-design.md). It was a part of the design of [web-dashboard](../../web-dashboard/design/web-dashboard-design.md) until 2026-12-26 (web-dashboard ARD-DV). It says how the dashboard is shown in a terminal. The requirements are in the [PRD part](../prd/terminal-dashboard-prd.md), and the decisions in the [decision history part](../decision-history/terminal-dashboard-decision-history.md). What a page shows is in the designs of the web pages and is not repeated here.
 
 **Identifiers go on from those of the web dashboard, which ended at** DSGN-DY.
 
@@ -62,7 +62,9 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | `f` | Goes to the filters |
 | `/` | Goes to the search of the Session history |
 | Enter | Opens the row, the button, or the card under the cursor |
-| Escape | Goes back one step from an opened row |
+| Escape, `←` | Goes back one step from an opened row |
+| `←` | From a page to the list of pages. In a tree it first closes the branch or goes up; in a wide table it first moves back to the left edge; in a text it moves the cursor |
+| `→` | From the list of pages into the page it points at; opens a branch of a tree; takes the rest of a typed text |
 | `s`, `S` | Sorts the table by the next column; turns the order around |
 | `y` | Copies the resume command of the row |
 | `r`, `?`, `q` | Loads the page again; lists the keys; quits |
@@ -75,11 +77,30 @@ A copy goes three ways, because no single one works everywhere: to the terminal 
 
 The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.
 
+#### The rest of a typed text
+
+`hints.py` looks for a text that begins with what is typed, without regard to capitals, and Textual shows its rest dim behind the cursor.
+
+| Line | Where the rest comes from, in this order |
+|---|---|
+| Of a session on the Live page | What Claude Code itself suggests there; the user's earlier prompts in the same project; those in other projects |
+| Of the search | Earlier searches since the program started; for a word in Latin letters, the words the user's prompts use most; short prompts |
+
+An empty line of a session shows the suggestion of Claude Code whole, and `→` takes that too. The prompts are the 3,000 newest ones of one line and 4 to 200 characters. They are read once, when the program starts. Nothing is stored and no model is asked. Enter sends only what stands in the line, not the dim rest. This implements PRD-EI.
+
+#### The specs
+
+The Spec page is a tree of the projects that have a `docs/features` folder. A project opens to its features, and a feature to its kinds of documents in the order in which they are written: PRD, design, implementation plan, test plan, decision history. Sub-features stand beside them, without the folder `features` between. A kind with one document opens it at once. The documents of a running session are shown in the same way.
+
+A block marked `mermaid` is drawn with characters by the package [termaid](https://github.com/fasouto/termaid). It draws flowcharts, sequence, state, class and other diagrams, needs no browser and no network, and is written in Python alone. A drawing wider than 110 cells is made again with less space, and what is still wider than the screen is moved sideways. What it cannot draw is shown as its source, with a line that says so. This implements PRD-EJ.
+
 ### DSGN-EC — The Live page
 
 The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../../web-dashboard/design/web-dashboard-design-live-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
+
+A permission prompt shows its whole command, as the web's card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
 
 A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
@@ -106,6 +127,7 @@ A terminal obeys certain characters inside the text it shows: they can move the 
 |---|---|---|
 | Is there a terminal version, and how close is it to the web? | 人决定 | ARD-DQ |
 | Which library draws it? | AI 查完人决定 | QUES-CU |
+| Which package draws the diagrams? | AI 查 | ARD-DU |
 | What is the command called? | AI 查完人决定 | QUES-CV |
 | Does it need the server? | AI 查 | DSGN-EA |
 
@@ -129,6 +151,7 @@ A program that asks the running web server, and a text browser on the web page. 
 
 - The words and the order of a page now stand in two places, the web's scripts and `pages.py`. A test compares the list of pages (TST-GC). What stands inside a page is not compared, so a change to a web page has to be made in both.
 - Textual is one more package to install, about 0.7 MB as a download ([PyPI](https://pypi.org/project/textual/8.2.8/#files)). It is loaded only by this command, so the other commands start as fast as before.
+- termaid is one more package, about 0.3 MB ([PyPI](https://pypi.org/project/termaid/0.16.0/#files)). It calls itself alpha, so its version is held to 0.16. On 2026-12-26 it drew all 266 diagrams in the specs of the-super-lab, none in more than 0.03 s; half of them were wider than 109 cells.
 - A terminal that ignores the copy sequence, without tmux and without a clipboard program, gets no copy. The opened session shows the command in full, to be marked by hand.
 
 ## Risks and Mitigations
@@ -156,4 +179,7 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.1 | 2026-12-26 | Created with DSGN-EA to DSGN-ED, from tracker ticket 131 |
 | 0.2 | 2026-12-26 | After an independent review of the code: text and keys when a question changes, what the copy message says, the second cleaning |
 | 0.3 | 2026-12-26 | After a second review of the code: rounding, the line that takes early words, states that cannot be read, pasted lines |
-| 0.4 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DS); QUES-CU and QUES-CV came along |
+| 0.4 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV); QUES-CU and QUES-CV came along |
+| 0.5 | 2026-12-26 | DSGN-EB: the rest of a typed text, the tree of specs with drawn diagrams, and the arrow keys (ARD-DS to ARD-DU) |
+| 0.6 | 2026-12-26 | DSGN-EC: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S |
+| 0.7 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |

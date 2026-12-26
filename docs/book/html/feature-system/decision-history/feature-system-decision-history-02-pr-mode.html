@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Decision History, part 02 (the PR mode) · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-decision-history-02-pr-mode.html" aria-current="page">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>decision-history</span> / <span>Feature System — Decision History, part 02 (the PR mode)</span></nav>
+    <article class="doc" data-doc="feature-system/decision-history/feature-system-decision-history-02-pr-mode">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Decision History, part 02 (the PR mode)</h1>
+        <p class="source">Canonical: docs/features/feature-system/decision-history/feature-system-decision-history-02-pr-mode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--decision-history-part-02-the-pr-mode">Feature System — Decision History, part 02 (the PR mode)</h2>
+<p>This is a part of the <a href="feature-system-decision-history.html">decision history</a>. It holds the decisions of 2026-12-26 about the PR mode. The behavior is in the <a href="../design/feature-system-design-pr-mode.html">design part</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="feature-system-decision-history.html#ARD-P">ARD-P</a>. All of them were made in session f38101fc.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
+<td>2026-12-26</td>
+<td>The settings are files under <code>~/.coworker/</code>, not in the repository.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-26</td>
+<td>A shell script is read before it runs, and an error while judging a call asks. Calls that another program makes are accepted as a known limit for now (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>).</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
+<td>2026-12-26</td>
+<td>Only the user switches the mode, with <code>/pr-mode</code> or Ctrl+P then R. The prompt hook carries it out without a turn of the model.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a></td>
+<td>2026-12-26</td>
+<td>The mode is set for a session or for a repository, and the session wins. Without a setting it is <code>ask</code>, and only in projects of the catalog.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
+<td>2026-12-26</td>
+<td>A hook asks before a pull request is opened or merged. The mode is <code>ask</code> or <code>auto</code>.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a></h4>
+<p>The mode is one person&#x27;s wish on one machine. In the repository it would reach everyone who works there. The AI proposed this in the plan the owner approved. Rejected: a setting in the project&#x27;s configuration file.</p>
+<h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a></h4>
+<p>The first version (PR #177) let a script that runs <code>gh pr create</code> go on; the owner asked for the gaps to be closed (PR #180). Asking on an error is the AI&#x27;s choice: a needless question costs less than a pull request nobody wanted. Rejected: refusing every script and every program that could make such a call, because that would stop daily work. Evidence: walter-worker PRs #177 and #180.</p>
+<h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a></h4>
+<p>The owner chose the shortcut. A command of <code>coworker</code> for the switch was rejected, because Claude can run every such command. Handing <code>/pr-mode</code> to the model was rejected, because it costs a turn and lets the model do the switching.</p>
+<p>The owner first asked for something like the switch of Claude Code&#x27;s own modes, set from the status line. The documentation of Claude Code, read in that session, names no way to add an entry to the Shift+Tab list or to make a status line answer a click, so a typed command with a shortcut took its place.</p>
+<h4 id="ARD-R"><a id="ard-r"></a><a class="id-ref" href="#ARD-R">ARD-R</a></h4>
+<p>The owner asked for both levels. The order and the default were in the plan the owner approved. The default holds only in the catalog because walter-worker leaves projects alone that were not given to it, as its edit gate does (<a class="id-ref" href="../design/feature-system-design.html#DSGN-G">DSGN-G</a>). Rejected: <code>ask</code> in every repository on the machine.</p>
+<h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a></h4>
+<p>Before this, the wish stood only in written rules, in the skill <code>walter-worker-fix</code> and in the owner&#x27;s own instructions, and nothing enforced it. The owner asked for a switch and said that <code>ask</code> has to stop and wait.</p>
+<p>Rejected: a hook that refuses the call (<code>deny</code>), because the user could then not say yes on the spot. Trials in live sessions on 2026-12-26 showed that <code>ask</code> stops the call in the default, auto and bypassPermissions modes, and that the call does not run in <code>claude -p</code> or in a subagent. The transcripts of the trials are not kept in this repository.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Created with <a class="id-ref" href="#ARD-Q">ARD-Q</a> to <a class="id-ref" href="#ARD-U">ARD-U</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-decision-history.html"><span class="label">Previous</span>Feature System — Decision History</a><a class="next" href="../design/feature-system-design.html"><span class="label">Next</span>Feature System — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

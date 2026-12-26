@@ -48,6 +48,8 @@ A plugin rooted at a repository root always loads that repository's `skills/` fo
 An imported skill carries the name of the repository it came from, for example `/mattpocock-skills:wayfinder`. The naming rule is the-super-lab's: skill-factory design, DSGN-BE.
 A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.
 
+Each plugin is taken from the branch `master` of its repository (PRD-AZ).
+
 ### DSGN-B One coworker per machine
 
 **Layout.** Everything walter-worker installs lives under `~/.coworker/`, so that purge can remove all of it:
@@ -185,6 +187,8 @@ As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confir
 
 **Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
 
+This clause covers PRD-AW, PRD-AX, PRD-AY.
+
 ### DSGN-H Moving from the old install
 
 At session start the `walter-worker` plugin treats a machine as having the old install when `~/.coworker/install-manifest.json` exists, or when `~/.claude/settings.json` still has a hook whose command contains `/.coworker/analytics/hooks/` or starts with `coworker ` (ARD-L, PRD-N). While that is true, the plugin's hooks do nothing except show one message that gives:
@@ -257,6 +261,9 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-AG the test run | DSGN-G, DSGN-N |
 | PRD-AI, PRD-AJ, PRD-AK the report at session start | DSGN-P |
 | PRD-AM the schedule | DSGN-Q, DSGN-G |
+| PRD-AV | DSGN-L |
+| PRD-AW, PRD-AX, PRD-AY | DSGN-G |
+| PRD-AZ | DSGN-A |
 
 ### DSGN-L Non-interference
 
@@ -282,6 +289,8 @@ What the plugin touches, and what it does not:
 - **The opencode/cursor script** links skills only where nothing is, removes only its own links, and changes `config.json` only by its own entry; a file that already has the entry is not rewritten.
 
 Commands that still write under `~/.claude/` run only when the user runs them, never from a hook: `coworker sync` (settings permissions, `~/.claude/skills/`, `~/.claude.json` MCP servers; `src/coworker/adapters/claude.py` `sync`), approving a pending skill (`~/.claude/commands/<id>.md`, a new file only; `src/coworker/memory/pending.py`), and `coworker restore`. `coworker memory refresh`, the dashboard's refresh button and `autoworker` write `~/CLAUDE.local.md`. The old `setup/install.sh` merges hooks into `~/.claude/settings.json` and copies skills and commands; it is deleted in IMPL-K.
+
+This clause covers PRD-AV.
 
 ### DSGN-M The settings file (moved)
 
@@ -320,7 +329,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 
 | Risk | Mitigation |
 |---|---|
-| A `master` commit breaks every machine at the next update (ARD-I) | CI on Linux and macOS before merge; users without automatic updates can wait |
+| A `master` commit breaks every machine at the next update (ARD-I) | CI on Linux before merge, and a run on a Mac by who works on one; users without automatic updates can wait |
 | Two sessions build at once, or a build fails offline | file lock, build into a new folder, switch only on success (DSGN-B) |
 | An old session puts back an old build | build only on a fresh start and from the installed plugin version (DSGN-B) |
 | Handoffs from a work machine and a personal one share one repository (ARD-G) | each machine's items carry its own label; public repositories are refused |
@@ -353,6 +362,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | Version | Date | Change |
 |---|---|---|
 | 0.25 | 2026-12-26 | Part on setup of the terminal added: DSGN-S to DSGN-U |
+| 0.26 | 2026-12-26 | The clauses name the new requirements PRD-AV to PRD-AZ |
 | 0.24 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.23 | 2026-12-25 | Part on the health check added: DSGN-N to DSGN-R, QUES-G to QUES-N; DSGN-G: the 36-hour limit of the test run |
 | 0.22 | 2026-12-25 | The feature block is written with `FEATURE` again, and purge removes every feature block (feature-system ARD-K) |
@@ -377,3 +387,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |
 | 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
+| 0.2 | 2026-12-26 | Risks: CI is on Linux only (walter-worker ARD-N) |

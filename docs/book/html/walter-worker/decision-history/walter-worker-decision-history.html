@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-decision-history.html" aria-current="page"><span class="tree-ord">2</span>walter-worker — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-design-dev-tooling.html">walter-worker — Design: developer tooling</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -39,6 +39,16 @@
 <th>Date</th>
 <th>Decision</th>
 </tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-O">ARD-O</a></td>
+<td>2026-12-26</td>
+<td>tmux and the Claude status bar belong to walter-worker. Two features are new: <code>tmux</code>, and <code>ui</code> with the sub-features claude-status-bar, web-dashboard and terminal-dashboard.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-12-26</td>
+<td>Tests run on the system the work is done on: Linux for work done on Linux, the Mac for work done on a Mac. GitHub checks on Linux only, and nothing waits for a Mac.</td>
+</tr>
 <tr>
 <td><a class="id-ref" href="#ARD-M">ARD-M</a></td>
 <td>2026-12-26</td>
@@ -106,9 +116,15 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-N"><a id="ard-n"></a><a class="id-ref" href="#ARD-N">ARD-N</a></h4>
+<p>The owner decided it on 2026-12-26, so that a pull request no longer waits for another system. On that day the checks of pull request 171 waited for a free Mac at GitHub each time; two jobs were cancelled after 15 minutes, before a single test ran, and showed as failed (run 51927366214). walter-worker still has to work on macOS (install-and-uninstall <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-A">PRD-A</a>). What is given up: a change made on Linux that breaks on a Mac is not seen until somebody works on a Mac. Changes the systems of <a class="id-ref" href="#ARD-D">ARD-D</a>&#x27;s and <a class="id-ref" href="#ARD-H">ARD-H</a>&#x27;s jobs, and the macOS jobs of commit <code>45d7045</code>.</p>
+<h4 id="ARD-O"><a id="ard-o"></a><a class="id-ref" href="#ARD-O">ARD-O</a></h4>
+<p>The owner, 2026-12-26: a team lead is part of walter-worker, so tmux is needed on every machine, and what the user sees gets one feature. The reasons and the rejected options are in <a href="../../tmux/decision-history/tmux-decision-history.html">tmux ARD-A</a> and <a href="../../ui/decision-history/ui-decision-history.html">ui ARD-A</a>.</p>
+<p>Changes <a class="id-ref" href="#ARD-M">ARD-M</a> in one point: the chapter of the dashboard is the chapter <code>ui</code>, and the dashboard has no sub-features any more. The rest holds: two levels, at most three sub-features.</p>
 <h4 id="ARD-M"><a id="ard-m"></a><a class="id-ref" href="#ARD-M">ARD-M</a></h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-O">ARD-O</a> (2026-12-26) replaces the sentence that splits analytics-dashboard into live-sessions, session-history and usage-graphs.</p>
 <p>The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.</p>
-<p>The eight move to <code>docs/features/&lt;name&gt;/</code>. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs (<a href="../../analytics-dashboard/decision-history/analytics-dashboard-decision-history.html#ard-do">ARD-DO</a>). No other feature is split.</p>
+<p>The eight move to <code>docs/features/&lt;name&gt;/</code>. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs (<a href="../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.html#ard-do">ARD-DO</a>). No other feature is split.</p>
 <p>Changes <a class="id-ref" href="#ARD-C">ARD-C</a> and walter-worker-swarm ARD-AE in one point, the place. The owner was told that this takes back a move of the day before, and agreed again. The rest of <a class="id-ref" href="#ARD-C">ARD-C</a> holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.</p>
 <p>Rejected: numbers in the folder names, because the names are used by the feature marker, the branches and the tracker labels; grouping the eight under three or four new parents, which makes a third level for the dashboard.</p>
 <h4 id="ARD-L"><a id="ard-l"></a><a class="id-ref" href="#ARD-L">ARD-L</a></h4>
@@ -183,6 +199,16 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#ARD-M">ARD-M</a>: two levels, in the order of a book; the areas are at the top level again</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-O">ARD-O</a> added (tmux and ui)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a>: tests run on the system the work is done on</td>
 </tr>
 </tbody></table></div>
       </div>

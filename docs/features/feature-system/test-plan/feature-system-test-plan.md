@@ -45,8 +45,14 @@ The cases below also have a result.
 | **TST-W** | PRD-R, install-and-uninstall PRD-L | Given the edit gate switched off for the machine; for one catalog project; kept on by a project on a machine that has it off; folders in the skip list, also with the gate said to be on; the file of a repository outside the catalog; a scope in the file and another in `coworker.yaml`; a file that cannot be read: an edit without a feature is let through exactly where the gate is off; the file outside the catalog is not asked; the scope in the settings file wins; an unreadable file changes nothing | `tests/python/test_feature_gate.py`: `test_the_gate_can_be_switched_off_for_the_machine`, `test_a_catalog_project_can_switch_the_gate_off_for_itself`, `test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off`, `test_folders_named_in_the_skip_list_need_no_feature`, `test_the_skip_list_counts_when_the_gate_is_said_to_be_on`, `test_the_file_of_a_repo_outside_the_catalog_is_not_asked`, `test_the_scope_in_the_settings_file_wins_over_coworker_yaml`, `test_a_settings_file_that_cannot_be_read_changes_nothing` |
 | **TST-X** | PRD-S | Given a list in `skills.auto_apply`; no list and an empty one; a session outside the catalog; a catalog project with a list of its own; `memory.feature_notes` in the file: the skills are named to the model before the notes it is given; with no list nothing is said of skills; outside the catalog the user's list is all the model is told; the project's list is used in place of the user's; the setting turns the notes off and on, in the hook and in `coworker memory feature-notes` alike | `tests/hooks/on-session-start.bats`: "the skills the user keeps on are named to the model, before the picked notes", "with no list, or an empty one, nothing is said of skills", "outside the catalog the user's own list is all the model is told", "a catalog project's own list comes before the user's", "the setting memory.feature_notes turns the picked notes off, and on over the file named off"; `tests/python/test_inject.py` `test_the_setting_is_asked_before_the_file_named_off` |
 | **TST-Y** | PRD-T | Given a rules file that says a skill needs two others; the skill is called before, between and after them; a refused call; a skill the user typed; another session; a skill with no rule; rules as JSON and under `rules:`; no usable rules: the skill is refused until both have run, and a refused call does not count as a run; a typed skill counts; another session starts with nothing; a skill with no rule runs; both file forms are read; without usable rules nothing is refused | `tests/python/test_skill_flow.py`: `test_a_skill_is_refused_until_what_it_needs_has_run`, `test_a_refused_call_does_not_count_as_a_run`, `test_a_skill_the_user_typed_counts`, `test_another_session_starts_with_nothing`, `test_a_skill_with_no_rule_runs`, `test_the_rules_may_be_json_or_sit_under_rules`, `test_without_usable_rules_nothing_is_refused` |
+| **TST-AY** | PRD-AP | The start note counts open tickets | `tests/hooks/on-session-start.bats` "reports the wayfinder map, open tickets and unfinished todo lines" | pass 2026-12-26 |
+| **TST-AZ** | PRD-AQ | People and dependencies are recorded once | `test_facts.py` `test_edit_records_people_and_dependencies_once`; `test_feature_worktree.py` `test_the_main_issue_is_in_the_block_and_goes_with_the_feature` | pass 2026-12-26 |
+| **TST-BA** | PRD-AR | Other checkouts are named | `test_facts.py` `test_the_other_checkouts_are_named_and_only_those_of_the_feature_when_there_are_many` | pass 2026-12-26 |
+| **TST-BB** | PRD-AS | A new worktree takes the feature | `test_feature_gate.py` `test_a_new_worktree_takes_the_feature_the_session_used_in_that_repo` | pass 2026-12-26 |
+| **TST-BC** | PRD-AT | `activate` creates a new name | `test_feature_worktree.py` `test_activate_create_registers_a_new_name_and_copies_the_notes` | pass 2026-12-26 |
+| **TST-BD** | PRD-AV | Where the worktree stands | `test_feature_worktree.py` `test_an_original_in_its_worktrees_folder_gets_features_beside_it` | pass 2026-12-26 |
 
-TST-Z to TST-AN are in the part [the standing rules](feature-system-test-plan-standing-rules.md).
+TST-Z to TST-AN are in the part [the standing rules](feature-system-test-plan-standing-rules.md). TST-AO to TST-AX are in the part [the PR mode](feature-system-test-plan-pr-mode.md).
 
 Not covered by any test today: the backup taken before the cross-project sweep (TST-K), the file staying unchanged across repeated activation (TST-L, QUES-G), the old `initiatives/` folder (QUES-C), an active-feature lookup on an old marker (QUES-B), and how the command line reports an invalid name (QUES-A). These gaps are tracked in the [design](../design/feature-system-design.md#open-questions).
 
@@ -82,6 +88,19 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-R | TST-W |
 | PRD-S | TST-X |
 | PRD-T | TST-Y |
+| PRD-AK | TST-W |
+| PRD-AL | TST-N |
+| PRD-AM | TST-N |
+| PRD-AN | TST-R |
+| PRD-AO | TST-N |
+| PRD-AP | TST-AY |
+| PRD-AQ | TST-AZ |
+| PRD-AR | TST-BA |
+| PRD-AS | TST-BB |
+| PRD-AT | TST-BC |
+| PRD-AU | TST-G |
+| PRD-AV | TST-BD |
+| PRD-AW | TST-R |
 
 ## Change Log
 
@@ -105,3 +124,5 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.6 | 2026-12-25 | TST-T: `FEATURE` is written again (ARD-K) |
 | 1.7 | 2026-12-25 | TST-Z to TST-AN: the standing rules, in a part of their own |
 | 1.8 | 2026-12-26 | TST-A, TST-G and TST-H: every command and a bad name, a refused option, square brackets |
+| 1.9 | 2026-12-26 | TST-AO to TST-AX: the PR mode, in a part of their own |
+| 1.10 | 2026-12-26 | Traceability of PRD-AK to PRD-AW; TST-AY to TST-BD added |

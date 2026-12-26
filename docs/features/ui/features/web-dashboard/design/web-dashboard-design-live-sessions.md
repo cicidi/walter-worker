@@ -11,7 +11,7 @@ last_verified: 2026-12-26
 
 This is a part of the [web dashboard](web-dashboard-design.md). Requirements are in the [PRD](../prd/web-dashboard-prd-live-sessions.md). Decisions are in the [decision history](../decision-history/web-dashboard-decision-history-02-live-sessions.md). Terms used across walter-worker are in the [glossary](../../../../walter-worker/design/walter-worker-design.md#glossary).
 
-**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DS), so they are not in a row here. Which part holds which is in the [entry design](web-dashboard-design.md#dsgn-dw).
+**Identifiers are those of the whole dashboard.** They kept their letters when the documents were split and moved (ARD-DO, ARD-DV), so they are not in a row here. Which part holds which is in the [entry design](web-dashboard-design.md#dsgn-dw).
 
 ## Problem Statement
 
@@ -141,4 +141,4 @@ The state files are written anew by the hooks and can be deleted. An answer sent
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created as the entry of the sub-feature (ARD-DO). DSGN-F and DSGN-J came from the part on the session page; the open questions came from the analytics-dashboard design |
-| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DS) |
+| 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |

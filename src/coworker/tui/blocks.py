@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from rich.cells import cell_len, set_cell_size
 from rich.console import Group
@@ -173,6 +174,26 @@ class Acts:
 class Switches:
     """Rows with a switch: `rows` of (on, text, notes, set) where set(bool) returns what to say."""
     rows: list[tuple]
+
+
+@dataclass
+class Drawing:
+    """A diagram drawn with characters. It keeps its width, and is moved sideways when the screen is narrower."""
+    text: str
+
+
+@dataclass
+class DocRoot:
+    """A folder of documents in a checkout, as a tree to open."""
+    name: str
+    checkout: Path
+    folder: Path
+    about: object = None
+
+
+@dataclass
+class Docs:
+    roots: list[DocRoot]  # one without a name has no line of its own
 
 
 @dataclass
