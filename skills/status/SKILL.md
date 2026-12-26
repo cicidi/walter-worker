@@ -1,6 +1,6 @@
 ---
 name: status
-version: 0.2.0
+version: 0.2.1
 description: Show current coworker config status and active feature progress
 triggers:
   - status
@@ -15,7 +15,7 @@ user-invocable: true
 
 # status
 
-Show current coworker config status. When an feature is active, also shows
+Show current coworker config status. When a feature is active, also shows
 feature-specific progress: work artifacts (docs), session/commit counts,
 memory references, and remaining work.
 
@@ -34,14 +34,14 @@ Global and project-level config paths, MCP count, skill count.
 Name, status, created date, goal, approach.
 
 ### 3. Work Artifacts
-Auto-scanned from `docs/<feature>/`:
+Auto-scanned from `docs/features/<feature>/`:
 - ✅ PRD, Spec/Design, Implementation Plan, Test Plan, Research, Decision History
 - ⬜ indicates expected but missing artifact types
 
 ### 4. Sessions & Commits
-- **Sessions** — count from `analytics.db` where `feature` column matches
+- **Sessions** — count from `analytics.db` for this feature in this repo, its worktrees included
 - **Commits** — `git log --grep <feature-name>` count since feature creation
-- **Memory References** — count of graph.json nodes referencing the feature
+- **Session Memories**, **Knowledge Cards** — count from `analytics.db` for this feature
 
 ### 5. Remaining Work
 - If `remaining` field is populated in feature YAML: shows the list

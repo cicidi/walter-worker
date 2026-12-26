@@ -25,7 +25,7 @@ The user stories are in the [PRD](../prd/core-cli-prd.md#user-stories).
 
 ## Implementation Decisions
 
-Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: an existing project `coworker.yaml` overwritten by `init --project` (QUES-B), the OpenCode settings file (QUES-E), the project's `CLAUDE.local.md` rewritten by `project sync` (QUES-K, QUES-S), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
+Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: the OpenCode settings file (QUES-E), the project's `CLAUDE.local.md` rewritten by `project sync` (QUES-K, QUES-S), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
 
 ## Design
 
@@ -33,7 +33,7 @@ Settings writes are atomic (written to a temporary file, then renamed) and are s
 
 Without a flag, `init` asks whether to initialize globally; answering no means project mode. `init --global` creates `~/.coworker/` and `~/.coworker/skills/` and writes `coworker.yaml` from the template only when it is missing. It detects nothing. This implements PRD-A.
 
-`init --project` scans the current folder: the project name is the folder name, the repository comes from `git remote get-url origin`, the language and frameworks from `package.json`, `pyproject.toml`, `go.mod`, or `Cargo.toml` (first match wins), the AI tools from `~/.claude`, `~/.config/opencode`, `~/.gemini`, and `<project>/.cursor`, plus topic folders under `docs/` and links from the project catalog. It prints the result and asks for confirmation; declining writes nothing. It then writes `.coworker/coworker.yaml`, copies each `skills/*/SKILL.md` that has a name into `.claude/commands/` and `.opencode/instructions/` (skipping files already there), creates `docs/`, and writes `CLAUDE.local.md`. This implements PRD-B, with one gap: an existing `.coworker/coworker.yaml` is overwritten with no backup (QUES-B). When `init --project` runs in the home folder itself, that file is the global file `~/.coworker/coworker.yaml`, so the global configuration is replaced by the project template with no backup.
+`init --project` scans the current folder: the project name is the folder name, the repository comes from `git remote get-url origin`, the language and frameworks from `package.json`, `pyproject.toml`, `go.mod`, or `Cargo.toml` (first match wins), the AI tools from `~/.claude`, `~/.config/opencode`, `~/.gemini`, and `<project>/.cursor`, plus topic folders under `docs/` and links from the project catalog. It prints the result and asks for confirmation; declining writes nothing. It then writes `.coworker/coworker.yaml`, copies each `skills/*/SKILL.md` that has a name into `.claude/commands/` and `.opencode/instructions/` (skipping files already there), creates `docs/`, and writes `CLAUDE.local.md`. This implements PRD-B. An existing `.coworker/coworker.yaml` is kept as it is, because the template holds nothing the scan found; in the home folder that file is the global one (QUES-B).
 
 `init` writes no `CLAUDE.md` and leaves an existing one alone ([install-and-uninstall ARD-K](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)). When `CLAUDE.local.md` exists, only its `## Project Info` section is rewritten, with a backup if the content changed; when it is missing it is created, and `CLAUDE.local.md` and `docs/state/` are added to `.gitignore` if absent. `init` then prints that it added both entries, even when both were already present and nothing was added.
 
@@ -63,7 +63,7 @@ Skills removed from the configuration are never deleted from the tool. A skill f
 
 ### DSGN-D — `status`
 
-`status` prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the [feature system](../../feature-system/design/feature-system-design.md)), it also prints the feature's details, the files under `docs/features/<name>/`, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database, recent topics, and the remaining work. Because the project-file search reaches the home folder (DSGN-B), the project row says "found" in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder `~/.coworker/features/`. This implements PRD-F.
+`status` prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the [feature system](../../feature-system/design/feature-system-design.md)), it also prints the feature's details, the files under `docs/features/<name>/`, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database (sessions of the repo and all its worktrees), recent topics, and the remaining work. Because the project-file search reaches the home folder (DSGN-B), the project row says "found" in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder `~/.coworker/features/`. This implements PRD-F.
 
 ### DSGN-E — `project`
 
@@ -166,14 +166,14 @@ The project layer cannot override per-tool settings or a global skill of the sam
 |---|---|
 | Sync deletes a user's MCP server | Only servers recorded as written, and still unchanged, are removed (DSGN-C). Not mitigated for a `mcpServers` block in Claude Code's `settings.json`, which is always deleted (QUES-O) |
 | Upgrade loses user lines | Conflicts are shown and kept unless `--force`. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (ARD-H). Protected spans are checked after the merge (DSGN-G) |
-| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-B, QUES-E, QUES-K, QUES-S, QUES-T |
+| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-E, QUES-K, QUES-S, QUES-T |
 
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | `upgrade` crashed, before PR #20, when one section is a conflict and another is an overwrite or an addition, and `--force` was not given; the backup is taken and nothing is written. Fix the merge to keep conflicts? | Fixed in PR #20 (`8e3b48c`); see `test_upgrade_conflict_beside_overwrite_does_not_crash`. | cicidi | no |
-| **QUES-B** | `init --project` overwrites an existing `.coworker/coworker.yaml` with no backup. Back it up, or refuse? | Found in the code at `a0f4ce0`. Run in the home folder, it overwrites the global `~/.coworker/coworker.yaml` the same way (`../raw/review/2026-11-24-spec-review-core-cli-gaps.md`). | cicidi | yes |
+| QUES-B | `init --project` overwrites an existing `.coworker/coworker.yaml` with no backup. Back it up, or refuse? | Neither: the file is kept, as `init --global` does. Built 2026-12-26, for the owner to confirm. Found in the code at `a0f4ce0`. Run in the home folder, it overwrote the global `~/.coworker/coworker.yaml` the same way (`../raw/review/2026-11-24-spec-review-core-cli-gaps.md`). | cicidi | no |
 | **QUES-C** | An invalid `coworker.yaml` ends any command with a traceback. Print a one-line error naming the file? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-D** | `skill approve` reports a failed safety check as "Not found" and exits 0. Report the real reason? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | The OpenCode adapter writes its file in place, twice, with no backup. Make it atomic and backed up like the others? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -210,7 +210,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 
 ## Reversibility
 
-Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for Claude Code and Gemini settings, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-B, QUES-E, QUES-K, QUES-S, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server only while at least one server stays configured; with an empty `mcp` list nothing is pruned. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
+Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for Claude Code and Gemini settings, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-E, QUES-K, QUES-S, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server only while at least one server stays configured; with an empty `mcp` list nothing is pruned. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
 
 ## Terms
 
@@ -239,3 +239,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.12 | 2026-12-25 | DSGN-L to DSGN-P (part on the shipped skills) and QUES-Z to QUES-AI added; DSGN-F: an approved skill goes to OpenCode only when it is switched on |
 | 0.13 | 2026-12-25 | DSGN-A, DSGN-G: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); QUES-M closed |
 | 0.14 | 2026-12-26 | DSGN-H: a backup never replaces an older copy of the same second, a label matches exactly, and `restore` copies what it overwrites first; QUES-I answered |
+| 0.15 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |

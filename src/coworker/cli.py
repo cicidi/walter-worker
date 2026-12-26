@@ -254,7 +254,10 @@ def init(is_global, is_project):
 
         project_config = Path.cwd() / PROJECT_CONFIG_NAME
         project_config.parent.mkdir(parents=True, exist_ok=True)
-        project_config.write_text(PROJECT_CONFIG_TEMPLATE)
+        # The template holds nothing the scan found. In the home folder this is the global file.
+        existing_config = project_config.exists()
+        if not existing_config:
+            project_config.write_text(PROJECT_CONFIG_TEMPLATE)
 
         # Install project skills to .claude/commands/
         from .config import install_project_skills
@@ -264,7 +267,10 @@ def init(is_global, is_project):
                 f"[green]Installed {installed} project skills to .claude/commands/[/green]"
             )
 
-        console.print(f"[green]Created:[/green] {project_config}")
+        if existing_config:
+            console.print(f"[yellow]Already exists:[/yellow] {project_config}")
+        else:
+            console.print(f"[green]Created:[/green] {project_config}")
 
         docs_dir = Path.cwd() / "docs"
         docs_dir.mkdir(parents=True, exist_ok=True)
@@ -474,6 +480,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
         # elsewhere — and reported zero sessions when that database did not
         # exist, rather than the configured one's count.
         from .analytics.db import _default_db_path
+        from .analytics.normalize import project_from_cwd
 
         db_path = _default_db_path()
         if db_path.exists():
@@ -481,7 +488,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
             row = conn.execute(
                 "SELECT COUNT(DISTINCT id) FROM sessions "
                 "WHERE feature = ? AND project = ?",
-                (feature_name, project_dir.name),
+                (feature_name, project_from_cwd(str(project_dir))),
             ).fetchone()
             if row:
                 result["sessions"] = row[0]
