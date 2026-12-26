@@ -23,10 +23,13 @@ import tempfile
 import time
 from dataclasses import dataclass, field
 
-from openai import OpenAI
-
 from .. import settings
 from ..redact import redact
+
+try:
+    from openai import OpenAI
+except ImportError:  # it comes with the [memory] extra, and only the cloud model needs it
+    OpenAI = None
 
 logger = logging.getLogger(__name__)
 
@@ -267,6 +270,8 @@ class LLMClient:
         if cfg["provider"] == "claude":
             return self._call_claude_cli(cfg, messages, response_format)
         api_key = str(cfg["api_key"])
+        if OpenAI is None:
+            raise RuntimeError("the cloud model needs the openai package: pip install 'walter-worker[memory]'")
         client = OpenAI(base_url=str(cfg["base_url"]), api_key=api_key, timeout=self._timeout)
 
         last_error: Exception | None = None
