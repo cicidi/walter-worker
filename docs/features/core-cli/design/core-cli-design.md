@@ -116,13 +116,7 @@ Once `~/.coworker/` exists (`init --global` creates it), the walk from any folde
 
 ### DSGN-J — `statusline`
 
-Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. Nothing switches it on by itself. This implements PRD-N.
-
-`draw` (`src/coworker/analytics/draw_status.py`) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder and session. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.
-
-Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
-
-`draw` also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
+Moved on 2026-12-26 to [claude-status-bar DSGN-A](../../ui/features/claude-status-bar/design/claude-status-bar-design.md#dsgn-a).
 
 ### DSGN-K — The settings file
 
@@ -238,3 +232,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.11 | 2026-12-25 | `upgrade` rewrites old markers as `FEATURE` (feature-system ARD-K) |
 | 0.12 | 2026-12-25 | DSGN-L to DSGN-P (part on the shipped skills) and QUES-Z to QUES-AI added; DSGN-F: an approved skill goes to OpenCode only when it is switched on |
 | 0.13 | 2026-12-25 | DSGN-A, DSGN-G: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); QUES-M closed |
+| 0.14 | 2026-12-26 | DSGN-J moved to claude-status-bar (ui ARD-A) |

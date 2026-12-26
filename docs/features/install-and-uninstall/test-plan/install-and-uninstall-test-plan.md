@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Cases that show the [PRD](../prd/install-and-uninstall-prd.md) is met. Each case names the requirement it covers and how it runs: an automated test, a CI job, or by hand with the steps. The tasks that make them pass are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md). "A clean machine" means a fresh user account, or a container, with `uv` installed, no `~/.coworker/` and no walter-worker plugin.
 
-TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md).
+TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-test-plan-settings.md). TST-AJ to TST-AX are in the part [the health check](install-and-uninstall-test-plan-health-check.md). TST-AY to TST-BF are in the part [setup of the terminal](install-and-uninstall-test-plan-setup.md).
 
 ## Test Cases
 
@@ -76,6 +76,7 @@ Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pa
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-26 | Part on setup of the terminal added: TST-AY to TST-BF |
 | 0.8 | 2026-12-25 | Part on the health check added: TST-AJ to TST-AX |
 | 0.7 | 2026-12-25 | TST-M and TST-T: the short name `ww` (analytics-dashboard TST-FM) |
 | 0.6 | 2026-12-25 | Part on settings and switches added: TST-W to TST-AI |

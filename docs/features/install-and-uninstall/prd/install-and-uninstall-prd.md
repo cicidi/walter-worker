@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/prd/setup-deploy-prd.md` at `07fe388`) (ARD-P).
 
-PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, about `coworker check`, are in the part [the health check](install-and-uninstall-prd-health-check.md).
+PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, about `coworker check`, are in the part [the health check](install-and-uninstall-prd-health-check.md). PRD-AN to PRD-AU, about tmux and the command `coworker setup`, are in the part [setup of the terminal](install-and-uninstall-prd-setup.md).
 
 ## Overview
 
@@ -70,7 +70,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 ## Resources Needed
 
-- **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
+- **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs tmux 3.2 or later (PRD-AN) and `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
 - **Preferences:** Claude Code plugins over scripts; simple maintenance; privacy first. The owner decides data questions and leaves install mechanics to the agent (decision history introduction).
 - **Time:** No deadline was set by the owner (2026-12-15).
 - **Resources:** An Apple Silicon Mac and an Intel Mac, or macOS runners in GitHub Actions, to test PRD-A on macOS.
@@ -80,6 +80,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-26 | Part on setup of the terminal added: PRD-AN to PRD-AU |
 | 0.6 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.5 | 2026-12-25 | Part on the health check added: PRD-AB to PRD-AM |
 | 0.4 | 2026-12-25 | Eight requirements of the settings part moved to other features (parent ARD-C) |

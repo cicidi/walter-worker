@@ -33,8 +33,10 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 
 | Area | Code | Specification | Parent requirement |
 |---|---|---|---|
-| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
+| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_setup.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
 | Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../../core-cli/design/core-cli-design.md) | PRD-B |
+| tmux: configuration, names, save and restore | `src/coworker/tmux/`, `cli_tmux.py`, `tmux_sessions.py` | [tmux design](../../tmux/design/tmux-design.md) | PRD-Q |
+| The Claude status bar | `src/coworker/analytics/draw_status.py` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design.md) | PRD-R |
 | Features | `src/coworker/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
 | Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
 | Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../../analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
@@ -117,7 +119,7 @@ Each area's test plan lists its cases; the [parent test plan](../test-plan/walte
 
 ## Out of Scope
 
-Tmux presentation and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
+The terminal program and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
 
 ## Further Notes
 
@@ -215,3 +217,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
 | 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |
 | 0.12 | 2026-12-26 | DSGN-K: two levels and the order of the specifications (ARD-M) |
+| 0.13 | 2026-12-26 | tmux and the Claude status bar in the module map (ARD-N) |

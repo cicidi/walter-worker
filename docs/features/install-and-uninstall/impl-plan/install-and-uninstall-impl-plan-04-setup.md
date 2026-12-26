@@ -1,0 +1,81 @@
+---
+feature: install-and-uninstall
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)
+
+This is a part of the [implementation plan](install-and-uninstall-impl-plan.md). It builds [DSGN-S to DSGN-U](../design/install-and-uninstall-design-setup.md).
+
+## Global Constraints
+
+- No test installs a system package, calls `sudo`, reaches the network or touches the real home folder: package managers, `git` and `cargo` are stand-ins in a temporary folder.
+- A file of the user's is backed up before it is changed.
+
+## Acceptance Criteria
+
+- TST-AY to TST-BF of the [test plan part](../test-plan/install-and-uninstall-test-plan-setup.md) pass.
+- On the owner's machine `coworker setup` run twice changes something the first time and nothing the second time.
+
+## Execution order
+
+IMPL-AB first. IMPL-AC and IMPL-AD can be done side by side after it. IMPL-AE is last.
+
+## IMPL-AB — The frame of `coworker setup`, tmux and the plugins
+
+Status: todo
+
+`src/coworker/cli_setup.py` and `setup_steps.py`: the list of steps, the options, the question, the steps for tmux, the plugins, `claude-tmux` and the status bar (DSGN-S). The step for the configuration is called here and built in IMPL-AC.
+
+Depends on: none
+
+Blocks: IMPL-AC, IMPL-AD, IMPL-AE
+
+Verify: TST-AY, TST-AZ, TST-BA and claude-status-bar TST-C pass.
+
+## IMPL-AC — The block in `~/.tmux.conf`
+
+Status: todo
+
+`src/coworker/tmux_block.py`: writing, updating and removing the block, and finding the lines the shipped file replaces (DSGN-T).
+
+Depends on: IMPL-AB, tmux IMPL-A
+
+Blocks: IMPL-AE
+
+Verify: TST-BB, TST-BC and TST-BD pass.
+
+## IMPL-AD — Check, session start, purge
+
+Status: todo
+
+The check `tmux` in `cli_check.py`, the line at session start, the renewal of the two files after an update, and the stop in `purge.py` (DSGN-U, DSGN-T).
+
+Depends on: IMPL-AB
+
+Blocks: IMPL-AE
+
+Verify: TST-BE and TST-BF pass.
+
+## IMPL-AE — README and CI
+
+Status: todo
+
+The README names `coworker setup` as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.
+
+Depends on: IMPL-AB, IMPL-AC, IMPL-AD
+
+Blocks: none
+
+Verify: the CI jobs `test` on Linux and macOS run the tmux tests and skip none of them.
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |

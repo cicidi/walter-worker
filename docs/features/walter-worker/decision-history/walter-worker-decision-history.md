@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-N | 2026-12-26 | tmux and the Claude status bar belong to walter-worker. Two features are new: `tmux`, and `ui` with the sub-features claude-status-bar, web-dashboard and terminal-dashboard. |
 | ARD-M | 2026-12-26 | The specifications have two levels and the order of a book. Every area of walter-worker is a feature at the top level again, and this feature keeps the overview, the shared rules and the glossary. A feature has at most three sub-features, and a sub-feature has none. `docs/INDEX.md` gives the order. |
 | ARD-L | 2026-12-26 | Documents that newer specifications replaced, or that are not walter-worker's, are deleted and not kept as history. Git keeps them at commit `07fe388`. The wrong-history folder stays. |
 | ARD-K | 2026-12-25 | The five areas for which pull request 141 proposed new features are written into the feature that owns their code: standing rules into feature-system, the health check into install-and-uninstall, skill commands into core-cli, the knowledge commands into memory-platform, developer tooling into this feature. Pull request 141 is closed without a merge. |
@@ -31,7 +32,15 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 ## Evidence Appendix
 
+### ARD-N
+
+The owner, 2026-12-26: a team lead is part of walter-worker, so tmux is needed on every machine, and what the user sees gets one feature. The reasons and the rejected options are in [tmux ARD-A](../../tmux/decision-history/tmux-decision-history.md) and [ui ARD-A](../../ui/decision-history/ui-decision-history.md).
+
+Changes ARD-M in one point: the chapter of the dashboard is the chapter `ui`, and the dashboard has no sub-features any more. The rest holds: two levels, at most three sub-features.
+
 ### ARD-M
+
+**后来的修改。** ARD-N (2026-12-26) replaces the sentence that splits analytics-dashboard into live-sessions, session-history and usage-graphs.
 
 The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
 
@@ -116,3 +125,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |
 | 0.6 | 2026-12-26 | ARD-L: older documents are deleted; the list of daily decision records is removed |
 | 0.7 | 2026-12-26 | ARD-M: two levels, in the order of a book; the areas are at the top level again |
+| 0.8 | 2026-12-26 | ARD-N added (tmux and ui) |

@@ -44,12 +44,14 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where an area documents it. |
 | **PRD-I** | One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
+| **PRD-Q** | walter-worker brings the tmux it needs, set up and with sessions that come back after a restart; see [tmux](../../tmux/prd/tmux-prd.md). |
+| **PRD-R** | The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see [ui](../../ui/prd/ui-prd.md). |
 
 PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
 
 ## Out of Scope
 
-Tmux and status-line presentation belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
+The terminal program itself (WezTerm) and the shell belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
 
 ## Resources Needed
 
@@ -65,3 +67,4 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |
 | 0.5 | 2026-12-26 | The older product documents and the two features outside walter-worker are no longer named (ARD-L) |
 | 0.6 | 2026-12-26 | The areas are features at the top level (ARD-M) |
+| 0.7 | 2026-12-26 | PRD-Q (tmux) and PRD-R (ui) added; tmux and the status line are no longer out of scope (ARD-N) |

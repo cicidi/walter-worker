@@ -101,11 +101,11 @@ Verify: TST-U passes.
 
 Status: done 2026-12-25 (commits `686df31`, `05b378d`)
 
-`draw_status.py`, and `on`, `off` and `draw` of `coworker statusline` (DSGN-J).
+Moved on 2026-12-26 to [claude-status-bar IMPL-A](../../ui/features/claude-status-bar/impl-plan/claude-status-bar-impl-plan.md).
 
 Depends on: nothing. Blocks: nothing.
 
-Verify: TST-V passes.
+Verify: claude-status-bar TST-A passes.
 
 IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-settings.md).
 
@@ -124,3 +124,4 @@ IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skil
 | 0.8 | 2026-12-25 | Part 02 added: IMPL-M and IMPL-N, moved from install-and-uninstall |
 | 0.9 | 2026-12-25 | Part 03 added: IMPL-O to IMPL-Q, the shipped skills |
 | 0.10 | 2026-12-25 | IMPL-C, IMPL-G follow the design: no `CLAUDE.md` is written |
+| 0.11 | 2026-12-26 | IMPL-L moved to claude-status-bar (ui ARD-A) |

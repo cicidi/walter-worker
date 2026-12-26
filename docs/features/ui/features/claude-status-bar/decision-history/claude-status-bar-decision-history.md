@@ -1,0 +1,38 @@
+---
+feature: claude-status-bar
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Claude Status Bar — Decision History
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-B | 2026-12-26 | `coworker setup` switches the bar on where no status line is set. One of the user's own is replaced only on a yes. |
+| ARD-A | 2026-12-26 | The bar is a sub-feature of `ui` and its first. Its items are those of the owner's script. |
+
+## Evidence Appendix
+
+### ARD-B
+
+Until now nothing switched the bar on by itself (core-cli DSGN-J). The owner asked on 2026-12-26 that an install brings what the owner uses and that it works. Answered for the owner: setup is run by the user and says what it will do, so switching on is part of it; a bar someone chose is theirs.
+
+Rejected: switching it on from the session-start hook, because a plugin must not change a user's settings unasked.
+
+### ARD-A
+
+The owner, 2026-12-26: under the UI feature, the Claude status bar has the higher priority. The requirements moved here from core-cli (PRD-N, DSGN-J, IMPL-L, TST-V); the code stays where it is.
+
+Rejected: leaving them in core-cli, because the bar is something the user sees and not configuration.
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |

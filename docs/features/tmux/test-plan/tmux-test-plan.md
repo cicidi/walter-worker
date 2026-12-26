@@ -1,0 +1,56 @@
+---
+feature: tmux
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# tmux — Test Plan
+
+Cases for the [PRD](../prd/tmux-prd.md) as designed in the [design](../design/tmux-design.md). Every automated case starts a tmux server of its own.
+
+## Test Cases
+
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
+| **TST-A** | PRD-A | A server that reads the shipped file has the owner's settings of 2026-12-26 in force, and prints no error | `tests/python/test_tmux_conf.py` | not run |
+| **TST-B** | PRD-C | The left of the bar holds the name of the session. The right holds the folder, with `~` for the home folder and the whole path elsewhere | the same file | not run |
+| **TST-C** | PRD-G | A setting below the block wins over the shipped one | the same file | not run |
+| **TST-D** | PRD-D, PRD-H | The bar calls the save also when another tmux server runs. Without the plugins and without `claude-tmux` the server starts without a message | the same file | not run |
+| **TST-E** | PRD-E | A fresh server restores the last save once; a second reading of the file, an old server and a server of another name restore nothing; a save made meanwhile does not take the place of the one restored | `tests/python/test_tmux_restore.py` | not run |
+| **TST-F** | PRD-B | `open` makes a session named after the checkout's folder, also from a folder inside it and for a name with a dot; a second call enters it; a session of that name in another folder is refused with a hint at `--name` | `tests/python/test_cli_tmux.py` | not run |
+| **TST-G** | PRD-F | `note` writes the panes and ids beside the last save, no text of a conversation and no teammate, and deletes notes without a save; in a server of another name it writes nothing | `tests/python/test_tmux_sessions.py` | not run |
+| **TST-H** | PRD-F | `resume` types the command without Enter into a pane with a shell in the noted folder, and nothing into a pane that runs a program, has another folder or is gone, nor for a session that runs, nor for an id of another form | the same file | not run |
+| **TST-I** | PRD-A to PRD-F | TST-A to TST-H on macOS | the CI job `test` on the macOS runners, with tmux installed | not run |
+| **TST-J** | PRD-A, PRD-C, PRD-G | On the owner's machine the options in force before and after setup are compared, and none is lost; every session still runs | By hand: `tmux show -g` before and after | not run |
+| **TST-K** | PRD-E, PRD-F | After a restart of the machine the sessions are back and the panes hold their resume commands | By hand, at the owner's next restart | not run |
+
+## Test Execution Order
+
+TST-A to TST-H, TST-I in CI, TST-J, and TST-K at the next restart.
+
+## Expected Pass Threshold
+
+TST-A to TST-J pass before the work is called done. TST-K is noted when it was run.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-A | TST-A, TST-I, TST-J |
+| PRD-B | TST-F, TST-I |
+| PRD-C | TST-B, TST-I, TST-J |
+| PRD-D | TST-D, TST-I |
+| PRD-E | TST-E, TST-I, TST-K |
+| PRD-F | TST-G, TST-H, TST-I, TST-K |
+| PRD-G | TST-C, TST-J |
+| PRD-H | TST-D |
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |

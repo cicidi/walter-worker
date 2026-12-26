@@ -1,0 +1,65 @@
+---
+feature: claude-status-bar
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Claude Status Bar — Implementation Plan
+
+Builds the [design](../design/claude-status-bar-design.md).
+
+## Global Constraints
+
+- The standard library only; nothing is sent.
+- `settings.json` is backed up before each change.
+
+## Acceptance Criteria
+
+- Every case of the [test plan](../test-plan/claude-status-bar-test-plan.md) passes.
+- The owner's machine shows walter-worker's bar, and the old setting is in a backup.
+
+## IMPL-A — The bar
+
+Status: done 2026-12-25 (PR #163; it was core-cli IMPL-L)
+
+`draw_status.py`, and `on`, `off` and `draw` of `coworker statusline` (DSGN-A).
+
+Depends on: none
+
+Blocks: IMPL-B
+
+Verify: TST-A passes.
+
+## IMPL-B — Switched on by setup
+
+Status: todo
+
+The step of `coworker setup` that looks at `statusLine` (DSGN-B). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind `coworker statusline on`.
+
+Depends on: IMPL-A
+
+Blocks: IMPL-C
+
+Verify: TST-C passes.
+
+## IMPL-C — The owner's machine changes over
+
+Status: todo
+
+Run `coworker setup` on the owner's machine and take walter-worker's bar in place of the script. The script stays where it is.
+
+Depends on: IMPL-B
+
+Blocks: none
+
+Verify: TST-B and TST-D pass.
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |

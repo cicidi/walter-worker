@@ -1,0 +1,46 @@
+---
+feature: claude-status-bar
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Claude Status Bar — Test Plan
+
+## Test Cases
+
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
+| **TST-A** | PRD-A, PRD-B, PRD-C, PRD-D, PRD-E, PRD-G | The bar shows the session and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; `on` and `off` change only that setting, after a backup, and a bar of the user's own is kept. It was core-cli TST-V | `tests/python/test_draw_status.py`, `tests/python/test_status_line.py` | pass 2026-12-25 |
+| **TST-B** | PRD-A | On the same input the owner's script and the program print the same items with the same values | By hand: both in a temporary home folder with one prepared document, colors taken out | pass 2026-12-26 |
+| **TST-C** | PRD-F, PRD-E | Setup switches the bar on when no status line is set, changes nothing when it is this one, and with `--yes` keeps another one and says so; asked and answered yes, it replaces it after a backup | `tests/python/test_setup.py` | not run |
+| **TST-D** | PRD-F | On the owner's machine the setting names walter-worker's bar, and the bar is drawn under a real prompt | By hand | not run |
+
+## Test Execution Order
+
+TST-A, TST-C, then TST-B and TST-D by hand.
+
+## Expected Pass Threshold
+
+Every case passes.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-A | TST-A, TST-B |
+| PRD-B | TST-A |
+| PRD-C | TST-A |
+| PRD-D | TST-A |
+| PRD-E | TST-A, TST-C |
+| PRD-F | TST-C, TST-D |
+| PRD-G | TST-A |
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |

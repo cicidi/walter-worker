@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Design
 
-How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `coworker check`, are in the part [the health check](install-and-uninstall-design-health-check.md).
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `coworker check`, are in the part [the health check](install-and-uninstall-design-health-check.md). DSGN-S to DSGN-U, about tmux and `coworker setup`, are in the part [setup of the terminal](install-and-uninstall-design-setup.md).
 
 ## Problem Statement
 
@@ -352,6 +352,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.25 | 2026-12-26 | Part on setup of the terminal added: DSGN-S to DSGN-U |
 | 0.24 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.23 | 2026-12-25 | Part on the health check added: DSGN-N to DSGN-R, QUES-G to QUES-N; DSGN-G: the 36-hour limit of the test run |
 | 0.22 | 2026-12-25 | The feature block is written with `FEATURE` again, and purge removes every feature block (feature-system ARD-K) |
