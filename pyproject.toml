@@ -16,6 +16,8 @@ dependencies = [
     "markdown-it-py>=2.2",
     "fastapi>=0.100",
     "uvicorn>=0.23",
+    # `ww dashboard`, the dashboard in the terminal
+    "textual>=8.0,<9",
 ]
 
 [project.optional-dependencies]
@@ -57,3 +59,4 @@ markers = [
 [tool.setuptools.package-data]
 coworker = []
 "coworker.dashboard" = ["static/**/*"]
+"coworker.tui" = ["*.tcss"]

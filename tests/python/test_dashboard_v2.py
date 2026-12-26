@@ -634,10 +634,10 @@ class TestPageFiles:
             assert part in rule
 
     def test_the_sessions_table_has_columns_the_user_can_drag(self):
-        # Only the Sessions page opts in; the shared table stays as it was elsewhere.
+        # Only the Session history opts in, with its list and its finds; the shared table stays as it was elsewhere.
         src = self.sources()
-        assert 'resize: "sessions"' in src["pages-core.js"]
-        assert sum(text.count("resize:") for text in src.values()) == 1
+        assert 'resize: "sessions"' in src["pages-core.js"] and 'resize: "search"' in src["pages-core.js"]
+        assert sum(text.count("resize:") for text in src.values()) == 2
         ui = src["ui.js"]
         assert "if (resize) resizable(tbl, head, cols, resize);" in ui
         assert "if (!moved) return;" in ui, "a click on a column edge must not count as a resize"

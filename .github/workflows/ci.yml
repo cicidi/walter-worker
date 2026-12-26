@@ -67,6 +67,7 @@ jobs:
           /tmp/venv/bin/coworker analytics create-db
           /tmp/venv/bin/coworker status
           /tmp/venv/bin/python -c 'import coworker.dashboard.app'
+          /tmp/venv/bin/python -c 'from coworker.tui.app import Dashboard; import pathlib, coworker.tui as t; assert (pathlib.Path(t.__file__).parent / Dashboard.CSS_PATH).is_file()'
 
   shellcheck:
     runs-on: ubuntu-latest

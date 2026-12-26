@@ -15,14 +15,14 @@ Each case names the requirement from the [PRD](../prd/feature-system-prd.md) it 
 
 | ID | Covers | Case | Pytest test |
 |---|---|---|---|
-| **TST-A** | PRD-A | An invalid name is rejected | `test_features_manager.py::test_create_invalid_name` |
+| **TST-A** | PRD-A | An invalid name is rejected by every command, in one clear line and with a status that is not 0 | `test_features_manager.py::test_create_invalid_name`; `test_cli.py` `test_a_bad_name_is_one_clear_line` |
 | **TST-B** | PRD-B | A record survives a load and save with unknown keys intact | `test_config.py` `test_load_save_preserves_unknown_keys` |
 | **TST-C** | PRD-C | Creating an existing name reports it and exits 0 | `test_features_manager.py::test_create_duplicate`; `test_cli.py` `TestFeatureCreate` |
 | **TST-D** | PRD-D | `start` creates, scopes, and activates | `test_cli.py` `TestFeatureStart` |
 | **TST-E** | PRD-E | Activating replaces the previous feature's block, and removing one block leaves another | `test_features_manager.py::test_activate_deactivates_previous_first`; `test_local_claude_md.py` `test_inject_feature_replaces_previous`, `test_remove_feature_only_removes_specified` |
 | **TST-F** | PRD-E | A project with no block has no active feature | `test_features_manager.py::test_active_name_no_feature_in_file` |
-| **TST-G** | PRD-F | Edit options change the record, and archiving sets the status | `test_cli.py` `TestFeatureEdit`, `TestFeatureArchive` |
-| **TST-H** | PRD-G | `list` and `show` print without writing | `test_cli.py` `TestFeatureList`, `TestFeatureShow` |
+| **TST-G** | PRD-F | Edit options change the record, a decision is stored in its four parts, archiving sets the status, and a refused option leaves the record as it was | `test_cli.py` `TestFeatureEdit`, `TestFeatureEditEdgeCases`, `TestFeatureArchive` |
+| **TST-H** | PRD-G | `list` and `show` print without writing, and the text as it is stored | `test_cli.py` `TestFeatureList`, `TestFeatureShow` |
 | **TST-I** | PRD-H | Removing an active feature deactivates it first, clears its block in other catalog projects while keeping their other text, and names the documentation folders it kept | `test_features_manager.py::test_remove_deactivates_if_active`; `test_cli.py` `TestFeatureRemove`, `TestFeatureRemoveSweepsOtherProjects::test_the_block_is_cleared_elsewhere_too`, `TestFeatureRemoveReportsKeptDocs::test_the_kept_docs_are_named` |
 | **TST-J** | PRD-I | The old placeholder is upgraded and old marker blocks are removed; the `initiative` group mirrors every subcommand | `test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded`, `test_legacy_marker_block_is_removed`; `test_cli.py` `test_alias_mirrors_every_feature_subcommand`; the marker migration (rewrite, backup, second run unchanged, clean file untouched, known files, run by `upgrade`) in `test_marker_migration.py` |
 | **TST-K** | PRD-J | `remove` backs up another project's file before clearing its block | No test yet; the sweep test in TST-I does not check the backup |
@@ -104,3 +104,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.5 | 2026-12-25 | TST-W to TST-Y moved here from install-and-uninstall (TST-AD to TST-AF); all three passed on 2026-12-25 |
 | 1.6 | 2026-12-25 | TST-T: `FEATURE` is written again (ARD-K) |
 | 1.7 | 2026-12-25 | TST-Z to TST-AN: the standing rules, in a part of their own |
+| 1.8 | 2026-12-26 | TST-A, TST-G and TST-H: every command and a bad name, a refused option, square brackets |

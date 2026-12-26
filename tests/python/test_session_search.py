@@ -17,11 +17,13 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from fastapi.testclient import TestClient
 
 from coworker.analytics import search as search_mod
 from coworker.analytics.db import get_db
-from coworker.analytics.search import NoDatabase, search, snippet
+from coworker.analytics.search import NoDatabase, search, snippet, terms_of
 from coworker.cli import main as cli_main
+from coworker.dashboard.app import app
 
 REPO = Path(__file__).resolve().parents[2]
 KEY = "sk-" + "a1B2c3D4e5F6g7H8i9J0k1L2"   # has the form of a key and opens nothing
@@ -539,3 +541,42 @@ def test_a_database_held_locked_gives_exit_code_1_after_the_wait(words, monkeypa
         holder.close()
     assert result.exit_code == 1 and "cannot be read" in result.output
     assert _run("orca").exit_code == 0
+
+
+# ── TST-FX: the search behind the page's search bar ──────────────────────────
+
+def test_a_line_is_read_as_the_shell_reads_it():
+    assert terms_of('orca "session search"  x') == ["orca", "session search", "x"]
+    assert terms_of('a "b') == ["a", '"b']   # a quote without its partner is a character
+    assert terms_of('  "" " " ') == ['""']
+    assert terms_of("don't %") == ["don't", "%"]
+
+
+def test_the_page_search_answers_with_every_column(words):
+    conn = get_db()
+    conn.execute("INSERT INTO session_summaries (session_id, outcome, generated_at) VALUES ('english', 'Compared the two.', '')")
+    conn.commit()
+    conn.close()
+    with TestClient(app, base_url="http://localhost") as client:
+        found = client.get("/api/v2/sessions/search", params={"q": "orca", "scripted": "true"}).json()
+        assert [r["id"] for r in found["rows"]] == ["apart", "english"]
+        assert found["terms"] == ["orca"] and found["most"] == 100
+        row = found["rows"][1]
+        assert row["outcome"] == "Compared the two." and row["first_prompt"] == "Compare walter-worker with Orca please"
+        assert row["cwd"] == "/work/alpha" and "[Orca]" in row["snippet"] and row["resume"]["command"] is None
+        assert row["matched_at"] == "2026-12-20T10:01:00.000Z" and row["matches"] == 2
+
+        def ids(**params):
+            return [r["id"] for r in client.get("/api/v2/sessions/search", params={"scripted": "true", **params}).json()["rows"]]
+        assert ids(q="orca", project="alpha") == ["english"]
+        assert ids(q="orca", ide="opencode") == ["apart"]
+        assert ids(q="orca", model="none") == []
+        assert ids(q="前缀") == ["chinese"]
+        assert ids(q="") == ids(q="   ") == ids(q="' OR 1=1 --") == []
+
+
+def test_a_page_search_the_database_refuses_says_so():
+    """SQLite takes a condition of at most 1000 parts."""
+    with TestClient(app, base_url="http://localhost") as client:
+        answer = client.get("/api/v2/sessions/search", params={"q": "x " * 1100})
+        assert answer.status_code == 503 and "did not answer the search" in answer.json()["detail"]

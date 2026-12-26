@@ -59,7 +59,7 @@ The terms of the summary are in the [part on the page](session-history-design-pa
 
 ## Alternatives Considered
 
-A button that runs the resume command was rejected, because the page can be reached from other machines (ARD-I). Keeping earlier summaries as versions was rejected (ARD-H). A search page was rejected (ARD-DJ).
+A button that runs the resume command was rejected, because the page can be reached from other machines (ARD-I). Keeping earlier summaries as versions was rejected (ARD-H). A page of its own for the search was rejected; the search bar stands above the list (ARD-DP).
 
 ## Drawbacks
 
