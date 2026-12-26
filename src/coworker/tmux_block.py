@@ -375,6 +375,16 @@ def too_late(home: Path) -> list[str]:
     return [one.option for c in said if (one := setting(c.words)) and one.option in READ_AT_LOAD]
 
 
+def boot_is_on(home: Path) -> bool:
+    """Whether tmux-continuum will find `@continuum-boot on` when the block loads it: the user sets it above."""
+    lines, at, _ = _split(conf_file(home))
+    try:
+        said = [setting(c.words) for c in commands("".join(lines[:at]))]
+    except ValueError:
+        return False
+    return [one.value for one in said if one and one.option == "@continuum-boot"][-1:] == ["on"]
+
+
 # ── putting the block in and taking it out ──────────────────────────────────
 
 def _merge(current: list[str], marked: list[list]) -> list[list]:

@@ -179,6 +179,34 @@ def plugins_step(home: Path) -> Step:
 
 # ── the configuration ───────────────────────────────────────────────────────
 
+def tmux_service_notes(home: Path) -> list[str]:
+    """What becomes of a systemd service `tmux.service` of the user's (DSGN-T).
+
+    tmux-continuum disables it when it is loaded without `@continuum-boot on`
+    (systemd_disable.sh at 0698e8f). With that option it enables it, and where
+    ~/.config/systemd/user/ has no such file it first writes one of its own
+    (systemd_enable.sh), which hides a unit from another folder. And `disable`
+    deletes a unit that is a link. So the advice is only for a file in that folder.
+    """
+    if not sys.platform.startswith("linux") or tmux_block.boot_is_on(home):
+        return []
+    try:
+        said = subprocess.run(["systemctl", "--user", "is-enabled", "tmux.service"], capture_output=True, text=True,
+                              timeout=5, check=False).stdout.strip()
+    except (OSError, subprocess.TimeoutExpired):
+        return []
+    if said != "enabled":
+        return []
+    notes = ["Your systemd service tmux.service is enabled. tmux-continuum will disable it when tmux loads it."]
+    unit = home / ".config" / "systemd" / "user" / "tmux.service"
+    if unit.is_file() and not unit.is_symlink():
+        # After setup, because a new block goes above everything the user has.
+        notes.append(f"To keep it, after setup put this line above walter-worker's block in {tmux_block.conf_file(home)}: "
+                     "set -g @continuum-boot on")
+        notes.append("Then run: systemctl --user enable tmux.service")
+    return notes
+
+
 def configuration_step(home: Path) -> Step:
     name = "configuration"
     conf = tmux_block.conf_file(home)
@@ -197,6 +225,8 @@ def configuration_step(home: Path) -> Step:
     notes = [f"The saves are in {saves}. They hold the command line of every pane; only you can read that folder{when}."]
     notes += [f"{option} in {conf} stands below walter-worker's block, where the plugin does not see it. "
               "Move it above the block." for option in late]
+    if not ready or missing_plugins(home):
+        notes += tmux_service_notes(home)
     if found:
         notes.append(f"These lines of yours in {conf} do what walter-worker's file does. Setup asks whether to take "
                      "them out; they are kept for `coworker setup --remove`:")

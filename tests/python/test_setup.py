@@ -244,6 +244,67 @@ def test_a_second_run_changes_nothing(machine):
     assert "Nothing to do." in done.output and machine.files() == before
 
 
+# ── a tmux.service of the user's (DSGN-T) ───────────────────────────────────
+
+SYSTEMCTL = HEAD + 'echo "$FAKE_UNIT"\n[ "$FAKE_UNIT" = enabled ]\n'
+NOTE = "tmux-continuum will disable it"
+
+
+def unit_file(machine):
+    unit = machine.home / ".config" / "systemd" / "user" / "tmux.service"
+    unit.parent.mkdir(parents=True)
+    unit.write_text("[Service]\n")
+    return unit
+
+
+def test_an_enabled_tmux_service_is_named_before_the_question(machine, monkeypatch):
+    machine.add("systemctl", SYSTEMCTL)
+    monkeypatch.setenv("FAKE_UNIT", "enabled")
+    unit = unit_file(machine)
+    said = machine.run(answers="n\n").output
+    assert said.index(NOTE) < said.index("@continuum-boot on") < said.index("Do this?")
+    assert machine.calls("systemctl") == ["systemctl --user is-enabled tmux.service"]
+    # Where the plugin would write a unit of its own, or disable would delete the link, there is no advice.
+    unit.rename(unit.with_name("mine"))
+    said = machine.run("--dry-run").output
+    assert NOTE in said and "@continuum-boot" not in said
+    unit.symlink_to(unit.with_name("mine"))
+    said = machine.run("--dry-run").output
+    assert NOTE in said and "@continuum-boot" not in said
+
+
+def test_the_service_is_not_named_when_setup_is_done_or_the_user_keeps_it(machine, monkeypatch):
+    machine.add("systemctl", SYSTEMCTL)
+    monkeypatch.setenv("FAKE_UNIT", "enabled")
+    conf = machine.home / ".tmux.conf"
+    conf.write_text("set -g @continuum-boot on\n")
+    assert NOTE in machine.run("--yes").output      # the block goes above the line, where the plugin does not see it
+    done = machine.run("--yes").output
+    assert "Nothing to do." in done and NOTE not in done
+    tmux_block.kept_path(machine.home).unlink()     # setup has work again
+    assert NOTE in machine.run("--dry-run").output
+    conf.write_text("set -g @continuum-boot on\n" + tmux_block.BLOCK)
+    assert NOTE not in machine.run("--dry-run").output
+
+
+@pytest.mark.parametrize("how", ["disabled", "static", "missing", "failing", "hanging", "macOS"])
+def test_otherwise_nothing_is_said_of_the_service(machine, monkeypatch, how):
+    monkeypatch.setenv("FAKE_UNIT", "enabled" if how == "macOS" else how)
+    if how == "macOS":
+        monkeypatch.setattr(sys, "platform", "darwin")
+    if how == "hanging":
+        run = setup_steps.subprocess.run
+        monkeypatch.setattr(setup_steps.subprocess, "run", lambda command, **kw: run(command, **kw | (
+            {"timeout": 0.2} if command[0] == "systemctl" else {})))
+    if how != "missing":
+        machine.add("systemctl", {"failing": HEAD + "echo no bus >&2\nexit 1\n", "hanging": HEAD + "exec sleep 5\n"}
+                    .get(how, SYSTEMCTL))
+    unit_file(machine)
+    done = machine.run("--dry-run")
+    assert done.exit_code == 0 and "tmux.service" not in done.output
+    assert len(machine.calls("systemctl")) == (0 if how in ("missing", "macOS") else 1)
+
+
 # ── claude-status-bar TST-C ─────────────────────────────────────────────────
 
 OWN = {"type": "command", "command": "my-bar.sh"}

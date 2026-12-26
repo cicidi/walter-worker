@@ -30,6 +30,7 @@ def use(home, monkeypatch):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
     monkeypatch.setattr(tmux_block, "server_runs", lambda: False)
+    monkeypatch.setattr(setup_steps, "tmux_service_notes", lambda home: [])     # it would ask the real systemctl
     return home
 
 
