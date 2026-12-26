@@ -338,6 +338,39 @@ def test_link_to_somewhere_else_is_kept(env):
     assert link.is_symlink()
 
 
+def _short_name(env) -> Path:
+    """The second name of the program, as the installer leaves it (analytics-dashboard ARD-DK, TST-FM)."""
+    (env.cw / "bin" / "ww").write_text("#!/bin/sh\n")
+    (env.local_bin / "ww").symlink_to(env.cw / "bin" / "ww")
+    return env.local_bin / "ww"
+
+
+def test_the_short_name_ww_is_listed_and_removed_with_coworker(env):
+    short = _short_name(env)
+    listed = run("--dry-run").output
+    assert f"{short} " in listed and "(the link to ~/.coworker/bin/ww)" in listed
+    assert "(the link to ~/.coworker/bin/coworker)" in listed
+    assert short.is_symlink()                         # a dry run deletes nothing
+    assert run(input="yes\n").exit_code == 0
+    for gone in (short, env.local_bin / "coworker"):
+        assert not gone.exists() and not gone.is_symlink()
+    assert (env.local_bin / "other-tool").read_text() == "not ours\n"
+
+
+@pytest.mark.parametrize("kind", ["file", "link"])
+def test_a_ww_of_another_program_is_kept(env, kind):
+    short = _short_name(env)
+    short.unlink()
+    if kind == "file":
+        short.write_text("#!/bin/sh\necho another program\n")
+    else:
+        short.symlink_to(env.local_bin / "other-tool")
+    assert "bin/ww)" not in run("--dry-run").output
+    assert run(input="yes\n").exit_code == 0
+    assert short.is_symlink() if kind == "link" else short.read_text() == "#!/bin/sh\necho another program\n"
+    assert not env.cw.exists()
+
+
 def test_nothing_is_imported_after_coworker_is_deleted(env, monkeypatch):
     """purge runs from ~/.coworker/bin/coworker: once that is gone, no module can be loaded."""
     class NoImports:

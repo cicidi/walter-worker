@@ -59,6 +59,7 @@ A skill cannot point at a file of another plugin by path, because each plugin is
 | `~/.coworker/python/`, `~/.coworker/cache/uv/` | the Python that uv downloads and uv's download cache (`UV_PYTHON_INSTALL_DIR`, `UV_CACHE_DIR`) |
 | `~/.coworker/build.json` | the current build key, the source it was built from, and the walter-worker commit when known |
 | `~/.local/bin/coworker` | a link to `~/.coworker/bin/coworker`, so terminals, cron and opencode find it (ARD-R) |
+| `~/.local/bin/ww` | a link to `~/.coworker/bin/ww`, the short name of the same program (analytics-dashboard ARD-DK) |
 
 **Build key.** The build key is a hash of `pyproject.toml` and the `src/` tree (without `__pycache__`, `*.pyc` and `*.egg-info`). A commit that changes only documents or tests does not cause a rebuild.
 
@@ -79,7 +80,7 @@ A skill cannot point at a file of another plugin by path, because each plugin is
 
 **Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5). An install without the extra still starts the dashboard: `openai`, which only the cloud model needs, is imported only when it is there (`tests/python/test_plugin_packaging.py` `test_the_dashboard_starts_in_an_install_without_the_memory_extra`; the CI job `wheel-smoke`).
 
-**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is treated the same way: it is the user's, so it is left and the message names where it points (DSGN-L). The link is created only when nothing is at that path.
+**Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is treated the same way: it is the user's, so it is left and the message names where it points (DSGN-L). The link is created only when nothing is at that path. The link `ww` follows the same rule; a file of another program there is left, and `coworker` works as before.
 
 ### DSGN-C Options and messages
 
@@ -180,7 +181,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **Purge** (ARD-M, PRD-G): `coworker purge` refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of `~/.coworker/` (including the tool, the local tracker, backups, `.env` with any API keys, and the Qdrant data), the `~/.local/bin/coworker` link, the services, and the walter-worker blocks in the `CLAUDE.local.md` of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted `.env` unasked is why `.env` is never touched outside a confirmed purge (ARD-P).
 
-As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`/`INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
+As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`/`INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
 
 **Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
 
@@ -276,7 +277,7 @@ What each hook does outside the catalog:
 
 What the plugin touches, and what it does not:
 
-- **Writes** only under `~/.coworker/`, plus the `~/.local/bin/coworker` link when nothing is at that path (DSGN-B).
+- **Writes** only under `~/.coworker/`, plus the `~/.local/bin/coworker` and `~/.local/bin/ww` links when nothing is at those paths (DSGN-B).
 - **Does not write** `~/.claude/settings.json`, any `CLAUDE.md` (DSGN-F), `~/.claude/skills/` or `~/.claude/commands/`. The plugin's hooks and skills are registered by Claude Code itself, and its skills are called with the plugin prefix, so they cannot replace a skill of the same name.
 - **Writes in a project** only when the user runs a coworker command for it (`coworker feature activate`, `coworker project sync`, `coworker init`), and then only `CLAUDE.local.md` and the files the command names.
 - **The opencode/cursor script** links skills only where nothing is, removes only its own links, and changes `config.json` only by its own entry; a file that already has the entry is not rewritten.
@@ -383,7 +384,8 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
-| 0.18 | 2026-12-25 | DSGN-G: the `rm` stand-in of a Claude Code session is left out of the services' `PATH` |
+| 0.19 | 2026-12-25 | DSGN-G: the `rm` stand-in of a Claude Code session is left out of the services' `PATH` |
+| 0.18 | 2026-12-25 | DSGN-B, DSGN-G, DSGN-L: the short name `ww` is linked and purged as `coworker` is (analytics-dashboard ARD-DK) |
 | 0.17 | 2026-12-25 | DSGN-B: an install without the `[memory]` extra starts the dashboard |
 | 0.16 | 2026-12-25 | DSGN-G: the test run, scheduled only where `check.tests_checkout` names a source checkout (ARD-Y); DSGN-M: the `check` section |
 | 0.15 | 2026-12-25 | DSGN-M: `off` also stops the fallback model (commit `aa83cd1`); the system message is not redacted; QUES-F added |
