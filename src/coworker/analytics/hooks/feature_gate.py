@@ -42,6 +42,8 @@ SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
 # The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
 COWORKER = os.environ.get("CW") or "coworker"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
+# WW-FEATURE is walter-worker's own word; FEATURE is also written by another harness.
+OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
 # git, its options, then commit. An option such as -C or -c takes a value.
 COMMIT = re.compile(r"\bgit((?:\s+(?:-[cC]\s+(?:\"[^\"]*\"|'[^']*'|\S+)|--?[\w-]+(?:=\S+)?))*)\s+commit\b")
@@ -156,9 +158,10 @@ def exempt(path):
 def feature_of(root):
     try:
         with open(os.path.join(root, "CLAUDE.local.md"), encoding="utf-8", errors="replace") as f:
-            names = MARK.findall(f.read())
+            text = f.read()
     except OSError:
         return ""
+    names = OWN_MARK.findall(text) or MARK.findall(text)  # its own block counts before a shared one
     return names[0] if len(names) == 1 else ""
 
 

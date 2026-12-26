@@ -22,6 +22,7 @@ TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
 CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
 FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
+OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # walter-worker's own word counts first
 TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
 SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
 LAYOUT_HOOK = (
@@ -62,7 +63,7 @@ def feature_of(checkout: str | Path) -> dict:
         text = (Path(checkout) / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {"feature": "", "tracker_issue": ""}
-    names = FEATURE_MARK.findall(text)
+    names = OWN_MARK.findall(text) or FEATURE_MARK.findall(text)
     issue = TRACKER_LINE.search(text)
     return {"feature": names[0] if len(names) == 1 else "", "tracker_issue": issue.group(1) if issue else ""}
 

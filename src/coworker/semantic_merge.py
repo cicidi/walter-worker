@@ -255,6 +255,7 @@ def classify_sections(
         if (
             "<!-- PROTECTED" in s.body
             or "<!-- FEATURE:" in s.body
+            or "<!-- WW-FEATURE:" in s.body
             or "<!-- INITIATIVE:" in s.body
         ):
             classifications.append(SectionClassification(

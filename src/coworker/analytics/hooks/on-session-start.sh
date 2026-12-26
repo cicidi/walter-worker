@@ -112,7 +112,10 @@ local_md = os.path.join(project, "CLAUDE.local.md")
 name = None
 if os.path.isfile(local_md):
     with open(local_md, encoding="utf-8", errors="replace") as f:
-        m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
+        local_text = f.read()
+    # Its own word, WW-FEATURE, counts before FEATURE, which another harness writes too.
+    m = (re.search(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->", local_text)
+         or re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", local_text))
     name = m.group(1) if m else None
 sid = os.environ["SID"]
 # Notes are kept under one name for a repo and all its worktrees (coworker.facts.memory_project).
