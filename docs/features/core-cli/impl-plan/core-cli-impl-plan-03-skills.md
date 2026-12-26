@@ -75,7 +75,7 @@ Files: `src/coworker/adapters/claude.py`
 
 Verify: TST-AX passes.
 
-Status: done 2026-12-26 (PR #@PR@)
+Status: done 2026-12-26 (PR #201)
 
 ## Change Log
 

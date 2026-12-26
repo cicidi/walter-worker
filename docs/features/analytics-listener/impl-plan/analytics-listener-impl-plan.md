@@ -63,7 +63,7 @@ Verify: TST-N passes.
 
 ## IMPL-G — UTC for tool calls of hooks, and no folder of OpenCode
 
-Status: done 2026-12-26 (PR #@PR@)
+Status: done 2026-12-26 (PR #201)
 
 The answers to QUES-R and QUES-S. Depends on: IMPL-D. Blocks: nothing.
 
