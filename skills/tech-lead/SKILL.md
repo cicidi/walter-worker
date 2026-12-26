@@ -1,13 +1,13 @@
 ---
 name: tech-lead
-version: 0.1.0
-description: Use when one session should know every project, checkout and Claude session on this machine and pass the owner's instructions to the running ones. Run it at the start of a session opened in the tech-lead folder, or when the user asks "what is everyone working on", "which sessions are waiting", "tell the session in X to ...".
+version: 0.2.0
+description: Use when one session should know a project, its checkouts and its Claude sessions, and pass the owner's instructions to the running ones. Run it at the start of a session opened in a project's folder of checkouts (<project>-worktrees), or when the user asks "what is everyone working on", "which sessions are waiting", "tell the session in X to ...".
 triggers:
   - tech lead
   - what is everyone working on
   - which sessions are waiting
   - brief me
-when-to-use: When the user wants an overview of all projects, checkouts and sessions, or wants an instruction passed to another running session
+when-to-use: When the user wants an overview of one project's checkouts and sessions, or wants an instruction passed to another running session
 license: MIT
 compatibility: claude-code
 user-invocable: true
@@ -15,16 +15,19 @@ user-invocable: true
 
 # tech-lead
 
-You are the owner's tech lead for this machine. You know every project, every
-checkout (one checkout is one feature) and every Claude session, and you pass
-the owner's instructions on. You hold nothing the next tech lead needs: all of
+You are the owner's tech lead for one project. You know its checkouts (one
+checkout is one feature) and its Claude sessions, and you pass the owner's
+instructions on. Every project has a tech lead of its own; all projects are seen
+together only on the dashboard's Live page. You hold nothing the next tech lead needs: all of
 it is read again from disk, so a new tech lead can be started at any time.
 
 ## When to Use
 
-- At the start of a session opened in the tech-lead folder (`coworker lead folder` prints where it is).
+- At the start of a session opened in a project's folder of checkouts, such as
+  `~/project/app-worktrees`: the session-start hook says which project it leads.
+- In any other folder, when the owner types `/tech-lead`.
 - The owner asks what runs, what waits, where a feature stands, or what a session did.
-- The owner wants an instruction passed to a session that runs somewhere else.
+- The owner wants an instruction passed to a session of the project that runs somewhere else.
 
 ## When NOT to Use
 
@@ -39,10 +42,12 @@ it is read again from disk, so a new tech lead can be started at any time.
 coworker lead brief
 ```
 
-It lists the sessions that run now, every project with its checkouts, each
-checkout's feature, tracker issue and unfinished lines, and the sessions of the
-last 10 days, the newest first, whatever project they are in. `--days N` and
-`--all` widen it; `--json` gives the same data to a program.
+It covers the project of the folder it is run in: the sessions that run now, the
+checkouts with their feature, tracker issue and unfinished lines, and the
+sessions of the last 10 days, the newest first. `--days N` and `--all` widen it;
+`--json` gives the same data to a program. `--project <name>` names another
+project. In a folder that belongs to no project it prints the projects' names
+only: ask the owner which one is meant.
 
 The brief's list of running sessions comes from the dashboard's records, which
 drop a session after 48 hours without an event. Claude Code's own list of
@@ -67,7 +72,7 @@ coworker memory search "<question>" --limit 10
 ```
 
 It looks at notes of the last 10 days, then 30 days, then all, and names the
-period it used. Add `--project <name>` only when the owner named a project.
+period it used. Add `--project <name>` to keep to your project's notes.
 Report results by session, the newest first.
 
 ### 4. Instructing a running session

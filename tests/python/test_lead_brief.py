@@ -1,4 +1,4 @@
-"""The tech lead's brief (walter-worker-swarm TST-A, TST-B, TST-C)."""
+"""The tech lead's brief (walter-worker-swarm TST-A, TST-B, TST-C, TST-W)."""
 from __future__ import annotations
 
 import json
@@ -51,14 +51,14 @@ def _session(conn, sid, cwd, last, name=""):
 
 
 def test_brief_lists_projects_checkouts_features(machine, db):
-    """TST-A: both projects, the three checkouts with their branches, the feature and its unfinished lines."""
+    """TST-A: the project's two checkouts with their branches, the feature and its unfinished lines."""
     from coworker import lead
 
-    data = lead.brief(db, machine["catalog"], [], now=NOW)
+    data = lead.brief(db, machine["catalog"], [], "app", now=NOW)
 
-    assert [p["name"] for p in data["projects"]] == ["app", "lib"]
-    found = {Path(c["path"]).name: c for p in data["projects"] for c in p["checkouts"]}
-    assert {name: c["branch"] for name, c in found.items()} == {"app": "master", "search": "feat/search", "lib": "master"}
+    assert (data["project"]["name"], data["project"]["remark"]) == ("app", "")
+    found = {Path(c["path"]).name: c for c in data["project"]["checkouts"]}
+    assert {name: c["branch"] for name, c in found.items()} == {"app": "master", "search": "feat/search"}
     assert (found["search"]["feature"], found["search"]["tracker_issue"]) == ("search", "o/tracker#7")
     assert found["search"]["todos"] == ["ranking", "paging"]
     assert found["app"]["feature"] == ""
@@ -67,39 +67,46 @@ def test_brief_lists_projects_checkouts_features(machine, db):
 
 
 def test_missing_project_does_not_stop_brief(machine, db, tmp_path):
-    """TST-B: a catalog entry whose folder is gone is listed with a remark, and the rest is printed."""
+    """TST-B: a project whose folder is gone is named with that remark, and its sessions are printed."""
     from coworker import lead
 
     plain = tmp_path / "notes"
     plain.mkdir()
-    catalog = [{"name": "gone", "local_path": str(tmp_path / "nowhere")}, {"name": "notes", "local_path": str(plain)}] + machine["catalog"]
-    data = lead.brief(db, catalog, [], now=NOW)
+    catalog = [{"name": "gone", "local_path": str(tmp_path / "gone-worktrees" / "gone")},
+               {"name": "notes", "local_path": str(plain)}] + machine["catalog"]
+    _session(db, "s-gone", tmp_path / "gone-worktrees" / "fix", "2026-12-24T09:00:00.000Z", "in a removed checkout")
+    text = lead.render(lead.brief(db, catalog, [], "gone", now=NOW))
 
-    assert {p["name"]: p["remark"] for p in data["projects"]} == {
-        "gone": "folder is missing", "notes": "not a git repository", "app": "", "lib": ""}
-    assert "### gone" in lead.render(data) and "(folder is missing)" in lead.render(data)
+    assert "gone-worktrees/gone (folder is missing)" in text and "in a removed checkout" in text
+    assert lead.brief(db, catalog, [], "notes", now=NOW)["project"]["remark"] == "not a git repository"
 
 
 def test_sessions_recent_first_and_window(machine, db):
-    """TST-C: newest first across projects; older than 10 days left out, back with 30 days and with all."""
+    """TST-C: newest first across the project's checkouts, none of another project; older than 10 days left out,
+    back with 30 days and with all."""
     from coworker import lead
 
     _session(db, "s-lib", machine["lib"], "2026-12-24T09:00:00.000Z", "in lib")
+    _session(db, "s-main", machine["app"], "2026-12-24T08:00:00.000Z", "in the main checkout")
     _session(db, "s-app", machine["second"], "2026-12-25T11:00:00.000Z", "in app")
     _session(db, "s-old", machine["app"], "2026-12-05T09:00:00.000Z", "old one")
     _session(db, "s-box", machine["root"] / "app-worktrees", "2026-12-23T09:00:00.000Z", "started above the checkouts")
-    live = [{"id": "s-app", "state": "waiting", "tmux": "app:0.1", "cwd": str(machine["second"]), "question": "Merge it?"}]
+    _session(db, "s-else", machine["root"] / "nowhere", "2026-12-25T11:30:00.000Z", "in no project")
+    live = [{"id": "s-app", "state": "waiting", "tmux": "app:0.1", "cwd": str(machine["second"]), "question": "Merge it?"},
+            {"id": "s-lib-now", "state": "working", "cwd": str(machine["lib"])}]
 
-    def ids(days):
-        return [s["id"] for s in lead.brief(db, machine["catalog"], live, days, NOW)["sessions"]]
+    def ids(days, project="app"):
+        return [s["id"] for s in lead.brief(db, machine["catalog"], live, project, days, NOW)["sessions"]]
 
-    assert ids(10) == ["s-app", "s-lib", "s-box"]
-    assert ids(30) == ids(None) == ["s-app", "s-lib", "s-box", "s-old"]
-    data = lead.brief(db, machine["catalog"], live, 10, NOW)
-    first, _, box = data["sessions"]
+    assert ids(10) == ["s-app", "s-main", "s-box"]
+    assert ids(30) == ids(None) == ["s-app", "s-main", "s-box", "s-old"]
+    assert ids(10, "lib") == ["s-lib-now", "s-lib"]
+    data = lead.brief(db, machine["catalog"], live, "app", 10, NOW)
+    first, main, box = data["sessions"]
+    assert main["checkout"] == str(machine["app"])
     assert (first["state"], first["project"], Path(first["checkout"]).name, first["asked"]) == ("waiting", "app", "search", "Merge it?")
     assert (box["state"], box["project"], box["checkout"]) == ("ended", "app", "")
-    search = next(c for p in data["projects"] for c in p["checkouts"] if c["path"] == str(machine["second"]))
+    search = next(c for c in data["project"]["checkouts"] if c["path"] == str(machine["second"]))
     assert (search["sessions"], search["running"]) == (1, 1)
     assert "Merge it?" in lead.render(data)
 
@@ -108,18 +115,19 @@ def test_a_running_session_is_listed_before_the_importer_has_stored_it(machine, 
     """TST-C: the Live records name a session the database does not hold yet, or holds outside the window."""
     from coworker import lead
 
-    _session(db, "s-long", machine["lib"], "2026-12-01T09:00:00.000Z", "idle for weeks, still open")
+    _session(db, "s-long", machine["app"], "2026-12-01T09:00:00.000Z", "idle for weeks, still open")
     live = [{"id": "s-new", "state": "working", "cwd": str(machine["second"]), "name": "just started", "last": NOW.timestamp() - 60},
-            {"id": "s-long", "state": "idle", "cwd": str(machine["lib"]), "name": "idle for weeks, still open"}]
-    data = lead.brief(db, machine["catalog"], live, 10, NOW)
+            {"id": "s-long", "state": "idle", "cwd": str(machine["app"]), "name": "idle for weeks, still open"}]
+    data = lead.brief(db, machine["catalog"], live, "app", 10, NOW)
 
     assert [(s["id"], s["state"], s["project"]) for s in data["sessions"]] == [
-        ("s-long", "idle", "lib"), ("s-new", "working", "app")]
+        ("s-long", "idle", "app"), ("s-new", "working", "app")]
     assert "of which 2 run now" in lead.render(data) and "just started" in lead.render(data)
 
 
-def test_brief_command_prints_json(machine, db, monkeypatch):
-    """The command reads the catalog, the database and the live records, and --json gives the same data."""
+@pytest.fixture
+def run(machine, db, monkeypatch):
+    """`coworker lead brief` in a folder, with the test's catalog, database and no running session."""
     from coworker import cli_lead
     from coworker.cli import main
 
@@ -129,14 +137,55 @@ def test_brief_command_prints_json(machine, db, monkeypatch):
         def __getattr__(self, name):
             return (lambda: None) if name == "close" else getattr(db, name)
 
-    _session(db, "s-lib", machine["lib"], datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z"), "in lib")
+    now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.000Z")
+    _session(db, "s-lib", machine["lib"], now, "in lib")
+    _session(db, "s-app", machine["second"], now, "in app")
     monkeypatch.setattr(cli_lead, "_catalog", lambda: machine["catalog"])
     monkeypatch.setattr(cli_lead, "_live", lambda: [])
     monkeypatch.setattr("coworker.analytics.db.get_db", lambda *a, **k: Kept())
 
-    out = CliRunner().invoke(main, ["lead", "brief", "--json"])
+    def brief(folder, *options):
+        monkeypatch.chdir(folder)
+        return CliRunner().invoke(main, ["lead", "brief", *options])
+
+    return brief
+
+
+def test_brief_command_prints_json(machine, run):
+    """The command reads the catalog, the database and the live records, and --json gives the same data."""
+    out = run(machine["lib"], "--json")
     assert out.exit_code == 0, out.output
     data = json.loads(out.output)
     assert [s["id"] for s in data["sessions"]] == ["s-lib"] and data["days"] == 10
-    text = CliRunner().invoke(main, ["lead", "brief", "--all"]).output
-    assert text.startswith("# Brief at ") and "all time" in text and "in lib" in text
+    text = run(machine["lib"], "--all").output
+    assert text.startswith("# Brief of lib at ") and "all time" in text and "in lib" in text
+
+
+def test_the_folder_says_which_project(machine, run, tmp_path):
+    """TST-W: in the folder of checkouts, in a checkout, or in a folder of one, that project only."""
+    (machine["second"] / "src").mkdir()
+    beside = tmp_path / "far" / "lib-fix"  # a checkout that stands in no folder the catalog names
+    _git(machine["lib"], "worktree", "add", "-q", "-b", "fix/1", str(beside))
+    for folder, name, ids in ((machine["app"].parent, "app", ["s-app"]), (machine["app"], "app", ["s-app"]),
+                              (machine["second"] / "src", "app", ["s-app"]), (machine["lib"], "lib", ["s-lib"]),
+                              (beside, "lib", ["s-lib"])):
+        data = json.loads(run(folder, "--json").output)
+        assert (data["project"]["name"], [s["id"] for s in data["sessions"]]) == (name, ids), folder
+    text = run(machine["app"].parent).output
+    assert "in app" in text and "in lib" not in text and str(machine["lib"]) not in text
+
+
+def test_the_option_names_another_project(machine, run):
+    """TST-W: --project wins over the folder; a name the catalog does not have is refused with those it has."""
+    data = json.loads(run(machine["app"], "--project", "lib", "--json").output)
+    assert (data["project"]["name"], [s["id"] for s in data["sessions"]]) == ("lib", ["s-lib"])
+    out = run(machine["app"], "--project", "nope")
+    assert out.exit_code != 0 and "nope" in out.output and "app, lib" in out.output
+
+
+def test_in_a_folder_of_no_project_only_the_names_are_printed(machine, run, tmp_path):
+    """TST-W: the two names, and no session."""
+    out = run(tmp_path)
+    assert out.exit_code == 0 and "- app\n- lib\n" in out.output
+    assert "in app" not in out.output and "in lib" not in out.output and str(machine["lib"]) not in out.output
+    assert json.loads(run(tmp_path, "--json").output) == {"projects": ["app", "lib"]}

@@ -8,20 +8,6 @@ import shlex
 from pathlib import Path
 
 import click
-import yaml
-
-FOLDER = "tech-lead"
-INSTRUCTIONS = """# tech-lead
-
-A session started in this folder is a tech lead. Before you answer the first
-message, use the `tech-lead` skill: it runs `coworker lead brief` and gives the
-rules for instructing other sessions. A tech lead keeps nothing that the next
-one needs, so a new one can be started at any time:
-
-    cd {folder} && claude -n tech-lead
-
-walter-worker made this file once, with the folder, and never changes it: it is yours to edit.
-"""
 
 
 def _catalog() -> list[dict]:
@@ -32,41 +18,6 @@ def _catalog() -> list[dict]:
 def _live() -> list[dict]:
     from .dashboard import live
     return live.live_sessions()["sessions"]
-
-
-def configured_root() -> str:
-    """The setting projects_root of ~/.coworker/coworker.yaml, or "" when it is not set."""
-    from . import config
-    try:
-        data = yaml.safe_load(config.GLOBAL_CONFIG.read_text(encoding="utf-8"))
-    except (OSError, yaml.YAMLError):
-        return ""
-    return str(data.get("projects_root") or "") if isinstance(data, dict) else ""
-
-
-def ensure_folder() -> tuple[Path, list[str]]:
-    """Make <projects_root>/tech-lead with its instruction file when the folder is missing (DSGN-D).
-
-    The file is a CLAUDE.local.md, because walter-worker writes no CLAUDE.md
-    (walter-worker design DSGN-F). Returns the folder and what was done. The folder is not put in the project
-    catalog: the session-start hook asks a catalog project without a feature
-    to create one, and refuses edits there until it has.
-    """
-    from . import lead
-
-    done = []
-    setting = configured_root()
-    projects = _catalog()
-    folder = lead.projects_root(projects, setting) / FOLDER
-    if not setting and not projects:
-        return folder, ["no project is in the catalog yet; the tech-lead folder is made once there is one"]
-    if not setting:
-        done.append(f"projects_root is not set; used {folder.parent}, the folder most catalog projects share")
-    if not folder.exists():
-        folder.mkdir(parents=True)
-        (folder / "CLAUDE.local.md").write_text(INSTRUCTIONS.format(folder=folder), encoding="utf-8")
-        done.append(f"made {folder} with its CLAUDE.local.md")
-    return folder, done
 
 
 def _choose(inside: list[Path]) -> Path:
@@ -90,13 +41,26 @@ def register_lead(main_group: click.Group) -> None:
     @click.option("--json", "as_json", is_flag=True, help="The same data as JSON")
     @click.option("--days", type=click.IntRange(min=1), default=None, help="Sessions of the last N days (default 10)")
     @click.option("--all", "everything", is_flag=True, help="Sessions of all time")
-    def brief_cmd(as_json, days, everything):
-        """Every project, its checkouts and features, and the recent sessions, the newest first. Reads only."""
+    @click.option("--project", "name", default=None, help="A project of the catalog (default: the one of this folder)")
+    def brief_cmd(as_json, days, everything, name):
+        """One project: its checkouts and features, and its recent sessions, the newest first. Reads only.
+
+        In a folder of no catalog project it prints the names of the catalog's projects.
+        """
         from . import lead
         from .analytics.db import get_db
 
+        catalog = _catalog()
+        names = [entry["name"] for entry in catalog]
+        if name and name not in names:
+            raise click.ClickException(f"No project of the catalog is named {name!r}. It has: {', '.join(names) or 'none'}")
+        name = name or lead.project_at(Path.cwd(), catalog)
+        if not name:
+            click.echo(json.dumps({"projects": names}, ensure_ascii=False, indent=1) if as_json else "\n".join(
+                ["This folder belongs to no project of the catalog. Name one with --project:", *(f"- {n}" for n in names)]))
+            return
         conn = get_db()
-        data = lead.brief(conn, _catalog(), _live(), None if everything else (days or lead.DAYS))
+        data = lead.brief(conn, catalog, _live(), name, None if everything else (days or lead.DAYS))
         conn.close()
         click.echo(json.dumps(data, ensure_ascii=False, indent=1) if as_json else lead.render(data), nl=as_json)
 
@@ -154,10 +118,11 @@ def register_lead(main_group: click.Group) -> None:
         os.chdir(root)
         os.execvp(argv[0], argv)
 
-    @lead_group.command("folder")
-    def folder_cmd():
-        """Make the tech-lead folder with its CLAUDE.local.md when the folder is missing; print where it is."""
-        folder, done = ensure_folder()
-        for line in done:
-            click.echo(line, err=True)
-        click.echo(str(folder))
+    @lead_group.command("greet", hidden=True)
+    @click.argument("folder")
+    def greet_cmd(folder):
+        """What the session-start hook tells a session started in FOLDER, when that makes it a tech lead; else nothing."""
+        from .facts import tech_lead
+
+        if line := tech_lead(folder):
+            click.echo(line)

@@ -1,6 +1,6 @@
 """What a tech lead reads when it starts, and the commands that open sessions (walter-worker-swarm design).
 
-The brief (DSGN-B) lists every project of the catalog, its checkouts, the
+The brief (DSGN-B) lists one project of the catalog, its checkouts, the
 feature each checkout works on and the sessions of the last days, the newest
 first (DSGN-C). Everything here reads; only `start_argv` and `reopen_command`
 describe a program to run, and neither runs it.
@@ -13,7 +13,6 @@ import re
 import shlex
 import sqlite3
 import subprocess
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -56,6 +55,32 @@ def checkouts(folder: str | Path) -> list[dict]:
             found.append(one)
             one = {}
     return found
+
+
+def checkouts_folder(local_path: str) -> Path | None:
+    """A project's folder of checkouts: the folder that holds its path in the catalog, when it is a `<repo>-worktrees` (DSGN-D)."""
+    parent = Path(local_path).expanduser().parent
+    return parent if parent.name.endswith(CONTAINER) else None
+
+
+def led_project(folder: str | Path, catalog: list[dict]) -> str:
+    """The project whose folder of checkouts `folder` is, so that a session there is its tech lead; "" for any other folder."""
+    at = Path(folder).resolve()
+    if not at.name.endswith(CONTAINER):
+        return ""
+    return next((e["name"] for e in catalog if (held := checkouts_folder(e["local_path"])) and held.resolve() == at), "")
+
+
+def project_at(folder: str | Path, catalog: list[dict]) -> str:
+    """The project a folder belongs to: by its path, by the repository it is a checkout of, or by the folder of checkouts it is in."""
+    at = Path(folder).resolve()
+    paths = {e["name"]: Path(e["local_path"]).expanduser().resolve() for e in catalog}
+    holding = [name for name, path in paths.items() if at.is_relative_to(path)]
+    if holding:
+        return max(holding, key=lambda name: len(paths[name].parts))
+    repo = {Path(c["path"]).resolve() for c in checkouts(at)}
+    return (next((name for name, path in paths.items() if path in repo), "")
+            or next((name for up in (at, *at.parents) if (name := led_project(up, catalog))), ""))
 
 
 def feature_of(checkout: str | Path) -> dict:
@@ -114,24 +139,26 @@ def _place(cwd: str, places: list[tuple[str, str, str]]) -> tuple[str, str]:
     return best[1], best[2]
 
 
-def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict],
+def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict], name: str,
           days: int | None = DAYS, now: datetime | None = None) -> dict:
-    """The brief as data. `catalog` is name and local_path per project; `live` the Live page's sessions."""
+    """The brief of the project `name` as data. `catalog` is name and local_path per project; `live` the Live page's sessions."""
     now = now or datetime.now(timezone.utc)
-    projects, places = [], []
+    project, places = {}, []
     for entry in catalog:
-        path = entry["local_path"]
+        path = str(Path(entry["local_path"]).expanduser())
+        if container := checkouts_folder(path):
+            places.append((str(container), entry["name"], ""))
+        if entry["name"] != name:
+            places.append((path, entry["name"], ""))  # known, so that a session there is not taken for this project's
+            continue
         found = checkouts(path) if Path(path).is_dir() else []
         remark = "" if found else ("folder is missing" if not Path(path).is_dir() else "not a git repository")
-        container = Path(path).parent
-        if container.name.endswith(CONTAINER):
-            places.append((str(container), entry["name"], ""))
         for one in found:
             one.update(feature_of(one["path"]), todos=open_todos(one["path"]), sessions=0, running=0)
             places.append((one["path"], entry["name"], one["path"]))
-        projects.append({"name": entry["name"], "path": path, "remark": remark, "checkouts": found})
+        project = {"name": name, "path": path, "remark": remark, "checkouts": found}
     running = {s["id"]: s for s in live if s.get("state") != "ended"}
-    by_path = {c["path"]: c for p in projects for c in p["checkouts"]}
+    by_path = {c["path"]: c for c in project["checkouts"]}
     sessions = recent_sessions(conn, days, now)
     stored = {s["id"] for s in sessions}
     # A session that runs now is listed whether or not the importer has stored it yet, and first.
@@ -140,18 +167,22 @@ def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict],
                      "lead_session": r.get("lead_session"), "created_at": "", "last": _stamp(r.get("last"), now)}
                     for sid, r in running.items() if sid not in stored]
     sessions.sort(key=lambda s: s["last"], reverse=True)
+    of_project = []
     for s in sessions:
         now_ = running.get(s["id"], {})
         s["state"] = now_.get("state") or "ended"
         s["tmux"] = now_.get("tmux") or ""
         s["cwd"] = now_.get("cwd") or s["cwd"] or ""
         s["asked"] = (now_.get("question") or now_.get("prompt") or "").strip()
-        project, checkout = _place(s["cwd"], places)
-        s["project"], s["checkout"] = project or s["project"] or "", checkout
+        owner, checkout = _place(s["cwd"], places)
+        s["project"], s["checkout"] = owner or s["project"] or "", checkout
+        if s["project"] != name:
+            continue
+        of_project.append(s)
         if checkout:
             by_path[checkout]["sessions"] += 1
             by_path[checkout]["running"] += s["state"] != "ended"
-    return {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "days": days, "projects": projects, "sessions": sessions}
+    return {"at": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "days": days, "project": project, "sessions": of_project}
 
 
 def _ago(stamp: str, now: str) -> str:
@@ -171,33 +202,33 @@ def _cell(text: object, width: int = 60) -> str:
 
 
 def _session_row(s: dict, at: str) -> str:
-    where = Path(s["checkout"]).name if s["checkout"] else ("(folder of checkouts)" if s["project"] else Path(s["cwd"]).name)
+    where = Path(s["checkout"]).name if s["checkout"] else ("(folder of checkouts)" if Path(s["cwd"]).name.endswith(CONTAINER) else Path(s["cwd"]).name)
     team = f"{s['agent_name']} in {s['team']}" if s["team"] else ""
-    return (f"| {_ago(s['last'], at)} | {s['state']} | {_cell(s['name'], 34)} | {_cell(s['project'], 22)} | "
+    return (f"| {_ago(s['last'], at)} | {s['state']} | {_cell(s['name'], 34)} | "
             f"{_cell(where, 30)} | {s['tmux']} | {team} | {s['id'][:8]} |")
 
 
 def render(data: dict) -> str:
-    """The brief as Markdown: running sessions, then projects, then the recent sessions."""
+    """The brief as Markdown: running sessions, then the checkouts, then the recent sessions."""
     window = f"the last {data['days']} days" if data["days"] is not None else "all time"
-    sessions, at = data["sessions"], data["at"]
+    project, sessions, at = data["project"], data["sessions"], data["at"]
     running = [s for s in sessions if s["state"] != "ended"]
-    head = "| last | state | name | project | checkout | tmux | team | id |\n|---|---|---|---|---|---|---|---|"
-    out = [f"# Brief at {at}", "", f"Sessions of {window}, the newest first: {len(sessions)}, of which {len(running)} run now.", ""]
+    head = "| last | state | name | checkout | tmux | team | id |\n|---|---|---|---|---|---|---|"
+    out = [f"# Brief of {project['name']} at {at}", "",
+           project["path"] + (f" ({project['remark']})" if project["remark"] else ""), "",
+           f"Sessions of {window}, the newest first: {len(sessions)}, of which {len(running)} run now.", ""]
     out += [f"## Running now ({len(running)})", "", head] + [_session_row(s, at) for s in running] + [""]
     asked = [f"- {_cell(s['name'] or s['id'][:8], 40)}: {_cell(s['asked'], 160)}" for s in running if s["asked"]]
     out += (["Last asked or asking:", ""] + asked + [""]) if asked else []
-    out += [f"## Projects ({len(data['projects'])})", ""]
-    for p in sorted(data["projects"], key=lambda p: -sum(c["sessions"] for c in p["checkouts"])):
-        out.append(f"### {p['name']} — {p['path']}" + (f" ({p['remark']})" if p["remark"] else ""))
-        for c in p["checkouts"]:
-            feature = f"feature {c['feature']}" + (f" ({c['tracker_issue']})" if c["tracker_issue"] else "") if c["feature"] else "no feature"
-            counts = f"{c['sessions']} session{'s' * (c['sessions'] != 1)}, {c['running']} running" if c["sessions"] else "no session"
-            out.append(f"- `{c['path']}` · branch {c['branch'] or '(none)'}{' · locked' if c['locked'] else ''} · {feature} · {counts}")
-            out += [f"  - open: {_cell(line, 150)}" for line in c["todos"][:TODO_LINES]]
-            if len(c["todos"]) > TODO_LINES:
-                out.append(f"  - and {len(c['todos']) - TODO_LINES} more in {c['path']}/docs/state/todo.md")
-        out.append("")
+    out += [f"## Checkouts ({len(project['checkouts'])})", ""]
+    for c in project["checkouts"]:
+        feature = f"feature {c['feature']}" + (f" ({c['tracker_issue']})" if c["tracker_issue"] else "") if c["feature"] else "no feature"
+        counts = f"{c['sessions']} session{'s' * (c['sessions'] != 1)}, {c['running']} running" if c["sessions"] else "no session"
+        out.append(f"- `{c['path']}` · branch {c['branch'] or '(none)'}{' · locked' if c['locked'] else ''} · {feature} · {counts}")
+        out += [f"  - open: {_cell(line, 150)}" for line in c["todos"][:TODO_LINES]]
+        if len(c["todos"]) > TODO_LINES:
+            out.append(f"  - and {len(c['todos']) - TODO_LINES} more in {c['path']}/docs/state/todo.md")
+    out.append("")
     out += [f"## Recent sessions ({len(sessions)})", "", head] + [_session_row(s, at) for s in sessions[:TABLE_ROWS]]
     if len(sessions) > TABLE_ROWS:
         out.append(f"\n{len(sessions) - TABLE_ROWS} older ones are left out here; `coworker lead brief --json` has them all.")
@@ -215,17 +246,6 @@ def peers(live: list[dict], checkout: str, session: str = "") -> list[str]:
         lines.append(f"{_cell(s.get('name') or s['id'][:8], 40)} ({s.get('state')}{team}, id {s['id'][:8]})"
                      + (f", last asked: {asked}" if asked else ""))
     return lines
-
-
-def projects_root(catalog: list[dict], configured: str = "") -> Path:
-    """The folder that holds all projects: the setting, else the one most catalog projects share (DSGN-D)."""
-    if configured:
-        return Path(configured).expanduser()
-    votes: Counter = Counter()
-    for entry in catalog:
-        parent = Path(entry["local_path"]).parent
-        votes[parent.parent if parent.name.endswith(CONTAINER) else parent] += 1
-    return votes.most_common(1)[0][0] if votes else Path.home() / "project"
 
 
 def find_session(conn: sqlite3.Connection, wanted: str) -> list[dict]:

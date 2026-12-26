@@ -740,12 +740,6 @@ def upgrade(dry_run, auto_confirm):
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
-    if not dry_run:
-        from . import cli_lead
-
-        folder, done = cli_lead.ensure_folder()
-        for line in done:
-            console.print(f"tech-lead folder {folder}: {line}", soft_wrap=True)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
