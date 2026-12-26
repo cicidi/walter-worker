@@ -140,6 +140,13 @@
 <td><code>tests/browser/test_pages.py::test_a_project_holds_a_group_for_each_checkout</code>, <code>::test_a_team_stands_together_and_the_tab_counts_who_waits</code>, <code>::test_a_tile_says_the_state_of_its_document</code></td>
 <td>pass 2026-12-25</td>
 </tr>
+<tr>
+<td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a></td>
+<td>A folder that is no checkout is refused. A checkout is refused with each thing it lacks: the feature context, the feature&#x27;s record, and the missing documents by name. In a folder of checkouts the command lists them with their feature and whether they are ready, starts in the one whose number is typed, refuses one that is not ready, and stops when nothing is typed</td>
+<td><code>tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused</code>, <code>::test_a_checkout_is_refused_with_each_thing_it_lacks</code>, <code>::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there</code></td>
+<td>pass 2026-12-25</td>
+</tr>
 </tbody></table></div>
 <h4 id="field-tests-and-by-hand">Field tests and by hand</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -272,6 +279,10 @@
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Q">PRD-Q</a></td>
 <td><a class="id-ref" href="#TST-M">TST-M</a>, <a class="id-ref" href="#TST-U">TST-U</a>, <a class="id-ref" href="#TST-S">TST-S</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a></td>
+<td><a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -298,6 +309,11 @@
 <td>0.4</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-T">TST-T</a> run by hand after the merge: pass</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-V">TST-V</a>: the start command checks the checkout</td>
 </tr>
 </tbody></table></div>
       </div>

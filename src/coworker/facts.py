@@ -15,6 +15,8 @@ from .analytics.normalize import without_container
 from .config import load_feature, load_project_catalog
 
 LIMIT = 3000        # characters given to a session
+CONTEXT = 900       # of them, the most the context of the projects in scope takes
+CONTEXT_LINE = 260  # and the most one project's context takes
 DECISIONS = 5
 FILES = 14
 FEW = 4
@@ -145,6 +147,69 @@ def decisions(config, folder: Path | None) -> list[str]:
     return [" ".join(text.split())[:220] for _, text in rows[:DECISIONS]]
 
 
+def context(name: str, entries: dict, path: str) -> str:
+    """What the catalog says of a project and the stack found in its folder, on one line; "" when that is nothing.
+
+    Upstream and downstream are read from both sides: when `api` names `web`
+    downstream, `web` has `api` upstream, whether or not its own entry says so.
+    The stack is a guess from the files in the folder, so it is marked as a scan.
+    """
+    entry = entries.get(name)
+    up = [p.name for p in entry.upstream] if entry else []
+    down = [p.name for p in entry.downstream] if entry else []
+    for other in entries.values():
+        if other.name != name:
+            up += [other.name] if any(p.name == name for p in other.downstream) else []
+            down += [other.name] if any(p.name == name for p in other.upstream) else []
+    known = [f"{label} {value}" for label, value in (
+        ("team", entry.team if entry else ""),
+        ("owners", ", ".join(entry.owners) if entry else ""),
+        ("on-call", entry.oncall if entry else ""),
+        ("Slack", ", ".join(s.channel for s in entry.refs.slack) if entry else ""),
+        ("upstream", ", ".join(dict.fromkeys(up))),
+        ("downstream", ", ".join(dict.fromkeys(down))),
+        ("deploy", ", ".join(f"{k}={v}" for k, v in entry.deploy.items()) if entry else ""),
+    ) if value]
+    if path:
+        try:
+            from .cli import _scan_project  # the scan `coworker init` shows
+
+            stack = _scan_project(path)
+        except Exception:  # noqa: BLE001 - a folder that cannot be scanned costs only its stack
+            stack = {"language": "unknown"}
+        if stack["language"] != "unknown":
+            frameworks = f" ({', '.join(stack['framework'])})" if stack["framework"] else ""
+            known.append(", ".join(part for part in (
+                f"stack by scan {stack['language']}{frameworks}",
+                f"tests {stack['test_command']}" if stack["test_command"] else "",
+                f"lint {stack['lint_command']}" if stack["lint_command"] else "") if part))
+    return " ".join("; ".join(known).split())
+
+
+def contexts(projects, entries: dict, root: str, catalog: dict) -> list[str]:
+    """One line for each project in scope of which something is known, within CONTEXT characters in all.
+
+    The lines stand before people, documents and decisions, so they are kept
+    short: a line ends at CONTEXT_LINE characters, and the projects that do not
+    fit are named with the command that shows all of one.
+    """
+    lines, left_out, used = [], [], 0
+    for p in projects:
+        about = context(p.name, entries, project_path(p.name, root, catalog))
+        if not about:
+            continue
+        line = f"- Context of {p.name}: " + (about if len(about) <= CONTEXT_LINE else about[:CONTEXT_LINE].rstrip() + "…")
+        if used + len(line) > CONTEXT and lines:
+            left_out.append(p.name)
+        else:
+            lines.append(line)
+            used += len(line)
+    if left_out:
+        lines.append(f"- Context left out to keep this short, of: {', '.join(left_out)}. "
+                     "All of one: coworker project show <name>")
+    return lines
+
+
 def running_here(root: str, session: str) -> list[str]:
     """The other sessions that run now in this checkout (walter-worker-swarm DSGN-J); nothing when there is none."""
     from . import lead
@@ -159,10 +224,12 @@ def running_here(root: str, session: str) -> list[str]:
 
 def facts(feature: str, root: str, session: str = "") -> str:
     config = load_feature(feature)
+    unread = ""
     try:
-        catalog = {p.name: p.local_path for p in load_project_catalog().projects}
-    except Exception:  # a catalog that cannot be read only costs the paths it holds
-        catalog = {}
+        entries = {p.name: p for p in load_project_catalog().projects}
+    except Exception as error:  # a catalog that cannot be read only costs what it holds, and the session is told
+        entries, unread = {}, type(error).__name__
+    catalog = {name: p.local_path for name, p in entries.items()}
     lines = [f"Fixed facts of the feature {feature}, read just now from git, the feature record and the documents:"]
     lines += checkout(root)
     lines += running_here(root, session)
@@ -173,9 +240,18 @@ def facts(feature: str, root: str, session: str = "") -> str:
         lines.append("- Projects: " + "; ".join(
             f"{p.name} ({p.role}) at {project_path(p.name, root, catalog) or 'a place that is not known'}"
             for p in config.projects))
+        # So that the first session need not ask who owns a project or what it is built with.
+        lines += contexts(config.projects, entries, root, catalog)
+        unlisted = [p.name for p in config.projects if p.name not in entries]
+        if unread:
+            lines.append(f"- The project catalog could not be read ({unread}), so what it holds of these projects "
+                         "is missing. See: coworker project list")
+        elif unlisted:
+            lines.append(f"- Not in the project catalog: {', '.join(unlisted)}. "
+                         "To record one: coworker project add <name> --path <folder>")
     if config:
-        for label, entries in (("People", config.people), ("Depends on", config.dependencies)):
-            text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in entries)
+        for label, noted in (("People", config.people), ("Depends on", config.dependencies)):
+            text = "; ".join(f"{e.name} ({e.note})" if e.note else e.name for e in noted)
             option = "--add-person \"name|role\"" if label == "People" else "--add-dependency \"name|what for\""
             lines.append(f"- {label}: " + (text or f"none recorded. When you learn of one: coworker feature edit {feature} {option}"))
     folder = docs_folder(feature, root)

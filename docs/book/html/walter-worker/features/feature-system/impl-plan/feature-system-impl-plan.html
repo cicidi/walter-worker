@@ -38,7 +38,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Only <a class="id-ref" href="../design/feature-system-design.html#QUES-L">QUES-L</a> is blocking, and it blocks <a class="id-ref" href="#IMPL-I">IMPL-I</a> alone.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a>, the only task not built, depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> first, because every command reads and writes records through it. <a class="id-ref" href="#IMPL-B">IMPL-B</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-D">IMPL-D</a> depend on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> and can proceed in parallel. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on all of them. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> each depend on <a class="id-ref" href="#IMPL-F">IMPL-F</a>, and <a class="id-ref" href="#IMPL-I">IMPL-I</a>, the only task not built, depends on <a class="id-ref" href="#IMPL-H">IMPL-H</a>. <a class="id-ref" href="#IMPL-J">IMPL-J</a> depends on <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
 <h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Records and names</h3>
 <p>Store records as YAML under <code>~/.coworker/features/</code>, enforce the name rule on every access, and keep unknown keys (<a class="id-ref" href="../design/feature-system-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/feature-system-design.html#DSGN-B">DSGN-B</a>). Depends on nothing. Blocks <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, and <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
 <p>Verify: <code>tests/python/test_features_manager.py::test_create_invalid_name</code> and <a href="../../../../../../../tests/python/test_config.py"><code>tests/python/test_config.py</code></a> <code>test_load_save_preserves_unknown_keys</code> pass.</p>
@@ -64,7 +64,7 @@
 <p>Status: done 2026-12-14 (branch feat/session-start-facts)</p>
 <p><code>facts.py</code>, the two record fields, the hook and the name for notes (<a class="id-ref" href="../design/feature-system-design.html#DSGN-I">DSGN-I</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-F">IMPL-F</a>.</p>
-<p>Blocks: none.</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-J">IMPL-J</a>.</p>
 <p>Verify: <a href="../../../../../../../tests/python/test_facts.py"><code>tests/python/test_facts.py</code></a> and <code>bats tests/hooks/on-session-start.bats</code> pass.</p>
 <h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Readers of the own marker</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #145)</p>
@@ -78,6 +78,12 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> passes.</p>
+<h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The context of each project in scope</h3>
+<p>Status: done 2026-12-25 (commits <code>0033511</code>, <code>c4e6f85</code>)</p>
+<p>One <code>Context of</code> line per project in the fixed facts, and the step of the feature skill that reads them (<a class="id-ref" href="../design/feature-system-design.html#DSGN-I">DSGN-I</a>). The catalog fields it reads are built by <a class="id-ref" href="#IMPL-J">IMPL-J</a> of the core CLI. <code>feature start</code> adds a folder under its catalog name, so that its line is found.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-G">IMPL-G</a>.</p>
+<p>Blocks: none.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-V">TST-V</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -118,6 +124,11 @@
 <td>0.7</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-H">IMPL-H</a> (done) and <a class="id-ref" href="#IMPL-I">IMPL-I</a> (todo): the marker of its own (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-I">ARD-I</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-J">IMPL-J</a> (done): the context of each project in scope (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

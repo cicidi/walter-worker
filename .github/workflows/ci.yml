@@ -68,6 +68,7 @@ jobs:
           python -m venv /tmp/venv
           /tmp/venv/bin/pip install dist/*.whl
           /tmp/venv/bin/coworker --help
+          /tmp/venv/bin/ww --help
           /tmp/venv/bin/coworker analytics create-db
           /tmp/venv/bin/coworker status
           /tmp/venv/bin/python -c 'import coworker.dashboard.app'

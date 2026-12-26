@@ -149,6 +149,29 @@
 <td>No test yet; fails today (<a class="id-ref" href="../design/core-cli-design.html#QUES-T">QUES-T</a>)</td>
 </tr>
 </tbody></table></div>
+<p>The cases below also have a result.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Pytest test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-S"><a id="tst-s"></a><a class="id-ref" href="#TST-S">TST-S</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
+<td><code>project edit</code> records team, owners, on-call, Slack channels and deploy facts once each, and <code>show</code> prints them</td>
+<td><a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_project_edit_records_who_owns_it_and_where_it_runs</code>, <code>test_project_edit_takes_a_deploy_fact_away_and_refuses_one_without_a_name</code>, <code>test_owners_on_call_and_deploy_facts_are_not_written_by_project_sync</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
+<td><code>project edit</code> drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads</td>
+<td><a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_project_edit_cleans_what_it_is_given</code>, <code>test_project_edit_takes_a_person_a_channel_and_the_on_call_away</code>, <code>test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret</code>, <code>test_a_catalog_written_by_hand_still_loads</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+</tbody></table></div>
 <p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), approving a rejected item (<a class="id-ref" href="../design/core-cli-design.html#QUES-Q">QUES-Q</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass), a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>), global skills under <code>sync --project</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-U">QUES-U</a>), <code>restore</code> of a directory outside the backups folder (<a class="id-ref" href="../design/core-cli-design.html#QUES-V">QUES-V</a>), and a skill name containing <code>..</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-W">QUES-W</a>). One test pins today&#x27;s behavior that an open question disputes: <code>test_claude_adapter.py</code> <code>test_replace_or_append_truncated_block_appends_after_start</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_backup.py</code> first, because every command builds on them. Then the adapter suites, then <code>test_init_command.py</code>, <code>test_upgrade_command.py</code>, <code>test_state_update.py</code>, <code>test_pending.py</code>, and finally <code>test_cli.py</code>.</p>
@@ -203,6 +226,10 @@
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a></td>
 <td><a class="id-ref" href="#TST-M">TST-M</a>, <a class="id-ref" href="#TST-N">TST-N</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
+<td><a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -234,6 +261,11 @@
 <td>0.5</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-J">TST-J</a>: what the file of an approved skill holds</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-T">TST-T</a>: owners, on-call, Slack channels and deploy facts (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

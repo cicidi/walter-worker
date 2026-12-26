@@ -25,6 +25,7 @@ FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # walter-worker's own word counts first
 TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
 SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
+NEEDED = ("prd", "design", "impl-plan", "test-plan")  # the documents a lead cuts its tasks and checks from
 LAYOUT_HOOK = (
     "tmux set-hook -g after-split-window "
     "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
@@ -252,3 +253,41 @@ def start_argv(checkout: str | Path, panes: bool = True) -> list[str]:
 
 def in_tmux() -> bool:
     return bool(os.environ.get("TMUX"))
+
+
+def held(folder: str | Path) -> list[Path]:
+    """The checkouts directly inside a folder that is none itself, such as <repo>-worktrees."""
+    folder = Path(folder)
+    if (folder / ".git").exists():
+        return []
+    try:
+        return sorted(at for at in folder.iterdir() if at.is_dir() and (at / ".git").exists())
+    except OSError:
+        return []
+
+
+def missing(checkout: str | Path) -> list[str]:
+    """What a folder lacks before a lead may hand out work in it; nothing when it is ready (DSGN-H)."""
+    from .config import load_feature
+    from .dashboard.spec_progress import named
+
+    folder = Path(checkout)
+    top = _git(folder, "rev-parse", "--show-toplevel").strip()
+    if not top or Path(top).resolve() != folder.resolve():
+        return [f"{folder} is not the top folder of a git checkout"]
+    name = feature_of(folder)["feature"]
+    if not name:
+        return [f"no feature context: {folder / 'CLAUDE.local.md'} is not there or does not name one feature "
+                f"(coworker feature activate <name> -p {folder})"]
+    lacks = []
+    try:
+        known = load_feature(name) is not None
+    except ValueError:  # a name no record can have
+        known = False
+    if not known:
+        lacks.append(f"no feature: {name} has no record (coworker feature list)")
+    spec = named(folder, name)
+    absent = [kind for kind in NEEDED if not (spec and any((spec / kind).glob("*.md")))]
+    if absent:
+        lacks.append(f"no spec: docs/features/{name}/ lacks {', '.join(absent)}")
+    return lacks

@@ -8,7 +8,8 @@ What it deletes, in this order:
     the services (coworker.service.remove)
     the walter-worker blocks in each catalogued project's CLAUDE.local.md
         (the file and everything outside the blocks stay, byte for byte)
-    ~/.local/bin/coworker, only when it is a link to ~/.coworker/bin/coworker
+    ~/.local/bin/coworker, only when it is a link to ~/.coworker/bin/coworker,
+        and ~/.local/bin/ww under the same rule
     ~/.coworker/, last
 
 `coworker purge` itself usually runs from ~/.coworker/bin/coworker, so every module
@@ -28,6 +29,7 @@ from pathlib import Path
 import yaml
 
 from . import service
+from .installer import NAMES
 from .features.worktree import checkouts
 from .models import ProjectCatalog
 
@@ -104,14 +106,19 @@ def strip_blocks(text: str) -> tuple[str, list[str]]:
     return _BLOCK.sub("", text), names
 
 
-def local_link(home: Path) -> Path | None:
-    """~/.local/bin/coworker when it is our link; a real file or another link is not ours."""
-    link = home / ".local" / "bin" / "coworker"
-    target = home / ".coworker" / "bin" / "coworker"
+def local_link(home: Path, name: str = "coworker") -> Path | None:
+    """~/.local/bin/<name> when it is our link; a real file or another link is not ours."""
+    link = home / ".local" / "bin" / name
+    target = home / ".coworker" / "bin" / name
     if not link.is_symlink():
         return None
     pointed = os.path.normpath(os.path.join(link.parent, os.readlink(link)))
     return link if pointed == str(target) else None
+
+
+def local_links(home: Path) -> list[Path]:
+    """Our links in ~/.local/bin: coworker and its short name ww (analytics-dashboard ARD-DK)."""
+    return [link for name in NAMES if (link := local_link(home, name))]
 
 
 def _catalog(home: Path) -> ProjectCatalog:
@@ -184,18 +191,18 @@ class Plan:
     data: Path | None                       # ~/.coworker, None when absent
     data_real: Path | None                  # where it really is when it is a link
     parts: list[tuple[Path, int]] = field(default_factory=list)
-    link: Path | None = None
+    links: list[Path] = field(default_factory=list)   # our links in ~/.local/bin
     services: list[Path] = field(default_factory=list)
     blocks: list[tuple[Path, list[str]]] = field(default_factory=list)
 
     def empty(self) -> bool:
-        return not (self.data or self.link or self.services or self.blocks)
+        return not (self.data or self.links or self.services or self.blocks)
 
 
 def plan(home: Path, platform: str | None = None) -> Plan:
     """Everything purge would delete. Reads the catalog, so call it before deleting ~/.coworker."""
     data = home / ".coworker"
-    p = Plan(data=None, data_real=None, link=local_link(home),
+    p = Plan(data=None, data_real=None, links=local_links(home),
              services=_services(home, platform), blocks=local_md_blocks(home))
     if data.is_symlink() or data.exists():
         p.data = data
@@ -218,8 +225,8 @@ def describe(p: Plan) -> list[str]:
                    "Qdrant data. A .env file here goes too; coworker does not read it.")
         out += [f"    {c.name}{'/' if c.is_dir() and not c.is_symlink() else ''}   {human(s)}"
                 for c, s in p.parts]
-    if p.link:
-        out.append(f"  {p.link}   {human(size_of(p.link))}   (the link to ~/.coworker/bin/coworker)")
+    for link in p.links:
+        out.append(f"  {link}   {human(size_of(link))}   (the link to ~/.coworker/bin/{link.name})")
     for f in p.services:
         out.append(f"  {f}   {human(size_of(f))}   (service; it is stopped first)")
     for f, names in p.blocks:
@@ -251,11 +258,13 @@ def execute(p: Plan, home: Path, platform: str | None = None) -> list[str]:
                 f.write_bytes(stripped.encode("utf-8"))
         except (OSError, UnicodeDecodeError) as exc:
             problems.append(f"{f}: {exc}")
-    if p.link and local_link(home) == p.link:
+    for link in p.links:
+        if local_link(home, link.name) != link:   # changed since the plan was shown: no longer ours
+            continue
         try:
-            p.link.unlink()
+            link.unlink()
         except OSError as exc:
-            problems.append(f"{p.link}: {exc}")
+            problems.append(f"{link}: {exc}")
     if p.data:
         _rmtree(p.data_real, problems)
         if p.data_real != p.data:

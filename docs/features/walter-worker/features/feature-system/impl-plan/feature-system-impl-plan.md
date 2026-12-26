@@ -21,7 +21,7 @@ The feature is done when the tasks below are done, the pytest suites listed in e
 
 ## Execution order
 
-IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I, the only task not built, depends on IMPL-H.
+IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I, the only task not built, depends on IMPL-H. IMPL-J depends on IMPL-G.
 
 ## IMPL-A — Records and names
 
@@ -73,7 +73,7 @@ Status: done 2026-12-14 (branch feat/session-start-facts)
 
 Depends on: IMPL-F.
 
-Blocks: none.
+Blocks: IMPL-J.
 
 Verify: `tests/python/test_facts.py` and `bats tests/hooks/on-session-start.bats` pass.
 
@@ -101,6 +101,18 @@ Blocks: none.
 
 Verify: TST-T passes.
 
+## IMPL-J — The context of each project in scope
+
+Status: done 2026-12-25 (commits `0033511`, `c4e6f85`)
+
+One `Context of` line per project in the fixed facts, and the step of the feature skill that reads them (DSGN-I). The catalog fields it reads are built by IMPL-J of the core CLI. `feature start` adds a folder under its catalog name, so that its line is found.
+
+Depends on: IMPL-G.
+
+Blocks: none.
+
+Verify: TST-V passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -112,3 +124,4 @@ Verify: TST-T passes.
 | 0.5 | 2026-12-14 | IMPL-F: the feature gate and the handoff (ARD-G) |
 | 0.6 | 2026-12-14 | IMPL-G: the fixed facts (ARD-H) |
 | 0.7 | 2026-12-25 | IMPL-H (done) and IMPL-I (todo): the marker of its own (ARD-I) |
+| 0.8 | 2026-12-25 | IMPL-J (done): the context of each project in scope (PRD-Q) |

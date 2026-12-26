@@ -36,6 +36,11 @@ printf '#!/bin/sh\n[ -n "$FAKE_COWORKER_LOG" ] && echo "$*" >> "$FAKE_COWORKER_L
 chmod +x "$venv/coworker"
 ln -s "$FAKE_PYTHON" "$venv/python"
 ln -s "$venv/coworker" "$UV_TOOL_BIN_DIR/coworker"
+# pyproject.toml names ww as a second entry point; FAKE_UV_NO_SHORT imitates a source from before that.
+if [ -z "${FAKE_UV_NO_SHORT:-}" ]; then
+  cp "$venv/coworker" "$venv/ww"
+  ln -s "$venv/ww" "$UV_TOOL_BIN_DIR/ww"
+fi
 """
 
 
@@ -74,7 +79,7 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_PYTHON", sys.executable)
     monkeypatch.setenv("COWORKER_UV", str(uv))
     monkeypatch.setenv("FAKE_COWORKER_LOG", str(tmp_path / "coworker-calls.log"))
-    for name in ("CLAUDE_CONFIG_DIR", "FAKE_UV_FAIL", "FAKE_UV_SLEEP", "FAKE_COWORKER_FAIL"):
+    for name in ("CLAUDE_CONFIG_DIR", "FAKE_UV_FAIL", "FAKE_UV_SLEEP", "FAKE_COWORKER_FAIL", "FAKE_UV_NO_SHORT"):
         monkeypatch.delenv(name, raising=False)
 
     class Env:
@@ -330,6 +335,68 @@ def test_our_link_at_local_bin_is_kept_without_a_message(env):
     assert os.readlink(link) == str(env.cw / "bin" / "coworker")
 
 
+# ── the short name ww (analytics-dashboard ARD-DK, TST-FM) ───────────────────
+
+def test_the_short_name_ww_is_linked_where_coworker_is(env):
+    installed = make_source(env.tmp / "cache" / "v1")
+    set_installed(env.home, installed)
+    assert startup(env, self_root=env.tmp).line() == '{"status": "built"}'
+    for name in ("coworker", "ww"):
+        assert os.readlink(env.home / ".local" / "bin" / name) == str(env.cw / "bin" / name)
+        assert Path(os.readlink(env.cw / "bin" / name)).parts[-2:] == ("bin", name)
+    short = subprocess.run([str(env.home / ".local" / "bin" / "ww")], capture_output=True, text=True, check=True)
+    assert short.stdout.strip() == run_coworker(env) == f"coworker from {installed.resolve()}"
+
+
+def test_a_file_named_ww_of_another_program_is_left_with_a_message(env):
+    other = env.home / ".local" / "bin" / "ww"
+    other.parent.mkdir(parents=True)
+    other.write_text("#!/bin/sh\necho another program\n")
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    res = startup(env, self_root=env.tmp)
+    assert res.status == "built"
+    assert other.read_text() == "#!/bin/sh\necho another program\n" and not other.is_symlink()
+    assert f"rm {other}" in res.message and "coworker works as before" in res.message
+    assert os.readlink(env.home / ".local" / "bin" / "coworker") == str(env.cw / "bin" / "coworker")
+    other.unlink()
+    assert startup(env, self_root=env.tmp).line() is None
+    assert os.readlink(other) == str(env.cw / "bin" / "ww")
+
+
+def test_a_link_named_ww_to_another_place_is_left_with_a_message(env):
+    link = env.home / ".local" / "bin" / "ww"
+    link.parent.mkdir(parents=True)
+    link.symlink_to("/opt/other/ww")
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    res = startup(env, self_root=env.tmp)
+    assert os.readlink(link) == "/opt/other/ww"
+    assert f"rm {link}" in res.message and "/opt/other/ww" in res.message
+
+
+def test_a_build_that_has_ww_but_no_link_gets_the_link_at_the_next_session(env):
+    """The state an installer from before the name leaves after it builds a source that has it."""
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"))
+    startup(env, self_root=env.tmp)
+    for link in (env.cw / "bin" / "ww", env.home / ".local" / "bin" / "ww"):
+        link.unlink()
+    res = startup(env, self_root=env.tmp)
+    assert res.status == "unchanged" and res.line() is None and len(env.installs()) == 1
+    assert os.readlink(env.home / ".local" / "bin" / "ww") == str(env.cw / "bin" / "ww")
+    assert Path(os.readlink(env.cw / "bin" / "ww")).parts[-2:] == ("bin", "ww")
+
+
+def test_a_source_from_before_the_short_name_leaves_no_dead_link(env, monkeypatch):
+    set_installed(env.home, make_source(env.tmp / "cache" / "v1"), sha="one")
+    startup(env, self_root=env.tmp)
+    assert (env.home / ".local" / "bin" / "ww").exists()
+    monkeypatch.setenv("FAKE_UV_NO_SHORT", "1")
+    set_installed(env.home, make_source(env.tmp / "cache" / "v0", "older"), sha="zero")
+    assert startup(env, self_root=env.tmp).status == "built"
+    for gone in (env.cw / "bin" / "ww", env.home / ".local" / "bin" / "ww"):
+        assert not gone.exists() and not gone.is_symlink()
+    assert os.readlink(env.home / ".local" / "bin" / "coworker") == str(env.cw / "bin" / "coworker")
+
+
 # ── script mode ──────────────────────────────────────────────────────────────
 
 def _git(repo, *args):
@@ -391,9 +458,9 @@ def test_tst_c_one_coworker_whatever_the_order(env, clone, order):
             installer.run("script", env.home, source=repo)
     assert len(env.installs()) == 1
     assert len(list((env.cw / "tools").iterdir())) == 1
-    local = list((env.home / ".local" / "bin").iterdir())
-    assert local == [env.home / ".local" / "bin" / "coworker"]
-    assert os.readlink(local[0]) == str(env.cw / "bin" / "coworker")
+    local = sorted((env.home / ".local" / "bin").iterdir())
+    assert local == [env.home / ".local" / "bin" / "coworker", env.home / ".local" / "bin" / "ww"]
+    assert [os.readlink(link) for link in local] == [str(env.cw / "bin" / "coworker"), str(env.cw / "bin" / "ww")]
 
 
 # ── no uv ────────────────────────────────────────────────────────────────────

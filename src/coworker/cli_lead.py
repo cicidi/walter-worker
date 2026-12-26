@@ -69,6 +69,18 @@ def ensure_folder() -> tuple[Path, list[str]]:
     return folder, done
 
 
+def _choose(inside: list[Path]) -> Path:
+    """Ask which checkout of a folder that only holds checkouts the lead works in: a lead has one (PRD-H)."""
+    from . import lead
+
+    click.echo("This folder holds checkouts and is none itself. A lead works in one checkout: "
+               "type its number, or pass --checkout <folder>.", err=True)
+    for number, at in enumerate(inside, 1):
+        state = "ready" if not lead.missing(at) else "not ready"
+        click.echo(f"  {number}. {at.name}  [{lead.feature_of(at)['feature'] or 'no feature'}]  {state}", err=True)
+    return inside[click.prompt("Which one", type=click.IntRange(1, len(inside)), err=True) - 1]
+
+
 def register_lead(main_group: click.Group) -> None:
     @main_group.group("lead")
     def lead_group():
@@ -123,6 +135,12 @@ def register_lead(main_group: click.Group) -> None:
         from . import lead
 
         root = Path(checkout).resolve()
+        inside = lead.held(root)
+        if inside:
+            root = _choose(inside)
+        lacks = lead.missing(root)
+        if lacks:
+            raise click.ClickException(f"A lead cannot hand out work in {root}:\n  - " + "\n  - ".join(lacks))
         if not lead.in_tmux() and not no_panes:
             raise click.ClickException(
                 "This shell is not inside tmux, so the teammates would get no panes of their own. "

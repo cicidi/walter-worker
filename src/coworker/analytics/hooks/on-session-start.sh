@@ -164,6 +164,18 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
+# Claude Code loads the CLAUDE.local.md of every folder above the session. A
+# folder with none of its own still gets one that way, and it reads as this
+# folder file. The file is named; the feature in it is not.
+above, folder = [], project.rstrip("/")
+while not os.path.isfile(local_md) and os.path.dirname(folder) != folder:
+    folder = os.path.dirname(folder)
+    if os.path.isfile(os.path.join(folder, "CLAUDE.local.md")):
+        above.append(os.path.join(folder, "CLAUDE.local.md"))
+if above:
+    msg += (" {} has no CLAUDE.local.md of its own. The CLAUDE.local.md that Claude Code loaded "
+            "comes from a parent folder: {}. It belongs to that folder, not to this one. "
+            "Tell the user so in one line and name the file.").format(project, ", ".join(above))
 try:
     sys.path.insert(0, os.environ["HOOKS"])
     from feature_gate import catalogued, listed
