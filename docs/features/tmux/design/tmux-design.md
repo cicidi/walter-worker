@@ -183,6 +183,7 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 |---|---|---|---|---|
 | QUES-A | After a restart, should the Claude sessions start by themselves, instead of waiting for Enter? | Built so by the AI's choice: they wait. Fourteen sessions that start together use memory and may each ask something. | cicidi | no |
 | QUES-B | Should the shipped configuration hold the key and the count of the waiting sessions (walter-worker-swarm PRD-V to PRD-X)? | Yes, by the AI's choice, once pull request 171 is merged. | cicidi | no |
+| QUES-C | Should a tab of the terminal wait until the restore is done, instead of the script repairing what a tab does meanwhile (DSGN-E steps 5 to 7)? | Not built. The proposal is a lock with `tmux wait-for -L`: the script holds it, and a tab takes and releases it before `new-session -A`. Tried by another session on private servers of tmux 3.4: a waiting tab came in after the lock was released. Not tried: a real start, many tabs, macOS. It needs a longest wait, because a restore that hangs would lock out every tab, and the terminal would have to call a command of walter-worker. | cicidi | no |
 
 ## Reversibility
 
@@ -198,3 +199,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 | 0.3 | 2026-12-26 | DSGN-F: when a noted session goes, and what is written when Claude Code cannot be asked |
 | 0.4 | 2026-12-26 | DSGN-E: only sessions that tmux would mistake are made first, with a placeholder window; a second pass |
 | 0.5 | 2026-12-26 | DSGN-E: when the names in the save count too; the two cases that remain |
+| 0.6 | 2026-12-26 | QUES-C: a lock that tabs wait for |
