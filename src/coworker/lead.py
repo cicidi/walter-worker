@@ -382,9 +382,12 @@ def gate(checkout: str | Path, feature: str) -> str:
             + "\n  - ".join(blocking))
 
 
-def running_lead(live: list[dict], checkout: str | Path) -> dict | None:
-    """The lead that runs now in `checkout`: a session named as `start_argv` names it, or one that has teammates (DSGN-H)."""
+def running_lead(live: list[dict], checkout: str | Path, session: str = "") -> dict | None:
+    """The lead that runs now in `checkout`: a session named as `start_argv` names it, or one that has teammates (DSGN-H).
+
+    `session` is the one that asks: a lead checks its own checkout first (DSGN-I) and is not stopped by itself.
+    """
     at = Path(checkout).resolve()
-    return next((s for s in live if s.get("state") != "ended" and not s.get("team")
+    return next((s for s in live if s.get("state") != "ended" and not s.get("team") and s["id"] != session
                  and (s.get("lead") or s.get("name") == at.name + "-lead")
                  and (where := s.get("checkout") or s.get("cwd")) and Path(where).resolve() == at), None)

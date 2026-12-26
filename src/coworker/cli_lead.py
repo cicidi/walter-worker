@@ -108,7 +108,7 @@ def register_lead(main_group: click.Group) -> None:
             raise click.ClickException(f"A lead cannot hand out work in {root}:\n  - " + "\n  - ".join(lacks))
         if shut := lead.gate(root, lead.feature_of(root)["feature"]):
             raise click.ClickException(shut)
-        if not replace and (other := lead.running_lead(_live(), root)):
+        if not replace and (other := lead.running_lead(_live(), root, os.environ.get("CLAUDE_CODE_SESSION_ID", ""))):
             raise click.ClickException(
                 f"A lead runs now in {root}: {other.get('name') or 'no name'} (id {other['id'][:8]}, {other['state']}, "
                 f"tmux {other.get('tmux') or 'unknown'}). A checkout has one lead. If that one died, pass --replace.")

@@ -37,6 +37,7 @@ def live(monkeypatch):
 
     records = []
     monkeypatch.setattr(cli_lead, "_live", lambda: records)
+    monkeypatch.delenv("CLAUDE_CODE_SESSION_ID", raising=False)
     return records
 
 
@@ -276,3 +277,24 @@ def test_replace_does_not_open_the_gate(monkeypatch, tmp_path):
     _design(at, OPEN.replace("| no |", "| yes |"))
     out, ran = _run(monkeypatch, at, "--print", "--replace")
     assert out.exit_code != 0 and not ran and "QUES-A" in out.output
+
+
+def test_a_lead_that_checks_its_own_checkout_does_not_stop_itself(monkeypatch, tmp_path, live):
+    at = _checkout(monkeypatch, tmp_path)
+    own = {"id": "9c63d18b-24a7", "name": "search-lead", "state": "working", "checkout": str(at), "lead": True}
+    live.append(own)
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", own["id"])
+    out, _ = _run(monkeypatch, at, "--print", "--no-panes")
+    assert out.exit_code == 0, out.output
+
+    live.append({**own, "id": "f6a4fba2-e643"})
+    out, ran = _run(monkeypatch, at, "--print", "--no-panes")
+    assert out.exit_code != 0 and not ran
+    assert "f6a4fba2" in out.output and "9c63d18b" not in out.output
+
+    live[:] = [own]
+    for unset in (lambda: monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", ""),
+                  lambda: monkeypatch.delenv("CLAUDE_CODE_SESSION_ID")):
+        unset()
+        out, ran = _run(monkeypatch, at, "--print", "--no-panes")
+        assert out.exit_code != 0 and not ran and "9c63d18b" in out.output
