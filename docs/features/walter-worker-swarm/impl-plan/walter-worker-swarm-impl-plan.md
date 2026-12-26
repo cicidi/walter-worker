@@ -289,7 +289,7 @@ Verify: TST-AP passes; the cases of the analytics-dashboard test plan that read 
 
 ## IMPL-T — The hook that refuses a task
 
-Status: in progress
+Status: done 2026-12-26 (99e2f222)
 
 A script that Claude Code runs when a task is being created. It finds the checkout, the feature, its implementation plan in all its part files and its design from the folder it is given. It lets a task through when its title begins with the id of an open task of the plan (`impl-k`, `impl-k-2`, `impl-k: a step`; capitals ignored; open means not done and not dropped, in either spelling, or no status line) and the gate of IMPL-M is open, or when its title begins with `lead:`. Otherwise it refuses with a message that names the rule and what to do, and it refuses as well when the plan cannot be read or the script itself fails. It is built as IMPL-U found that the hook works: the settings give it `"onFailure": "block"`, because without that a hook that crashes, runs out of time or cannot be started lets the task through (design QUES-N). The start command gives a lead the hook in the settings it passes, with and without `--print`; `--no-task-hook` leaves it out (design DSGN-H).
 
