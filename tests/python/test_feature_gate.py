@@ -211,6 +211,13 @@ def test_folders_named_in_the_skip_list_need_no_feature(box):
     assert denied(box.call("Write", file_path=box.repo / "a.py"))
 
 
+def test_the_skip_list_counts_when_the_gate_is_said_to_be_on(box):
+    (box.repo / "scratch").mkdir()
+    settings(box.home, feature_gate=True, feature_gate_skip=[str(box.repo / "scratch")])
+    assert box.call("Write", file_path=box.repo / "scratch/try.py") == {}
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
 def test_the_file_of_a_repo_outside_the_catalog_is_not_asked(box):
     """With steering in every checkout, a cloned repository cannot switch the gate off for itself."""
     other = box.home / "project" / "theirs"
