@@ -40,6 +40,7 @@ from .cli_service import register_service
 from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
 from .cli_migrate import register_migrate
+from .cli_search import register_search
 
 console = Console()
 
@@ -1644,3 +1645,4 @@ register_service(main)
 register_llm_queue(main)
 register_purge(main)
 register_migrate(main)
+register_search(main)

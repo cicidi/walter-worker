@@ -55,6 +55,8 @@ from pathlib import Path
 
 PACKAGE = "walter-worker"
 PLUGIN = "walter-worker"
+SHORT_NAME = "ww"                 # a second name of the program (analytics-dashboard ARD-DK)
+NAMES = ("coworker", SHORT_NAME)  # the names linked into ~/.local/bin
 UV_INSTALL_COMMAND = "curl -LsSf https://astral.sh/uv/install.sh | sh"
 _UV_PLACES = ("~/.local/bin/uv", "~/.cargo/bin/uv", "/opt/homebrew/bin/uv")
 
@@ -273,15 +275,44 @@ def build(home: Path, uv: str, source: Path, key: str,
     return Result("built")
 
 
+def ensure_short_name(home: Path) -> None:
+    """Point ~/.coworker/bin/ww at the `ww` of the build that ~/.coworker/bin/coworker points at.
+
+    It runs at every session start and not only after a build, so a build made
+    by an installer from before the name gets its link too. A build without a
+    `ww`, from a source before the name, gets none, and an earlier link is removed.
+    """
+    main = home / ".coworker" / "bin" / "coworker"
+    short = home / ".coworker" / "bin" / SHORT_NAME
+    if not main.is_symlink():
+        return
+    built = Path(os.readlink(main)).with_name(SHORT_NAME)
+    if built.exists():
+        if not short.is_symlink() or os.readlink(short) != str(built):
+            _replace_link(short, built)
+    elif short.is_symlink():
+        short.unlink()
+
+
 def ensure_local_link(home: Path) -> str | None:
     """Link ~/.local/bin/coworker to ~/.coworker/bin/coworker when nothing is there (DSGN-B, DSGN-L).
 
     Anything else already there, a real file or a link to another place, is the
-    user's: it is left alone and the message says how to make room.
+    user's: it is left alone and the message says how to make room. The short
+    name `ww` is linked under the same rule (analytics-dashboard ARD-DK).
     """
-    target = home / ".coworker" / "bin" / "coworker"
-    link = home / ".local" / "bin" / "coworker"
+    ensure_short_name(home)
+    notes = [note for name in NAMES if (note := _ensure_local_link(home, name))]
+    return " ".join(notes) or None
+
+
+def _ensure_local_link(home: Path, name: str) -> str | None:
+    target = home / ".coworker" / "bin" / name
+    link = home / ".local" / "bin" / name
     if not target.exists():
+        # A build from a source without the short name: our own link to it would point at nothing.
+        if name == SHORT_NAME and link.is_symlink() and os.readlink(link) == str(target):
+            link.unlink()
         return None
     if link.is_symlink():
         if os.readlink(link) == str(target):
@@ -290,6 +321,10 @@ def ensure_local_link(home: Path) -> str | None:
                 f"run that instead of {target}. Delete it (rm {link}) if it is not yours to "
                 "keep; the next fresh session links it.")
     if link.exists():
+        if name == SHORT_NAME:
+            return (f"{link} is a real file of another program, so the short name {name} is "
+                    f"not linked; coworker works as before. Delete it (rm {link}) if it is "
+                    "not yours to keep; the next fresh session links it.")
         return (f"{link} is a real file, probably an old pip install, so terminals, cron "
                 f"and opencode run it instead of {target}. Delete it (rm {link}); the next "
                 "fresh session links it.")

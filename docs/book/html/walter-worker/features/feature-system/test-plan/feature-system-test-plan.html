@@ -178,6 +178,13 @@
 <td>not run</td>
 </tr>
 <tr>
+<td><strong id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-P">PRD-P</a></td>
+<td>A project folder and a folder of checkouts with no <code>CLAUDE.local.md</code> are told the parent folder&#x27;s file by its path and not by its feature; a folder with its own file, and one with none above it, are told nothing</td>
+<td><code>on-session-start.bats</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
 <td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a></td>
 <td>The facts have a line for each project in scope with its context and stack, read from both sides of upstream and downstream; a project of which nothing is known has none. The lines keep to their share of the facts, a folder that cannot be scanned costs only its stack, and a project the catalog does not hold is named</td>
@@ -256,6 +263,10 @@
 <td><a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-P">PRD-P</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a></td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a></td>
 <td><a class="id-ref" href="#TST-V">TST-V</a></td>
 </tr>
@@ -323,6 +334,11 @@
 </tr>
 <tr>
 <td>1.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-U">TST-U</a>: a <code>CLAUDE.local.md</code> loaded from a parent folder is named</td>
+</tr>
+<tr>
+<td>1.3</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-V">TST-V</a>: the context of each project in scope (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>)</td>
 </tr>

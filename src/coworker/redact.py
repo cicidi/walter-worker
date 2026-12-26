@@ -20,9 +20,11 @@ _WHOLE = re.compile("|".join((
     r"\beyJ[\w-]{8,}\.[\w-]{8,}\.[\w-]*",           # JWT
 )), re.S)
 # A name that says secret, then its value. The name may be part of a longer one
-# (DB_PASSWORD, x-api-key) and may be quoted.
+# (DB_PASSWORD, x-api-key) and may be quoted. The name is tried only from where
+# a run of letters begins: tried from every place in it, a long run with no
+# name in it (a hash, base64) took time that grew with the square of its length.
 _NAMED = re.compile(
-    r"(?i)((?:[\w-]*(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|credential)[\w-]*"
+    r"(?i)((?:(?<![\w-])[\w-]*(?:password|passwd|secret|token|api[_-]?key|access[_-]?key|credential)[\w-]*"
     r"|密码|口令|密钥)[\"']?\s*(?:[:=：]|\bis\b|是)\s*)"
     r"(\"[^\"\n]{4,}\"|'[^'\n]{4,}'|[^\s\"',;，。；]{4,})")
 _AUTH = re.compile(r"(?i)(\b(?:bearer|basic)\s+)[A-Za-z0-9._~+/=-]{12,}")

@@ -27,7 +27,7 @@ IMPL-DS and IMPL-DT do not depend on each other and can be built in either order
 
 ## IMPL-DS — The name `ww`
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-25（PR #158）
 
 `pyproject.toml` names `ww` as a second entry point of the program. The installer links `~/.coworker/bin/ww` and `~/.local/bin/ww` beside the two links for `coworker`, under the same rule for a file that is already there, and `coworker purge` removes the `ww` links too (ARD-DK, DSGN-DR). The design, the implementation plan, and the test plan of the feature install-and-uninstall get this change in the same pull request, because that feature owns the links.
 
@@ -39,7 +39,7 @@ IMPL-DS and IMPL-DT do not depend on each other and can be built in either order
 
 ## IMPL-DT — The search
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-25（PR #158）
 
 One function takes the terms and the limits of DSGN-DP and gives the sessions found, each with the number of messages found, the time, and the piece of text of DSGN-DQ with secrets replaced (DSGN-DO). It reads the messages and stores nothing (DSGN-DN). No sign in a term is read as an instruction.
 
@@ -51,7 +51,7 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 
 ## IMPL-DU — The command
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-25（PR #158）
 
 `ww search` calls the search of IMPL-DT, adds to each session the resume command of DSGN-I, and prints the result as text or as JSON, with the cases and exit codes of DSGN-DR. The README names `ww` and the new command.
 
