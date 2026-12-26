@@ -136,9 +136,11 @@ def register_lead(main_group: click.Group) -> None:
             raise click.ClickException(
                 "This shell is not inside tmux, so the teammates would get no panes of their own. "
                 "Run it in a tmux window, or pass --no-panes to keep the teammates inside the lead.")
-        argv = lead.start_argv(root, panes=not no_panes, checked=not no_task_hook)
-        click.echo("A wider pane for the lead (optional, not installed; it changes every split of every "
-                   "tmux session of this server): " + lead.LAYOUT_HOOK, err=True)
+        project = lead.project_at(root, _catalog())
+        argv = lead.start_argv(root, panes=not no_panes, checked=not no_task_hook, project=project)
+        if not no_panes:
+            click.echo("The teammates' panes go to a tmux session of their own. To see them: "
+                       f"tmux switch-client -t {shlex.quote(lead.team_session(root, project))}", err=True)
         if only_print:
             if elsewhere and not no_panes:
                 click.echo("1. Go to the checkout's tmux session; it is made when there is none:", err=True)
