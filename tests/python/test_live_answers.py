@@ -473,7 +473,9 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
     monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))  # a tmux server of its own, not the user's
     got, script = tmp_path / "got", tmp_path / "stand_in.py"
     script.write_text(STAND_IN)
-    subprocess.run(["tmux", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
+    # -f: without it the server reads the user's ~/.tmux.conf, and a restore script there may open all of the
+    # user's sessions once more on this server and leave them running after the test.
+    subprocess.run(["tmux", "-f", "/dev/null", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
     try:
         pane = subprocess.run(["tmux", "list-panes", "-t", "t", "-F", "#{pane_id}"], capture_output=True, text=True).stdout.strip()
         deadline = time.time() + 5
