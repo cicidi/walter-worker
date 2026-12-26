@@ -4,9 +4,11 @@ The screens under fixtures/live_answers were captured from Claude Code 2.1.348
 in a tmux pane on 2026-12-16; the folder in them was renamed.
 """
 
+import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -197,11 +199,13 @@ while True:
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
 def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
     monkeypatch.delenv("TMUX", raising=False)
-    monkeypatch.setenv("TMUX_TMPDIR", str(tmp_path))  # a tmux server of its own, not the user's
+    # A tmux server of its own, not the user's. In /tmp, because macOS allows about 104 characters for the path of a socket.
+    folder = tempfile.mkdtemp(prefix="ww-tmux-", dir="/tmp")
+    monkeypatch.setenv("TMUX_TMPDIR", folder)
     got, script = tmp_path / "got", tmp_path / "stand_in.py"
     script.write_text(STAND_IN)
-    subprocess.run(["tmux", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
     try:
+        subprocess.run(["tmux", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
         pane = subprocess.run(["tmux", "list-panes", "-t", "t", "-F", "#{pane_id}"], capture_output=True, text=True).stdout.strip()
         deadline = time.time() + 5
         while not got.exists() and time.time() < deadline:
@@ -215,7 +219,9 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
         data = got.read_bytes()
         assert data.startswith(b"13\x1b[200~Green, \"light\" $(echo hi)") and b"second line\x1b[201~\r" in data
     finally:
-        subprocess.run(["tmux", "kill-server"], capture_output=True)
+        # By the path of its socket, and before the folder goes: without the folder tmux falls back to the user's server.
+        subprocess.run(["tmux", "-S", f"{folder}/tmux-{os.getuid()}/default", "kill-server"], capture_output=True)
+        shutil.rmtree(folder, ignore_errors=True)
 
 
 # ---- TST-FF: the prompt Claude Code suggests ---------------------------------------------------
