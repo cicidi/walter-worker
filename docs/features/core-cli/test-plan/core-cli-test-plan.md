@@ -26,7 +26,7 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | **TST-I** | PRD-G | Catalog commands reject duplicates and unknown names, and `project sync` writes the static block | `test_cli.py` `test_project_add_duplicate`, `test_project_remove_missing`, `test_project_show_missing`, `test_project_sync` |
 | **TST-J** | PRD-H | `skill new` refuses to overwrite; approval promotes the skill to both command folders, in a file whose header can be read and whose text holds the description, and rejection marks the item rejected | `test_cli.py` `test_skill_new_duplicate`; `test_pending.py` `test_approve`, `test_reject`, `test_promote_writes_to_both`, `test_the_file_can_be_read_and_says_the_method` |
 | **TST-K** | PRD-I | `upgrade` leaves `~/.claude/CLAUDE.md` alone, creates none, names the template, and has no `--force`; old markers are rewritten with a backup, and a dry run writes nothing | `test_upgrade_command.py` `test_upgrade_leaves_the_global_claude_md_alone`, `test_upgrade_creates_no_global_claude_md`, `test_upgrade_names_the_template_to_copy_by_hand`, `test_upgrade_has_no_force_option`; `test_marker_migration.py` |
-| **TST-L** | PRD-J | Restore by label works, an unknown backup is an error, and declining leaves the file alone | `test_cli.py` `test_it_restores_by_label`, `test_an_unknown_backup_is_an_error`, `test_declining_leaves_the_file_alone` |
+| **TST-L** | PRD-J | Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, and a restore can be undone at once | `test_backup.py`; `test_cli.py` `test_it_restores_by_label`, `test_an_unknown_backup_is_an_error`, `test_declining_leaves_the_file_alone` |
 | **TST-M** | PRD-K | State update is silent in a folder with no marker up to a home folder that has no `.coworker/`, writes one file for two stops, and writes at the project root | `test_state_update.py` `test_state_update_noop_outside_coworker`, `test_two_stops_one_file`; `test_cli.py` `test_writes_to_the_root_not_the_cwd` |
 | **TST-N** | PRD-K | State update writes nothing from an unmanaged repository under a home folder that has `~/.coworker/` | No test yet; fails today (QUES-L) |
 | **TST-O** | none; the merge is not used by a command (DSGN-G) | With a merge base, a section both sides changed is a conflict and keeps the user's text | `test_semantic_merge.py` `test_both_changed_is_a_conflict`, `test_conflict_merge_keeps_the_users_section` |
@@ -90,4 +90,5 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.8 | 2026-12-25 | Part on the settings file added: TST-W to TST-AA, moved from install-and-uninstall |
 | 0.9 | 2026-12-25 | Part on the shipped skills added: TST-AB to TST-AM |
 | 0.10 | 2026-12-25 | TST-B, TST-K, TST-O follow the code: no `CLAUDE.md` is written |
-| 0.11 | 2026-12-26 | TST-V: the installed version |
+| 0.11 | 2026-12-26 | TST-L: exact labels, backups in one second, undoing a restore |
+| 0.12 | 2026-12-26 | TST-V: the installed version |

@@ -25,10 +25,4 @@ def register_self_install(main_group: click.Group) -> None:
             click.echo("coworker is already built from this checkout.")
         if result.message:
             click.echo(result.message, err=result.code != 0)
-        if result.code == 0:
-            from . import cli_lead
-
-            folder, done = cli_lead.ensure_folder()
-            for line in done:
-                click.echo(f"tech-lead folder {folder}: {line}")
         sys.exit(result.code)

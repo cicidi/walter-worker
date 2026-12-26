@@ -35,7 +35,7 @@ Developer tooling is everything in the repository that checks or supports the co
 
 | ID | Requirement |
 |---|---|
-| **PRD-J** | Every pull request and every push to `master` runs these checks on clean machines: the Python tests and the shell tests on Linux and macOS, the dashboard's pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. |
+| **PRD-J** | Every pull request and every push to `master` runs these checks on clean Linux machines: the Python tests and the shell tests, the dashboard's pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. The tests are run on the system the work is done on: on Linux for work done on Linux, on the Mac for work done on a Mac. Nothing waits for the other system. |
 | **PRD-K** | The Python tests pass on a machine that has only the `test` extra, no provider key, and no checkout of the-super-lab. A test that needs one of those skips when it is absent, and has a marker by which it can be selected or left out. |
 | **PRD-L** | No test reads or changes the developer's real `~/.claude` or `~/.coworker`. A test that needs an installed walter-worker gets a temporary home folder. |
 | **PRD-M** | Code passes the lint check and the format check before it is committed. The version of the lint tool is fixed, so that a new release of the tool cannot fail an unchanged repository. |
@@ -61,3 +61,4 @@ GitHub Actions; Python 3.11 with pytest; ruff 0.15.21; `bats` and `shellcheck` f
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | PRD-J to PRD-P, checked against the repository at `07fe388` |
+| 0.2 | 2026-12-26 | PRD-J: tests run on the system the work is done on (ARD-N) |

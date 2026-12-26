@@ -1,0 +1,147 @@
+ ▐▛███▛█   Claude Code v2.1.349
+▝▜██████▀  Sonnet 5.5 · Claude Ultra
+ ▝▝   ▝▝   /tmp/claude-1000/s/191537801749/scratchpad/trial-screens/repo
+
+
+❯ Run exactly this as ONE Bash tool call, unchanged, nothing else before it:
+  echo line-01 >> tall.txt
+  echo line-02 >> tall.txt
+  echo line-03 >> tall.txt
+  echo line-04 >> tall.txt
+  echo line-05 >> tall.txt
+  echo line-06 >> tall.txt
+  echo line-07 >> tall.txt
+  echo line-08 >> tall.txt
+  echo line-09 >> tall.txt
+  echo line-10 >> tall.txt
+  echo line-11 >> tall.txt
+  echo line-12 >> tall.txt
+  echo line-13 >> tall.txt
+  echo line-14 >> tall.txt
+  echo line-15 >> tall.txt
+  echo line-16 >> tall.txt
+  echo line-17 >> tall.txt
+  echo line-18 >> tall.txt
+  echo line-19 >> tall.txt
+  echo line-20 >> tall.txt
+  echo line-21 >> tall.txt
+  echo line-22 >> tall.txt
+  echo line-23 >> tall.txt
+  echo line-24 >> tall.txt
+  echo line-25 >> tall.txt
+  echo line-26 >> tall.txt
+  echo line-27 >> tall.txt
+  echo line-28 >> tall.txt
+  echo line-29 >> tall.txt
+  echo line-30 >> tall.txt
+  echo line-31 >> tall.txt
+  echo line-32 >> tall.txt
+  echo line-33 >> tall.txt
+  echo line-34 >> tall.txt
+  echo line-35 >> tall.txt
+  echo line-36 >> tall.txt
+  echo line-37 >> tall.txt
+  echo line-38 >> tall.txt
+  echo line-39 >> tall.txt
+  echo line-40 >> tall.txt
+  echo line-41 >> tall.txt
+  echo line-42 >> tall.txt
+  echo line-43 >> tall.txt
+  echo line-44 >> tall.txt
+  echo line-45 >> tall.txt
+  echo line-46 >> tall.txt
+  echo line-47 >> tall.txt
+  echo line-48 >> tall.txt
+  echo line-49 >> tall.txt
+  echo line-50 >> tall.txt
+  echo line-51 >> tall.txt
+  echo line-52 >> tall.txt
+  echo line-53 >> tall.txt
+  echo line-54 >> tall.txt
+  echo line-55 >> tall.txt
+  echo line-56 >> tall.txt
+  echo line-57 >> tall.txt
+  echo line-58 >> tall.txt
+  echo line-59 >> tall.txt
+  echo line-60 >> tall.txt
+
+● Bash(echo line-01 >> tall.txt
+      echo line-02 >> tall.txt…)
+  ⎿  Waiting…
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Bash command
+ Append 60 lines to tall.txt
+
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+ │ echo line-01 >> tall.txt
+ │ echo line-02 >> tall.txt
+ │ echo line-03 >> tall.txt
+ │ echo line-04 >> tall.txt
+ │ echo line-05 >> tall.txt
+ │ echo line-06 >> tall.txt
+ │ echo line-07 >> tall.txt
+ │ echo line-08 >> tall.txt
+ │ echo line-09 >> tall.txt
+ │ echo line-10 >> tall.txt
+ │ echo line-11 >> tall.txt
+ │ echo line-12 >> tall.txt
+ │ echo line-13 >> tall.txt
+ │ echo line-14 >> tall.txt
+ │ echo line-15 >> tall.txt
+ │ echo line-16 >> tall.txt
+ │ echo line-17 >> tall.txt
+ │ echo line-18 >> tall.txt
+ │ echo line-19 >> tall.txt
+ │ echo line-20 >> tall.txt
+ │ echo line-21 >> tall.txt
+ │ echo line-22 >> tall.txt
+ │ echo line-23 >> tall.txt
+ │ echo line-24 >> tall.txt
+ │ echo line-25 >> tall.txt
+ │ echo line-26 >> tall.txt
+ │ echo line-27 >> tall.txt
+ │ echo line-28 >> tall.txt
+ │ echo line-29 >> tall.txt
+ │ echo line-30 >> tall.txt
+ │ echo line-31 >> tall.txt
+ │ echo line-32 >> tall.txt
+ │ echo line-33 >> tall.txt
+ │ echo line-34 >> tall.txt
+ │ echo line-35 >> tall.txt
+ │ echo line-36 >> tall.txt
+ │ echo line-37 >> tall.txt
+ │ echo line-38 >> tall.txt
+ │ echo line-39 >> tall.txt
+ │ echo line-40 >> tall.txt
+ │ echo line-41 >> tall.txt
+ │ echo line-42 >> tall.txt
+ │ echo line-43 >> tall.txt
+ │ echo line-44 >> tall.txt
+ │ echo line-45 >> tall.txt
+ │ echo line-46 >> tall.txt
+ │ echo line-47 >> tall.txt
+ │ echo line-48 >> tall.txt
+ │ echo line-49 >> tall.txt
+ │ echo line-50 >> tall.txt
+ │ echo line-51 >> tall.txt
+ │ echo line-52 >> tall.txt
+ │ echo line-53 >> tall.txt
+ │ echo line-54 >> tall.txt
+ │ echo line-55 >> tall.txt
+ │ echo line-56 >> tall.txt
+ │ echo line-57 >> tall.txt
+ │ echo line-58 >> tall.txt
+ │ echo line-59 >> tall.txt
+ │ echo line-60 >> tall.txt
+╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+
+ Do you want to proceed?
+ ❯ 1. Yes
+   2. Yes, and don't ask again for echo line-01 *, echo line-02 *, echo line-03 *, echo line-04 *, and echo line-05 *
+      commands in /tmp/claude-1000/s/191537801749/scratchpad/trial-screens/repo
+   3. Yes, and switch to auto mode · auto mode handles these prompts for you
+   4. No
+ ↑ 36 more lines
+ tab to amend · ctrl+x r to report unwanted prompt · esc to cancel
+

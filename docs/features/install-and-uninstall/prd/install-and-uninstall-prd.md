@@ -73,7 +73,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 - **Limits:** One-command install with a dependency needs Claude Code 2.1.319 or later ([Claude Code plugin docs](https://code.claude.com/docs/en/plugins/dependencies)). Every machine needs `uv`, which also supplies Python 3.11 or later; macOS ships 3.9 ([macOS research](../raw/research/macos-gaps.md)). Intel Macs need macOS 13 or later for the memory dependencies.
 - **Preferences:** Claude Code plugins over scripts; simple maintenance; privacy first. The owner decides data questions and leaves install mechanics to the agent (decision history introduction).
 - **Time:** No deadline was set by the owner (2026-12-15).
-- **Resources:** An Apple Silicon Mac and an Intel Mac, or macOS runners in GitHub Actions, to test PRD-A on macOS.
+- **Resources:** A Mac, to test PRD-A on macOS when somebody works on one.
 - **Tools:** The Claude Code plugin system (`claude plugin`), `uv`, `gh`, opencode and cursor.
 
 ## Change Log

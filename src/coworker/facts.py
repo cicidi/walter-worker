@@ -7,6 +7,8 @@ record. A part that cannot be read is left out.
 """
 from __future__ import annotations
 
+import json
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -210,16 +212,99 @@ def contexts(projects, entries: dict, root: str, catalog: dict) -> list[str]:
     return lines
 
 
-def running_here(root: str, session: str) -> list[str]:
-    """The other sessions that run now in this checkout (walter-worker-swarm DSGN-J); nothing when there is none."""
+def _peers(root: str, session: str) -> tuple[dict[str, tuple[str, str]], set[str]]:
+    """The other sessions that run now in this checkout, by id: the short name of each, and its line.
+
+    And the ids of the session's own team, whichever side of it the session is on: Claude Code tells a
+    team itself who came and who left.
+    """
     from . import lead
+    from .analytics.roster import PREFIX
     from .dashboard import live
 
-    others = lead.peers(live.live_sessions()["sessions"], root, session)
-    if not others:
+    sessions = live.live_sessions()["sessions"]
+    me = next((s for s in sessions if s["id"] == session), {})
+    teams = {me.get("team") or PREFIX + session[:8], PREFIX + session[:8]}
+    own = {s["id"] for s in sessions if s.get("team") in teams or s["id"] == me.get("lead_session")}
+    return {s["id"]: (f"{' '.join((s.get('name') or s['id'][:8]).split())[:40]} (id {s['id'][:8]})", line)
+            for s in sessions for line in lead.peers([s], root, session)}, own
+
+
+def _peer_lines(peers: dict[str, tuple[str, str]]) -> list[str]:
+    if not peers:
         return []
     return ["- Other sessions running now in this checkout, which share its files and its branch "
-            "(say what you will change before you change a file one of them works on):"] + ["  - " + o for o in others]
+            "(say what you will change before you change a file one of them works on):"] + [
+                "  - " + line for _, line in peers.values()]
+
+
+def _told_file(session: str) -> Path:
+    return Path.home() / ".coworker" / "analytics" / "sessions" / session / "peers.json"
+
+
+def _keep_told(root: str, session: str, peers: dict[str, tuple[str, str]]) -> None:
+    """Keeps which peers the session was told of. Only the hooks make a session's folder, so without one nothing is kept."""
+    file = _told_file(session)
+    if session and file.parent.is_dir():
+        new = file.with_name(f".peers.{os.getpid()}")
+        new.write_text(json.dumps({"checkout": root, "peers": {sid: name for sid, (name, _) in peers.items()}},
+                                  ensure_ascii=False), encoding="utf-8")
+        new.replace(file)
+
+
+def running_here(root: str, session: str) -> list[str]:
+    """The other sessions that run now in this checkout (walter-worker-swarm DSGN-J); nothing when there is none.
+
+    The session is told of them with this, so they are what `told_again` compares with.
+    """
+    peers, own = _peers(root, session)
+    try:
+        _keep_told(root, session, {sid: peer for sid, peer in peers.items() if sid not in own})
+    except OSError:
+        pass  # it is told all the same, and once more at its next message
+    return _peer_lines(peers)
+
+
+def told_again(root: str, session: str) -> str:
+    """What a session is told at a message when other peers run in its checkout than it was last told of; else ""
+    (walter-worker-swarm DSGN-J).
+
+    With no record for this checkout, who came cannot be said: the session started before the record was kept, or it
+    moved here. It is then told who runs here, once. Its own team coming and going is no news to it.
+    """
+    peers, own = _peers(root, session)
+    others = {sid: peer for sid, peer in peers.items() if sid not in own}
+    try:
+        kept = json.loads(_told_file(session).read_text(encoding="utf-8"))
+        told = {sid: name for sid, name in kept["peers"].items() if sid not in own} if kept["checkout"] == root else None
+    except (FileNotFoundError, ValueError, KeyError):
+        told = None
+    if told is not None and told.keys() == others.keys():
+        return ""
+    lines = _peer_lines(peers)
+    if told is not None:
+        came = ", ".join(name for sid, (name, _) in others.items() if sid not in told)
+        left = ", ".join(name for sid, name in told.items() if sid not in others)
+        lines.insert(0, "The sessions running in this checkout are not the ones this session was last told of."
+                     + (f" Came: {came}." if came else "") + (f" Left: {left}." if left else "")
+                     + ("" if peers else " No other session runs in it now."))
+    text = "\n".join(lines)
+    _keep_told(root, session, others)  # last: a check that is stopped before leaves the old set, and the next message tells it
+    return text
+
+
+def tech_lead(folder: str) -> str:
+    """What a session started in a catalog project's folder of checkouts is told; "" for any other folder
+    (walter-worker-swarm DSGN-D)."""
+    from . import lead
+
+    catalog = [{"name": p.name, "local_path": p.local_path} for p in load_project_catalog().projects]
+    name = lead.led_project(folder, catalog)
+    if not name:
+        return ""
+    return (f"This session is the tech lead of the project {name}, because it was started in {folder}, the folder that "
+            "holds the project's checkouts. Before you answer the first message, use the skill `tech-lead`. A "
+            "feature named in a CLAUDE.local.md of this folder is not this session's.")
 
 
 def facts(feature: str, root: str, session: str = "") -> str:

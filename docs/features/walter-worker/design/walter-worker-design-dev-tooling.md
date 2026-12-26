@@ -23,12 +23,14 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 
 | Job | What it runs | What it catches |
 |---|---|---|
-| `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, macOS on Apple Silicon, and macOS on Intel | A failing test; a test that cannot be loaded without optional packages; a command that works on Linux only |
+| `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux | A failing test; a test that cannot be loaded without optional packages |
 | `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
 | `lint` | `ruff check src tests` with ruff 0.15.21 | Unused imports, unused results, and ruff's other default findings |
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `coworker analytics create-db` and `coworker status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
-| `bats` | `bats tests/setup/ tests/hooks/` on the three systems of `test`, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
+| `bats` | `bats tests/setup/ tests/hooks/` on Linux, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
+
+No job runs on a Mac (ARD-N). Who works on a Mac runs `python -m pytest tests/ -q` and `bats tests/setup/ tests/hooks/` there before opening the pull request, and says so in it. A command that works on Linux only is therefore found when somebody works on a Mac, and no longer by GitHub.
 
 Ruff's version is fixed exactly. The shellcheck action comes from the `master` branch of its repository, so its version is not fixed (QUES-H). The workflow file has no test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.
 
@@ -162,3 +164,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-E to DSGN-J, written from the repository at `07fe388` |
+| 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |

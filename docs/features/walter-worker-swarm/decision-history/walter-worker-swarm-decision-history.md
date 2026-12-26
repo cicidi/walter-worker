@@ -63,7 +63,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 **Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
 
-What it rests on: Claude Code runs a hook named `TaskCreated` when a task is being created, and the hook can refuse the task: "Exit with code 2 to prevent creation and send feedback" (<https://code.claude.com/docs/en/agent-teams.md>, read 2026-12-25). It was not tried here; what is still unknown is design QUES-N, and the trial IMPL-U answers it before the hook is built.
+What it rests on: Claude Code runs a hook named `TaskCreated` when a task is being created, and the hook can refuse the task: "Exit with code 2 to prevent creation and send feedback" (<https://code.claude.com/docs/en/agent-teams.md>, read 2026-12-25). It was not tried here; what is still unknown is design QUES-N, and the trial IMPL-U answers it before the hook is built. **后来的修改。** Tried on 2026-12-25 with real sessions: the hook works for the lead and for teammates, and needs `"onFailure": "block"` so that a failing hook refuses too (design QUES-N).
 
 Answered for the owner:
 

@@ -1033,6 +1033,25 @@ def test_a_team_stands_together_and_the_tab_counts_who_waits(page, board):
     expect(page).to_have_title("Overview · Coworker")
 
 
+def test_a_tech_lead_stands_under_its_project_before_the_checkouts(page, board, monkeypatch):
+    """DSGN-L: a session in a project's folder of checkouts is marked, and its folder comes first, whatever its name."""
+    box = board.home / "project" / "shop-worktrees"
+    for folder in ("shop", "a-fix"):  # by name, both would stand before shop-worktrees
+        (box / folder / ".git").mkdir(parents=True)
+    catalog = board.home / ".coworker" / "project.yaml"
+    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    catalog.write_text(f"projects:\n- name: shop\n  local_path: {box}/shop\n")
+    board.live.put("new-1", name="main one", cwd=str(box / "shop"))
+    board.live.put("new-2", name="fixer", cwd=str(box / "a-fix"))
+    board.live.put("new-3", name="zulu", cwd=str(box))
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-project")).to_have_count(1)
+    expect(page.locator(".live-checkout .live-folder")).to_have_text(["shop-worktrees", "a-fix", "shop"])
+    expect(page.locator(".live-checkout [data-live=name]")).to_have_text(["zulu", "fixer", "main one"])
+    expect(item(page, "zulu").locator("[data-live=team]")).to_have_text("tech lead")
+    expect(item(page, "main one").locator("[data-live=team]")).to_be_hidden()
+
+
 def test_a_tile_says_the_state_of_its_document(page, board):
     """DSGN-L: the state a document gives itself at its top stands on its tile; one that says nothing has none."""
     spec = board.repo / "docs/features/search"
@@ -1637,17 +1656,23 @@ ANSWER_SCREENS = Path(__file__).parent.parent / "python" / "fixtures" / "live_an
 
 
 class StandInTmux:
-    """Shows a screen captured from Claude Code and keeps the keys the page sends."""
+    """Shows a screen captured from Claude Code, then its pane's size, and keeps the keys the page sends."""
+
+    #: Columns and rows of the pane a screen was captured in; the perm_* ones of 2026-12-25 have 120 and 40.
+    WIDE = ("choice1", "choice2", "choice2b", "choice2c", "perm", "textq", "typing")
 
     def __init__(self, name):
         self.name, self.sent, self.text = name, [], None  # text: a screen of the test's own
+        self.after = {}  # key -> the screen it leads to
 
     def __call__(self, *args, data=None):
         import subprocess
         if args[0] == "capture-pane":
-            shown = self.text.encode() if self.text else (ANSWER_SCREENS / f"{self.name}.txt").read_bytes()
-            return subprocess.CompletedProcess(args, 0, shown, b"")
+            shown = self.text or (ANSWER_SCREENS / f"{self.name}.txt").read_text(encoding="utf-8")
+            size = "310 50 0" if self.name in self.WIDE else "120 40 0"
+            return subprocess.CompletedProcess(args, 0, f"{shown.rstrip(chr(10))}\n{size}\n".encode(), b"")
         self.sent.append(args)
+        self.name = self.after.get(args[-1], self.name)
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
 
@@ -1707,7 +1732,7 @@ def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, 
     box = card.locator(".live-ask")
     expect(box).to_be_visible()
     expect(box).to_contain_text("permission")
-    expect(box).not_to_contain_text("SECRET_TOKEN")
+    expect(box.locator("pre")).to_have_text("touch probe-two.txt && echo SECRET_TOKEN=abc123")  # this machine sees the command
     expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Claude what to do instead")
     asking.name = "textq"  # a reply that asks, at an empty prompt: no header of its own, and no stray words
     page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
@@ -1716,12 +1741,65 @@ def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, 
     asking.name = "perm"
     page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
     expect(box).to_contain_text("permission", timeout=10_000)
+    asking.after = {"4": "textq"}  # "No" leaves the session at its empty prompt line
     box.locator(".live-free").fill("Use a temp folder instead")
     box.get_by_role("button", name="Send").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")
     assert [a[0] for a in asking.sent] == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
     board.live.put("ask-1", "busy", name="asks")
     expect(box).to_be_hidden(timeout=10_000)
+
+
+def test_a_permission_prompt_shows_its_command_and_a_new_one_takes_no_click_at_once(page, board, asking):
+    """TST-AP: every line of the command stands above the answers; the next prompt says that it is new and waits."""
+    asking.name = "perm_lines"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    command = box.locator("pre")
+    expect(command).to_have_text("│ echo one > a.txt\n│ echo two > b.txt\n│ echo three > c.txt")
+    assert command.evaluate("e => e.scrollHeight <= e.clientHeight + 1")  # nothing of it is hidden below an edge
+    yes = box.locator("button.live-answer").first
+    expect(yes).to_be_enabled()  # the first prompt of an opened page: no click can be meant for another
+    expect(box.locator(".live-ask-note")).to_have_text("")
+    # Made up from the captured screen: the same prompt with another command.
+    asking.text = (ANSWER_SCREENS / "perm_lines.txt").read_text(encoding="utf-8").replace(" │ echo two > b.txt", " │ rm -rf b.txt")
+    expect(command).to_contain_text("rm -rf b.txt", timeout=10_000)
+    expect(box.locator(".live-ask-note")).to_have_text("This is a new prompt.")
+    expect(yes).to_be_disabled()
+    expect(box.locator(".live-free")).to_be_disabled()
+    yes.dispatch_event("click")
+    assert asking.sent == []
+    expect(yes).to_be_enabled(timeout=5_000)
+    expect(box.locator(".live-ask-note")).to_have_text("")
+    yes.click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert asking.sent == [("send-keys", "-t", "%9", "-l", "1")]
+
+
+def test_a_flagged_permission_prompt_is_answered_in_the_terminal(page, board, asking):
+    """TST-AP: a prompt that may hide something, or shows no command, has no buttons and no line here."""
+    asking.name = "perm_edit_forged"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    expect(box).to_contain_text("Do you want to make this edit to forge.txt?")
+    expect(box).to_contain_text("answer in the terminal: it holds a line that looks like a border")
+    expect(box).not_to_contain_text("Bash command")
+    expect(box.locator("button, input, pre, .live-answer")).to_have_count(0)
+
+
+def test_another_machine_sees_a_permission_prompt_without_its_command(page, board, asking):
+    """TST-AP: the server itself leaves the command out, here for a request a proxy passed on; a new prompt still shows."""
+    asking.name = "perm_lines"
+    page.route("**/api/v2/sessions/live", lambda route: route.continue_(
+        headers={**route.request.headers, "x-forwarded-for": "10.0.0.5"}))
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    expect(box).to_contain_text("Create three text files")
+    expect(box).to_contain_text("answer on this machine")
+    expect(box.locator("button, input, pre")).to_have_count(0)
+    assert "echo" not in box.inner_text()
+    asking.name = "perm_edit"  # neither has a mark; the box follows all the same
+    expect(box).to_contain_text("Do you want to make this edit to notes.txt?", timeout=10_000)
 
 
 def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):

@@ -1,0 +1,40 @@
+ ▐▛███▛█   Claude Code v2.1.349
+▝▜██████▀  Sonnet 5.5 · Claude Ultra
+ ▝▝   ▝▝   /tmp/claude-1000/s/191537801749/scratchpad/trial-screens/repo
+
+
+❯ Use the Workflow tool (I ask for a workflow) with a script of one agent() call whose prompt is "say hi". Nothing
+  else.
+
+● Skill(workflow-authoring)
+  ⎿  Loaded skill
+
+● Workflow(Spawn one agent that says hi)
+
+────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+ Run a dynamic workflow?
+
+  Spawn one agent that says hi
+
+  Phases:
+    1. step
+       · "say hi"
+
+  Dynamic workflows can use a lot of tokens quickly by running many subagents in parallel — which counts against your
+  usage limit. Stop a running workflow at any time with /workflows, or disable dynamic workflows in /config.
+
+  ❯ 1. Yes, run it
+    2. View raw script
+    3. No
+
+  tab to amend · ctrl+x r to report unwanted prompt · esc to cancel
+  ctrl+g to edit script in $EDITOR
+
+
+
+
+
+
+
+
+
