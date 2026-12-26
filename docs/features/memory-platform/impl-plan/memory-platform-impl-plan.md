@@ -121,11 +121,11 @@ QUES-K, QUES-L and QUES-O: the audit log names the kind of failure without any s
 
 Depends on: IMPL-X. Blocks: nothing.
 
-Files: `src/coworker/memory/cli_memory.py`, `src/coworker/memory/capture.py`
+Files: `src/coworker/memory/cli_memory.py`, `capture.py`, `llm.py`, `src/coworker/llm_queue.py`
 
 Verify: TST-AR passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #196)
 
 ## Change Log
 
@@ -144,3 +144,4 @@ Status: todo
 | 0.11 | 2026-12-26 | IMPL-X added |
 | 0.12 | 2026-12-26 | IMPL-Z added |
 | 0.13 | 2026-12-26 | IMPL-X done; QUES-X left the done bar |
+| 0.14 | 2026-12-26 | IMPL-Z done |

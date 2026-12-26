@@ -193,6 +193,20 @@ def test_tst_e_memory_capture_queues_and_sends_nothing_out(machine, session):
     assert job["payload"] == {"session_id": "s1", "transcript_path": str(session), "cwd": "/work/app"}
 
 
+def test_memory_capture_switched_off_asks_nobody_and_drops_what_waits(machine, session):
+    """web-dashboard TST-HK: the setting memory.capture."""
+    from coworker import llm_queue, settings
+
+    payload = json.dumps({"session_id": "s1", "transcript_path": str(session), "cwd": "/work/app"})
+    CliRunner().invoke(main, ["memory", "capture"], input=payload)
+    asked = len(machine.asked_claude())
+    settings.set_user("memory.capture", False)
+    result = CliRunner().invoke(main, ["memory", "capture"], input=payload)
+    assert result.exit_code == 0 and "memory.capture is off" in result.output
+    assert "done capture-s1" in " ".join(llm_queue.retry()) and machine.queued() == {}
+    assert len(machine.asked_claude()) == asked
+
+
 def test_tst_e_mem0_runs_without_its_model_step(machine):
     client = Mem0Client.from_config(vector_store_path=str(machine.home / "vec"))
     model = machine.mem0_configs[-1]["llm"]["config"]

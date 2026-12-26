@@ -3,9 +3,10 @@ from __future__ import annotations
 
 import json
 import hashlib
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from .db import get_db
+from .normalize import utc_iso
 
 
 def _semantic_key(card: dict) -> str:
@@ -221,8 +222,10 @@ def write_summary(session_id: str, result: dict):
     conn.close()
 
 
-def write_knowledge(cards: list[dict]):
+def write_knowledge(cards: list[dict]) -> int:
+    """Store the cards that are not there yet, each with the link to its session. Returns how many it stored."""
     conn = get_db()
+    stored = 0
     for card in cards:
         sid = card.get("session_id", "")
         title = card.get("title", "")
@@ -237,7 +240,8 @@ def write_knowledge(cards: list[dict]):
         if _is_duplicate(card, existing_dicts):
             continue
 
-        conn.execute(
+        now = datetime.now().isoformat()
+        card_id = conn.execute(
             """INSERT INTO knowledge (title, type, session_id, project, skills, summary, evidence, generated_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
@@ -248,40 +252,46 @@ def write_knowledge(cards: list[dict]):
                 json.dumps(card.get("skills", [])),
                 card.get("summary", ""),
                 json.dumps(card.get("evidence", [])),
-                datetime.now().isoformat(),
+                now,
             ),
-        )
+        ).lastrowid
+        conn.execute("INSERT INTO knowledge_sessions (knowledge_id, session_id, generated_at) VALUES (?, ?, ?)",
+                     (card_id, sid, now))
+        stored += 1
     conn.commit()
     conn.close()
+    return stored
 
 
-def _since_to_date(since: str) -> str | None:
-    """Lower bound as an ISO date, or None meaning "no lower bound".
+def _window(since: str) -> tuple[str, str]:
+    """The first moment of the window and the one it ends before, as stored times. "" is no bound.
 
-    Raises ValueError rather than guessing: this used to accept any string and
-    answer with yesterday's date for all of them, so `--since 2026-07-01`
-    quietly returned one day's sessions and looked like it had worked.
+    A day is a day of this machine's clock. Raises ValueError rather than
+    guessing: this used to accept any string and answer with yesterday's date
+    for all of them, so `--since 2026-07-01` quietly returned one day's sessions
+    and looked like it had worked.
     """
     text = (since or "").strip()
     lowered = text.lower()
     if lowered == "all":
-        return None
+        return "", ""
 
-    now = datetime.now()
+    def days_back(days: int) -> str:
+        return utc_iso((date.today() - timedelta(days=days)).isoformat())
+
     if lowered in ("", "today"):
-        return now.strftime("%Y-%m-%d")
+        return days_back(0), ""
     if lowered == "yesterday":
-        return (now - timedelta(days=1)).strftime("%Y-%m-%d")
+        return days_back(1), days_back(0)
     if lowered.endswith(" days ago"):
         try:
-            days = int(lowered[: -len(" days ago")].strip())
-        except ValueError:
+            return days_back(int(lowered[: -len(" days ago")].strip())), ""
+        except (ValueError, OverflowError):
             raise ValueError(f"Unrecognised --since value: {since!r}") from None
-        return (now - timedelta(days=days)).strftime("%Y-%m-%d")
 
     for fmt in ("%Y-%m-%d", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M:%S"):
         try:
-            return datetime.strptime(text, fmt).strftime("%Y-%m-%d")
+            return utc_iso(datetime.strptime(text, fmt).isoformat()), ""
         except ValueError:
             continue
 
@@ -292,17 +302,23 @@ def _since_to_date(since: str) -> str | None:
 
 
 def get_all_sessions_since(since: str = "yesterday"):
+    lower, upper = _window(since)
     conn = get_db()
-    lower = _since_to_date(since)
-    if lower is None:
-        rows = conn.execute("SELECT id FROM sessions ORDER BY created_at").fetchall()
-    else:
-        rows = conn.execute(
-            "SELECT id FROM sessions WHERE created_at >= ? ORDER BY created_at",
-            (lower,),
-        ).fetchall()
+    rows = conn.execute(
+        "SELECT id FROM sessions WHERE (? = '' OR created_at >= ?) AND (? = '' OR created_at < ?) ORDER BY created_at",
+        (lower, lower, upper, upper),
+    ).fetchall()
     conn.close()
     return [r["id"] for r in rows]
+
+
+def sessions_with_notes() -> set[str]:
+    """The sessions that have notes. A row can also hold nothing but the outcome (outcome.py)."""
+    conn = get_db()
+    rows = conn.execute("SELECT session_id FROM session_summaries WHERE "
+                        + " OR ".join(f"COALESCE({name}, '') != ''" for name in _NOTES)).fetchall()
+    conn.close()
+    return {r["session_id"] for r in rows}
 
 
 def _parse_summary(content: str) -> dict:
@@ -368,7 +384,4 @@ def summarize_session(session_id: str, llm=None) -> dict | None:
         raise RuntimeError("the model's answer holds no notes; the stored notes stay as they were")
 
     write_summary(session_id, result)
-    if cards:
-        write_knowledge(cards)
-
-    return {"session_id": session_id, "cards": len(cards)}
+    return {"session_id": session_id, "cards": write_knowledge(cards) if cards else 0}

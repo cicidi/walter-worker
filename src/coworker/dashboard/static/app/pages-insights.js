@@ -1,7 +1,7 @@
 // Insights: what the record says about how you work with agents, most useful first.
 import { api, href } from "./main.js";
 import { h, fmt, section, finding, strong, note, pill, meter, table, bars, columns, spark, link, pre, pretty } from "./ui.js";
-import { pageHead, sessionDetail, sessionCols } from "./pages-core.js";
+import { pageHead, sessionDetail, sessionCols, some, partly } from "./pages-core.js";
 
 // ── 1. Where tools fail ──────────────────────────────────────────────────────
 
@@ -150,20 +150,22 @@ function shapeSection(sh) {
 function costSection(co) {
   const withTokens = co.models.filter((m) => m.sessions_with_tokens);
   const maxOut = Math.max(...withTokens.map((m) => m.output || 0), 1);
-  return section("Tokens, cache and cost", "Cache share is the part of input tokens served from the prompt cache. Higher is cheaper and faster.",
+  const part = some(co.sessions_with_tokens, co.sessions);
+  return section("Tokens, cache and cost", "Cache share is the part of input tokens served from the prompt cache. Higher is cheaper and faster."
+    + (part ? ` Token counts are from ${part}.` : ""),
     table({
       cols: [
         { key: "model", label: "Model", render: (m) => (m.model === "unknown" ? "not recorded" : m.model) },
-        { key: "sessions_with_tokens", label: "Sessions", num: true, render: (m) => fmt.n(m.sessions_with_tokens) },
+        { key: "sessions_with_tokens", label: "Sessions with tokens", num: true, render: (m) => fmt.n(m.sessions_with_tokens) + (m.sessions_with_tokens < m.sessions ? ` of ${fmt.n(m.sessions)}` : "") },
         { key: "output", label: "Output tokens", num: true, render: (m) => meter(m.output, maxOut, fmt.compact(m.output)) },
         { key: "input", label: "Input tokens", num: true, render: (m) => fmt.compact(m.input) },
         { key: "cache_read", label: "Read from cache", num: true, render: (m) => fmt.compact(m.cache_read) },
         { key: "cache_share", label: "Cache share", num: true, render: (m) => fmt.pct(m.cache_share, 1) },
-        { key: "cost", label: "Cost", num: true, render: (m) => fmt.money(m.cost) },
+        { key: "cost", label: "Cost", num: true, render: (m) => partly(m, m.sessions_with_cost, fmt.money(m.cost)) },
       ],
       rows: withTokens, emptyText: "No token counts are recorded for this filter.",
     }),
-    note(`A session that used two models counts for both. ${fmt.n(co.without_tokens)} sessions carry no token counts and are left out. The cost of a Claude Code session is known only as a whole, from its status line, so it stands on the Overview and in the Session history and not here.`),
+    note(`A session that used two models counts for both. The cost of a Claude Code session is known only as a whole, from its status line, so it stands on the Overview and in the Session history and not here.`),
     co.daily.length ? [h("h3", null, "Output tokens, by the day the session started"), columns(co.daily.map((d) => ({ x: d.day, parts: [{ value: d.output }] })), { format: fmt.compact, height: 90 })] : null);
 }
 

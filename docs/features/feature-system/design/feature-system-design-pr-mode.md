@@ -9,7 +9,7 @@ last_verified: 2026-12-26
 
 # Feature System — Design: the PR mode
 
-This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Clauses go on from the part [the standing rules](feature-system-design-standing-rules.md), which ends at DSGN-P. Behavior was read from the code at commit `f723df5a`. Unless another file is named, the code is `src/coworker/analytics/hooks/pr_mode.py`.
+This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Clauses go on from the part [the standing rules](feature-system-design-standing-rules.md), which ends at DSGN-P. Behavior was read from the code at commit `f723df5a`; what IMPL-T changed was read again on 2026-12-26. Unless another file is named, the code is `src/coworker/analytics/hooks/pr_mode.py`.
 
 The PR mode is specified here because what a hook asks or refuses belongs to this feature (walter-worker [DSGN-D](../../walter-worker/design/walter-worker-design.md#dsgn-d)).
 
@@ -26,7 +26,7 @@ flowchart TD
   C -- yes --> S{Does the session have a mode?}
   S -- ask --> ASK
   S -- auto --> GO
-  S -- none --> N{Does the call name a repository that is no remote of its folder?}
+  S -- none --> N{Does the call name a repository that is not the origin of its folder?}
   N -- yes --> ASK
   N -- no --> F{Is its folder in a git checkout?}
   F -- no --> ASK
@@ -49,9 +49,9 @@ This implements PRD-AD, PRD-AE and PRD-AJ.
 | Session | `~/.coworker/analytics/sessions/<session id>/pr-mode` | One word, `ask` or `auto` |
 | Repository | `~/.coworker/pr-mode.json` | One entry for each repository: the path of its original checkout, and the word |
 
-A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment are not kept apart (QUES-V).
+A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment wait for each other: the script holds a lock on `~/.coworker/.pr-mode.lock` from reading the file until it is written (QUES-V).
 
-The function `mode_at` answers for a session and a folder. It takes the session's word, else the repository's. With neither, the answer is `ask` when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file, a repository file that is not valid JSON and an unknown word count as no setting. A session file that is not UTF-8 text stops the script with an error (QUES-Z).
+The function `mode_at` answers for a session and a folder. It takes the session's word, else the repository's. With neither, the answer is `ask` when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting `sdd_scope: all`, every git checkout counts as in the catalog, as for the edit gate (DSGN-G). A missing file, a repository file that is not valid JSON, a session file that is not UTF-8 text and an unknown word count as no setting.
 
 ### DSGN-R The command `/pr-mode`
 
@@ -70,27 +70,28 @@ The reply names the mode, what set it, and what it means. An unknown word, or `-
 
 `skills/pr-mode/SKILL.md` makes the command known to Claude Code. The model cannot start it (`disable-model-invocation: true`). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.
 
-The shortcut is an entry in the user's `~/.claude/keybindings.json` that runs `command:pr-mode`; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry (QUES-W).
+The shortcut is an entry in the user's `~/.claude/keybindings.json` that runs `command:pr-mode`; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry, because the file is the user's (QUES-W).
 
 ### DSGN-S The question before a call
 
 This implements PRD-AC and PRD-AG.
 
-`on-pre-tool.sh` first looks for a few words in the call, so that most calls start no further program. A call that has them goes to `pr_mode.py gate`. When the user has to decide, the script prints `permissionDecision: "ask"` with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (DSGN-G) comes before the question, and the question takes the place of a note from that gate (QUES-Z).
+`on-pre-tool.sh` first looks for a few words in the call, and for a program named by its path, so that most calls start no further program. A call that has them goes to `pr_mode.py gate`. When the user has to decide, the script prints `permissionDecision: "ask"` with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (DSGN-G) comes before the question, and a note from that gate is shown together with the question.
 
 The question holds in Claude Code's default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in `claude -p` and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (ARD-Q). The reason therefore tells Claude to stop and report instead of trying another way.
 
-A call that names a repository which is no remote of its folder's checkout asks, unless the session itself is set to `auto`. In a fork, the original repository is usually a remote too, so the fork's mode covers it (QUES-X). An error while the call is judged asks too. An error before that, such as a hook payload that is not JSON, prints nothing, and the call goes on (QUES-U).
+A call can name its repository with `-R`, with a link, or in the variable `GH_REPO`. One that names another repository than the `origin` of its folder's checkout asks, unless the session itself is set to `auto`. In a fork, the original repository is therefore another one (QUES-X). An error while the call is judged asks too. So does a script that cannot start, or a hook payload that is not JSON, but only for a call that has the words `on-pre-tool.sh` looks for. Otherwise every command would ask while the script is broken (QUES-U).
 
 These calls would switch the mode and ask in both modes:
 
-- a shell command that writes, moves or deletes one of the two files by its path, runs `pr_mode.py prompt`, or types `/pr-mode` into a terminal with `tmux send-keys`;
+- a shell command, or a shell script it runs, that writes, moves or deletes one of the two files, by its path or after a `cd` into its folder;
+- one that deletes or moves a folder with such a file in it;
+- one that runs `pr_mode.py prompt`, or types `/pr-mode` into a terminal with `tmux send-keys`;
+- one that starts `claude` with a prompt beginning with `/pr-mode`;
 - an edit of one of the two files with an editing tool;
 - a tool that sends a prompt beginning with `/pr-mode` later on, such as `CronCreate`.
 
-Reading the files with a common program such as `cat`, `grep` or `jq`, or writing about them in a commit message or a note, does not ask. Other programs that name the files ask, also when they only read, such as `sed`.
-
-Some ways to switch the mode are not found: `claude -p '/pr-mode auto --repo'`, a change after `cd` into the session's folder, deleting that whole folder, and a script that writes the file (QUES-Y).
+Reading the files with a common program such as `cat`, `grep` or `jq`, or writing about them in a commit message or a note, does not ask. Other programs that name the files ask, also when they only read, such as `sed`. A folder is only looked at for `rm`, `mv`, `unlink` and `trash`; `find <folder> -delete` is not found. walter-worker's own hook scripts name `pr_mode.py prompt`; running one by hand asks only when the command itself names `pr-mode`.
 
 ### DSGN-T Which calls are found
 
@@ -106,19 +107,18 @@ In the tools `Bash` and `Monitor` the class `Reader` splits the shell text into 
 
 - command substitutions, and programs that start another one, such as `sudo`, `timeout`, `xargs`, `find` and `ssh`;
 - the text given to `bash -c` or `eval`, sent to a shell through a pipe, or written in a here-document (lines of input inside the command itself);
-- a shell script that the command runs, either as the first argument of a shell (`bash ship.sh`) or by a path that ends in `.sh` (`./ship.sh`). The file is read first, up to 200,000 characters. A script that the same command writes just before is known from its text.
+- a shell script that the command runs: as the argument of a shell, also after its options (`bash -o pipefail ship`), with `source` or `.`, or by its path (`./ship`), also behind another program (`timeout 60 ./ship`). The file is read first, up to 200,000 bytes. One started by its path counts as a shell script when its name ends in `.sh`, when its first line names a shell, or when it has no such line and is text. A script that the same command writes just before is known from its text;
+- a variable whose value the same command gave, as in `C='gh pr merge 5'; $C`.
 
-`cd` and `pushd` are followed, so that a call is judged by the folder it runs in. `popd`, `cd -` and the end of a subshell are not followed: after `(cd ../other && ls); gh pr create` the call is judged by the folder `../other` (QUES-X).
+`cd`, `cd -`, `pushd`, `popd` and the end of a subshell are followed, so that a call is judged by the folder it runs in. A `cd` inside `eval` or inside a script read with `source` holds only there.
 
-Some scripts are not read: one started with `source` or `.`, one without the ending `.sh`, one started through `sudo`, `timeout` or `nohup`, and one after a shell option with a value, such as `bash -o pipefail ship.sh`. A command kept in a variable, as in `C='gh pr merge 5'; $C`, is not found either.
-
-Calls that other programs make are not found. On 2026-12-26 the gate let `curl -X POST` to GitHub's address for pull requests, `python3 -c` with `gh pr create` inside, and `hub pull-request` go on (QUES-T).
+Calls that other programs make are not found. On 2026-12-26 the gate let `curl -X POST` to GitHub's address for pull requests, `python3 -c` with `gh pr create` inside, and `hub pull-request` go on. This stays so (ARD-T).
 
 ### DSGN-U The mode in the status line
 
 This implements PRD-AH. `pull_requests` in `src/coworker/analytics/draw_status.py` calls `mode_at` and draws, for example, `🔀 PR: ask (repo)` beside the branch. The colors are in the [core CLI design](../../core-cli/design/core-cli-design.md) DSGN-J.
 
-Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For the switch to show within seconds, `statusLine` in `~/.claude/settings.json` needs `refreshInterval`, a number of seconds. `coworker statusline on` does not write it (QUES-W).
+Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For the switch to show within seconds, `statusLine` in `~/.claude/settings.json` needs `refreshInterval`, a number of seconds. `coworker statusline on` writes 5. Where the line was switched on before that, running it once more adds the number; one that the user chose is kept.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -126,8 +126,8 @@ Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For
 |---|---|---|
 | Which modes and levels there are, and the shortcut | 人决定 | ARD-Q, ARD-R, ARD-S |
 | Whether the question holds in each permission mode | AI 查 | ARD-Q |
-| Which forms of a call are found | AI 查完人决定 | ARD-T; what is left is QUES-T |
-| What a hook that cannot start should do | 人决定 | UNKNOWN; QUES-U |
+| Which forms of a call are found | AI 查完人决定 | ARD-T, QUES-T |
+| What a hook that cannot start should do | 人决定 | QUES-U |
 
 ## Further Notes
 
@@ -141,13 +141,13 @@ The shell reader is a small copy of a shell's rules and has to grow with every n
 
 | Risk | Mitigation |
 |---|---|
-| A form of the call is not found, and a pull request is opened without the question | New forms get a test case first. PR #180 closed the gaps found after PR #177. The known rest is QUES-T, QUES-X and QUES-Y |
-| A harmless command asks, and the user gets used to saying yes | Quoted text is not read as a command. TST-AP holds the known harmless forms |
+| A form of the call is not found, and a pull request is opened without the question | New forms get a test case first. PR #180 closed the gaps found after PR #177, and IMPL-T those of QUES-T, QUES-X and QUES-Y |
+| A harmless command asks, and the user gets used to saying yes | Quoted text is not read as a command. TST-AP and TST-BF hold the known harmless forms |
 | A session left in `auto` is forgotten | The status line shows `auto` in yellow, and a new session starts without a setting of its own |
 
 ## Open Questions
 
-The feature has one table of open questions, in the [entry file](feature-system-design.md#open-questions). QUES-T to QUES-Z there are about the PR mode. None is blocking.
+The feature has one table of open questions, in the [entry file](feature-system-design.md#open-questions). QUES-T to QUES-Z there are about the PR mode. All are answered and built.
 
 ## Reversibility
 
@@ -158,3 +158,4 @@ The feature has one table of open questions, in the [entry file](feature-system-
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Written from the code at `f723df5a`, after walter-worker PRs #177 and #180 |
+| 0.2 | 2026-12-26 | DSGN-Q to DSGN-U: the gaps of QUES-T to QUES-Z are closed (IMPL-T) |

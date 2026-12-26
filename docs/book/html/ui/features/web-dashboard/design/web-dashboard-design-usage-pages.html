@@ -57,7 +57,7 @@
 <li><strong>Capture.</strong> The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (<code>~/.coworker/memory/audit.log</code>). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.</li>
 <li><strong>Handing over.</strong> The page counted the lessons in the memory block of <code>~/CLAUDE.local.md</code> and reported 0. Nothing fills that block at session start. A new session gets its notes from <code>~/.coworker/memory/feature-notes/</code>, through the SessionStart hook (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-E</a>). The page now lists every active feature with the number of notes its sessions are given, five at most, and says why a feature has none: it names no project to search, nothing was saved yet, or nothing matched. The old block is mentioned only when it holds something.</li>
 <li><strong>Session summaries.</strong> The page said that 28 sessions have a summary, and each of these sessions said &quot;No summary yet&quot;. The 28 rows are notes for later sessions, which <code>coworker knowledge summarize</code> wrote on 2026-07-26 (UTC) into the same table. A summary is now the one a session&#x27;s row shows (<a href="web-dashboard-design-session-page.html">session page</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-G">DSGN-G</a>), and the notes are counted apart. Sessions from before 2026-12-14 have one only when it was asked for (<a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-CY">DSGN-CY</a>), so few of them are no fault, and the Overview does not report it. The list of fields is gone: no code writes five of the nine. Data quality counts the same way.</li>
-<li><strong>The total of sessions.</strong> One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.</li>
+<li><strong>The total of sessions.</strong> One sentence counted 82 of 598 sessions, the next 33 of 458: the first held what a script ran (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>), and 7 sessions that are not in the database. Every figure on the page now counts the same sessions: all of them, or with &quot;Only mine&quot; the user&#x27;s own. The bars at the top compare sessions only: recorded, produced lessons, looked memory up. The number of stored lessons, 2,735, stood among them and was the longest bar; the scale was a square root to make room for it, and is plain now.</li>
 </ul>
 <p>This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a>.</p>
@@ -193,6 +193,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-CO">DSGN-CO</a>: a copy has the same id and time; both sessions often have the same start, so the fork line decides first; how a fork&#x27;s cost is told; the figures of <code>repair</code></td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td>The total of sessions: all, or with &quot;Only mine&quot; the user&#x27;s own</td>
 </tr>
 </tbody></table></div>
       </div>

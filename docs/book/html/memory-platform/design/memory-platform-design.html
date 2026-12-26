@@ -47,7 +47,8 @@
 <a id="dsgn-a--capture-once-per-session"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Capture once per session</h4>
 <p>The installer registers <code>on-session-end.sh</code> as a SessionEnd hook, and removes each Stop hook made only of the old capture and close steps; a mixed hook is kept (<code>setup/install.sh:687-700</code> at <code>634adf1</code>, setup-deploy <a class="id-ref" href="#QUES-K">QUES-K</a>). The hook saves its payload to a temporary file, starts a detached run that imports the chat (analytics listener, <a class="id-ref" href="#DSGN-C">DSGN-C</a>) and then runs capture and close, and exits 0 at once (<code>on-session-end.sh:13-21</code> at <code>634adf1</code>). It uses <code>setsid</code>, or <code>nohup</code> where <code>setsid</code> is missing, so the run is meant to outlive the hook and <code>claude</code> (<code>on-session-end.sh:9-12</code>); no test checks this, and on the <code>nohup</code> path it is UNKNOWN. Capture therefore runs once per SessionEnd event, and no time limit applies to it (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>). Its exit status and output go nowhere.</p>
 <p>OpenCode has no SessionEnd event. The OpenCode plugin (<code>.opencode/coworker-analytics/</code>, which the installer registers) does the same work from its <code>dispose</code> hook. In OpenCode 1.19.5 that hook fires once when OpenCode quits: at the end of <code>opencode run</code>, on <code>/exit</code>, on ctrl+c, and when the terminal closes. On quit the plugin summarises each session that finished a turn (<code>session.idle</code>) in that process. It skips subagent sessions and deleted ones. For each session it writes a payload with <code>session_id</code>, <code>transcript_path</code> and <code>cwd</code>, then starts a detached shell. That shell writes the transcript with <code>opencode export &lt;session id&gt;</code>, then runs capture and close as above (<code>session-end.ts</code>). An exported transcript is one JSON document, and no line in it carries a working folder, so capture takes the project from the payload&#x27;s <code>cwd</code> instead (<a href="../../../../../tests/hooks/opencode-session-end.bats"><code>tests/hooks/opencode-session-end.bats</code></a>).</p>
-<p>Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. If mem0 is not installed, that is an error with exit status 1, even when no key is set (<a class="id-ref" href="#QUES-E">QUES-E</a>). Every other setup failure makes capture return quietly with status 0 and write nothing, not even an audit line. Before that, capture returns quietly in the same way when no model may be asked: there is no <code>claude</code> command, and no cloud model is allowed with its key set. A local Qdrant store that another process holds open is another, and it happens when two sessions end at once, or when a curator run opens the store at the same time (<a class="id-ref" href="#QUES-K">QUES-K</a>).</p>
+<p>With the setting <code>memory.capture: false</code> capture says so and does nothing, and a capture that waits in the queue of <a class="id-ref" href="#DSGN-J">DSGN-J</a> is dropped at its next turn.</p>
+<p>Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. Before that, capture returns quietly with status 0 when no model may be asked: there is no <code>claude</code> command, and no cloud model is allowed with its key set. If mem0 is not installed, capture exits with status 1 and writes no audit line, because a machine without the <code>memory</code> extra is not broken (<a class="id-ref" href="#QUES-E">QUES-E</a>). Every other failure to open the store exits with status 1 and leaves an audit line. One of them is a local Qdrant store that another process holds open. It happens when two sessions end at once, or when a curator run opens the store at the same time (<a class="id-ref" href="#QUES-K">QUES-K</a>).</p>
 <p>Capture takes a session that a script ran, or that ran in a temporary folder, like any other (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, the owner, 2026-12-26). The summary on the session&#x27;s page does the same.</p>
 <p><strong>walter-worker&#x27;s own calls stay out</strong>, or each capture would be a session for the next one to capture. The model client starts <code>claude -p</code> with <code>--safe-mode</code>, so that no hook runs, and with <code>--no-session-persistence</code>, so that no transcript is kept. Either is enough: without a transcript, capture stops with an error and the summary has nothing to do, and both do so before any model is asked. On 2026-12-26 none of the 729 sessions in the owner&#x27;s database was such a call. The agents that <code>coworker memory validate</code> and the auto-worker start are not kept out: they do work in a project, and a person starts them.</p>
 <p><strong>The model for search.</strong> Notes are found by meaning: <code>BAAI/bge-small-en-v1.5</code> turns a text into 384 numbers, on this machine. A chat model such as Claude Haiku or DeepSeek writes text and gives no such numbers here, so it cannot take this place.</p>
@@ -61,7 +62,52 @@
 <p>Capture reads the last 50,000 characters of the transcript. It makes one language-model call that asks for lessons, candidate skills, and graph facts as JSON. Each lesson is stored in the vector store, tagged with the project, which is the name of the repository, the same for each of its checkouts. Each candidate skill reported with at least ten tool calls is staged for approval, subject to <a class="id-ref" href="#DSGN-F">DSGN-F</a>; <code>COWORKER_SKILL_THRESHOLD</code> changes the number. The graph facts are written atomically to <code>~/.coworker/memory/pending/&lt;session id&gt;.json</code>. One line goes to <code>~/.coworker/memory/audit.log</code>. A failed lesson write, skill staging, or dump write goes to standard error, which the detached run discards, and capture continues.</p>
 <p>Before a lesson is stored, it is searched for (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a>). A stored one with a score of 0.97 or more is the same lesson: only the session&#x27;s id is added to its <code>seen_sessions</code>. Copies score 0.97 or more, two lessons on one topic about 0.90 (<code>DUPLICATE_SCORE</code> in <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a>). A search that fails stores the lesson.</p>
 <p>Capture runs once per SessionEnd event (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>). Whether a resumed session fires SessionEnd again, and so sends its transcript again, is UNKNOWN. Each run stores its lessons and stages its skill candidates once. Every staging counts against the limit of three per day (<a class="id-ref" href="#DSGN-F">DSGN-F</a>). <code>close</code> then merges the session&#x27;s pending dump once (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). This answers <a class="id-ref" href="#QUES-I">QUES-I</a>.</p>
-<p>Three more failures make capture exit with status 1. They are an unreadable transcript, a provider failure, and a reply that is not valid JSON. A reply that breaks off in the middle is no failure when it holds a whole lesson: the whole ones are kept, the rest is lost (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AG">PRD-AG</a>). The last failure includes the case where DeepSeek, when it is the allowed cloud model, returns only its reasoning text, which the client passes on with the prefix <code>[reasoning]</code>. Provider and JSON failures write an audit line marked <code>error</code>; an unreadable transcript writes none. The hook exits 0 whatever capture returns, so the parent design&#x27;s first shared rule, that a hook ignores its own failures, now holds. A failure shows only in the audit log. The owner reported on 2026-11-24 that about 40% of capture runs log an error; the cause is UNKNOWN (<a class="id-ref" href="#QUES-O">QUES-O</a>).</p>
+<p><strong>What a failed run leaves.</strong> The hook exits 0 whatever capture returns, so the parent design&#x27;s first shared rule, that a hook ignores its own failures, holds. A failed run therefore shows only in the audit log. It leaves one line there, marked <code>error</code>, with the kind of failure. The line never holds the text of the error, because that text can quote the session.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Failure</th>
+<th>Reason in the audit log</th>
+<th>What follows</th>
+</tr></thead><tbody>
+<tr>
+<td>The store is held open by another process</td>
+<td><code>the store is held open by another process</code></td>
+<td>exit status 1</td>
+</tr>
+<tr>
+<td>The store does not open for another reason</td>
+<td><code>the store does not open (&lt;type of the error&gt;)</code></td>
+<td>exit status 1</td>
+</tr>
+<tr>
+<td>The transcript cannot be read</td>
+<td><code>the transcript cannot be read (&lt;type&gt;)</code></td>
+<td>exit status 1</td>
+</tr>
+<tr>
+<td>Claude Haiku was asked and did not answer, and no cloud model may stand in</td>
+<td><code>no model answered (&lt;type&gt;)</code></td>
+<td>exit status 0, and the job waits in the queue of <a class="id-ref" href="#DSGN-J">DSGN-J</a></td>
+</tr>
+<tr>
+<td>The reply is not valid JSON, also when DeepSeek returns only its reasoning text, which the client passes on with the prefix <code>[reasoning]</code></td>
+<td><code>the answer is no JSON</code></td>
+<td>exit status 1</td>
+</tr>
+<tr>
+<td>The run takes longer than ten minutes</td>
+<td><code>the run took longer than its limit</code></td>
+<td>exit status 1</td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td>the type of the error</td>
+<td>exit status 1</td>
+</tr>
+</tbody></table></div>
+<p>When a cloud model is allowed and no model answers, capture leaves the same line and does not queue the job.</p>
+<p>A reply that breaks off in the middle is no failure when it holds a whole lesson: the whole ones are kept, the rest is lost (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AG">PRD-AG</a>).</p>
+<p><strong>The limit.</strong> One run may take ten minutes in all, from opening the store to the last write (<code>RUN_LIMIT_SECONDS</code> in <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a>). A <code>claude</code> process that is still answering then is stopped. What was stored before stays. A capture from the queue has the same limit, and a run that hits it counts as one failed attempt (<a class="id-ref" href="#QUES-L">QUES-L</a>).</p>
+<p>The owner reported on 2026-11-24 that about 40% of the runs logged an error. Those lines name no cause, so the cause stays UNKNOWN. In December 2026, up to the 26th, 2 of 246 runs in the owner&#x27;s log failed, both because the reply broke off (<a class="id-ref" href="#QUES-O">QUES-O</a>).</p>
 <p>The model client gives each request a 30-second limit. It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 93 seconds. When a cloud model is allowed and also times out, the call takes 186 seconds. The OpenAI library that sends the requests to a cloud model adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries; it asks no model. Nothing outside capture limits its run time, so a slow provider now delays only the summary (<a class="id-ref" href="#QUES-L">QUES-L</a>).</p>
 <p>These rules implement <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a>, except for the silent setup failures (<a class="id-ref" href="#QUES-K">QUES-K</a>) and the runs that end in an error (<a class="id-ref" href="#QUES-O">QUES-O</a>).</p>
 <p>A Qdrant server has no lock of this kind. <code>memory.qdrant_url</code> names one (install-and-uninstall <a class="id-ref" href="#DSGN-I">DSGN-I</a>). It is a second store: <a href="../../../../../scripts/migrate_mem0_to_qdrant_server.py"><code>scripts/migrate_mem0_to_qdrant_server.py</code></a> copies the notes to it.</p>
@@ -261,11 +307,11 @@
 </tr>
 <tr>
 <td>A capture run lasts minutes after the session ends</td>
-<td>Not bounded; the detached run has no time limit, and one model call can take 93 seconds per provider before giving up (<a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#QUES-L">QUES-L</a>)</td>
+<td>It is detached, and it ends after ten minutes (<a class="id-ref" href="#DSGN-A">DSGN-A</a>)</td>
 </tr>
 <tr>
 <td>Capture fails and no one sees it</td>
-<td>Only the audit log records a failure; about 40% of runs log an error, for an UNKNOWN cause (<a class="id-ref" href="#QUES-O">QUES-O</a>)</td>
+<td>Each failed run leaves its kind of failure in the audit log, and the Memory page counts them (<a class="id-ref" href="#DSGN-A">DSGN-A</a>)</td>
 </tr>
 <tr>
 <td>A session ends without a SessionEnd event and gets no summary</td>
@@ -273,7 +319,7 @@
 </tr>
 <tr>
 <td>Two processes open the local Qdrant store at once</td>
-<td>Not mitigated; capture then exits 0 and saves nothing (<a class="id-ref" href="#QUES-K">QUES-K</a>)</td>
+<td>Not prevented: the second capture saves nothing, and the audit log says why (<a class="id-ref" href="#DSGN-A">DSGN-A</a>). <code>memory.qdrant_url</code> with a server avoids it</td>
 </tr>
 <tr>
 <td>A folded node leaves edges dropped or pointing at no node</td>
@@ -361,14 +407,14 @@
 <tr>
 <td><strong id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></strong></td>
 <td>Every mem0 setup failure, not only a missing key, makes capture exit 0 with nothing saved and no audit line. That includes a Qdrant store held open by another process. Report real failures, or retry?</td>
-<td>Found in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> report a real failure in the audit log; only a missing key stays quiet.</td>
+<td>Found in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> report a real failure in the audit log; only a missing key stays quiet. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></strong></td>
 <td>Capture runs detached with no time limit, and one model call can take 93 seconds per provider. Set a time limit, or shorten the client&#x27;s retries?</td>
-<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) Claude Code no longer stops capture; a slow run only delays the summary. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> one limit of ten minutes for the whole run.</td>
+<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) Claude Code no longer stops capture; a slow run only delays the summary. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> one limit of ten minutes for the whole run. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -389,7 +435,7 @@
 <tr>
 <td><strong id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></strong></td>
 <td>Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure&#x27;s cause?</td>
-<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, with the kind of failure and no session text.</td>
+<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, with the kind of failure and no session text. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -417,21 +463,21 @@
 <tr>
 <td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
 <td>The knowledge commands ask for and store four fields, while <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, the <code>knowledge</code> skill and the table expect more: five required text fields and four measurements are never written, and <code>efficiency_score</code> has no stated scale. Extend the prompt, or reduce the skill and the table?</td>
-<td>Found in the code at <code>07fe388</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>). No dashboard page shows any of these columns. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> reduce the promise to the four fields that are written.</td>
+<td>Found in the code at <code>07fe388</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>). No dashboard page shows any of these columns. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> reduce the promise to the four fields that are written. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a> and the <code>knowledge</code> skill say that a card stands for a pattern seen in two or more sessions. Nothing compares sessions. Build that step, or change the promise?</td>
-<td>Found in the code at <code>07fe388</code>. That the prompt does not ask for cards at all is <a class="id-ref" href="#QUES-G">QUES-G</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> change the promise: a card comes from one session.</td>
+<td>Found in the code at <code>07fe388</code>. That the prompt does not ask for cards at all is <a class="id-ref" href="#QUES-G">QUES-G</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> change the promise: a card comes from one session. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
 <td>Nothing writes the table <code>knowledge_sessions</code>, so <code>coworker status</code> counts no cards for a feature. Write a link row when a card is stored?</td>
-<td>Tried 2026-12-25: one card stored, no link row. A comment in <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> says the table is filled outside this code; no such writer was found. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
+<td>Tried 2026-12-25: one card stored, no link row. A comment in <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> says the table is filled outside this code; no such writer was found. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -452,28 +498,28 @@
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td>The <code>--since</code> bound is a local date compared as text with creation times in UTC, and <code>yesterday</code> selects today&#x27;s sessions too. Compare real times, and decide what &quot;yesterday&quot; means?</td>
-<td>Tried 2026-12-25 with a clock eight hours ahead of UTC: a session of 01:00 is not in the window of <code>today</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> compare real times; <code>yesterday</code> is that day only.</td>
+<td>Tried 2026-12-25 with a clock eight hours ahead of UTC: a session of 01:00 is not in the window of <code>today</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> compare real times; <code>yesterday</code> is that day only. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td><code>knowledge analyze</code> sends every session in the window again, also those that have notes. Skip them unless a flag asks for them?</td>
-<td>Found in the code at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, skip them; <code>--all</code> asks for them.</td>
+<td>Found in the code at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, skip them; <code>--all</code> asks for them. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
 <td><a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a> describes a branch that writes Obsidian cards with a local Ollama model and never asks a remote one, a table named <code>message</code>, a skill <code>/bug heal</code>, and fields that are not written. Rewrite the skill to match the commands?</td>
-<td>No code implements the Ollama branch, the table is <code>messages</code>, and this repository has no <code>bug</code> skill (<code>07fe388</code>). The skill&#x27;s sentence on which model is asked is right since 2026-12-16. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
+<td>No code implements the Ollama branch, the table is <code>messages</code>, and this repository has no <code>bug</code> skill (<code>07fe388</code>). The skill&#x27;s sentence on which model is asked is right since 2026-12-16. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AB"><a id="ques-ab"></a><a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 <td>The card count that the knowledge commands print includes cards skipped as duplicates. Count only stored cards?</td>
-<td>Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
+<td>Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes. Built 2026-12-26 (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -644,7 +690,17 @@
 <tr>
 <td>0.22</td>
 <td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>). <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-L">QUES-L</a>, <a class="id-ref" href="#QUES-O">QUES-O</a>, <a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-V">QUES-V</a> and <a class="id-ref" href="#QUES-Y">QUES-Y</a> to <a class="id-ref" href="#QUES-AB">QUES-AB</a> are built (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-Z">IMPL-Z</a>)</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-26</td>
 <td>From the backfill of 2026-12-12: <a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-C">DSGN-C</a> and <a class="id-ref" href="#DSGN-E">DSGN-E</a> cover <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AF">PRD-AF</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AI">PRD-AI</a>; the Qdrant server is a second store; <code>stats</code> and <code>metrics</code>; <a class="id-ref" href="#QUES-AC">QUES-AC</a> added</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: the setting <code>memory.capture</code></td>
 </tr>
 </tbody></table></div>
       </div>

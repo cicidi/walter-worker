@@ -323,7 +323,7 @@ The tech lead of a project is taken out (ARD-AF). `coworker lead brief` covers t
 
 Depends on: IMPL-K, IMPL-L and IMPL-N
 
-Blocks: nothing
+Blocks: IMPL-W
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/tui/board.py`, `skills/`, and their tests.
 
@@ -359,3 +359,4 @@ Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the 
 | 1.0 | 2026-12-25 | The path of the raw folder follows the move (ARD-AE) |
 | 1.1 | 2026-12-26 | IMPL-V: one lead per feature (ARD-AF) |
 | 1.2 | 2026-12-26 | IMPL-W: teammates in a tmux session of their own (ARD-AG) |
+| 1.3 | 2026-12-26 | IMPL-V names IMPL-W as the task it blocks |

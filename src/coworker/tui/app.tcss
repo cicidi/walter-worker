@@ -18,7 +18,12 @@ Screen.-narrow.nav-open #nav { display: block; }
 #filters { height: 1; background: $ocean-900; padding: 0 1; }
 #filters Select { width: 1fr; max-width: 34; margin-right: 1; }
 #clear { color: $clay; background: $ocean-900; }
-#unfiltered { height: 1; background: $ocean-900; padding: 0 1; }
+#only-mine { width: auto; color: $ink-2; background: $ocean-900; }
+#only-mine.-on { color: $ink; }
+#only-mine > .toggle--button { color: $ocean-500; background: $ocean-500; }
+#only-mine.-on > .toggle--button { color: $crayon; }
+#only-mine:focus > .toggle--label { background: $clay; color: $ocean-900; }
+.aside { height: 1; background: $ocean-900; padding: 0 1; }
 Select > SelectCurrent { background: $ocean-700; color: $ink; }
 Select > SelectOverlay { background: $ocean-700; color: $ink; }
 

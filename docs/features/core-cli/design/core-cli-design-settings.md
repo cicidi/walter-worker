@@ -39,9 +39,9 @@ The sections, with the settings a project's file may also set in bold:
 | `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
 | `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
 | `session.storage` | `type` (`sqlite` only), `path` |
-| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
+| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`**, `capture` |
 | `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
-| `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `rules_file` |
+| `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `auto_handoff`, `peers`, `rules_file` |
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
 | `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
 
@@ -56,7 +56,9 @@ The sections, with the settings a project's file may also set in bold:
 | Setting | Written in |
 |---|---|
 | `llm` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-J |
-| `hooks.sdd_scope`, `hooks.feature_gate`, `hooks.feature_gate_skip`, `skills.auto_apply`, `skills.rules_file` | [feature-system design](../../feature-system/design/feature-system-design.md) DSGN-K |
+| `hooks.sdd_scope`, `hooks.feature_gate`, `hooks.feature_gate_skip`, `hooks.auto_handoff`, `skills.auto_apply`, `skills.rules_file` | [feature-system design](../../feature-system/design/feature-system-design.md) DSGN-K |
+| `memory.capture` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-A |
+| `hooks.peers` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-J |
 | `hooks.rules_file` | [feature-system design](../../feature-system/design/feature-system-design-standing-rules.md) DSGN-L |
 | `profile`, `check.tests_checkout`, the plugin options, the tracker's places | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G, DSGN-C, DSGN-E |
 
@@ -70,3 +72,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-M of install-and-uninstall moved here as DSGN-K (parent ARD-C) |
 | 0.2 | 2026-12-25 | `hooks.rules_file` added to the settings and their readers |
+| 0.3 | 2026-12-26 | The settings `memory.capture`, `hooks.auto_handoff` and `hooks.peers` |

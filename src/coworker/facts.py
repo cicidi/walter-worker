@@ -13,6 +13,7 @@ import re
 import subprocess
 from pathlib import Path
 
+from . import settings
 from .analytics.normalize import without_container
 from .config import load_feature, load_project_catalog
 
@@ -257,6 +258,8 @@ def running_here(root: str, session: str) -> list[str]:
 
     The session is told of them with this, so they are what `told_again` compares with.
     """
+    if not settings.get("hooks.peers"):
+        return []
     peers, own = _peers(root, session)
     try:
         _keep_told(root, session, {sid: peer for sid, peer in peers.items() if sid not in own})
@@ -272,6 +275,8 @@ def told_again(root: str, session: str) -> str:
     With no record for this checkout, who came cannot be said: the session started before the record was kept, or it
     moved here. It is then told who runs here, once. Its own team coming and going is no news to it.
     """
+    if not settings.get("hooks.peers"):
+        return ""
     peers, own = _peers(root, session)
     others = {sid: peer for sid, peer in peers.items() if sid not in own}
     try:
