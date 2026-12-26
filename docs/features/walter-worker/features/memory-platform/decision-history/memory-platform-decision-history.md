@@ -22,10 +22,13 @@ Decisions about memory capture, storage, and curation. Newest first. Each decisi
 | ARD-F | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | ARD-D | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
 | ARD-A | 2026-11-24 | The uncommitted 2026-11-04 drafts are rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
+| ARD-W | 2026-09-25 | The `knowledge` skill's two commands exist: `coworker knowledge summarize` and `coworker knowledge analyze`. The prompt holds the session's text, bounded per message and in total. A `--since` value that is not understood is an error. A model answer that is not JSON does not stop a batch. |
 | ARD-I | 2026-07-28 | The code part of the graph is read again every week, and the facts of sessions are not linked to it: facts, lessons, and code are searched each on their own. |
 | ARD-C | 2026-07-27 | Capture writes graph facts to a pending dump; a separate merge step folds dumps into `graph.json` with atomic writes. |
 | ARD-E | 2026-07-25 | Skill staging is limited to three per 24 hours by a circuit breaker, and promotion needs human approval. |
 | ARD-B | 2026-07-25 | Lessons are stored in mem0 over a local vector database with local embeddings; language-model calls go to DeepSeek, with Gemini as fallback. |
+| ARD-V | 2026-07-08 | A knowledge card is compared with the cards already stored for its session in three stages: a key made of its words, then how alike the titles are, then a question to a language model. |
+| ARD-U | 2026-06-12 | Recorded sessions are analyzed afterwards and on request, over the analytics database, which also gets the results. Nothing is analyzed while a session runs. |
 
 ## Evidence Appendix
 
@@ -42,6 +45,10 @@ Rejected: a language setting, since one person uses this program. Rejected: a se
 ### ARD-J
 
 An API key on the machine used to be enough to send session text to DeepSeek or Gemini. The install-and-uninstall feature made the cloud model an explicit, per-machine choice that is off by default ([install-and-uninstall ARD-E](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md), its design DSGN-D). Recorded here so this feature's history no longer states the old chain as current (install-and-uninstall QUES-B). Rejected: editing ARD-B in place, because the log is append-only.
+
+### ARD-W
+
+The `knowledge` skill told users to run both commands, and no such command group existed; the module behind it was tested and nothing called it. Making the commands work showed three faults, fixed in the same commit. The prompt held only counts, so the model was asked to summarize a session it had not been shown. A card without a title or a type stopped the rest of a batch. Any text given to `--since` was read as yesterday, so `--since 2026-07-01` quietly returned one day. An answer that is not JSON no longer stops a batch either: "the session still gets its summary row". Rejected: answering a `--since` value that is not understood with yesterday's sessions, "rather than answering a different question". Two effects of the choices are open: the total bound cuts the instruction off (QUES-X), and an unreadable answer replaces good notes (QUES-W). Evidence: walter-worker commit `9ad28ac`.
 
 ### ARD-I
 
@@ -79,6 +86,14 @@ An unattended loop that writes skills could flood the user's skill list. A small
 
 Local embeddings keep stored vectors on the machine and cost nothing per call; the language model is needed only for extraction. DeepSeek was chosen as the primary provider for cost. Rejected: a hosted vector service. Evidence: walter-worker commits `fb7018b` and `3eab5b8`.
 
+### ARD-V
+
+The commit gives one reason: "preventing duplicate knowledge entries per session". The question went straight to DeepSeek at first; since 2026-12-14 it goes through the model client (commit `9e23370`), so ARD-J decides who is asked. Rejected: UNKNOWN; the commit names no other option. Evidence: walter-worker commit `8cf4204`.
+
+### ARD-U
+
+The product document of the day before lists among its non-goals "No real-time analysis — runs offline, not during active sessions". Rejected: analysis during the session. The same document planned to run the analysis through OpenCode, started by a program; the commands call a model through the model client instead, and when and why that changed is UNKNOWN. Evidence: walter-worker commit `5aa3871`; the [knowledge skill PRD](../../../prd/2026-06-11-knowledge-skill-prd.md) of 2026-06-11.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -89,3 +104,4 @@ Local embeddings keep stored vectors on the machine and cost nothing per call; t
 | 0.4 | 2026-12-14 | ARD-I added: two decisions of 2026-07-28 that stood only in the session and the older spec |
 | 0.5 | 2026-12-16 | ARD-J added: Haiku first, a cloud model only when `cloud_llm` names it (install-and-uninstall QUES-B) |
 | 0.6 | 2026-12-25 | ARD-T added: skill drafts are described in Chinese |
+| 0.7 | 2026-12-25 | ARD-U to ARD-W added: three older decisions about the knowledge commands, from the backfill of 2026-12-12 |

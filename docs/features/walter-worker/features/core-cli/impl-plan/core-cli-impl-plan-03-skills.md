@@ -1,0 +1,60 @@
+---
+feature: core-cli
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Core CLI — Implementation Plan, part 03 (the shipped skills)
+
+This is a part of the [implementation plan](core-cli-impl-plan.md). It records the work behind the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md), written after the code. Identifiers go on from [part 02](core-cli-impl-plan-02-settings.md), which ends at IMPL-N.
+
+## Global Constraints
+
+No check runs a skill, asks a model or uses the network. A check that needs a checkout of the-super-lab is skipped without one, and does not fail.
+
+## Acceptance Criteria
+
+The three tasks are done, and the cases they name pass. No open question of this part blocks.
+
+## Execution order
+
+IMPL-O came first, because the schema decides the shape of every skill and of the file `skill new` writes. IMPL-Q depends on neither of the others.
+
+## IMPL-O — The schema, its test and the scaffold
+
+Status: done 2026-07-07 (commit `3c04eda`)
+
+`skills/SCHEMA.md`, the test of the required fields, and `coworker skill new` in the shape of the schema (DSGN-M, DSGN-O).
+
+Depends on: IMPL-F. Blocks: IMPL-P.
+
+Verify: TST-AC and TST-AI pass.
+
+## IMPL-P — The shipped skills and the checks on their text
+
+Status: done 2026-12-25 (commits `7c3ad43`, `cffd203`, `170f530`, `6da17ab`, `271e684`, `b40eaa4`, `27dc281`)
+
+The skills in `skills/`, the tests of what their text names, and the tests of the-super-lab's skills (DSGN-L, DSGN-M, DSGN-N). The last commit added `tech-lead` and `worktree-lead`.
+
+Depends on: IMPL-O. Blocks: nothing.
+
+Verify: TST-AB, TST-AE, TST-AG and TST-AL pass.
+
+## IMPL-Q — The record of a proposed and of an approved skill
+
+Status: done 2026-12-14 (commits `789f005`, `363d13a`, `e8e2575`, `f87ce8b`)
+
+The fields and the changes of status of a proposal, and the files of an approved skill (DSGN-P). The commands that use them are IMPL-F.
+
+Depends on: nothing. Blocks: nothing.
+
+Verify: TST-J and TST-AK pass.
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | IMPL-O to IMPL-Q, a record of shipped work |

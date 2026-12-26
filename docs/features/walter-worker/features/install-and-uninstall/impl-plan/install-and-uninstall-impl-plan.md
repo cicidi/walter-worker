@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 The tasks that build the [design](../design/install-and-uninstall-design.md). Each task names the design clauses it implements, what it depends on, what it blocks, and how to tell it is done. The tests are in the [test-plan](../test-plan/install-and-uninstall-test-plan.md).
 
-IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-impl-plan-02-settings.md).
+IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-impl-plan-02-settings.md). IMPL-X to IMPL-AA are in the part [the health check](install-and-uninstall-impl-plan-03-health-check.md).
 
 ## Global Constraints
 
@@ -175,6 +175,7 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-25 | Part 03 added (the health check): IMPL-X to IMPL-AA |
 | 0.5 | 2026-12-25 | IMPL-C and IMPL-I: the short name `ww` (analytics-dashboard IMPL-DS) |
 | 0.4 | 2026-12-25 | Part 02 added (settings and switches): IMPL-O to IMPL-W |
 | 0.3 | 2026-12-25 | IMPL-F and IMPL-J: four plugins, the imported skills in `mattpocock-skills` (ARD-W) |

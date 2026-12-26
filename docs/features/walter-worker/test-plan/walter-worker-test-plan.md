@@ -25,13 +25,15 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-H** | PRD-H | No session content leaves the machine except where documented | No automated test; checked by review of each design's privacy section |
 | **TST-I** | PRD-I | The tech lead, the teams and the list of sessions behave as specified | [walter-worker-swarm test plan](../features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md) |
 
+TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
+
 ## Test Execution Order
 
-Run `bats tests/setup/` first, because the installer sets up the files the other areas use. Then `python3 -m pytest tests/`, which covers every Python area. The order inside pytest does not matter. The test `tests/python/test_skill_factory_integration.py::TestSuperLabSource::test_walter_worker_skills_have_skill_md` fails at `a0f4ce0` for a reason outside this repository (a the-super-lab folder without `SKILL.md`).
+Run `bats tests/setup/` first, because the installer sets up the files the other areas use. Then `python3 -m pytest tests/`, which covers every Python area. The order inside pytest does not matter.
 
 ## Expected Pass Threshold
 
-Every bats and pytest case must pass, except the one outside failure named above; the threshold is 100% of the rest. A sub-feature requirement without a test is listed in that sub-feature's test plan as not verified.
+Every bats and pytest case must pass; the threshold is 100%. A sub-feature requirement without a test is listed in that sub-feature's test plan as not verified.
 
 ## Traceability
 
@@ -46,6 +48,7 @@ Every bats and pytest case must pass, except the one outside failure named above
 | PRD-G | TST-G |
 | PRD-H | TST-H |
 | PRD-I | TST-I |
+| PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability) |
 
 ## Change Log
 
@@ -53,3 +56,4 @@ Every bats and pytest case must pass, except the one outside failure named above
 |---|---|---|
 | 0.1 | 2026-11-24 | Written as the parent entry linking every sub-feature test plan; the legacy test plan linked as a part |
 | 0.2 | 2026-12-25 | TST-A names install-and-uninstall; TST-I added for walter-worker-swarm (ARD-C) |
+| 0.3 | 2026-12-25 | Part added: developer tooling, TST-J to TST-U; the known failure removed, because commit `f6f760f` made the test accept that folder |

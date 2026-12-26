@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Design
 
-How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../../design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds [setup-deploy](../../setup-deploy/design/setup-deploy-design.md) (ARD-P).
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../../design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds [setup-deploy](../../setup-deploy/design/setup-deploy-design.md) (ARD-P). DSGN-N to DSGN-R, about `coworker check`, are in the part [the health check](install-and-uninstall-design-health-check.md).
 
 ## Problem Statement
 
@@ -173,7 +173,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **Services** (ARD-S): `coworker service install`, `restart` and `remove` manage the dashboard and the scheduled `coworker check`; `coworker service status` shows whether each is installed and running. On Linux they are a systemd user unit and a systemd timer (`walter-worker-dashboard.service`, `walter-worker-check.service` and `.timer` in `~/.config/systemd/user/`); on macOS they are LaunchAgents (`com.walter-worker.dashboard`, `com.walter-worker.check` in `~/Library/LaunchAgents/`). Both run `~/.coworker/bin/coworker`: the dashboard on `127.0.0.1:8099`, restarted when it fails, and `coworker check` every 30 minutes, as the hand-made cron line did. Logs go to `~/.coworker/logs/`. The services get the `PATH` and `COWORKER_QDRANT_URL` of the shell that ran `install`, and no secret. One kind of entry is left out of that `PATH`: a folder directly inside a folder named `rm-guard`. A shell of a Claude Code session has `~/.claude/rm-guard/<hash>` first on its `PATH`; it holds one program, a stand-in for `rm` that guards an agent's shell commands (its own first lines say so; read on 2026-12-25). An install run from such a session wrote it into the units, before the real `rm` of the dashboard, the checks and the test run (`src/coworker/service.py` `_path_for_services`, `tests/python/test_service.py`). `install` names a hand-made `coworker-dashboard.service` or `coworker check` cron line it finds, for the user to remove. `restart` does nothing when no service is installed. A rebuild restarts the dashboard.
 
-**A machine that slept.** No timer runs while the machine sleeps, so an old result alone does not mean that the check stopped. `coworker check` writes into each result how long the machine had been awake since it started (`awake`, from a clock that stands still during sleep on Linux and on macOS). The session-start hook says that the check "has not run since" a time only when the machine has been awake since that result for longer than the check may be late: 2 hours. For a result from before the last start, or one without the clock, it counts the time awake since the start. Read from `src/coworker/cli_check.py` and `src/coworker/analytics/hooks/on-session-start.sh`; the cases are in `tests/hooks/on-session-start.bats`. On this Linux machine the clocks were 224.3 hours since the start and 21.7 hours awake on 2026-12-25; the clock was not checked on a Mac.
+**A machine that slept.** No timer runs while the machine sleeps, so an old result alone does not mean that the check stopped. `coworker check` writes into each result how long the machine had been awake since it started (`awake`, from a clock that stands still during sleep on Linux and on macOS). The session-start hook says that the check "has not run since" a time only when the machine has been awake since that result for longer than the check may be late: 2 hours for the quick checks, 36 hours for the test run. For a result from before the last start, or one without the clock, it counts the time awake since the start. Read from `src/coworker/cli_check.py` and `src/coworker/analytics/hooks/on-session-start.sh`; the cases are in `tests/hooks/on-session-start.bats`. On this Linux machine the clocks were 224.3 hours since the start and 21.7 hours awake on 2026-12-25; the clock was not checked on a Mac.
 
 **The test run** (ARD-Y). An installed package has no test suite, so `coworker service install` schedules the lint and the tests only on a machine whose setting `check.tests_checkout` (core-cli DSGN-K) names a walter-worker source checkout: `coworker config set check.tests_checkout <folder>`, then `coworker service install`. It adds `walter-worker-tests.service` and `.timer` on Linux and `com.walter-worker.tests` on macOS, which run `coworker check --tests` at 06:15 and 18:15 and write to the same log. `coworker service status` then has a third line, `tests`. An install with the setting cleared removes these files and the last result, `~/.coworker/status/harness-tests.json`; otherwise the session-start hook would take the old result for a test run that stopped. A setting that names a folder without `tests/` fails the install before anything is written.
 
@@ -252,6 +252,11 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-V personal skills by profile | DSGN-M, DSGN-G |
 | PRD-Z the unbuilt `coworker` is said | DSGN-B |
 | PRD-AA old uninstall restores nothing | DSGN-H |
+| PRD-AB, PRD-AH, PRD-AL the check, its results, a bare environment | DSGN-N |
+| PRD-AC, PRD-AD, PRD-AE, PRD-AF the four quick checks | DSGN-O |
+| PRD-AG the test run | DSGN-G, DSGN-N |
+| PRD-AI, PRD-AJ, PRD-AK the report at session start | DSGN-P |
+| PRD-AM the schedule | DSGN-Q, DSGN-G |
 
 ### DSGN-L Non-interference
 
@@ -330,6 +335,14 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
+| QUES-G | Does Claude Code display a hook's `systemMessage` at session start? If it does not, a passing check is invisible, and a failure reaches the user only when the model passes it on. | Not verified: walter-worker PR #52 says so, and the tests look at the hook's output, not at the screen. Start a session on a machine with a recent result and look | cicidi | no |
+| QUES-H | A skipped check is in neither the output nor the result, and a machine where every check was skipped is shown `all passed`. Record skipped checks? | The review of 2026-12-05 (section 4) asked for it. Tried on 2026-12-25 in an empty home folder: the result is `ok` with no checks | cicidi | no |
+| QUES-I | When only the test run failed, the sentence at session start has the time of the quick checks. Give each result its own time? | Reproduced on 2026-12-25 (TST-AU) | cicidi | no |
+| QUES-J | When one result file cannot be read, a failure in the other file is not told. Report both? | Reproduced on 2026-12-25 (TST-AV) | cicidi | no |
+| QUES-K | The test run says `ruff reports findings` whenever ruff does not exit with status 0, also when ruff ran out of time or could not start, and `commit` holds the error text of `git` when `git` fails. Say what happened? | Read from `src/coworker/cli_check.py:278-300` at `07fe388`; the `git` part reproduced on 2026-12-25 | cicidi | no |
+| QUES-L | An error that a check does not expect ends `coworker check` with a Python error and no result. The user hears hours later that the check "has not run", without the cause. Record it as a failed check? | Reproduced on 2026-12-25 with a `settings.json` that may not be read | cicidi | no |
+| QUES-M | Outside a catalog project, a check that stopped and a result that cannot be read are told to nobody, because only the model's text names them and it is dropped there (DSGN-L, DSGN-P). Tell the user through `systemMessage`, as a failure is? | Reproduced on 2026-12-25 (TST-AW) | cicidi | no |
+| QUES-N | With `CLAUDE_CONFIG_DIR` set, `coworker check` still reads `settings.json` and the transcripts under `~/.claude`; only the plugin is looked up in the other folder, and the services do not pass the variable on. Should the check follow it? | Read from `src/coworker/cli_check.py:112-168`, `src/coworker/migrate.py:163` and `src/coworker/service.py:41` at `07fe388`; not reproduced | cicidi | no |
 
 ## Reversibility
 
@@ -339,6 +352,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.23 | 2026-12-25 | Part on the health check added: DSGN-N to DSGN-R, QUES-G to QUES-N; DSGN-G: the 36-hour limit of the test run |
 | 0.22 | 2026-12-25 | The feature block is written with `FEATURE` again, and purge removes every feature block (feature-system ARD-K) |
 | 0.21 | 2026-12-25 | DSGN-M, QUES-E and QUES-F moved to core-cli and memory-platform; the coverage table follows (parent ARD-C) |
 | 0.20 | 2026-12-25 | DSGN-M: `off` stops cloud models only; QUES-F answered by the owner |

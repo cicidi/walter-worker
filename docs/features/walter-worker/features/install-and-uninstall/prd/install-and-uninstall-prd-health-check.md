@@ -1,0 +1,74 @@
+---
+feature: install-and-uninstall
+type: prd
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Install and Uninstall — PRD: the health check
+
+This is a part of the [install and uninstall PRD](install-and-uninstall-prd.md). It holds the requirements for `coworker check`, the command that says whether the walter-worker installation on this machine still works. The behavior is in the [design part](../design/install-and-uninstall-design-health-check.md). The code and its messages call it the harness check.
+
+Identifiers go on from the part [settings and switches](install-and-uninstall-prd-settings.md), which ends at PRD-AA.
+
+## Overview
+
+Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). `coworker check` replaces them: it runs on a schedule, and the next session start shows its result.
+
+It is not the dashboard's Data health page, which shows how completely each field is recorded and belongs to [analytics-dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md).
+
+## Goals and Success Metrics
+
+| Goal | How we know it is met |
+|---|---|
+| The check is true | It fails only when the thing it names is broken on this machine, and passes only when it looked |
+| The result is seen | The newest result reaches the user at the next session start, without opening a file |
+| A pass costs nothing | A passing result adds no words to what the model reads |
+| A silent stop is noticed | When the scheduled runs stop, the next session says so and does not repeat the last pass |
+
+## User Stories
+
+- As a developer who never opens logs, I see the last check result when I start a session, so that I learn about a broken installation the same day.
+- As a developer in an unrelated project, I get a failed check in one line, and the agent goes on with my task and does not start to repair walter-worker.
+- As a developer who takes days off, I am not met by a false alarm in the first session after the break.
+- As a maintainer, I learn twice a day whether the tests pass with this machine's Python and packages, and the test output is copied nowhere.
+
+## Functional Requirements
+
+| ID | Requirement |
+|---|---|
+| PRD-AB | `coworker check` runs the quick checks and prints one line per check: the time, the verdict, the check's name and one short sentence. A check that does not apply on this machine is skipped; it neither passes nor fails. The exit status is 1 when a check failed, and 0 otherwise. |
+| PRD-AC | The dashboard check asks the dashboard on the port its service is set to, not on a fixed one, and counts a reply that asks for a password as up. It is skipped when no dashboard service is installed. |
+| PRD-AD | The hooks check covers the hooks of the plugin and those of the old install. It fails when a listed hook names a file that does not exist, and when an installed machine lists no walter-worker hook at all. |
+| PRD-AE | The session-data check fails when a reply that ended more than two hours ago is missing from the analytics database. Days without a session, a session that was only opened, and a reply that is still running are no failures. |
+| PRD-AF | The Claude Code state check fails when `~/.claude.json` holds nothing but MCP servers (the outside tools Claude Code can call), or cannot be read as a JSON object. |
+| PRD-AG | `coworker check --tests` runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools' output. A run that takes longer than its time limit is a failure. |
+| PRD-AH | Each run writes its result and its time to a file under `~/.coworker/status/`. A reader never sees half a file. The quick checks and the test run do not overwrite each other's result. |
+| PRD-AI | At session start, when every recent result passed, the user sees one line and the model gets nothing. When no check ever ran, nothing is shown. |
+| PRD-AJ | At session start, a failure names the failed checks to the user and to the model. The model is told that it concerns this machine's installation and not the session's project, and not to investigate or fix it unless the user asks. |
+| PRD-AK | A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays. |
+| PRD-AL | The quick checks work in the bare environment of a scheduler, where the command search path is only `/usr/bin:/bin` and the user's session services cannot be reached. |
+| PRD-AM | On a machine where the services are installed, the quick checks run every half hour. The test run is added, twice a day, only where the user names a source checkout. |
+
+## Out of Scope
+
+- Repairing what a check finds.
+- Looking for secrets and import errors in the code. The project's CI does that on every pull request.
+- The bats suites (tests of the shell hooks) in the scheduled test run.
+- Checks of an opencode or Cursor installation. Only Claude Code's files are looked at.
+
+## Resources Needed
+
+- **Limits:** The session-start hook is one shell string in single quotes, so the code added to it contains no single quote.
+- **Preferences:** One result, seen where the user already looks. No raw tool output in a result.
+- **Time:** not apply. The owner set no deadline.
+- **Resources:** for the test run, a walter-worker source checkout.
+- **Tools:** `git`; `pytest` and `ruff`, or `uv`, which fetches them; `pytest` and `bats` for the tests.
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | First version: PRD-AB to PRD-AM, from the draft in walter-worker PR #141, checked against the code at `07fe388` |

@@ -17,7 +17,7 @@ No memory step may stop a session: capture without a key returns quietly, and th
 
 ## Acceptance Criteria
 
-The feature is not done while the blocking open questions are open. They are QUES-A (what happens to a bad dump) and QUES-J (the edges of folded nodes); both are built (IMPL-I) and wait for the owner to confirm the choice. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while the blocking open questions are open. They are QUES-A (what happens to a bad dump), QUES-J (the edges of folded nodes) and QUES-X (a long session is summarized without its instruction). The first two are built (IMPL-I) and wait for the owner to confirm the choice; QUES-X is not built. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
@@ -64,6 +64,8 @@ Verify: `tests/python/test_inject.py` `test_different_project_markers`, `tests/p
 `knowledge summarize` and `knowledge analyze` (DSGN-G). Depends on: IMPL-A for the model client and on the analytics database. Blocks: nothing.
 
 Verify: `tests/python/test_knowledge.py` `test_summarize_session_writes_the_summary` and `test_get_all_sessions_since_rejects_nonsense` pass.
+
+IMPL-T to IMPL-W, the pieces of this task, are in [part 02, the knowledge commands](memory-platform-impl-plan-02-session-knowledge.md).
 
 ## IMPL-H — Graph from Graphify
 
@@ -114,3 +116,4 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 | 0.7 | 2026-12-25 | IMPL-R added |
 | 0.8 | 2026-12-25 | IMPL-R done (PR #147) |
 | 0.9 | 2026-12-25 | IMPL-S moved here from install-and-uninstall (IMPL-Q) |
+| 0.10 | 2026-12-25 | Part 02 on the knowledge commands added, IMPL-T to IMPL-W; QUES-X added to the done bar |

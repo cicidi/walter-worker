@@ -56,7 +56,7 @@ The script that has the data is outside walter-worker, so walter-worker ships th
 
 ### DSGN-G — Outcome summary
 
-The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](analytics-dashboard-design-live-sessions.md#dsgn-cy)) or when the button of DSGN-H is pressed. The older command is separate and unchanged: `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
+The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](analytics-dashboard-design-live-sessions.md#dsgn-cy)) or when the button of DSGN-H is pressed. The older commands `coworker knowledge summarize` and `coworker knowledge analyze` are separate; what they read, send and store is in [memory-platform](../../memory-platform/design/memory-platform-design-session-knowledge.md). No hook and no background job runs them. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
 
 The summary has an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (ARD-CP); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.
 
@@ -78,7 +78,7 @@ One property of the owner's sessions matters here. The owner's global instructio
 
 The outcome is stored with the session's existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other. A session with no outcome shows "No summary yet" and the Regenerate button (DSGN-H); it never shows an empty outcome as if the session did nothing.
 
-The model is `deepseek-flash`, which is the name DeepSeek gives its newest Flash model, V4.1 on 2026-12-14. The owner chose it (ARD-CP). The memory platform's own calls still use `deepseek-v4-flash`. Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.
+The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback ([memory-platform DSGN-H](../../memory-platform/design/memory-platform-design.md)). Before that it was `deepseek-flash`, the name DeepSeek gave its newest Flash model, V4.1 on 2026-12-14 (ARD-CP). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.
 
 ### DSGN-H — Regenerate
 
@@ -86,10 +86,10 @@ The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pr
 
 | Case | Result |
 |---|---|
-| DeepSeek answers and the answer can be read | The stored summary is replaced and the new one is returned |
+| The model answers and the answer can be read | The stored summary is replaced and the new one is returned |
 | The session id is unknown, or the session holds no prompt | 404; nothing is stored |
-| `DEEPSEEK_API_KEY` is not set for the server | 503 with a message that names the missing key; nothing is stored |
-| DeepSeek fails, times out, or returns an answer that cannot be read | 502; the stored summary is unchanged |
+| No model may be asked: there is no `claude` command and no allowed cloud model with its key, or Haiku does not answer and no cloud model is allowed | 503 with a message that says which; nothing is stored |
+| The model fails, times out, or returns an answer that cannot be read | 502; the stored summary is unchanged |
 | A regeneration of the same session is still running | 409; the running one continues |
 
 The old summary is not kept; the owner chose overwrite (ARD-H). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.
@@ -203,3 +203,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.7 | 2026-12-14 | DSGN-I: the command of an OpenCode session |
 | 0.8 | 2026-12-25 | The older session-list endpoint is removed (ARD-DL) |
 | 0.9 | 2026-12-25 | DSGN-L: the statement of an offer is asked for in Chinese (memory-platform ARD-T) |
+| 0.10 | 2026-12-25 | DSGN-G, DSGN-H: the summary asks Claude Haiku (memory-platform ARD-J); the older commands are described in memory-platform |

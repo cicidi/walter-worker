@@ -1,0 +1,80 @@
+---
+feature: install-and-uninstall
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Install and Uninstall — Implementation Plan, part 03 (the health check)
+
+This is a part of the [implementation plan](install-and-uninstall-impl-plan.md). It records the tasks that built the [PRD part on the health check](../prd/install-and-uninstall-prd-health-check.md). All of them are merged. Identifiers go on from [part 02](install-and-uninstall-impl-plan-02-settings.md), which ends at IMPL-W. That the check finds the plugin's hooks was part of IMPL-G, and the half-hourly schedule part of IMPL-M.
+
+## Global Constraints
+
+- A check reports only what it looked at, is skipped where it does not apply, and repairs nothing.
+- A result never holds the output of pytest or ruff (ARD-AF).
+- A pass adds no words to what the model reads (ARD-AE).
+
+## Acceptance Criteria
+
+The tasks are done, and the automated cases of the [test plan part](../test-plan/install-and-uninstall-test-plan-health-check.md) pass. None of the questions QUES-G to QUES-N in the [design](../design/install-and-uninstall-design.md#open-questions) blocks.
+
+## Execution order
+
+IMPL-X came first. The other three each change what it built.
+
+## IMPL-X The command, its results and the session-start report
+
+Status: done 2026-12-05 (walter-worker PR #52, commit `8dc4afa`)
+
+`src/coworker/cli_check.py` has the four quick checks, the test run and the two result files. The session-start hook reads the files and reports them (DSGN-N, DSGN-O, DSGN-P).
+
+Depends on: none.
+
+Blocks: IMPL-Y, IMPL-Z, IMPL-AA.
+
+Verify: TST-AJ to TST-AN, TST-AR and TST-AS pass.
+
+## IMPL-Y No false alarm about session data
+
+Status: done 2026-12-14 (walter-worker PR #117, commit `cadf3da`)
+
+The session-data check looks for a finished reply that is missing, and a machine that was off is not told that its check stopped (DSGN-O, DSGN-P).
+
+Depends on: IMPL-X.
+
+Blocks: none.
+
+Verify: TST-AM passes.
+
+## IMPL-Z A machine that slept
+
+Status: done 2026-12-25 (walter-worker PR #143, commit `b4df329`)
+
+Each result carries the machine's time awake, and the hook counts that time before it says that the check stopped (DSGN-G).
+
+Depends on: IMPL-X.
+
+Blocks: none.
+
+Verify: TST-AT passes.
+
+## IMPL-AA The scheduled test run
+
+Status: done 2026-12-25 (walter-worker PR #152, commit `1fa46f3`)
+
+The setting `check.tests_checkout` names the checkout, `coworker service install` schedules the run, and `uv` supplies the test tools when the installed Python has none (DSGN-G). PR #159 (commit `948b871`) then kept the `rm` stand-in of a Claude Code session out of the services' `PATH`.
+
+Depends on: IMPL-X, IMPL-M.
+
+Blocks: none.
+
+Verify: TST-AO and TST-AX pass.
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | First version: a record of shipped work, IMPL-X to IMPL-AA |

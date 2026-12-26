@@ -21,7 +21,7 @@ This plan builds what the owner agreed to on 2026-12-25, ARD-T of the [decision 
 - New code goes under `src/coworker/` with tests under `tests/python/`, and passes `ruff` and `pytest` before it is committed.
 - A change of behavior updates the design, this plan and the test plan in the same pull request.
 - A decision that was answered for the owner may be overturned (design QUES-J). A task builds it in a way that a different answer changes one place.
-- A skill whose text changes gets a new `version:` line in the same commit; the repository's commit check refuses it otherwise (`.githooks/pre-commit`).
+- A skill whose text changes gets a new `version:` line in the same commit; the commit hook that checks this, `.githooks/pre-commit`, runs only where someone turned it on (core-cli QUES-AC).
 
 ## Acceptance Criteria
 
