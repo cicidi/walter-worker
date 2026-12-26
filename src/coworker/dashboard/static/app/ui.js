@@ -322,29 +322,63 @@ export function spark(values, tone = "accent") {
 // nodes: [{ name, sub, dim }], edges: [{ from, to }]. A node with no edge is not drawn; the
 // caller names those in words. Returns null when no node has an edge.
 let flows = 0;
+
+// The edges that close a circle, found by walking from each node along its arrows. Without them
+// every node has a column to the right of all it needs; they are drawn running back.
+export function closing(edges) {
+  const next = new Map(), state = new Map(), back = new Set();
+  for (const e of edges) next.set(e.from, [...(next.get(e.from) || []), e]);
+  for (const start of next.keys()) {
+    if (state.has(start)) continue;
+    const path = [[start, 0]];
+    state.set(start, "open");
+    while (path.length) {
+      const top = path[path.length - 1], e = (next.get(top[0]) || [])[top[1]++];
+      if (!e) { state.set(top[0], "done"); path.pop(); }
+      else if (state.get(e.to) === "open") back.add(e);
+      else if (!state.has(e.to)) { state.set(e.to, "open"); path.push([e.to, 0]); }
+    }
+  }
+  return back;
+}
+
+// Roughly how many ordinary letters wide a text is: Chinese characters take two, capitals more than one.
+const wide = (c) => (c > "\u10ff" ? 1.9 : /[A-Zmw@%]/.test(c) ? 1.35 : 1);
+const units = (text) => [...text].reduce((sum, c) => sum + wide(c), 0);
+function cut(text, most) {
+  if (units(text) <= most) return text;
+  let kept = "", used = 1;
+  for (const c of text) { used += wide(c); if (used > most) break; kept += c; }
+  return kept + "…";
+}
 export function flow(nodes, edges, { label = "" } = {}) {
   const linked = new Set(edges.flatMap((e) => [e.from, e.to]));
   const shown = nodes.filter((n) => linked.has(n.name));
   if (!shown.length) return null;
-  // A node's column is one more than the furthest column of what it needs. Two things that
-  // need each other would push one another for ever, so a column never passes the number of nodes.
+  // A node's column is one more than the furthest column of what it needs.
+  const back = closing(edges), ahead = edges.filter((e) => !back.has(e));
   const col = new Map(shown.map((n) => [n.name, 0]));
   for (let round = 0; round < shown.length; round++) {
     let moved = false;
-    for (const e of edges) {
+    for (const e of ahead) {
       const next = col.get(e.from) + 1;
-      if (col.get(e.to) < next && next < shown.length) { col.set(e.to, next); moved = true; }
+      if (col.get(e.to) < next) { col.set(e.to, next); moved = true; }
     }
     if (!moved) break;
   }
-  const COL = 210, ROW = 52, BOX_H = 38, PAD = 12, CHARS = 24, MAX_W = 190; // a box is never wider, so columns keep a gap
+  const COL = 210, ROW = 52, BOX_H = 38, PAD = 20, CHARS = 24, MAX_W = 190; // a box is never wider, so columns keep a gap
   const rows = new Map(), at = new Map();
   for (const n of shown) {
     const c = col.get(n.name), r = rows.get(c) || 0;
     rows.set(c, r + 1);
-    const text = n.name.length > CHARS ? n.name.slice(0, CHARS - 1) + "…" : n.name;
-    const w = Math.min(MAX_W, Math.max(64, Math.round(18 + 7.1 * Math.max(text.length, (n.sub || "").length * 0.85))));
-    at.set(n.name, { x: PAD + c * COL, y: PAD + r * ROW, w, text });
+    const text = cut(n.name, CHARS), sub = cut(n.sub || "", CHARS / 0.85);
+    const w = Math.min(MAX_W, Math.max(64, Math.round(18 + 7.1 * Math.max(units(text), units(sub) * 0.85))));
+    at.set(n.name, { x: PAD + c * COL, y: PAD + r * ROW, w, text, sub, c });
+  }
+  // The boxes of a column are equally wide, so an arrow that leaves one does not cross its neighbour.
+  for (const c of rows.keys()) {
+    const boxes = [...at.values()].filter((b) => b.c === c), w = Math.max(...boxes.map((b) => b.w));
+    for (const b of boxes) b.w = w;
   }
   const W = PAD * 2 + Math.max(...col.values()) * COL + Math.max(...[...at.values()].map((b) => b.w));
   const H = PAD * 2 + (Math.max(...rows.values()) - 1) * ROW + BOX_H;
@@ -359,10 +393,13 @@ export function flow(nodes, edges, { label = "" } = {}) {
         const sx = a.x + a.w, sy = a.y + BOX_H / 2, tx = b.x, ty = b.y + BOX_H / 2, bend = Math.max(36, Math.abs(tx - sx) / 2);
         // An arrow that passes a column would run behind the boxes there, so it runs between two rows instead.
         const lane = ty >= sy ? a.y + BOX_H + (ROW - BOX_H) / 2 : a.y - (ROW - BOX_H) / 2, turn = COL - MAX_W;
-        const d = col.get(e.to) - col.get(e.from) > 1
+        const under = a.y + BOX_H + 3; // an arrow that closes a circle runs back below its own row
+        const d = back.has(e)
+          ? `M${sx},${sy} C${sx + turn},${sy} ${sx + turn},${under} ${sx},${under} L${tx},${under} C${tx - turn},${under} ${tx - turn},${ty} ${tx},${ty}`
+          : b.c - a.c > 1
           ? `M${sx},${sy} C${sx + turn / 2},${sy} ${sx + turn / 2},${lane} ${sx + turn},${lane} L${tx - turn},${lane} C${tx - turn / 2},${lane} ${tx - turn / 2},${ty} ${tx},${ty}`
           : `M${sx},${sy} C${sx + bend},${sy} ${tx - bend},${ty} ${tx},${ty}`;
-        return svg("path", { class: "flow-edge", d, "marker-end": `url(#${tip})` },
+        return svg("path", { class: "flow-edge" + (back.has(e) ? " is-back" : ""), d, "marker-end": `url(#${tip})` },
           svg("title", null, `${e.from} comes before ${e.to}`));
       }),
       shown.map((n) => {
@@ -371,7 +408,7 @@ export function flow(nodes, edges, { label = "" } = {}) {
           svg("title", null, n.name + (n.sub ? ": " + n.sub : "")),
           svg("rect", { x: b.x, y: b.y, width: b.w, height: BOX_H, rx: 8 }),
           svg("text", { x: b.x + 9, y: b.y + (n.sub ? 16 : 23) }, b.text),
-          n.sub ? svg("text", { x: b.x + 9, y: b.y + 30, class: "flow-sub" }, n.sub) : null);
+          n.sub ? svg("text", { x: b.x + 9, y: b.y + 30, class: "flow-sub" }, b.sub) : null);
       })));
 }
 

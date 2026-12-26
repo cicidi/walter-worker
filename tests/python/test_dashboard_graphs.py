@@ -42,11 +42,11 @@ def test_an_edge_goes_from_the_upstream_project_to_the_one_that_needs_it(catalog
     assert by_name["mail"] == {"name": "mail", "listed": False, "team": ""}, "named by an entry, not in the catalog"
 
 
-def test_a_catalog_that_cannot_be_read_draws_nothing(monkeypatch):
+def test_a_catalog_that_cannot_be_read_says_so(monkeypatch):
     def broken():
         raise ValueError("not YAML")
     monkeypatch.setattr(graphs, "load_project_catalog", broken)
-    assert graphs.project_graph() == {"nodes": [], "edges": []}
+    assert graphs.project_graph() == {"problem": "the project catalog cannot be read", "nodes": [], "edges": []}
 
 
 def test_the_skill_order_file_gives_what_must_run_before_what():
@@ -64,12 +64,42 @@ def test_the_rules_may_be_json_and_need_no_rules_key():
 
 
 def test_no_file_named_and_a_file_that_cannot_be_used():
-    assert graphs.skill_order() == {"file": "", "problem": "", "nodes": [], "edges": []}
+    empty = {"nodes": [], "edges": [], "ignored": [], "waits_for_itself": []}
+    assert graphs.skill_order() == {"file": "", "problem": "", **empty}
     file = rules(None)
-    assert graphs.skill_order() == {"file": file, "problem": "the file cannot be read", "nodes": [], "edges": []}
+    assert graphs.skill_order() == {"file": file, "problem": "the file cannot be read", **empty}
     rules("a: [1\n")
     said = graphs.skill_order()
     assert said["problem"].startswith("the file cannot be parsed") and said["edges"] == []
+
+
+@pytest.mark.parametrize("text", ["a: !!int ''\n", "a: !!timestamp x\n", "[" * 3000, "- a\n", "just text\n"])
+def test_a_file_the_parser_chokes_on_is_a_problem_and_not_an_error(text):
+    rules(text)
+    said = graphs.skill_order()
+    assert said["problem"] and said["edges"] == []
+
+
+def test_a_name_that_cannot_be_sent_as_text_does_not_break_the_route():
+    from coworker.dashboard import app as dashboard
+
+    rules('{"a": ["\\ud800"]}', name="order.json")
+    assert TestClient(dashboard.app).get("/api/v2/skills/order").status_code == 200
+
+
+def test_the_order_is_read_as_the_skill_gate_reads_it():
+    """Of two rules for one skill the first counts, a skill can wait for itself, and a rule that is no list is not used."""
+    import importlib.util
+
+    gate_file = Path(graphs.__file__).parents[1] / "analytics/hooks/skill_gate.py"
+    spec = importlib.util.spec_from_file_location("skill_gate_for_graphs", gate_file)
+    gate = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gate)
+    file = rules("implement: [a]\nteam:implement: [b]\np:review: [q:review]\ncommit: code-review\n")
+    said = graphs.skill_order()
+    assert (said["edges"], said["waits_for_itself"], said["ignored"]) == (
+        [{"from": "a", "to": "implement"}], ["review"], ["commit"])
+    assert (gate.required("implement", file), gate.required("review", file), gate.required("commit", file)) == (["a"], ["review"], [])
 
 
 def test_the_page_can_ask_for_both(catalog):

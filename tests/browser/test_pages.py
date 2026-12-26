@@ -1093,11 +1093,73 @@ def test_the_skill_order_file_is_drawn_first_skill_on_the_left(page, board):
     page.reload()
     expect(order.locator("g.flow-node")).to_have_count(3)
     assert order.locator("path.flow-edge").count() == 3
+    assert order.locator("path.flow-edge.is-back").count() == 1
+    assert order.locator("path.flow-edge.is-back").evaluate("(e) => getComputedStyle(e).stroke") != "none"
+    expect(order).to_contain_text("These wait for each other")
+
+    # A circle with more behind it: it starts at the left edge, and what needs it still stands to its right.
+    rules.write_text("a: [b]\nb: [a]\nc: [b]\nd: [c]\nn0: [m0]\nn1: [m1]\nn2: [m2]\nself: [self]\nword: a\n")
+    page.reload()
+    expect(order.locator("g.flow-node")).to_have_count(10)
+    x = {name: left for name, (left, _) in boxes(order).items()}
+    assert x["b"] == x["m0"] and x["b"] < x["c"] < x["d"] and x["b"] < x["a"]
+    expect(order).to_contain_text("These wait for themselves, so they run only when you type them: self.")
+    expect(order).to_contain_text("The rule of these is not a list of skills, so it is not used: word.")
 
     rules.write_text("rules: [broken\n")
     page.reload()
     expect(order).to_contain_text("The skill-order file is not used: the file cannot be parsed")
     assert order.locator("svg").count() == 0
+
+
+def test_an_arrow_to_the_next_column_does_not_cross_a_wider_box(page, board):
+    """The boxes of a column are equally wide; an arrow from a short one ran over the text of a long one."""
+    rules = board.home / "skill-order.yaml"
+    rules.write_text("zeta: [ab, a-rather-long-skill-name, cd]\nyy: [ab]\nxx: [cd]\nww: [ab]\n")
+    settings = Path(os.environ["COWORKER_CONFIG"])
+    settings.parent.mkdir(parents=True, exist_ok=True)
+    settings.write_text(json.dumps({"skills": {"rules_file": str(rules)}}))
+    go(page, board, "tools", "Tools and skills")
+    expect(section(page, "which-skill-comes-first").locator("path.flow-edge")).to_have_count(6)
+    crossed = page.evaluate("""() => {
+      const svg = document.querySelector("#sec-which-skill-comes-first svg.flow");
+      const box = svg.querySelector('g.flow-node[data-name="a-rather-long-skill-name"] rect').getBBox();
+      const inside = (p) => p.x > box.x + 1 && p.x < box.x + box.width - 1 && p.y > box.y + 1 && p.y < box.y + box.height - 1;
+      return [...svg.querySelectorAll("path.flow-edge")].filter((path) => {
+        const length = path.getTotalLength();
+        return Array.from({ length: 60 }, (_, i) => path.getPointAtLength((length * i) / 59)).some(inside);
+      }).length;
+    }""")
+    assert crossed == 0
+
+
+@pytest.mark.parametrize("route, page_name, title, part, rest", [
+    ("usage", "", "19 sessions, 6 prompts, 55 tool calls", "use-by-period", "latest-sessions"),
+    ("projects/graph", "projects", "Projects", "how-the-projects-depend-on-each-other", None),
+    ("skills/order", "tools", "Tools and skills", "which-skill-comes-first", "skills"),
+])
+def test_a_part_that_fails_does_not_take_its_page_down(page, board, route, page_name, title, part, rest):
+    page.route(f"**/api/v2/{route}*", lambda r: r.fulfill(status=500, body="broken"))
+    go(page, board, page_name, title)
+    expect(section(page, part)).to_contain_text("This part could not load")
+    assert page.locator("#main tbody tr").count() > 0
+    if rest:
+        expect(section(page, rest).locator("tbody tr").first).to_be_visible()
+    assert page.errors and all("500" in e for e in page.errors)
+    page.errors.clear()
+
+
+def test_a_catalog_that_cannot_be_read_is_not_called_empty(page, board, tmp_path):
+    from coworker import config
+
+    path = config.PROJECT_CATALOG_PATH
+    assert path.is_relative_to(tmp_path), "never the user's own catalog"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("projects:\n- name: alpha\n  local_path: /p/alpha\n  upstream: [beta]\n")
+    go(page, board, "projects", "Projects")
+    graph = section(page, "how-the-projects-depend-on-each-other")
+    expect(graph).to_contain_text("the project catalog cannot be read")
+    expect(graph).not_to_contain_text("No project in the catalog")
 
 
 def test_the_projects_are_drawn_upstream_on_the_left(page, board):
@@ -1153,7 +1215,7 @@ def test_an_arrow_that_passes_a_column_runs_between_the_rows(page, board):
 def test_today_the_week_and_the_month_stand_side_by_side(page, board):
     """PRD 2026-12-23 P2-4: usage counts for today, 7 days, 30 days and all time."""
     go(page, board, title="19 sessions, 6 prompts, 55 tool calls")
-    usage = section(page, "today-this-week-this-month")
+    usage = section(page, "use-by-period")
     assert [cells(line) for line in usage.locator("tbody tr").all()] == [
         ["Today", "0", "0", "0", "0", "0"],
         ["7 days", "2", "3", "37", "3", "6"],   # alpha-1 and alpha-2
