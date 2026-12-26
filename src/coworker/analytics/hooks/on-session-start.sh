@@ -247,8 +247,10 @@ for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
             path, head.get("feature") or "not named", head.get("phase") or "not recorded",
             head.get("last_action") or "not recorded"))
 
-pattern = "docs/features/*/raw/state/spec-ticket/issues/IMPL-*.md"
-tickets = sorted(glob.glob(os.path.join(project, pattern)))
+# The local tracker folder of this feature (coworker/tracker.py): a ticket per
+# impl-plan task, and single tickets. _feature.md there is their parent, not work.
+issues = os.path.join(os.path.expanduser("~/.coworker/tracker"), name or "", "issues")
+tickets = [t for kind in ("IMPL", "TICKET") for t in sorted(glob.glob(os.path.join(issues, kind + "-*.md")))] if name else []
 if tickets:
     still_open = []
     for path in tickets:
