@@ -432,8 +432,9 @@ def test_a_session_that_asks_while_its_program_runs_stands_as_waiting(page, boar
     for sid in ("alpha-1", "alpha-2"):
         board.live.alive[sid]["background"] = True
     go(page, board, "live", "Live")
-    for name, state in (("asks", "waiting"), ("copies", "working")):
-        item = page.locator(".live-item").filter(has_text=name)
+    # By id: a card also holds the word "tasks", which the name "asks" is part of.
+    for sid, state in (("alpha-1", "waiting"), ("alpha-2", "working")):
+        item = page.locator(".live-item").filter(has=page.locator(f'[data-live="state"][data-sid="{sid}"]'))
         expect(item.locator('[data-live="state"]')).to_contain_text(state)
         expect(item.locator('[data-live="doing"]')).to_have_text("a program still runs in the background")
 
