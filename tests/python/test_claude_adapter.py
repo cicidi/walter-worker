@@ -56,17 +56,27 @@ def test_replace_or_append_full_block_replaces():
     assert result.startswith("before")
 
 
-def test_replace_or_append_truncated_block_appends_after_start():
-    start = "<!-- START -->"
-    end = "<!-- END -->"
-    content = "before\n<!-- START -->\nsome content but no end"
-    new_block = "<!-- START -->\nnew block\n<!-- END -->"
-    result = claude._replace_or_append_block(content, start, end, new_block)
-    assert "new block" in result
-    # Should contain the part before START, plus the new block
-    assert result.startswith("before\n")
-    # Should not contain "some content but no end" — it's replaced
-    assert "some content but no end" not in result.strip()
+def test_a_block_without_its_end_marker_is_refused():
+    """Everything after the marker was replaced, with whatever the user had written there."""
+    start, end = "<!-- START -->", "<!-- END -->"
+    for content in ("before\n<!-- START -->\nmine", "<!-- END -->\n<!-- START -->\nmine",
+                    "<!-- START -->\nmine\n<!-- START -->\nold\n<!-- END -->"):
+        with pytest.raises(claude.OpenBlock, match="<!-- END -->"):
+            claude._replace_or_append_block(content, start, end, "<!-- START -->\nnew\n<!-- END -->")
+
+
+def test_project_sync_leaves_a_file_without_the_end_marker_and_names_it(tmp_path, monkeypatch):
+    from click.testing import CliRunner
+
+    from coworker.cli import main
+
+    target = tmp_path / "CLAUDE.local.md"
+    target.write_text(before := f"# mine\n{claude.STATIC_START}\nold\n\nMy own note.\n")
+    monkeypatch.chdir(tmp_path)
+    result = CliRunner().invoke(main, ["project", "sync"])
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    assert claude.STATIC_END in result.output and "CLAUDE.local.md" in result.output
+    assert target.read_text() == before
 
 
 def test_replace_or_append_no_block_appends():

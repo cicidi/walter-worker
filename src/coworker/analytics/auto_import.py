@@ -4,7 +4,7 @@ import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
-from . import roster, status_line
+from . import copies, relations, roster, status_line
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
@@ -205,11 +205,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     results: dict[str, tuple[int, str | None, int | None]] = {}
     called_at: dict[str, str] = {}
     lookups: set[str] = set()
-
-    # The Stop hook re-imports the same session after every reply; skill calls
-    # counted by an earlier import must not be counted again.
-    seen_calls = {r[0] for r in conn.execute(
-        "SELECT call_id FROM tool_calls WHERE session_id = ?", (sid,))}
+    forked_from: set[str] = set()
 
     def take_results(content: list, ts: str) -> None:
         for b in content:
@@ -241,7 +237,9 @@ def import_claude_jsonl(jsonl_file: Path, conn):
 
             if tname == "Skill":
                 active_skill = _skill_name(block) or None
-                if active_skill and call_id not in seen_calls:
+                # Counted already by an earlier import, or in the session this one goes on from.
+                if active_skill and not conn.execute("SELECT 1 FROM tool_calls WHERE call_id = ? AND (session_id = ? OR ts = ?)",
+                                                     (call_id, sid, ts)).fetchone():
                     conn.execute("INSERT OR IGNORE INTO skills (name) VALUES (?)", (active_skill,))
                     conn.execute(
                         "UPDATE skills SET total_calls = total_calls + 1, "
@@ -281,6 +279,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             message_rows.append((sid, seq, "user", text, ts))
         if etype in ("custom-title", "ai-title"):
             names[etype] = str(obj.get("customTitle") or obj.get("aiTitle") or "").strip()
+        if etype == "derived-from":
+            forked_from |= copies.named(obj) - {sid}
         if etype not in ("user", "assistant"):
             continue
         if obj.get("teamName"):
@@ -324,8 +324,11 @@ def import_claude_jsonl(jsonl_file: Path, conn):
 
     # Numbered by the line the conversation had reached, so that a turn holds what its sub-agents did.
     imported_at = conn.execute("SELECT updated_at FROM session_stats WHERE session_id = ?", (sid,)).fetchone()
+    agents = _sub_agents(jsonl_file)
     known = {r[0] for r in conn.execute("SELECT DISTINCT agent_id FROM replies WHERE session_id = ?", (sid,))}
-    for file in _sub_agents(jsonl_file):
+    if {file.stem for file in agents} - known:  # a fork has the agents of the session it goes on from, and none of their replies
+        known = {r[0] for r in conn.execute("SELECT DISTINCT agent_id FROM replies")}
+    for file in agents:
         agent = file.stem
         if agent in known and imported_at and not _changed(file, imported_at[0]):
             continue  # one session had 900 MB of them, and the Stop hook imports after every reply
@@ -346,17 +349,27 @@ def import_claude_jsonl(jsonl_file: Path, conn):
 
     model = model or request_model
     created_u, closed_u = utc_iso(created), utc_iso(last_ts)
+    stored = conn.execute("SELECT 1 FROM sessions WHERE id = ?", (sid,)).fetchone()
+    copied, origins, later = copies.settle(conn, sid, created_u, forked_from, {
+        "tool_calls": {(row[1], row[-1]) for row in tool_call_rows}, "replies": {(reply, at[1]) for reply, at in reply_at.items()},
+        "messages": {(ts, kind, text) for _, _, kind, text, ts in message_rows if ts}})
+    copied_calls = {call_id for call_id, _ in copied["tool_calls"]}
+    message_rows = [row for row in message_rows if (row[4], row[2], row[3]) not in copied["messages"]]
+    tool_call_rows = [row for row in tool_call_rows if row[1] not in copied_calls]
+    if forked_from and origins and not stored and not message_rows and not tool_call_rows:
+        return  # a fork that was opened and left
     # An upsert, not INSERT OR REPLACE: REPLACE deletes the old row first, and
     # the foreign keys from messages and tool_calls refuse that.
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name, team, agent_name)
-           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name, team, agent_name, forked_from)
+           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='claude-code', project=excluded.project,
                cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
                closed_at=excluded.closed_at, name=excluded.name,
-               team=excluded.team, agent_name=excluded.agent_name""",
+               team=excluded.team, agent_name=excluded.agent_name, forked_from=excluded.forked_from""",
         (sid, project, cwd, model, created_u, closed_u,
-         names.get("custom-title") or names.get("ai-title") or None, team, agent_name if team else None),
+         names.get("custom-title") or names.get("ai-title") or None, team, agent_name if team else None,
+         json.dumps(sorted(forked_from)) if forked_from else None),
     )
     roster.link(conn, sid, team)
     conn.executemany(
@@ -376,20 +389,36 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     conn.executemany(
         """INSERT OR IGNORE INTO file_ops (session_id, call_id, op, path, file_type, project, skill_name, seq, ts)
            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-        file_ops_rows)
+        [row for row in file_ops_rows if row[1] not in copied_calls])
 
     _write_replies(conn, sid, [
         (reply, agent_of.get(reply), None, *reply_at[reply], *(u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")),
          (u.get("output_tokens_details") or {}).get("thinking_tokens"))
-        for reply, u in usage_by_msg.items()])
-    # From the rows, not from this pass: it leaves out the sub-agents that did not change.
+        for reply, u in usage_by_msg.items() if (reply, reply_at[reply][1]) not in copied["replies"]])
+    if origins:
+        copies.begin_with_own(conn, sid)
+    stats_from_rows(conn, sid, origins)
+    for other in later:
+        copies.begin_with_own(conn, other)
+        stats_from_rows(conn, other, {sid}, imported=False)
+    relations.update(conn, sid)
+    conn.commit()
+
+
+def stats_from_rows(conn, sid, origins=(), imported=True) -> None:
+    """The figures of a Claude Code session, from its rows and not from one pass over its transcript: a pass leaves out
+    the sub-agents that did not change. `origins`: the sessions it holds copies of. When it was not `imported`
+    just now, the time of its last import stays, or what it wrote since would never be read."""
+    mark = conn.execute("SELECT updated_at FROM session_stats WHERE session_id = ?", (sid,)).fetchone()
+    created, closed = conn.execute("SELECT created_at, closed_at FROM sessions WHERE id = ?", (sid,)).fetchone()
     counts = conn.execute("""SELECT COALESCE(SUM(tool IN ('Read', 'Glob')), 0), COALESCE(SUM(tool IN ('Write', 'Edit')), 0),
         COALESCE(SUM(tool = 'Bash'), 0) FROM tool_calls WHERE session_id = ?""", (sid,)).fetchone()
     tokens = conn.execute("""SELECT COALESCE(SUM(tokens_input), 0), COALESCE(SUM(tokens_output), 0), COALESCE(SUM(tokens_reasoning), 0),
         COALESCE(SUM(tokens_cache_read), 0), COALESCE(SUM(tokens_cache_write), 0) FROM replies WHERE session_id = ?""", (sid,)).fetchone()
-    _write_stats(conn, sid, *counts, minutes_between(created_u, closed_u), tokens=tuple(tokens),
-                 cost=(status_line.read(sid) or {}).get("cost") or 0)  # a transcript carries no price
-    conn.commit()
+    _write_stats(conn, sid, *counts, minutes_between(created, closed), tokens=tuple(tokens),
+                 cost=status_line.own_cost(sid, origins))  # a transcript carries no price
+    if mark and not imported:
+        conn.execute("UPDATE session_stats SET updated_at = ? WHERE session_id = ?", (mark[0], sid))
 
 
 def _write_replies(conn, sid, rows) -> None:

@@ -36,11 +36,11 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <ul>
 <li>Only rules that are switched on reach a project folder.</li>
-<li>A write to a <code>CLAUDE.local.md</code> changes only the rules block, and a write to the rules file only one flag (<a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a>). The code does not meet this everywhere: <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a> in the <a href="../design/feature-system-design.html#open-questions">design</a>.</li>
+<li>A write to a <code>CLAUDE.local.md</code> changes only the rules block, and a write to the rules file only one flag (<a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a>). <a class="id-ref" href="feature-system-impl-plan.html#IMPL-S">IMPL-S</a> of the <a href="feature-system-impl-plan.html">entry file</a> closed the gaps.</li>
 <li>No test reads the developer&#x27;s rules file or writes into a real project folder (<a class="id-ref" href="../design/feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>).</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>Both tasks are done. The part as a whole is accepted when the two blocking questions, <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a>, are closed and the other questions about the standing rules are fixed or accepted by the owner.</p>
+<p>Both tasks are done. <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a> are closed by <a class="id-ref" href="feature-system-impl-plan.html#IMPL-S">IMPL-S</a>. The part as a whole is accepted when the other questions about the standing rules are fixed or accepted by the owner.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-O">IMPL-O</a> came first, because the folder sweep of <a class="id-ref" href="#IMPL-P">IMPL-P</a> uses its rules file, block and switch.</p>
 <a id="impl-o-the-rules-file-the-block-and-the-rules-page"></a><h3 id="IMPL-O"><a id="impl-o"></a><a class="id-ref" href="#IMPL-O">IMPL-O</a> The rules file, the block and the Rules page</h3>
@@ -65,6 +65,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Record of the shipped work of PRs #35 and #42, starting from the draft in PR #141</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="feature-system-impl-plan.html#IMPL-S">IMPL-S</a> closed <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a></td>
 </tr>
 </tbody></table></div>
       </div>

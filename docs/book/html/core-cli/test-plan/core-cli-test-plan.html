@@ -140,7 +140,7 @@
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a></td>
 <td><code>project sync</code> leaves the user&#x27;s text after a START marker that has no END marker</td>
-<td>No test yet; fails today (<a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>)</td>
+<td><code>test_claude_adapter.py</code> <code>test_project_sync_leaves_a_file_without_the_end_marker_and_names_it</code>, <code>test_a_block_without_its_end_marker_is_refused</code></td>
 </tr>
 <tr>
 <td><strong id="TST-R"><a id="tst-r"></a><a class="id-ref" href="#TST-R">TST-R</a></strong></td>
@@ -203,15 +203,15 @@
 <td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a></td>
 <td>Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../tests/python/test_catalog.py"><code>tests/python/test_catalog.py</code></a>, all tests</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a></td>
-<td><code>../x</code>, <code>a/b</code> and <code>foo: bar</code> are refused as names of a new, a proposed and an approved skill</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><code>../x</code>, <code>a/b</code> and <code>foo: bar</code> are refused as names of a new, a proposed and an approved skill; no ID leads out of the queue; <code>init</code> and <code>sync</code> install nothing outside the skills folder</td>
+<td><a href="../../../../../tests/python/test_skill_names.py"><code>tests/python/test_skill_names.py</code></a>, all tests; <code>test_outcome.py</code> <code>test_an_offer_named_in_another_script_can_be_kept</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
@@ -220,14 +220,49 @@
 <td><code>tests/python</code>, new</td>
 <td>not run</td>
 </tr>
+<tr>
+<td><strong id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a></td>
+<td>A restore puts back only the servers</td>
+<td><code>test_backup.py</code> <code>test_restore_puts_back_only_the_mcp_servers_of_claude_state</code>, <code>test_restore_leaves_claude_state_alone_when_it_does_not_parse</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AI">PRD-AI</a></td>
+<td>One step, a backup first, permissions and link kept</td>
+<td><code>test_claude_adapter.py</code> <code>test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink</code>; <code>test_opencode_adapter.py</code>; <code>test_gemini_adapter.py</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AJ">PRD-AJ</a></td>
+<td>Links, and the version installed</td>
+<td><code>test_claude_adapter.py</code> <code>test_sync_leaves_a_linked_skill_alone</code>, <code>test_sync_installs_the_repo_version_of_its_own_skill</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a></td>
+<td>A folder made by hand is refused</td>
+<td><code>test_backup.py</code> <code>test_restore_refuses_a_folder_snapshot_did_not_make</code>; <code>test_cli.py</code> <code>test_a_hand_made_folder_is_refused</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a></td>
+<td>Other keys stay; a file that is no JSON object stays as it is</td>
+<td><code>test_claude_adapter.py</code> <code>test_sync_mcp_keeps_the_other_keys_of_the_file</code>, <code>test_sync_mcp_leaves_an_unreadable_file_untouched</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
-<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), approving a rejected item (<a class="id-ref" href="../design/core-cli-design.html#QUES-Q">QUES-Q</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass), a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>), global skills under <code>sync --project</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-U">QUES-U</a>), <code>restore</code> of a directory outside the backups folder (<a class="id-ref" href="../design/core-cli-design.html#QUES-V">QUES-V</a>), and a skill name containing <code>..</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-W">QUES-W</a>). One test pins today&#x27;s behavior that an open question disputes: <code>test_claude_adapter.py</code> <code>test_replace_or_append_truncated_block_appends_after_start</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
+<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), approving a rejected item (<a class="id-ref" href="../design/core-cli-design.html#QUES-Q">QUES-Q</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass), a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>), and global skills under <code>sync --project</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-U">QUES-U</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_backup.py</code> first, because every command builds on them. Then the adapter suites, then <code>test_init_command.py</code>, <code>test_upgrade_command.py</code>, <code>test_state_update.py</code>, <code>test_pending.py</code>, and finally <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-G">TST-G</a> have no test, so <a class="id-ref" href="../prd/core-cli-prd.html#PRD-A">PRD-A</a> and <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a> are not yet verified by automation. <a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, and <a class="id-ref" href="#TST-R">TST-R</a> have no test and would fail today. <a class="id-ref" href="#TST-P">TST-P</a> to <a class="id-ref" href="#TST-R">TST-R</a> are tied to blocking open questions, and <a class="id-ref" href="#TST-N">TST-N</a> to the non-blocking <a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>.</p>
+<p>Every case with a test must pass; the threshold is 100%. <a class="id-ref" href="#TST-A">TST-A</a> and <a class="id-ref" href="#TST-G">TST-G</a> have no test, so <a class="id-ref" href="../prd/core-cli-prd.html#PRD-A">PRD-A</a> and <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a> are not yet verified by automation. <a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a>, and <a class="id-ref" href="#TST-R">TST-R</a> have no test and would fail today. <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> are tied to blocking open questions, and <a class="id-ref" href="#TST-N">TST-N</a> to the non-blocking <a class="id-ref" href="../design/core-cli-design.html#QUES-L">QUES-L</a>.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -317,6 +352,22 @@
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a></td>
 <td><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-AS">TST-AS</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AI">PRD-AI</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AJ">PRD-AJ</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a></td>
+<td><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -403,6 +454,21 @@
 <td>0.16</td>
 <td>2026-12-26</td>
 <td>New cases for the faults of the review of 2026-12-25</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-Q">TST-Q</a> has a test and passes</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AP">TST-AP</a> and <a class="id-ref" href="#TST-AQ">TST-AQ</a> have tests and pass</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a> to <a class="id-ref" href="#TST-AW">TST-AW</a> added (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a> to <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

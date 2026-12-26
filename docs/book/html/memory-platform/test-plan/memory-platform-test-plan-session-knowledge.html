@@ -74,8 +74,8 @@
 <td><strong id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a></td>
 <td>Given a session with good notes, an answer that is not JSON leaves them as they are</td>
-<td>by hand; <code>test_summarize_session_survives_a_non_json_reply</code> checks only that nothing is raised</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/memory-platform-design.html#QUES-W">QUES-W</a></td>
+<td><code>test_an_answer_without_notes_leaves_the_stored_ones_and_is_a_failure</code>, <code>test_a_batch_reports_the_bad_answer_and_goes_on</code>, <code>test_an_answer_with_cards_alone_is_kept</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></strong></td>
@@ -102,8 +102,8 @@
 <td><strong id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-Q">PRD-Q</a></td>
 <td>The prompt of a session with eight messages of 5,000 characters still holds the instruction</td>
-<td>by hand: build the prompt and look for <code>## Task</code></td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a></td>
+<td><code>test_a_long_session_is_sent_with_its_whole_instruction</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></strong></td>
@@ -131,7 +131,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <a href="../../../../../tests/python/test_knowledge.py"><code>tests/python/test_knowledge.py</code></a> first, because the commands build on that module, then <code>TestKnowledgeCommands</code> and the cases by hand. None needs a network or a key.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every automated case must pass. <a class="id-ref" href="#TST-AC">TST-AC</a>, <a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AG">TST-AG</a> and <a class="id-ref" href="#TST-AI">TST-AI</a> stay open until the owner answers their questions; <a class="id-ref" href="#TST-AI">TST-AI</a> is blocking.</p>
+<p>Every automated case must pass. <a class="id-ref" href="#TST-AC">TST-AC</a> and <a class="id-ref" href="#TST-AG">TST-AG</a> stay open until the owner answers their questions.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -176,6 +176,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created from the backfilled session-knowledge test plan (<a class="id-ref" href="memory-platform-test-plan.html#TST-A">TST-A</a> to TST-R there); four gaps that were read from the code are now tried by hand</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AE">TST-AE</a> and <a class="id-ref" href="#TST-AI">TST-AI</a> pass, each with an automated test (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>A check gives the same result on a clean machine as on the author&#x27;s. A test that needs a key, an optional package or another repository skips without it. No test changes the developer&#x27;s real home folder.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The six jobs report success on a pull request, and <a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a> of the <a href="../design/walter-worker-design.html#open-questions">design</a>, about <code>seed_dashboard.py</code>, is fixed or accepted by the owner. It is still open.</p>
+<p>The six jobs report success on a pull request, and <code>seed_dashboard.py</code> cannot empty the database in use (<a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a> of the <a href="../design/walter-worker-design.html#open-questions">design</a>, built by <a class="id-ref" href="#IMPL-H">IMPL-H</a>).</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-C">IMPL-C</a> came first and gave the other checks a place to run. <a class="id-ref" href="#IMPL-A">IMPL-A</a> made its test job able to pass. The rest came in any order.</p>
 <a id="impl-a--a-suite-that-passes-on-a-clean-machine"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — A suite that passes on a clean machine</h3>
@@ -70,9 +70,9 @@
 <a id="impl-h--tests-and-a-script-that-cannot-do-harm"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Tests and a script that cannot do harm</h3>
 <p><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> refuses the default database. A plain test run holds no key and sends nothing.</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
-<p>Files: <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>pyproject.toml</code></p>
+<p>Files: <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>pyproject.toml</code>; the markers in <a href="../../../../../tests/python/test_engine.py"><code>tests/python/test_engine.py</code></a> and <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a>; <a href="../../../../../tests/python/test_no_harm.py"><code>tests/python/test_no_harm.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-X">TST-X</a> passes.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #188)</p>
 <a id="impl-i--the-tools-of-the-repository"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — The tools of the repository</h3>
 <p><a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-E">QUES-E</a> to <a class="id-ref" href="../design/walter-worker-design.html#QUES-H">QUES-H</a>: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> asks only for the check that exists.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>. Blocks: nothing.</p>
@@ -99,6 +99,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-H">IMPL-H</a> done; the acceptance criteria no longer wait for <a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -44,9 +44,9 @@ Activation (DSGN-D) applies the rules block in the same write as the feature's b
 |---|---|---|
 | Holds a complete rules block | The block is replaced in place | The block and the blank lines after it are removed |
 | Holds no rules marker | The block is added at the end of the file | Nothing changes |
-| Holds the START marker without the END marker | Everything from the START marker to the end of the file is replaced by the new block (QUES-N) | Nothing changes, so the lone marker stays |
+| Holds the START marker without the END marker | The rules part of the file stays as it is, and the command names the file and the missing marker | The same |
 
-With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. A backslash in a rule's text is not safe when a block is replaced (QUES-S).
+With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. The text of a rule is inserted as it stands, a backslash too.
 
 Deactivating a feature leaves the rules block in the file (QUES-Q). `coworker purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
 
@@ -58,13 +58,15 @@ This implements PRD-X and PRD-Y. The addresses, the header that every write requ
 
 `GET /api/v2/rules` answers with the file's path, the number of rules, the number enabled, and every rule with its six fields in the order of the file.
 
-`POST /api/v2/rules/<id>?enabled=true` (or `false`) sets the flag, saves the rules file, writes the folders (DSGN-O), and answers with the rule and `synced`, the list of files it wrote. The answer is 404 for an unknown id and 422 without a value for `enabled`; both change nothing.
+`POST /api/v2/rules/<id>?enabled=true` (or `false`) sets the flag, saves the rules file, writes the folders (DSGN-O), and answers with the rule, with `synced`, the list of files it wrote, and with `skipped`, the files it left alone. The answer is 404 for an unknown id, 409 when the text cannot be changed safely, and 422 without a value for `enabled`; all three change nothing.
 
-Saving writes the whole file anew: a fixed comment of five lines, then every rule with all six fields. The user's comments and other keys are lost, and no backup is taken (QUES-M). The save goes through a temporary file and a rename, so a reader never sees half a file. Switching a rule to the value it already has also saves the file and writes the folders.
+Saving changes the value of `enabled` in the text of the file and nothing else (`_switched` in `src/coworker/rules.py`). The parser that reads the file also says where each value stands, so no second YAML library is needed. A rule without the key gets it as a new line, or, when the rule is written on one line, as a new item in that line. The changed text is read again before it is saved: when anything but the one flag differs, for example because two rules share the value through a YAML alias, nothing is saved and the answer is 409 with the request to change the file by hand.
+
+The file is first copied to `~/.coworker/backups/` under the label `rules`. The save goes through a temporary file and a rename, so a reader never sees half a file; line ends, access rights and a link stay. Switching a rule to the value it already has saves nothing and still writes the folders.
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
-**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A folder whose block has a start marker and no end marker is skipped, and the command names it. The text of a rule is inserted as it stands.
+**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A `CLAUDE.local.md` with a start marker that has no end marker of its own is skipped, because nobody can say where the user's text begins: the answer to a switch lists it under `skipped`, the page shows it beside the switch, and an activation prints it. The activation still writes the feature's block, so the folder has its active feature. A lone start marker above a complete block counts too. `coworker project sync` follows the same rule for its own block (core CLI DSGN-E). The text of a rule is inserted as it stands.
 
 ### DSGN-O The folders that take the rules
 
@@ -102,11 +104,11 @@ A session that is already open keeps the rules it started with. A switch writes 
 
 ## Open Questions
 
-The feature has one table of open questions, in the [entry file](feature-system-design.md#open-questions). QUES-M to QUES-S there are about the standing rules; QUES-M and QUES-N are blocking.
+The feature has one table of open questions, in the [entry file](feature-system-design.md#open-questions). QUES-M to QUES-S there are about the standing rules; QUES-M, QUES-N and QUES-S are built.
 
 ## Reversibility
 
-Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. What a switch drops from the rules file (QUES-M) or deletes after a broken marker (QUES-N) cannot be brought back by the tool.
+Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. `coworker restore rules` brings back the rules file as it was before the last switch.
 
 ## Change Log
 
@@ -114,3 +116,4 @@ Switching a rule back writes the same folders again. Switching every rule off ta
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |
 | 0.2 | 2026-12-26 | DSGN-N: nothing is lost when the rules are written (PRD-AX) |
+| 0.3 | 2026-12-26 | DSGN-M, DSGN-N: how a switch changes one line, when it refuses, and what is said of a missing end marker (IMPL-S) |
