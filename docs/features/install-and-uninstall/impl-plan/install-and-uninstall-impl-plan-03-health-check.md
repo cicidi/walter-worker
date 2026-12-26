@@ -65,7 +65,7 @@ Verify: TST-AT passes.
 
 Status: done 2026-12-25 (walter-worker PR #152, commit `1fa46f3`)
 
-The setting `check.tests_checkout` names the checkout, `coworker service install` schedules the run, and `uv` supplies the test tools when the installed Python has none (DSGN-G). PR #159 (commit `948b871`) then kept the `rm` stand-in of a Claude Code session out of the services' `PATH`.
+The setting `check.tests_checkout` names the checkout, `ww service install` schedules the run, and `uv` supplies the test tools when the installed Python has none (DSGN-G). PR #159 (commit `948b871`) then kept the `rm` stand-in of a Claude Code session out of the services' `PATH`.
 
 Depends on: IMPL-X, IMPL-M.
 

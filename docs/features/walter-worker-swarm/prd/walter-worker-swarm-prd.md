@@ -138,7 +138,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 - **Preferences.** Use what Claude Code offers before building anything (ARD-A). Keep the layer thin: skills, commands, hooks and settings before new programs. What can be done by hand stays manual for now.
 - **Time.** Not apply: no deadline was set.
 - **Resources.** Running several sessions costs several times the tokens of one. Three to five teammates is the size the official page advises.
-- **Tools.** Claude Code 2.1.349 or later, tmux 3.4 (the terminal window uses tmux's pop-ups), the `coworker` command-line tool with its analytics database and hooks, and the private tracker on GitHub.
+- **Tools.** Claude Code 2.1.349 or later, tmux 3.4 (the terminal window uses tmux's pop-ups), the `ww` command-line tool with its analytics database and hooks, and the private tracker on GitHub.
 
 ## Change Log
 
@@ -153,3 +153,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.7 | 2026-12-26 | One lead per feature, and no tech lead of a project any more (ARD-AF): PRD-A, PRD-B, PRD-C, PRD-E, PRD-F, PRD-G, PRD-H, PRD-O, PRD-S |
 | 0.8 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.9 | 2026-12-26 | PRD-I: the panes of the teammates stand in a tmux session of their own (ARD-AG) |
+| 0.10 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |

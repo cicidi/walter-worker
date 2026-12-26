@@ -1,7 +1,7 @@
 """MCP server for Memory Graph — exposes graph query as a native tool.
 
 Claude Code can call query_memory_graph directly instead of running
-coworker memory query as a bash command.
+ww memory query as a bash command.
 
 Usage (add to ~/.coworker/coworker.yaml):
   mcp:

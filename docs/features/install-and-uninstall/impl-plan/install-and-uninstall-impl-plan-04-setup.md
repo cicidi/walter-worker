@@ -19,13 +19,13 @@ This is a part of the [implementation plan](install-and-uninstall-impl-plan.md).
 ## Acceptance Criteria
 
 - TST-AY to TST-BF of the [test plan part](../test-plan/install-and-uninstall-test-plan-setup.md) pass.
-- On the owner's machine `coworker setup` run twice changes something the first time and nothing the second time.
+- On the owner's machine `ww setup` run twice changes something the first time and nothing the second time.
 
 ## Execution order
 
 IMPL-AB first. IMPL-AC and IMPL-AD can be done side by side after it. IMPL-AE is last.
 
-## IMPL-AB — The frame of `coworker setup`, tmux and the plugins
+## IMPL-AB — The frame of `ww setup`, tmux and the plugins
 
 Status: done 2026-12-26 (8829da05)
 
@@ -65,7 +65,7 @@ Verify: TST-BE and TST-BF pass.
 
 Status: in progress
 
-The README names `coworker setup` as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.
+The README names `ww setup` as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.
 
 Depends on: IMPL-AB, IMPL-AC, IMPL-AD
 

@@ -5,7 +5,7 @@ command group, which used to drag in the whole `coworker.memory` package and,
 through it, openai, mem0, networkx and graphify. None of those are dependencies
 of this project - graphify has no distribution at all - so a fresh
 `pip install` produced a CLI that raised ModuleNotFoundError on every
-invocation, including `coworker status`.
+invocation, including `ww status`.
 
 Runs in a subprocess so the modules are genuinely absent from a clean
 interpreter rather than already present in the test process.

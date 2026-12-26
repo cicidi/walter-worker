@@ -105,8 +105,15 @@ permissions:
 
 @click.group()
 def main():
-    """Coworker — unified AI dev environment for Claude Code, Gemini & OpenCode."""
+    """walter-worker: one AI dev environment for Claude Code, Gemini & OpenCode."""
     pass
+
+
+def old_name():
+    """The program under its older name. A person is told of the new one; a hook, a timer and a pipe are not."""
+    if sys.stderr.isatty():
+        click.echo("coworker is called ww now. The old name still works and will be taken out.", err=True)
+    main()
 
 
 def _scan_project(cwd: str | Path | None = None) -> dict:
@@ -197,7 +204,7 @@ def _scan_project(cwd: str | Path | None = None) -> dict:
         else:
             info["doc_map"] = "`docs/` exists — organize by topic: `docs/<topic>/prd|plan|spec/`"
     else:
-        info["doc_map"] = "`docs/` directory not found. Run `coworker init` to create._"
+        info["doc_map"] = "`docs/` directory not found. Run `ww init` to create._"
 
     try:
         catalog = load_project_catalog()
@@ -319,7 +326,7 @@ def init(is_global, is_project):
                         f.write("\n".join(new_entries) + "\n")
             console.print(f"[dim]Added CLAUDE.local.md, {STATE_DIR}/ to .gitignore[/dim]")
 
-        console.print("\n[bold green]Setup complete![/bold green] Run [cyan]coworker sync[/cyan] to apply.")
+        console.print("\n[bold green]Setup complete![/bold green] Run [cyan]ww sync[/cyan] to apply.")
 
 
 @main.command()
@@ -409,13 +416,13 @@ def sync(tool, is_project, is_global):
     # happened.
     #
     # The exit status stays 0 deliberately. setup/install.sh runs
-    # `coworker sync && ok "Config synced to all tools"` under `set -euo
+    # `ww sync && ok "Config synced to all tools"` under `set -euo
     # pipefail`, and Step 16 writes the install manifest after this — so a
     # non-zero exit here aborts the install before it records what it did,
     # leaving a half-installed machine. The summary carries the truth instead.
     if failed:
         console.print(f"\n[bold red]Finished with errors: {', '.join(failed)}[/bold red]")
-        console.print("  Re-run once the above is resolved: coworker sync")
+        console.print("  Re-run once the above is resolved: ww sync")
     else:
         console.print("\n[bold green]Done.[/bold green]")
 
@@ -564,7 +571,7 @@ def _scan_feature_progress(feature_name: str, project_dir: Path, config) -> dict
 @main.command()
 def status():
     """Show current config status and active feature progress."""
-    table = Table(title="Coworker Config Status")
+    table = Table(title="walter-worker: what is configured")
     table.add_column("Scope", style="cyan")
     table.add_column("Path")
     table.add_column("Status")
@@ -847,7 +854,7 @@ def skill_import(folder, only, dry_run, force):
                                   default="", show_default=False).strip()
             folder = Path(answer).expanduser() if answer else None
         if folder is None or not folder.is_dir():
-            raise click.ClickException("No folder to import from. Name one: coworker skill import <folder>")
+            raise click.ClickException("No folder to import from. Name one: ww skill import <folder>")
     try:
         done = importer.run(folder, home, only=only, dry_run=dry_run, force=force)
     except (ValueError, OSError) as error:
@@ -934,7 +941,7 @@ def project_list():
     catalog = load_project_catalog()
     if not catalog.projects:
         console.print(
-            "[dim]No projects configured. Use 'coworker project add'.[/dim]"
+            "[dim]No projects configured. Use 'ww project add'.[/dim]"
         )
         return
     table = Table(title="Project Catalog")
@@ -1110,7 +1117,7 @@ def _refresh_feature_notes(name: str) -> None:
 
     if refresh_in_background(name):
         console.print("  [dim]Looking up notes from earlier sessions in the background "
-                      "(coworker memory feature-notes shows them).[/dim]")
+                      "(ww memory feature-notes shows them).[/dim]")
 
 
 def _feature_name(ctx, param, name: str) -> str:
@@ -1333,7 +1340,7 @@ def feature_list(proj_dir, verbose):
     active = mgr.active_name()
     features = mgr.list_all()
     if not features:
-        console.print("[dim]No features found. Use 'coworker feature create'.[/dim]")
+        console.print("[dim]No features found. Use 'ww feature create'.[/dim]")
         return
 
     table = Table(title="Features")
@@ -1510,7 +1517,7 @@ def restore(backup, yes):
 
     \b
     BACKUP is a directory under ~/.coworker/backups, or just its label —
-    `coworker restore upgrade` takes the newest one labelled upgrade.
+    `ww restore upgrade` takes the newest one labelled upgrade.
 
     install, upgrade, sync and the feature commands all snapshot the files they
     are about to change and print where the copy went. Nothing could act on
@@ -1544,7 +1551,7 @@ def restore(backup, yes):
         if state_copy:
             console.print(
                 "  [dim]~/.claude.json is Claude Code's own state file; only its MCP server list "
-                "is put back, and the next `coworker sync` writes that list from coworker.yaml "
+                "is put back, and the next `ww sync` writes that list from coworker.yaml "
                 f"again. The whole old file stays at {state_copy}.[/dim]"
             )
 
@@ -1595,7 +1602,7 @@ def handoff_write(feature_name, proj_dir, text, session):
     if done.tracker:
         click.echo(f"On the tracker: {done.tracker}" + (f"\nBut {done.why}" if done.why else ""))
     else:
-        later = "" if not done.diary else (" The next `coworker handoff write` sends it." if done.retry else
+        later = "" if not done.diary else (" The next `ww handoff write` sends it." if done.retry else
                                            " A later write sends it once that is settled.")
         click.echo(f"NOT on the tracker: {done.why}.{later}")
     if not done.diary and not done.tracker:
@@ -1663,7 +1670,7 @@ def _flag_set(name: str, on: bool) -> None:
     try:
         set_flag(name, on)
     except KeyError:
-        raise click.ClickException(f"No flag named {name}; see `coworker flag list`")
+        raise click.ClickException(f"No flag named {name}; see `ww flag list`")
     click.echo(f"{name}: {'on' if on else 'off'}")
 
 
@@ -1685,8 +1692,8 @@ def flag_off(name):
 def initiative_alias():
     """Deprecated alias for `feature`."""
     click.secho(
-        "`coworker initiative` is deprecated and will be removed after 0.2.0 "
-        "— use `coworker feature` instead.",
+        "`ww initiative` is deprecated and will be removed after 0.2.0 "
+        "— use `ww feature` instead.",
         fg="yellow",
         err=True,
     )

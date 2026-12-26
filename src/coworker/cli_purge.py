@@ -1,4 +1,4 @@
-"""`coworker purge`: delete all walter-worker data, only after the user types yes (DSGN-G, PRD-G)."""
+"""`ww purge`: delete all walter-worker data, only after the user types yes (DSGN-G, PRD-G)."""
 from __future__ import annotations
 
 import sys
@@ -30,7 +30,7 @@ def register_purge(main_group: click.Group) -> None:
     @main_group.command("purge")
     @click.option("--dry-run", is_flag=True, help="Only list what purge would delete.")
     def purge_cmd(dry_run: bool):
-        """Delete all walter-worker data on this machine: ~/.coworker/, the coworker link, the services and the blocks in CLAUDE.local.md files. Asks first."""
+        """Delete all walter-worker data on this machine: ~/.coworker/, the links to the program, the services and the blocks in CLAUDE.local.md files. Asks first."""
         home = Path.home()
         blocking = purge.blockers(home)
         if blocking:

@@ -48,7 +48,7 @@ Activation (DSGN-D) applies the rules block in the same write as the feature's b
 
 With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. The text of a rule is inserted as it stands, a backslash too.
 
-Deactivating a feature leaves the rules block in the file (QUES-Q). `coworker purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
+Deactivating a feature leaves the rules block in the file (QUES-Q). `ww purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
 
 Activation reads the rules file after it has removed the previous feature's block. An error in the rules file therefore leaves the folder with no active feature (QUES-O).
 
@@ -66,7 +66,7 @@ The file is first copied to `~/.coworker/backups/` under the label `rules`. The 
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
-**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A `CLAUDE.local.md` with a start marker that has no end marker of its own is skipped, because nobody can say where the user's text begins: the answer to a switch lists it under `skipped`, the page shows it beside the switch, and an activation prints it. The activation still writes the feature's block, so the folder has its active feature. A lone start marker above a complete block counts too. `coworker project sync` follows the same rule for its own block (core CLI DSGN-E). The text of a rule is inserted as it stands.
+**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A `CLAUDE.local.md` with a start marker that has no end marker of its own is skipped, because nobody can say where the user's text begins: the answer to a switch lists it under `skipped`, the page shows it beside the switch, and an activation prints it. The activation still writes the feature's block, so the folder has its active feature. A lone start marker above a complete block counts too. `ww project sync` follows the same rule for its own block (core CLI DSGN-E). The text of a rule is inserted as it stands.
 
 ### DSGN-O The folders that take the rules
 
@@ -80,7 +80,7 @@ Four limits follow from this:
 
 - A project that is not in the catalog gets a switch only at its next activation.
 - A deactivated folder keeps its rules block and still gets switches, until every rule is off (QUES-Q).
-- A file whose only feature block has the old word `INITIATIVE` does not count as having a feature (reproduced). `coworker upgrade` rewrites that word (DSGN-F).
+- A file whose only feature block has the old word `INITIATIVE` does not count as having a feature (reproduced). `ww upgrade` rewrites that word (DSGN-F).
 - An edit made by hand in the rules file reaches a folder only at the next activation there, or with the next switch of any rule (QUES-R).
 
 ### DSGN-P Test isolation
@@ -108,7 +108,7 @@ The feature has one table of open questions, in the [entry file](feature-system-
 
 ## Reversibility
 
-Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. `coworker restore rules` brings back the rules file as it was before the last switch.
+Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. `ww restore rules` brings back the rules file as it was before the last switch.
 
 ## Change Log
 

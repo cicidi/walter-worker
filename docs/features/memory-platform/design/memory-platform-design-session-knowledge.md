@@ -23,7 +23,7 @@ This implements PRD-R. Three pieces of work are called a summary of a session:
 | The outcome summary | The end of a session, or the button on the session's page | The outcome columns of the table `session_summaries` | [analytics-dashboard DSGN-G](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) and [DSGN-CY](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) |
 | The knowledge commands | A person, or an agent that follows the `knowledge` skill | The notes columns of the same table, and the table `knowledge` | This part |
 
-No hook, setup script or service runs a `coworker knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.
+No hook, setup script or service runs a `ww knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.
 
 ### DSGN-L — `knowledge summarize`
 
@@ -38,7 +38,7 @@ When no model may be asked, or none answers, the command says so and exits 1. No
 
 ### DSGN-M — `knowledge analyze`
 
-This implements PRD-N and the batch half of PRD-S. `coworker knowledge analyze [--since VALUE] [--all]` runs the steps of DSGN-L for each session in a window, oldest first.
+This implements PRD-N and the batch half of PRD-S. `ww knowledge analyze [--since VALUE] [--all]` runs the steps of DSGN-L for each session in a window, oldest first.
 
 | `--since` value | Sessions selected |
 |---|---|
@@ -72,7 +72,7 @@ Nine more columns are written by no command: `sop_workflows`, `effective_operati
 
 A candidate that is not a duplicate is stored in the table `knowledge`, and one row in the table `knowledge_sessions` links it to its session. The printed number counts only the cards that were stored. A card comes from one session: nothing compares sessions with each other (QUES-U). Cards stored before 2026-12-26 have no link row.
 
-**Who reads it.** `coworker status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
+**Who reads it.** `ww status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
 
 This clause covers PRD-AA.
 

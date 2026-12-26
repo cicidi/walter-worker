@@ -192,7 +192,7 @@ class TestLLMClientBuildProviderList:
         monkeypatch.setenv("DEEPSEEK_API_KEY", "ds-key")
         monkeypatch.setenv("GEMINI_API_KEY", "gem-key")
 
-    @pytest.mark.parametrize("cloud, names", [("off", ["claude"]), ("zai", ["claude"]), ("bogus", ["claude"]),
+    @pytest.mark.parametrize("cloud, names", [("off", ["claude"]), ("bogus", ["claude"]),
                                               ("deepseek", ["claude", "deepseek"]), ("gemini", ["claude", "gemini"])])
     def test_claude_then_only_the_allowed_cloud_model(self, monkeypatch, set_cloud_llm, cloud, names):
         monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")

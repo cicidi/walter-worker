@@ -8,7 +8,7 @@ Three kinds can wait: memory extraction (`capture`), the session summary
 search model, for as long as its download takes (memory/search_model.py). Interactive callers (the dashboard
 button, `knowledge`) are told the model is not available instead.
 
-`coworker llm-queue retry`, which the SessionStart and SessionEnd hooks run in
+`ww llm-queue retry`, which the SessionStart and SessionEnd hooks run in
 the background, redoes each job once. A job that fails three retries is
 dropped with one log line.
 """

@@ -93,8 +93,7 @@ def cloud_provider() -> dict[str, str] | None:
     """The cloud model the setting llm.fallback allows, or None.
 
     The setting is the plugin option `cloud_llm` unless walter-worker.json names
-    another (coworker/settings.py). None for `off` and for `zai`: nothing here
-    asks Z.ai.
+    another (coworker/settings.py). None for `off`.
     None too when llm.provider is off, whatever llm.fallback says: off means that
     no model is asked through an API and a key. Haiku runs on the user's own
     Claude login, through the `claude` command, and is still asked.

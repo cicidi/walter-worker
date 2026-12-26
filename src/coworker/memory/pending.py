@@ -129,7 +129,7 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
     - its step 11 mirrors the first into the second, and the 30-minute health
     check reports any difference as COMMANDS_DIFF. This copied to the Claude dir
     only, so promoting a skill (the dashboard's approve button, `memory train`)
-    left the two out of step until the next `coworker sync`.
+    left the two out of step until the next `ww sync`.
     """
     from coworker.config import opencode_enabled
 
@@ -251,7 +251,7 @@ def refusal(skill_id: str) -> str:
     """Why approve() refused a skill, in a sentence; empty when no proposal has this id."""
     if why := failures(skill_id):
         return f"It failed the safety check and is rejected: {'; '.join(why)}"
-    return f"It was rejected before. To make it by hand: coworker skill new {skill_id}" if _record(skill_id) else ""
+    return f"It was rejected before. To make it by hand: ww skill new {skill_id}" if _record(skill_id) else ""
 
 
 def reject(skill_id: str) -> bool:

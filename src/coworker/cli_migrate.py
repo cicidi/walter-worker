@@ -1,4 +1,4 @@
-"""`coworker migrate check` and `coworker statusline` (install-and-uninstall DSGN-H)."""
+"""`ww migrate check` and `ww statusline` (install-and-uninstall DSGN-H)."""
 from __future__ import annotations
 
 import io
@@ -37,7 +37,7 @@ def draw_status_line() -> None:
         sys.stdin = io.StringIO(said)
         keep_figures([f"cost={cost}", f"window={size}"])
     except Exception as error:  # noqa: BLE001
-        click.echo(f"coworker statusline: {type(error).__name__}")
+        click.echo(f"ww statusline: {type(error).__name__}")
 
 
 def switch_status_line(home: Path, on: bool, replace: bool) -> str:
@@ -57,11 +57,11 @@ def switch_status_line(home: Path, on: bool, replace: bool) -> str:
         return "The status line is already walter-worker's."
     if on and held.get("statusLine") and not ours and not replace:
         raise click.ClickException("You have a status line of your own, and it is kept. "
-                                   "To replace it: coworker statusline on --replace")
+                                   "To replace it: ww statusline on --replace")
     if not on and not ours:
         return "The status line is not walter-worker's. Nothing was changed."
-    if on and not os.access(home / ".coworker" / "bin" / "coworker", os.X_OK):
-        raise click.ClickException("~/.coworker/bin/coworker is not there, and the status line runs it. Install the "
+    if on and not os.access(home / ".coworker" / "bin" / "ww", os.X_OK):
+        raise click.ClickException("~/.coworker/bin/ww is not there, and the status line runs it. Install the "
                                    "walter-worker plugin and start a new session, then try again. Nothing was changed.")
     # A label for each way, so that on and off in one second do not share a backup.
     saved = backup.snapshot([path], f"statusline-{'on' if on else 'off'}") if path.exists() else None
@@ -92,6 +92,12 @@ def register_migrate(main_group: click.Group) -> None:
         """Print {"old": true|false, "message": "..."}: is the old install still here, and what to do."""
         click.echo(json.dumps(migrate.check(Path.home(), plugin_root)))
 
+    @migrate_group.command("names")
+    def names():
+        """Let the installed status line, services and tmux files run `ww` instead of `coworker`. Runs after each build."""
+        done = migrate.to_the_new_name(Path.home())
+        click.echo("\n".join(f"Runs ww now: {line}" for line in done) or "Nothing runs the old name.")
+
     @main_group.command("statusline", context_settings={"ignore_unknown_options": True})
     @click.argument("figures", nargs=-1, type=click.UNPROCESSED)
     def statusline(figures):
@@ -101,8 +107,8 @@ def register_migrate(main_group: click.Group) -> None:
         backup; a status line of your own is only replaced with `on --replace`.
         draw is what the setting runs: it prints the status line from the JSON
         on standard input and keeps the figures for the dashboard. A status line
-        of your own can keep them too: hand the same JSON to `coworker
-        statusline`, with cost=... and window=... when it works those out
+        of your own can keep them too: hand the same JSON to `ww statusline`,
+        with cost=... and window=... when it works those out
         itself; that prints nothing.
         """
         words = {word for word in figures if "=" not in word}
@@ -111,6 +117,6 @@ def register_migrate(main_group: click.Group) -> None:
         elif words == {"draw"}:
             draw_status_line()
         elif words or sys.stdin.isatty():
-            raise click.UsageError("Say one of: on, on --replace, off, draw. See coworker statusline --help.")
+            raise click.UsageError("Say one of: on, on --replace, off, draw. See ww statusline --help.")
         else:
             keep_figures(figures)

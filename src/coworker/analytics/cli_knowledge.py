@@ -2,8 +2,8 @@
 
 Wired into the main coworker CLI via register_knowledge_commands(main).
 
-skills/knowledge documents `coworker knowledge summarize` and
-`coworker knowledge analyze`; the module behind them existed and was tested,
+skills/knowledge documents `ww knowledge summarize` and
+`ww knowledge analyze`; the module behind them existed and was tested,
 but nothing ever exposed it, so the skill instructed users to run commands
 that did not exist.
 """

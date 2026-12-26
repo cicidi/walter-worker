@@ -26,7 +26,7 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, started with an empty home folder | A failing test; a test that cannot be loaded without optional packages; anything the tests left in that home folder |
 | `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
 | `lint` | `ruff check src tests` with ruff 0.15.21, and on a pull request `.githooks/pre-commit` (DSGN-I) | Unused imports, unused results, and ruff's other default findings; a changed skill without a new version |
-| `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `coworker analytics create-db` and `coworker status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
+| `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `ww analytics create-db` and `ww status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
 | `bats` | `bats tests/setup/ tests/hooks/` on Linux, with `bun` installed | A failing test of the old uninstall script, a session hook, or the OpenCode plugin |
 
@@ -69,7 +69,7 @@ On 2026-12-25 a run with an empty home folder left files there, some of them fro
 
 This implements PRD-M. The repository has no ruff configuration, so ruff's default rules apply. Nothing checks the format, and `CLAUDE.md` does not ask for it: `ruff format` would change 209 of 227 files (QUES-G). Nothing runs at commit time.
 
-On a developer's machine the checks are `ruff check src tests`, `python -m pytest tests/`, and `bats tests/setup/ tests/hooks/`. Ruff and `bats` are not part of the `test` extra. No single command runs all six jobs; `coworker check --tests` runs the first two ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G).
+On a developer's machine the checks are `ruff check src tests`, `python -m pytest tests/`, and `bats tests/setup/ tests/hooks/`. Ruff and `bats` are not part of the `test` extra. No single command runs all six jobs; `ww check --tests` runs the first two ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G).
 
 ### DSGN-H — Guard tests
 
@@ -83,7 +83,7 @@ This implements PRD-N. A guard test reads the repository itself and fails when a
 | `test_the_two_scripts_agree_on_which_hooks_are_ours` | `setup/uninstall.sh` no longer knows a hook that the old installer wrote. That installer is gone, so its list is a copy in the test |
 | `test_the_feature_name_rule_has_one_definition` | The two places that check a feature's name disagree on a set of bad names |
 | `test_every_file_a_hook_writes_is_one_an_importer_reads` | A hook writes a file that no importer reads |
-| `test_reference_integrity.py` `test_all_script_skill_refs_resolve_in_cli` | A script in `setup/` runs a `coworker` command whose first word is not real |
+| `test_reference_integrity.py` `test_all_script_skill_refs_resolve_in_cli` | A script in `setup/` runs a `ww` command whose first word is not real |
 
 All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../../core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is no guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
 
@@ -106,7 +106,7 @@ This implements PRD-O and PRD-P. The five files in `scripts/` are not part of th
 
 | Script | What it does | Writes, deletes or sends | Caller |
 |---|---|---|---|
-| `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.coworker/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `coworker memory qdrant-steps` prints, and `setup/qdrant/README.md` |
+| `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.coworker/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `ww memory qdrant-steps` prints, and `setup/qdrant/README.md` |
 | `migrate_features.py` | Moves `~/.coworker/initiatives/` to `~/.coworker/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/coworker/config.py` names it. To be removed after version 0.2.0 |
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
 | `seed_dashboard.py` | Fills an analytics database named for it with invented sessions | See below | None |
@@ -167,5 +167,6 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-W |
 | 0.4 | 2026-12-26 | DSGN-F: a plain run holds no key (QUES-J); DSGN-J: `seed_dashboard.py` refuses the database in use (QUES-D); both built by IMPL-H |
-| 0.5 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |
-| 0.6 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
+| 0.5 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
+| 0.6 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |
+| 0.7 | 2026-12-26 | The program is called `ww` |

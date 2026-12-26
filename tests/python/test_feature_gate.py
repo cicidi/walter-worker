@@ -64,7 +64,7 @@ def test_an_edit_without_a_feature_is_refused_and_the_same_edit_passes_after(box
     edit = dict(file_path=box.repo / "new" / "a.py")
     reply = box.call("Write", **edit)
     assert denied(reply)
-    assert f"coworker feature activate <name> -p {box.repo}" in reply["permissionDecisionReason"]
+    assert f"ww feature activate <name> -p {box.repo}" in reply["permissionDecisionReason"]
     (box.repo / "CLAUDE.local.md").write_text(BLOCK.format("pay"))
     reply = box.call("Write", **edit)
     assert not denied(reply) and "belongs to the feature pay" in reply["additionalContext"]

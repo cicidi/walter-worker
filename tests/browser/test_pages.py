@@ -1579,7 +1579,7 @@ def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, bo
     expect(figure(page, "Switched on")).to_have_text("8 of 12")
     mine = page.locator(".rule").filter(has_text="statusline")
     expect(mine.get_by_role("switch")).to_be_disabled()
-    expect(mine).to_contain_text("To replace it: coworker statusline on --replace")
+    expect(mine).to_contain_text("To replace it: ww statusline on --replace")
     mode = section(page, "pr-mode")
     expect(mode).to_contain_text("/p/shop")
     expect(mode.get_by_role("switch")).to_have_count(0)

@@ -96,7 +96,7 @@ def test_a_handoff_is_out_of_date_only_when_its_open_pr_ended_after_it(box):
     assert "OUT OF DATE" not in handoff.show("pay", str(box.root)), "a pull request named elsewhere does not count"
     box.comments = [comment(T0, body=f"- 没提交、没推送或没合并的改动: {url}\n- 下一步: x")]
     text = handoff.show("pay", str(box.root))
-    assert f"merged or closed since it was written: {url}" in text and "with `coworker handoff write`" in text
+    assert f"merged or closed since it was written: {url}" in text and "with `ww handoff write`" in text
     box.prs[url] = {"mergedAt": stamp(T0 - 60), "closedAt": stamp(T0 - 60)}
     assert "OUT OF DATE" not in handoff.show("pay", str(box.root))
 
@@ -730,7 +730,7 @@ def test_the_command_says_what_the_tracker_has_not_and_what_it_did_to_git(box):
     box.offline = True
     out = command(box, "write", "pay", text=entry("- first"))
     assert out.exit_code == 0 and "NOT on the tracker" in out.output and "no network" in out.output
-    assert "next `coworker handoff write`" in out.output and ".git/info/exclude" in out.output
+    assert "next `ww handoff write`" in out.output and ".git/info/exclude" in out.output
     box.offline, box.visibility = False, "PUBLIC"
     out = command(box, "write", "pay", text=entry("- second", session="s2"))
     assert out.exit_code == 0 and "NOT on the tracker: me/tracker is not private" in out.output

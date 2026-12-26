@@ -11,7 +11,7 @@ This file is NOT committed to git. Your personal working context for this projec
 
 ## Project Info
 
-_(auto-discovered by `coworker init`)_
+_(auto-discovered by `ww init`)_
 
 <!-- FEATURE_PLACEHOLDER -->
 
@@ -102,7 +102,7 @@ def update_project_info(content: str, project_info: dict) -> str:
     if lines:
         new_section = "## Project Info\n\n" + "\n".join(lines) + "\n"
     else:
-        new_section = "## Project Info\n\n_(auto-discovered by `coworker init`)_\n"
+        new_section = "## Project Info\n\n_(auto-discovered by `ww init`)_\n"
 
     pattern = re.compile(
         rf"## Project Info\n.*?(?=\n(?:<!--\s*{MARKER_DIALECT}_PLACEHOLDER\s*-->|## ))",

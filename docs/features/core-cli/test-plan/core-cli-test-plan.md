@@ -121,5 +121,5 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.17 | 2026-12-26 | TST-Q has a test and passes |
 | 0.18 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
 | 0.19 | 2026-12-26 | TST-AS to TST-AW added (PRD-AH to PRD-AK) |
-| 0.20 | 2026-12-26 | TST-AR names its tests and passes |
-| 0.21 | 2026-12-26 | TST-AX added (QUES-AJ) |
+| 0.20 | 2026-12-26 | TST-AX added (QUES-AJ) |
+| 0.21 | 2026-12-26 | TST-AR names its tests and passes |

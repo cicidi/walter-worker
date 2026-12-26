@@ -31,7 +31,7 @@ test = ["pytest", "httpx", "openai>=1.0", "networkx>=3.0"]
 # tests/browser opens the dashboard in Chromium; without this those tests skip.
 # After installing: playwright install chromium
 browser-test = ["playwright>=1.48"]
-# Required by the `coworker memory` commands, not by the CLI itself - these are
+# Required by the `ww memory` commands, not by the CLI itself - these are
 # imported lazily so a base install does not need them. fastembed is mem0's
 # local embedder. graphify, which `memory init`/`memory sync` run, is published
 # on PyPI as `graphifyy`.
@@ -44,7 +44,7 @@ memory = [
 ]
 
 [project.scripts]
-coworker = "coworker.cli:main"
+coworker = "coworker.cli:old_name"
 ww = "coworker.cli:main"
 
 [tool.setuptools.packages.find]

@@ -54,8 +54,8 @@ def switched_off(skill):
         return ""
     if not any(flags.get(n) is False for n in (f"skill:{skill}", f"skill:{bare(skill)}")):
         return ""
-    return (f"The skill {skill} is switched off by the user (coworker dashboard, Flags page; "
-            f"or `coworker flag on skill:{bare(skill)}`). Do the work without it, "
+    return (f"The skill {skill} is switched off by the user (ww dashboard, Flags page; "
+            f"or `ww flag on skill:{bare(skill)}`). Do the work without it, "
             "or ask the user to switch it on.")
 
 

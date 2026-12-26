@@ -138,5 +138,5 @@ export async function flagsPage() {
     own,
     features.length ? section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", list(features)) : null,
     skills.length ? section("Skills", "Every skill installed in ~/.claude/skills.", list(skills)) : empty("No skills found.", "Install them with setup/update.sh."),
-    note("The same switches from a shell: coworker flag list | on | off | is <name>, and coworker config show | set <name> <value>."));
+    note("The same switches from a shell: ww flag list | on | off | is <name>, and ww config show | set <name> <value>."));
 }

@@ -13,7 +13,7 @@ This is a part of the [memory platform PRD](memory-platform-prd.md). It says in 
 
 ## Overview
 
-walter-worker records each coding session in a local SQLite file, the analytics database ([analytics listener](../../analytics-listener/design/analytics-listener-design.md)). `coworker knowledge summarize SESSION_ID` asks a language model to summarize one recorded session and stores the answer with it. `coworker knowledge analyze` does the same for every session in a time window. When the answer also holds knowledge cards, which are short titled notes about a trap, a practice or a decision, the commands store those too.
+walter-worker records each coding session in a local SQLite file, the analytics database ([analytics listener](../../analytics-listener/design/analytics-listener-design.md)). `ww knowledge summarize SESSION_ID` asks a language model to summarize one recorded session and stores the answer with it. `ww knowledge analyze` does the same for every session in a time window. When the answer also holds knowledge cards, which are short titled notes about a trap, a practice or a decision, the commands store those too.
 
 These notes are not the summary that the dashboard shows for a session. That one is written by other code when a session ends (design DSGN-K).
 
@@ -21,7 +21,7 @@ These notes are not the summary that the dashboard shows for a session. That one
 
 | Goal | How we know it is met |
 |---|---|
-| A recorded session can be summarized on request | After `coworker knowledge summarize <id>`, the analytics database holds the model's notes for that session |
+| A recorded session can be summarized on request | After `ww knowledge summarize <id>`, the analytics database holds the model's notes for that session |
 | The user knows what these commands send | The design lists each request with its content and its bound, and nothing else is sent |
 
 ## User Stories

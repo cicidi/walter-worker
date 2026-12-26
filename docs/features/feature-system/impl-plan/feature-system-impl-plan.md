@@ -49,7 +49,7 @@ Verify: `tests/python/test_features_manager.py::test_remove_deactivates_if_activ
 
 ## IMPL-E — Old "initiative" name
 
-Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden `initiative` command group (DSGN-F). `coworker upgrade` migrates old markers in the known files (`src/coworker/marker_migration.py`). All of it is removed after 0.2.0 (ARD-F). Depends on IMPL-A to IMPL-D. Blocks nothing.
+Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden `initiative` command group (DSGN-F). `ww upgrade` migrates old markers in the known files (`src/coworker/marker_migration.py`). All of it is removed after 0.2.0 (ARD-F). Depends on IMPL-A to IMPL-D. Blocks nothing.
 
 Verify: `tests/python/test_local_claude_md.py` `test_legacy_placeholder_is_read_and_upgraded`, `tests/python/test_cli.py` `test_alias_mirrors_every_feature_subcommand`, and `tests/python/test_marker_migration.py` pass.
 
@@ -93,7 +93,7 @@ Verify: TST-S passes.
 
 Status: done 2026-12-25 (commits `772b102`, `05b378d`); taken back by IMPL-N
 
-`coworker feature activate` writes `WW-FEATURE`. An older block that is walter-worker's is replaced at the next activation in that checkout; until then it is read as before (DSGN-F, ARD-J).
+`ww feature activate` writes `WW-FEATURE`. An older block that is walter-worker's is replaced at the next activation in that checkout; until then it is read as before (DSGN-F, ARD-J).
 
 Depends on: IMPL-H.
 
@@ -147,7 +147,7 @@ Verify: TST-V passes.
 
 Status: done 2026-12-25 (commit `b434f87`)
 
-`coworker feature activate` and the migration in `coworker upgrade` write `FEATURE`. Activation, deactivation and `coworker purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
+`ww feature activate` and the migration in `ww upgrade` write `FEATURE`. Activation, deactivation and `ww purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
 
 Depends on: IMPL-I.
 

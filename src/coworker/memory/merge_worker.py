@@ -1,7 +1,7 @@
 """Merge worker — enrich, validate, dedup, and merge pending session dumps.
 
 Spec §8.3: single-threaded merge worker triggered by the session-end hook
-(coworker memory close). Reads pending/<session>.json, puts the facts under
+(ww memory close). Reads pending/<session>.json, puts the facts under
 the session's real id, folds what is known, and atomically writes graph.json.
 """
 

@@ -90,7 +90,7 @@ The rules were set against 110 real replies on 2026-12-13, and the reading by se
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the cards of a group are ordered as [DSGN-CZ](web-dashboard-design-live-cards.md#dsgn-cz) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the cards of a group are ordered as [DSGN-CZ](web-dashboard-design-live-cards.md#dsgn-cz) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `ww feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
 
 "By state" has four columns: idle, working, waiting, ready. A column is ordered by DSGN-CZ too, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
@@ -136,7 +136,7 @@ A session names its feature by what it edits. The first rule that gives an answe
 
 1. **The spec it edited last.** When a session writes a file in a document folder of a spec, the hook puts that spec folder in the state record. The database's list of edited files gives the same for earlier turns. When the worktree has been renamed or removed since, the same spec folder is looked for in the session's own checkout, then in the main checkout beside the old worktree, then in the other worktrees there.
 2. **Its last change.** The feature gate logs each edit and each commit it lets through, with the feature of the checkout, in `~/.coworker/analytics/sessions/<id>/edits.jsonl`. The last line names the feature and the checkout. A commit made in a shell counts, which rule 1 does not see.
-3. **The marker of its folder.** `coworker feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
+3. **The marker of its folder.** `ww feature activate` writes the name of the active feature into the folder's `CLAUDE.local.md`. The name leads to a spec folder of the same name in that checkout. When there is no such folder the row gives the name and says "no spec".
 4. **None.** The row says "no feature".
 
 For rule 1, only an edit made with Claude Code's own editing tools is seen. A document changed by a shell command is not, because a command that names a document may only read it.

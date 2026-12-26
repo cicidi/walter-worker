@@ -1,8 +1,8 @@
 """TST-N (PRD-L, DSGN-F): walter-worker writes no CLAUDE.md file.
 
 Hashes of ~/.claude/CLAUDE.md and of a project's CLAUDE.md are taken first.
-Then `coworker init`, `coworker project sync`, a session with a feature active
-(the SessionStart hook) and `coworker upgrade` run, each as its own process
+Then `ww init`, `ww project sync`, a session with a feature active
+(the SessionStart hook) and `ww upgrade` run, each as its own process
 with HOME pointed at a temporary folder. Both files must be byte-identical
 afterwards, and no other CLAUDE.md may appear. coworker writes its blocks into
 CLAUDE.local.md instead.

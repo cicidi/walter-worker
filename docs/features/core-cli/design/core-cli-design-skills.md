@@ -11,7 +11,7 @@ last_verified: 2026-12-25
 
 This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md). Clauses go on from the part [the settings file](core-cli-design-settings.md), which ends at DSGN-K. Everything here was read from the code at `07fe388`; where the code or a skill does not meet a requirement, an open question says so.
 
-What the `coworker skill` commands do is DSGN-F in the entry file.
+What the `ww skill` commands do is DSGN-F in the entry file.
 
 ## Implementation Decisions
 
@@ -32,7 +32,7 @@ This implements PRD-R. The folder holds the schema file and ten skill folders, e
 | `memory` | 0.2.0 | Search stored memories and the knowledge graph | [memory-platform](../../memory-platform/design/memory-platform-design.md) |
 | `pr-mode` | 0.1.1 | Switch whether Claude asks before it opens or merges a pull request | [feature-system](../../feature-system/design/feature-system-design-pr-mode.md) DSGN-R |
 | `project` | 0.1.0 | Keep the project catalog | DSGN-E |
-| `status` | 0.2.0 | Run `coworker status` and explain its sections | DSGN-D |
+| `status` | 0.2.0 | Run `ww status` and explain its sections | DSGN-D |
 | `walter-worker-fix` | 0.2.1 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
 | `worktree-lead` | 0.3.0 | Lead one feature, and the sessions that work on its plan | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
 
@@ -58,13 +58,13 @@ This implements PRD-S and PRD-Y. `skills/SCHEMA.md` holds the rules, for the shi
 
 walter-worker's own code reads three of the fields: `init --project` reads `name` and `description` (`src/coworker/config.py`), and the dashboard reads `description` and `when-to-use` (`src/coworker/dashboard/app.py`). Which fields each AI tool reads is UNKNOWN from this repository.
 
-The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. The checkout is the folder in `$THE_SUPER_LAB_DIR`, else `~/project/the-super-lab`, else `~/project/the-super-lab-worktrees/the-super-lab`, which `coworker feature start` makes. Without one these tests are skipped.
+The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. The checkout is the folder in `$THE_SUPER_LAB_DIR`, else `~/project/the-super-lab`, else `~/project/the-super-lab-worktrees/the-super-lab`, which `ww feature start` makes. Without one these tests are skipped.
 
 ### DSGN-N — Checks on the text of a skill
 
 | What must hold | Test | What it does not see |
 |---|---|---|
-| A `coworker` command in a code block exists (PRD-T) | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli` | The words are followed through the command tree, so a wrong subcommand fails; options and arguments are not looked at. Text outside code blocks and comment lines are not read (ARD-M) |
+| A `ww` command in a code block exists (PRD-T) | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli` | The words are followed through the command tree, so a wrong subcommand fails; options and arguments are not looked at. Text outside code blocks and comment lines are not read (ARD-M) |
 | Each skill that the global template names is shipped (PRD-T) | `test_upgrade_command.py` `test_every_walter_worker_skill_the_template_names_is_shipped` | Names that do not start with `walter-worker-` |
 | No skill names a path of the-super-lab's old name (PRD-T) | `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | It looks for fixed strings only |
 | No `$` followed by a digit (PRD-U) | `test_skill_frontmatter.py` `test_no_positional_parameters` | Nothing: it reads every line |
@@ -77,7 +77,7 @@ This implements PRD-W. A NAME that is not in small letters, digits and dashes is
 
 The frontmatter has the five required fields: `name` is NAME as typed, `version` is `0.1.0`, and the other three hold text to replace. The body has the sections "When to use" and "Steps".
 
-The command does not register the skill. It prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `coworker skill list` does not show the skill. It exits with 0, also when the file already exists. The option `--project` is gone, because nothing looks into a project's `.coworker/skills/` (QUES-AH).
+The command does not register the skill. It prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `ww skill list` does not show the skill. It exits with 0, also when the file already exists. The option `--project` is gone, because nothing looks into a project's `.coworker/skills/` (QUES-AH).
 
 ### DSGN-P — The record of a proposed skill, and of an approved one
 
@@ -97,8 +97,8 @@ A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is 
 
 | From | To | Caused by |
 |---|---|---|
-| `pending` | `approved` | `coworker skill approve`, or the Evolution page, when the safety check passes |
-| `pending` | `rejected` | `coworker skill reject`, the Evolution page, or an approval whose safety check fails |
+| `pending` | `approved` | `ww skill approve`, or the Evolution page, when the safety check passes |
+| `pending` | `rejected` | `ww skill reject`, the Evolution page, or an approval whose safety check fails |
 | `pending` | `expired` | the weekly curator, 30 days after the proposal |
 
 An approval of a `rejected` record is refused (QUES-Q), and the curator looks only at `pending` ones. An approval writes `approved`, runs the check, and writes `rejected` over it when the check fails, so such a record has an `approved_at` and no `rejected_at`. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
@@ -120,5 +120,6 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |
 | 0.3 | 2026-12-26 | DSGN-O, DSGN-P: the rule for names (PRD-AG) |
-| 0.4 | 2026-12-26 | DSGN-M to DSGN-P: the schema, the checks, `skill new` and approvals, as built by IMPL-S |
-| 0.5 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |
+| 0.4 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |
+| 0.5 | 2026-12-26 | DSGN-M to DSGN-P: the schema, the checks, `skill new` and approvals, as built by IMPL-S |
+| 0.6 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |

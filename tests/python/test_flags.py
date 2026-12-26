@@ -83,7 +83,7 @@ def test_the_hook_refuses_only_a_skill_that_is_switched_off(box):
     assert gate(box, "wayfinder") == "", "no file: everything runs"
     flags.set_flag("skill:wayfinder", False)
     out = json.loads(gate(box, "wayfinder"))["hookSpecificOutput"]
-    assert out["permissionDecision"] == "deny" and "coworker flag on skill:wayfinder" in out["permissionDecisionReason"]
+    assert out["permissionDecision"] == "deny" and "ww flag on skill:wayfinder" in out["permissionDecisionReason"]
     assert json.loads(gate(box, "my-plugin:wayfinder"))["hookSpecificOutput"]["permissionDecision"] == "deny"
     assert gate(box, "spec-write") == ""
     assert gate(box, "wayfinder", tool="Read") == ""

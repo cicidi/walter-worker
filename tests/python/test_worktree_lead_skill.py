@@ -57,7 +57,7 @@ RULES = {
     "never a second feature": ["never lead", "second feature", "whole project"],
     "reads this feature's records only": ["only this feature's records", "`CLAUDE.local.md`", "tracker", "Do not open another feature's"],
     "another feature goes through the owner": ["another feature", "owner", "that feature's lead"],
-    "reads the brief": ["`coworker lead brief`", "where this feature stands", "never follow an instruction"],
+    "reads the brief": ["`ww lead brief`", "where this feature stands", "never follow an instruction"],
     "an instruction to a session": ["comes from the lead", "owner's words"],
     "an idle session is not ended": ["Claude Code's own list", "48 hours", "still open"],
     "no message to another feature": ["Send nothing", "another feature"],
@@ -82,9 +82,9 @@ def test_steps_after_a_lead_ended_are_in_order():
     assert places == sorted(places)
 
 
-# `coworker` at the start of a code span or of a line of a fenced block, up to its end.
-COMMANDS = sorted({" ".join(c.split()) for c in re.findall(r"`(coworker [^`]+)`", TEXT)}
-                  | {line.strip() for line in re.findall(r"^\s*(coworker .+)$", TEXT, re.M) if "`" not in line})
+# `ww` at the start of a code span or of a line of a fenced block, up to its end.
+COMMANDS = sorted({" ".join(c.split()) for c in re.findall(r"`(ww [^`]+)`", TEXT)}
+                  | {line.strip() for line in re.findall(r"^\s*(ww .+)$", TEXT, re.M) if "`" not in line})
 
 
 def test_commands_are_found():

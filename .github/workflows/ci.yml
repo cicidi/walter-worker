@@ -17,7 +17,7 @@ jobs:
           python-version: "3.11"
       - run: pip install -e ".[test]"
       - run: sudo apt-get update && sudo apt-get install -y tmux
-      # The two tmux plugins, fetched the way `coworker setup` does it, at the
+      # The two tmux plugins, fetched the way `ww setup` does it, at the
       # commits in setup_steps.PLUGINS.
       - name: Fetch the tmux plugins
         run: |

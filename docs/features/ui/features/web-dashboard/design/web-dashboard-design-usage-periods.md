@@ -62,7 +62,7 @@ Both graphs use one drawing. It is built from SVG nodes in the page's own script
 - When nodes need each other in a circle, the arrow that closes the circle is left out when the columns are worked out. It is drawn back to the left, dashed and red, and a sentence names its two ends. For skills that sentence matters: the gate lets none of them run until the user types one.
 - A box shows the name, cut at the width of about 24 letters with the whole name as its tooltip. Under the name of a project stands its number of recorded sessions under the current filters, or its team when it has none, or "not in the catalog". Under the name of a skill stands its number of uses; a skill never used shows no figure, not a zero.
 - For a screen reader the drawing has one label that says each edge in words, "pay comes before shop".
-- A graph with no edge is not drawn. The page says what is missing and gives the command that records it: `coworker project edit <name> --add-upstream <other>`, or `coworker config set skills.rules_file <path>`.
+- A graph with no edge is not drawn. The page says what is missing and gives the command that records it: `ww project edit <name> --add-upstream <other>`, or `ww config set skills.rules_file <path>`.
 
 This clause covers PRD-FV.
 

@@ -36,7 +36,7 @@ def settle(conn: sqlite3.Connection, sid: str, start: str, forked_from: set[str]
 
     Gives the rows it only holds as copies, the sessions that have the originals,
     and the sessions whose copies of its rows were deleted here. Rows stored for
-    it earlier stay: `coworker analytics repair` corrects those.
+    it earlier stay: `ww analytics repair` corrects those.
     """
     held: dict[tuple, set[str]] = {}
     for table, columns in SAME.items():

@@ -25,7 +25,7 @@ from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Coworker Analytics Dashboard")
+app = FastAPI(title="walter-worker dashboard")
 
 
 def _credentials_ok(scope, user: str, password: str) -> bool:
@@ -141,7 +141,7 @@ class BasicAuthMiddleware:
             "type": "http.response.start",
             "status": 401,
             "headers": [
-                (b"www-authenticate", b'Basic realm="coworker dashboard", charset="UTF-8"'),
+                (b"www-authenticate", b'Basic realm="ww dashboard", charset="UTF-8"'),
                 (b"content-type", b"text/plain; charset=utf-8"),
             ],
         })

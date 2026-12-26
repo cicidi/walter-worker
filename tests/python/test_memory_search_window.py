@@ -1,4 +1,4 @@
-"""Recent notes first in `coworker memory search` (walter-worker-swarm TST-D)."""
+"""Recent notes first in `ww memory search` (walter-worker-swarm TST-D)."""
 from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone

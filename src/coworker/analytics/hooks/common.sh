@@ -10,11 +10,14 @@ esac
 BASE="$HOME/.coworker/analytics"
 SESSIONS="$BASE/sessions"
 
-# The coworker and the Python every hook uses (install-and-uninstall DSGN-B): the
-# ones the plugin's session start builds in ~/.coworker/bin. Another program named
-# coworker on the PATH is never called. CW is empty until the build exists; the
+# The program and the Python every hook uses (install-and-uninstall DSGN-B): the
+# ones the plugin's session start builds in ~/.coworker/bin. A program of the
+# same name on the PATH is never called. A build from before the name ww has only the old one. CW is empty until the build exists; the
 # hooks then do nothing. The system python3 stands in for Python only.
-CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=
+CW=
+for name in ww coworker; do
+  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }
+done
 PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
 export CW
 

@@ -29,8 +29,10 @@ from pathlib import Path
 OLD_HOOK_PATH = "/.coworker/analytics/hooks/"
 OLD_HOOK_PREFIX = "coworker "
 OLD_STATUS_LINE = ".coworker/analytics/hooks/status_line.py"
-#: What the statusLine setting runs when `coworker statusline on` set it. The link stays when a new version is installed.
-DRAW = "~/.coworker/bin/coworker statusline draw"
+#: What the statusLine setting runs when `ww statusline on` set it. The link stays when a new version is installed.
+DRAW = "~/.coworker/bin/ww statusline draw"
+#: The same under the program's older name, as it was set until 2026-12-26.
+OLD_DRAW = "~/.coworker/bin/coworker statusline draw"
 #: Where the old install copied skills that the plugins now provide.
 OPENCODE_SKILL_DIRS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
 #: DSGN-L changed where SDD steering applies; the user decides whether to keep the old way.
@@ -38,7 +40,7 @@ SDD_SCOPE = ("With the old install, SDD steering (feature gate, session-start co
              "line) applied in every git checkout; with the plugin it applies only to projects in "
              "the catalog (~/.coworker/project.yaml). To keep the old behavior, add the line "
              "`sdd_scope: all` to ~/.coworker/coworker.yaml, or add the projects with "
-             "`coworker project add`.")
+             "`ww project add`.")
 
 
 def is_old_hook(command) -> bool:
@@ -250,7 +252,37 @@ def status_line_file(home: Path, environ=os.environ) -> str | None:
 def draws_status_line(cfg) -> bool:
     """Whether these Claude Code settings show walter-worker's own status line."""
     line = cfg.get("statusLine") if isinstance(cfg, dict) else None
-    return isinstance(line, dict) and line.get("command") == DRAW
+    return isinstance(line, dict) and line.get("command") in (DRAW, OLD_DRAW)
+
+
+def to_the_new_name(home: Path) -> list[str]:
+    """Let what an earlier version installed run `ww` instead of `coworker` (cicidi/agent-job-tracker#157).
+
+    The status line, the services and the two tmux files. What is the user's own, and what
+    runs `ww` already, stays. Returns a line for each thing changed.
+    """
+    from . import backup, service, tmux_block
+    from .adapters.claude import _write_json_atomic
+
+    if not os.access(home / ".coworker" / "bin" / "ww", os.X_OK):
+        return []
+    done = []
+    path = settings_path(home)
+    held = _read_json(path)
+    if draws_status_line(held) and held["statusLine"]["command"] == OLD_DRAW:
+        held["statusLine"]["command"] = DRAW
+        _write_json_atomic(path, held)  # copies the file first
+        done.append(f"status line in {path} (as it was: {backup.BACKUP_ROOT})")
+    old, new = b"/.coworker/bin/coworker", b"/.coworker/bin/ww"
+    for unit in service.installed_units(home):
+        text = unit.read_bytes()
+        if old in text:
+            unit.write_bytes(text.replace(old, new))
+            done.append(f"service {unit}")
+    service.reload(home)
+    if tmux_block.setup_ran(home):
+        done += [f"tmux file {tmux_block.folder(home) / name}" for name in tmux_block.copy_shipped(home)]
+    return done
 
 
 def _handmade(home: Path) -> list[str]:
@@ -275,12 +307,12 @@ def by_hand(home: Path, finding: Finding, root: Path | None, environ=os.environ)
                      "session links it to ~/.coworker/bin/coworker.")
     services = _handmade(home)
     if services:
-        steps.append("Run `coworker service install` to replace the hand-made dashboard service "
+        steps.append("Run `ww service install` to replace the hand-made dashboard service "
                      "and cron lines, then remove these: " + "; ".join(services))
     status = status_line_file(home, environ)
     if status:
         steps.append(f"Your status line calls ~/{OLD_STATUS_LINE} ({status}); "
-                     "change that to `coworker statusline`.")
+                     "change that to `ww statusline`.")
     names = plugin_skill_names(home, root, environ)
     commands = old_command_files(home, names, environ)
     copies = old_skill_copies(home, names) + commands

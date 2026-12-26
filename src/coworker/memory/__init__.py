@@ -32,7 +32,7 @@ Public API:
 # and graphify - none of which are installable dependencies of this project
 # (graphify is a local tool with no distribution at all). A fresh
 # `pip install` produced a CLI that raised ModuleNotFoundError on every
-# invocation, including `coworker status`.
+# invocation, including `ww status`.
 #
 # Nothing is imported until an attribute is actually requested, so the CLI
 # loads with only the declared dependencies; the memory features resolve their

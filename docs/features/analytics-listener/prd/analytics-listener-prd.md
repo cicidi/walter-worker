@@ -47,7 +47,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 | **PRD-J** | A session under a `project` folder belongs to its repository; checkouts in `<repo>` and `<repo>-worktrees` are one project. Elsewhere its folder name counts. |
 | **PRD-K** | A turn the user interrupted, and the last work of a stored session whose terminal was closed, are recorded later, at the latest when any session ends. |
 | **PRD-L** | A session in which nothing happened is not stored. |
-| **PRD-M** | `coworker analytics repair` backs up the database, removes invented and duplicate sessions, and imports again what is still there; OpenCode only while its support is on. |
+| **PRD-M** | `ww analytics repair` backs up the database, removes invented and duplicate sessions, and imports again what is still there; OpenCode only while its support is on. |
 | **PRD-N** | A tool call is recorded with the time from the call to its result, when the source has both. |
 | **PRD-O** | The tool calls and tokens of a sub-agent count in the session that started it. Its tokens are kept under its own model. |
 | **PRD-P** | The cost the status line last reported for a session is stored in the database for the history and overview pages. The Live page reads the status line directly. |
@@ -57,7 +57,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 
 ## Out of Scope
 
-The web dashboard is the [analytics dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md) feature. Session summaries, knowledge cards (`coworker knowledge`), the memory curator, and the `SessionEnd` hook that runs `coworker memory capture` and `coworker memory close` belong to the [memory platform](../../memory-platform/prd/memory-platform-prd.md) feature. Registering the hooks is specified in [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md). Gemini CLI sessions are not recorded.
+The web dashboard is the [analytics dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md) feature. Session summaries, knowledge cards (`ww knowledge`), the memory curator, and the `SessionEnd` hook that runs `ww memory capture` and `ww memory close` belong to the [memory platform](../../memory-platform/prd/memory-platform-prd.md) feature. Registering the hooks is specified in [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md). Gemini CLI sessions are not recorded.
 
 ## Resources Needed
 

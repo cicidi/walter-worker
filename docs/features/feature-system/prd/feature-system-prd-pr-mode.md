@@ -57,7 +57,7 @@ The PR mode is a switch with two positions. In `ask`, Claude Code stops at such 
 - Preferences: the owner asked for the shortcut Ctrl+P, then R.
 - Time: not apply; the work is done.
 - Resources: not apply.
-- Tools: Claude Code with the walter-worker plugin. For the status line, `coworker statusline on` ([core CLI](../../core-cli/design/core-cli-design.md) DSGN-J).
+- Tools: Claude Code with the walter-worker plugin. For the status line, `ww statusline on` ([core CLI](../../core-cli/design/core-cli-design.md) DSGN-J).
 
 ## Change Log
 

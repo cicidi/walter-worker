@@ -118,7 +118,7 @@ Calls that other programs make are not found. On 2026-12-26 the gate let `curl -
 
 This implements PRD-AH. `pull_requests` in `src/coworker/analytics/draw_status.py` calls `mode_at` and draws, for example, `🔀 PR: ask (repo)` beside the branch. The colors are in the [core CLI design](../../core-cli/design/core-cli-design.md) DSGN-J.
 
-Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For the switch to show within seconds, `statusLine` in `~/.claude/settings.json` needs `refreshInterval`, a number of seconds. `coworker statusline on` writes 5. Where the line was switched on before that, running it once more adds the number; one that the user chose is kept.
+Claude Code redraws the line after a message, but `/pr-mode` starts no turn. For the switch to show within seconds, `statusLine` in `~/.claude/settings.json` needs `refreshInterval`, a number of seconds. `ww statusline on` writes 5. Where the line was switched on before that, running it once more adds the number; one that the user chose is kept.
 
 ### Sub-problem ownership (子问题归属)
 

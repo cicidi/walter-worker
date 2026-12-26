@@ -305,7 +305,7 @@ def refresh_argv(feature: str) -> list[str]:
 
 
 def refresh_in_background(feature: str) -> bool:
-    """Start `coworker memory feature-notes FEATURE --write` and do not wait.
+    """Start `ww memory feature-notes FEATURE --write` and do not wait.
 
     The search loads an embedding model (over a second), and activating a
     feature should not wait for it. Output goes to a log, because nobody is

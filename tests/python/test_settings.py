@@ -102,7 +102,7 @@ def test_a_project_outside_the_catalog_is_not_read(home):
     file = write(folder / ".coworker/walter-worker.json", {"tracker": {"type": "github"}})
     values, problems = settings.explain(folder)
     assert settings.get("tracker.type", folder) == "local"
-    assert problems == [f"{file} is not read: its folder is not a project of the coworker catalog"]
+    assert problems == [f"{file} is not read: its folder is not a project of the catalog"]
 
 
 def test_a_projects_file_cannot_decide_where_data_goes(home):
@@ -145,7 +145,7 @@ def test_a_value_the_key_cannot_take_is_said_and_skipped(home):
     assert sorted(problems) == sorted([
         f"{file}: colour is not a setting",
         f"{file}: session.storage.type: 'postgres' is not one of sqlite",
-        f"{file}: llm.fallback: 'openai' is not one of off, deepseek, gemini, zai",
+        f"{file}: llm.fallback: 'openai' is not one of off, deepseek, gemini",
         f"{file}: memory.skill_threshold: 'many' is not a int",
     ])
 
@@ -158,7 +158,7 @@ def test_a_file_that_is_not_json_changes_nothing(home):
     assert len(problems) == 1 and problems[0].startswith(f"{file} is not read: ")
 
 
-# ── coworker config ─────────────────────────────────────────────────────────
+# ── ww config ─────────────────────────────────────────────────────────
 
 
 def test_config_show_lists_every_value_and_its_source(home, monkeypatch):

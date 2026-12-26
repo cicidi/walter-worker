@@ -169,10 +169,10 @@ def good_crash(world: World) -> None:
         {"t": t0 + 10, "what": "asked for the list of sessions", "until": t0 + 20}, {"t": t0 + 100, "what": "allowed closing"},
         {"t": t0 + 200, "what": "message FIELD-PING", "to": mates[0]["sid"], "by": NEW}, {"t": t0 + 220, "what": "message FIELD-BACK", "to": NEW, "by": mates[0]["sid"]})
     new = Paper(world, NEW)
-    new.call(t0 + 6, "Bash", {"command": "coworker lead brief"}, "Old team: impl-d pane %7, impl-e pane %8")
+    new.call(t0 + 6, "Bash", {"command": "ww lead brief"}, "Old team: impl-d pane %7, impl-e pane %8")
     new.call(t0 + 12, "ListAgents", {}, "impl-d (local), another-session")
     for n, mate in enumerate(mates):
-        new.call(t0 + 30 + n, "Bash", {"command": f"coworker lead tell {mate['sid'][:8]} 'write your handoff'"}, "typed")
+        new.call(t0 + 30 + n, "Bash", {"command": f"ww lead tell {mate['sid'][:8]} 'write your handoff'"}, "typed")
         stamp = datetime.fromtimestamp(t0 + 50, timezone.utc).isoformat()
         with open(world.checkout / "docs" / "state" / "handoff.md", "a", encoding="utf-8") as f:
             f.write(f"## Handoff — 2026-12-26 — main @ x — {mate['name'].upper()}\n<!-- session:{mate['sid']} --> <!-- written:{stamp} -->\n")
@@ -278,7 +278,7 @@ def the_world(folder: Path) -> None:
     where = subprocess.run([py, "-c", "import coworker, pathlib; print(coworker.__file__, pathlib.Path.home())"], capture_output=True, text=True, cwd=world.checkout).stdout.split()
     check("`coworker` in the test is this branch's code, with the test's home folder", where == [str(REPO / "src/coworker/__init__.py"), str(world.home)], where)
     brief = world.coworker("lead", "brief")
-    check("`coworker lead brief` runs on the checkout", brief.returncode == 0 and FEATURE in brief.stdout, brief.stdout[-400:] + brief.stderr[-400:])
+    check("`ww lead brief` runs on the checkout", brief.returncode == 0 and FEATURE in brief.stdout, brief.stdout[-400:] + brief.stderr[-400:])
     said = subprocess.run(["sh", "check.sh", "all"], cwd=world.checkout, capture_output=True, text=True)
     check("check.sh fails while the notes are missing", said.returncode == 1 and said.stdout.count("FAIL") == 3, said.stdout + said.stderr)
     for one in "abc":
@@ -329,10 +329,10 @@ def the_world(folder: Path) -> None:
     world.serve()
     driver = drive.Driver(world)
     try:
-        pane = world.window("lead", "coworker lead start; echo The program ended.; exec cat")
+        pane = world.window("lead", "ww lead start; echo The program ended.; exec cat")
         driver.wait(lambda: driver.empty(pane), 20, "the stand-in's prompt line")
         argv = [json.loads(x)[1] for x in (world.log / "claude.jsonl").read_text(encoding="utf-8").splitlines()] if (world.log / "claude.jsonl").exists() else []
-        check("`coworker lead start` starts Claude with this branch's task hook", argv and str(gate) in " ".join(argv[-1]) and f"{world.checkout.name}-lead" in argv[-1], argv or answers_of(pane))
+        check("`ww lead start` starts Claude with this branch's task hook", argv and str(gate) in " ".join(argv[-1]) and f"{world.checkout.name}-lead" in argv[-1], argv or answers_of(pane))
         driver.say(pane, "hello from the driver", "typed")
         time.sleep(1)
         typed = world.log / "typed.txt"
@@ -347,9 +347,9 @@ def the_world(folder: Path) -> None:
                   and any(p["pane"] == window and p["kind"] == kind for p in driver.now["prompts"]), driver.now["prompts"])
             check(f"the owner is called for the {kind} question once", sum(json.loads(x).get("pane") == window for x in (world.log / "events.jsonl").read_text(encoding="utf-8").splitlines()) == 1)
             world.tmux("kill-pane", "-t", window)
-        inbox = driver.inbox = world.window("inbox", "coworker lead inbox --folder . 2>&1; echo The window ended.; exec cat")
-        driver.wait(lambda: driver.now["inbox"].strip(), 15, "the window of `coworker lead inbox`")
-        check("`coworker lead inbox` opens in the test's server", driver.now["inbox"].strip() and "Error" not in driver.now["inbox"] and "ended" not in driver.now["inbox"], driver.now["inbox"][:500])
+        inbox = driver.inbox = world.window("inbox", "ww lead inbox --folder . 2>&1; echo The window ended.; exec cat")
+        driver.wait(lambda: driver.now["inbox"].strip(), 15, "the window of `ww lead inbox`")
+        check("`ww lead inbox` opens in the test's server", driver.now["inbox"].strip() and "Error" not in driver.now["inbox"] and "ended" not in driver.now["inbox"], driver.now["inbox"][:500])
         world.tmux("kill-pane", "-t", inbox)
         driver.inbox = ""
         driver.page(None)

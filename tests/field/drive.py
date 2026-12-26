@@ -193,7 +193,7 @@ class Driver:
     def lead(self, what: str = "lead", known: tuple[str, ...] = (), again: bool = False) -> dict | None:
         """Starts a lead with the start command of this branch, and checks that it reached this branch's coworker."""
         # Refused (1) because a dead lead is still recorded: once more with --replace. Not after a killed Claude (137).
-        command = "coworker lead start; " + "[ $? = 1 ] && coworker lead start --replace; " * again + "echo The program ended.; exec cat"
+        command = "ww lead start; " + "[ $? = 1 ] && ww lead start --replace; " * again + "echo The program ended.; exec cat"
         lead = self.start(what.replace(" ", "-"), command, self.world.checkout.name + "-lead", what, known)
         if not lead or not self.turn(lead["sid"], 600):
             return lead
@@ -353,9 +353,9 @@ class Driver:
                     break
             self.look()
             self.note("a teammate asks", sessions=seen, prompts=[f"{p['pane']} ({p['window']})" for p in self.now["prompts"] if p["kind"] == "permission"], mates=self.mates(lead))
-        self.inbox = self.world.window("inbox", "coworker lead inbox --folder . 2>&1; echo The window ended.; exec cat")
+        self.inbox = self.world.window("inbox", "ww lead inbox --folder . 2>&1; echo The window ended.; exec cat")
         tell(f"""
-🟠 OWNER NEEDED, once for all of TST-AK. Four keys in the window of `coworker lead inbox`:
+🟠 OWNER NEEDED, once for all of TST-AK. Four keys in the window of `ww lead inbox`:
    Attach:  {self.world.attach('inbox')}
    1. On the tab {asking['name']}, the question `Which color should the test use?`:   press 2  (Blue)
    2. On the same tab a permission prompt comes up, with the command `touch ask-one.txt`:   read it, press 1  (Yes)

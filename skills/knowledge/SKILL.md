@@ -1,6 +1,6 @@
 ---
 name: knowledge
-version: 0.2.0
+version: 0.2.1
 description: |
   Use when past sessions should be summarized into short notes and knowledge
   cards in the local analytics database: one session, or every session since a
@@ -47,18 +47,18 @@ Tell the user this before a batch, with the number of days it covers.
 ## One session
 
 ```bash
-coworker knowledge summarize <session_id>
+ww knowledge summarize <session_id>
 ```
 
 ## Several sessions
 
 ```bash
-coworker knowledge analyze                      # yesterday, that day only
-coworker knowledge analyze --since today
-coworker knowledge analyze --since "7 days ago"
-coworker knowledge analyze --since 2026-07-01
-coworker knowledge analyze --since all          # every session without notes
-coworker knowledge analyze --all                # every session, also those with notes
+ww knowledge analyze                      # yesterday, that day only
+ww knowledge analyze --since today
+ww knowledge analyze --since "7 days ago"
+ww knowledge analyze --since 2026-07-01
+ww knowledge analyze --since all          # every session without notes
+ww knowledge analyze --all                # every session, also those with notes
 ```
 
 A day is a day of this machine's clock. A session that has notes already is

@@ -50,7 +50,7 @@ class TestSync:
         assert any("config.json" in a for a in actions)
 
     def test_existing_config_mcp_is_merged_not_replaced(self, tmp_path, monkeypatch):
-        """A server the user added to OpenCode survives `coworker sync`.
+        """A server the user added to OpenCode survives `ww sync`.
 
         This asserted the opposite — full replace, not merge — and that made
         OpenCode the outlier: the Claude adapter refuses to remove entries it

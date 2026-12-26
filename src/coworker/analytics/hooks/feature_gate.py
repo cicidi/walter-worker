@@ -7,7 +7,7 @@ editing tools and for shell commands that commit.
 What counts is the checkout of the file, not the folder the session started in:
 sessions start in folders that hold many checkouts, and move between worktrees.
 
-Only projects the user put in the coworker catalog (~/.coworker/project.yaml) are
+Only projects the user put in the project catalog (~/.coworker/project.yaml) are
 checked, and the worktrees of their repos (install-and-uninstall DSGN-L). In any
 other folder the hook does nothing: installing walter-worker must not change how
 Claude Code works in a project the user never gave it.
@@ -40,7 +40,7 @@ SETTINGS = os.environ.get("COWORKER_CONFIG") or os.path.join(HOME, ".coworker", 
 OFF_WORDS = ("0", "false", "off", "no")
 SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
 # The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
-COWORKER = os.environ.get("CW") or "coworker"
+COWORKER = os.environ.get("CW") or "ww"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
 OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")
@@ -216,9 +216,9 @@ def refusal(root, subagent):
     ask = ("You are a subagent and cannot ask the user: stop, and report this to the session that started you."
            if subagent else
            "1. Ask the user what this work is, unless they already said. "
-           "2. Look for a feature that fits: coworker feature list, and the feature: labels in the tracker. "
+           "2. Look for a feature that fits: ww feature list, and the feature: labels in the tracker. "
            "Propose a name when none fits, and let the user confirm it. "
-           f"3. Run: coworker feature activate <name> -p {shlex.quote(root)} "
+           f"3. Run: ww feature activate <name> -p {shlex.quote(root)} "
            "(add --create for a new name). "
            "4. Collect the background with the research skill: the feature's spec, its latest handoff, earlier notes. "
            "5. Repeat this edit. No restart is needed.")
@@ -267,7 +267,7 @@ def main():
     note = f"{root} belongs to the feature {feature}."
     if filled:
         note += " It had none; the hook filled in the one this session used last in the same repo."
-    note += (" If this work is for another feature, stop and run coworker feature activate <name> -p "
+    note += (" If this work is for another feature, stop and run ww feature activate <name> -p "
              f"{shlex.quote(root)} first.")
     if not any(r.get("feature") == feature for r in rows):
         # The start hook gives the handoff only when the start folder has a feature.

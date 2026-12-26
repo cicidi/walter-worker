@@ -1,24 +1,24 @@
-"""The dashboard and the scheduled `coworker check` as user services (DSGN-G, ARD-S).
+"""The dashboard and the scheduled `ww check` as user services (DSGN-G, ARD-S).
 
 Linux: systemd user units in ~/.config/systemd/user/
     walter-worker-dashboard.service   the dashboard, Restart=on-failure
-    walter-worker-check.service       one `coworker check`
+    walter-worker-check.service       one `ww check`
     walter-worker-check.timer         starts it every 30 minutes
-    walter-worker-tests.service       one `coworker check --tests`
+    walter-worker-tests.service       one `ww check --tests`
     walter-worker-tests.timer         starts it at 06:15 and 18:15
 macOS: LaunchAgents in ~/Library/LaunchAgents/
     com.walter-worker.dashboard.plist the dashboard, kept alive
-    com.walter-worker.check.plist     `coworker check` every 30 minutes
-    com.walter-worker.tests.plist     `coworker check --tests` at 06:15 and 18:15
+    com.walter-worker.check.plist     `ww check` every 30 minutes
+    com.walter-worker.tests.plist     `ww check --tests` at 06:15 and 18:15
 
 The test run exists only on a machine whose setting check.tests_checkout names
 a source checkout (ARD-Y): an installed package has no test suite of its own.
 
-Both run ~/.coworker/bin/coworker and log to ~/.coworker/logs/. The names differ
+Both run ~/.coworker/bin/ww and log to ~/.coworker/logs/. The names differ
 from the hand-made `coworker-dashboard.service` of the old install, so the two
 never overwrite each other.
 
-Python API (used by `coworker purge`): installed_units(home), remove(home),
+Python API (used by `ww purge`): installed_units(home), remove(home),
 restart(home), install(home), status(home). Each takes `platform` (default
 sys.platform) so tests can pick the system.
 """
@@ -27,6 +27,7 @@ from __future__ import annotations
 import os
 import plistlib
 import pwd
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -61,11 +62,11 @@ def _system(platform: str | None) -> str:
         return "systemd"
     if platform == "darwin":
         return "launchd"
-    raise ServiceError(f"coworker service supports Linux and macOS, not {platform}.")
+    raise ServiceError(f"ww service supports Linux and macOS, not {platform}.")
 
 
-def coworker_path(home: Path) -> Path:
-    return home / ".coworker" / "bin" / "coworker"
+def program_path(home: Path) -> Path:
+    return home / ".coworker" / "bin" / "ww"
 
 
 def logs_dir(home: Path) -> Path:
@@ -121,15 +122,15 @@ def _sd(value: str) -> str:
 
 def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[str, str]:
     """File name -> text of the three systemd units; with `tests`, of the test run's two as well."""
-    exe = _sd(str(coworker_path(home)))
+    exe = _sd(str(program_path(home)))
     env = "".join(f"Environment={_sd(f'{k}={v}')}\n" for k, v in _env(environ).items())
     dash_log = logs_dir(home) / "dashboard.log"
     check_log = logs_dir(home) / "harness-check.log"
     test_units = {} if not tests else {
         SD_TESTS: (
-            "# Written by `coworker service install`; started by walter-worker-tests.timer.\n"
+            "# Written by `ww service install`; started by walter-worker-tests.timer.\n"
             "[Unit]\n"
-            "Description=walter-worker lint and tests (coworker check --tests)\n\n"
+            "Description=walter-worker lint and tests (ww check --tests)\n\n"
             "[Service]\n"
             "Type=oneshot\n"
             f"{env}"
@@ -137,9 +138,9 @@ def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[s
             f"StandardOutput=append:{check_log}\n"
             f"StandardError=append:{check_log}\n"),
         SD_TESTS_TIMER: (
-            "# Written by `coworker service install`; removed by `coworker service remove`.\n"
+            "# Written by `ww service install`; removed by `ww service remove`.\n"
             "[Unit]\n"
-            f"Description=Run coworker check --tests at {_tests_times()}\n\n"
+            f"Description=Run ww check --tests at {_tests_times()}\n\n"
             "[Timer]\n"
             + "".join(f"OnCalendar=*-*-* {h:02d}:{m:02d}:00\n" for h, m in TESTS_AT)
             + "Persistent=true\n\n"
@@ -148,7 +149,7 @@ def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[s
     }
     return {
         SD_DASHBOARD: (
-            "# Written by `coworker service install`; removed by `coworker service remove`.\n"
+            "# Written by `ww service install`; removed by `ww service remove`.\n"
             "[Unit]\n"
             f"Description=walter-worker dashboard on http://127.0.0.1:{DASHBOARD_PORT}\n"
             "After=network.target\n\n"
@@ -162,9 +163,9 @@ def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[s
             "[Install]\n"
             "WantedBy=default.target\n"),
         SD_CHECK: (
-            "# Written by `coworker service install`; started by walter-worker-check.timer.\n"
+            "# Written by `ww service install`; started by walter-worker-check.timer.\n"
             "[Unit]\n"
-            "Description=walter-worker harness check (coworker check)\n\n"
+            "Description=walter-worker harness check (ww check)\n\n"
             "[Service]\n"
             "Type=oneshot\n"
             f"{env}"
@@ -172,9 +173,9 @@ def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[s
             f"StandardOutput=append:{check_log}\n"
             f"StandardError=append:{check_log}\n"),
         SD_TIMER: (
-            "# Written by `coworker service install`; removed by `coworker service remove`.\n"
+            "# Written by `ww service install`; removed by `ww service remove`.\n"
             "[Unit]\n"
-            f"Description=Run coworker check every {CHECK_EVERY_MINUTES} minutes\n\n"
+            f"Description=Run ww check every {CHECK_EVERY_MINUTES} minutes\n\n"
             "[Timer]\n"
             f"OnCalendar=*:0/{CHECK_EVERY_MINUTES}\n"
             "Persistent=true\n\n"
@@ -186,7 +187,7 @@ def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[s
 
 def launchd_plists(home: Path, environ=os.environ, tests: bool = False) -> dict[str, bytes]:
     """File name -> bytes of the two LaunchAgent plists; with `tests`, of the test run's as well."""
-    exe = str(coworker_path(home))
+    exe = str(program_path(home))
     env = _env(environ)
     dash_log = str(logs_dir(home) / "dashboard.log")
     check_log = str(logs_dir(home) / "harness-check.log")
@@ -287,7 +288,7 @@ def handmade(home: Path, platform: str | None = None) -> list[str]:
     except (OSError, subprocess.TimeoutExpired):
         lines = []
     found += [f"crontab: {ln}" for ln in lines
-              if "coworker check" in ln and not ln.lstrip().startswith("#")]
+              if re.search(r"\b(?:ww|coworker) check\b", ln) and not ln.lstrip().startswith("#")]
     return found
 
 
@@ -302,9 +303,9 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
     if checkout is not None and not (checkout / "tests").is_dir():
         raise ServiceError(f"check.tests_checkout is {checkout}, which has no tests folder. "
                            "Name a walter-worker source checkout, or clear the setting: "
-                           "coworker config set check.tests_checkout \"\"")
-    if not coworker_path(home).exists():
-        raise ServiceError(f"{coworker_path(home)} does not exist; start a Claude Code "
+                           "ww config set check.tests_checkout \"\"")
+    if not program_path(home).exists():
+        raise ServiceError(f"{program_path(home)} does not exist; start a Claude Code "
                            "session with the walter-worker plugin first, or run the installer.")
     logs_dir(home).mkdir(parents=True, exist_ok=True)
     if checkout is None:
@@ -328,10 +329,10 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
             _run(["launchctl", "bootout", f"{_domain()}/{label}"], check=False)
             _run(["launchctl", "bootstrap", _domain(), str(folder / name)])
     out = [f"Dashboard: http://127.0.0.1:{DASHBOARD_PORT} (log {logs_dir(home) / 'dashboard.log'})",
-           f"coworker check: every {CHECK_EVERY_MINUTES} minutes "
+           f"ww check: every {CHECK_EVERY_MINUTES} minutes "
            f"(log {logs_dir(home) / 'harness-check.log'})"]
     if checkout is not None:
-        out.append(f"coworker check --tests: at {_tests_times()}, the lint and tests of {checkout} (same log)")
+        out.append(f"ww check --tests: at {_tests_times()}, the lint and tests of {checkout} (same log)")
     if system == "systemd" and not (Path("/var/lib/systemd/linger") / pwd.getpwuid(os.getuid()).pw_name).exists():
         out.append("The services stop when you log out. To keep them running: loginctl enable-linger")
     old = handmade(home, platform)
@@ -352,6 +353,12 @@ def restart(home: Path, platform: str | None = None) -> bool:
             return False
         _run(["launchctl", "kickstart", "-k", f"{_domain()}/{LD_DASHBOARD}"])
     return True
+
+
+def reload(home: Path, platform: str | None = None) -> None:
+    """Let systemd read changed files. launchd reads a changed file at the next login; until then the old one runs."""
+    if _system(platform) == "systemd" and installed_units(home, platform):
+        _systemctl("daemon-reload", check=False)
 
 
 def remove(home: Path, platform: str | None = None) -> list[Path]:

@@ -4,14 +4,14 @@ A value is looked for in this order, and the first place that has it wins:
 
 1. its environment variable, when it has one;
 2. the project's own file, <project>/.coworker/walter-worker.json. It is read
-   only in a project of the coworker catalog, and never for a key that decides
+   only in a project of the catalog, and never for a key that decides
    where data goes or what a secret is: a cloned repository must not be able to
    switch a cloud model on;
 3. ~/.coworker/walter-worker.json;
 4. the place the setting lived before this file (coworker.yaml, a marker file);
 5. the default.
 
-`coworker config show` prints each value and which of these it came from.
+`ww config show` prints each value and which of these it came from.
 
 A secret is never written in the file. It is a reference, {"env": "NAME"} or
 {"command": "..."}, read when it is needed; a secret written as plain text is
@@ -115,7 +115,7 @@ KEYS: tuple[Key, ...] = (
         choices=("claude", "off"), user_only=True),
     Key("llm.model", "", "The model asked instead of the default (haiku).", env="COWORKER_LLM_MODELS", user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "
-        "session content to that service.", choices=("off", "deepseek", "gemini", "zai"), user_only=True,
+        "session content to that service.", choices=("off", "deepseek", "gemini"), user_only=True,
         old=_old_cloud_llm),
     Key("llm.base_url", "", "Another address for the fallback model, such as a company gateway.", user_only=True),
     Key("llm.auth", None, "The fallback model's key. Default: DEEPSEEK_API_KEY or GEMINI_API_KEY.",
@@ -145,8 +145,8 @@ KEYS: tuple[Key, ...] = (
     Key("skills.flags_file", "~/.coworker/flags.json", "The switches of the Flags page.",
         env="COWORKER_FLAGS_FILE", user_only=True),
     Key("hooks.sdd_scope", "catalog", "Where walter-worker steers the model: catalog (the projects of the "
-        "coworker catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
-    Key("hooks.feature_gate", True, "Whether an edit in a project of the coworker catalog needs an active feature. "
+        "project catalog) or all (every git checkout).", choices=("catalog", "all"), user_only=True, old=_old_scope),
+    Key("hooks.feature_gate", True, "Whether an edit in a project of the catalog needs an active feature. "
         "A project's own file can switch it off for that project.", env="COWORKER_FEATURE_GATE"),
     Key("hooks.feature_gate_skip", [], "Folders in which an edit needs no feature, such as a notes folder.",
         user_only=True),
@@ -167,7 +167,7 @@ KEYS: tuple[Key, ...] = (
         "or ~/.coworker/web for an installed package.", env="COWORKER_WEB_DIR", user_only=True),
     Key("dashboard.projects_root", "~/project", "The folder whose projects the spec website lists.",
         env="COWORKER_PROJECTS_ROOT", user_only=True),
-    Key("check.tests_checkout", "", "A walter-worker source checkout. `coworker service install` then schedules "
+    Key("check.tests_checkout", "", "A walter-worker source checkout. `ww service install` then schedules "
         "its lint and tests twice a day. Empty: no test run is scheduled.", user_only=True),
 )
 BY_NAME = {key.name: key for key in KEYS}
@@ -267,7 +267,7 @@ def project_file(cwd: str | os.PathLike | None = None) -> Path | None:
 
 
 def _in_catalog(folder: Path) -> bool:
-    """Whether the folder is in a project of the coworker catalog, or is a worktree of one's repository."""
+    """Whether the folder is in a project of the catalog, or is a worktree of one's repository."""
     from . import config
 
     spots = [folder.resolve()]
@@ -300,7 +300,7 @@ def explain(cwd: str | os.PathLike | None = None, only: str | None = None) -> tu
         if _in_catalog(found.parent.parent):
             theirs = _read(found, problems)
         else:
-            problems.append(f"{found} is not read: its folder is not a project of the coworker catalog")
+            problems.append(f"{found} is not read: its folder is not a project of the catalog")
     values = []
     for key in keys:
         layers: list[tuple[Any, str, str]] = []

@@ -18,7 +18,7 @@ IMPL-O to IMPL-W are in the part [settings and switches](install-and-uninstall-i
 - Code is based on `master` at `44112ad` or later. Work happens on branches of the form `feat/install-and-uninstall-<task>` and lands through pull requests.
 - No task may send session content off the machine by default (PRD-C). A task that touches a language-model call or the tracker keeps TST-E and TST-I passing.
 - No task writes a `CLAUDE.md` file (PRD-L).
-- No task deletes anything under `~/.coworker/` except `coworker purge` after confirmation, and the installer's removal of an old build (PRD-F, PRD-G).
+- No task deletes anything under `~/.coworker/` except `ww purge` after confirmation, and the installer's removal of an old build (PRD-F, PRD-G).
 - Every task runs on Linux and on macOS; a task that adds shell code uses only commands present on both (DSGN-I).
 - Changes to the-super-lab (IMPL-J) are made in that repository and follow its own CLAUDE.md.
 - A task that changes behavior updates the design and the test-plan in the same pull request.
@@ -55,7 +55,7 @@ At session start, write `CLAUDE_PLUGIN_OPTION_TRACKER_REPO` and `CLAUDE_PLUGIN_O
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new `~/.coworker/tools/<build>/` with `uv tool install` and uv's folders under `~/.coworker/`, switches the `~/.coworker/bin/` links only on success, keeps the previous build, writes `build.json`, and creates the `~/.local/bin/coworker` link unless a real file is there. The short name `ww` is linked the same way (analytics-dashboard IMPL-DS). It reads the installed plugin version from `installed_plugins.json`, runs only on a fresh session start, and never rebuilds over an editable install. Add `coworker self-install --editable <checkout>`. When uv is missing, it shows the install command (DSGN-B).
+One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new `~/.coworker/tools/<build>/` with `uv tool install` and uv's folders under `~/.coworker/`, switches the `~/.coworker/bin/` links only on success, keeps the previous build, writes `build.json`, and creates the `~/.local/bin/coworker` link unless a real file is there. The short name `ww` is linked the same way (analytics-dashboard IMPL-DS). It reads the installed plugin version from `installed_plugins.json`, runs only on a fresh session start, and never rebuilds over an editable install. Add `ww self-install --editable <checkout>`. When uv is missing, it shows the install command (DSGN-B).
 
 **依赖：** IMPL-A
 **挡住：** IMPL-F, IMPL-H, IMPL-I, IMPL-L, IMPL-M
@@ -95,7 +95,7 @@ Add `.claude-plugin/marketplace.json` with the four plugins (ARD-W), the `the-su
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-At session start the plugin detects the old install by the manifest or by old hook commands in `~/.claude/settings.json`; while it is there, the plugin's hooks only show the message of DSGN-H. Change `setup/uninstall.sh` to remove old hooks by command pattern when the manifest is missing or has no schema version. Teach `coworker check` to find hooks in `installed_plugins.json`. Add `coworker statusline`. Remove the `walter-worker-upgrade` skill (DSGN-H).
+At session start the plugin detects the old install by the manifest or by old hook commands in `~/.claude/settings.json`; while it is there, the plugin's hooks only show the message of DSGN-H. Change `setup/uninstall.sh` to remove old hooks by command pattern when the manifest is missing or has no schema version. Teach `ww check` to find hooks in `installed_plugins.json`. Add `ww statusline`. Remove the `walter-worker-upgrade` skill (DSGN-H).
 
 **依赖：** IMPL-F
 **挡住：** IMPL-K
@@ -115,7 +115,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-`coworker purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link and the `ww` link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
+`ww purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link and the `ww` link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
 
 **依赖：** IMPL-C, IMPL-M
 **挡住：** 无
@@ -145,7 +145,7 @@ Portable replacements for `md5sum`, `find -xtype l`, `/proc/uptime` and the `/ho
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-`coworker service install`, `restart` and `remove` for the dashboard and the scheduled `coworker check`: a systemd user unit and timer on Linux, LaunchAgents on macOS, both running `~/.coworker/bin/coworker`. IMPL-C calls `restart` after a successful rebuild (DSGN-G).
+`ww service install`, `restart` and `remove` for the dashboard and the scheduled `ww check`: a systemd user unit and timer on Linux, LaunchAgents on macOS, both running `~/.coworker/bin/coworker`. IMPL-C calls `restart` after a successful rebuild (DSGN-G).
 
 **依赖：** IMPL-C
 **挡住：** IMPL-I, IMPL-K
@@ -155,7 +155,7 @@ Portable replacements for `md5sum`, `find -xtype l`, `/proc/uptime` and the `/ho
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-Move the STATIC block that `coworker project sync` writes from the project `CLAUDE.md` into `CLAUDE.local.md`, and stop `coworker init` from writing `CLAUDE.md`. `coworker upgrade` stops merging the global rules template (DSGN-F).
+Move the STATIC block that `ww project sync` writes from the project `CLAUDE.md` into `CLAUDE.local.md`, and stop `ww init` from writing `CLAUDE.md`. `ww upgrade` stops merging the global rules template (DSGN-F).
 
 **依赖：** 无
 **挡住：** IMPL-K

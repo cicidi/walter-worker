@@ -10,7 +10,7 @@
 #    the hook then says that coworker is not built.
 # 3. The old-install check (DSGN-H) goes at the call point marked below.
 # 4. on-session-start.sh does the rest: plugin options and the first-session message
-#    (coworker options sync), the feature, the tracker message, handoff and notes.
+#    (ww options sync), the feature, the tracker message, handoff and notes.
 #
 # Claude Code reads one JSON object from stdout, so the installer's message is put in
 # front of the systemMessage of on-session-start.sh's reply and one object is printed.
@@ -19,8 +19,11 @@ raw=$(cat)
 
 installed=$(printf '%s' "$raw" | sh "$root/setup/coworker-installer.sh" plugin 2>/dev/null)
 
-# Only the coworker the plugin built is called, never one on the PATH (as common.sh).
-CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=
+# Only the program the plugin built is called, never one on the PATH (as common.sh).
+CW=
+for name in ww coworker; do
+  [[ -x "$HOME/.coworker/bin/$name" ]] && { CW="$HOME/.coworker/bin/$name"; break; }
+done
 if [[ -z "$CW" ]]; then
   # The message is copied as it stands, still a JSON string, so no Python is needed.
   message=$(printf '%s' "$installed" | sed -E -n 's/.*"message": *("([^"\\]|\\.)*").*/\1/p')
@@ -28,7 +31,7 @@ if [[ -z "$CW" ]]; then
   if [[ -z "$message" && "$source" != startup ]]; then
     # A resumed, cleared or compacted session: the installer did not run, so every
     # hook does nothing. The user is told.
-    message='"walter-worker: coworker is not built on this machine, so its hooks do nothing. Start a new session to build it."'
+    message='"walter-worker: its program is not built on this machine, so its hooks do nothing. Start a new session to build it."'
   fi
   [[ -n "$message" ]] && printf '{"systemMessage": %s}\n' "$message"
   exit 0
@@ -40,7 +43,7 @@ PY="$HOME/.coworker/bin/python"; [[ -x "$PY" ]] || PY=python3
 # install is on this machine its hooks in settings.json keep running, so the plugin's
 # do nothing: the flag below makes the other hooks exit at once (common.sh), and this
 # one only shows the moving message, at each fresh session, with a failed build's
-# message in front. A coworker too old to know `migrate check` gives no answer; the
+# message in front. A build too old to know `migrate check` gives no answer; the
 # manifest or an old hook path in settings.json then counts as the old install.
 flag="$HOME/.coworker/old-install-present"
 finding=$("$CW" migrate check --plugin-root "$root" 2>/dev/null)

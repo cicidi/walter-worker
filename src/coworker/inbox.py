@@ -1,4 +1,4 @@
-"""`coworker lead inbox` — the questions that sessions wait on, one tab each, answered by a key (walter-worker-swarm DSGN-N).
+"""`ww lead inbox` — the questions that sessions wait on, one tab each, answered by a key (walter-worker-swarm DSGN-N).
 
 `Window` holds what is shown and decides what a key does. It knows no terminal:
 `update` takes a reading of the sessions, `rows` gives the rows to draw and
@@ -583,7 +583,7 @@ def tmux_lines() -> list[str]:
     run-shell -C fills in the terminal in which the key was pressed; the doubled
     # leaves the folder for the pop-up to fill in.
     """
-    program = shlex.quote(shutil.which("coworker") or "coworker") + " lead inbox"
+    program = shlex.quote(shutil.which("ww") or "ww") + " lead inbox"
     return [f'bind-key a run-shell -C "display-popup -E -w 80% -h 80% -d \\"##{{pane_current_path}}\\" \\"{program} --client #{{client_name}} --folder .\\""',
             f'set -ag status-right " #[fg=#F2C94C]❓#({program} --count --folder #{{q:pane_current_path}}) "']
 

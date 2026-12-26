@@ -1,7 +1,7 @@
 #!/usr/bin/env bats
 
 # on-pre-tool.sh — records the call, and refuses an edit in a checkout with no feature
-# when the project is in the coworker catalog (install-and-uninstall DSGN-L).
+# when the project is in the project catalog (install-and-uninstall DSGN-L).
 
 setup() {
   TEST_TMP="$(mktemp -d)"

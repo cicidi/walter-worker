@@ -31,7 +31,7 @@ Records are YAML files, one per feature, so a user can edit fields the commands 
 
 ### DSGN-A — Names
 
-A feature name must match lowercase letters and digits joined by single hyphens, such as `spec-driven-development`. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements PRD-A. Every `coworker feature` command that takes a name checks it before it does anything else, prints the rule in one line and exits 2, the status of a wrong argument.
+A feature name must match lowercase letters and digits joined by single hyphens, such as `spec-driven-development`. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements PRD-A. Every `ww feature` command that takes a name checks it before it does anything else, prints the rule in one line and exits 2, the status of a wrong argument.
 
 ### DSGN-B — The record
 
@@ -75,7 +75,7 @@ In a worktree with no `CLAUDE.local.md`, activation first copies the original ch
 
 1. It deactivates the feature in the current project if it is active there.
 2. It deletes the record. On a machine with only the old `initiatives/` folder this step fails today, after step 1 has already run (QUES-C).
-3. It removes the feature's block from every other `CLAUDE.local.md` that has the block: of each project in the project catalog (the list kept by `coworker project`), and of each worktree of those projects and of the current one. Before changing each file it copies it into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
+3. It removes the feature's block from every other `CLAUDE.local.md` that has the block: of each project in the project catalog (the list kept by `ww project`), and of each worktree of those projects and of the current one. Before changing each file it copies it into a backup folder `~/.coworker/backups/<timestamp>-feature-remove/` and prints that folder's name. The timestamp is to the second, so files backed up in the same second share a folder, and a sweep that crosses a second boundary leaves several folders.
 4. It names the worktrees and the branch that are left, and prints the commands that remove them: `git worktree remove` and `git branch -d`. Git refuses both while work is not committed or not merged. The command never runs them, because a worktree or a branch can hold work that is nowhere else (QUES-AA). A worktree counts when it is the folder `start` makes, when it is on the branch `feat/<name>`, or when its `CLAUDE.local.md` had the block. Of the branches only `feat/<name>` is named.
 5. It prints the documentation folders it kept.
 
@@ -83,9 +83,9 @@ This implements PRD-H and PRD-J. Activation and deactivation in the current proj
 
 ### DSGN-F — The old "initiative" name
 
-**The marker word (ARD-K).** This implements PRD-O. Activation writes `FEATURE` and replaces every earlier feature block, whatever its name and whichever of the three words it has: `FEATURE`, `WW-FEATURE` or `INITIATIVE`. `coworker purge` removes the same blocks. `WW-FEATURE` was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the `WW-FEATURE` block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The brief of a feature's lead keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
+**The marker word (ARD-K).** This implements PRD-O. Activation writes `FEATURE` and replaces every earlier feature block, whatever its name and whichever of the three words it has: `FEATURE`, `WW-FEATURE` or `INITIATIVE`. `ww purge` removes the same blocks. `WW-FEATURE` was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the `WW-FEATURE` block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The brief of a feature's lead keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
 
-When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `coworker upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the form written today in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `coworker initiative` group are deprecated and go after 0.2.0 (ARD-F). `coworker initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
+When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `ww upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the form written today in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `ww initiative` group are deprecated and go after 0.2.0 (ARD-F). `ww initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
 
 ### DSGN-G — The feature gate
 
@@ -95,7 +95,7 @@ The gate finds the checkout of the file, not of the session. It refuses when `CL
 
 Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.jsonl`. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.
 
-`COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `coworker memory validate` set it, because nobody is there to answer.
+`COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `ww memory validate` set it, because nobody is there to answer.
 
 The settings file can turn the gate off for the machine, for one catalog project, or for named folders (DSGN-K).
 
@@ -107,7 +107,7 @@ A worktree that takes a feature also gets a copy of the original's `CLAUDE.local
 
 ### DSGN-H — The handoff
 
-The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
+The rules are PIPE-H-L in the same part. `ww handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
 
 The session start hook saves the process id and start time of Claude in the session's `process` file. `sweep` takes a session whose process is gone; without that file it waits until the transcript is 24 hours old.
 
@@ -119,15 +119,15 @@ This clause covers PRD-AL, PRD-AM, PRD-AO.
 
 ### DSGN-I — The fixed facts
 
-The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N and PRD-Q.
+The rules are PIPE-H-M in the-super-lab. `ww feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N and PRD-Q.
 
 People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
 
-For each project in scope the facts have one line, `Context of <project>`, so that a feature's first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI DSGN-E). It ends with the stack found in the project's folder: language, frameworks, test command and lint command, by the scan of `coworker init`. The stack is a guess from the files, so the line says `stack by scan`. A part that is not known is left out, and a project of which nothing is known has no line. Upstream and downstream are read from both sides: when `api` names `web` downstream, `web` has `api` upstream.
+For each project in scope the facts have one line, `Context of <project>`, so that a feature's first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI DSGN-E). It ends with the stack found in the project's folder: language, frameworks, test command and lint command, by the scan of `ww init`. The stack is a guess from the files, so the line says `stack by scan`. A part that is not known is left out, and a project of which nothing is known has no line. Upstream and downstream are read from both sides: when `api` names `web` downstream, `web` has `api` upstream.
 
-The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command `coworker project show`.
+The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command `ww project show`.
 
-A project in scope that the catalog does not hold is named in one line with the command that records it, `coworker project add`. A catalog that cannot be read is said in one line; the other facts are still given.
+A project in scope that the catalog does not hold is named in one line with the command that records it, `ww project add`. A catalog that cannot be read is said in one line; the other facts are still given.
 
 `feature create` makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.
 
@@ -145,7 +145,7 @@ This clause covers PRD-AQ, PRD-AR.
 
 ### DSGN-J — Feature flags
 
-The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
+The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `ww flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
 
@@ -185,7 +185,7 @@ Behavior is covered by pytest at the command level and at the block-injection le
 
 ## Out of Scope
 
-The project catalog, `coworker status`, and `coworker state-update` are specified in the [core CLI design](../../core-cli/design/core-cli-design.md).
+The project catalog, `ww status`, and `ww state-update` are specified in the [core CLI design](../../core-cli/design/core-cli-design.md).
 
 ## Further Notes
 
@@ -244,7 +244,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 
 ## Reversibility
 
-Activation is undone by `deactivate`, or by activating another feature. A removed record cannot be recovered by the command; the documentation folders are kept, and other projects' instruction files can be restored with `coworker restore <folder>`, once for each backup folder name the command printed. `coworker restore feature-remove` restores only the newest such folder (QUES-J). The current project's `CLAUDE.local.md` is not backed up by activation, so an unwanted rewrite there is recovered from the user's own history only.
+Activation is undone by `deactivate`, or by activating another feature. A removed record cannot be recovered by the command; the documentation folders are kept, and other projects' instruction files can be restored with `ww restore <folder>`, once for each backup folder name the command printed. `ww restore feature-remove` restores only the newest such folder (QUES-J). The current project's `CLAUDE.local.md` is not backed up by activation, so an unwanted rewrite there is recovered from the user's own history only.
 
 ## Change Log
 

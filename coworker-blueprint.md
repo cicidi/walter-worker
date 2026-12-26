@@ -90,25 +90,25 @@ Walter Worker solves four problems:
 
 AI assistants start with zero context. They don't know your team's projects or how they relate.
 
-**Solution:** `coworker init` generates a Project CLAUDE.md with guardrails, context management framework, workflow heuristics, project identity, relationships, and knowledge repo.
+**Solution:** `ww init` generates a Project CLAUDE.md with guardrails, context management framework, workflow heuristics, project identity, relationships, and knowledge repo.
 
 ### Problem 2: Context drifts across sessions
 
 You're working on feature "auth-migration" across 3 projects. Your AI knows about project A but not B or C. Task goals and approach are lost between sessions.
 
-**Solution:** `coworker feature activate` injects the feature context (goal, approach, testing, recommended skills, reference docs) into `CLAUDE.local.md` — your personal, non-committed working context.
+**Solution:** `ww feature activate` injects the feature context (goal, approach, testing, recommended skills, reference docs) into `CLAUDE.local.md` — your personal, non-committed working context.
 
 ### Problem 3: Skills are scattered
 
 Team skills live in skill-factory, personal tweaks in random folders, nothing is synced.
 
-**Solution:** `coworker sync` reads `coworker.yaml` → copies configured skills to all installed IDEs. During feature creation, user reviews and selects only relevant skills.
+**Solution:** `ww sync` reads `coworker.yaml` → copies configured skills to all installed IDEs. During feature creation, user reviews and selects only relevant skills.
 
 ### Problem 4: No memory across sessions
 
 Every AI session starts from zero. Past learnings, effective workflows, and mistakes are lost. State is lost on compaction.
 
-**Solution:** State persistence via `coworker state-update`, called by the AI or by hand with a summary. Analytics pipeline imports session data into SQLite. Knowledge extraction identifies repeatable patterns.
+**Solution:** State persistence via `ww state-update`, called by the AI or by hand with a summary. Analytics pipeline imports session data into SQLite. Knowledge extraction identifies repeatable patterns.
 
 ---
 
@@ -290,7 +290,7 @@ next_base(classifications, future, old_base) -> str
 
 ### Block types
 
-**Static block** — project catalog, injected by `coworker project sync` into `CLAUDE.md`:
+**Static block** — project catalog, injected by `ww project sync` into `CLAUDE.md`:
 ```
 <!-- COWORKER:STATIC START --> ... <!-- COWORKER:STATIC END -->
 ```
@@ -338,14 +338,14 @@ next_base(classifications, future, old_base) -> str
 ### Injection logic
 
 ```
-coworker feature activate
+ww feature activate
   → builds feature block (with goal/approach/testing/recommended_skills)
   → reads CLAUDE.local.md (or creates from template)
   → removes existing FEATURE blocks
   → injects new block
   → writes CLAUDE.local.md
 
-coworker feature deactivate
+ww feature deactivate
   → removes FEATURE blocks from CLAUDE.local.md
 ```
 
@@ -432,11 +432,11 @@ reference_docs: [...]
 
 ## 8. State Persistence
 
-### `coworker state-update` command
+### `ww state-update` command
 
 ```bash
-coworker state-update                    # Empty checkpoint (no summary)
-coworker state-update -s "finished auth"  # Manual milestone save
+ww state-update                    # Empty checkpoint (no summary)
+ww state-update -s "finished auth"  # Manual milestone save
 ```
 
 Behavior:
@@ -446,7 +446,7 @@ Behavior:
 
 ### Hook configuration
 
-**Claude Code:** no hook. Earlier releases added `coworker state-update` as a Stop hook; it only ever appended an empty checkpoint every turn, and from an unmanaged repo it wrote under `~/docs/state/`. `coworker sync` now removes that hook from `settings.json`.
+**Claude Code:** no hook. Earlier releases added `coworker state-update` as a Stop hook; it only ever appended an empty checkpoint every turn, and from an unmanaged repo it wrote under `~/docs/state/`. `ww sync` now removes that hook from `settings.json`.
 
 **OpenCode** (`.opencode/config.json`):
 ```json
@@ -459,7 +459,7 @@ Behavior:
 }
 ```
 
-OpenCode has no event hooks. The CLAUDE.md Compaction section instructs the AI to run `coworker state-update` on compaction. Both tools use the same command.
+OpenCode has no event hooks. The CLAUDE.md Compaction section instructs the AI to run `ww state-update` on compaction. Both tools use the same command.
 
 ### Gitignore
 
@@ -475,23 +475,23 @@ State files and local context are personal — never committed.
 ## 9. CLI Commands
 
 ```
-coworker init              # Quick non-interactive: scan → generate CLAUDE.md + local.md + docs/
-coworker sync              # Sync config to all IDEs (skills, hooks, permissions)
-coworker status            # Show config status
-coworker state-update      # Write task state (called by hook or manually)
+ww init              # Quick non-interactive: scan → generate CLAUDE.md + local.md + docs/
+ww sync              # Sync config to all IDEs (skills, hooks, permissions)
+ww status            # Show config status
+ww state-update      # Write task state (called by hook or manually)
 
-coworker project add/edit/list/remove/show/sync
+ww project add/edit/list/remove/show/sync
 
-coworker feature start/create/edit/activate/deactivate/list/show/remove
+ww feature start/create/edit/activate/deactivate/list/show/remove
 
-coworker skill list/new
+ww skill list/new
 
-coworker analytics create-db/import/daemon/once/dashboard
+ww analytics create-db/import/daemon/once/dashboard
 ```
 
 ### init behavior
 
-`coworker init --project`:
+`ww init --project`:
 1. Scan project (language, framework, deps — for display only, NOT written to CLAUDE.md)
 2. Generate Project CLAUDE.md from canonical template
 3. Generate CLAUDE.local.md from template
@@ -509,7 +509,7 @@ Walter Worker manages skill **distribution**, not skill **creation**. Skills are
 ### Skill lifecycle
 
 ```
-skill-factory → coworker.yaml → coworker sync → IDE config dirs
+skill-factory → coworker.yaml → ww sync → IDE config dirs
 ```
 
 ### Recommended skills in features
@@ -535,11 +535,11 @@ CREATE TABLE knowledge (id, title, type, session_id, project, skills, summary, e
 ### Commands
 
 ```
-coworker analytics create-db   → Initialize SQLite database
-coworker analytics import      → Import session JSONL → SQLite
-coworker analytics once        → One-shot import of new sessions
-coworker analytics daemon      → Auto-import every 30 minutes
-coworker analytics dashboard   → Web UI at http://localhost:8080
+ww analytics create-db   → Initialize SQLite database
+ww analytics import      → Import session JSONL → SQLite
+ww analytics once        → One-shot import of new sessions
+ww analytics daemon      → Auto-import every 30 minutes
+ww analytics dashboard   → Web UI at http://localhost:8080
 ```
 
 ### Analytics Dashboard
@@ -641,19 +641,19 @@ pip install --break-system-packages -e .
 ### First run
 
 ```bash
-coworker init        # Creates global + project config, CLAUDE.md, CLAUDE.local.md, docs/
-coworker sync        # Syncs skills and settings to IDEs
-coworker status      # Verify everything is set up
+ww init        # Creates global + project config, CLAUDE.md, CLAUDE.local.md, docs/
+ww sync        # Syncs skills and settings to IDEs
+ww status      # Verify everything is set up
 ```
 
 ### What gets created
 
 | Step | Creates |
 |------|---------|
-| `coworker init --global` | `~/.coworker/coworker.yaml`, `~/.coworker/skills/` |
-| `coworker init --project` | `./coworker.yaml`, `CLAUDE.md`, `CLAUDE.local.md`, `docs/`, `.gitignore` entries |
-| `coworker feature create` | `docs/<feature>/{prd,plan,spec}/` |
-| `coworker sync` | Copies skills to IDE dirs, writes settings, configures Stop hook |
+| `ww init --global` | `~/.coworker/coworker.yaml`, `~/.coworker/skills/` |
+| `ww init --project` | `./coworker.yaml`, `CLAUDE.md`, `CLAUDE.local.md`, `docs/`, `.gitignore` entries |
+| `ww feature create` | `docs/<feature>/{prd,plan,spec}/` |
+| `ww sync` | Copies skills to IDE dirs, writes settings, configures Stop hook |
 | Global CLAUDE.md | `~/.claude/CLAUDE.md` (from canonical template, not overridden if exists) |
 
 ### install.sh changes
@@ -737,7 +737,7 @@ across those mirrors.
 | Claude Code | Event hooks (Stop) | `~/.claude/settings.json` |
 | OpenCode | Tool permissions (allow/ask/deny) | `opencode.json` |
 
-`coworker sync` configures both. Neither one runs `coworker state-update` automatically.
+`ww sync` configures both. Neither one runs `ww state-update` automatically.
 
 ### Degradation strategy
 

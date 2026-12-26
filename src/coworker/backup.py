@@ -72,7 +72,7 @@ def snapshot(paths, label: str, *, trim: bool = True) -> Path:
     # A runnable command, not an internal function name. The old hint told
     # users to call backup.restore(...) from a Python prompt, and there was no
     # CLI entry point for it at all.
-    hint = f"backup: {n} path(s) -> {dest}  (restore: coworker restore {dest.name})"
+    hint = f"backup: {n} path(s) -> {dest}  (restore: ww restore {dest.name})"
     print(hint)
 
     # Self-maintaining: every snapshot trims what has accumulated, so the
@@ -209,7 +209,7 @@ def restore(backup_dir) -> list[Path]:
     Accepts either an absolute backup dir path or a bare label (newest match).
     Returns the list of restored paths.
 
-    Only a folder that snapshot() made is accepted. `coworker restore` used to
+    Only a folder that snapshot() made is accepted. `ww restore` used to
     take any folder under the backup root; a hand-made one such as `pristine`
     holds its files at the top level, so they were "restored" to `/CLAUDE.md`.
 

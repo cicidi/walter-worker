@@ -267,7 +267,7 @@ def _refresh_bundled_copy(name: str, central: Path) -> bool:
 
 
 def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
-    """Sync coworker config to Claude Code. Returns list of actions taken."""
+    """Sync the config to Claude Code. Returns list of actions taken."""
     actions = []
 
     if project_dir:
@@ -575,10 +575,10 @@ def _build_static_block(catalog: ProjectCatalog) -> str:
     lines.append("")
     lines.append("Each feature creates its own docs folder with prd/plan/spec subdirectories.")
     lines.append("")
-    lines.append("## Coworker Skills")
+    lines.append("## Skills of walter-worker")
     lines.append("")
-    lines.append("Coworker skills are installed to IDE skill directories. Check available")
-    lines.append("skills before writing ad-hoc instructions. Use `coworker skill list` to")
+    lines.append("The skills are installed to IDE skill directories. Check available")
+    lines.append("skills before writing ad-hoc instructions. Use `ww skill list` to")
     lines.append("see installed skills.")
     lines.append("")
     lines.append("Skills must have a matching trigger phrase to be invoked.")

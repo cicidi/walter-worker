@@ -12,7 +12,7 @@
 # to create one before doing anything else.
 #
 # Deprecated, remove after 0.2.0: the marker pattern also matches the
-# pre-rename INITIATIVE marker, so a CLAUDE.local.md that `coworker upgrade`
+# pre-rename INITIATIVE marker, so a CLAUDE.local.md that `ww upgrade`
 # has not migrated yet still reports its feature.
 #
 # It also reports where the last session stopped, so a new session can pick the
@@ -27,34 +27,34 @@
 # It names the search of what earlier sessions said, ww search, for when
 # CLAUDE.local.md and the tracker do not answer (analytics-dashboard DSGN-DV).
 #
-# When notes were picked for the feature (coworker memory feature-notes
+# When notes were picked for the feature (ww memory feature-notes
 # --write), it gives up to five of them to the session.
 #
 # A session started in a folder of checkouts is told what the folder holds and how a lead
 # is started in one of them, and nothing of a feature (walter-worker-swarm DSGN-D).
 #
 # With a feature, it gives the latest handoff and the command that writes one, and tells the user when
-# the tracker_repo option was refused (coworker tracker resolve). In the background it
+# the tracker_repo option was refused (ww tracker resolve). In the background it
 # writes the handoffs of sessions that were killed before they could, and redoes
-# the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry). It also
-# has the model that finds notes by meaning downloaded when it is missing (coworker memory fetch-model).
+# the model jobs waiting in ~/.coworker/llm-queue/ (ww llm-queue retry). It also
+# has the model that finds notes by meaning downloaded when it is missing (ww memory fetch-model).
 #
-# It also reports the scheduled harness check (coworker check, run from cron).
+# It also reports the scheduled harness check (ww check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure, a check
 # that stopped running and a result that cannot be read are told to the user in
 # every folder, and to the model too; of a failure it is reminded that it
 # concerns this machine, not the project the session is in.
 #
 # First of all it copies the plugin options (tracker_repo, cloud_llm) into
-# ~/.coworker/coworker.yaml with coworker options sync, which also gives the
+# ~/.coworker/coworker.yaml with ww options sync, which also gives the
 # first-session message once per machine. Messages for the user go in
 # systemMessage, one per line; additionalContext goes to the model.
 #
 # At a fresh start it brings the two tmux files in ~/.coworker/tmux/ up to date, and
-# says once a day when tmux or coworker setup is missing (DSGN-U).
+# says once a day when tmux or ww setup is missing (DSGN-U).
 #
 # Everything for the model, and the tracker and handoff lookups, are only for
-# projects in the coworker catalog and their worktrees, or a folder that holds a
+# projects in the project catalog and their worktrees, or a folder that holds a
 # checkout of one (feature_gate.catalogued, install-and-uninstall DSGN-L). In any
 # other folder the session is recorded and the user messages are shown, and the
 # model is told nothing: walter-worker must not change how Claude works there.
@@ -102,7 +102,7 @@ fi
 # The script is a single-quoted shell string: no single quote may appear in it.
 RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" "$PY" -c '
 import glob, json, os, re, shutil, subprocess, sys, time
-cw = os.environ.get("CW") or "coworker"
+cw = os.environ.get("CW") or "ww"
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 # systemMessage is shown to the user, not to the model; each message is one line of it.
 def tell_user(text):
@@ -132,7 +132,7 @@ def terminal():
     told, today = home / ".coworker" / "status" / "setup-told", time.strftime("%Y-%m-%d")
     if told.is_file() and told.read_text() == today:
         return
-    wrong = "" if ran else "coworker setup has not run on this machine"
+    wrong = "" if ran else "ww setup has not run on this machine"
     if not shutil.which("tmux"):
         wrong = "tmux is missing"
     else:
@@ -142,7 +142,7 @@ def terminal():
     if wrong:
         told.parent.mkdir(parents=True, exist_ok=True)
         told.write_text(today)
-        tell_user(f"walter-worker: {wrong}. To set up tmux and the status bar, run this in a terminal: coworker setup")
+        tell_user(f"walter-worker: {wrong}. To set up tmux and the status bar, run this in a terminal: ww setup")
 try:
     if json.loads(os.environ["RAW"]).get("source") == "startup":
         terminal()
@@ -201,7 +201,7 @@ elif held:
     )
     if of_checkouts:
         msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
-                "coworker lead start --checkout <folder>. A feature named in a CLAUDE.local.md of this folder "
+                "ww lead start --checkout <folder>. A feature named in a CLAUDE.local.md of this folder "
                 "does not belong to this session.")
 else:
     msg = (
@@ -210,12 +210,12 @@ else:
         "appears in a CLAUDE.local.md of a parent folder belongs to another "
         "project; do not treat it as this session feature. Before any other "
         "work, ask the user whether to create a feature for this folder: "
-        "list the existing ones with coworker feature list and suggest a name "
+        "list the existing ones with ww feature list and suggest a name "
         "based on the folder. On a new name run "
-        f"coworker feature start <name> -p {project}; in a git checkout this "
+        f"ww feature start <name> -p {project}; in a git checkout this "
         f"makes a worktree at {wt_at} with its own "
         "CLAUDE.local.md, and the next session belongs in that folder. On an "
-        f"existing one run coworker feature activate <name> -p {project}, "
+        f"existing one run ww feature activate <name> -p {project}, "
         f"which writes {local_md}. A new name for this same folder takes "
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
@@ -261,7 +261,7 @@ if name and opted:
         pass
     for command, limit in ((["feature", "facts", name, "-p", project, "--session", sid], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
-        again = "coworker " + " ".join(command)
+        again = "ww " + " ".join(command)
         try:
             run = subprocess.run([cw, *command], capture_output=True, text=True, timeout=8)
             shown, failed = run.stdout.strip(), run.returncode != 0
@@ -274,7 +274,7 @@ if name and opted:
             msg += f"\n{shown[:limit]}\n[cut at {limit} characters; the rest: `{again}`]\n"
         elif shown:
             msg += f"\n{shown}\n"
-    msg += (f" Before you stop, and after a pull request is merged, write a handoff with `coworker handoff write {name} "
+    msg += (f" Before you stop, and after a pull request is merged, write a handoff with `ww handoff write {name} "
             f"-p {project}`, its text on stdin, instead of a comment of your own: it goes to the diary and the tracker. "
             "Its first line is `## Handoff — <date> — <branch> @ <checkout>`, with ` — IMPL-<x>` added when it is about "
             f"one task. End it with <!-- session:{sid} -->"
@@ -381,7 +381,7 @@ for fname, what, max_hours in (("harness-check.json", "check", 2), ("harness-tes
         age = time.time() - res["ts"]
         if age > max_hours * 3600:
             # A result of this start carries the awake clock of its moment
-            # (coworker check writes it). An older result, or one without the
+            # (ww check writes it). An older result, or one without the
             # clock, leaves the time awake since the start.
             since = res.get("awake")
             if isinstance(since, (int, float)) and age < uptime and since <= awake:
@@ -431,7 +431,7 @@ if always:
             "Load each one with the Skill tool before your first reply and follow it for the whole "
             "session. When one is not installed, say so in one line and carry on.").format(", ".join(always))
     msg += " " + auto
-# Notes picked for this feature (coworker memory feature-notes --write, run
+# Notes picked for this feature (ww memory feature-notes --write, run
 # in the background when a feature is activated). They sit in their own file,
 # so nothing here writes CLAUDE.local.md. memory.feature_notes in walter-worker.json
 # turns them off or on; when it says nothing, an empty file named off turns them off.

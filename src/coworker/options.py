@@ -4,7 +4,7 @@
 one cloud model that may be used when Haiku is not available. Claude Code gives
 their values only to the plugin's hooks, as CLAUDE_PLUGIN_OPTION_* variables.
 The SessionStart hook copies them into the `options:` section of
-~/.coworker/coworker.yaml (`coworker options sync`), and everything else —
+~/.coworker/coworker.yaml (`ww options sync`), and everything else —
 terminal commands, the dashboard, cron jobs, scripts — reads them from there
 with `read_options()`.
 """
@@ -23,7 +23,7 @@ import yaml
 
 from . import config
 
-CLOUD_LLM_VALUES = ("off", "deepseek", "gemini", "zai")
+CLOUD_LLM_VALUES = ("off", "deepseek", "gemini")
 DEFAULTS = {"tracker_repo": "", "cloud_llm": "off"}
 ENV_NAMES = {
     "tracker_repo": "CLAUDE_PLUGIN_OPTION_TRACKER_REPO",
@@ -39,9 +39,9 @@ FIRST_SESSION_MESSAGE = (
     "/plugin configure walter-worker@walter-worker. "
     "tracker_repo: owner/repo of your GitHub tracker. It must be a private repository; "
     "without one the tracker stays in a local folder (~/.coworker/tracker/). "
-    "cloud_llm: off (the default), deepseek, gemini or zai. Turning it on sends session "
-    "content to DeepSeek or Gemini (Z.ai for zai) whenever Haiku is unavailable. "
-    "Memory works without a server; to run the Qdrant server instead, see: coworker memory qdrant-steps."
+    "cloud_llm: off (the default), deepseek or gemini. Turning it on sends session "
+    "content to that service whenever Haiku is unavailable. "
+    "Memory works without a server; to run the Qdrant server instead, see: ww memory qdrant-steps."
 )
 
 
