@@ -149,6 +149,7 @@ class Act:
     then: Callable | None = None
     danger: bool = False
     hint: str = ""
+    again: str = ""  # what is made anew afterwards: "here", the screen the button is on, or "below", after closing that screen
     slow: bool = False  # waits for a model; quitting does not wait for it
 
 

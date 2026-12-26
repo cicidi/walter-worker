@@ -55,11 +55,10 @@ def _summary(src: Source, sid: str) -> list:
         else:
             blocks += [Note(rich(strong(o["name"]), " ", o["question"])),
                        Acts([Act("Keep as a skill", lambda name=o["name"]: src.ask("session_offer_accept", sid, name) and
-                                 "It waits for your approval on the Evolution page.", then=lambda app: app.reload(),
+                                 "It waits for your approval on the Evolution page.", again="here",
                                  hint="Puts it with the skills that wait for your approval")])]
     write = Act("Regenerate" if s else "Write a summary", lambda: src.ask("session_summary_write", sid) and "Written.",
-                then=lambda app: app.reload(),
-                slow=True, hint="Sends your prompts and the first sentence of each reply to Claude Haiku (and to the cloud model cloud_llm allows, if any)")
+                again="here", slow=True, hint="Sends your prompts and the first sentence of each reply to Claude Haiku (and to the cloud model cloud_llm allows, if any)")
     if s:
         blocks.append(Note(f"{fmt.date(s['at'])}, {s['model']}"))
     return [*blocks, Acts([write])]
@@ -498,7 +497,7 @@ def _friction(src: Source, fr: dict) -> Section:
                _n("known", "Calls with a known outcome"), Col("rate", "Failure rate", lambda t: fmt.pct(t["rate"]), num=True),
                _n("retries", "Retried at once"), _n("sessions", "Sessions")], fr["tools"], expand=partial(_failure, src), title=lambda t: t["tool"]),
         Sub("Failure rate by month"),
-        Chart(Columns([(m["month"], [((m["rate"] or 0) * 100, "red", "")]) for m in fr["monthly"]], height=5, format=lambda v: f"{v:.1f}%")),
+        Chart(Columns([(m["month"], [((m["rate"] or 0) * 100, "red", "")]) for m in fr["monthly"]], height=5, format=lambda v: fmt.fixed(v, 1) + "%")),
         *([Note(f"{fmt.n(fr['unknown_outcome'])} older calls were imported without an outcome and are left out of every rate here.")] if fr["unknown_outcome"] else []),
         Sub("Sessions with the most failures"),
         _sessions(src, fr["worst_sessions"], _n("errors", "Failures"), _n("calls", "Tool calls"), model=False)])
@@ -657,7 +656,7 @@ def _capture(c: dict, queued: int) -> Section:
     return Section("Capture", "Each time a session stops, a hook reads the conversation and writes down lessons.", [
         Chart(Ledger([("Attempts", fmt.n(c["attempts"])), ("Failed", fmt.n(c["errors"]), f"last on {fmt.day(c['last_error'])}" if c["errors"] else None),
                       ("Never captured", fmt.n(c["lost_sessions"]), "every attempt failed"), ("Lessons written", fmt.n(c["lessons"])),
-                      ("Sessions captured", fmt.n(c["sessions"])), ("Average time", "–" if c["avg_seconds"] is None else f"{c['avg_seconds']} s"), waiting])),
+                      ("Sessions captured", fmt.n(c["sessions"])), ("Average time", "–" if c["avg_seconds"] is None else f"{fmt.raw(c['avg_seconds'])} s"), waiting])),
         Sub("Attempts on each day that had any"),
         Chart(Columns([(d["day"], [(d["ok"], "green", "worked"), (d["error"], "red", "failed")]) for d in c["daily"]])),
         Chart(rich(pill("■ ", "green"), "worked   ", pill("■ ", "red"), "failed")),
@@ -783,8 +782,8 @@ def _skill(src: Source, s: dict) -> list:
 
 def _draft(src: Source, p: dict) -> list:
     return [Head(p["name"], p["description"]), Acts([
-        Act("Approve", lambda: f"Approved: {src.ask('evolution_approve', p['id'])['status']}.", then=lambda app: app.back(reload=True)),
-        Act("Reject", lambda: f"Rejected: {src.ask('evolution_reject', p['id'])['status']}.", then=lambda app: app.back(reload=True), danger=True)]),
+        Act("Approve", lambda: f"Approved: {src.ask('evolution_approve', p['id'])['status']}.", again="below"),
+        Act("Reject", lambda: f"Rejected: {src.ask('evolution_reject', p['id'])['status']}.", again="below", danger=True)]),
         *([Fold("The session it came from", lambda: session(src, {"id": p["source_session"]}))] if p.get("source_session") else [])]
 
 
@@ -792,7 +791,7 @@ def _point(src: Source, edges: list[dict], names: dict, node: dict) -> list:
     near = [{"relation": e["relation"], "way": "→" if e["source"] == node["id"] else "←", "other": names.get(other := e["target"] if e["source"] == node["id"] else e["source"], other),
              "weight": e["effective_weight"]} for e in edges if node["id"] in (e["source"], e["target"])]
     return [Head(node["label"], f"{node['type']}  {node['source_file'] or ''}"),
-            Table([Col("way", ""), Col("relation", "Relation"), Col("other", "Linked to", grow=1), Col("weight", "Weight", lambda e: f"{e['weight']:.2f}", num=True)],
+            Table([Col("way", ""), Col("relation", "Relation"), Col("other", "Linked to", grow=1), Col("weight", "Weight", lambda e: fmt.fixed(e['weight'], 2), num=True)],
                   sorted(near, key=lambda e: -e["weight"])),
             *[Fold(f"From the session {sid}", lambda sid=sid: session(src, {"id": sid})) for sid in node["sessions"][:20]]]
 
@@ -863,7 +862,7 @@ def specs(src: Source, extra: dict) -> list:
     built, _ = link_specs.discover(root)
     pages = {b["site"].parents[2]: b for b in built}
     rows = []
-    for repo in sorted(p for p in [*root.glob("*"), *root.glob("*/*")] if (p / link_specs.FEATURES).is_dir() and not link_specs.is_linked_worktree(p)):
+    for repo in link_specs.projects(root):
         page = pages.get(repo, {})
         rows.append({"name": repo.name, "repo": repo, "features": sum(1 for p in (repo / link_specs.FEATURES).iterdir() if p.is_dir()),
                      "updated": page.get("updated"), "stale": page.get("stale")})

@@ -6,7 +6,7 @@ import os
 import shutil
 import subprocess
 
-from textual import on, work
+from textual import events, on, work
 from textual.app import App, ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
@@ -19,7 +19,7 @@ from . import blocks as b
 from . import pages
 from .fmt import harmless
 from .source import Source
-from .view import widgets, words
+from .view import SEARCH_HINT, Line, widgets, words
 
 # In the order of the web's left column: path, label, what makes it, whether the filters apply, its group.
 PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.running, False, "Session"), ("sessions", "Session history", pages.sessions, True, "Session"),
@@ -79,7 +79,7 @@ class Page(VerticalScroll, can_focus=True):
         shown()
         if quiet:
             self.scroll_to(*at, animate=False)
-        elif self.take:
+        elif self.take and not self.app.searching:
             self.first()
 
     def first(self) -> None:
@@ -125,7 +125,7 @@ class Dashboard(App):
         self.source = Source()
         self.source.filters["project"] = project
         self.choices: dict[str, list[str]] = {"ide": [], "model": [], "project": []}
-        self.overview_sign = self.overview_next = ""  # of what is shown, and of what was made last
+        self.overview_sign = ""  # of the Overview that is shown
         self.path, self.extra = start, ({"q": q} if q else {})
         self.live_by_state = False
         self.live_kept: dict[str, dict] = {}  # session → what its card keeps while the board is made anew or left
@@ -152,6 +152,7 @@ class Dashboard(App):
                         yield Select(RANGES, value=0, allow_blank=False, name="days", id="filter-days", compact=True)
                         yield Button("Clear", id="clear", compact=True)
                     yield Static(words("This page always shows everything; the filters apply to the other pages.", b.INK3), id="unfiltered")
+                    yield Line(placeholder=SEARCH_HINT, id="early")
                     yield Page(id="main")
         yield Footer(show_command_palette=False)
 
@@ -193,31 +194,33 @@ class Dashboard(App):
         base.query_one("#unfiltered").display = not filtered
         base.query_one("#clear").display = any(self.source.filters.values())
         main = base.query_one("#main", Page)
-        extra = dict(self.extra)
-        main.fill(lambda: self._overview() if path == "" else make(self.source, extra), focus=focus,
-                  shown=self._overview_shown)
+        extra, self.overview_sign = dict(self.extra), ""
+        if path == "":
+            self._overview(main, focus=focus)
+        else:
+            main.fill(lambda: make(self.source, extra), focus=focus)
 
-    def _overview(self, only_new: bool = False) -> list | None:
-        """The Overview, or None when it is the one shown already."""
-        src = Source(dict(self.source.filters))
-        made, sign = pages.overview(src, {}), repr(src.answers)
-        if only_new and sign == self.overview_sign:
-            return None
-        self.overview_next = sign
-        return made
+    def _overview(self, page: Page, only_new: bool = False, **how) -> None:
+        """Fills the page with the Overview; `only_new`: not when it is the one shown already."""
+        src = Source(dict(self.source.filters), answers=[])
 
-    def _overview_shown(self) -> None:
-        self.overview_sign = self.overview_next
+        def make() -> list | None:
+            made = pages.overview(src, {})
+            return None if only_new and repr(src.answers) == self.overview_sign else made
+
+        def shown() -> None:
+            self.overview_sign = repr(src.answers)
+        page.fill(make, shown=shown, **how)
 
     def follow(self) -> None:
         """The Overview follows the work while it is open, but not under the hands of someone reading a row."""
         def unused() -> bool:
             page = self.screen_stack[0].query_one("#main", Page)
-            return self.path == "" and len(self.screen_stack) == 1 and not isinstance(self.focused, Select) and (
+            return self.path == "" and not page.busy and len(self.screen_stack) == 1 and not isinstance(self.focused, Select) and (
                 self.focused is None or self.focused is page or page not in self.focused.ancestors)
 
         if unused():
-            self.screen.query_one("#main", Page).fill(lambda: self._overview(only_new=True), quiet=True, still=unused, shown=self._overview_shown)
+            self._overview(self.screen.query_one("#main", Page), only_new=True, quiet=True, still=unused)
 
     def waiting(self, count: int) -> None:
         """The terminal's title says how many sessions wait, so it is seen from another window."""
@@ -226,15 +229,16 @@ class Dashboard(App):
     def open(self, title: str, make) -> None:
         self.push_screen(Detail(title, make))
 
-    def back(self, reload: bool = False) -> None:
-        if len(self.screen_stack) > 1:
+    def again(self, screen: Screen, close: bool = False) -> None:
+        """Makes a screen anew, also when another was opened on top of it meanwhile. `close`: closes it, and makes the one below anew."""
+        while close and screen in self.screen_stack[1:]:
             self.pop_screen()
-        if reload:
-            self.reload()
+        self.reload(self.screen if close else screen)
 
-    def reload(self) -> None:
-        if isinstance(self.screen, Detail):
-            self.screen.query_one(Page).fill(self.screen.make)
+    def reload(self, screen: Screen | None = None) -> None:
+        screen = screen or self.screen
+        if isinstance(screen, Detail):
+            screen.query_one(Page).fill(screen.make)
         else:
             self.show()
 
@@ -250,8 +254,12 @@ class Dashboard(App):
     async def copy_resume(self, sid: str, resume: dict) -> None:
         """The command that resumes a session, unless it runs at this moment: two of one session overwrite each other."""
         if not resume["command"]:
-            self.say(resume["reason"], bad=True)
-        elif await asyncio.to_thread(pages.runs_now, sid):
+            return self.say(resume["reason"], bad=True)
+        try:
+            runs = await asyncio.to_thread(pages.runs_now, sid)
+        except Exception as e:
+            return self.say(f"Not copied: it could not be checked whether the session runs now. {e}", bad=True)
+        if runs:
             self.say("It runs now, so it is not to be resumed a second time.", bad=True)
         else:
             self.copy(resume["command"])
@@ -312,21 +320,58 @@ class Dashboard(App):
         self.screen.remove_class("nav-open")
         self.go(event.option.id.removeprefix("page-"))
 
+    @property
+    def early(self) -> Input:
+        """A line that takes the words while the page with the search bar is being made. Without it they would be read as keys: q quits."""
+        return self.screen_stack[0].query_one("#early", Input)
+
+    @property
+    def searching(self) -> bool:
+        return self.early.display
+
     def action_search(self) -> None:
         if self.path != "sessions" or len(self.screen_stack) > 1:
             self.go("sessions")
-        self.call_later(self._to_search)
+        main = self.screen.query_one("#main", Page)
+        if not main.busy and main.query("#search"):
+            self.screen.set_focus(main.query_one("#search"))
+            return
+        self.early.display, self.early.value = True, ""
+        self.screen.set_focus(self.early)  # at once: focus() would let the keys that wait go first
+        self._to_search()
 
     @work(exclusive=True, group="to-search")
     async def _to_search(self) -> None:
-        for _ in range(200):  # the page is still being made
-            if self.path != "sessions" or len(self.screen_stack) > 1:
-                return
-            main = self.screen.query_one("#main", Page)
-            if not main.busy and main.query("#search"):
-                self.screen.query_one("#search", Input).focus()
-                return
+        """Hands the words on when the page is there."""
+        early, main = self.early, self.screen_stack[0].query_one("#main", Page)
+        while early.display and self.path == "sessions" and main.busy:
             await asyncio.sleep(0.05)
+        if early.display and self.path == "sessions" and (found := main.query("#search")):
+            line, handed = found.first(Input), asyncio.Event()
+            if early.has_focus:
+                self.screen_stack[0].set_focus(line)
+
+            def hand_on() -> None:
+                at = len(early.value) + line.cursor_position
+                line.value, line.cursor_position = early.value + line.value, at
+                handed.set()
+            early.call_later(hand_on)  # after the keys that are still on their way to the early line
+            await handed.wait()
+        early.display = False
+        if self.path == "sessions" and self.screen_stack[0].focused is None:
+            main.first()  # the page could not load
+
+    async def _on_key(self, event: events.Key) -> None:
+        """Keys that came in one burst with `/` were sent to what had the keys before it. They belong to the search too."""
+        line = self.focused
+        if event.is_printable and isinstance(line, Input) and line.id in ("early", "search"):
+            line.insert_text_at_cursor(event.character)
+            event.prevent_default()  # else it runs as a key of the program
+
+    @on(Input.Submitted, "#early")
+    def _searched(self, event: Input.Submitted) -> None:
+        self.early.display = False
+        self.go("sessions", q=event.value.strip())
 
     def action_filters(self) -> None:
         if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:

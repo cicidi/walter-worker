@@ -5,12 +5,23 @@ import json
 import re
 import math
 from datetime import datetime, timezone
+from decimal import ROUND_HALF_UP, Decimal
 
 DASH = "–"
 
 
 def _round(v: float) -> int:
     return math.floor(v + 0.5)  # as JavaScript rounds: 2.5 is 3
+
+
+def fixed(v: float, digits: int) -> str:
+    """JavaScript's toFixed: an exact half goes up, where Python's own format goes to the even digit."""
+    return str(Decimal(v).quantize(Decimal(1).scaleb(-digits), ROUND_HALF_UP))
+
+
+def raw(v) -> str:
+    """A value as JavaScript writes it: 4.0 is 4."""
+    return str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
 
 
 def n(v) -> str:
@@ -22,26 +33,26 @@ def compact(v) -> str:
         return DASH
     a = abs(v)
     if a >= 1e9:
-        return f"{v / 1e9:.{0 if a >= 1e10 else 1}f}B"
+        return fixed(v / 1e9, 0 if a >= 1e10 else 1) + "B"
     if a >= 1e6:
-        return f"{v / 1e6:.{0 if a >= 1e7 else 1}f}M"
+        return fixed(v / 1e6, 0 if a >= 1e7 else 1) + "M"
     if a >= 1e4:
-        return f"{v / 1e3:.0f}k"
+        return fixed(v / 1e3, 0) + "k"
     return n(v)
 
 
 def pct(v, digits: int = 1) -> str:
-    return DASH if v is None else f"{v * 100:.{digits if 0 < v < 0.0995 else 0}f}%"
+    return DASH if v is None else fixed(v * 100, digits if 0 < v < 0.0995 else 0) + "%"
 
 
 def money(v) -> str:
-    return f"${v:.2f}" if v else DASH
+    return "$" + fixed(v, 2) if v else DASH
 
 
 def ms(v) -> str:
     if v is None:
         return DASH
-    return f"{v / 60000:.1f} min" if v >= 60000 else f"{v / 1000:.1f} s" if v >= 1000 else f"{_round(v)} ms"
+    return fixed(v / 60000, 1) + " min" if v >= 60000 else fixed(v / 1000, 1) + " s" if v >= 1000 else f"{_round(v)} ms"
 
 
 def mins(v) -> str:

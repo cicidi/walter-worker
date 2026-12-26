@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from textual import events
 from textual.widgets import Button, Input, Select, Static, Switch, Tree
 
 from coworker.dashboard import app as web
@@ -737,3 +738,238 @@ def test_the_command_refuses_what_it_cannot_do():
 def test_figures_are_written_as_on_the_web():
     assert [fmt.n(1234567), fmt.compact(1_500_000), fmt.pct(0.0312), fmt.mins(125)] == ["1,234,567", "1.5M", "3.1%", "2 h 5 m"]
     assert fmt.n(None) == fmt.DASH == fmt.money(None)
+
+
+# ── From the second review of the code (TST-GO to TST-GU) ────────────────────
+
+def _slow(monkeypatch, name, seconds):
+    """The page of this name takes its time."""
+    monkeypatch.setattr(shell, "PAGES", [
+        (path, label, (lambda *a, make=make: (time.sleep(seconds), make(*a))[1]) if path == name else make, *rest) for path, label, make, *rest in shell.PAGES])
+
+
+def _locked(*_):
+    raise sqlite3.OperationalError("database is locked")
+
+
+def test_a_failed_look_at_the_running_sessions_ends_nothing(board, monkeypatch):
+    board.live.put("alpha-1", "busy")
+
+    async def steps(app, pilot):
+        table = app.screen.query_one("#sessions", Grid)
+        monkeypatch.setattr(live, "live_sessions", _locked)
+        table.follow()
+        await settle(app, pilot)
+        assert app.is_running and "● working" in seen(app)
+        app.copy_resume("alpha-1", {"command": "claude --resume alpha-1", "reason": ""})
+        await settle(app, pilot)
+        assert app.is_running and "Not copied" in told(app) and "claude --resume" not in told(app)
+    drive(steps, start="sessions")
+
+
+def test_a_slow_machine_still_gets_the_states(board, monkeypatch):
+    board.live.put("alpha-1", "busy")
+
+    async def steps(app, pilot):
+        real, table = live.live_sessions, app.screen.query_one("#sessions", Grid)
+        board.live.put("alpha-1", "idle")
+        monkeypatch.setattr(live, "live_sessions", lambda: (time.sleep(1), real())[1])
+        for _ in range(5):  # each comes before the one before it has answered
+            table.follow()
+            await pilot.pause(0.4)
+        assert "● working" not in seen(app) and "○ idle" in seen(app)
+    drive(steps, start="sessions")
+
+
+def test_a_change_of_state_leaves_the_table_where_it_is(board, monkeypatch):
+    with sqlite3.connect(board.database) as db:
+        db.executemany("INSERT INTO sessions (id, ide, project, cwd, name, created_at) VALUES (?, 'claude-code', 'big', '/p/n', 'a name', '2026-12-01T00:00:00Z')",
+                       [(f"n{i:03}",) for i in range(200)])
+
+    async def steps(app, pilot):
+        table = app.screen.query_one("#sessions", Grid)
+        table.scroll_to(y=60, animate=False)
+        await pilot.pause(0.2)
+        there = table.scroll_offset.y
+        assert there and table.cursor_row == 0
+        for state in ("working", "waiting"):  # the second needs a wider column
+            monkeypatch.setattr(pages, "live_states", lambda state=state: {"n000": state, "elsewhere": "idle"})
+            table.follow()
+            await settle(app, pilot)
+            at = next(i for i, r in enumerate(table.order) if r["id"] == "n000")
+            assert state in str(table.get_cell_at((at, 0))) and table.scroll_offset.y == there
+        monkeypatch.setattr(table, "clear", lambda *a, **kw: pytest.fail("the table was laid for a session it does not hold"))
+        monkeypatch.setattr(pages, "live_states", lambda: {"n000": "waiting", "elsewhere": "working"})
+        table.follow()
+        await settle(app, pilot)
+    drive(steps, start="sessions", size=(160, 30))
+
+
+def test_a_suggestion_that_comes_late_keeps_what_is_typed(board, monkeypatch):
+    asks, _ = _asking(board, monkeypatch)
+    asks["one"] = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": None}
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: "Send a prompt" in str([i.placeholder for i in app.screen.query(boards.Card).first().query(Input)]))
+        await type_in(app, pilot, "deploy")
+        await pilot.press("left")
+        asks["one"] = {**asks["one"], "suggestion": "run the tests"}
+        await until(pilot, lambda: any("run the tests" in i.placeholder for i in app.screen.query(Input)))
+        await pilot.press("X")
+        assert app.focused.value == "deploXy"
+    drive_live(steps)
+
+
+def test_a_paste_of_several_lines_stays_whole(board, monkeypatch):
+    _asking(board, monkeypatch)
+
+    async def steps(app, pilot):
+        await type_in(app, pilot, "do ")
+        app.focused.post_message(events.Paste("line one\nline two"))
+        await pilot.pause(0.2)
+        assert app.focused.value == "do line one line two"
+    drive_live(steps)
+
+
+def test_the_overview_never_stays_loading(board, monkeypatch):
+    real = pages.overview
+
+    async def steps(app, pilot):
+        monkeypatch.setattr(pages, "overview", lambda *a: (time.sleep(0.6), real(*a))[1])
+        await pilot.press("r")
+        await pilot.pause(0.2)
+        app.follow()
+        await settle(app, pilot)  # fails when "Loading…" stands for good
+        assert "19 sessions" in seen(app)
+    drive(steps)
+
+
+def test_words_typed_before_the_search_bar_is_there_are_words(board, monkeypatch):
+    _slow(monkeypatch, "sessions", 0.6)
+
+    async def steps(app, pilot):
+        await pilot.press("slash", *"quern")
+        await settle(app, pilot)
+        await until(pilot, lambda: app.focused is not None and app.focused.id == "search")
+        assert app.focused.value == "quern" and not app.searching
+        await pilot.press("escape", "[")
+        app.go("")
+        await settle(app, pilot)
+        await pilot.press("slash", *"login", "enter")  # sent before the page is there
+        await settle(app, pilot)
+        assert app.extra == {"q": "login"} and app.screen.query_one("#search", Input).value == "login" and not app.searching
+    drive(steps)
+
+
+@pytest.mark.parametrize("apart", [0, 0.01, 0.07])
+def test_no_letter_of_a_search_is_lost(board, monkeypatch, apart):
+    """In one burst, as tmux sends them, and while the words go from the early line to the search bar."""
+    _slow(monkeypatch, "sessions", 0.3)
+    text = "abcdefghijklmnopqrstuvwxyz"
+
+    async def steps(app, pilot):
+        for _ in range(2):  # the second time the page is there already
+            for key in ("slash", *text):
+                app.post_message(events.Key(key, "/" if key == "slash" else key))
+                if apart:
+                    await asyncio.sleep(apart)
+            await until(pilot, lambda: app.focused is not None and app.focused.id == "search" and not app.searching)
+            await pilot.pause(0.3)
+            assert app.focused.value == text
+            app.focused.value = ""
+            await pilot.press("tab")
+    drive(steps)
+
+
+def test_a_saved_switch_does_not_call_the_keys_back(board, monkeypatch):
+    monkeypatch.setattr(web, "api_v2_rule_set", lambda *a: (time.sleep(0.6), {"synced": []})[1])
+
+    async def steps(app, pilot):
+        one, two, *_ = app.screen.query(Switch)
+        one.focus()
+        await pilot.press("enter")
+        await pilot.pause(0.2)
+        two.focus()
+        await settle(app, pilot)
+        assert app.focused is two
+        await pilot.press("enter")
+        await settle(app, pilot)
+        assert app.focused is two  # nobody took them meanwhile
+    drive(steps, start="rules")
+
+
+def test_an_action_renews_its_own_screen(board):
+    from coworker.tui import blocks as b
+    made = []
+
+    async def steps(app, pilot):
+        def first():
+            made.append("first")
+            return [b.Acts([b.Act("Write", lambda: time.sleep(0.6) or "Written.", again="here"), b.Act("Decide", lambda: time.sleep(0.6) or "Decided.", again="below")])]
+
+        app.open("below", lambda: made.append("below") or [b.Note("the list")])
+        await settle(app, pilot)
+        app.open("first", first)
+        await settle(app, pilot)
+        for label in ("Write", "Decide"):
+            made.clear()
+            press(app, label)
+            await pilot.pause(0.1)
+            app.open("second", lambda: made.append("second") or [b.Note("a row")])
+            await settle(app, pilot)
+            if label == "Write":
+                assert made == ["second", "first"] and app.screen.name_ == "second"
+                await pilot.press("escape")
+        assert made == ["second", "below"] and app.screen.name_ == "below"
+    drive(steps)
+
+
+def test_a_clock_that_ticks_while_cards_are_made_ends_nothing(board, monkeypatch):
+    board.live.put("one", "busy")
+
+    async def steps(app, pilot):
+        at = app.screen.query_one(boards.Board)
+        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 1)
+        shown = []
+        monkeypatch.setattr(boards.Card, "show", lambda *a: shown.append(a))
+        async with at.drawing:
+            at.ticks = 0
+            at.tick()
+        assert not shown
+        at.ticks = 0
+        at.tick()
+        assert shown
+    drive_live(steps)
+
+
+def test_a_name_with_a_raised_digit_has_its_place():
+    assert boards._az("v2²") == [(1, 0, "v"), (0, 2, ""), (1, 0, "²")]
+    assert sorted(["b10", "①", "b2"], key=boards._az)[:2] == ["b2", "b10"]
+
+
+def test_a_folder_nobody_may_read_does_not_hide_the_specs(board):
+    root = pages.settings.path("dashboard.projects_root")
+    (root / "readable" / "docs" / "features" / "one").mkdir(parents=True)
+    data = root / "service" / "data"
+    data.mkdir(parents=True)
+    data.chmod(0)
+
+    async def steps(app, pilot):
+        assert "could not load" not in seen(app) and "readable" in seen(app)
+    try:
+        drive(steps, start="spec")
+    finally:
+        data.chmod(0o700)
+
+
+def test_figures_round_as_the_web_rounds():
+    """The left side is what node gives for the web's own `fmt`."""
+    assert ["13%", "63%", "1.3 s", "$0.13", "11k", "1.3M", "1.0%"] == [
+        fmt.pct(1 / 8), fmt.pct(5 / 8), fmt.ms(1250), fmt.money(0.125), fmt.compact(10500), fmt.compact(1250000), fmt.pct(0.01)]
+    assert [fmt.fixed(1.005, 2), fmt.fixed(-2.5, 0), fmt.raw(4.0), fmt.raw(4.5), fmt.raw(4)] == ["1.00", "-3", "4", "4.5", "4"]
+
+
+def test_only_the_overview_keeps_its_answers(board):
+    src = source.Source()
+    src.ask("v2_filters", src.scope())
+    assert src.answers is None

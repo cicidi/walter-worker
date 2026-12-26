@@ -6,11 +6,12 @@ import threading
 
 from rich.cells import cell_len
 from rich.text import Text
-from textual import on, work
+from textual import events, on, work
 from textual.app import ComposeResult
 from textual.binding import Binding
 from textual.containers import Horizontal, Vertical
 from textual.content import Content
+from textual.coordinate import Coordinate
 from textual.timer import Timer
 from textual.widget import Widget
 from textual.widgets import Button, Collapsible, DataTable, Input, Select, Static, Switch, Tree
@@ -27,6 +28,16 @@ def words(text, style: str = b.INK) -> Text:
     return out
 
 
+class Line(Input):
+    """An input line. It keeps every line of a pasted text, joined by spaces as a browser does, and its text is not selected when it takes the keys."""
+
+    def __init__(self, *args, **kw):
+        super().__init__(*args, select_on_focus=False, compact=True, **kw)
+
+    def _on_paste(self, event: events.Paste) -> None:
+        event.text = " ".join(event.text.splitlines())  # Textual's own handler, which runs next, takes the first line only
+
+
 class Grid(DataTable):
     """A table whose rows open, sorted by a column's head or by keys. Columns that grow share the room that is left."""
 
@@ -39,25 +50,43 @@ class Grid(DataTable):
         self.spec, self.order = spec, list(spec.rows)
         self.by, self.down = None, True
         self.cells: dict[int, list] = {}
-        self.laid = 0
+        self.laid, self.widths = 0, {}
+        self.asking = False
 
     def on_mount(self) -> None:
         self.lay()
         if self.spec.states is not None:
             self.set_interval(3, self.follow)
 
-    @work(exclusive=True, group="states")
+    @work(group="states")
     async def follow(self) -> None:
         """A session that starts or ends while the table is shown changes its state there."""
-        now, held = await asyncio.to_thread(pages.live_states), self.spec.states
+        if self.asking:
+            return  # a slow machine: the answer that is on its way is awaited, not asked for again
+        self.asking = True
+        try:
+            now, held = await asyncio.to_thread(pages.live_states), self.spec.states
+        except Exception:
+            return  # keep the last states; the next try may get through
+        finally:
+            self.asking = False
         changed = {sid for sid in now.keys() | held.keys() if now.get(sid) != held.get(sid)}
         if changed:
             held.clear()
             held.update(now)
-            for row in self.spec.rows:
-                if row.get("id") in changed:
-                    self.cells.pop(id(row), None)
-            self.lay()
+            self.renew([i for i, row in enumerate(self.order) if row.get("id") in changed])
+
+    def renew(self, places: list[int]) -> None:
+        """Writes some rows anew where they stand. The table is laid again only when a column needs another width."""
+        for at in places:
+            self.cells.pop(id(self.order[at]), None)
+        if not places or not self.laid:
+            return
+        if self._widths(self._room()) != self.widths:
+            return self.lay(stay=True)
+        for at in places:
+            for column, cell in enumerate(self._line(self.order[at])):
+                self.update_cell_at(Coordinate(at, column), cell)
 
     def on_resize(self) -> None:
         if self.size.width != self.laid:
@@ -69,7 +98,7 @@ class Grid(DataTable):
             made = []
             for col in self.spec.cols:
                 value = col.render(row) if col.render else row.get(col.key)
-                made.append(b.safe(value) if isinstance(value, Text) else b.rich((fmt.DASH if value in (None, "") else str(value), b.INK2)))
+                made.append(b.safe(value) if isinstance(value, Text) else b.rich((fmt.DASH if value in (None, "") else fmt.raw(value), b.INK2)))
             self.cells[id(row)] = made
         return self.cells[id(row)]
 
@@ -89,32 +118,41 @@ class Grid(DataTable):
         rest = max(0, left() - 12 * growing)  # 12 cells for each, and the rest by its share
         return {i: 12 + rest * cols[i].grow // shares if cols[i].grow else w for i, w in need.items()}
 
-    def lay(self) -> None:
-        room = self.size.width or 0
-        if not room:
+    def _room(self) -> int:
+        return self.size.width - (1 if len(self.order) * self.spec.lines > self.size.height else 0)
+
+    def _line(self, row: dict) -> list[Text]:
+        """The row's cells, cut to the widths of the columns."""
+        line = []
+        for i, width in self.widths.items():
+            cell = self._cells(row)[i]
+            parts = [part.copy() for part in cell.split("\n")] or [Text()]
+            for part in parts:
+                part.truncate(width, overflow="ellipsis")
+                if self.spec.cols[i].num:  # by hand: a text set to the right loses the blank end of a bar
+                    part.pad_left(width - part.cell_len)
+            shown = Text("\n").join(parts)
+            shown.no_wrap = True
+            line.append(shown)
+        return line
+
+    def lay(self, stay: bool = False) -> None:
+        """Lays the table. `stay`: what is in view stays there, wherever the cursor is."""
+        if not self.size.width:
             return
-        self.laid, at = room, self.cursor_row
+        self.laid, at, scrolled = self.size.width, self.cursor_row, self.scroll_offset
         self.clear(columns=True)
-        widths = self._widths(room - (1 if len(self.order) * self.spec.lines > self.size.height else 0))
-        for i, width in widths.items():
+        self.widths = self._widths(self._room())
+        for i, width in self.widths.items():
             col = self.spec.cols[i]
             mark = (" ▼" if self.down else " ▲") if i == self.by else ""
             self.add_column(Text(col.label + mark, style=b.TONE["clay"] if mark else b.INK3, justify="right" if col.num else "left"), width=width, key=str(i))
         for row in self.order:
-            line = []
-            for i, width in widths.items():
-                cell = self._cells(row)[i]
-                parts = [part.copy() for part in cell.split("\n")] or [Text()]
-                for part in parts:
-                    part.truncate(width, overflow="ellipsis")
-                    if self.spec.cols[i].num:  # by hand: a text set to the right loses the blank end of a bar
-                        part.pad_left(width - part.cell_len)
-                shown = Text("\n").join(parts)
-                shown.no_wrap = True
-                line.append(shown)
-            self.add_row(*line, height=self.spec.lines)
+            self.add_row(*self._line(row), height=self.spec.lines)
         if self.order:
-            self.move_cursor(row=min(at, len(self.order) - 1))
+            self.move_cursor(row=min(at, len(self.order) - 1), scroll=not stay)
+        if stay:
+            self.call_after_refresh(self.scroll_to, *scrolled, animate=False)
 
     @property
     def row(self) -> dict | None:
@@ -255,9 +293,9 @@ class Acts(Vertical):
             return
         button.disabled = False
         said.update(words(answer or "Done.", b.TONE["good"]))
-        if act.then:
+        if act.again:
             self.app.say(answer or "Done.")
-            act.then(self.app)
+            self.app.again(self.screen, close=act.again == "below")
 
 
 def on_of(on: int, of: int) -> Text:
@@ -300,7 +338,8 @@ class Switches(Vertical):
             with switch.prevent(Switch.Changed):
                 switch.value = not value
         switch.disabled = False
-        switch.focus()
+        if self.screen.focused is None:  # it lost the keys while it was off; when they went elsewhere meanwhile, they stay there
+            switch.focus()
 
 
 class FileTree(Tree):
@@ -335,6 +374,9 @@ class FileTree(Tree):
             self.fill(event.node, event.node.data)
 
 
+SEARCH_HINT = 'Words said in a session, then Enter; put a phrase in "quotes"'
+
+
 class SearchBar(Horizontal):
     def __init__(self, value: str):
         super().__init__(classes="search-bar")
@@ -342,7 +384,7 @@ class SearchBar(Horizontal):
 
     def compose(self) -> ComposeResult:
         yield Static("Search ", classes="search-label")
-        yield Input(self.value, placeholder='Words said in a session, then Enter; put a phrase in "quotes"', id="search", compact=True)
+        yield Line(self.value, placeholder=SEARCH_HINT, id="search")
 
     @on(Input.Submitted)
     def _submitted(self, event: Input.Submitted) -> None:
@@ -361,7 +403,7 @@ class Lessons(Vertical):
 
     def compose(self) -> ComposeResult:
         with Horizontal(classes="lesson-filters"):
-            yield Input(placeholder="Words in the lesson, topic or problem", compact=True, id="lesson-words")
+            yield Line(placeholder="Words in the lesson, topic or problem", id="lesson-words")
             for key, label, items in (("type", "Kind", "by_type"), ("state", "State", "by_state"), ("project", "Project", "by_project")):
                 options = [(Content(f"{i['value']} ({i['count']})"), i["value"]) for i in self.store.get(items) or [] if i["value"] != "(none)"]
                 yield Select(options, prompt=f"{label}: all", name=key, compact=True)

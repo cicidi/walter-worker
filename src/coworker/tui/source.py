@@ -33,7 +33,7 @@ class Source:
     """The global filters, and one method to ask with."""
     filters: dict = field(default_factory=lambda: {"ide": "", "model": "", "project": "", "days": 0})
 
-    answers: list = field(default_factory=list)  # what was answered, to tell whether a page has changed
+    answers: list | None = None  # given a list, it keeps what was answered, to tell whether a page has changed
 
     def scope(self, scripted: bool = False, **over) -> queries_v2.Filters:
         return web._filters(**{**self.filters, **over}, scripted=scripted)
@@ -44,7 +44,8 @@ class Source:
             answer = clean(getattr(web, "api_" + name)(*args, **kw))
         except HTTPException as e:
             raise Refused(clean(str(e.detail))) from None
-        self.answers.append(answer)
+        if self.answers is not None:
+            self.answers.append(answer)
         return answer
 
     def words(self) -> str:

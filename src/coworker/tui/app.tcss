@@ -63,6 +63,7 @@ Button.danger { color: #ee8f7d; }
 .switch-row Switch:focus { background: $clay; }
 .switch-text { height: auto; }
 
+#early { display: none; height: 1; margin: 1 2 0 2; }
 .search-bar { height: 1; margin-bottom: 1; }
 .search-label { width: 8; color: $ink-3; }
 Input { background: $ocean-700; color: $ink; }

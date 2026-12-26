@@ -22,6 +22,7 @@ from . import blocks as b
 from . import fmt, pages
 from .fmt import harmless
 from .source import clean
+from .view import Line
 
 POLL_S = 3
 LINGER_S = 600  # a closed session stays in its group this long
@@ -44,7 +45,7 @@ def called(s: dict) -> str:
 
 def _az(text: str) -> list:
     """A to Z without regard to capitals, and 2 before 10."""
-    return [(0, int(p), "") if p.isdigit() else (1, 0, p) for p in re.split(r"(\d+)", text.casefold()) if p]
+    return [(0, int(p), "") if p.isdecimal() else (1, 0, p) for p in re.split(r"(\d+)", text.casefold()) if p]
 
 
 def place(at: str) -> str:
@@ -279,10 +280,20 @@ class Card(Vertical, can_focus=True):
             self.drawn = sign
             self.query_one(".face", Static).update(Face(s, sessions, bool(self.kept.get("open")), now))
         ask = s["ask"]
-        mark = f"{ask['mark']}\n{ask.get('suggestion') or ''}" if ask else ""
+        mark = ask["mark"] if ask else ""
         if mark != self.asked:
             self.asked = mark
             self.ask()
+        elif ask:
+            self.hint()  # a suggestion can come later than its question, under the hands of someone typing
+
+    def hint(self) -> None:
+        ask, draft = self.s["ask"], self.kept.get("draft")
+        for line in self.query(Line):
+            if ask and line.mark == ask["mark"]:
+                hint = ("No, and tell Claude what to do instead" if ask["kind"] == "permission" else
+                        ("Send a prompt" + (f"; → takes: {ask['suggestion']}" if ask.get("suggestion") else "")) if ask["kind"] == "prompt" else "Type an answer")
+                line.placeholder = hint + (f"; ↑ takes: {draft['text']}" if draft and draft["mark"] != line.mark else "")
 
     def interrupted(self) -> None:
         """Someone was typing in this card, and the line goes away."""
@@ -311,16 +322,14 @@ class Card(Vertical, can_focus=True):
             button.mark = mark
             made.append(button)
         if ask["free"] is not None:
-            hint = ("No, and tell Claude what to do instead" if ask["kind"] == "permission" else
-                    ("Send a prompt" + (f"; → takes: {ask['suggestion']}" if ask.get("suggestion") else "")) if ask["kind"] == "prompt" else "Type an answer")
-            if draft and draft["mark"] != mark:
-                hint += f"; ↑ takes: {draft['text']}"
-            line = Input(draft["text"] if draft.get("mark") == mark else "", placeholder=hint, max_length=live.answers.TEXT_LIMIT, compact=True)
+            line = Line(draft["text"] if draft.get("mark") == mark else "", max_length=live.answers.TEXT_LIMIT)
             line.mark = mark
             made.append(line)
         for control in made:
             control.disabled = bool(self.kept.get("sending"))
-        await box.mount_all([*made, Static("", classes="said")])
+        mounted = box.mount_all([*made, Static("", classes="said")])
+        self.hint()
+        await mounted
         if typing and (line := box.query(Input)):
             line.first().focus()
 
@@ -442,7 +451,7 @@ class Board(Vertical):
         self.ticks += 1
         if self.ticks % POLL_S == 0:
             self.load()
-        elif self.data["now"]:
+        elif self.data["now"] and not self.drawing.locked():  # a card that is being made has nothing to show it in yet
             for card in self.query(Card):
                 card.show(card.s, card.sessions, time.time() - self.ahead)
 
