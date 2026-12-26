@@ -73,4 +73,4 @@ A search box on the dashboard's pages is not asked for; the owner works in the t
 |---|---|---|
 | 0.1 | 2026-12-25 | Created with PRD-DN to PRD-DT, from tracker ticket 95 |
 | 0.2 | 2026-12-25 | After the review: PRD-DP, PRD-DQ, PRD-DT reworded, PRD-DU added, no index is needed |
-| 0.3 | 2026-12-25 | PRD-DY, the note at the start of a session (ARD-DM) |
+| 0.3 | 2026-12-25 | PRD-DY, the note at the start of a session (ARD-DN) |

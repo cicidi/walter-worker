@@ -63,9 +63,9 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 
 ## IMPL-DZ — The note at the start of a session
 
-**状态：** 未开始
+**状态：** 已完成 2026-12-25（PR #164）
 
-`on-session-start.sh` adds the sentences of DSGN-DV to the note for the model, when the build has `ww` (ARD-DM). Tracker ticket cicidi/agent-job-tracker#126.
+`on-session-start.sh` adds the sentences of DSGN-DV to the note for the model, when the build has `ww` (ARD-DN). Tracker ticket cicidi/agent-job-tracker#126.
 
 **依赖：** IMPL-DU
 

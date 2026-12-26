@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # Analytics Dashboard — Decision History, part 06 (session search)
 
-This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-25 about searching the text of recorded sessions. The behavior is in the [design part on session search](../design/analytics-dashboard-design-session-search.md). The choices the AI made were the open questions QUES-CO to QUES-CR in the [entry design](../design/analytics-dashboard-design.md#open-questions); the owner answered them in ARD-DM. QUES-CN, the name of the command, was answered by ARD-DK.
+This is a part of the [decision history](analytics-dashboard-decision-history.md). It holds the owner's decisions of 2026-12-25 about searching the text of recorded sessions. The behavior is in the [design part on session search](../design/analytics-dashboard-design-session-search.md). The choices the AI made were the open questions QUES-CO to QUES-CR in the [entry design](../design/analytics-dashboard-design.md#open-questions); the owner answered them in ARD-DN. QUES-CN, the name of the command, was answered by ARD-DK.
 
 **Identifiers go on from part 05,** which ends at ARD-DH.
 
@@ -17,14 +17,14 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
-| ARD-DM | 2026-12-25 | The note a session gets at its start names `ww search`, after CLAUDE.local.md and the tracker. The search stays as built: no index, all terms of a query in one message, and redaction by the fixed patterns. |
+| ARD-DN | 2026-12-25 | The note a session gets at its start names `ww search`, after CLAUDE.local.md and the tracker. The search stays as built: no index, all terms of a query in one message, and redaction by the fixed patterns. |
 | ARD-DK | 2026-12-25 | The search command is `ww search`. `ww` is added as a second name of the `coworker` program, and both names work. Giving up the name `coworker` everywhere is left for a later change of its own. |
 | ARD-DJ | 2026-12-25 | The search is a command of the terminal. No page of the dashboard gets a search box. |
 | ARD-DI | 2026-12-25 | The text of recorded sessions can be searched, and each session found is given with the command that resumes it. The specification is written before the code. |
 
 ## Evidence Appendix
 
-### ARD-DM
+### ARD-DN
 
 The owner read the four open questions on 2026-12-25, after `ww search` was merged (pull request 158), and answered them together.
 
@@ -65,4 +65,4 @@ Rejected: improving the memory search instead. The owner does not yet know wheth
 | 0.1 | 2026-12-25 | Created with ARD-DI and ARD-DJ |
 | 0.2 | 2026-12-25 | ARD-DK, the name of the command |
 | 0.3 | 2026-12-25 | After the review: which questions are open; how the name `ww` is installed |
-| 0.4 | 2026-12-25 | ARD-DM: the note names `ww search`; QUES-CO to QUES-CR are answered |
+| 0.4 | 2026-12-25 | ARD-DN: the note names `ww search`; QUES-CO to QUES-CR are answered |
