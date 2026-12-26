@@ -77,7 +77,7 @@ A skill cannot point at a file of another plugin by path, because each plugin is
 
 **Without uv.** uv is a prerequisite (ARD-T). The installer looks for it on the PATH and in `~/.local/bin`, `~/.cargo/bin` and `/opt/homebrew/bin`; with none found, it shows the one-line install command and the hooks do nothing else.
 
-**Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5).
+**Dependencies.** The `[memory]` extra in `pyproject.toml` declares `fastembed` and `graphifyy` (the PyPI name of graphify); without them memory fails on a new machine ([CLI research](../raw/research/cli-with-plugin.md), section F5). An install without the extra still starts the dashboard: `openai`, which only the cloud model needs, is imported only when it is there (`tests/python/test_plugin_packaging.py` `test_the_dashboard_starts_in_an_install_without_the_memory_extra`; the CI job `wheel-smoke`).
 
 **Shadowing.** When `~/.local/bin/coworker` is a real file, usually an old pip install, it is left alone and the user is told to delete it at every fresh session until it is gone (ARD-R). A link there that points elsewhere is treated the same way: it is the user's, so it is left and the message names where it points (DSGN-L). The link is created only when nothing is at that path.
 
@@ -383,6 +383,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.17 | 2026-12-25 | DSGN-B: an install without the `[memory]` extra starts the dashboard |
 | 0.16 | 2026-12-25 | DSGN-G: the test run, scheduled only where `check.tests_checkout` names a source checkout (ARD-Y); DSGN-M: the `check` section |
 | 0.15 | 2026-12-25 | DSGN-M: `off` also stops the fallback model (commit `aa83cd1`); the system message is not redacted; QUES-F added |
 | 0.14 | 2026-12-25 | DSGN-B: a `coworker` on the `PATH` is never called (PRD-Z); DSGN-K covers PRD-Q to PRD-AA; QUES-E added |

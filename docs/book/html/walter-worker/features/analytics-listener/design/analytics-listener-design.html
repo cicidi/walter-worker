@@ -125,7 +125,7 @@
 <h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Correction detector</h4>
 <p>The detector skips empty prompts, slash commands, and one-word prompts. It gives the lowercased prompt a score from a fixed list of weighted correction phrases. An explicit correction phrase, such as &quot;you should have&quot; or &quot;I told you&quot;, is enough on its own to write a trace, and a weak word such as &quot;no&quot; or &quot;stop&quot; is not. A trace is written when the score is at least 0.8, or at least 0.9 for prompts longer than 300 characters. The phrase list and its weights are an internal detail of <code>on-correction.py:26-37</code> and may change without changing this contract.</p>
 <p>The trace is <code>~/.coworker/analytics/traces/correction-&lt;timestamp&gt;.md</code>, with a draft status, the score, the first 200 characters of the prompt, and empty sections for what was wrong, the expected behavior, and the fix. Two corrections in the same second overwrite each other, and nothing in this repository reads the traces yet. After writing, the detector prints <code>correction trace written: &lt;path&gt;</code> on standard output (<code>on-correction.py:103</code>). Because Claude Code adds a <code>UserPromptSubmit</code> hook&#x27;s standard output to the model&#x27;s context (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), the model sees that line (<a class="id-ref" href="#QUES-N">QUES-N</a>). The detector finds the home directory with <code>Path.home()</code>, so with <code>HOME</code> unset it writes into the real home directory (<a class="id-ref" href="#DSGN-B">DSGN-B</a>).</p>
-<p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a>. The detector&#x27;s positive case is not tested, and its tests run a file path that does not exist (<a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
+<p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-F">PRD-F</a>. The detector&#x27;s positive case and its negative cases are tested (<a class="id-ref" href="../test-plan/analytics-listener-test-plan.html#TST-F">TST-F</a> in the test plan; <a class="id-ref" href="#QUES-G">QUES-G</a>).</p>
 <h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Privacy and retention</h4>
 <p>Prompts, tool inputs, tool results up to 10,000 characters, assistant text, working folders, file paths, and branch names are stored in plain text. Nothing is redacted, which does not meet <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-G">PRD-G</a> (<a class="id-ref" href="#QUES-A">QUES-A</a>). Nothing is sent off the machine. Messages are stored whole; tool results are cut at 10,000 characters, since the full output stays in the transcript (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-F">ARD-F</a>).</p>
 <p>Raw session directories are deleted by the curator of the <a href="../../../../memory-platform/design/memory-platform-design.html">memory platform</a> feature (its <a class="id-ref" href="#DSGN-D">DSGN-D</a>). It deletes a directory when the directory&#x27;s session id is in the database, the directory is older than 30 days, the weekly curator run is due, and mem0 is available (<code>curator.py:95-109</code>, <code>cli_memory.py:462-479</code>). An id in the database does not mean this directory was imported. <code>once</code> puts the id there from the transcript and skips the hook directory (<code>auto_import.py:319-345</code>), so the tool results and durations in <code>tools.jsonl</code> are deleted after 30 days without ever reaching the database (<a class="id-ref" href="#QUES-K">QUES-K</a>). Since PR #22 the Stop hook puts every session&#x27;s id there after its first reply.</p>
@@ -251,7 +251,7 @@
 <tr>
 <td><strong id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></strong></td>
 <td>The only positive test for the correction detector is marked expected-to-fail and sends a differently shaped payload. All four detector tests also run a hook path that does not exist (<code>parents[3]</code> points one folder above the checkout), so the three negative tests pass without running the detector. Fix the tests?</td>
-<td><code>tests/python/test_correction_detector.py:10,16,29</code> at <code>a0f4ce0</code>.</td>
+<td><code>tests/python/test_correction_detector.py:10,16,29</code> at <code>a0f4ce0</code>. Fixed by PR #51 (<code>78f0335</code>): the tests run the hook at its real path with the payload Claude Code sends, and the positive test passes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -463,6 +463,11 @@
 <td>0.16</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a> and <a class="id-ref" href="#QUES-E">QUES-E</a>: the hook importer counts each skill call once (walter-worker PR #144)</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-D">DSGN-D</a> and <a class="id-ref" href="#QUES-G">QUES-G</a>: the detector&#x27;s tests were fixed by PR #51 and pass</td>
 </tr>
 </tbody></table></div>
       </div>

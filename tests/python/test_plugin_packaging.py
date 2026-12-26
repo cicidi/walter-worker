@@ -306,3 +306,11 @@ def test_session_start_without_coworker_or_message_prints_nothing(tmp_path):
     root = _plugin_copy(tmp_path, "")
     r = _session_start(root, _home(tmp_path, with_coworker=False))
     assert r.returncode == 0 and r.stdout == ""
+
+
+def test_the_dashboard_starts_in_an_install_without_the_memory_extra():
+    """The base install has no openai (it comes with the [memory] extra); only the cloud model needs it."""
+    asked = subprocess.run(
+        [sys.executable, "-c", "import sys; sys.modules['openai'] = None; import coworker.dashboard.app"],
+        capture_output=True, text=True)
+    assert asked.returncode == 0, asked.stderr[-400:]
