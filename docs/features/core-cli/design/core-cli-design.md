@@ -61,7 +61,7 @@ For every adapter, MCP servers the user wrote are kept, and a configured server 
 
 `~/.claude.json` belongs to Claude Code, which rewrites it often. `sync` writes only its key `mcpServers` and keeps every other key. When the file holds no JSON object, `sync` leaves it and says so (PRD-AH).
 
-A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill's source. In a checkout, `sync` first refreshes the copies in `~/.coworker/skills/` of this repository's own skills. The refresh goes by name and takes no backup (QUES-AJ).
+A skill folder that is a link is left alone: a copy would go through the link and overwrite the skill's source. In a checkout, `sync` first refreshes the copies in `~/.coworker/skills/` of this repository's own skills. The refresh goes by name. A file there that differs, because the user edited it or because it is older, is first copied into a backup folder with the label `skill-sync`; `coworker restore skill-sync` puts the newest one back (QUES-AJ).
 
 This clause covers PRD-AI, PRD-AJ.
 
@@ -226,7 +226,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-AG | The tests of the-super-lab's skills look for a checkout in `$THE_SUPER_LAB_DIR` or `~/project/the-super-lab` only. Look also in `~/project/the-super-lab-worktrees/the-super-lab`, the layout `coworker feature start` makes? | On a machine with that layout, and on GitHub, they are skipped, so PRD-Y is checked only where someone sets the variable. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
 | QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** drop the option. | cicidi | no |
 | QUES-AI | `usage.json` says `state: pending` right after the user approved the skill. Write `active`? | The Evolution page counts only `active` skills, so an approved one is not counted until its state is changed there (`src/coworker/dashboard/queries_evolution.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
-| QUES-AJ | In a checkout, `sync` replaces a copy in `~/.coworker/skills/` that has the name of a shipped skill, also one the user edited. Take a backup first? | Open. | cicidi | no |
+| QUES-AJ | In a checkout, `sync` replaces a copy in `~/.coworker/skills/` that has the name of a shipped skill, also one the user edited. Take a backup first? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built (DSGN-C). | cicidi | no |
 
 ## Reversibility
 
@@ -268,3 +268,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.21 | 2026-12-26 | DSGN-E, QUES-S: `project sync` leaves a file without the END marker alone (feature-system IMPL-S) |
 | 0.22 | 2026-12-26 | DSGN-E: what counts as wrong, a file that is no YAML, purge and the hooks; DSGN-F: the rule for names (PRD-AG); QUES-W and QUES-AE are built |
 | 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-C and DSGN-H cover PRD-AH to PRD-AK; QUES-E answered; QUES-AJ added |
+| 0.24 | 2026-12-26 | DSGN-C: `sync` copies a differing skill before it replaces it; QUES-AJ answered |

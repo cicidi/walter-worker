@@ -19,6 +19,7 @@ own CLAUDE.local.md, while paths that point at the original keep working.
 """
 from __future__ import annotations
 
+import shlex
 import subprocess
 from pathlib import Path
 
@@ -69,6 +70,14 @@ def worktree_dir(main: Path, feature: str) -> Path:
     return main.parent / f"{main.name}-worktrees" / feature
 
 
+def feature_branch(feature: str) -> str:
+    return f"feat/{feature}"
+
+
+def _has_branch(main: Path, branch: str) -> bool:
+    return _git(main, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0
+
+
 def _base_ref(main: Path) -> str:
     """Where a new feature branch starts: the remote's default branch when
     there is one, else whatever the original checkout has checked out."""
@@ -97,15 +106,12 @@ def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
         return None
 
     target = worktree_dir(main, feature)
-    branch = f"feat/{feature}"
+    branch = feature_branch(feature)
     if (target / ".git").exists():
         return target, f"worktree already at {target}"
 
     target.parent.mkdir(parents=True, exist_ok=True)
-    has_branch = (
-        _git(main, "show-ref", "--verify", "--quiet", f"refs/heads/{branch}").returncode == 0
-    )
-    if has_branch:
+    if _has_branch(main, branch):
         made = _git(main, "worktree", "add", str(target), branch)
     else:
         made = _git(main, "worktree", "add", "-b", branch, str(target), _base_ref(main))
@@ -114,6 +120,28 @@ def ensure_worktree(project_dir: Path, feature: str) -> tuple[Path, str] | None:
 
     copy_notes(target)
     return target, f"created worktree {target} on branch {branch}"
+
+
+def left_over(repos: list[Path], feature: str, had_block: set[Path]) -> tuple[list[str], list[str]]:
+    """What a removed feature leaves in these repos: lines that name it, and the commands that remove it.
+
+    Its worktrees are the folder `ensure_worktree` makes, the checkouts of its
+    branch, and those whose CLAUDE.local.md named it (`had_block`). The original
+    checkout is none. Of the branches only the feature's own is named: another
+    one that held the feature may hold other work.
+    """
+    lines, commands = [], []
+    branch = feature_branch(feature)
+    for main in repos:
+        for path in checkouts(main)[1:]:
+            on = current_branch(path) if path.is_dir() else None
+            if path.is_dir() and (path == worktree_dir(main, feature) or on == branch or path in had_block):
+                lines.append(f"worktree {path}" + (f" on branch {on}" if on else ""))
+                commands.append(shlex.join(["git", "-C", str(main), "worktree", "remove", str(path)]))
+        if _has_branch(main, branch):
+            lines.append(f"branch {branch} in {main}")
+            commands.append(shlex.join(["git", "-C", str(main), "branch", "-d", branch]))
+    return lines, commands
 
 
 def copy_notes(target: Path) -> None:

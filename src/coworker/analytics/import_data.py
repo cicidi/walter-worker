@@ -201,6 +201,7 @@ def import_session(session_dir: Path, conn_or_path=None):
             seq_before = pre.get("seq")
             seq_after = post.get("seq")
             ts = pre.get("ts") or post.get("ts", "")
+            ts = utc_iso(ts) or ts
 
             if tool.lower() == "skill" and cid not in seen_calls:
                 skill_call_ids.add(cid)
@@ -253,7 +254,7 @@ def import_session(session_dir: Path, conn_or_path=None):
                last_invoked = MAX(COALESCE(last_invoked, ''), ?),
                first_invoked = CASE WHEN first_invoked IS NULL THEN ? ELSE first_invoked END
                WHERE name = ?""",
-            (info.get("created", ""), info.get("created", ""), name),
+            (utc_iso(info.get("created", "")),) * 2 + (name,),
         )
 
     msg_count = conn.execute("SELECT COUNT(*) FROM messages WHERE session_id = ?", (session_id,)).fetchone()[0]

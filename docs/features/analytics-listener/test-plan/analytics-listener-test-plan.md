@@ -38,6 +38,8 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-S** | PRD-I | The state file holds no text of a command or of its output, at the prompt, before, during and after a call that waits for permission; for a call with a description it holds that | `tests/analytics/test_hooks.py` `test_the_live_state_holds_no_text_of_a_command` | pass 2026-12-26 |
 | **TST-T** | PRD-R | The alert names folder and message, comes once in 30 seconds, and each switch stops it | `tests/analytics/test_notification_hook.py`, all tests | pass 2026-12-26 |
 | **TST-U** | PRD-S | One form of time, one tool name | `test_analytics_normalize.py` `test_utc_iso_accepts_every_stored_format`, `test_canonical_tool_and_minutes` | pass 2026-12-26 |
+| **TST-V** | PRD-S | Hook records with a local time and its offset are stored in UTC, also a file operation and the use of a skill; a text that is no time stays; `repair` corrects rows stored before and leaves the others | `test_import_data.py` `test_the_calls_of_hook_records_are_stored_in_utc`; `test_analytics_normalize.py` `test_repair_moves_local_hook_times_to_utc` | pass 2026-12-26 |
+| **TST-W** | PRD-D | An OpenCode session with a prompt, a tool call and a compaction leaves nothing under `~/.coworker/analytics/`, and the compaction still asks for the state file | `tests/hooks/opencode-record.bats` | pass 2026-12-26 |
 
 The following behavior is not covered by any test today:
 
@@ -64,7 +66,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-A | TST-A, TST-J |
 | PRD-B | TST-B |
 | PRD-C | TST-C |
-| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N |
+| PRD-D | TST-D, TST-I, TST-K, TST-L, TST-M, TST-N, TST-W |
 | PRD-E | TST-E |
 | PRD-F | TST-F |
 | PRD-G | TST-G |
@@ -79,7 +81,7 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | PRD-P | TST-R |
 | PRD-Q | TST-N |
 | PRD-R | TST-T |
-| PRD-S | TST-U |
+| PRD-S | TST-U, TST-V |
 
 ## Change Log
 
@@ -99,3 +101,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-G has no te
 | 1.2 | 2026-12-26 | Traceability of PRD-I to PRD-Q; TST-O to TST-R added |
 | 1.3 | 2026-12-26 | TST-S added: the state file holds no command |
 | 1.4 | 2026-12-26 | TST-T and TST-U added; TST-C and the threshold corrected |
+| 1.5 | 2026-12-26 | TST-V and TST-W added (QUES-R, QUES-S) |

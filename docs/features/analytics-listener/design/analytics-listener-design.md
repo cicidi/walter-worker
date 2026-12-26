@@ -98,7 +98,7 @@ This implements PRD-D, with these gaps: the transcript path stores few tool resu
 
 The import works out the project of a session from the folder it ran in, as PRD-J says.
 
-`normalize.py` gives every importer one form for times (UTC, such as `2026-12-01T17:00:01.000Z`) and one name for a tool: `bash` of OpenCode is `Bash`. The counts of a session are taken from its stored rows. Its duration is its active time: a gap of more than 30 minutes counts as idle. This implements PRD-S, except that a tool call read from hook records keeps the hook's local time (QUES-R).
+`normalize.py` gives every importer one form for times (UTC, such as `2026-12-01T17:00:01.000Z`) and one name for a tool: `bash` of OpenCode is `Bash`. The counts of a session are taken from its stored rows. Its duration is its active time: a gap of more than 30 minutes counts as idle. This implements PRD-S. A hook writes the local time with its offset, such as `2026-12-01T09:00:01-0800`, and the import turns it into UTC, for a prompt, a tool call, a file operation and the first and last use of a skill. `repair` does the same with rows stored before 2026-12-26: the offset in the text says exactly which ones they are, so nothing is guessed (QUES-R).
 
 This clause covers PRD-K, PRD-L, PRD-M, PRD-N, PRD-O, PRD-P, PRD-Q.
 
@@ -144,7 +144,7 @@ The dashboard, session summaries, knowledge cards, and hook registration are spe
 
 ## Further Notes
 
-The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C).
+The installer also registers an OpenCode analytics plugin when the directory `.opencode/coworker-analytics` exists in the checkout and the file `~/.config/opencode/config.json` exists (`setup/install.sh:712-713` at `634adf1`). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from `opencode.db` (DSGN-C). The plugin records nothing itself: it only starts the session summary when OpenCode quits and asks for `coworker state-update` before a compaction. Folders it wrote before 2026-12-26 have `ide: "opencode"` in their `session.yaml`, and `once` still skips them (QUES-S).
 
 ## Alternatives Considered
 
@@ -185,8 +185,8 @@ Data is duplicated: once in the session files, once in the database. The Stop ho
 | **QUES-O** | The after-record stores the tool response as Python `str()` text, not JSON. Store JSON instead? | `on-post-tool.sh:17` at `a0f4ce0`; unchanged in `record.py:39` at `634adf1`. | cicidi | no |
 | **QUES-P** | After the Stop hook has imported a session, `import` writes its messages again under other numbers, so prompts are stored twice. Use one numbering? | Closed by walter-worker PR #27: `import` is the same pass as `once` and skips the hook directory of a stored session. `auto_import.py:135,162` and `import_data.py:95-138` at `634adf1`; reproduced in `../raw/review/2026-11-24-spec-review-analytics-listener-pr22-gaps.md`, finding I1. | cicidi | no |
 | **QUES-Q** | A last turn the user interrupts fires no `Stop`, and `once` skips the session, so that prompt never reaches the database. Import on SessionEnd too? | Answered 2026-12-14: yes. `on-session-end.sh` imports too, and catches up on the other sessions (DSGN-C). Claude Code hooks reference, read 2026-11-24; `auto_import.py:352` at `634adf1`. | cicidi | no |
-| QUES-R | A tool call read from hook records keeps the hook's local time; all other times are UTC. Convert it too? | Open. Tried 2026-12-26 (`import_session` in `import_data.py`). | cicidi | no |
-| QUES-S | The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from `opencode.db`. Stop writing it? | Open. | cicidi | no |
+| QUES-R | A tool call read from hook records keeps the hook's local time; all other times are UTC. Convert it too? | Tried 2026-12-26 (`import_session` in `import_data.py`). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built, and `repair` corrects the rows stored before (DSGN-C). | cicidi | no |
+| QUES-S | The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from `opencode.db`. Stop writing it? | **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; built. Every reader of `~/.coworker/analytics/sessions/` was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code's hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of `opencode export`. | cicidi | no |
 
 ## Reversibility
 
@@ -233,3 +233,4 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.19 | 2026-12-26 | The state file and the command on the Live page told apart (PRD-I, web-dashboard ARD-DM) |
 | 0.20 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-F (desktop alert), one stored form; QUES-R and QUES-S; QUES-P closed; `import` leaves `_unattributed` out |
 | 0.21 | 2026-12-26 | DSGN-C: copies of a resumed session are not stored; the table `session_relations` |
+| 0.22 | 2026-12-26 | DSGN-C: the times of hook records are stored in UTC; the OpenCode plugin writes no session folder; QUES-R and QUES-S answered |
