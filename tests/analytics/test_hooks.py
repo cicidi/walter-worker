@@ -418,6 +418,28 @@ def test_the_live_state_says_what_the_session_is_doing(tmp_path):
     assert (state["tool"], state["detail"]) == ("", "")  # a new turn has called no tool yet
 
 
+def test_the_live_state_holds_no_text_of_a_command(tmp_path):
+    """PRD-I: a command can hold a secret. The file is read whole, after each event of a call that waits for permission."""
+    home = tmp_path / "home"
+    home.mkdir()
+    for tool, args, detail in (
+        ("Bash", {"command": "deploy --password hunter2", "description": "Deploy the site"}, "Deploy the site"),
+        ("Bash", {"command": "deploy --password hunter2"}, ""),
+        ("Monitor", {"command": "deploy --password hunter2", "persistent": True}, ""),
+        ("mcp__box__run", {"command": "deploy --password hunter2", "cmd": ["deploy", "hunter2"]}, ""),
+    ):
+        payload = {"session_id": "s1", "prompt": "hi", "tool_name": tool, "tool_use_id": "t1", "tool_input": args,
+                   "tool_response": {"stdout": "deploy: hunter2"}, "message": f"Claude needs your permission to use {tool}"}
+        for hook in ("on-user-prompt.sh", "on-pre-tool.sh", "on-notification.sh", "on-post-tool.sh"):
+            env = {**_home_env(home), "COWORKER_NOTIFY": "0"}
+            subprocess.run(["bash", str(HOOKS / hook)], input=json.dumps(payload), text=True, env=env, cwd=str(tmp_path),
+                           check=True, capture_output=True, timeout=60)
+            text = (home / ".coworker" / "analytics" / "live" / "s1").read_text(encoding="utf-8")
+            assert "deploy" not in text and "hunter2" not in text, (tool, hook)
+            if hook == "on-notification.sh":
+                assert (_live(home)["state"], _live(home)["tool"], _live(home)["detail"]) == ("waiting", tool, detail)
+
+
 def _ending(reply) -> list[str]:
     """The first two lines question.py prints: the question a reply ends with, if any, and what it ends with."""
     proc = subprocess.run(

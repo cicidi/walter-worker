@@ -36,7 +36,7 @@ Ruff's version is fixed exactly. The shellcheck action comes from the `master` b
 
 ### DSGN-F — The test suite
 
-This implements PRD-K and PRD-L, except for QUES-F, QUES-I and QUES-J.
+This implements PRD-K and PRD-L, except for QUES-F and QUES-I.
 
 | Folder | Tests |
 |---|---|
@@ -45,11 +45,11 @@ This implements PRD-K and PRD-L, except for QUES-F, QUES-I and QUES-J.
 | `tests/browser/` | The dashboard's pages |
 | `tests/setup/`, `tests/hooks/` | `bats` files, which pytest does not collect |
 
-**Markers.** A marker is a label by which pytest selects tests. `pyproject.toml` registers four. `real` means that the test asks a real model and needs `DEEPSEEK_API_KEY`. `integration` means that the test uses a real service or store. `real_notes_refresh` and `real_tech_lead_folder` give a test the real function that a fixture otherwise replaces.
+**Markers.** A marker is a label by which pytest selects tests. `pyproject.toml` registers four. `real` means that the test needs the API key of a real model; it runs only with `-m real`. `integration` means that the test uses a real service or store. `real_notes_refresh` and `real_tech_lead_folder` give a test the real function that a fixture otherwise replaces.
 
-**Skips.** A test that needs mem0, a key, a checkout of the-super-lab, `bun`, `tmux` or a browser checks for it and skips. The `test` extra holds `openai` and `networkx`, because modules that the suite loads import them. Not every such test has a marker: `TestExtractAndStore` in `tests/python/test_engine.py` needs a key and has none.
+**Skips.** A test that needs mem0, a key, a checkout of the-super-lab, `bun`, `tmux` or a browser checks for it and skips. The `test` extra holds `openai` and `networkx`, because modules that the suite loads import them.
 
-**What a plain run sends.** No setting leaves the marker `real` out, so `python -m pytest tests/` runs every test whose key is present. With `DEEPSEEK_API_KEY` exported, `test_simple_chat_returns_response` in `tests/python/test_llm.py` switches DeepSeek on for itself and sends a real request to it. The other tests of that class ask Claude Haiku through the `claude` command. With the `anthropic` package and `ANTHROPIC_API_KEY`, `TestSDKSubagent` in `tests/memory/test_subagent_memory.py` asks Claude over the network, and one of its tests can send results from the developer's memory store. `GEMINI_API_KEY` alone starts no request that was found. A run that sends nothing to a model is `env -u DEEPSEEK_API_KEY -u GEMINI_API_KEY -u ANTHROPIC_API_KEY python -m pytest tests/ -m "not real"`. The scheduled test run uses the plain command too, but its service is given only `PATH` and `COWORKER_QDRANT_URL` (`src/coworker/service.py:41`), so it gets no key from walter-worker (QUES-J).
+**A plain run holds no key and asks no model** (QUES-J). `pytest_configure` in `tests/conftest.py` takes every variable whose name contains `API_KEY` or ends in `_TOKEN` out of the environment before a test file is loaded, and gives them back only to a test marked `real`. It leaves the tests marked `real` out unless the choice after `-m` names that marker, also when it names another one: `-m "not integration"` runs none of them. So `python -m pytest tests/` sends nothing to a model, whatever the developer has exported, and `python -m pytest tests/ -m real` runs only the tests that ask one. Those send fixed test text; one in `TestSDKSubagent` of `tests/memory/test_subagent_memory.py` can also send results from the developer's memory store to Claude.
 
 **Kept away from real data.** Fixtures, pieces of setup that pytest runs around a test, replace single paths; the home folder as a whole stays.
 
@@ -97,14 +97,14 @@ For each staged `skills/*/SKILL.md` that the last commit has, the hook compares 
 
 ### DSGN-J — The scripts
 
-This implements PRD-O, and PRD-P except for QUES-D. The ten files in `scripts/` are not part of the installed package.
+This implements PRD-O and PRD-P. The ten files in `scripts/` are not part of the installed package.
 
 | Script | What it does | Writes, deletes or sends | Caller |
 |---|---|---|---|
 | `migrate_mem0_to_qdrant_server.py` | Copies the memory store in `~/.coworker/memory/vector` to a Qdrant server; exits 1 when a count is too low | Writes to the server at `--url`, by default on this machine | The steps that `coworker memory qdrant-steps` prints, and `setup/qdrant/README.md` |
 | `migrate_features.py` | Moves `~/.coworker/initiatives/` to `~/.coworker/features/`; only lists without `--apply`, and refuses when the target exists | Moves the folder | None; a comment in `src/coworker/config.py` names it. To be removed after version 0.2.0 |
 | `migrate_frontmatter.py` | Brought the headers of the shipped skills to one shape in commit `3c04eda` | Rewrites `skills/*/SKILL.md` unless `--dry-run` is given. It would now drop `user-invocable` from three skills | None |
-| `seed_dashboard.py` | Fills the analytics database with invented sessions | See below | None |
+| `seed_dashboard.py` | Fills an analytics database named for it with invented sessions | See below | None |
 | `bridge_to_obsidian.py` | Writes the analytics database as notes for the program Obsidian | Under `~/obsidian/coworker-brain/wiki/` it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy | None |
 | `decision_extractor.py` | Has a model extract decisions from past Claude Code and OpenCode sessions | Sends up to 14,000 characters of a longer session, and all of one up to 15,000; writes into `~/project/<name>/docs/<name>/` | None |
 | `gap_filler.py` | Has a model draft missing documents from the extractor's output | Sends up to 30,000 characters of extracted decisions; writes into the same old folders | None |
@@ -116,9 +116,9 @@ Which model the extractor and the gap filler may ask, and when the polish loop m
 
 Three scripts no longer fit the repository (QUES-E). The extractor and the gap filler write to `docs/<name>/`, which became `docs/features/<name>/`, and the gap filler reads one file with the fixed date 2026-07-26. The polish loop needs `docs/state/RUNNER.md`, which is not in the repository.
 
-**`seed_dashboard.py`** opens the database that the setting `session.storage.path` names: `~/.coworker/analytics/analytics.db`, unless the settings file or `COWORKER_ANALYTICS_DB` names another. It asks nothing and makes no copy. In one transaction it runs `DELETE` without a condition on `file_ops`, `tool_calls`, `messages`, `session_summaries`, `session_stats`, `knowledge`, `skills` and `sessions`. Then it imports 25 invented sessions, or the number given as its argument, with summaries and knowledge cards.
+**`seed_dashboard.py`** empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that `COWORKER_ANALYTICS_DB` names, and refuses the database in use before it opens anything (QUES-D). The database in use is the one that `session.storage.path` gives without that variable, and always `~/.coworker/analytics/analytics.db`; a link to either is refused too. A developer who has set the variable for every shell has named that file and gets no question.
 
-Whether the deletion succeeds depends on three tables it does not name. The database refuses to delete a row that another row refers to. If `replies`, `graph_queries` or `knowledge_sessions` holds a row for a session or card, the deletion fails, the script stops, and nothing is lost. Importing a Claude Code session has filled `replies` since commit `16d3728` of 2026-12-14, so a database in daily use is probably spared. A database without such rows loses everything in the eight tables. This was tried on 2026-12-25 with the script's eight statements on temporary databases; the script itself was not run. The protection is an accident of the table layout and not a check in the script (QUES-D).
+The refusal is needed because the deletion has no other check. In one transaction the script runs `DELETE` without a condition on `file_ops`, `tool_calls`, `messages`, `session_summaries`, `session_stats`, `knowledge`, `skills` and `sessions`. It fails only when `replies`, `graph_queries` or `knowledge_sessions` holds a row that refers to a session or card.
 
 `seed_dashboard.py` and `bridge_to_obsidian.py` import `src.coworker`, so they start only with the repository root on Python's path, for example as `python3 -m scripts.seed_dashboard` from the root.
 
@@ -139,8 +139,8 @@ The suite is green on a clean machine partly because it skips there. Isolation i
 | Risk | Mitigation |
 |---|---|
 | A test damages the developer's setup | Fixtures replace the known paths; the home folder is not replaced (QUES-F) |
-| Someone runs `seed_dashboard.py` to try the dashboard and loses the session history | None in the script (QUES-D) |
-| A developer with exported keys sends requests by running the tests | None; the command that avoids it is in DSGN-F (QUES-J) |
+| Someone runs `seed_dashboard.py` to try the dashboard and loses the session history | The script refuses the database in use (DSGN-J) |
+| A developer with exported keys sends requests by running the tests | The keys are taken out of the environment, and tests marked `real` run only when asked for (DSGN-F) |
 | A new release of shellcheck fails an unchanged repository, as one did before commit `99ffc81` | None (QUES-H) |
 
 ## Open Questions
@@ -149,7 +149,7 @@ The feature has one table of open questions, in the [entry file](walter-worker-d
 
 ## Reversibility
 
-The workflow, the tests and the hook are files under version control. What some scripts do cannot be taken back: rows that `seed_dashboard.py` deleted, notes that `bridge_to_obsidian.py` deleted, and text that was sent to a model.
+The workflow, the tests and the hook are files under version control. What some scripts do cannot be taken back: rows that `seed_dashboard.py` deleted from the file it was given, notes that `bridge_to_obsidian.py` deleted, and text that was sent to a model.
 
 ## Terms
 
@@ -168,3 +168,4 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.1 | 2026-12-25 | DSGN-E to DSGN-J, written from the repository at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-W |
+| 0.4 | 2026-12-26 | DSGN-F: a plain run holds no key (QUES-J); DSGN-J: `seed_dashboard.py` refuses the database in use (QUES-D); both built by IMPL-H |

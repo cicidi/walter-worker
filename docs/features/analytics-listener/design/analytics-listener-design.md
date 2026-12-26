@@ -49,7 +49,7 @@ Claude Code fires `Stop` each time the assistant finishes a turn, not only when 
 
 The same installer step registers `on-session-end.sh` on `SessionEnd`, which imports the chat once more (DSGN-C), then runs memory capture and close and has the dashboard's summary written (analytics dashboard, DSGN-CY), once per session (`setup/install.sh:700` at `634adf1`). Apart from the import it belongs to the [memory platform](../../memory-platform/design/memory-platform-design.md) feature (its DSGN-A and ARD-H), not to this one.
 
-The hooks also keep one small file with the present state of each running session. It holds no text of a command (PRD-I).
+The hooks also keep one small file with the present state of each running session. It holds no text of a command (PRD-I). The command that the Live page shows for a permission prompt is read from the terminal and kept nowhere ([web-dashboard](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history-04-live-answers.md) ARD-DM).
 
 ### DSGN-B — Failure behavior
 
@@ -230,4 +230,5 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | 0.16 | 2026-12-25 | DSGN-C and QUES-E: the hook importer counts each skill call once (walter-worker PR #144) |
 | 0.17 | 2026-12-25 | DSGN-D and QUES-G: the detector's tests were fixed by PR #51 and pass |
 | 0.18 | 2026-12-26 | The clauses name the new requirements PRD-I to PRD-Q; DSGN-C: `import` is the same pass as `once`, `repair`, an interrupted turn, durations |
+| 0.19 | 2026-12-26 | The state file and the command on the Live page told apart (PRD-I, web-dashboard ARD-DM) |
 | 0.20 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-F (desktop alert), one stored form; QUES-R and QUES-S; QUES-P closed; `import` leaves `_unattributed` out |
