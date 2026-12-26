@@ -29,7 +29,7 @@ The read side goes first: IMPL-DL reads what a session waits on and IMPL-DM find
 
 **状态：** 已完成 2026-12-16（PR #130）
 
-The live states keep each pane's tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane's screen and finds the dialog at its foot (DSGN-DF): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of DSGN-DF. The live states carry it as `ask`, with `can_send` true only for a request from this machine (DSGN-DI).
+The live states keep each pane's tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane's screen and finds the dialog at its foot (DSGN-DF): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of DSGN-DF. The live states carry it as `ask`, with `can_send` true only for a request from this machine (DSGN-DI). Changed later: ARD-DM has the command read and shown on this machine; IMPL-S of walter-worker-swarm builds that.
 
 **依赖：** 无
 
@@ -119,3 +119,4 @@ Working shows 🧑‍💻 in place of its dot, rocking as if typing (DSGN-DL, AR
 | 0.4 | 2026-12-16 | IMPL-DQ done (PR #132) |
 | 0.5 | 2026-12-16 | Added IMPL-DR |
 | 0.6 | 2026-12-16 | IMPL-DR done (PR #136) |
+| 0.7 | 2026-12-25 | IMPL-DL notes ARD-DM |

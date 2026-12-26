@@ -17,6 +17,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
+| ARD-AC | 2026-12-25 | Before the window answers permission prompts, the code that reads a prompt from the screen is made stronger, for the Live page and the window alike: the command of the prompt is shown, and the mark covers it. The owner. |
 | ARD-AB | 2026-12-25 | Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first. |
 | ARD-AA | 2026-12-25 | A worktree lead starts only in a checkout that is ready: it names one feature, the feature has a record, and its spec has the four documents a lead works from. Recorded afterwards from pull request 155. |
 | ARD-Z | 2026-12-25 | Answered for the owner: the three kinds of test stay. Automated tests cover what needs no Claude, a field-test script covers what real sessions do, and the owner looks at what only a real terminal shows. |
@@ -48,6 +50,42 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ## Evidence Appendix
 
+### ARD-AD — A hook enforces the gate and the plan
+
+**Status.** The owner, 2026-12-25, in answer to design QUES-L. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
+
+**Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
+
+What it rests on: Claude Code runs a hook named `TaskCreated` when a task is being created, and the hook can refuse the task: "Exit with code 2 to prevent creation and send feedback" (<https://code.claude.com/docs/en/agent-teams.md>, read 2026-12-25). It was not tried here; what is still unknown is design QUES-N, and the trial IMPL-U answers it before the hook is built.
+
+Answered for the owner:
+
+1. The hook is given to a lead in the settings that the start command already passes for its switches, so only a session started with `coworker lead start` has it. **Rejected:** installing it for every session, as walter-worker's other hooks are. Every Claude session makes tasks for its own to-do list, and those have nothing to do with a plan.
+2. When the plan or the Open Questions table cannot be read, the task is refused, as the gate does at the start (ARD-AB, point 5).
+3. A second teammate of a task (`impl-k-2`) passes, because it is the same task of the plan.
+4. The owner can start a lead without the hook, with `--no-task-hook`, for the case that the hook itself is at fault. A lead cannot take the hook off itself, because it is given when the lead starts.
+5. The hook checks how a task is labelled, because the team's task list is also where each session notes its own steps. A step of a task begins with the task's id (`impl-k: write the tests`), and a step of the lead's own begins with `lead:`. So the hook does not stop a lead that puts other work under such a label; it stops a lead that drifts, and the task names on the Live page show the rest. A task of the plan is open unless its status says done or dropped. **Rejected:** refusing every title that is not exactly a plan id (every session's own checklist would be refused, and the lead would pass each refusal on to the owner).
+
+**Rejected:** waiting for TST-Q, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner's own edits made through that session, and git shows such an edit.
+
+### ARD-AC — The reader of a permission prompt is made stronger first
+
+**Status.** The owner, 2026-12-25, in answer to design QUES-M. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
+
+**Reason.** The owner had decided that permission prompts are answered in the window as on the Live page (ARD-P). The review found two weaknesses that the page has too. The owner sees the tool and its purpose line, which Claude writes itself, but not the command. And the mark that is compared before a key is sent is made from those words alone, so two prompts in a row for the same tool with the same purpose line have the same mark; an answer meant for the first can land on the second. In a team this is likelier, because a teammate's permission prompts appear in the lead's session one after the other (<https://code.claude.com/docs/en/agent-teams.md>). An approved command cannot be taken back. The owner was shown both ways and said "do both". So the reader is changed first, and the window answers permission prompts only with the changed reader.
+
+The reader belongs to the Live page, and its documents said until now that the command is left out because it can hold a secret. That rule is changed there, as ARD-DM of the feature analytics-dashboard (ARD-Y: the page's behavior is written in its own documents).
+
+Answered for the owner:
+
+1. The command is given only to this machine: to the window, and to a browser on the machine the sessions run on. Another machine that opens the page sees the tool and the purpose line, as today. This keeps what the old rule was for. **Rejected:** showing the command to every reader of the page.
+2. The command is read from the pane's screen each time and is kept nowhere: not in the database and not in a log.
+3. A prompt is answered in its pane, not from the window or the page, whenever the reader cannot be sure that it shows the whole command: the command is longer than what was read, the prompt has no box the reader knows, or a line that looks like one of Claude Code's borders stands where none should be. The last case is a command made to draw a second, harmless-looking prompt inside its own box; the review showed on a prepared screen that today's reader is taken in by it. **Rejected:** showing the part that fits, which is again approving what was not seen.
+4. On the page, a new permission prompt under an open box takes no click for a moment, so that a click meant for the first does not land on the second.
+5. Another machine gets no mark for a permission prompt, because a mark made from the command would let it test a guess of the command.
+
+**Rejected:** leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner's answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.
+
 ### ARD-AB — Details settled after the spec review
 
 **Status.** Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md`. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design QUES-J).
@@ -64,6 +102,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 8. The window is given the current pane's folder, because a pop-up and the status bar do not know it (DSGN-N).
 
 Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design QUES-L), and whether permission prompts are made safer before the window answers them (design QUES-M).
+
+**后来的修改。** The owner answered both on the same day, with yes: ARD-AD for the hook and ARD-AC for the permission prompts.
 
 ### ARD-AA — A lead starts only in a ready checkout
 
@@ -119,6 +159,8 @@ Two things the review found are left to the owner as open questions and are not 
 
 Waiting: reopening an ended session from the Live page with one click, starting a session in a checkout from the page, and the small additions to the page listed in `../raw/research/2026-12-25-ade-ui-comparison.md`. **Rejected:** building those now (the owner's standing preference is to build little and keep by hand what can be done by hand, and the terminal window covers half of them).
 
+**后来的修改。** Two things were added to the round on the same day: the stronger reader of a permission prompt (ARD-AC) and the hook that enforces the gate and the plan (ARD-AD).
+
 ### ARD-S — One tmux session per checkout
 
 **Status.** The first sentence is the owner's, 2026-12-25: "one worktree, one tmux, several panes". The rest was answered for the owner (tracker issue 114).
@@ -129,6 +171,8 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 
 **Reason.** The owner, 2026-12-25 (tracker issue 116), chose the fullest of three options. The product's first rule is that requirement, design and verification are talked through and written down before code. Until now only one requirement carried it, the document stage on the Live page (PRD-Q). Two rules are added. A task carries its id from the implementation plan, its teammate carries the task's name, its ticket is marked when it is accepted, and the handoff names the session, so a requirement can be followed to the session that built it. And a lead hands out nothing while the design has a blocking open question. **Rejected:** showing the document stage only (nothing then keeps a lead from starting on an unfinished design); the trace without the gate.
 
+**后来的修改。** ARD-AD adds a hook that applies the gate each time a task is created; this entry had the gate as a rule of the start command and the skill.
+
 ### ARD-Q — Tasks from the plan, one teammate per task
 
 **Reason.** The owner, 2026-12-25 (tracker issue 106). Claude Code's task list starts empty and knows nothing of the implementation plan; a lead without a rule cuts the work by its own judgment. This session did so: of the three tasks it proposed, one was a task of the plan cut in two and one came from the test plan. The owner asked for a rule in the skill `worktree-lead` that the work is cut by the implementation plan. The owner also asked that the end of a teammate be explicit: a teammate does not end by itself, it goes idle and could take other work, so the lead shuts it down by name. Answered for the owner: teammates take work from the team's task list while they work, and the lead marks the task's ticket on the tracker when the task is accepted (design QUES-D). **Rejected:** letting an idle teammate take the next task (its name would no longer say what it did); teammates claiming tickets on the tracker directly (two lists that can disagree).
@@ -136,6 +180,8 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 ### ARD-P — Questions in a terminal window, answered by keys
 
 **Reason.** The owner, 2026-12-25 (tracker issue 113). The owner first asked that a session's question be passed to the tech lead's session and answered there, and asked what it costs. Passing every message through a model costs a turn for each and fills the tech lead's context with other sessions' text. The states and last questions of all sessions are already recorded by hooks, without a model. The owner chose to have the terminal show the question, in a small window that pops up or folds out, with a tab per session and something to choose from, and to have the window type the answer into the session's pane. The key test of that day showed that it works (`../raw/research/2026-12-25-terminal-window-and-send-keys.md`), and the Live page already does the same with a check before every key (analytics-dashboard design, DSGN-DH). Asked about permission prompts, the owner said: the same as the page, both can be answered. Answered for the owner (tracker issue 117, design QUES-H): the window is a tmux pop-up and the count stands in the tmux status bar. **Rejected:** passing every action of every session into the tech lead's conversation; a panel inside Claude Code (it lives in one session, needs a wide terminal, and nobody has used that interface on this machine); jumping to the pane as the only way to answer.
+
+**后来的修改。** ARD-AC changes one sentence: permission prompts are answered in the window only once the reader shows the prompt's command and the mark covers it, and the page changes with it.
 
 ### ARD-O — Handoff diary and tracker, the newer one wins
 
@@ -210,3 +256,5 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.1 | 2026-12-25 | ARD-A to ARD-K |
 | 0.2 | 2026-12-25 | After the owner's interview: ARD-L to ARD-Z; ARD-H replaced by ARD-M and ARD-K by ARD-T; ARD-J amended by ARD-V |
 | 0.3 | 2026-12-25 | After the spec review: ARD-AA (the ready checkout of PRD-R, recorded afterwards) and ARD-AB (eight details answered for the owner) |
+| 0.4 | 2026-12-25 | The owner answered the two questions the review left open: ARD-AC (the reader of a permission prompt is made stronger first) and ARD-AD (a hook enforces the gate and the plan); ARD-P, ARD-R, ARD-T and ARD-AB carry a line on it |
+| 0.5 | 2026-12-25 | After a review of ARD-AC and ARD-AD: what the hook checks and cannot see (ARD-AD, point 5); when a permission prompt is not answered from here, the moment's wait on the page, and no mark for another machine (ARD-AC, points 3 to 5) |

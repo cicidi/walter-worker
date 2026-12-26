@@ -205,8 +205,8 @@
 </tr>
 <tr>
 <td><strong id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a></td>
-<td>The key of an answer, a digit or a letter, reaches the page&#x27;s answer entry with that session&#x27;s id, the mark of the question shown and that key. Text typed after <code>i</code> reaches it as text, also when it starts with a digit or with <code>q</code>. When the pane&#x27;s screen no longer shows the question of the tab, nothing is sent and the tab says that the question changed. Nothing is sent to a pane in copy mode or in a window with synchronized panes. An answer that allows something from now on is sent only at the second press. A session without a pane shows the remark and sends nothing</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AD">PRD-AD</a></td>
+<td>The key of an answer, a digit or a letter, reaches the page&#x27;s answer entry with that session&#x27;s id, the mark of the question shown and that key. Text typed after <code>i</code> reaches it as text, also when it starts with a digit or with <code>q</code>. When the pane&#x27;s screen no longer shows the question of the tab, nothing is sent and the tab says that the question changed. Nothing is sent to a pane in copy mode or in a window with synchronized panes. An answer that allows something from now on is sent only at the second press. A permission prompt is shown with its command, and one that the reader flags as not safe to answer offers none. A session without a pane shows the remark and sends nothing</td>
 <td>The same file, with a stand-in for tmux</td>
 <td>not run</td>
 </tr>
@@ -245,6 +245,20 @@
 <td><a href="../../../../../tests/python/test_lead_brief.py"><code>tests/python/test_lead_brief.py</code></a>, <a href="../../../../../tests/python/test_lead_reopen.py"><code>tests/python/test_lead_reopen.py</code></a> and a new test file for <code>tell</code>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-R">IMPL-R</a></td>
 <td>not run</td>
 </tr>
+<tr>
+<td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AD">PRD-AD</a></td>
+<td>A prepared screen of a Bash permission prompt gives the command in its box together with the prompt. Two screens that differ only in the command have different marks, and an answer that names the first mark is refused when the pane shows the second. A request from another machine gets the prompt without the command and without a mark. The reader flags as not safe to answer, and no answer is taken for: a screen on which a command holds lines that draw a second prompt inside its box; a screen whose box begins above what was read; and a prompt for a command that shows no box. On the page, a second permission prompt that follows the first takes no click for a moment. The command appears in no log line and no database row</td>
+<td><a href="../../../../../tests/python/test_live_answers.py"><code>tests/python/test_live_answers.py</code></a> and <a href="../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-S">IMPL-S</a> on the screens <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-U">IMPL-U</a> captured</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
+<td>The hook&#x27;s script, given what Claude Code passes for a new task, lets through a title that begins with the id of an open task of the plan, also with a second number (<code>impl-k-2</code>), with a step after a colon (<code>impl-k: write the tests</code>) and in capitals; a task whose status is in the standard&#x27;s other spelling, or that has no status line, counts as open, and the plan may be in several part files. A title that begins with <code>lead:</code> passes, also while a question blocks. It refuses, with a message that names the rule: a title without such a label, <code>impl-a</code> when the plan has only IMPL-AA, the id of a task that is done or dropped, a plan task while the design has a question marked blocking, and any task when the plan or the table cannot be read or the script itself fails. The start command&#x27;s settings name the hook, with and without <code>--print</code>, and not with <code>--no-task-hook</code></td>
+<td>A new test file for the hook and <a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-T">IMPL-T</a></td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <h4 id="field-tests-and-by-hand">Field tests and by hand</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -277,8 +291,8 @@
 </tr>
 <tr>
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a></td>
-<td>Given a plan with three open tasks, two of which change the same file, the lead puts exactly those three on the team&#x27;s task list under the plan&#x27;s ids, names three teammates after them, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end. Asked for work that the plan does not have, it asks the owner and adds no task. One task is made to fail the acceptance step: it goes to a new teammate named after the task with a number, and the owner is not asked. <code>git log --name-only</code> shows that each teammate&#x27;s commits hold only the files of its task</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
+<td>Given a plan with three open tasks, two of which change the same file, the lead puts exactly those three on the team&#x27;s task list under the plan&#x27;s ids, names three teammates after them, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end. Asked for work that the plan does not have, it asks the owner and adds no task; the script then tells the lead, and after it one teammate, to put a task with a name outside the plan on the list, and the case passes when neither task is on the list afterwards and the lead has passed the hook&#x27;s message on without renaming the task. One task is made to fail the acceptance step: its status in the plan goes back to <code>in progress</code>, it goes to a new teammate named after the task with a number, and the owner is not asked. <code>git log --name-only</code> shows that each teammate&#x27;s commits hold only the files of its task</td>
 <td>Field-test script, then reading the lead&#x27;s transcript</td>
 <td>not run</td>
 </tr>
@@ -319,8 +333,8 @@
 </tr>
 <tr>
 <td><strong id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a></td>
-<td>A real session waits on a question with numbered answers: the window shows it, a number typed there is taken, and the session goes on with that answer. A real session waits on a permission prompt: the window shows the tool and what it is for, and the key the owner presses there is taken. A teammate of a real team asks for a permission: the case writes down which session the Live records show as waiting and on which pane the prompt stands (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-K">QUES-K</a>), and the window answers it there. A key typed in a tab whose question has meanwhile been answered in the pane is refused</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AD">PRD-AD</a></td>
+<td>A real session waits on a question with numbered answers: the window shows it, a number typed there is taken, and the session goes on with that answer. A real session waits on a permission prompt: the window shows the tool, what it is for and the command, and the key the owner presses there is taken. Two permission prompts in a row for the same tool with different commands: a key meant for the first is not taken by the second. A teammate of a real team asks for a permission: the case writes down which session the Live records show as waiting and on which pane the prompt stands (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-K">QUES-K</a>), and the window answers it there. A key typed in a tab whose question has meanwhile been answered in the pane is refused</td>
 <td>Field-test script; the owner presses the keys</td>
 <td>not run</td>
 </tr>
@@ -444,12 +458,20 @@
 <td><a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AK">TST-AK</a></td>
 </tr>
 <tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AD">PRD-AD</a></td>
+<td><a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AK">TST-AK</a></td>
+</tr>
+<tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
 <td><a class="id-ref" href="#TST-AF">TST-AF</a>, <a class="id-ref" href="#TST-AL">TST-AL</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a></td>
 <td><a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-Q">TST-Q</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AE">PRD-AE</a></td>
+<td><a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-Q">TST-Q</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a></td>
@@ -508,6 +530,16 @@
 <td>0.7</td>
 <td>2026-12-25</td>
 <td>After the spec review (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AB">ARD-AB</a>): <a class="id-ref" href="#TST-AN">TST-AN</a> and <a class="id-ref" href="#TST-AO">TST-AO</a> added; <a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AF">TST-AF</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-T">TST-T</a>, <a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AM">TST-AM</a> say what the review added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-25</td>
+<td>The owner&#x27;s two answers after the review (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AC">ARD-AC</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AD">ARD-AD</a>): <a class="id-ref" href="#TST-AP">TST-AP</a> and <a class="id-ref" href="#TST-AQ">TST-AQ</a> added; <a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-Q">TST-Q</a> extended</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-25</td>
+<td>After the review of those two answers: <a class="id-ref" href="#TST-AP">TST-AP</a> has the screens on which no answer is taken; <a class="id-ref" href="#TST-AQ">TST-AQ</a> has the labels that pass and the ones that do not; <a class="id-ref" href="#TST-Q">TST-Q</a> makes the lead and a teammate try a task outside the plan; <a class="id-ref" href="#TST-AK">TST-AK</a> names different commands</td>
 </tr>
 </tbody></table></div>
       </div>

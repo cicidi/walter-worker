@@ -140,6 +140,10 @@
 <td>The tasks a lead hands out are the tasks of the implementation plan, and each carries the plan&#x27;s id. A lead that wants to cut a task of the plan into several, or to add a task the plan does not have, asks the owner first (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Q">ARD-Q</a>).</td>
 </tr>
 <tr>
+<td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
+<td>The two rules above do not rest on the lead&#x27;s word alone. When a lead or one of its teammates puts a task on the team&#x27;s task list, walter-worker checks it at that moment. A task passes when it is labelled with the id of an open task of the implementation plan while no open question of the design is marked blocking, or when it is labelled as a step of the lead&#x27;s own. Any other task is refused, and the refusal says which rule failed. The check sees the label, not the work under it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AD">ARD-AD</a>).</td>
+</tr>
+<tr>
 <td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
 <td>The worktree lead names each teammate after its task and writes each task with the files it may change. Tasks that change the same file are done one after the other. Each commit adds its files by path. The full acceptance run happens after every task is finished, and work that fails goes to a new teammate as the same task again.</td>
 </tr>
@@ -218,7 +222,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
-<td>In the window the owner answers by a key or by a line of text, and the window types the answer into that session&#x27;s pane; no model passes it on. Questions and permission prompts can both be answered, with the checks the Live page makes before it presses a key: the pane is read again, the answer is refused when the question on it has changed, and only that pane gets the keys. A session that does not run in tmux is shown with the remark that it is answered in its own terminal (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-P">ARD-P</a>).</td>
+<td>In the window the owner answers by a key or by a line of text, and the window types the answer into that session&#x27;s pane; no model passes it on. Questions and permission prompts can both be answered, permission prompts under <a class="id-ref" href="#PRD-AD">PRD-AD</a>, with the checks the Live page makes before it presses a key: the pane is read again, the answer is refused when the question on it has changed, and only that pane gets the keys. A session that does not run in tmux is shown with the remark that it is answered in its own terminal (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-P">ARD-P</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
+<td>A permission prompt is shown with the command it asks to run, not only with the tool and the line in which Claude says what the command is for, and an answer is refused when the command on the pane is no longer the one shown. A prompt whose whole command cannot be shown with certainty is not answered from the window but in its pane. The command is shown only on this machine and is kept nowhere. The Live page gets the same change (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AC">ARD-AC</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
@@ -282,6 +290,11 @@
 <td>0.4</td>
 <td>2026-12-25</td>
 <td>After the spec review (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AA">ARD-AA</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AB">ARD-AB</a>): <a class="id-ref" href="#PRD-R">PRD-R</a> says what a ready checkout is; <a class="id-ref" href="#PRD-J">PRD-J</a> says where failed work goes; <a class="id-ref" href="#PRD-O">PRD-O</a> shows the tech lead; <a class="id-ref" href="#PRD-U">PRD-U</a> keeps a task&#x27;s handoff apart; <a class="id-ref" href="#PRD-N">PRD-N</a> reworded</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td>The owner&#x27;s two answers after the review: <a class="id-ref" href="#PRD-AD">PRD-AD</a>, a permission prompt shows its command before it is answered (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AC">ARD-AC</a>), and <a class="id-ref" href="#PRD-AE">PRD-AE</a>, a task is checked when it is created (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AD">ARD-AD</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

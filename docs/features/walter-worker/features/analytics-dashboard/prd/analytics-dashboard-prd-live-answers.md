@@ -43,10 +43,10 @@ Typing into a session is the most powerful thing the dashboard can do, and the d
 
 | ID | Requirement |
 |---|---|
-| **PRD-DD** | A waiting card shows what the session waits for: the question of a choice dialog or of a text question, or the tool and the purpose of a permission prompt. |
+| **PRD-DD** | A waiting card shows what the session waits for: the question of a choice dialog or of a text question, or the tool and the purpose of a permission prompt, on this machine with the command it asks to run (ARD-DM). |
 | **PRD-DE** | The card lists the answers the session offers, in its order, and marks the one Claude marked as recommended. |
 | **PRD-DF** | A click on an answer gives that answer in the session; a waiting card also takes a line of free text as the answer. |
-| **PRD-DG** | An answer is taken only from a browser on the machine the sessions run on. Elsewhere the card shows the question and the answers without a way to send. |
+| **PRD-DG** | An answer is taken only from a browser on the machine the sessions run on. Elsewhere the card shows the question and the answers without a way to send, and without the command of a permission prompt (ARD-DM). |
 | **PRD-DH** | An answer is sent only while the session still waits on the question the owner saw; otherwise it is refused and the card says so. |
 | **PRD-DI** | A reply that ends by asking the owner to pick, such as "Reply with A or B", counts as waiting, like one that ends with a question mark. |
 | **PRD-DK** | A card whose session sits at its empty prompt, waiting or not, takes a new prompt from this machine, and shows the prompt Claude Code suggests there; a click puts that suggestion in the box to send or change (ARD-DE). |
@@ -74,3 +74,4 @@ A session that does not run in tmux cannot be answered from the page; the card s
 | 0.2 | 2026-12-16 | PRD-DK, the suggested prompt, and PRD-DL, the moving figures (ARD-DE, ARD-DF) |
 | 0.3 | 2026-12-16 | PRD-DM, the wave of a skill's use, asked the same night |
 | 0.4 | 2026-12-16 | PRD-DL adds working (ARD-DH) |
+| 0.5 | 2026-12-25 | PRD-DD and PRD-DG: the command of a permission prompt, on this machine only (ARD-DM) |
