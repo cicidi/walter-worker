@@ -153,7 +153,7 @@ def _ask_claude() -> dict[str, dict] | None:
         entry["background"] = entry.get("status") == "busy" and _only_a_program_runs(entry)
     panes = _panes() if alive else {}
     if panes:
-        pairs = [line.split() for line in _run("ps", "-e", "-o", "pid=", "-o", "ppid=").splitlines()]
+        pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
         parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
         for entry in alive.values():
             entry["tmux"], entry["pane"] = _place(entry["pid"], panes, parents)
