@@ -311,7 +311,7 @@ Depends on: none
 
 Blocks: IMPL-S and IMPL-T
 
-Files: new screens under `tests/python/fixtures/live_answers/`, a record under `docs/features/walter-worker-swarm/raw/research/`, and the design. Nothing under `src/`.
+Files: new screens under `tests/python/fixtures/live_answers/`, a record under `docs/features/walter-worker/features/walter-worker-swarm/raw/research/`, and the design. Nothing under `src/`.
 
 Verify: QUES-N and QUES-O have their answers in the design, each with the record it rests on.
 
@@ -327,3 +327,4 @@ Verify: QUES-N and QUES-O have their answers in the design, each with the record
 | 0.6 | 2026-12-25 | After the spec review (ARD-AB): the order follows the files each task changes; IMPL-R added; IMPL-K, IMPL-M, IMPL-N, IMPL-O and IMPL-P say what the review added; IMPL-J names its pull request |
 | 0.7 | 2026-12-25 | The owner's two answers after the review: IMPL-S (the stronger reader of a permission prompt, ARD-AC) and IMPL-T (the hook that refuses a task, ARD-AD); IMPL-T comes after IMPL-M and before IMPL-O and IMPL-P, and IMPL-P also waits for IMPL-S |
 | 0.8 | 2026-12-25 | After the review of those two answers: IMPL-U, the two trials, comes first and blocks IMPL-S and IMPL-T; IMPL-S and IMPL-T say what the review added; a field case does not hold a task open |
+| 0.9 | 2026-12-25 | The path of the raw folder follows the move (ARD-AE) |

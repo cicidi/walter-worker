@@ -322,7 +322,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| QUES-A | Does this feature stay at the top level in one piece, or become a sub-feature of walter-worker, or split into four? | Answered by the owner, 2026-12-25: top level, one set of documents (ARD-U) | Owner | no |
+| QUES-A | Does this feature stay at the top level in one piece, or become a sub-feature of walter-worker, or split into four? | Answered by the owner, 2026-12-25: a sub-feature of walter-worker, one set of documents (ARD-AE) | Owner | no |
 | QUES-B | Is the window 7 or 10 days, and how does it widen? | Answered for the owner: 10 days, then 30, then all; "nothing found" means no result (ARD-V) | Owner | no |
 | QUES-C | What is the tech-lead folder called, where is it, and what is in it? | Answered by the owner, 2026-12-25: there is no such folder (ARD-M) | Owner | no |
 | QUES-D | Do teammates take tasks from the team's task list or from the tracker? | The owner, 2026-12-25: the tasks come from the implementation plan only, and one task gets one new teammate that the lead shuts down. Answered for the owner: teammates take them from the team's task list, and the lead marks the tracker's ticket (ARD-Q) | Owner | no |
@@ -420,3 +420,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 0.5 | 2026-12-25 | After the spec review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md` (ARD-AB): the window sends through the page's answer entry; the tech-lead case comes before a feature named in the folder; the handoff's writing, reading and task handoffs; `coworker lead tell` and pane ids in the steps after a lead ended; one lead per checkout; the gate fails closed; the window's keys, folder and two checks; rework under the same task; QUES-L and QUES-M |
 | 0.6 | 2026-12-25 | The owner answered QUES-L and QUES-M with yes (ARD-AC, ARD-AD): a hook refuses a task that is not from the plan or that comes while a question blocks (DSGN-H); a permission prompt shows its command, and the mark covers it, before the window answers one (DSGN-N); QUES-N |
 | 0.7 | 2026-12-25 | After the review of those two answers `../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`: the hook checks a task's label, with a form for a session's own steps, and what it cannot see is stated; a task is open unless done or dropped; the reader offers no answer for a prompt it cannot be sure of; the page waits a moment on a new prompt; QUES-O; the trials come first (IMPL-U) |
+| 0.8 | 2026-12-25 | QUES-A: a sub-feature of walter-worker (ARD-AE) |

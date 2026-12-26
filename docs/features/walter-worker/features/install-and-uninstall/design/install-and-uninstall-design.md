@@ -175,7 +175,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **A machine that slept.** No timer runs while the machine sleeps, so an old result alone does not mean that the check stopped. `coworker check` writes into each result how long the machine had been awake since it started (`awake`, from a clock that stands still during sleep on Linux and on macOS). The session-start hook says that the check "has not run since" a time only when the machine has been awake since that result for longer than the check may be late: 2 hours. For a result from before the last start, or one without the clock, it counts the time awake since the start. Read from `src/coworker/cli_check.py` and `src/coworker/analytics/hooks/on-session-start.sh`; the cases are in `tests/hooks/on-session-start.bats`. On this Linux machine the clocks were 224.3 hours since the start and 21.7 hours awake on 2026-12-25; the clock was not checked on a Mac.
 
-**The test run** (ARD-Y). An installed package has no test suite, so `coworker service install` schedules the lint and the tests only on a machine whose setting `check.tests_checkout` (DSGN-M) names a walter-worker source checkout: `coworker config set check.tests_checkout <folder>`, then `coworker service install`. It adds `walter-worker-tests.service` and `.timer` on Linux and `com.walter-worker.tests` on macOS, which run `coworker check --tests` at 06:15 and 18:15 and write to the same log. `coworker service status` then has a third line, `tests`. An install with the setting cleared removes these files and the last result, `~/.coworker/status/harness-tests.json`; otherwise the session-start hook would take the old result for a test run that stopped. A setting that names a folder without `tests/` fails the install before anything is written.
+**The test run** (ARD-Y). An installed package has no test suite, so `coworker service install` schedules the lint and the tests only on a machine whose setting `check.tests_checkout` (core-cli DSGN-K) names a walter-worker source checkout: `coworker config set check.tests_checkout <folder>`, then `coworker service install`. It adds `walter-worker-tests.service` and `.timer` on Linux and `com.walter-worker.tests` on macOS, which run `coworker check --tests` at 06:15 and 18:15 and write to the same log. `coworker service status` then has a third line, `tests`. An install with the setting cleared removes these files and the last result, `~/.coworker/status/harness-tests.json`; otherwise the session-start hook would take the old result for a test run that stopped. A setting that names a folder without `tests/` fails the install before anything is written.
 
 `coworker check --tests` tests the checkout the package itself runs from when that is a source checkout, as on a developer's editable install, and else the named one. It runs `ruff check src tests` and `pytest tests` there and writes counts and a verdict, never the output. It uses its own Python when that has pytest and ruff. Otherwise `uv` (ARD-T) starts them: `uv run --no-project --with-editable ".[test]"` for pytest and `uv run --no-project --with ruff==<the version .github/workflows/ci.yml pins>` for ruff, which leaves no file in the checkout. Without `uv` the result is a failure that says so. The checkout is tested as it stands, with whatever branch and uncommitted changes it has; the result names the commit. The code is `src/coworker/cli_check.py` and `src/coworker/service.py`; the cases are in `tests/python/test_cli_check.py` and `tests/python/test_service.py`. Not tested: a real launchd.
 
@@ -249,13 +249,7 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-N move from the old install | DSGN-H |
 | PRD-O optional Qdrant by hand | DSGN-I |
 | PRD-P first-session message | DSGN-C |
-| PRD-Q one settings file | DSGN-M |
-| PRD-R `config show` | DSGN-M |
-| PRD-S secrets as references | DSGN-M |
-| PRD-T, PRD-U no model, redaction | DSGN-M, DSGN-D |
 | PRD-V personal skills by profile | DSGN-M, DSGN-G |
-| PRD-W edit gate switches | DSGN-M, DSGN-L |
-| PRD-X, PRD-Y skills kept on, skill order | DSGN-M |
 | PRD-Z the unbuilt `coworker` is said | DSGN-B |
 | PRD-AA old uninstall restores nothing | DSGN-H |
 
@@ -284,49 +278,12 @@ What the plugin touches, and what it does not:
 
 Commands that still write under `~/.claude/` run only when the user runs them, never from a hook: `coworker sync` (settings permissions, `~/.claude/skills/`, `~/.claude.json` MCP servers; `src/coworker/adapters/claude.py` `sync`), approving a pending skill (`~/.claude/commands/<id>.md`, a new file only; `src/coworker/memory/pending.py`), and `coworker restore`. `coworker memory refresh`, the dashboard's refresh button and `autoworker` write `~/CLAUDE.local.md`. The old `setup/install.sh` merges hooks into `~/.claude/settings.json` and copies skills and commands; it is deleted in IMPL-K.
 
-### DSGN-M One settings file
+### DSGN-M The settings file (moved)
 
-Every setting can be written in `~/.coworker/walter-worker.json` (ARD-X). The file is optional: without it every setting has its default or the value of its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
-
-For one setting, the first place that has a value wins:
-
-| Order | Place | Notes |
-|---|---|---|
-| 1 | its environment variable | for one run; an empty variable counts as unset |
-| 2 | `<project>/.coworker/walter-worker.json` | only in a catalog project or a worktree of one, and never for a setting marked "user file only" |
-| 3 | `~/.coworker/walter-worker.json` | the user's file |
-| 4 | the place it had before | the `cloud_llm` and `tracker_repo` options (DSGN-C), `sdd_scope` in `coworker.yaml`, the marker files `~/.coworker/notify-off` and `feature-notes/off` |
-| 5 | the default | |
-
-The tracker keeps the order of DSGN-E, in which a project's places come before the machine's: the project's settings file, the project's `tracker:` line, the user's settings file, the global `tracker:` line, the `tracker_repo` option, then the local folder (`src/coworker/tracker.py` `resolve`).
-
-The sections, with the settings a project's file may also set in bold:
-
-| Section | Settings |
-|---|---|
-| top level | `profile`: `work` (default) or `personal` |
-| `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
-| `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
-| `session.storage` | `type` (`sqlite` only), `path` |
-| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
-| `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
-| `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `rules_file` |
-| `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
-| `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (DSGN-G); empty by default |
-
-**Secrets** (`llm.auth`, `tracker.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
-
-**Commands.** `coworker config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `coworker config get KEY` prints one value. `coworker config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is.
-
-**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
-
-What the file changes in the sections above:
+The settings file moved to the [core CLI design](../../core-cli/design/core-cli-design-settings.md) on 2026-12-25, where it is DSGN-K. Two points of it belong to the sections above:
 
 - **DSGN-C.** The two plugin options still work. `llm.fallback` and `tracker.project` are asked before them.
-- **DSGN-D.** `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-F). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
 - **DSGN-G.** The opencode/cursor script links the-super-lab's `personal-skills/` only when `profile` is `personal`. `--personal` writes that profile. A machine that has the links and no profile is recorded as personal once (`tests/python/test_opencode_cursor_script.py`). With Claude Code the personal skills remain a plugin of their own (ARD-H).
-- **DSGN-L.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
-- **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
 ## Testing Decisions
 
@@ -373,8 +330,6 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
-| QUES-E | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since ARD-X (IMPL-P) | cicidi | no |
-| QUES-F | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | The switch: no. The owner decided on 2026-12-25 that `off` is for models asked through an API, such as DeepSeek, and that `claude -p` and Haiku stay in use. The redaction of those two commands was not decided and is as before. | cicidi | no |
 
 ## Reversibility
 
@@ -384,6 +339,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.21 | 2026-12-25 | DSGN-M, QUES-E and QUES-F moved to core-cli and memory-platform; the coverage table follows (parent ARD-C) |
 | 0.20 | 2026-12-25 | DSGN-M: `off` stops cloud models only; QUES-F answered by the owner |
 | 0.19 | 2026-12-25 | DSGN-G: the `rm` stand-in of a Claude Code session is left out of the services' `PATH` |
 | 0.18 | 2026-12-25 | DSGN-B, DSGN-G, DSGN-L: the short name `ww` is linked and purged as `coworker` is (analytics-dashboard ARD-DK) |

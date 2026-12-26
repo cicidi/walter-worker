@@ -1,5 +1,7 @@
 # Self-Evolving Agent — PRD
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md) and [autoworker](../../walter-worker/features/autoworker/prd/autoworker-prd.md).
+
 > Goal: Ship an autonomous agent that self-evolves in a continuous loop to achieve a goal. The agent is Claude Code (and OpenCode), harnessed by walter-worker. The agent takes real action — monitor, orchestrate — grounded in real sources.
 
 ## Status

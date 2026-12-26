@@ -1,5 +1,7 @@
 # Self-Evolving Agent — PRD
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md) and [autoworker](../../walter-worker/features/autoworker/prd/autoworker-prd.md).
+
 > 目标：交付一个在持续循环中自演化以达成目标的自主智能体。该智能体是 Claude Code（及 OpenCode），由 walter-worker 驱动。智能体执行真实动作——监控、编排——基于真实信息源。
 
 ## 状态

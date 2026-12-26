@@ -43,6 +43,8 @@ The cases below also have a result.
 | **TST-U** | PRD-M | The skills of a folder become the plugin `coworker`; a second import updates what changed there and keeps what was edited here; a dry run writes nothing; a skill that a plugin has is left out unless named; `.env` and links out of the skill are not copied; skill-factory is found through the catalog and in a usual place; a folder made by someone else is not touched | `tests/python/test_skill_import.py`, all tests; by hand: 26 skills imported into a scratch folder, and `claude plugin details coworker` listed all 26 | pass 2026-12-25 |
 | **TST-V** | PRD-N | The status line shows the session and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; `on` and `off` change only that setting, after a backup, and keep a status line of the user's own; `purge` asks for `off` first | `tests/python/test_draw_status.py`, all tests; by hand on Linux: drawn in 0.16 seconds for a transcript of 22 MB. On a Mac: only by the automated tests, in the pull request's checks | pass 2026-12-25 |
 
+TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
+
 Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), `restore` of a directory outside the backups folder (QUES-V), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
@@ -83,3 +85,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.5 | 2026-12-14 | TST-J: what the file of an approved skill holds |
 | 0.6 | 2026-12-25 | TST-S, TST-T: owners, on-call, Slack channels and deploy facts (PRD-L) |
 | 0.7 | 2026-12-25 | TST-U: importing skills; TST-V: the status line |
+| 0.8 | 2026-12-25 | Part on the settings file added: TST-W to TST-AA, moved from install-and-uninstall |

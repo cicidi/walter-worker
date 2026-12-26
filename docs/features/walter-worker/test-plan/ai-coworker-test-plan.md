@@ -1,5 +1,7 @@
 # walter-worker Test Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](../prd/walter-worker-prd.md).
+
 ## Change Log
 
 | Date       | Version | Description |

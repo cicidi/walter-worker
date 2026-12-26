@@ -133,6 +133,12 @@ Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `M
 
 `memory wrong-history record --summary --rule [...]` writes an entry and rebuilds `INDEX.md`, and `index` only rebuilds. A missing summary or rule prints an error and exits 0. Recording the same summary twice on one day keeps the first entry file unchanged and still prints "Created". Both commands use the folder `docs/features/self-evolving-agent/wrong-history/` relative to the current folder. Run in any other folder, they create that folder tree there (QUES-F). These rules implement PRD-J.
 
+### DSGN-J — The model switch and the redaction
+
+This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings file (core-cli DSGN-K); which cloud model may stand in for Haiku is install-and-uninstall DSGN-D.
+
+`llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -198,6 +204,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | **QUES-O** | Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure's cause? | Found in the code at `a0f4ce0`. Since PR #22 (`a91ebbd`) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. | cicidi | no |
 | **QUES-P** | `memory refresh` overwrites `~/CLAUDE.local.md`, and the curator overwrites `MEMORY.md`, without the backup the parent's second shared rule requires. Add the backup? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-R** | The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its `related_file`? The graph holds the code of one repository and the facts of all projects, so a name such as `src/app.py` needs the project of the session to be told apart. | Answered 2026-07-28: no link (ARD-I). Counted in `graph.json` on 2026-12-14: 2,170 of 2,486 facts name a file. | cicidi | no |
+| QUES-S | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | The switch: no. The owner decided on 2026-12-25 that `off` is for models asked through an API, such as DeepSeek, and that `claude -p` and Haiku stay in use. The redaction of those two commands was not decided and is as before. | cicidi | no |
 
 ## Reversibility
 
@@ -236,3 +243,4 @@ Terms used across walter-worker are in the [parent glossary](../../../design/wal
 | 0.11 | 2026-12-25 | DSGN-H and QUES-D: keys are read from the environment only; no reader of `~/.coworker/.env` is added |
 | 0.12 | 2026-12-25 | Staging: nothing resets the counter early (analytics-dashboard ARD-DL) |
 | 0.13 | 2026-12-25 | DSGN-F: what a draft is, and its description is asked for in Chinese (ARD-T) |
+| 0.14 | 2026-12-25 | DSGN-J, the model switch and the redaction, and QUES-S moved here from install-and-uninstall |

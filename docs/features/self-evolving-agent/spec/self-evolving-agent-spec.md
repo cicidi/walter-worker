@@ -1,5 +1,7 @@
 # Self-Evolving Agent — Memory Platform Spec
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md).
+
 > Initiative: self-evolving-agent | Type: spec | Status: **draft v1.2**
 >
 > Derived from: [PRD v5](../prd/self-evolving-agent-prd.md) (requirements). Target PRD v6 (requirements-only).

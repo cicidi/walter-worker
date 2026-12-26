@@ -1,5 +1,7 @@
 # Dashboard — Evolution Page Design
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [analytics-dashboard](../../walter-worker/features/analytics-dashboard/prd/analytics-dashboard-prd.md).
+
 > Initiative: self-evolving-agent | Type: design | Status: **draft v1**
 >
 > Builds on: [PRD v6](../prd/self-evolving-agent-prd.md) (requirements), [Spec v1.1](../spec/self-evolving-agent-spec.md) (technical detail), [Memory Platform Design](memory-platform-design.md)

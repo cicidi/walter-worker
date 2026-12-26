@@ -90,7 +90,7 @@ Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.
 
 `COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `coworker memory validate` set it, because nobody is there to answer.
 
-The settings file can turn the gate off for the machine, for one catalog project, or for named folders (install-and-uninstall design DSGN-M).
+The settings file can turn the gate off for the machine, for one catalog project, or for named folders (DSGN-K).
 
 ### DSGN-H — The handoff
 
@@ -124,7 +124,15 @@ Claude Code loads the `CLAUDE.local.md` of every folder above the session's fold
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
 
-Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (install-and-uninstall design DSGN-M). Hooks and tools read the file with the standard library.
+Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
+
+### DSGN-K — Switches of the gate, skills kept on, and skill order
+
+This implements PRD-R, PRD-S and PRD-T. The settings named here are in the settings file (core-cli DSGN-K). What the hooks do outside the catalog is install-and-uninstall DSGN-L.
+
+**The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
+
+**Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -204,3 +212,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.3 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-P) |
 | 1.4 | 2026-12-25 | DSGN-I: the context of each project in scope (PRD-Q) |
 | 1.5 | 2026-12-25 | DSGN-F: activation writes `WW-FEATURE`; QUES-L answered (ARD-J) |
+| 1.6 | 2026-12-25 | DSGN-K, the switches of the gate and the skill settings, moved here from install-and-uninstall |

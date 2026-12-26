@@ -26,6 +26,8 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-I** | PRD-I | `init` refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository | `tests/memory/test_graph_core.py` `TestScan`; `tests/python/test_cli.py` `test_refuses_to_overwrite_a_populated_graph`; `tests/memory/test_graph_core.py` `TestGraphifySync`, `TestGraphifyEdgeCases` |
 | **TST-J** | PRD-J | Wrong-history entries keep their continuation lines | `tests/python/test_wrong_history.py` `test_the_continuation_is_kept` |
 | **TST-X** | PRD-F | The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese one (ARD-T) | `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`; `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese`; `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` | pass 2026-12-25 |
+| **TST-Y** | PRD-K, install-and-uninstall PRD-H | Given `llm.provider` is `off`; then `off` with a cloud model in `llm.fallback` whose key is set; then `llm.fallback`, `llm.base_url` and `llm.auth` name a cloud model; then the polish loop runs with a settings file: with `off` the model client asks Haiku and never the cloud model, also where there is no `claude` command; the cloud model, its address and its key come from the file; `scripts/polish-loop-driver.sh` asks the settings file before the `cloud_llm` option | `tests/python/test_settings.py`: `test_llm_provider_off_still_asks_claude`, `test_llm_provider_off_stops_the_fallback_model_too`, `test_the_fallback_model_its_address_and_its_key_come_from_the_file`; `tests/python/test_cloud_switch.py` `test_the_polish_loop_asks_walter_worker_json_first` | 通过 2026-12-25 |
+| **TST-Z** | PRD-L, install-and-uninstall PRD-C | Given messages that hold a key, sent through the model client; then a whole session-end memory capture: the text that reaches the model holds no key; the caller's own messages are not changed; the capture sends no secret | `tests/python/test_llm_redaction.py`: `test_the_client_takes_secrets_out_of_what_it_sends`, `test_the_callers_messages_are_not_changed`, `test_session_end_capture_sends_no_secret` | 通过 2026-12-25 |
 
 Not covered today: a damaged `graph.json` (QUES-C), and the wrong-history commands run from another folder (QUES-F). Also not covered: a locked Qdrant store during capture (QUES-K), and a capture run that never ends, since it has no time limit (QUES-L). The open questions are in the [design](../design/memory-platform-design.md#open-questions).
 
@@ -51,6 +53,8 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | PRD-H | TST-H |
 | PRD-I | TST-I |
 | PRD-J | TST-J |
+| PRD-K | TST-Y |
+| PRD-L | TST-Z |
 
 ## Change Log
 
@@ -66,3 +70,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.8 | 2026-12-14 | TST-C: the project of a search |
 | 0.9 | 2026-12-25 | TST-H: keys are read from the environment only, not from `~/.coworker/.env` |
 | 0.10 | 2026-12-25 | TST-X added: skill drafts are described in Chinese; a Result column |
+| 0.11 | 2026-12-25 | TST-Y and TST-Z moved here from install-and-uninstall (TST-AA, TST-AB) |

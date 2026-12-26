@@ -1,5 +1,7 @@
 # Memory Graph — Test Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md).
+
 > Initiative: self-evolving-agent | Type: test-plan | Status: **draft v1.0**
 >
 > Covers: memory-graph-spec.md §1–§7

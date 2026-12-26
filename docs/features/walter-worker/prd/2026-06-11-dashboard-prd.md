@@ -1,5 +1,7 @@
 # Dashboard PRD
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [analytics-dashboard](../features/analytics-dashboard/prd/analytics-dashboard-prd.md).
+
 <!-- PROTECTED -->
 Project: walter-worker
 Owner: cicidi

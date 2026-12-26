@@ -113,6 +113,36 @@ Blocks: none.
 
 Verify: TST-V passes.
 
+## IMPL-K Switches of the edit gate
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `9814763`；后续修正提交 `aa83cd1`）
+
+`src/coworker/analytics/hooks/feature_gate.py` reads `hooks.feature_gate`, `hooks.feature_gate_skip` and `hooks.sdd_scope` from the settings file. A catalog project's own file is asked before the user's, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says `hooks.feature_gate: true`; until commit `aa83cd1` such a line made the gate pass over the list (core-cli DSGN-K, install-and-uninstall DSGN-L).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-W passes.
+
+## IMPL-L Skill order rules
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `1f98d60`）
+
+`src/coworker/analytics/hooks/skill_gate.py` reads the skill-order file, the file that `skills.rules_file` names. For a skill, the file lists the skills that must have run earlier in the same session. The gate refuses the call until they have, and the refusal names the missing skills. A skill has run when it was called and not refused, or when the user typed it. Only a call that the model makes is checked; a skill the user types always runs. With no skill-order file, or one that cannot be read, nothing is refused (core-cli DSGN-K).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-Y passes.
+
+## IMPL-M Skills kept on in every session
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `be93d4c` 和 `cc289af`）
+
+`src/coworker/analytics/hooks/on-session-start.sh` reads `skills.auto_apply` and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user's; the two are not joined. Outside the catalog the user's list is the only thing the model is told. The hook also reads `memory.feature_notes` from the settings file, a catalog project's own file first (core-cli DSGN-K, install-and-uninstall DSGN-L).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-X passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -126,3 +156,4 @@ Verify: TST-V passes.
 | 0.7 | 2026-12-25 | IMPL-H (done) and IMPL-I (todo): the marker of its own (ARD-I) |
 | 0.8 | 2026-12-25 | IMPL-J (done): the context of each project in scope (PRD-Q) |
 | 0.9 | 2026-12-25 | IMPL-I done (ARD-J) |
+| 0.10 | 2026-12-25 | IMPL-K to IMPL-M moved here from install-and-uninstall (IMPL-S to IMPL-U) |

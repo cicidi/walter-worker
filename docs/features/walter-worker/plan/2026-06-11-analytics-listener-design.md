@@ -1,5 +1,7 @@
 # Analytics Listener — Design Document
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [analytics-listener](../features/analytics-listener/prd/analytics-listener-prd.md).
+
 > Unified chat history / tool call / skill call collector for Claude Code and OpenCode.
 > Raw data stored locally as JSONL, later imported into database for analysis.
 

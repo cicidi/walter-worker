@@ -107,6 +107,8 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: TST-V passes.
 
+IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-settings.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -117,3 +119,4 @@ Verify: TST-V passes.
 | 0.5 | 2026-11-24 | Commit `634adf1`; IMPL-G names the three-way merge and its test; QUES-X added to the done bar; Depends on and Blocks labels |
 | 0.6 | 2026-12-25 | IMPL-J: owners, on-call and deploy facts (PRD-L) |
 | 0.7 | 2026-12-25 | IMPL-K: importing skills; IMPL-L: the status line |
+| 0.8 | 2026-12-25 | Part 02 added: IMPL-M and IMPL-N, moved from install-and-uninstall |

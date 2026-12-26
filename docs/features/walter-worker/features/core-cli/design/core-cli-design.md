@@ -126,6 +126,10 @@ Two figures differ from what Claude Code reports, for a session whose model was 
 
 `draw` also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
 
+### DSGN-K — The settings file
+
+In the part [the settings file](core-cli-design-settings.md): the order in which the places of a setting are asked, the sections of the file, secrets, and `coworker config`.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -190,6 +194,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-W** | The safety check allows `/` and `..` in a skill name, so promotion can write outside `~/.coworker/skills/`. Reject them? | Found by the 2026-11-24 review (minor) and confirmed by reading the code at `a0f4ce0`; not reproduced. | cicidi | no |
 | **QUES-X** | Some tests use the real home folder; one overwrote the owner's `~/.coworker/project.yaml` on 2026-11-24. Give every test a temporary HOME? | `test_cli.py` `test_the_block_is_cleared_elsewhere_too` calls `save_project_catalog`, which writes `config.py:185` at `634adf1`; `test_status` reads the real config. | cicidi | yes |
+| QUES-Y | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since install-and-uninstall ARD-X (IMPL-N) | cicidi | no |
 
 ## Reversibility
 
@@ -217,3 +222,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.7 | 2026-12-14 | `skill approve`: what the `SKILL.md` of an approved skill holds |
 | 0.8 | 2026-12-25 | DSGN-E: owners, on-call, Slack channels and deploy facts (PRD-L); `project sync` writes `CLAUDE.local.md` |
 | 0.9 | 2026-12-25 | DSGN-F: `skill import` (PRD-M); DSGN-J: `statusline` (PRD-N) |
+| 0.10 | 2026-12-25 | DSGN-K (part on the settings file) and QUES-Y moved here from install-and-uninstall |

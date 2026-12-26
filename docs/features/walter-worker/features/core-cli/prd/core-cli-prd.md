@@ -52,6 +52,8 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-M** | `skill import` brings the skills of a folder on this machine into Claude Code, called as `/coworker:<skill>`. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since. |
 | **PRD-N** | walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user's own is not replaced unless the user says so. |
 
+PRD-O to PRD-Q, the settings file, are in the part [the settings file](core-cli-prd-settings.md).
+
 ## Out of Scope
 
 A Cursor adapter: `sync` does not write Cursor configuration; skills reach Cursor through the installer ([setup-deploy](../../setup-deploy/prd/setup-deploy-prd.md)). Expanding `$VARIABLE` references or reading `~/.coworker/.env` for secrets: values are copied as written (QUES-G in the design). The feature commands, analytics, memory, and the auto-worker.
@@ -69,3 +71,4 @@ Python 3.10 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.3 | 2026-11-24 | PRD-D: `sync` adds no hook (ARD-G) |
 | 0.4 | 2026-12-25 | PRD-L: owners, on-call, Slack channels and deploy facts in the catalog |
 | 0.5 | 2026-12-25 | PRD-M: importing skills; PRD-N: the status line |
+| 0.6 | 2026-12-25 | Part on the settings file added: PRD-O to PRD-Q, moved from install-and-uninstall |

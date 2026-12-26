@@ -91,6 +91,16 @@ The two prompts that write a skill draft ask for a Chinese description, and the 
 
 Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`, `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese` and `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` pass.
 
+## IMPL-S The model switch and the redaction
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `64f4ae8`、`3d80853` 和 `15ae1cd`；后续修正提交 `aa83cd1` 和 `772b102`）
+
+`LLMClient.chat` in `src/coworker/memory/llm.py` is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and `coworker memory validate` start a whole Claude Code agent with `claude -p` (QUES-S in the design). It now passes every message, except the system message that holds the caller's own instructions, through `coworker.redact`, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller's own list unchanged. With `llm.provider` set to `off` it asks Haiku and never the cloud model of `llm.fallback`. Between PR #144 and commit `772b102` it did not ask Haiku either, which was not what the owner meant. `llm.fallback`, `llm.base_url` and `llm.auth` name the cloud model that may stand in, and are asked before the `cloud_llm` option. `scripts/polish-loop-driver.sh`, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli DSGN-K, install-and-uninstall DSGN-D).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-Y and TST-Z pass, and TST-E to TST-H of install-and-uninstall still pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -103,3 +113,4 @@ Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chine
 | 0.6 | 2026-12-14 | IMPL-J added |
 | 0.7 | 2026-12-25 | IMPL-R added |
 | 0.8 | 2026-12-25 | IMPL-R done (PR #147) |
+| 0.9 | 2026-12-25 | IMPL-S moved here from install-and-uninstall (IMPL-Q) |

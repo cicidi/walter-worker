@@ -1,5 +1,7 @@
 # Memory Query System — Test Execution Report
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md).
+
 **Date**: 2026-07-29
 **Branch**: feat/self-evolving-agent
 **Total**: 112 tests, 0 failures, 0 errors (15.40s)

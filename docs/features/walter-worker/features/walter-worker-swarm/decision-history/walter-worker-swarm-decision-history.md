@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AE | 2026-12-25 | This feature is a sub-feature of walter-worker, in one set of documents. A document that grows too long is split into parts; the feature is not split further. |
 | ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
 | ARD-AC | 2026-12-25 | Before the window answers permission prompts, the code that reads a prompt from the screen is made stronger, for the Live page and the window alike: the command of the prompt is shown, and the mark covers it. The owner. |
 | ARD-AB | 2026-12-25 | Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first. |
@@ -26,7 +27,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-X | 2026-12-25 | Answered for the owner: a session is told about the other sessions in its checkout when it starts, and again when that set changes. It is information only. |
 | ARD-W | 2026-12-25 | Answered for the owner: after a lead ended, a new lead finds the old teammates in the roster, has each one that still runs write its handoff, shuts it down, and starts a new teammate for each unfinished task. Reopening an old session stays possible by hand. |
 | ARD-V | 2026-12-25 | Answered for the owner: the window is 10 days, then 30 days, then everything, and it widens only when nothing at all was found. It applies inside one project. |
-| ARD-U | 2026-12-25 | This feature stays at the top level, in one set of documents. A document that grows too long is split into parts; the feature is not split into sub-features. |
+| ~~ARD-U~~ | 2026-12-25 | ~~This feature stays at the top level, in one set of documents. A document that grows too long is split into parts; the feature is not split into sub-features.~~ Replaced by [ARD-AE](#ard-ae). |
 | ARD-T | 2026-12-25 | This round builds seven things, listed in the appendix. Reopening an ended session from the Live page, starting a session from the page, and the small additions to the page wait. It replaces ARD-K. |
 | ARD-S | 2026-12-25 | Each checkout has a tmux session of its own, named after the checkout's folder. Nothing enforces it: the start command that the tech lead prints makes or enters that session. |
 | ARD-R | 2026-12-25 | "Talk it through first, and be able to trace it afterwards" becomes rules: a task can be followed from its requirement to the session that did it, and a lead hands out no work while the design has a blocking open question. |
@@ -49,6 +50,10 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AE
+
+**Place in the repository.** This replaces ARD-U in one point, the place; one set of documents stays. **Reason.** Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker's specifications that names this feature and moves all of them (walter-worker [ARD-C](../../../decision-history/walter-worker-decision-history.md#ard-c)), so that reason is gone. The feature's name, its tracker label and its checkout stay the same. **Rejected:** leaving this one feature at the top level, where the parent PRD did not list it.
 
 ### ARD-AD — A hook enforces the gate and the plan
 
@@ -258,3 +263,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.3 | 2026-12-25 | After the spec review: ARD-AA (the ready checkout of PRD-R, recorded afterwards) and ARD-AB (eight details answered for the owner) |
 | 0.4 | 2026-12-25 | The owner answered the two questions the review left open: ARD-AC (the reader of a permission prompt is made stronger first) and ARD-AD (a hook enforces the gate and the plan); ARD-P, ARD-R, ARD-T and ARD-AB carry a line on it |
 | 0.5 | 2026-12-25 | After a review of ARD-AC and ARD-AD: what the hook checks and cannot see (ARD-AD, point 5); when a permission prompt is not answered from here, the moment's wait on the page, and no mark for another machine (ARD-AC, points 3 to 5) |
+| 0.6 | 2026-12-25 | ARD-AE: the feature moves under walter-worker; ARD-U struck |

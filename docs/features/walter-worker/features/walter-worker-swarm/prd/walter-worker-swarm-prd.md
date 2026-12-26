@@ -46,7 +46,7 @@ As a session working in a checkout, I want to know which other sessions work in 
 
 ## Functional Requirements
 
-The requirements are in seven groups. They stay in this one document; a document that grows too long is split into parts (ARD-U).
+The requirements are in seven groups. They stay in this one document; a document that grows too long is split into parts (ARD-AE).
 
 ### Tech lead
 
@@ -147,3 +147,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.3 | 2026-12-25 | After the owner's interview (ARD-L to ARD-Z): one tech lead per project and no tech-lead folder (PRD-A, PRD-B, PRD-C, PRD-G), PRD-S, the worktree team's rules PRD-Y, PRD-Z, PRD-AA, PRD-AC and a new PRD-N, the groups Handoff (PRD-T, PRD-U), Terminal window (PRD-V, PRD-W, PRD-X) and Trace (PRD-AB); PRD-R moved to the worktree team |
 | 0.4 | 2026-12-25 | After the spec review (ARD-AA, ARD-AB): PRD-R says what a ready checkout is; PRD-J says where failed work goes; PRD-O shows the tech lead; PRD-U keeps a task's handoff apart; PRD-N reworded |
 | 0.5 | 2026-12-25 | The owner's two answers after the review: PRD-AD, a permission prompt shows its command before it is answered (ARD-AC), and PRD-AE, a task is checked when it is created (ARD-AD) |
+| 0.6 | 2026-12-25 | The place of the documents: ARD-AE |

@@ -24,6 +24,7 @@ This document states what the memory platform must do. The [design](../design/me
 | Sessions leave memories | After a session ends on a configured machine, its lessons can be found with `coworker memory search` |
 | Memory never gets in the way | A missing key, a missing library, or a bad dump never stops a session or blocks later captures |
 | The user knows what leaves the machine | Every place session content is sent to an outside service is documented, and nothing else is sent |
+| Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first | With `llm.provider` set to `off` the model client asks no model but Claude, whatever else is set; always, a key of a known form in a session's text is not in what the client sends |
 
 ## User Stories
 
@@ -34,6 +35,8 @@ As a developer starting a session, I want the project's key memories in front of
 As a developer, I want old and unused memories to fade on their own, so that the store stays relevant.
 
 As a privacy-conscious developer, I want to know which content goes to which provider, and to be able to delete what was stored.
+
+As a privacy-minded user, I switch off the cloud models that walter-worker would ask through an API with one setting, and I know that the usual forms of keys and passwords are taken out of the text walter-worker itself sends to any model, and that a password typed with no label can be missed.
 
 ## Functional Requirements
 
@@ -49,6 +52,8 @@ As a privacy-conscious developer, I want to know which content goes to which pro
 | **PRD-H** | Keys are read from the environment only. The user can delete stored memories. |
 | **PRD-I** | `memory init` and `memory sync` build or extend the graph from Graphify output (a tool that maps a codebase into a graph); `init` never replaces a populated graph without `--force` and a backup. The code part of the graph is read again every week from a repository named once, and what is gone from the repository goes from the graph. |
 | **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` rebuilds only. |
+| **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `coworker memory validate` still run (design QUES-S). |
+| **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `coworker memory validate`, are not covered. |
 
 ## Out of Scope
 
@@ -68,3 +73,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.4 | 2026-11-24 | Overview: capture runs once per session (ARD-H) |
 | 0.5 | 2026-12-14 | PRD-I: the weekly scan |
 | 0.6 | 2026-12-25 | PRD-H: keys are read from the environment only, not from `~/.coworker/.env` |
+| 0.7 | 2026-12-25 | PRD-K and PRD-L, the model switch and the redaction, moved here from install-and-uninstall (PRD-T, PRD-U) |
