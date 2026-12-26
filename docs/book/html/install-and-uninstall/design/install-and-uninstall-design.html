@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design.html" aria-current="page"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></li></ul>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design.html" aria-current="page"><span class="tree-ord">3</span>Install and Uninstall — Design</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -115,7 +115,7 @@
 <li>The script side rebuilds on <code>update</code> only when the build key changed and the fetched commit is not older than the one in <code>build.json</code> (<code>git merge-base --is-ancestor</code>; when git cannot tell, it rebuilds). The plugin side applies the same check when a git checkout holds both commits, so a plugin version older than a build the script made does not replace it.</li>
 <li>A development install, made with <code>coworker self-install --editable &lt;checkout&gt;</code>, is marked in <code>build.json</code>; neither the plugin nor the script then rebuilds over it (review finding R16). <code>coworker self-install &lt;checkout&gt;</code> without <code>--editable</code> makes a normal build, which ends the development install.</li>
 </ul>
-<p><strong>How hooks call it.</strong> Hooks call <code>~/.coworker/bin/coworker</code>, and every Python step in a hook, including the <code>python3</code> calls inside the shell hooks, uses <code>~/.coworker/bin/python</code>. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in <a href="../../../../../src/coworker/analytics/hooks/common.sh"><code>src/coworker/analytics/hooks/common.sh</code></a>; until the old installer is removed (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-K">IMPL-K</a>) the <code>coworker</code> on the <code>PATH</code> and the system <code>python3</code> stand in when <code>~/.coworker/bin</code> has none. While there is no <code>coworker</code> at all, every hook other than SessionStart exits at once without output. The plugin&#x27;s <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> runs each shell hook as <code>bash &quot;${CLAUDE_PLUGIN_ROOT}/…&quot;</code>, so a script needs no executable bit.</p>
+<p><strong>How hooks call it.</strong> Hooks call <code>~/.coworker/bin/coworker</code>, and every Python step in a hook, including the <code>python3</code> calls inside the shell hooks, uses <code>~/.coworker/bin/python</code>. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in <a href="../../../../../src/coworker/analytics/hooks/common.sh"><code>src/coworker/analytics/hooks/common.sh</code></a>; a <code>coworker</code> on the <code>PATH</code> is never called, and the system <code>python3</code> stands in for Python only (<a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a>). While there is no <code>coworker</code> at all, every hook other than SessionStart exits at once without output. A SessionStart that is not fresh then tells the user that <code>coworker</code> is not built and that a new session builds it. The plugin&#x27;s <a href="../../../../../hooks/hooks.json"><code>hooks/hooks.json</code></a> runs each shell hook as <code>bash &quot;${CLAUDE_PLUGIN_ROOT}/…&quot;</code>, so a script needs no executable bit.</p>
 <p><strong>First install time.</strong> A first build took 2.5 s to 12 s and a rebuild 0.7 s on Linux; the check before a build takes under 1 ms (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>). The session-start program does the build first and then the rest of its work, so other hooks do not run against a half-built tool. It is <a href="../../../../../hooks/session-start.sh"><code>hooks/session-start.sh</code></a>: it runs <code>setup/coworker-installer.sh plugin</code> with the SessionStart payload, then <code>on-session-start.sh</code>, and prints one JSON object whose <code>systemMessage</code> has the installer&#x27;s message first. With no <code>coworker</code> after the installer ran (no uv, or a first build that failed), it prints only the installer&#x27;s message. Its timeout is 180 s, for a first build that also downloads Python on a slow network.</p>
 <p><strong>Without uv.</strong> uv is a prerequisite (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-T">ARD-T</a>). The installer looks for it on the PATH and in <code>~/.local/bin</code>, <code>~/.cargo/bin</code> and <code>/opt/homebrew/bin</code>; with none found, it shows the one-line install command and the hooks do nothing else.</p>
 <p><strong>Dependencies.</strong> The <code>[memory]</code> extra in <code>pyproject.toml</code> declares <code>fastembed</code> and <code>graphifyy</code> (the PyPI name of graphify); without them memory fails on a new machine (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>, section F5).</p>
@@ -467,6 +467,42 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a> first-session message</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a> one settings file</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-R">PRD-R</a> <code>config show</code></td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-S">PRD-S</a> secrets as references</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-T">PRD-T</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-U">PRD-U</a> no model, redaction</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>, <a class="id-ref" href="#DSGN-D">DSGN-D</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-V">PRD-V</a> personal skills by profile</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-W">PRD-W</a> edit gate switches</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>, <a class="id-ref" href="#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-X">PRD-X</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Y">PRD-Y</a> skills kept on, skill order</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a> the unbuilt <code>coworker</code> is said</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a> old uninstall restores nothing</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a></td>
+</tr>
 </tbody></table></div>
 <h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> Non-interference</h4>
 <p>Other people who install walter-worker already have Claude Code, often with many skills, hooks and rules of their own. Installing walter-worker must not change how their Claude Code behaves (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-V">ARD-V</a>). The plugin serves four purposes: it records sessions (monitoring), brings the owner&#x27;s skills, helps users follow SDD, and organizes memory. A user who installs the plugin and does nothing else gets the first, second and fourth. SDD steering, meaning anything that refuses a tool call, or puts instructions or text in front of the model, applies only to projects the user opted in.</p>
@@ -590,7 +626,7 @@
 <p>What the file changes in the sections above:</p>
 <ul>
 <li><strong><a class="id-ref" href="#DSGN-C">DSGN-C</a>.</strong> The two plugin options still work. <code>llm.fallback</code> and <code>tracker.project</code> are asked before them.</li>
-<li><strong><a class="id-ref" href="#DSGN-D">DSGN-D</a>.</strong> <code>llm.provider: off</code> stops every model call, Haiku included. Every message is passed through <code>coworker.redact</code> before any model is asked, in the one place all calls go through (<a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> <code>LLMClient.chat</code>, <a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>). <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks <code>llm.fallback</code> before <code>cloud_llm</code>.</li>
+<li><strong><a class="id-ref" href="#DSGN-D">DSGN-D</a>.</strong> <code>llm.provider: off</code> stops every call of the model client, to Haiku and to the <code>llm.fallback</code> model; the auto-worker and <code>coworker memory validate</code> start <code>claude</code> themselves and are not stopped (<a class="id-ref" href="#QUES-F">QUES-F</a>). Every message except the system message, which holds the program&#x27;s own instructions, is passed through <code>coworker.redact</code> before any model is asked, in the model client (<a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> <code>LLMClient.chat</code>, <a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>). <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a> asks <code>llm.fallback</code> before <code>cloud_llm</code>.</li>
 <li><strong><a class="id-ref" href="#DSGN-G">DSGN-G</a>.</strong> The opencode/cursor script links the-super-lab&#x27;s <code>personal-skills/</code> only when <code>profile</code> is <code>personal</code>. <code>--personal</code> writes that profile. A machine that has the links and no profile is recorded as personal once (<a href="../../../../../tests/python/test_opencode_cursor_script.py"><code>tests/python/test_opencode_cursor_script.py</code></a>). With Claude Code the personal skills remain a plugin of their own (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-H">ARD-H</a>).</li>
 <li><strong><a class="id-ref" href="#DSGN-L">DSGN-L</a>.</strong> In a catalog project, <code>hooks.feature_gate: false</code> (for the machine, or in that project&#x27;s own file) and the folders of <code>hooks.feature_gate_skip</code> need no feature for an edit. <code>hooks.sdd_scope</code> replaces the <code>sdd_scope</code> line. One exception to &quot;the model is told nothing outside the catalog&quot;: the skills of <code>skills.auto_apply</code> are named to the model in every folder, because the user wrote that list; a project&#x27;s own list is read only in a catalog project (<a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>).</li>
 <li><strong>Skill order.</strong> <code>skills.rules_file</code> names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of <code>skill_gate.py</code> (<a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>).</li>
@@ -679,6 +715,20 @@
 <td>cicidi</td>
 <td>no</td>
 </tr>
+<tr>
+<td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
+<td><code>tracker.url</code> and <code>tracker.auth</code> are accepted and nothing reads them. Build a use for them, or drop them?</td>
+<td>Open since <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-X">ARD-X</a> (<a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html#IMPL-P">IMPL-P</a>)</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td>Should <code>llm.provider: off</code> and the redaction also reach the auto-worker and <code>coworker memory validate</code>, which run <code>claude -p</code> themselves?</td>
+<td>Open; found in review, 2026-12-25</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
 <p>Each step can be undone. A user can uninstall the plugins and go back to the old install by checking out a commit before this feature and running the old <code>install.sh</code>; <code>~/.coworker/</code> is kept throughout, so no data is lost. The marketplace can be removed with <code>claude plugin marketplace remove walter-worker</code>. A purge cannot be undone, which is why it lists what it will delete and waits for confirmation.</p>
@@ -688,6 +738,16 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.14</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>: <code>off</code> also stops the fallback model (commit <code>aa83cd1</code>); the system message is not redacted; <a class="id-ref" href="#QUES-F">QUES-F</a> added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: a <code>coworker</code> on the <code>PATH</code> is never called (<a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Z">PRD-Z</a>); <a class="id-ref" href="#DSGN-K">DSGN-K</a> covers <a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-Q">PRD-Q</a> to <a class="id-ref" href="../prd/install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>; <a class="id-ref" href="#QUES-E">QUES-E</a> added</td>
+</tr>
 <tr>
 <td>0.12</td>
 <td>2026-12-25</td>

@@ -17,11 +17,11 @@ Every file access goes through the name check in DSGN-A. Activation writes only 
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. None of them is blocking.
+The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Only QUES-L is blocking, and it blocks IMPL-I alone.
 
 ## Execution order
 
-IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C.
+IMPL-A first, because every command reads and writes records through it. IMPL-B depends on IMPL-A. IMPL-C and IMPL-D depend on IMPL-A and IMPL-B and can proceed in parallel. IMPL-E depends on all of them. IMPL-F depends on IMPL-A to IMPL-C. IMPL-G and IMPL-H each depend on IMPL-F, and IMPL-I, the only task not built, depends on IMPL-H.
 
 ## IMPL-A — Records and names
 
@@ -61,7 +61,7 @@ The gate, the handoff commands, the hooks that call them, and the filter for key
 
 Depends on: IMPL-A, IMPL-B, IMPL-C.
 
-Blocks: IMPL-G.
+Blocks: IMPL-G, IMPL-H.
 
 Verify: `tests/python/test_feature_gate.py`, `tests/python/test_handoff.py`, `tests/python/test_feature_worktree.py` and `bats tests/hooks/` pass.
 
@@ -77,6 +77,30 @@ Blocks: none.
 
 Verify: `tests/python/test_facts.py` and `bats tests/hooks/on-session-start.bats` pass.
 
+## IMPL-H — Readers of the own marker
+
+Status: done 2026-12-25 (walter-worker PR #145)
+
+Every reader of the feature block also knows `WW-FEATURE`, and its block counts before a `FEATURE` block in the same file (DSGN-F, ARD-I).
+
+Depends on: IMPL-F.
+
+Blocks: IMPL-I.
+
+Verify: TST-S passes.
+
+## IMPL-I — Writers of the own marker
+
+Status: todo
+
+`coworker feature activate` writes `WW-FEATURE`, and old blocks that are walter-worker's are rewritten once. It waits for QUES-L and for a release that has IMPL-H on every machine (ARD-I).
+
+Depends on: IMPL-H.
+
+Blocks: none.
+
+Verify: TST-T passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -87,3 +111,4 @@ Verify: `tests/python/test_facts.py` and `bats tests/hooks/on-session-start.bats
 | 0.4 | 2026-12-07 | IMPL-E: marker migration and removal point (ARD-F) |
 | 0.5 | 2026-12-14 | IMPL-F: the feature gate and the handoff (ARD-G) |
 | 0.6 | 2026-12-14 | IMPL-G: the fixed facts (ARD-H) |
+| 0.7 | 2026-12-25 | IMPL-H (done) and IMPL-I (todo): the marker of its own (ARD-I) |

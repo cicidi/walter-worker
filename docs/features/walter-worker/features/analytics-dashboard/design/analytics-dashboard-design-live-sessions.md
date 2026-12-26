@@ -35,7 +35,7 @@ Which clause is built, and since when, is in the [implementation plan part](../i
 
 ## DSGN-CA — One site
 
-The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
 ## DSGN-CB — Where the live data comes from
 
@@ -463,3 +463,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.36 | 2026-12-25 | DSGN-CL: the spec standard has the two marks |
 | 0.37 | 2026-12-25 | DSGN-CC: a program in the background does not hide that a session waits |
 | 0.38 | 2026-12-25 | DSGN-CG: the size is found however much was written after it |
+| 0.39 | 2026-12-25 | DSGN-CA: where the links of `/specs/` are kept, also from an installed package (walter-worker PR #144) |

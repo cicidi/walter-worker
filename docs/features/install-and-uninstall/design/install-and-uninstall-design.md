@@ -71,7 +71,7 @@ A skill cannot point at a file of another plugin by path, because each plugin is
 - The script side rebuilds on `update` only when the build key changed and the fetched commit is not older than the one in `build.json` (`git merge-base --is-ancestor`; when git cannot tell, it rebuilds). The plugin side applies the same check when a git checkout holds both commits, so a plugin version older than a build the script made does not replace it.
 - A development install, made with `coworker self-install --editable <checkout>`, is marked in `build.json`; neither the plugin nor the script then rebuilds over it (review finding R16). `coworker self-install <checkout>` without `--editable` makes a normal build, which ends the development install.
 
-**How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in `src/coworker/analytics/hooks/common.sh`; until the old installer is removed (IMPL-K) the `coworker` on the `PATH` and the system `python3` stand in when `~/.coworker/bin` has none. While there is no `coworker` at all, every hook other than SessionStart exits at once without output. The plugin's `hooks/hooks.json` runs each shell hook as `bash "${CLAUDE_PLUGIN_ROOT}/…"`, so a script needs no executable bit.
+**How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in `src/coworker/analytics/hooks/common.sh`; a `coworker` on the `PATH` is never called, and the system `python3` stands in for Python only (PRD-Z). While there is no `coworker` at all, every hook other than SessionStart exits at once without output. A SessionStart that is not fresh then tells the user that `coworker` is not built and that a new session builds it. The plugin's `hooks/hooks.json` runs each shell hook as `bash "${CLAUDE_PLUGIN_ROOT}/…"`, so a script needs no executable bit.
 
 **First install time.** A first build took 2.5 s to 12 s and a rebuild 0.7 s on Linux; the check before a build takes under 1 ms ([CLI research](../raw/research/cli-with-plugin.md)). The session-start program does the build first and then the rest of its work, so other hooks do not run against a half-built tool. It is `hooks/session-start.sh`: it runs `setup/coworker-installer.sh plugin` with the SessionStart payload, then `on-session-start.sh`, and prints one JSON object whose `systemMessage` has the installer's message first. With no `coworker` after the installer ran (no uv, or a first build that failed), it prints only the installer's message. Its timeout is 180 s, for a first build that also downloads Python on a slow network.
 
@@ -242,6 +242,15 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-N move from the old install | DSGN-H |
 | PRD-O optional Qdrant by hand | DSGN-I |
 | PRD-P first-session message | DSGN-C |
+| PRD-Q one settings file | DSGN-M |
+| PRD-R `config show` | DSGN-M |
+| PRD-S secrets as references | DSGN-M |
+| PRD-T, PRD-U no model, redaction | DSGN-M, DSGN-D |
+| PRD-V personal skills by profile | DSGN-M, DSGN-G |
+| PRD-W edit gate switches | DSGN-M, DSGN-L |
+| PRD-X, PRD-Y skills kept on, skill order | DSGN-M |
+| PRD-Z the unbuilt `coworker` is said | DSGN-B |
+| PRD-AA old uninstall restores nothing | DSGN-H |
 
 ### DSGN-L Non-interference
 
@@ -306,7 +315,7 @@ The sections, with the settings a project's file may also set in bold:
 What the file changes in the sections above:
 
 - **DSGN-C.** The two plugin options still work. `llm.fallback` and `tracker.project` are asked before them.
-- **DSGN-D.** `llm.provider: off` stops every model call, Haiku included. Every message is passed through `coworker.redact` before any model is asked, in the one place all calls go through (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+- **DSGN-D.** `llm.provider: off` stops every call of the model client, to Haiku and to the `llm.fallback` model; the auto-worker and `coworker memory validate` start `claude` themselves and are not stopped (QUES-F). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
 - **DSGN-G.** The opencode/cursor script links the-super-lab's `personal-skills/` only when `profile` is `personal`. `--personal` writes that profile. A machine that has the links and no profile is recorded as personal once (`tests/python/test_opencode_cursor_script.py`). With Claude Code the personal skills remain a plugin of their own (ARD-H).
 - **DSGN-L.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 - **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
@@ -356,6 +365,8 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
+| QUES-E | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since ARD-X (IMPL-P) | cicidi | no |
+| QUES-F | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | Open; found in review, 2026-12-25 | cicidi | no |
 
 ## Reversibility
 
@@ -365,6 +376,8 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.14 | 2026-12-25 | DSGN-M: `off` also stops the fallback model (commit `aa83cd1`); the system message is not redacted; QUES-F added |
+| 0.13 | 2026-12-25 | DSGN-B: a `coworker` on the `PATH` is never called (PRD-Z); DSGN-K covers PRD-Q to PRD-AA; QUES-E added |
 | 0.12 | 2026-12-25 | DSGN-M added (one settings file, ARD-X); DSGN-H: `--restore-pristine` restores nothing, old command files are listed |
 | 0.11 | 2026-12-25 | DSGN-A: four plugins; the imported skills are the `mattpocock-skills` plugin, rooted at `import-skills/` (ARD-W) |
 | 0.10 | 2026-12-16 | DSGN-H as IMPL-G built it: the flag file, the message parts, uninstall without a manifest, `coworker check` and `coworker statusline` |

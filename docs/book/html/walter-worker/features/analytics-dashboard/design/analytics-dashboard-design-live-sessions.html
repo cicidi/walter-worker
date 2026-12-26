@@ -94,7 +94,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="DSGN-CA"><a id="dsgn-ca"></a><a class="id-ref" href="#DSGN-CA">DSGN-CA</a> — One site</h3>
-<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a>.</p>
+<p>The server offers three places: the home page at <code>/</code>, the dashboard at <code>/dashboard/</code>, and the specs at <code>/specs/</code>. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard&#x27;s left column has &quot;← Home&quot; at its top. A project&#x27;s spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CY">ARD-CY</a>). The file pages of <a class="id-ref" href="#DSGN-CR">DSGN-CR</a> get the same bar. &quot;All specs&quot; is <code>/specs/</code>, a list of every project with spec pages, made anew each time it opens. The links to the projects&#x27; pages are kept in <code>web/</code> of the checkout, or in <code>~/.coworker/web</code> when the server runs from an installed package; the setting <code>dashboard.web_dir</code> names another folder (<a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_website_folder_of_an_installed_package</code>). An address from before the home page, such as <code>/#/sessions</code>, leads on to the dashboard. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CA">PRD-CA</a>.</p>
 <h3 id="DSGN-CB"><a id="dsgn-cb"></a><a class="id-ref" href="#DSGN-CB">DSGN-CB</a> — Where the live data comes from</h3>
 <p>Four sources are joined for each session. No source alone is enough, and the table says what each one adds.</p>
 <div class="table-wrap"><table><thead><tr>
@@ -961,6 +961,11 @@
 <td>0.38</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-CG">DSGN-CG</a>: the size is found however much was written after it</td>
+</tr>
+<tr>
+<td>0.39</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-CA">DSGN-CA</a>: where the links of <code>/specs/</code> are kept, also from an installed package (walter-worker PR #144)</td>
 </tr>
 </tbody></table></div>
       </div>
