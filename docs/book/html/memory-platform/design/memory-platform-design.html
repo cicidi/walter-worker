@@ -149,7 +149,7 @@
 <td>Anthropic</td>
 </tr>
 </tbody></table></div>
-<p>Embeddings, the vector store, the graph, dumps, staged skills, the audit log, <code>MEMORY.md</code>, and <code>CLAUDE.local.md</code> stay local. mem0 telemetry is off. Keys come only from the process environment; no code reads <code>~/.coworker/.env</code>, although the installer tells users to put keys there (<a class="id-ref" href="#QUES-D">QUES-D</a>). There is no command to delete a memory (<a class="id-ref" href="#QUES-D">QUES-D</a>). <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> is not met.</p>
+<p>Embeddings, the vector store, the graph, dumps, staged skills, the audit log, <code>MEMORY.md</code>, and <code>CLAUDE.local.md</code> stay local. mem0 telemetry is off. Keys come only from the process environment, as <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> says; no code reads <code>~/.coworker/.env</code>. There is no command to delete a memory (<a class="id-ref" href="#QUES-D">QUES-D</a>), so that part of <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> is not met.</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Graph from Graphify, and wrong-history entries</h4>
 <p><code>memory init [--graphify-dir] [--force]</code> builds the graph from Graphify&#x27;s output. Without <code>--graphify-dir</code>, it reads <code>graphify-out/graph.json</code> under the current folder. It refuses, with exit status 0, when the graph already has nodes, unless <code>--force</code> is given. With <code>--force</code>, the old graph is first copied under <code>~/.coworker/backups/&lt;timestamp&gt;-memory-init/</code>. When no Graphify output is found, <code>init</code> saves an empty graph and prints success. With <code>--force</code> on a populated graph, that replaces the graph with an empty one after the backup (<a class="id-ref" href="#QUES-N">QUES-N</a>).</p>
 <p><code>memory sync --scan REPO</code> exports what is committed in the repository to a temporary folder, runs <code>graphify update</code> there, and puts the result in place of the code part: nodes and edges the scan no longer holds are removed, facts of sessions stay, and an edge that is still there keeps its weight. Nothing is written into the repository, untracked files are not read, and Graphify gets no key, so no model is asked. The old graph is copied to the backups first; a failed scan changes nothing and exits 1. The graph keeps the path, the commit, and the time under <code>scan</code>, and the curator scans the same path every seven days. Before the first <code>--scan</code> the weekly step does nothing. The graph holds the code of one repository. The text of a docstring becomes a document node.</p>
@@ -271,8 +271,8 @@
 </tr>
 <tr>
 <td><strong id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></strong></td>
-<td>Keys are read only from the environment, not from <code>~/.coworker/.env</code> as <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> and the installer say, and there is no command to delete a memory. Add both?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Keys are read only from the environment, not from <code>~/.coworker/.env</code> as <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> and the old installer said, and there is no command to delete a memory. Add both?</td>
+<td>Found in the code at <code>a0f4ce0</code>. Keys answered 2026-12-25: no reader is added; <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-H">PRD-H</a> now says the environment only, and the installer that named the file is gone. The delete command is still open.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -468,6 +468,11 @@
 <td>0.10</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: a search in a project without notes says so</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a> and <a class="id-ref" href="#QUES-D">QUES-D</a>: keys are read from the environment only; no reader of <code>~/.coworker/.env</code> is added</td>
 </tr>
 </tbody></table></div>
       </div>
