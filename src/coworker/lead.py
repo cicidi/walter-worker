@@ -35,11 +35,6 @@ NEXT = re.compile(r"(?m)^- (?:下一步|next)[^:：\n]*[:：](.*(?:\n(?!- |<!--|
 COMMAND_SIGNS = "/!#&@"  # what Claude Code takes, or took in some version, for a command, a shell line, a note or an address
 LEAVES = ("exit", "quit", ":q", ":q!", ":wq", ":wq!")  # words that end a session when they are the whole message
 PASTED = re.compile(r"\[Pastedtext#\d+(?:\+\d+lines?)?\]")  # how Claude Code shows a long pasted text, without its spaces
-LAYOUT_HOOK = (
-    "tmux set-hook -g after-split-window "
-    "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
-    "tmux set-option -g main-pane-width 50%"
-)
 
 
 def _git(folder: str | Path, *args: str) -> str:
@@ -442,20 +437,37 @@ def told(s: dict) -> str:
     return "".join(c for c in line if c.isprintable())
 
 
+def _script(name: str, *args: str) -> dict:
+    """A hook that runs a script of this package with this Python, both by full path."""
+    script = Path(__file__).resolve().parent / "analytics" / "hooks" / name
+    return {"type": "command", "command": shlex.join([sys.executable, "-I", str(script), *args])}
+
+
 def task_hook() -> dict:
     """The settings of the hook that refuses a task (ARD-AD): this Python and this coworker's script, by full path.
 
     Without onFailure a hook that crashes, runs out of time or cannot be started lets the task through (QUES-N).
     """
-    script = Path(__file__).resolve().parent / "analytics" / "hooks" / "task_gate.py"
-    return {"TaskCreated": [{"hooks": [{"type": "command", "command": shlex.join([sys.executable, "-I", str(script)]),
-                                        "timeout": 10, "onFailure": "block"}]}]}
+    return {"TaskCreated": [{"hooks": [{**_script("task_gate.py"), "timeout": 10, "onFailure": "block"}]}]}
 
 
-def start_argv(checkout: str | Path, panes: bool = True, checked: bool = True) -> list[str]:
+def team_session(checkout: str | Path, project: str = "") -> str:
+    """The tmux session of a checkout's teammates (ARD-AG): the project, the folder, "swarm"; a folder that begins with the project says it once."""
+    folder = Path(checkout).name
+    twice = not project or re.match(re.escape(project) + r"(?![a-z0-9])", folder, re.I)
+    return re.sub(r"[.:]", "_", (folder if twice else f"{project}-{folder}") + "-swarm")  # as tmux itself changes a name
+
+
+def panes_hook(session: str) -> dict:
+    """The settings of the hook that moves a new teammate's pane out of the lead's window, into `session` (ARD-AG)."""
+    return {"PostToolUse": [{"matcher": "Agent", "hooks": [{**_script("team_panes.py", session), "timeout": 30}]}]}
+
+
+def start_argv(checkout: str | Path, panes: bool = True, checked: bool = True, project: str = "") -> list[str]:
     """The command that starts a worktree lead in `checkout` (DSGN-H); `checked` gives it the hook that refuses a task."""
+    hooks = {**(task_hook() if checked else {}), **(panes_hook(team_session(checkout, project)) if panes else {})}
     return ["claude", "--teammate-mode", "auto" if panes else "in-process",
-            "--settings", json.dumps({"env": SWITCHES, **({"hooks": task_hook()} if checked else {})}),
+            "--settings", json.dumps({"env": SWITCHES, **({"hooks": hooks} if hooks else {})}),
             "-n", Path(checkout).name + "-lead",
             "Use the worktree-lead skill, then tell me the tasks you would hand out and wait for my go."]
 

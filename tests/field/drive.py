@@ -56,7 +56,7 @@ class Driver:
     def look(self) -> dict:
         """Notes the panes, the team, the tasks, the plan and the states; writes them down when something changed."""
         w, teams, tasks, states = self.world, {}, {}, {}
-        rows = [r.split("\t") for r in w.tmux("list-panes", "-a", "-F", "#{pane_id}\t#{window_index}\t#{window_name}\t#{pane_pid}").splitlines()]
+        rows = [r.split("\t") for r in w.tmux("list-panes", "-a", "-F", "#{pane_id}\t#{session_name}:#{window_index}\t#{window_name}\t#{pane_pid}").splitlines()]
         panes = [dict(zip(("id", "window", "name", "pid"), r)) for r in rows]
         for path in (HOME / ".claude" / "teams").glob("session-*/config.json"):
             try:

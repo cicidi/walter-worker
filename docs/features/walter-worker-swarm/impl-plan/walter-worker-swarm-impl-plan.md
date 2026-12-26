@@ -329,6 +329,20 @@ Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.p
 
 Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done by hand.
 
+## IMPL-W — Teammates in a tmux session of their own
+
+Status: done 2026-12-26 (PR #186)
+
+The start command gives the lead a hook that moves the pane of each new teammate into the tmux session `<project>-<folder>-swarm` (design DSGN-H, ARD-AG). The skill `worktree-lead` tells the owner how to see that session. The start command no longer prints the hint for a wider pane.
+
+Depends on: IMPL-V
+
+Blocks: nothing
+
+Files: `src/coworker/analytics/hooks/team_panes.py`, `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `skills/worktree-lead/SKILL.md`, `tests/field/`, and their tests.
+
+Verify: TST-H and TST-AS pass; the trial with real sessions in the notes of the test plan.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -344,3 +358,4 @@ Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done
 | 0.9 | 2026-12-25 | IMPL-U done: both trials answered; IMPL-T gives the hook `onFailure` |
 | 1.0 | 2026-12-25 | The path of the raw folder follows the move (ARD-AE) |
 | 1.1 | 2026-12-26 | IMPL-V: one lead per feature (ARD-AF) |
+| 1.2 | 2026-12-26 | IMPL-W: teammates in a tmux session of their own (ARD-AG) |
