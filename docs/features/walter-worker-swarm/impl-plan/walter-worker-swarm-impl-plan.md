@@ -137,7 +137,7 @@ Verify: TST-K, TST-L and TST-M pass, and the page has been opened in a browser w
 
 ## IMPL-I — Field-test script
 
-Status: todo
+Status: in progress
 
 A script that starts a tmux server of its own in an ordinary temporary folder, makes a small checkout there with a feature and a plan of two tasks, starts a lead with the start command, and checks what real sessions do: panes, task files and instruction files; that the lead's tasks carry the plan's ids and that a task the plan does not have is refused when the lead, and when a teammate, is told to create one; that a teammate is shut down after its task; that the window answers a waiting session, a teammate's permission prompt included; and the steps after the lead was killed, with the untested points of design QUES-K. It also writes down the tokens each teammate used, from the analytics database. It stops and waits for the owner wherever a permission prompt or a folder-trust question appears, and removes everything it started (design, Testing Decisions and Further Notes).
 
@@ -205,7 +205,7 @@ Verify: TST-AA passes.
 
 ## IMPL-N — The worktree lead's rules
 
-Status: todo
+Status: in progress
 
 The skill `worktree-lead` gains the rules of design DSGN-I and the steps of DSGN-K: tasks are the open tasks of the implementation plan under their ids, and the owner is asked before one is cut or added; one new teammate per task, shut down by name after the lead checked the task and the handoff is written, and what to do when it does not shut down; failed work as the same task under `impl-k-2`; the lead sets the task's status in the plan and marks its ticket on the tracker; handoffs are written with `coworker handoff write`, a teammate's with its task's id; the gate is checked before any task is cut; a task that the hook of IMPL-T refuses is passed on to the owner with the hook's message, and is not renamed to get it through; a step a teammate notes for itself begins with its task's id and a step of the lead's own with `lead:`; the lead sets a task's status in the plan to `in progress` when it hands the task out and again before a second teammate takes it; and the four steps after a lead ended, with `coworker lead tell`. The steps are written as the design has them. Four of their points are untested (design QUES-K): when a field case shows that one fails, the design and the skill are changed in the pull request that records the result.
 
@@ -261,7 +261,7 @@ Verify: TST-AG passes, and TST-I passes again.
 
 ## IMPL-R — Reaching an old teammate
 
-Status: todo
+Status: in progress
 
 The brief's `--json` carries the pane id of each session that runs in tmux. `coworker lead tell <session> "<text>"` types one line into that session's pane, by the pane's id, and presses Enter, only when the pane shows an empty prompt line; it sends nothing and says why when the pane shows a question or a permission prompt, or when the session has no pane. `coworker lead reopen`, given a name that several sessions carry, takes the sessions of the checkout it is run in first (design DSGN-K, DSGN-F, DSGN-O).
 
