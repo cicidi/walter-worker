@@ -237,20 +237,20 @@ def test_a_hook_can_ask_without_the_command_line(home):
 # ── what reads the settings ─────────────────────────────────────────────────
 
 
-def test_llm_provider_off_asks_no_model_at_all(home, monkeypatch):
-    """The off switch: with it, capture, summary, handoff and knowledge find no model, Haiku included."""
+def test_llm_provider_off_still_asks_claude(home, monkeypatch):
+    """Off is for models asked through an API and a key; `claude -p` runs on the user's own login (owner, 2026-12-25)."""
     monkeypatch.setattr(llm, "claude_cli", REAL_CLAUDE_CLI)  # conftest hides it
     monkeypatch.setattr("shutil.which", lambda name: "/usr/bin/claude")
     assert llm.model_available() is True
     write(home / ".coworker/walter-worker.json", {"llm": {"provider": "off"}})
-    assert llm.claude_cli() is None and llm.model_available() is False
-    with pytest.raises(llm.ModelUnavailable) as refused:
-        llm.LLMClient().chat(messages=[{"role": "user", "content": "hello"}])
-    assert refused.value.retry_later is False  # nothing waits in the queue for a model that is switched off
+    assert llm.claude_cli() == "/usr/bin/claude" and llm.model_available() is True
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "a-key-that-is-set")
+    write(home / ".coworker/walter-worker.json", {"llm": {"provider": "off", "fallback": "deepseek"}})
+    assert [p["provider"] for p in llm.LLMClient()._build_provider_list()] == ["claude"], "and nothing stands in for it"
 
 
 def test_llm_provider_off_stops_the_fallback_model_too(home, monkeypatch):
-    """Off means no model: a cloud model named as the fallback, with its key set, is not asked either."""
+    """A cloud model named as the fallback, with its key set, is not asked, also where there is no `claude`."""
     monkeypatch.setenv("DEEPSEEK_API_KEY", "a-key-that-is-set")
     write(home / ".coworker/walter-worker.json", {"llm": {"provider": "off", "fallback": "deepseek"}})
     assert llm.cloud_provider() is None and llm.model_available() is False

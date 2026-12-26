@@ -91,9 +91,9 @@ Verify: TST-S passes.
 
 ## IMPL-I — Writers of the own marker
 
-Status: todo
+Status: done 2026-12-25 (commits `772b102`, `05b378d`)
 
-`coworker feature activate` writes `WW-FEATURE`, and old blocks that are walter-worker's are rewritten once. It waits for QUES-L and for a release that has IMPL-H on every machine (ARD-I).
+`coworker feature activate` writes `WW-FEATURE`. An older block that is walter-worker's is replaced at the next activation in that checkout; until then it is read as before (DSGN-F, ARD-J).
 
 Depends on: IMPL-H.
 
@@ -125,3 +125,4 @@ Verify: TST-V passes.
 | 0.6 | 2026-12-14 | IMPL-G: the fixed facts (ARD-H) |
 | 0.7 | 2026-12-25 | IMPL-H (done) and IMPL-I (todo): the marker of its own (ARD-I) |
 | 0.8 | 2026-12-25 | IMPL-J (done): the context of each project in scope (PRD-Q) |
+| 0.9 | 2026-12-25 | IMPL-I done (ARD-J) |

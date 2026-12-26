@@ -102,8 +102,8 @@ def test_inject_feature_no_placeholder():
 
 def test_inject_feature_replaces_previous():
     content = generate_local_claude_md()
-    old_block = "<!-- FEATURE:old START -->\nold content\n<!-- FEATURE:old END -->"
-    new_block = "<!-- FEATURE:new START -->\nnew content\n<!-- FEATURE:new END -->"
+    old_block = "<!-- WW-FEATURE:old START -->\nold content\n<!-- WW-FEATURE:old END -->"
+    new_block = "<!-- WW-FEATURE:new START -->\nnew content\n<!-- WW-FEATURE:new END -->"
     # Inject old first
     interim = inject_feature_into_local_md(content, old_block)
     assert "old content" in interim

@@ -138,7 +138,7 @@ A `tracker:` line takes `github` (the checkout's own repository, from `gh repo v
 
 ### DSGN-F CLAUDE.md files
 
-walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). coworker writes only marked blocks in a project's `CLAUDE.local.md`, such as `<!-- FEATURE:<name> START -->`, and may create that file when it is missing. Two things change from today:
+walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). coworker writes only marked blocks in a project's `CLAUDE.local.md`, such as `<!-- WW-FEATURE:<name> START -->`, and may create that file when it is missing. Two things change from today:
 
 - The STATIC block that `coworker project sync` writes into the project `CLAUDE.md` (`src/coworker/adapters/claude.py:366-378`) moves into `CLAUDE.local.md`.
 - `coworker init` stops writing `CLAUDE.md` (`src/coworker/cli.py:268-281`).
@@ -181,7 +181,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **Purge** (ARD-M, PRD-G): `coworker purge` refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of `~/.coworker/` (including the tool, the local tracker, backups, `.env` with any API keys, and the Qdrant data), the `~/.local/bin/coworker` link, the services, and the walter-worker blocks in the `CLAUDE.local.md` of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted `.env` unasked is why `.env` is never touched outside a confirmed purge (ARD-P).
 
-As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`/`INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
+As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`WW-FEATURE`, the older `INITIATIVE`, a `FEATURE` block that names a feature on record here, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
 
 **Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
 
@@ -305,7 +305,7 @@ The sections, with the settings a project's file may also set in bold:
 | Section | Settings |
 |---|---|
 | top level | `profile`: `work` (default) or `personal` |
-| `llm` | `provider` (`claude`, or `off`: no model is asked at all), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
+| `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
 | `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
 | `session.storage` | `type` (`sqlite` only), `path` |
 | `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
@@ -323,7 +323,7 @@ The sections, with the settings a project's file may also set in bold:
 What the file changes in the sections above:
 
 - **DSGN-C.** The two plugin options still work. `llm.fallback` and `tracker.project` are asked before them.
-- **DSGN-D.** `llm.provider: off` stops every call of the model client, to Haiku and to the `llm.fallback` model; the auto-worker and `coworker memory validate` start `claude` themselves and are not stopped (QUES-F). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+- **DSGN-D.** `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-F). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
 - **DSGN-G.** The opencode/cursor script links the-super-lab's `personal-skills/` only when `profile` is `personal`. `--personal` writes that profile. A machine that has the links and no profile is recorded as personal once (`tests/python/test_opencode_cursor_script.py`). With Claude Code the personal skills remain a plugin of their own (ARD-H).
 - **DSGN-L.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 - **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
@@ -374,7 +374,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
 | QUES-E | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since ARD-X (IMPL-P) | cicidi | no |
-| QUES-F | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | Open; found in review, 2026-12-25 | cicidi | no |
+| QUES-F | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | The switch: no. The owner decided on 2026-12-25 that `off` is for models asked through an API, such as DeepSeek, and that `claude -p` and Haiku stay in use. The redaction of those two commands was not decided and is as before. | cicidi | no |
 
 ## Reversibility
 
@@ -384,6 +384,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.20 | 2026-12-25 | DSGN-M: `off` stops cloud models only; QUES-F answered by the owner |
 | 0.19 | 2026-12-25 | DSGN-G: the `rm` stand-in of a Claude Code session is left out of the services' `PATH` |
 | 0.18 | 2026-12-25 | DSGN-B, DSGN-G, DSGN-L: the short name `ww` is linked and purged as `coworker` is (analytics-dashboard ARD-DK) |
 | 0.17 | 2026-12-25 | DSGN-B: an install without the `[memory]` extra starts the dashboard |

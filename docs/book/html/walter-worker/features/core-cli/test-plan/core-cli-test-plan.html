@@ -171,6 +171,20 @@
 <td><a href="../../../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_project_edit_cleans_what_it_is_given</code>, <code>test_project_edit_takes_a_person_a_channel_and_the_on_call_away</code>, <code>test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret</code>, <code>test_a_catalog_written_by_hand_still_loads</code></td>
 <td>pass 2026-12-25</td>
 </tr>
+<tr>
+<td><strong id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-M">PRD-M</a></td>
+<td>The skills of a folder become the plugin <code>coworker</code>; a second import updates what changed there and keeps what was edited here; a dry run writes nothing; a skill that a plugin has is left out unless named; <code>.env</code> and links out of the skill are not copied; skill-factory is found through the catalog and in a usual place; a folder made by someone else is not touched</td>
+<td><a href="../../../../../../../tests/python/test_skill_import.py"><code>tests/python/test_skill_import.py</code></a>, all tests; by hand: 26 skills imported into a scratch folder, and <code>claude plugin details coworker</code> listed all 26</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-N">PRD-N</a></td>
+<td>The status line shows the session and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; <code>on</code> and <code>off</code> change only that setting, after a backup, and keep a status line of the user&#x27;s own; <code>purge</code> asks for <code>off</code> first</td>
+<td><a href="../../../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a>, all tests; by hand on Linux: drawn in 0.16 seconds for a transcript of 22 MB. On a Mac: only by the automated tests, in the pull request&#x27;s checks</td>
+<td>pass 2026-12-25</td>
+</tr>
 </tbody></table></div>
 <p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), approving a rejected item (<a class="id-ref" href="../design/core-cli-design.html#QUES-Q">QUES-Q</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass), a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>), global skills under <code>sync --project</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-U">QUES-U</a>), <code>restore</code> of a directory outside the backups folder (<a class="id-ref" href="../design/core-cli-design.html#QUES-V">QUES-V</a>), and a skill name containing <code>..</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-W">QUES-W</a>). One test pins today&#x27;s behavior that an open question disputes: <code>test_claude_adapter.py</code> <code>test_replace_or_append_truncated_block_appends_after_start</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-S">QUES-S</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -230,6 +244,14 @@
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a></td>
 <td><a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-M">PRD-M</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-N">PRD-N</a></td>
+<td><a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -266,6 +288,11 @@
 <td>0.6</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-T">TST-T</a>: owners, on-call, Slack channels and deploy facts (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-U">TST-U</a>: importing skills; <a class="id-ref" href="#TST-V">TST-V</a>: the status line</td>
 </tr>
 </tbody></table></div>
       </div>

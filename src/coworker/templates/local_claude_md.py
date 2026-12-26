@@ -43,13 +43,12 @@ FEATURE_PLACEHOLDER = "<!-- FEATURE_PLACEHOLDER -->"
 # migration in marker_migration.py. Deprecated, remove after 0.2.0.
 LEGACY_FEATURE_PLACEHOLDER = "<!-- INITIATIVE_PLACEHOLDER -->"
 
-# Marker dialect: FEATURE is what we write, INITIATIVE is what older files carry.
+# Marker dialect: WW-FEATURE is what we write, FEATURE and INITIATIVE are what older files carry.
 # Shared with the Claude adapter so both agree on what counts as a block.
 # Deprecated, remove after 0.2.0: INITIATIVE is read only until
-# marker_migration.py has run on every machine; then this becomes "FEATURE".
-# WW-FEATURE is walter-worker's own word, read here before anything writes it: FEATURE
-# is also written by another harness, and a session that is already running keeps the
-# readers it started with (PRD 2026-12-23 P1-5).
+# marker_migration.py has run on every machine.
+# WW-FEATURE is walter-worker's own word: FEATURE is also written by another harness
+# (PRD 2026-12-23 P1-5).
 OWN_MARKER = "WW-FEATURE"
 MARKER_DIALECT = rf"(?:{OWN_MARKER}|FEATURE|INITIATIVE)"
 
@@ -63,10 +62,29 @@ def active_feature(content: str) -> str | None:
     return None
 
 _FEATURE_ANY_RE = re.compile(
-    rf"<!--\s*{MARKER_DIALECT}:\S+\s+START\s*-->.*?"
-    rf"<!--\s*{MARKER_DIALECT}:\S+\s+END\s*-->\n?",
+    rf"<!--\s*({MARKER_DIALECT}):(\S+)\s+START\s*-->.*?"
+    r"<!--\s*\1:\2\s+END\s*-->\n?",  # its own END: a block left open must not take the text up to the next one
     re.DOTALL,
 )
+
+
+def _is_ours(block: re.Match) -> bool:
+    """Whether walter-worker wrote this block. FEATURE is shared, so there the name must be one of its features."""
+    from ..config import feature_exists
+
+    word, name = block.groups()
+    if word != "FEATURE":
+        return True
+    try:
+        return feature_exists(name)
+    except (OSError, ValueError):
+        return False
+
+
+def own_feature(content: str) -> str | None:
+    """The feature of the block walter-worker wrote, its own word first. None when only another harness's is there."""
+    ours = [found.groups() for found in _FEATURE_ANY_RE.finditer(content) if _is_ours(found)]
+    return next((name for word, name in ours if word == OWN_MARKER), ours[0][1] if ours else None)
 
 
 def drop_feature_blocks(content: str) -> str:
@@ -122,7 +140,8 @@ def update_project_info(content: str, project_info: dict) -> str:
 
 
 def inject_feature_into_local_md(content: str, feature_block: str) -> str:
-    cleaned = _FEATURE_ANY_RE.sub("", content)
+    # Another harness's FEATURE block stays; walter-worker's own older block gives way to the new one.
+    cleaned = _FEATURE_ANY_RE.sub(lambda found: "" if _is_ours(found) else found[0], content)
     # A legacy placeholder is replaced and upgraded to the current spelling.
     for placeholder in (FEATURE_PLACEHOLDER, LEGACY_FEATURE_PLACEHOLDER):
         if placeholder in cleaned:
@@ -136,8 +155,8 @@ def inject_feature_into_local_md(content: str, feature_block: str) -> str:
 def remove_feature_from_local_md(content: str, name: str) -> str:
     escaped = re.escape(name)
     pattern = re.compile(
-        rf"<!--\s*{MARKER_DIALECT}:" + escaped + r"\s+START\s*-->.*?"
-        rf"<!--\s*{MARKER_DIALECT}:" + escaped + r"\s+END\s*-->\n?",
+        rf"<!--\s*({MARKER_DIALECT}):" + escaped + r"\s+START\s*-->.*?"
+        r"<!--\s*\1:" + escaped + r"\s+END\s*-->\n?",
         re.DOTALL,
     )
     result = pattern.sub("", content)

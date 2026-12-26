@@ -55,7 +55,7 @@ Verify: `tests/python/test_cli.py` `TestStatus::test_status`, `test_project_add_
 
 ## IMPL-F — `skill` and the review queue
 
-Listing, scaffolding, and the approve and reject flow with its safety check (DSGN-F). Depends on: IMPL-A. Blocks: nothing.
+Listing, scaffolding, and the approve and reject flow with its safety check (DSGN-F). Depends on: IMPL-A. Blocks: IMPL-K.
 
 Verify: `tests/python/test_cli.py` `test_skill_new_duplicate` passes, and `tests/python/test_pending.py` `test_approve`, `test_reject`, and `test_promote_writes_to_both` pass.
 
@@ -87,6 +87,26 @@ Depends on: IMPL-E. Blocks: nothing.
 
 Verify: TST-S and TST-T pass.
 
+## IMPL-K — Importing skills
+
+Status: done 2026-12-25 (commits `690bc4d`, `05b378d`)
+
+`skill_import.py` and the command `skill import` (DSGN-F).
+
+Depends on: IMPL-F. Blocks: nothing.
+
+Verify: TST-U passes.
+
+## IMPL-L — The status line
+
+Status: done 2026-12-25 (commits `686df31`, `05b378d`)
+
+`draw_status.py`, and `on`, `off` and `draw` of `coworker statusline` (DSGN-J).
+
+Depends on: nothing. Blocks: nothing.
+
+Verify: TST-V passes.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -96,3 +116,4 @@ Verify: TST-S and TST-T pass.
 | 0.3 | 2026-11-24 | Review fixes: execution order matches each task's dependencies; all blocking open questions listed; IMPL-F verifies approve and reject instead of the staging limit (ARD-F) |
 | 0.5 | 2026-11-24 | Commit `634adf1`; IMPL-G names the three-way merge and its test; QUES-X added to the done bar; Depends on and Blocks labels |
 | 0.6 | 2026-12-25 | IMPL-J: owners, on-call and deploy facts (PRD-L) |
+| 0.7 | 2026-12-25 | IMPL-K: importing skills; IMPL-L: the status line |

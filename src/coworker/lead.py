@@ -65,6 +65,11 @@ def feature_of(checkout: str | Path) -> dict:
     except OSError:
         return {"feature": "", "tracker_issue": ""}
     names = OWN_MARK.findall(text) or FEATURE_MARK.findall(text)
+    # Only inside the chosen block: another harness's block can name an issue of its own.
+    if len(names) == 1:
+        word = "WW-FEATURE" if OWN_MARK.search(text) else "(?:FEATURE|INITIATIVE)"
+        text = re.split(rf"<!--\s*{word}:{re.escape(names[0])}\s+START\s*-->", text, maxsplit=1)[-1]
+        text = re.split(rf"<!--\s*{word}:{re.escape(names[0])}\s+END\s*-->", text, maxsplit=1)[0]
     issue = TRACKER_LINE.search(text)
     return {"feature": names[0] if len(names) == 1 else "", "tracker_issue": issue.group(1) if issue else ""}
 

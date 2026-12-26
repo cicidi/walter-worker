@@ -29,6 +29,8 @@ from pathlib import Path
 OLD_HOOK_PATH = "/.coworker/analytics/hooks/"
 OLD_HOOK_PREFIX = "coworker "
 OLD_STATUS_LINE = ".coworker/analytics/hooks/status_line.py"
+#: What the statusLine setting runs when `coworker statusline on` set it. The link stays when a new version is installed.
+DRAW = "~/.coworker/bin/coworker statusline draw"
 #: Where the old install copied skills that the plugins now provide.
 OPENCODE_SKILL_DIRS = ("walter-worker", "the-super-lab", "the-super-lab-personal")
 #: DSGN-L changed where SDD steering applies; the user decides whether to keep the old way.
@@ -243,6 +245,12 @@ def status_line_file(home: Path, environ=os.environ) -> str | None:
         except OSError:
             continue
     return None
+
+
+def draws_status_line(cfg) -> bool:
+    """Whether these Claude Code settings show walter-worker's own status line."""
+    line = cfg.get("statusLine") if isinstance(cfg, dict) else None
+    return isinstance(line, dict) and line.get("command") == DRAW
 
 
 def _handmade(home: Path) -> list[str]:

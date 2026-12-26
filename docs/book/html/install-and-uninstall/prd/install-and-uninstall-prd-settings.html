@@ -51,8 +51,8 @@
 <td><code>coworker config show</code> lists every setting, its value and where the value came from</td>
 </tr>
 <tr>
-<td>Model calls can be switched off, and known forms of secrets are removed first</td>
-<td>By default walter-worker asks Claude Haiku at the end of a session. With <code>llm.provider</code> set to <code>off</code> its model client asks no model; with it on, a key of a known form in a session&#x27;s text is not in what the client sends</td>
+<td>Calls to a cloud model through an API can be switched off, and known forms of secrets are removed first</td>
+<td>By default walter-worker asks Claude Haiku at the end of a session. With <code>llm.provider</code> set to <code>off</code> its model client asks no other model, whatever else is set; always, a key of a known form in a session&#x27;s text is not in what the client sends</td>
 </tr>
 <tr>
 <td>The same install on a work and a personal machine</td>
@@ -97,12 +97,12 @@
 <tr>
 <td id="PRD-T"><a id="prd-t"></a><a class="id-ref" href="#PRD-T">PRD-T</a></td>
 <td>P0-1</td>
-<td>One setting stops every call that walter-worker&#x27;s model client makes, to Claude Haiku and to the cloud model alike. Memory capture, session summaries, handoff text and knowledge cards are then not made, and nothing waits to be made later. Two commands that start a whole Claude Code agent themselves, the auto-worker and <code>coworker memory validate</code>, are outside this switch (design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>).</td>
+<td>One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the <code>claude</code> command on the user&#x27;s own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and <code>coworker memory validate</code> still run (design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>).</td>
 </tr>
 <tr>
 <td id="PRD-U"><a id="prd-u"></a><a class="id-ref" href="#PRD-U">PRD-U</a></td>
 <td>P0-1</td>
-<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the two commands named in <a class="id-ref" href="#PRD-T">PRD-T</a>, are not covered.</td>
+<td>Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and <code>coworker memory validate</code>, are not covered.</td>
 </tr>
 <tr>
 <td id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></td>
@@ -162,6 +162,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First draft, written after walter-worker PR #144 was merged: <a class="id-ref" href="#PRD-Q">PRD-Q</a> to <a class="id-ref" href="#PRD-AA">PRD-AA</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-T">PRD-T</a>: <code>off</code> stops cloud models only, by the owner&#x27;s decision (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-F">QUES-F</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

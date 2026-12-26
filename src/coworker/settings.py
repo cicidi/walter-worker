@@ -110,7 +110,8 @@ class Key:
 KEYS: tuple[Key, ...] = (
     Key("profile", "work", "work or personal. Personal skills are deployed only on a personal machine.",
         choices=("work", "personal"), user_only=True),
-    Key("llm.provider", "claude", "claude: Haiku through the `claude` command. off: no model is asked at all.",
+    Key("llm.provider", "claude", "claude: Haiku through the `claude` command, then llm.fallback if one is set. "
+        "off: never a cloud model through an API, whatever llm.fallback says; Haiku is still asked.",
         choices=("claude", "off"), user_only=True),
     Key("llm.model", "", "The model asked instead of the default (haiku).", env="COWORKER_LLM_MODELS", user_only=True),
     Key("llm.fallback", "off", "The one cloud model that may stand in when Haiku fails. Turning it on sends "

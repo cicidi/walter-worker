@@ -783,9 +783,9 @@ def test_inject_feature_replaces_previous_feature(tmp_path, monkeypatch):
     project.mkdir()
     local_md = project / "CLAUDE.local.md"
     local_md.write_text(
-        "<!-- FEATURE:old START -->\n"
+        "<!-- WW-FEATURE:old START -->\n"
         "old content\n"
-        "<!-- FEATURE:old END -->\n"
+        "<!-- WW-FEATURE:old END -->\n"
         "\n"
         "<!-- FEATURE_PLACEHOLDER -->\n"
     )
@@ -821,10 +821,10 @@ def test_remove_feature_with_feature(tmp_path, monkeypatch):
     local_md = project / "CLAUDE.local.md"
     local_md.write_text(
         "# Local context\n\n"
-        "<!-- FEATURE:test-init START -->\n"
+        "<!-- WW-FEATURE:test-init START -->\n"
         "## Active Feature: test-init\n\n"
         "Some content.\n"
-        "<!-- FEATURE:test-init END -->\n"
+        "<!-- WW-FEATURE:test-init END -->\n"
         "\n"
         "<!-- FEATURE_PLACEHOLDER -->\n"
     )

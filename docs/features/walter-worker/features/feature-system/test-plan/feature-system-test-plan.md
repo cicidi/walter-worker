@@ -39,7 +39,7 @@ The cases below also have a result.
 | **TST-Q** | PRD-N | Places, people, documents and decisions are given and cut at the limit; worktrees, the folder that holds them, and a removed worktree share one name for notes | `test_facts.py`, `on-session-start.bats` | pass 2026-12-14 |
 | **TST-R** | PRD-L | Flags keep their default, save at once, refuse an off skill; the start hook says a handoff was not loaded | `test_flags.py`; `on-session-start.bats` | pass 2026-12-16 |
 | **TST-S** | PRD-O | Every reader finds a `WW-FEATURE` block, and it counts before a `FEATURE` block | `test_own_marker.py`; `on-session-start.bats` | pass 2026-12-25 |
-| **TST-T** | PRD-O | Activation writes `WW-FEATURE`, and an old block of walter-worker's is rewritten once | No test yet (IMPL-I) | not run |
+| **TST-T** | PRD-O | Activation writes `WW-FEATURE`; an older block of walter-worker's gives way to it, and another harness's `FEATURE` block and the user's own text stay, also through `deactivate` and `purge` | `test_own_marker.py` `test_activation_writes_the_own_marker_and_leaves_another_harness_alone`, `test_switching_features_never_removes_another_harness_block`; `test_purge.py` `test_strip_blocks_leaves_unclosed_and_foreign_markers` | pass 2026-12-25 |
 | **TST-U** | PRD-P | A project folder and a folder of checkouts with no `CLAUDE.local.md` are told the parent folder's file by its path and not by its feature; a folder with its own file, and one with none above it, are told nothing | `on-session-start.bats` | pass 2026-12-25 |
 | **TST-V** | PRD-Q | The facts have a line for each project in scope with its context and stack, read from both sides of upstream and downstream; a project of which nothing is known has none. The lines keep to their share of the facts, a folder that cannot be scanned costs only its stack, and a project the catalog does not hold is named | `test_facts.py` `test_each_project_in_scope_comes_with_its_context_and_its_stack`, `test_what_another_project_says_of_this_one_counts_too`, `test_a_project_folder_that_cannot_be_scanned_costs_only_its_stack`, `test_the_context_of_many_projects_leaves_room_for_the_rest`; `test_cli.py` `test_start_resolves_project_name_from_catalog` | pass 2026-12-25 |
 
@@ -92,3 +92,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.1 | 2026-12-25 | TST-S and TST-T: the marker of its own (ARD-I) |
 | 1.2 | 2026-12-25 | TST-U: a `CLAUDE.local.md` loaded from a parent folder is named |
 | 1.3 | 2026-12-25 | TST-V: the context of each project in scope (PRD-Q) |
+| 1.4 | 2026-12-25 | TST-T: written and passed |
