@@ -353,6 +353,9 @@ def test_a_text_question_is_answered_at_the_prompt(waiting, monkeypatch):
     assert ask["kind"] == "text" and [a["key"] for a in ask["answers"]] == ["A", "B"]
     assert client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "key": "B"}, headers=HEADER).status_code == 200
     assert [args for args, _ in waiting.sent] == [("send-keys", "-t", "%9", "-l", "B"), ("send-keys", "-t", "%9", "Enter")]
+    waiting.sent.clear()
+    assert client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "text": "neither"}, headers=HEADER).status_code == 200
+    assert [args[0] for args, _ in waiting.sent] == ["load-buffer", "paste-buffer", "send-keys"]
 
 
 # ---- TST-AP: what a permission prompt lets through ----------------------------------------------
@@ -438,8 +441,9 @@ def test_text_for_one_prompt_does_not_go_to_the_next(permission, monkeypatch):
     assert [args[-1] for args, _ in permission.sent] == ["4"]
 
 
-@pytest.mark.parametrize("then", [made_up((" │ echo two > b.txt", " │ rm -rf b.txt")), screen("choice1"), screen("textq"), "$ "],
-                         ids=["next prompt", "a question", "no question", "a shell"])
+@pytest.mark.parametrize("then", [made_up((" │ echo two > b.txt", " │ rm -rf b.txt")), screen("choice1"), screen("textq"), "$ ",
+                                  screen("perm_borders"), screen("typing")],
+                         ids=["next prompt", "a question", "no question", "a shell", "a flagged prompt", "a line being typed"])
 def test_the_pane_is_read_once_more_right_before_the_key(permission, monkeypatch, then):
     """Between the reading of this session and the key the other sessions are read; the prompt can change meanwhile."""
     ask = live_ask(client())
