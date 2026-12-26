@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.2.2
+version: 0.2.3
 description: Use when one checkout's implementation plan should be worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -95,7 +95,8 @@ It stays one task with one teammate.
 
 Tell every teammate, in its first message:
 
-- the task, its files, its check, and how to label its own steps;
+- the task, its files with their paths from the checkout's root, its check, and
+  how to label its own steps;
 - to commit only its own files, adding each by path, because other sessions have
   uncommitted work in the same folder;
 - to write to you, not to change a file outside its list, when it needs one;
@@ -125,7 +126,8 @@ with it. When it passes, in this order:
    learned. It runs `coworker handoff write <feature>` with the text on stdin; the
    first line is `## Handoff — <date> — <branch> @ <checkout> — IMPL-K`.
 2. Shut the teammate down by name. It may refuse or be slow: ask once more. If it
-   still runs, name it and its pane to the owner; do not close the pane yourself.
+   still runs, name it and its pane to the owner (`coworker lead brief --json`
+   gives the pane's id); do not close the pane yourself.
 3. Set the task's status in the plan to done, with the date and the commit or pull
    request, and mark its ticket on the tracker as done. Only you do this.
 
