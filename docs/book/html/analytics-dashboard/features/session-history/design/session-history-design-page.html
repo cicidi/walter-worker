@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Session History — Design: an opened session · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="session-history-design-page.html" aria-current="page"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>features</span> / <span>session-history</span> / <span>design</span> / <span>Session History — Design: an opened session</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/features/session-history/design/session-history-design-page">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Session History — Design: an opened session</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/features/session-history/design/session-history-design-page.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="session-history--design-an-opened-session">Session History — Design: an opened session</h2>
+<p>This is a part of the <a href="session-history-design.html">session history design</a>. It specifies what the owner asked for on 2026-12-12 for a session on the list: an outcome summary with a Regenerate button and offers of reusable methods, and a command that resumes a session. The requirements are in the <a href="../prd/session-history-prd.html">PRD</a>. The questions it raised are in the <a href="session-history-design.html#open-questions">open questions</a>, whose rows give the answers. The status line&#x27;s figures and the live state, asked for on the same day, are in the <a href="../../live-sessions/design/live-sessions-design.html">live sessions design</a> (DSGN-F, DSGN-J).</p>
+<p>All are built. Every clause below first says what exists today and then what the page must do. Facts about the code were read at walter-worker commit <code>a9ea197</code>. Facts about recorded data were read from <code>~/.coworker/analytics/analytics.db</code> on 2026-12-12; that database held 472 sessions, 321 of them from Claude Code and 149 from OpenCode.</p>
+<h3 id="what-exists-today">What exists today</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Addition</th>
+<th>What exists at <code>a9ea197</code></th>
+<th>What is missing</th>
+</tr></thead><tbody>
+<tr>
+<td>Status line fields</td>
+<td>The <code>sessions</code> and <code>session_stats</code> tables hold project, folder, feature, branch, model, start time, duration, turn count, tokens, and cost (<code>analytics/db.py</code>).</td>
+<td>The tmux session name, effort level, context use, average API time, lines changed, uncommitted changes, last commit, and session name are recorded nowhere.</td>
+</tr>
+<tr>
+<td>Outcome summary</td>
+<td><code>coworker knowledge summarize</code> writes a summary through DeepSeek into the <code>session_summaries</code> table (<code>analytics/knowledge.py</code>).</td>
+<td>The summary has no field for what was done or finished, nothing generates it automatically, and the page offers no button.</td>
+</tr>
+<tr>
+<td>Resume command</td>
+<td>The session id and the folder are recorded for 318 of the 321 Claude Code sessions.</td>
+<td>Built since: <a class="id-ref" href="#DSGN-I">DSGN-I</a>.</td>
+</tr>
+<tr>
+<td>Live state</td>
+<td>Seven Claude Code hook events are wired to walter-worker scripts (<code>analytics/hooks/</code>).</td>
+<td>Built since: see the live part, DSGN-CB. At <code>a9ea197</code> no script recorded a state.</td>
+</tr>
+</tbody></table></div>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Outcome summary</h4>
+<p>The outcome is written by <code>analytics/outcome.py</code> when a session ends (<a href="#dsgn-cy">DSGN-CY</a>) or when the button of <a class="id-ref" href="#DSGN-H">DSGN-H</a> is pressed. The older commands <code>coworker knowledge summarize</code> and <code>coworker knowledge analyze</code> are separate; what they read, send and store is in <a href="../../../../memory-platform/design/memory-platform-design-session-knowledge.html">memory-platform</a>. No hook and no background job runs them. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.</p>
+<p>The summary has an outcome (<a class="id-ref" href="../prd/session-history-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-L">ARD-L</a>): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-CP">ARD-CP</a>); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.</p>
+<p>The outcome is made from every prompt the user sent and the first sentence of every reply Claude gave, from the start of the session to its end (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-K">ARD-K</a>). The owner&#x27;s reasoning is that a prompt says what was asked and the first sentence of a reply says what was answered, while the rest of a reply explains and supports it. Tool calls and tool results are not sent. This answers <a class="id-ref" href="session-history-design.html#QUES-R">QUES-R</a>, the question of how long sessions are summarised.</p>
+<p>The outcome has no 12,000-character cut. The older command keeps its cut, which was added in commit <code>9ad28ac</code> so that the provider would not reject a long prompt. Of the 472 sessions, 194 are longer than 12,000 characters when messages and tool arguments are counted, so today&#x27;s cut drops the later part of four sessions in ten. The owner first asked for the whole session to be sent and then withdrew that, because a request that large takes long to answer. The table shows how much text each choice sends, in characters, across the 472 sessions.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What is sent</th>
+<th>Median</th>
+<th>90th percentile</th>
+<th>99th percentile</th>
+<th>Largest</th>
+</tr></thead><tbody>
+<tr>
+<td>Prompts and the first sentence of each reply</td>
+<td>263</td>
+<td>7,273</td>
+<td>72,420</td>
+<td>186,726</td>
+</tr>
+<tr>
+<td>All messages in full</td>
+<td>945</td>
+<td>31,506</td>
+<td>168,026</td>
+<td>256,566</td>
+</tr>
+<tr>
+<td>All messages and tool arguments</td>
+<td>5,556</td>
+<td>340,151</td>
+<td>2,492,239</td>
+<td>13,996,242</td>
+</tr>
+</tbody></table></div>
+<p>Four rules follow. Every prompt is sent in full; the largest recorded prompt is 28,899 characters. A reply&#x27;s first sentence ends at its first full stop, question mark, or exclamation mark, in Chinese or Western punctuation, or at its first line break. Claude often writes several pieces of text in one turn, between tool calls, and each piece counts as a reply, so the short progress notes are sent too and trace what the session did. The input is sent in one request; DeepSeek&#x27;s <a href="https://api-docs.deepseek.com/quick_start/pricing">pricing page</a>, read on 2026-12-12, lists a context length of 1M tokens, and the largest recorded input is 186,726 characters. An input that does not fit fails with the 502 of <a class="id-ref" href="#DSGN-H">DSGN-H</a>. Summarising it in consecutive parts is not built, because the largest input on 2026-12-14, 352,366 characters, is about a third of the limit even at one token per character.</p>
+<p>A prompt is what every page counts as one (<a href="../../../design/analytics-dashboard-design.html">design</a>, the rule in <code>analytics/prompts.py</code>): a command with a request is sent as it was typed, and notices, the summary after a compaction, and settings such as <code>/model</code> are left out. Keys, tokens, and passwords of known forms are taken out of the text before it is sent (<code>redact.py</code>).</p>
+<p>One property of the owner&#x27;s sessions matters here. The owner&#x27;s global instructions make Claude open each answer by restating the prompt, so the first piece of a turn repeats the question and the later pieces carry the answer. This was seen in session <code>b433a4a3</code>. Counting each piece as a reply is what keeps the answers in the input.</p>
+<p>The outcome is stored with the session&#x27;s existing summary, together with the time it was generated and the model that wrote it. The four existing values stay, and writing either half of the row leaves the other. A session with no outcome shows &quot;No summary yet&quot; and the Regenerate button (<a class="id-ref" href="#DSGN-H">DSGN-H</a>); it never shows an empty outcome as if the session did nothing.</p>
+<p>The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback (<a href="../../../../memory-platform/design/memory-platform-design.html">memory-platform DSGN-H</a>). Before that it was <code>deepseek-flash</code>, the name DeepSeek gave its newest Flash model, V4.1 on 2026-12-14 (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-CP">ARD-CP</a>). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.</p>
+<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Regenerate</h4>
+<p>The page shows a Regenerate button beside a session&#x27;s summary (<a class="id-ref" href="../prd/session-history-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-H">ARD-H</a>). Pressing it sends <code>POST /api/sessions/{id}/summary</code>; <code>GET</code> on the same address returns the stored summary, or null. A session without a summary has the same button with the label &quot;Write a summary&quot;. This is a write action, so it follows the write interface&#x27;s rule in the entry design&#x27;s <a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>: a request without the header <code>X-Coworker-Dashboard: 1</code> is refused with 403.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td>The model answers and the answer can be read</td>
+<td>The stored summary is replaced and the new one is returned</td>
+</tr>
+<tr>
+<td>The session id is unknown, or the session holds no prompt</td>
+<td>404; nothing is stored</td>
+</tr>
+<tr>
+<td>No model may be asked: there is no <code>claude</code> command and no allowed cloud model with its key, or Haiku does not answer and no cloud model is allowed</td>
+<td>503 with a message that says which; nothing is stored</td>
+</tr>
+<tr>
+<td>The model fails, times out, or returns an answer that cannot be read</td>
+<td>502; the stored summary is unchanged</td>
+</tr>
+<tr>
+<td>A regeneration of the same session is still running</td>
+<td>409; the running one continues</td>
+</tr>
+</tbody></table></div>
+<p>The old summary is not kept; the owner chose overwrite (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.</p>
+<p>Each press sends the session&#x27;s text to DeepSeek, a service outside the machine, and costs one model call. Only DeepSeek is asked. The command-line path goes on to Gemini when DeepSeek fails; this one does not, because the owner named DeepSeek (<a class="id-ref" href="../prd/session-history-prd.html#PRD-J">PRD-J</a>). DeepSeek&#x27;s pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (<a class="id-ref" href="#DSGN-G">DSGN-G</a>), so even at one token per character one press costs at most about $0.06 of input. The page&#x27;s table was read by column order, so the assignment of those figures to the Flash model is an inference.</p>
+<p>The function behind the command, <code>summarize_session</code>, also stores any knowledge cards the model returns. Regenerate does not (<a class="id-ref" href="session-history-design.html#QUES-M">QUES-M</a>).</p>
+<a id="dsgn-i"></a>
+<h4 id="DSGN-I"><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Resume command</h4>
+<p>For a Claude Code session whose transcript and folder still exist, the page shows this text and a Copy button (<a class="id-ref" href="../prd/session-history-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-I">ARD-I</a>). It is built (<a class="id-ref" href="../impl-plan/session-history-impl-plan.html#IMPL-E">IMPL-E</a>):</p>
+<pre><code>cd &#x27;&lt;folder&gt;&#x27; &amp;&amp; claude --resume &lt;session-id&gt;</code></pre>
+<p><code>claude --resume &lt;session-id&gt;</code> is Claude Code&#x27;s own option; <code>claude --help</code> on this machine lists it as &quot;Resume a conversation by session ID&quot; (checked 2026-12-12). The command changes folder first because Claude Code keeps each session&#x27;s transcript under <code>~/.claude/projects/</code> in a directory named after the folder the session ran in, with every character but letters and digits written as <code>-</code>.</p>
+<p>The folder is found from the place of the transcript, not from <code>sessions.cwd</code>. Checkouts were moved into worktree folders and their transcripts with them, so the recorded folder is often an old one: on 2026-12-14, of the 105 recorded Claude Code sessions that had a transcript, 67 had a recorded folder that did not match it. The name of the directory is turned back into a folder by looking at which folders exist, because <code>a-b</code> can stand for <code>a/b</code>, <code>a-b</code>, or <code>a.b</code>. When two folders fit, the first in the order of the alphabet is taken. When a transcript has copies, the newest counts. Whether <code>claude --resume &lt;id&gt;</code> finds a session when it is run from a different folder is UNKNOWN; it was not tested.</p>
+<p>Four rules apply. The page only builds the text and never runs it (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-I">ARD-I</a>). A folder name that holds anything a shell could read as more than a name is quoted, so it cannot add a second command. The text is always shown so that it can be selected by hand, because browsers give a page the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one; there the button falls back to the browser&#x27;s older copy command. When the transcript or the folder no longer exists, the page gives that reason instead of a command that would fail.</p>
+<p>The command stands in the opened row of a session, on every page that lists sessions. A row of the Session history also has a button that copies it. A session that still runs has no button in its row, because its tmux place is there to go to.</p>
+<p>An OpenCode session has a command too:</p>
+<pre><code>cd &#x27;&lt;folder&gt;&#x27; &amp;&amp; opencode -s &lt;session-id&gt;</code></pre>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What the page shows</th>
+</tr></thead><tbody>
+<tr>
+<td>OpenCode holds the session and its folder exists</td>
+<td>The command above</td>
+</tr>
+<tr>
+<td>OpenCode holds it and the folder is gone</td>
+<td><code>opencode -s &lt;session-id&gt;</code> alone, and a note that the folder no longer exists</td>
+</tr>
+<tr>
+<td>OpenCode no longer holds it, or is not installed</td>
+<td>The reason instead of a command</td>
+</tr>
+</tbody></table></div>
+<p><code>opencode --help</code> lists <code>-s</code> as &quot;session id to continue&quot; (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with &quot;Session not found&quot;. What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from <code>~/.local/share/opencode/opencode.db</code>. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.</p>
+<p>A session from any other tool shows no command.</p>
+<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — Placement on the page</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>Place</th>
+<th>What is added</th>
+</tr></thead><tbody>
+<tr>
+<td>A row of the session list</td>
+<td>The live state, the tmux session name, the outcome under the opening prompt, and the Copy button for the resume command</td>
+</tr>
+<tr>
+<td>A row of the Live page</td>
+<td>The figures of the status line (DSGN-CX)</td>
+</tr>
+<tr>
+<td>The top of an opened session</td>
+<td>The outcome summary with its generation time, model, and the Regenerate button, then any offers (<a class="id-ref" href="#DSGN-L">DSGN-L</a>), then the resume command as text</td>
+</tr>
+<tr>
+<td>Below that</td>
+<td>The existing timeline, unchanged</td>
+</tr>
+</tbody></table></div>
+<h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — Offers of reusable methods</h4>
+<p>A session often contains a method worth using again, such as a sequence of steps that solved a problem likely to return. The summary lists each such method as an offer (<a class="id-ref" href="../prd/session-history-prd.html#PRD-M">PRD-M</a>, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-M">ARD-M</a>). An offer has a short name and one sentence that says what the method is, written as a question to the user. An example is: &quot;This session also worked out how to check a login without printing the password. Keep it as a skill?&quot;</p>
+<p>Three rules apply. A session with nothing worth keeping shows no offer, and the model is told that no offer is a valid answer, so that it does not invent one. Offers are made from the same input as the outcome (<a class="id-ref" href="#DSGN-G">DSGN-G</a>). That input leaves out tool calls and the body of each reply, where the steps of a method usually are, so an offer can name a method that the prompts and first sentences mention but may miss one that they do not. Offers are stored with the summary and are replaced when it is regenerated (<a class="id-ref" href="#DSGN-H">DSGN-H</a>).</p>
+<p>Each offer has a button, &quot;Keep as a skill&quot;. It sends <code>POST /api/sessions/{id}/offers?name=&lt;name&gt;</code>, which puts the method with the candidate skills in <code>~/.coworker/pending/skills/</code>, where those of the memory loop wait too (<a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-CP">ARD-CP</a>). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.</p>
+<p>The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. It is asked for in Simplified Chinese whatever the language of the prompts, because the owner reads it on the Evolution page (memory-platform ARD-T). Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but letters, digits, spaces, <code>_</code>, and <code>-</code> is taken out of it.</p>
+<a id="dsgn-cy"></a>
+<h4 id="DSGN-CY"><a class="id-ref" href="#DSGN-CY">DSGN-CY</a> — The summary is written when a session ends</h4>
+<p>The <code>SessionEnd</code> hook starts one process in the background that outlives the terminal. After it has imported the chat, it runs <code>coworker analytics summarize-session</code>, which writes the outcome and the offers of <a class="id-ref" href="#DSGN-G">DSGN-G</a> and <a class="id-ref" href="#DSGN-L">DSGN-L</a>. The user waits for nothing. <code>~/.coworker/logs/summaries.log</code> gets one line for each session: that it was summarised and by which model, that there was nothing to summarise, or why it failed. The line never holds text of the session.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What happens</th>
+</tr></thead><tbody>
+<tr>
+<td>A session with prompts ends</td>
+<td>It is summarised</td>
+</tr>
+<tr>
+<td>It was resumed and ends again</td>
+<td>It is summarised again when it has new messages, and the new summary replaces the old</td>
+</tr>
+<tr>
+<td>Nobody wrote in it, or a script ran it (<a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-CS">DSGN-CS</a>)</td>
+<td>Nothing is sent</td>
+</tr>
+<tr>
+<td>The key is missing, or DeepSeek fails</td>
+<td>The stored summary stays, the log says so, and the button of <a class="id-ref" href="#DSGN-H">DSGN-H</a> is still there. For a killed session the end of the next one tries again, within the 48 hours</td>
+</tr>
+<tr>
+<td>The terminal was killed, so no hook ran</td>
+<td>The end of the next session finds it and summarises it: a session of the last 48 hours whose process is gone, at most three at a time</td>
+</tr>
+</tbody></table></div>
+<p>Whether the process of a session is gone is known from the record its <code>SessionStart</code> hook made. Without that record nothing is assumed, and the session is summarised only on request. Older sessions are not summarised by themselves, because hundreds would be sent at once.</p>
+<p>What is sent is that of <a class="id-ref" href="#DSGN-G">DSGN-G</a>, the prompts and the first sentence of each reply, without known forms of keys and passwords. Only DeepSeek is asked. This implements the part of <a class="id-ref" href="../prd/session-history-prd.html#PRD-I">PRD-I</a> that says when.</p>
+<h3 id="differences-from-the-dashboard-design">Differences from the dashboard design</h3>
+<p>The entry design was read from the code at <code>a0f4ce0</code>. Three of its statements no longer match <code>a9ea197</code>, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when <code>COWORKER_DASHBOARD_PASSWORD</code> is set (<code>BasicAuthMiddleware</code> in <code>dashboard/app.py</code>), and the command refuses to listen beyond the loopback address without a password (<code>cli_analytics.py</code>). The entry cites <code>dashboard.js</code>; the front end now lives in <code>dashboard/static/app/</code>. The entry listed an older endpoint as the session list; the page&#x27;s list is <code>/api/v2/sessions</code>, and the older one is removed (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). This part does not correct the entry. Whether to refresh it is <a class="id-ref" href="../../../design/analytics-dashboard-design.html#QUES-P">QUES-P</a>.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Status line</td>
+<td>The text Claude Code prints under the prompt, produced by a command the user configures</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>A command Claude Code runs when a named event happens in a session, such as <code>Stop</code> when a turn ends</td>
+</tr>
+<tr>
+<td>tmux</td>
+<td>A terminal program that keeps several named terminal sessions running in one window</td>
+</tr>
+<tr>
+<td>Snapshot</td>
+<td>One record per session with the latest value of each status line field</td>
+</tr>
+<tr>
+<td>DeepSeek</td>
+<td>The company whose language model walter-worker calls to write summaries</td>
+</tr>
+<tr>
+<td>Turn</td>
+<td>One prompt from the user and everything Claude does before it stops and waits again</td>
+</tr>
+<tr>
+<td>Secure origin</td>
+<td>A page address that browsers trust for sensitive features: HTTPS, or the machine&#x27;s own <code>localhost</code></td>
+</tr>
+<tr>
+<td>Git worktree</td>
+<td>A second working folder of the same git repository, on its own branch</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-12</td>
+<td>Created with DSGN-F to <a class="id-ref" href="#DSGN-L">DSGN-L</a> for the Sessions page additions (ARD-G to <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td>Linked the part on live sessions</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a> described as built; the folder comes from the transcript, not from the database</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>, <a class="id-ref" href="#DSGN-H">DSGN-H</a>, and <a class="id-ref" href="#DSGN-L">DSGN-L</a> described as built; <a class="id-ref" href="#DSGN-K">DSGN-K</a> shows the outcome in the row, since <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-L">ARD-L</a> leaves no headline</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a> uses the one prompt rule of all pages</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td>DSGN-F to <a class="id-ref" href="#DSGN-H">DSGN-H</a>, <a class="id-ref" href="#DSGN-K">DSGN-K</a>, and <a class="id-ref" href="#DSGN-L">DSGN-L</a> follow the owner&#x27;s answers (ARD-CN, <a class="id-ref" href="../decision-history/session-history-decision-history.html#ARD-CP">ARD-CP</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the command of an OpenCode session</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-25</td>
+<td>The older session-list endpoint is removed (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DL">ARD-DL</a>)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: the statement of an offer is asked for in Chinese (memory-platform ARD-T)</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a>, <a class="id-ref" href="#DSGN-H">DSGN-H</a>: the summary asks Claude Haiku (memory-platform ARD-J); the older commands are described in memory-platform</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-26</td>
+<td>Moved from the part on the session page of the analytics-dashboard design (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="#DSGN-CY">DSGN-CY</a> came from the part on live sessions, and DSGN-F and DSGN-J went to live-sessions</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/session-history-prd.html"><span class="label">Previous</span>Session History — PRD</a><a class="next" href="session-history-design-search.html"><span class="label">Next</span>Session History — Design: search the text of recorded sessions</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

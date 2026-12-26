@@ -1,0 +1,111 @@
+---
+feature: install-and-uninstall
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Install and Uninstall — Design: the health check
+
+This is a part of the [install and uninstall design](install-and-uninstall-design.md). It meets the [PRD part on the health check](../prd/install-and-uninstall-prd-health-check.md). Clauses go on from the entry file, which ends at DSGN-M. The decisions are ARD-Z to ARD-AH in the [decision history](../decision-history/install-and-uninstall-decision-history.md). Terms such as harness and hook are in the [glossary](../../walter-worker/design/walter-worker-design.md#glossary).
+
+Three pieces stand in the entry file and are not repeated here: DSGN-G has the services that run the check, the test run with its checkout and its tools, and the rule for a machine that slept.
+
+The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py` and `src/coworker/analytics/hooks/on-session-start.sh` at `07fe388`.
+
+## Design
+
+### DSGN-N The command and its result files
+
+This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
+
+`coworker check` runs the four quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. A skipped check prints nothing and is absent from the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
+
+`coworker check --tests` does the test run in place of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
+
+| File in `~/.coworker/status/` | Written by | Fields besides `ts`, `time`, `awake` and `ok` |
+|---|---|---|
+| `harness-check.json` | `coworker check` | `checks`: for each check that ran, its `name`, `ok` and `detail` |
+| `harness-tests.json` | `coworker check --tests` | `repo` and `commit`; `ruff_ok`; the counts `passed`, `failed`, `skipped` and `error`, each only when pytest names it; `detail`, one sentence |
+
+`ts` is the time of the run in seconds since 1970, `time` the same as local text, `awake` the machine's time awake (DSGN-G), and `ok` the verdict. A result is written to a temporary file in the same folder and then renamed over the old one, so a reader sees the old result or the new one. Neither form touches the other's file (ARD-AD).
+
+In the test run, `ok` is true only when both ruff and pytest exit with status 0. Each of the two may take 600 seconds. The counts come from pytest's summary line, and no other part of the output is kept (ARD-AF).
+
+A check handles the errors it expects, such as a file that does not parse. Any other error ends the command with a Python error, and no result is written (QUES-L).
+
+The command never calls `systemctl`, and it starts ruff and pytest as modules of a Python, not by their names, because a scheduler's environment may lack both the session services and the user's search path (ARD-AA). The test run finds `uv` only through the search path. The services therefore carry the `PATH` of the shell that installed them (DSGN-G).
+
+### DSGN-O The quick checks
+
+This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of the home folder that answers pass, fail, or "does not apply here".
+
+| Name in the result | Passes when | Skipped when |
+|---|---|---|
+| `dashboard` | the dashboard replies | no dashboard service file is installed |
+| `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
+| `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
+| `claude state` | `~/.claude.json` holds a key besides `mcpServers` | the file does not exist |
+
+**Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. Any HTTP reply passes, also 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
+
+**Hooks.** Two lists are read: the plugin's (DSGN-H says how it is found) and the hooks in `~/.claude/settings.json` whose command contains `/.coworker/analytics/hooks/`, which the old install wrote. The check fails when a listed file is missing, when `settings.json` cannot be read as JSON, or when the machine has the plugin or the old manifest and no hook is listed. An empty list is what a wiped `settings.json` looks like (ARD-AC).
+
+**Session data.** The check looks for finished replies that are newer than the newest message in the analytics database, and fails when the oldest of them ended more than two hours ago (ARD-AG). A reply is finished when the transcript has Claude Code's `turn_duration` entry after the reply's last text. Sessions that a script started are left out, because they can have their hooks off. The database is the one the setting `session.storage.path` names, or `~/.coworker/analytics/analytics.db`, and it is opened read-only. A missing database, or one without a readable time, is a failure. How messages get there is in the [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md).
+
+**Claude state.** `~/.claude.json` is where Claude Code keeps its own state. An earlier `coworker sync` left only `mcpServers` in it. A file that does not parse is read again after half a second, because Claude Code rewrites it about once a minute.
+
+The checks look under `~/.claude` also when `CLAUDE_CONFIG_DIR` names another folder; only the plugin is looked up there (QUES-N).
+
+### DSGN-P What a session start shows
+
+This implements PRD-AI, PRD-AJ and PRD-AK. The session-start hook reads the two result files. A result is recent for 2 hours (quick checks) or 36 hours (test run). An older one gives no verdict; it counts as stopped when the machine was awake for longer than that limit without a new result (ARD-AH, DSGN-G).
+
+The hook's reply has two parts: `systemMessage`, which is meant for the user, and `additionalContext`, which the model reads.
+
+| State of the results | `systemMessage` | `additionalContext`, only in a catalog project |
+|---|---|---|
+| No file, or only old results of a machine that was off or asleep | nothing | nothing |
+| At least one recent result, no failure, none stopped | `Harness check <time>: all passed.` | nothing |
+| A recent result with a failure | `Harness check <time> failed: <names>.` | the same, and: `This concerns the walter-worker installation on this machine, not this project. Tell the user in one line. Do not investigate or fix it unless the user asks.` |
+| A result that counts as stopped | nothing about it | `The scheduled harness check has not run since <time>. Tell the user in one line that it may have stopped.` |
+| A file that cannot be read or lacks a field | nothing | `The harness check result in <folder> could not be read. Tell the user in one line.` |
+
+The names are those of the failed quick checks, then `tests` when the test run failed. A failure and a stopped check can be told together.
+
+Three things fall short of the requirements:
+
+- Outside a catalog project the model is told nothing (DSGN-L). The user then hears about a failure, but not about a stopped check or an unreadable result (QUES-M).
+- The time is that of the first recent result, so a failed test run carries the time of the quick checks (QUES-I).
+- One unreadable file hides a failure in the other (QUES-J).
+
+The sentences stand before the notes picked for the feature, so that a failure is not read as part of a note.
+
+### DSGN-Q The schedule
+
+This implements PRD-AM. `coworker service install` creates it (DSGN-G, ARD-S, ARD-Y). On a machine where it was never run there is no result, and the session start says nothing about the check.
+
+### DSGN-R Ownership of sub-problems
+
+| 子问题 | 归属 | 依据 |
+|---|---|---|
+| Whether Claude Code displays `systemMessage` at session start | AI 查 | QUES-G |
+| Whether the user hears of a stopped check outside a catalog project | 人决定 | QUES-M |
+| Whether opencode and Cursor installations are checked | 人决定 | UNKNOWN: the research and PR #52 speak only of Claude Code |
+
+## Further Notes
+
+The research and its adversarial review, both of 2026-12-05, are in the research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md` at `07fe388`) and the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`). The review proposed a limit of 300 seconds for the test run and the code has 600; the reason is UNKNOWN.
+
+## Open Questions
+
+The feature has one table of open questions, in the [entry file](install-and-uninstall-design.md#open-questions). QUES-G to QUES-N there are about the health check.
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | First version: DSGN-N to DSGN-R, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
+| 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

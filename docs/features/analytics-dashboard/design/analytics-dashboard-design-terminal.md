@@ -1,0 +1,105 @@
+---
+feature: analytics-dashboard
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Analytics Dashboard — Design: the dashboard in the terminal
+
+This is a part of the [analytics dashboard design](analytics-dashboard-design.md). It says how the dashboard is shown in a terminal. The requirements are in the [PRD part](../prd/analytics-dashboard-prd-terminal.md), and the decisions in the [decision history part](../decision-history/analytics-dashboard-decision-history-02-terminal.md). What a page shows is in the designs of the web pages and is not repeated here.
+
+**Identifiers go on from the last one of the whole dashboard,** DSGN-DY.
+
+## DSGN-EA — One program, no server
+
+```
+ww dashboard [PAGE] [--search WORDS] [--project NAME]
+```
+
+The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. This implements PRD-EB and PRD-EC.
+
+`PAGE` is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `coworker analytics dashboard`.
+
+| Layer | File in `src/coworker/tui/` | Its work |
+|---|---|---|
+| Source | `source.py` | Calls the route functions with the filters, and cleans every text it hands on (DSGN-ED) |
+| Pages | `pages.py` | One function for each page, which turns the data into blocks: a head, a table, a chart, a switch. It touches no widget |
+| Blocks | `blocks.py`, `fmt.py` | The kinds of blocks, the charts drawn with characters, and the way figures are written |
+| View | `view.py` | Turns blocks into widgets: the table that sorts and opens its rows, the parts that fold, the switches |
+| Live board | `board.py` | The cards of the running sessions |
+| Shell | `app.py`, `app.tcss` | The list of pages, the filters, the keys, the opened rows, and the colors |
+
+Data is read outside the thread that draws, so the screen answers while a page loads. A page that fails says why and offers to try again.
+
+## DSGN-EB — The screen and the keys
+
+The pages stand on the left in the groups of the web page, with one group more, Documents, for the specs. The filters stand above the page. On the pages they do not apply to, a line says so. Below 110 columns the left column is hidden until `n` opens it. This implements PRD-EC, PRD-ED, and PRD-EG.
+
+| Key | What it does |
+|---|---|
+| `n`, `[`, `]` | Opens the list of pages; the page before; the next page |
+| `f` | Goes to the filters |
+| `/` | Goes to the search of the Session history |
+| Enter | Opens the row, the button, or the card under the cursor |
+| Escape | Goes back one step from an opened row |
+| `s`, `S` | Sorts the table by the next column; turns the order around |
+| `y` | Copies the resume command of the row |
+| `r`, `?`, `q` | Loads the page again; lists the keys; quits |
+
+An opened row covers the page, and what opens from it stands on top. The line above names the way back. In a table, unknown values stand last in both orders. When the screen is too narrow, a table of sessions leaves out columns in a fixed order: failures, model, agent, prompts, and so on. Any other table can be moved sideways.
+
+A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux's buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says "Copied" when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. This implements PRD-EE.
+
+The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.
+
+## DSGN-EC — The Live page
+
+The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
+
+A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../features/live-sessions/design/live-sessions-design-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
+
+A question can change while someone types. The text then does not go into the line of the new question, where Enter would send it. A window says that the session has moved on, shows the text, and takes the keys, so that the letters typed next do not run as commands. In the next line of that session the up arrow takes the text back. The title of the terminal window says how many sessions wait. This implements PRD-EF.
+
+## DSGN-ED — Text from a session cannot steer the terminal
+
+A terminal obeys certain characters inside the text it shows: they can move the cursor, change the clipboard, or change the window's title. Recorded prompts and replies hold whatever was typed or printed. So control characters other than the new line are turned into spaces, twice: in `source.py`, when a page gets its data, and in `blocks.py`, when a text becomes something to draw. The second also covers error messages, file names, and characters that JSON had spelled in letters. Square brackets, which Textual can read as markup, are always shown as written. This implements PRD-EH.
+
+## What is different from the web page
+
+| On the web | In the terminal |
+|---|---|
+| The knowledge graph is a picture that can be moved | The 200 points with the most links stand in a table, and a point opens to its links and sessions |
+| A spec opens as its HTML page | The Markdown document opens |
+| Column widths can be dragged | Widths follow the screen |
+| The prompts, tool calls, and cost of a running session move in the Session history, and its tmux place stands there | Its state moves; the other figures are those of the moment the page was loaded. The place stands on the Live page |
+| A card glides to its new place (DSGN-DA) | It stands there at once |
+| The upstream and downstream graphs are drawn as boxes with arrows | They are drawn as lines of names with arrows |
+
+## Sub-problem ownership (子问题归属)
+
+| 子问题 | 归属 | 依据 |
+|---|---|---|
+| Is there a terminal version, and how close is it to the web? | 人决定 | ARD-DQ |
+| Which library draws it? | AI 查完人决定 | QUES-CU |
+| What is the command called? | AI 查完人决定 | QUES-CV |
+| Does it need the server? | AI 查 | DSGN-EA |
+
+## Drawbacks and risks of this part
+
+- The words and the order of a page now stand in two places, the web's scripts and `pages.py`. A test compares the list of pages (TST-GC). What stands inside a page is not compared, so a change to a web page has to be made in both.
+- Textual is one more package to install, about 0.7 MB as a download ([PyPI](https://pypi.org/project/textual/8.2.8/#files)). It is loaded only by this command, so the other commands start as fast as before.
+- A terminal that ignores the copy sequence, without tmux and without a clipboard program, gets no copy. The opened session shows the command in full, to be marked by hand.
+
+## Reversibility of this part
+
+Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package from `pyproject.toml` removes it. It stores nothing.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-26 | Created with DSGN-EA to DSGN-ED, from tracker ticket 131 |
+| 0.2 | 2026-12-26 | After an independent review of the code: text and keys when a question changes, what the copy message says, the second cleaning |

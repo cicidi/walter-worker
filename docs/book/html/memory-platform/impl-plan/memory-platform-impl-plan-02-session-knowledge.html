@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Memory Platform — Implementation Plan, part 02 (the knowledge commands) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/memory-platform-prd.html"><span class="tree-ord">1</span>Memory Platform — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/memory-platform-prd-session-knowledge.html">Memory Platform — PRD: the knowledge commands</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/memory-platform-design.html"><span class="tree-ord">3</span>Memory Platform — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/memory-platform-design-session-knowledge.html">Memory Platform — Design: the knowledge commands</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="memory-platform-impl-plan.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="memory-platform-impl-plan-02-session-knowledge.html" aria-current="page">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/memory-platform-test-plan.html"><span class="tree-ord">5</span>Memory Platform — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/memory-platform-test-plan-session-knowledge.html">Memory Platform — Test Plan: the knowledge commands</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>memory-platform</span> / <span>impl-plan</span> / <span>Memory Platform — Implementation Plan, part 02 (the knowledge commands)</span></nav>
+    <article class="doc" data-doc="memory-platform/impl-plan/memory-platform-impl-plan-02-session-knowledge">
+      <header class="doc-head">
+        <p class="eyebrow">memory-platform</p>
+        <h1>Memory Platform — Implementation Plan, part 02 (the knowledge commands)</h1>
+        <p class="source">Canonical: docs/features/memory-platform/impl-plan/memory-platform-impl-plan-02-session-knowledge.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="memory-platform--implementation-plan-part-02-the-knowledge-commands">Memory Platform — Implementation Plan, part 02 (the knowledge commands)</h2>
+<p>This is a part of the <a href="memory-platform-impl-plan.html">implementation plan</a>. It splits <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-G">IMPL-G</a> there into the pieces of work that built the <a href="../prd/memory-platform-prd-session-knowledge.html">PRD part on the knowledge commands</a>, all of them shipped. Identifiers go on from the entry file, which ends at <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-S">IMPL-S</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>The commands run only on request, never from a hook.</li>
+<li>No test sends a request: each test puts a stand-in where the model is, and uses a temporary database.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The tasks are done and their Verify lines pass. The part as a whole is not done while <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> is open: a long session is sent without its instruction.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-T">IMPL-T</a> first, then <a class="id-ref" href="#IMPL-U">IMPL-U</a> and <a class="id-ref" href="#IMPL-V">IMPL-V</a>, which build on its module, and <a class="id-ref" href="#IMPL-W">IMPL-W</a> last, which changed what both of them had built.</p>
+<h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> — Read a session and store its notes</h3>
+<p><strong>Status:</strong> done 2026-06-12 (commit <code>5aa3871</code>)</p>
+<p>The module that reads a session from the analytics database, lists the sessions of a window, and stores notes and cards (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-U">ARD-U</a>).</p>
+<p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a> passes.</p>
+<h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — No card twice for a session</h3>
+<p><strong>Status:</strong> done 2026-07-08 (commit <code>8cf4204</code>, PR #5)</p>
+<p>The three-stage check for duplicate cards (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-V">ARD-V</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-T">IMPL-T</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AF">TST-AF</a> passes.</p>
+<h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> — The two commands</h3>
+<p><strong>Status:</strong> done 2026-09-25 (commit <code>9ad28ac</code>, PR #11)</p>
+<p><code>coworker knowledge summarize</code> and <code>coworker knowledge analyze</code>, a prompt that holds the session&#x27;s text within a bound, and a <code>--since</code> value that is refused when it is not understood (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-L">DSGN-L</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-W">ARD-W</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-T">IMPL-T</a> <strong>Blocks:</strong> <a class="id-ref" href="#IMPL-W">IMPL-W</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AB">TST-AB</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> pass.</p>
+<h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> — One model client and a shared row</h3>
+<p><strong>Status:</strong> done 2026-12-16 (commits <code>9e23370</code> and <code>ca3db8e</code> of 2026-12-14, and <code>88a85aa</code>)</p>
+<p>The duplicate question goes through the model client and no longer straight to DeepSeek. The commands say when no model may be asked. The notes no longer replace the whole row, which now also holds the outcome summary (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-J">ARD-J</a>).</p>
+<p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a> <strong>Blocks:</strong> nothing</p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AJ">TST-AJ</a> pass.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="memory-platform-impl-plan.html"><span class="label">Previous</span>Memory Platform — Implementation Plan</a><a class="next" href="../test-plan/memory-platform-test-plan.html"><span class="label">Next</span>Memory Platform — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

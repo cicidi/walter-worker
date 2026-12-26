@@ -1,0 +1,539 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Sessions — Test Plan · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="live-sessions-test-plan.html" aria-current="page">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>features</span> / <span>live-sessions</span> / <span>test-plan</span> / <span>Live Sessions — Test Plan</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Live Sessions — Test Plan</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="live-sessions--test-plan">Live Sessions — Test Plan</h2>
+<p>It holds the cases for the <a href="../prd/live-sessions-prd.html">PRD</a>, whose behavior is in the <a href="../design/live-sessions-design-board.html">design part on the board</a>. The cases for the cards are in the part <a href="live-sessions-test-plan-cards.html">cards</a>, and those for answers in the part <a href="live-sessions-test-plan-answers.html">answers</a>.</p>
+<p><strong>Identifiers are those of the whole analytics dashboard.</strong> They kept their letters when the documents were split (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>), so they are not in a row here. Which sub-feature holds which is in the <a href="../../../design/analytics-dashboard-design.html#dsgn-dw">dashboard design</a>.</p>
+<p>The Result column has the form <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CL">DSGN-CL</a> of the design gives. A result is written only after the case was run.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-CB"><a id="tst-cb"></a><a class="id-ref" href="#TST-CB">TST-CB</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CB">PRD-CB</a></td>
+<td>The running list decides who is open; a session that left it is closed with the time it closed</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_that_left_the_running_list_is_closed</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CC"><a id="tst-cc"></a><a class="id-ref" href="#TST-CC">TST-CC</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CC">PRD-CC</a></td>
+<td>A session without an event for 48 hours is left out, whether it runs or not</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_silent_for_two_days_is_taken_as_closed</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CD"><a id="tst-cd"></a><a class="id-ref" href="#TST-CD">TST-CD</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CD">PRD-CD</a></td>
+<td>Real replies, shortened, give the right kind of ready or none; a busy session is working whatever its last reply said, <a class="id-ref" href="#TST-DS">TST-DS</a></td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CE"><a id="tst-ce"></a><a class="id-ref" href="#TST-CE">TST-CE</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CE">PRD-CE</a></td>
+<td>By hand in a browser, with real sessions: the four columns stand in order, and the view survives a reload. <a class="id-ref" href="#TST-CY">TST-CY</a> is the automated case, <a class="id-ref" href="#TST-DT">TST-DT</a></td>
+<td>By hand on a local port with real sessions</td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CF"><a id="tst-cf"></a><a class="id-ref" href="#TST-CF">TST-CF</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CF">PRD-CF</a></td>
+<td>The window, the turn, and the counts of a running session are right</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_running_session_says_which_tmux_pane_it_is_in</code>, <code>test_live_sessions_add_what_happened_since_the_last_stop</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CG"><a id="tst-cg"></a><a class="id-ref" href="#TST-CG">TST-CG</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CG">PRD-CG</a></td>
+<td>The question with its answers, the last reply, and the last prompt are recorded and kept; a message of Claude Code&#x27;s own does not replace the prompt</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_last_prompt</code>, <code>test_a_choice_dialog_records_its_question_and_answers</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CH"><a id="tst-ch"></a><a class="id-ref" href="#TST-CH">TST-CH</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CH">PRD-CH</a></td>
+<td>The part of the page that draws the sessions holds no call that changes anything (the test reads the source text)</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_sessions_page_watches_the_live_states</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CI"><a id="tst-ci"></a><a class="id-ref" href="#TST-CI">TST-CI</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CI">PRD-CI</a></td>
+<td>The context share follows the last reply, leaves subagents out, and a compaction is named until the next reply</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_context_of_a_session_is_read_from_the_end_of_its_transcript</code>, <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_says_when_the_context_was_just_compacted</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-CJ"><a id="tst-cj"></a><a class="id-ref" href="#TST-CJ">TST-CJ</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CJ">PRD-CJ</a></td>
+<td>The spec edited last wins over the folder&#x27;s marker; with neither there is no feature</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_spec_edited_last_names_the_feature</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_live_state_keeps_the_spec_written_last</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CK"><a id="tst-ck"></a><a class="id-ref" href="#TST-CK">TST-CK</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CK">PRD-CK</a></td>
+<td>The lines of <code>CLAUDE.local.md</code> are those of the checkout the session works in; a missing file is missing, not 0</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_rule_file_is_that_of_the_checkout</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-CL"><a id="tst-cl"></a><a class="id-ref" href="#TST-CL">TST-CL</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CL">PRD-CL</a></td>
+<td>Documents, decisions, and questions are counted with struck rows, parts, and both languages</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_documents_decisions_and_questions_are_counted</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CM"><a id="tst-cm"></a><a class="id-ref" href="#TST-CM">TST-CM</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a></td>
+<td>Tasks and tests are counted by their marks, and unmarked ones are told apart from undone ones</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_tasks_and_tests_are_counted_by_their_marks</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CN"><a id="tst-cn"></a><a class="id-ref" href="#TST-CN">TST-CN</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CN">PRD-CN</a></td>
+<td>Each stage follows from the counts</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_stage_follows_from_the_counts</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CO"><a id="tst-co"></a><a class="id-ref" href="#TST-CO">TST-CO</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a></td>
+<td>An uncommitted change of a document changes the counts at the next request, and the pages are then out of date</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_change_shows_at_the_next_request</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CP"><a id="tst-cp"></a><a class="id-ref" href="#TST-CP">TST-CP</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CP">PRD-CP</a></td>
+<td>In a trial run the implement skill marks a finished task done</td>
+<td>By hand, after <a class="id-ref" href="../impl-plan/live-sessions-impl-plan.html#IMPL-CJ">IMPL-CJ</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-CX"><a id="tst-cx"></a><a class="id-ref" href="#TST-CX">TST-CX</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CB">PRD-CB</a></td>
+<td>A session that opens, changes state, or closes is seen on the open page within five seconds; when the server fails the last states stay; no running session is said</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_live_page_follows_the_sessions_without_a_reload</code>, <code>test_the_live_page_keeps_the_last_states_when_the_server_fails</code>, <code>test_no_running_session_is_said</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CY"><a id="tst-cy"></a><a class="id-ref" href="#TST-CY">TST-CY</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CE">PRD-CE</a></td>
+<td>The four columns hold the sessions of their state, the view survives a reload, and a closed session leaves the columns and stays in the view by project</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_view_by_state_holds_the_same_sessions_and_is_kept</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-CZ"><a id="tst-cz"></a><a class="id-ref" href="#TST-CZ">TST-CZ</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CG">PRD-CG</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CI">PRD-CI</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CJ">PRD-CJ</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CK">PRD-CK</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CN">PRD-CN</a></td>
+<td>A row shows the session&#x27;s figures, both sides&#x27; last words, its feature with the link to its pages, and the counts of its spec</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_running_session_shows_its_figures_and_its_feature</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DA"><a id="tst-da"></a><a class="id-ref" href="#TST-DA">TST-DA</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CL">PRD-CL</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a></td>
+<td>Tasks and tests without a mark are shown as unmarked, without a score, and a missing decision history as an empty tile</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_what_has_no_mark_is_not_shown_as_undone</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DB"><a id="tst-db"></a><a class="id-ref" href="#TST-DB">TST-DB</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a></td>
+<td>A changed document changes the counts on the open page, and the pages are then called out of date</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_spec_counts_follow_the_documents</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DC"><a id="tst-dc"></a><a class="id-ref" href="#TST-DC">TST-DC</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a>, <a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-D">PRD-D</a></td>
+<td>A script in a spec page of a branch runs, but gets no data and changes nothing; the page&#x27;s own style and the way back work</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_spec_page_cannot_reach_the_dashboard</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DK"><a id="tst-dk"></a><a class="id-ref" href="#TST-DK">TST-DK</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CB">PRD-CB</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CD">PRD-CD</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CF">PRD-CF</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a></td>
+<td>Closing a session does not undo a newer event; a question about code is not ready; a web address is recorded without its question part; marks are read in every form of the standard</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_closing_a_session_does_not_undo_a_newer_event</code>; <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>, <code>test_the_live_state_says_what_the_session_is_doing</code>; <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_other_forms_of_a_mark</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DL"><a id="tst-dl"></a><a class="id-ref" href="#TST-DL">TST-DL</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a></td>
+<td>The pages of a checkout open only under the name the board gave it, and an address outside its folder of pages is refused</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_checkout_named_by_the_board_has_its_pages</code></td>
+<td>pass 2026-12-13</td>
+</tr>
+<tr>
+<td><strong id="TST-DM"><a id="tst-dm"></a><a class="id-ref" href="#TST-DM">TST-DM</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CU">PRD-CU</a></td>
+<td>The rule file comes first, then the spec documents, the counts, and the bars; every kind has a color and a sign of its own; a missing file is an empty tile, and only the document with the outdated page has the dot</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_file_is_a_tile_of_its_own_look</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DN"><a id="tst-dn"></a><a class="id-ref" href="#TST-DN">TST-DN</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CU">PRD-CU</a></td>
+<td>Each bar has a stretch for each state, as long as its share</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_bar_has_a_stretch_for_each_state</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DO"><a id="tst-do"></a><a class="id-ref" href="#TST-DO">TST-DO</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CF">PRD-CF</a></td>
+<td>The tmux place is said as a screen counted from 1, with the window only when it is not the first</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_tmux_place_is_said_in_words</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DP"><a id="tst-dp"></a><a class="id-ref" href="#TST-DP">TST-DP</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CV">PRD-CV</a></td>
+<td>Each tile opens its file from the disk with the full path at the top, also the rule file and also when no page is built; a missing file opens nothing</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_each_tile_opens_the_file_on_the_disk</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DQ"><a id="tst-dq"></a><a class="id-ref" href="#TST-DQ">TST-DQ</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CV">PRD-CV</a></td>
+<td>The file is read anew each time, HTML in it is not run, and no other file can be reached by a path or a link</td>
+<td><a href="../../../../../../../tests/python/test_local_files.py"><code>tests/python/test_local_files.py</code></a></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DV"><a id="tst-dv"></a><a class="id-ref" href="#TST-DV">TST-DV</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a></td>
+<td>No file under <code>/checkouts/</code> or <code>/specs/</code> reaches the dashboard, an SVG with a script included</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_spec_page_cannot_reach_the_dashboard</code>, <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_every_file_of_a_spec_site_is_kept_apart</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DS"><a id="tst-ds"></a><a class="id-ref" href="#TST-DS">TST-DS</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CD">PRD-CD</a></td>
+<td>A statement that waits for the user&#x27;s word is a question, an offer is not; a thing merged already, or a question beside another one, does not make the work ready</td>
+<td><a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_statement_that_waits_for_the_user_is_a_question</code>, <code>test_only_a_question_for_the_last_step_makes_the_work_ready</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DW"><a id="tst-dw"></a><a class="id-ref" href="#TST-DW">TST-DW</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CJ">PRD-CJ</a></td>
+<td>The last change names the feature before the folder does, also when its worktree has gone; a <code>spec</code> document has a tile and counts as a design; a reply is shown without Markdown marks</td>
+<td><a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_the_last_change_names_the_feature_before_the_folder_does</code>, <code>test_a_single_spec_document_is_shown_and_stands_for_the_design</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_reads_well_and_names_the_work_by_its_last_change</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DT"><a id="tst-dt"></a><a class="id-ref" href="#TST-DT">TST-DT</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CE">PRD-CE</a></td>
+<td>A repository and the checkouts beside it are one project on the board, in the recorded sessions, and in the file tree, where each checkout keeps its folder</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_checkouts_of_a_project_stand_in_one_group</code>, <code>test_each_checkout_of_a_project_keeps_its_folder_in_the_file_tree</code>; <a href="../../../../../../../tests/python/test_analytics_normalize.py"><code>tests/python/test_analytics_normalize.py</code></a> <code>test_project_from_cwd</code>, <code>test_sessions_recorded_under_the_folder_of_checkouts_join_their_project</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-DU"><a id="tst-du"></a><a class="id-ref" href="#TST-DU">TST-DU</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CB">PRD-CB</a></td>
+<td>What a script ran, and a trial in a temporary folder, stands apart and can be shown; a conversation, a session the user took over, and one without a mark are never set apart; the figures of the pages count the user&#x27;s sessions only</td>
+<td><a href="../../../../../../../tests/python/test_scripted.py"><code>tests/python/test_scripted.py</code></a>; <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestWhatAScriptRan</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_what_a_script_ran_stands_apart</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-EA"><a id="tst-ea"></a><a class="id-ref" href="#TST-EA">TST-EA</a></strong></td>
+<td><a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-L">PRD-L</a></td>
+<td>The session history sorts by length and by tool calls, lessons are narrowed by state, the heat map holds every prompt at its local hour, and a closed session leaves the Live page after ten minutes</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_the_history_lists_sorts_and_opens_sessions</code>, <code>test_lessons_are_narrowed_by_their_state</code>, <code>test_the_heat_map_has_every_prompt_at_its_local_hour</code>, <code>test_a_closed_session_leaves_the_live_page_after_ten_minutes</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong id="TST-EC"><a id="tst-ec"></a><a class="id-ref" href="#TST-EC">TST-EC</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CI">PRD-CI</a></td>
+<td>What the status line hands over is kept without a word printed, whatever it is; the figures of the script come first; what is not given is no zero. A resumed session keeps the cost and lines of its earlier runs, and none is added twice. The row shows model, effort, context, cost, and lines, follows them without a reload, and fits its column; the history has the cost; a session without them shows none</td>
+<td><a href="../../../../../../../tests/python/test_status_line.py"><code>tests/python/test_status_line.py</code></a>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_row_shows_what_the_status_line_shows</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+<tr>
+<td><strong><a class="id-ref" href="live-sessions-test-plan-cards.html#TST-EE">TST-EE</a></strong></td>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CD">PRD-CD</a></td>
+<td>A session whose turn has ended while a program it started still runs is waiting or ready when its reply says so, else working, and the row names the program; a running turn, a file of another session, and a file that cannot be read change nothing</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_program_in_the_background_does_not_hide_that_the_session_waits</code>, <code>test_a_program_in_the_background_is_told_from_a_turn</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_session_that_asks_while_its_program_runs_stands_as_waiting</code></td>
+<td>pass 2026-12-14</td>
+</tr>
+</tbody></table></div>
+<p>Every function of the pages has a test (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CH">ARD-CH</a>).</p>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>Run <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> first, because the page shows what the hooks record. Then run <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a>, <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a>, and <a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>. Then run <code>tests/browser</code>, which needs Playwright and Chromium: <code>pip install -e &quot;.[test,browser-test]&quot;</code> and <code>playwright install chromium</code>. The cases done by hand come last, on a dashboard that runs the new code.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case must pass. <a class="id-ref" href="#TST-CE">TST-CE</a> and <a class="id-ref" href="#TST-CP">TST-CP</a> are done by hand: <a class="id-ref" href="#TST-CE">TST-CE</a> with real sessions, and <a class="id-ref" href="#TST-CP">TST-CP</a> because the suite runs no skill.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Test cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-H">PRD-H</a></td>
+<td><a class="id-ref" href="#TST-EC">TST-EC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CB">PRD-CB</a></td>
+<td><a class="id-ref" href="#TST-CB">TST-CB</a>, <a class="id-ref" href="#TST-CX">TST-CX</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DU">TST-DU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CC">PRD-CC</a></td>
+<td><a class="id-ref" href="#TST-CC">TST-CC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CD">PRD-CD</a></td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="live-sessions-test-plan-cards.html#TST-EE">TST-EE</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CE">PRD-CE</a></td>
+<td><a class="id-ref" href="#TST-CE">TST-CE</a>, <a class="id-ref" href="#TST-CY">TST-CY</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CF">PRD-CF</a></td>
+<td><a class="id-ref" href="#TST-CF">TST-CF</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DO">TST-DO</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CG">PRD-CG</a></td>
+<td><a class="id-ref" href="#TST-CG">TST-CG</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CH">PRD-CH</a></td>
+<td><a class="id-ref" href="#TST-CH">TST-CH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CI">PRD-CI</a></td>
+<td><a class="id-ref" href="#TST-CI">TST-CI</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CJ">PRD-CJ</a></td>
+<td><a class="id-ref" href="#TST-CJ">TST-CJ</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DW">TST-DW</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CK">PRD-CK</a></td>
+<td><a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CL">PRD-CL</a></td>
+<td><a class="id-ref" href="#TST-CL">TST-CL</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DA">TST-DA</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CM">PRD-CM</a></td>
+<td><a class="id-ref" href="#TST-CM">TST-CM</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a>, <a class="id-ref" href="#TST-DA">TST-DA</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CN">PRD-CN</a></td>
+<td><a class="id-ref" href="#TST-CN">TST-CN</a>, <a class="id-ref" href="#TST-CZ">TST-CZ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CO">PRD-CO</a></td>
+<td><a class="id-ref" href="#TST-CO">TST-CO</a>, <a class="id-ref" href="#TST-DB">TST-DB</a>, <a class="id-ref" href="#TST-DC">TST-DC</a>, <a class="id-ref" href="#TST-DL">TST-DL</a>, <a class="id-ref" href="#TST-DV">TST-DV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CP">PRD-CP</a></td>
+<td><a class="id-ref" href="#TST-CP">TST-CP</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CU">PRD-CU</a></td>
+<td><a class="id-ref" href="#TST-DM">TST-DM</a>, <a class="id-ref" href="#TST-DN">TST-DN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/live-sessions-prd.html#PRD-CV">PRD-CV</a></td>
+<td><a class="id-ref" href="#TST-DP">TST-DP</a>, <a class="id-ref" href="#TST-DQ">TST-DQ</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-13</td>
+<td>Created with <a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-CA">TST-CA</a> to TST-CS</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td><a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-CT">TST-CT</a> to <a class="id-ref" href="#TST-DL">TST-DL</a> added; cases that only read the source text say so (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CH">ARD-CH</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DM">TST-DM</a> to <a class="id-ref" href="#TST-DO">TST-DO</a> added; <a class="id-ref" href="#TST-DA">TST-DA</a> reworded (<a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CJ">ARD-CJ</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DP">TST-DP</a> and <a class="id-ref" href="#TST-DQ">TST-DQ</a> added (<a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CK">ARD-CK</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-DR">TST-DR</a> added (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CL">ARD-CL</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DV">TST-DV</a> added; <a class="id-ref" href="#TST-CI">TST-CI</a> follows <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CG">DSGN-CG</a></td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DS">TST-DS</a> added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DW">TST-DW</a> added</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DT">TST-DT</a> added</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DU">TST-DU</a> added</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-DU">TST-DU</a> covers the figures</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td>TST-DX added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td>TST-DF and <a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-DH">TST-DH</a> extended</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td>TST-DY added</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-14</td>
+<td>TST-DZ and <a class="id-ref" href="#TST-EA">TST-EA</a> added; no function is left without a test</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-14</td>
+<td>TST-DZ: the session of a point</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-14</td>
+<td>TST-DZ: the date of the code</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-14</td>
+<td>TST-EB added</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-14</td>
+<td>TST-EB: the tokens of a turn</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-14</td>
+<td>TST-EB: a project name without notes</td>
+</tr>
+<tr>
+<td>0.21</td>
+<td>2026-12-14</td>
+<td>TST-DX: which summaries are counted</td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-14</td>
+<td>TST-DX: one total of sessions</td>
+</tr>
+<tr>
+<td>0.23</td>
+<td>2026-12-14</td>
+<td>TST-DF: the median time</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-DI">TST-DI</a>: tokens by the model of each reply</td>
+</tr>
+<tr>
+<td>0.25</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EC">TST-EC</a> and TST-ED added; <a class="id-ref" href="#TST-CK">TST-CK</a>, <a class="id-ref" href="#TST-DM">TST-DM</a>, and <a class="id-ref" href="#TST-DP">TST-DP</a> follow <a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CQ">ARD-CQ</a></td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EC">TST-EC</a>: a resumed session</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="live-sessions-test-plan-cards.html#TST-EE">TST-EE</a> added</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard test plan (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); the cases of the site, of the summary and of the usage pages went to their own plans</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="live-sessions-test-plan-cards.html"><span class="label">Previous</span>Live Sessions — Test Plan: cards</a><a class="next" href="../decision-history/live-sessions-decision-history-02-cards.html"><span class="label">Next</span>Live Sessions — Decision History, part 02 (cards)</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

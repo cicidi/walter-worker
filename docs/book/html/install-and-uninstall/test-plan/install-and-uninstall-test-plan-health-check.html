@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Test Plan: the health check · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-health-check.html" aria-current="page">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>test-plan</span> / <span>Install and Uninstall — Test Plan: the health check</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Test Plan: the health check</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--test-plan-the-health-check">Install and Uninstall — Test Plan: the health check</h2>
+<p>This is a part of the <a href="install-and-uninstall-test-plan.html">test plan</a>. It tests the <a href="../prd/install-and-uninstall-prd-health-check.html">PRD part on the health check</a> and the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. Identifiers go on from the part <a href="install-and-uninstall-test-plan-settings.html">settings and switches</a>; the last one used was TST-AI.</p>
+<p>Three test files hold most automated cases: <a href="../../../../../tests/python/test_cli_check.py"><code>tests/python/test_cli_check.py</code></a> (called &quot;check&quot; below), <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a> (&quot;service&quot;) and <a href="../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a> (&quot;bats&quot;). A pass on 2026-12-25 means that the named tests, or the steps by hand, passed that day on Linux at <code>07fe388</code>. The runs by hand used a temporary home folder.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Given</th>
+<th>Expect</th>
+<th>How it runs</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a></td>
+<td>one failing check; then nothing to check</td>
+<td><code>FAILED</code> and the check&#x27;s name are printed, the result holds only the checks that ran, the exit status is 1; then it is 0</td>
+<td>check: <code>test_check_writes_the_result_and_exits_1_on_a_failure</code>, <code>test_check_exits_0_when_nothing_applies_or_all_pass</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
+<td>no service file; a port in an override file; a dashboard that answers 401; one that does not answer; the service files of <code>coworker service install</code></td>
+<td>skipped; that port is asked; up; down; port 8099 is found on Linux and macOS</td>
+<td>check: <code>test_dashboard_is_skipped_without_a_unit</code>, <code>test_dashboard_port_comes_from_the_drop_in</code>, <code>test_dashboard_that_asks_for_a_password_is_up</code>, <code>test_dashboard_that_does_not_answer_is_down</code>; service: <code>test_check_reads_the_port_of_the_new_services</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a></td>
+<td>every listed file exists; one is gone; an installed machine lists none; a machine that never installed; the plugin&#x27;s hooks, then with one script gone</td>
+<td>pass; fail; fail; skipped; pass, then fail with the script&#x27;s name</td>
+<td>check: <code>test_hooks_pass_when_every_listed_file_exists</code>, <code>test_hooks_fail_when_a_listed_file_is_gone</code>, <code>test_hooks_fail_when_an_installed_machine_lists_none</code>, <code>test_hooks_are_skipped_on_a_machine_that_never_installed</code>; <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a> <code>test_check_finds_the_plugin_hooks</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a></td>
+<td>no transcripts; a week without a session; a session only opened, a reply still running, a script&#x27;s session, a reply that ended a minute ago; a finished reply missing for five hours; no database</td>
+<td>skipped; pass; pass for all four; fail; fail</td>
+<td>check: <code>test_session_data_is_skipped_without_transcripts</code>, <code>test_session_data_passes_after_days_without_a_session</code>, <code>test_session_data_passes_when_nothing_was_finished_since</code>, <code>test_session_data_fails_when_a_finished_reply_is_not_stored</code>, <code>test_session_data_fails_without_a_database</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AF">PRD-AF</a></td>
+<td>only MCP servers left; a file that does not parse; Claude Code&#x27;s own keys; no file</td>
+<td>fail; fail; pass; skipped</td>
+<td>check: <code>test_claude_state_fails_when_only_mcp_servers_are_left</code>, <code>test_claude_state_fails_on_a_file_that_does_not_parse</code>, <code>test_claude_state_passes_with_claude_codes_own_keys</code>, <code>test_claude_state_is_skipped_without_the_file</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
+<td>a test run whose output holds a secret; output of <code>uv</code> after the summary; a run that takes too long; an installed package with and without a named checkout; a Python without the test tools, with and without <code>uv</code></td>
+<td>the result has the counts and no secret; the counts are found; failure; the named checkout is tested, or the message says how to name one; <code>uv</code> starts the tools with ruff as the CI pins it, or the failure says that <code>uv</code> is missing</td>
+<td>check: <code>test_test_run_records_counts_and_never_the_output</code>, <code>test_test_run_finds_the_summary_before_what_uv_prints_after_it</code>, <code>test_test_run_that_times_out_is_a_failure</code>, <code>test_an_installed_package_tests_the_checkout_the_setting_names</code>, <code>test_an_installed_package_without_the_setting_says_how_to_name_a_checkout</code>, <code>test_a_named_folder_without_tests_is_no_checkout</code>, <code>test_without_pytest_uv_starts_the_tools_with_ruff_as_ci_pins_it</code>, <code>test_without_pytest_and_without_uv_the_test_run_is_a_failure_that_says_why</code></td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
+<td><code>coworker check --tests</code> with the real tools on a clean checkout</td>
+<td><code>git status --short</code> there is still empty</td>
+<td>by hand</td>
+<td>not run</td>
+</tr>
+<tr>
+<td id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AL">PRD-AL</a></td>
+<td>only <code>HOME</code> and <code>PATH=/usr/bin:/bin</code> set, besides what starts the Python of the test; a <code>harness-tests.json</code> already there</td>
+<td><code>coworker check</code> works, writes its own file and leaves the other as it was</td>
+<td>by hand; only the Claude state check applied in that home folder</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AI">PRD-AI</a></td>
+<td>no result; two recent passes</td>
+<td>nothing; one line for the user, no words for the model</td>
+<td>bats: &quot;says nothing about the harness check when it never ran&quot;, &quot;a passing harness check is one line for the user and no words for the model&quot;</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
+<td>a failed quick check and a failed test run; a failure in a session that also gets notes</td>
+<td>both are named, a passed check is not, and the reminder is there; the notes come last</td>
+<td>bats: &quot;a failing harness check names the checks and says it is not about this project&quot;, &quot;the picked notes come last, so a failing harness check is not glued onto a note&quot;</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
+<td>an old quick result, on a machine that was awake, off or asleep, on Linux and with a Mac&#x27;s boot time; a file that does not parse</td>
+<td>&quot;has not run since&quot; only when the machine was awake for longer than the limit; the unreadable file is reported and the rest of the message stays</td>
+<td>bats: &quot;a harness check that stopped running is reported as stopped, not as passed&quot;, &quot;a machine that was off is no harness check that stopped, and an old result is not news&quot;, &quot;a machine that slept is no harness check that stopped&quot;, &quot;a harness check that stopped is reported on a machine that slept too&quot;, &quot;a result from before the last start counts the time awake since that start&quot;, &quot;a result without the awake clock counts the time awake since the start&quot;, &quot;without /proc/uptime a Mac that was off is no harness check that stopped&quot;, &quot;without /proc/uptime a harness check that stopped is still reported&quot;, &quot;an unreadable harness result does not lose the rest of the message&quot;</td>
+<td>pass 2026-12-25</td>
+</tr>
+<tr>
+<td id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
+<td>only the test run failed, and both results are recent</td>
+<td>the sentence has the test run&#x27;s time</td>
+<td>by hand</td>
+<td>fail 2026-12-25: it has the time of the quick checks (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-I">QUES-I</a>)</td>
+</tr>
+<tr>
+<td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
+<td>the quick result cannot be read, and the test run failed</td>
+<td>both are told</td>
+<td>by hand</td>
+<td>fail 2026-12-25: only the unreadable result is told (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-J">QUES-J</a>)</td>
+</tr>
+<tr>
+<td id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
+<td>a stopped check, then an unreadable result, in a folder outside the catalog</td>
+<td>the user is told</td>
+<td>by hand</td>
+<td>fail 2026-12-25: nobody is told (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-M">QUES-M</a>)</td>
+</tr>
+<tr>
+<td id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a></td>
+<td>a named checkout; the setting cleared; a named folder without tests; <code>coworker service remove</code></td>
+<td>the test run is scheduled at 06:15 and 18:15; it and its last result are removed; the install fails and writes nothing; every service is removed</td>
+<td>service: <code>test_the_test_run_units_start_check_tests_twice_a_day</code>, <code>test_linux_install_schedules_the_test_run_when_a_checkout_is_named</code>, <code>test_linux_remove_takes_the_test_run_too</code>, <code>test_macos_install_schedules_and_removes_the_test_run</code>, <code>test_a_named_checkout_without_tests_fails_install_and_writes_nothing</code>. The half-hourly schedule is <code>test_systemd_units_run_the_absolute_coworker</code> and <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-U">TST-U</a></td>
+<td>pass 2026-12-25</td>
+</tr>
+</tbody></table></div>
+<p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), a test result older than 36 hours, a skipped check shown as passed (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a>), <code>git</code> or ruff failing (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-K">QUES-K</a>), an error that a check does not expect (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-L">QUES-L</a>), another configuration folder (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p>Any order. The test files share no state.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every automated case must pass on Linux, and also in the macOS jobs of the CI. <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a> and <a class="id-ref" href="#TST-AW">TST-AW</a> fail today and wait for the owner&#x27;s answer to their questions.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AB">PRD-AB</a></td>
+<td><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AC">PRD-AC</a></td>
+<td><a class="id-ref" href="#TST-AK">TST-AK</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AD">PRD-AD</a></td>
+<td><a class="id-ref" href="#TST-AL">TST-AL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AE">PRD-AE</a></td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AF">PRD-AF</a></td>
+<td><a class="id-ref" href="#TST-AN">TST-AN</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AG">PRD-AG</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a></td>
+<td><a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AI">PRD-AI</a></td>
+<td><a class="id-ref" href="#TST-AR">TST-AR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AU">TST-AU</a>, <a class="id-ref" href="#TST-AV">TST-AV</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AW">TST-AW</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AL">PRD-AL</a></td>
+<td><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a></td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-U">TST-U</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>First version: <a class="id-ref" href="#TST-AJ">TST-AJ</a> to <a class="id-ref" href="#TST-AX">TST-AX</a>, from the draft in walter-worker PR #141, run again at <code>07fe388</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-test-plan.html"><span class="label">Previous</span>Install and Uninstall — Test Plan</a><a class="next" href="install-and-uninstall-test-plan-settings.html"><span class="label">Next</span>Install and Uninstall — Test Plan: settings and switches</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

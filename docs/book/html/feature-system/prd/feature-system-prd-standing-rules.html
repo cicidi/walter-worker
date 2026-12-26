@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — PRD: the standing rules · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-prd-standing-rules.html" aria-current="page">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>prd</span> / <span>Feature System — PRD: the standing rules</span></nav>
+    <article class="doc" data-doc="feature-system/prd/feature-system-prd-standing-rules">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — PRD: the standing rules</h1>
+        <p class="source">Canonical: docs/features/feature-system/prd/feature-system-prd-standing-rules.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--prd-the-standing-rules">Feature System — PRD: the standing rules</h2>
+<p>This is a part of the <a href="feature-system-prd.html">feature system PRD</a>. The behavior is in the <a href="../design/feature-system-design-standing-rules.html">design part</a>. Identifiers go on from the entry file, which ends at <a class="id-ref" href="feature-system-prd.html#PRD-T">PRD-T</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>A standing rule is one sentence the user wants every AI coding session to follow, such as &quot;Stage files by explicit path.&quot; The user keeps these sentences in one file, <code>~/.coworker/rules.yaml</code>, and switches each one on or off. Activating a feature writes the rules that are on into the folder&#x27;s <code>CLAUDE.local.md</code>, next to the feature&#x27;s block. A switch changed on the dashboard&#x27;s Rules page is written at once into every folder that already takes the rules.</p>
+<p>Four other things are called rules and are not meant here: the skill-order file of <a class="id-ref" href="feature-system-prd.html#PRD-T">PRD-T</a>, which says which skills must run before another; the wrong-history rules of the <a href="../../memory-platform/prd/memory-platform-prd.html">memory platform</a>; the critical-rules block that <code>coworker init</code> writes (<a href="../../core-cli/prd/core-cli-prd.html">core CLI</a>); and the validation rules of the <a href="../../autoworker/prd/autoworker-prd.html">review loop</a>.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>A short list the user controls</td>
+<td>Every standing rule a session is given comes from the user&#x27;s rules file and is switched on there</td>
+</tr>
+<tr>
+<td>A switch needs no new activation</td>
+<td>When a switch request returns, every folder that takes the rules holds the new block</td>
+</tr>
+<tr>
+<td>Nothing of the user&#x27;s is lost</td>
+<td>No write removes text the user wrote, in the rules file or in a <code>CLAUDE.local.md</code>. Not met today (design <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As a developer whose stored lessons no session reads, I want a short list of rules I picked by hand, so that every session starts with them.</li>
+<li>As a developer trying out a rule, I want to switch it off and on without editing files in each project.</li>
+<li>As a developer with several git worktrees of one project, I want a switch to reach all of them, so that no folder keeps an old set of rules.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-U"><a id="prd-u"></a><a class="id-ref" href="#PRD-U">PRD-U</a></strong></td>
+<td>The rules are kept in one file that the user owns and can edit by hand. A rule has an id and a text, and may have a category, an on-off flag that is off unless set, a note on why it exists, and the date it was added. A missing file means there are no rules.</td>
+</tr>
+<tr>
+<td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
+<td>Starting or activating a feature in a folder writes the rules that are switched on, in the order of the file, into that folder&#x27;s <code>CLAUDE.local.md</code> as one block between two markers, and says how many it wrote.</td>
+</tr>
+<tr>
+<td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
+<td>Activating again leaves exactly one rules block. When no rule is switched on, the block is removed and nothing is said about rules.</td>
+</tr>
+<tr>
+<td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
+<td>The dashboard shows every rule with its text, category, note, id and date, how many are switched on, and where the rules file is.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Y"><a id="prd-y"></a><a class="id-ref" href="#PRD-Y">PRD-Y</a></strong></td>
+<td>A switch on the dashboard sets one rule&#x27;s flag in the rules file. A switch for an unknown rule is refused as not found, and a request that another website could have sent is refused. In both cases the file is unchanged.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
+<td>A switch is written at once into every folder that takes the rules: the checkout of each project in the project catalog and each of its git worktrees, where <code>CLAUDE.local.md</code> has an active feature or a rules block. Any other folder is left alone. The reply names the files that changed.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
+<td>A write changes only the flag in the rules file and the rules block in a <code>CLAUDE.local.md</code>. Other text in either file survives, and an overwritten file can be recovered, as the <a href="../../walter-worker/prd/walter-worker-prd.html">parent PRD</a> asks of every command.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
+<td>The automated tests never read the developer&#x27;s own rules file and never write into the developer&#x27;s real project folders.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Adding, rewording or deleting a rule through a command or the dashboard: the user edits the file (design <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>).</li>
+<li>Different rules for different projects.</li>
+<li>Checking whether a session obeyed a rule.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<p>The dashboard for the Rules page, and <code>git</code> for listing a project&#x27;s worktrees. Otherwise as in the <a href="feature-system-prd.html#resources-needed">entry file</a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Written from the code at <code>07fe388</code>, starting from the draft in walter-worker PR #141</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-prd.html"><span class="label">Previous</span>Feature System — PRD</a><a class="next" href="../decision-history/feature-system-decision-history.html"><span class="label">Next</span>Feature System — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

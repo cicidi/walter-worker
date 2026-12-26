@@ -9,7 +9,7 @@ import pytest
 
 from coworker.dashboard.app import app
 
-DESIGN = Path(__file__).resolve().parents[2] / "docs/features/walter-worker/features/analytics-dashboard/design"
+SPEC = Path(__file__).resolve().parents[2] / "docs/features/analytics-dashboard"
 PLANNED: set[str] = set()  # endpoints the design describes and the code does not have yet
 
 
@@ -18,9 +18,9 @@ def plain(path: str) -> str:
 
 
 def test_the_design_and_the_code_name_the_same_endpoints():
-    if not DESIGN.is_dir():
+    if not SPEC.is_dir():
         pytest.skip("the specs are not in this checkout")
-    text = "".join(p.read_text(encoding="utf-8") for p in sorted(DESIGN.glob("*.md")))
+    text = "".join(p.read_text(encoding="utf-8") for p in sorted(SPEC.glob("**/design/*.md")))
     named = {plain(p) for p in re.findall(r"`(?:GET |POST )?(/api/[^`\s]*[^`\s/])`", text)}
     there = {plain(r.path) for r in app.routes if r.path.startswith("/api/")}
     assert sorted(there - named) == [], "in the code, not in the design"
