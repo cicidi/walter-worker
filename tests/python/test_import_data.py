@@ -180,6 +180,30 @@ def test_import_session_basic(import_db, tmp_path):
     assert stats["duration_min"] == 30
 
 
+def test_the_calls_of_hook_records_are_stored_in_utc(import_db, tmp_path):
+    """The hooks write local time with an offset; times are compared as text, so every table holds UTC."""
+    from coworker.analytics.import_data import import_session
+
+    d = tmp_path / "sess-utc"
+    d.mkdir()
+    (d / "session.yaml").write_text('session_id: "sess-utc"\ncwd: /tmp/proj\ncreated: "2026-12-01T09:00:00-0800"\n')
+    _make_jsonl(d / "tools.jsonl", [
+        {"call_id": "c1", "tool": "Read", "phase": "before", "seq": 1, "args": {"file_path": "/tmp/a.py"},
+         "ts": "2026-12-01T09:00:01-0800"},
+        {"call_id": "c2", "tool": "Skill", "phase": "before", "seq": 2, "args": {"skill": "one"},
+         "ts": "2026-12-01T09:00:02-0800"},
+        {"call_id": "c3", "tool": "Bash", "phase": "after", "seq": 3, "ts": "no time"},
+    ])
+
+    import_session(d, import_db)
+
+    calls = dict(import_db.execute("SELECT call_id, ts FROM tool_calls").fetchall())
+    assert calls == {"c1": "2026-12-01T17:00:01.000Z", "c2": "2026-12-01T17:00:02.000Z", "c3": "no time"}
+    assert import_db.execute("SELECT ts FROM file_ops").fetchone()[0] == "2026-12-01T17:00:01.000Z"
+    skill = import_db.execute("SELECT first_invoked, last_invoked FROM skills").fetchone()
+    assert tuple(skill) == ("2026-12-01T17:00:00.000Z",) * 2
+
+
 def test_import_session_no_yaml(import_db, tmp_path):
     """Session without session.yaml — uses directory name as session_id."""
     from coworker.analytics.import_data import import_session
@@ -1010,6 +1034,7 @@ def test_import_session_message_without_all_fields(import_db, tmp_path):
 def test_import_session_pre_and_post_merge(import_db, tmp_path):
     """Pre-phase tool call provides args, post-phase provides result/duration."""
     from coworker.analytics.import_data import import_session
+    from coworker.analytics.normalize import utc_iso
 
     d = tmp_path / "sess-merged"
     d.mkdir()
@@ -1046,7 +1071,7 @@ def test_import_session_pre_and_post_merge(import_db, tmp_path):
     assert tc["duration_ms"] == 5000
     assert tc["seq_before"] == 1
     assert tc["seq_after"] == 2
-    assert tc["ts"] == "2025-01-01T10:00:01"  # pre-phase ts
+    assert tc["ts"] == utc_iso("2025-01-01T10:00:01")  # pre-phase ts
 
     args = json.loads(tc["args"])
     assert args["command"] == "pytest"

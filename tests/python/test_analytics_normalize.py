@@ -152,3 +152,31 @@ def test_repair_renames_slug_projects_in_file_ops(monkeypatch, tmp_path):
     c = sqlite3.connect(db)
     assert c.execute("SELECT project FROM sessions").fetchall() == [("repo",)]
     assert c.execute("SELECT DISTINCT project FROM file_ops").fetchall() == [("repo",)]
+
+
+def test_repair_moves_local_hook_times_to_utc(monkeypatch, tmp_path):
+    """The offset the hooks wrote says exactly which rows are local, so nothing is guessed."""
+    from coworker.analytics import auto_import, repair as rep
+    from coworker.analytics.db import init_db
+
+    db = tmp_path / "analytics.db"
+    conn = init_db(db)
+    conn.executescript("""
+      INSERT INTO sessions (id, ide, cwd, created_at) VALUES ('s1', 'claude-code', '/tmp', '2026-07-01T17:00:00.000Z');
+      INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES
+        ('s1', 'c1', 'Skill', '{"skill":"one"}', '2026-07-01T10:00:01-0700'),
+        ('s1', 'c2', 'Bash', '{}', '2026-07-01T17:00:02.000Z');
+      INSERT INTO file_ops (session_id, call_id, op, path, seq, ts) VALUES ('s1', 'c1', 'read', '/a.py', 1, '2026-07-01T10:00:01-0700');
+    """)
+    conn.commit()
+    conn.close()
+    for name in ("OPCODE_DB", "CLAUDE_PROJECTS", "SESSIONS"):
+        monkeypatch.setattr(auto_import, name, tmp_path / "none")
+
+    rep.repair(db, verbose=False)
+
+    c = sqlite3.connect(db)
+    assert dict(c.execute("SELECT call_id, ts FROM tool_calls")) == {
+        "c1": "2026-07-01T17:00:01.000Z", "c2": "2026-07-01T17:00:02.000Z"}
+    assert c.execute("SELECT ts FROM file_ops").fetchall() == [("2026-07-01T17:00:01.000Z",)]
+    assert c.execute("SELECT first_invoked FROM skills").fetchall() == [("2026-07-01T17:00:01.000Z",)]
