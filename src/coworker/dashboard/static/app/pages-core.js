@@ -974,13 +974,59 @@ export async function livePage() {
   return root;
 }
 
+// The search bar of the Session history. The words stand in the page's address, so a reload and a filter keep them.
+function searchBar(q, scripts) {
+  const kept = scripts ? { scripts: "show" } : {};
+  const input = h("input", { type: "search", name: "q", value: q, "aria-label": "Search the sessions",
+    placeholder: "Words said in a session; put a phrase in \"quotes\"" });
+  const go = (words) => { location.hash = href("sessions", { ...kept, q: words.trim() }).slice(1); };
+  return h("form", { class: "filters inline session-search", role: "search", onsubmit: (e) => { e.preventDefault(); go(input.value); } },
+    h("label", { class: "filter grow" }, h("span", null, "Search what was said"), input),
+    h("button", { type: "submit", class: "copy" }, "Search"),
+    q ? h("button", { type: "button", class: "clear", onclick: () => go("") }, "Clear search") : null);
+}
+
+// The sessions found, in the owner's order of columns (DSGN-DX). A session without a summary is described by what was found in it.
+async function searchPage(q, scripts) {
+  const head = (lead) => [pageHead("Session history", lead), searchBar(q, scripts)];
+  let d;
+  try { d = await api("v2/sessions/search", { q, scripted: String(scripts) }, { filtered: true }); }
+  catch (e) { return h("div", { class: "history-page" }, head(null), empty("The search did not work.", e.message)); }
+  const words = d.terms.map((t) => `“${t}”`).join(" and "), n = d.rows.length;
+  const root = h("div", { class: "history-page" },
+    head(!n ? `No recorded message holds ${words}.` : n < d.most ? `${fmt.n(n)} ${n === 1 ? "session holds" : "sessions hold"} ${words} in one message, the newest first.`
+      : `The ${fmt.n(n)} newest sessions that hold ${words} in one message. Add a word to find fewer.`),
+    scripts ? null : note("Sessions run by a script or in a temporary folder are not searched. ", link("Search them too", href("sessions", { q, scripts: "show" }))),
+    table({
+      resize: "search", emptyText: "Nothing was found. All words must stand in one message, and the filters above apply.",
+      cols: [
+        { key: "matched_at", label: "Time", title: "When the newest message that holds the words was written", render: (r) => fmt.second(r.matched_at), width: "10.5rem" },
+        { key: "name", label: "Name", render: (r) => r.name && h("span", { class: "session-name" }, r.name) },
+        { key: "outcome", label: "Description", sort: (r) => r.outcome || r.snippet, render: (r) => [
+          r.outcome ? h("div", { class: "clip" }, r.outcome) : null,
+          h("div", { class: "found", title: `${fmt.n(r.matches)} messages found` }, r.snippet)] },
+        { key: "first_prompt", label: "First prompt", render: (r) => h("span", { class: "clip" }, r.first_prompt) },
+        { key: "cwd", label: "Directory", render: (r) => h("code", { class: "found-in" }, r.cwd) },
+        { key: "resume", label: "Copy", sort: (r) => r.resume?.command, render: (r) => [
+          liveSlot("state", r.id), // a session that runs now is not to be resumed a second time: its button is hidden
+          r.resume?.command ? copyButton("Copy resume", r.resume.command)
+            : r.resume && h("span", { class: "note", title: r.resume.reason }, "cannot be resumed")] },
+      ],
+      rows: d.rows, expand: sessionDetail,
+    }));
+  await watchLive(root);
+  return root;
+}
+
 export async function sessionsPage(extra) {
+  if ((extra.q || "").trim()) return searchPage(extra.q.trim(), extra.scripts === "show");
   const sort = extra.sort || "recent";
   const scripts = extra.scripts === "show"; // a script's sessions are left out unless asked for
   const data = await api("v2/sessions", { limit: 10000, sort, scripted: String(scripts) }, { filtered: true });
   const to = (key, on) => href("sessions", { sort: key, ...(on ? { scripts: "show" } : {}) });
   const root = h("div", { class: "history-page" },
     pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
+    searchBar("", scripts),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
       h("a", { href: to(key, scripts), "aria-pressed": String(sort === key), role: "button" }, label))),
     data.by_script ? note(`${fmt.n(data.by_script)} run by a script or in a temporary folder${scripts ? "" : " are not listed"}. `,

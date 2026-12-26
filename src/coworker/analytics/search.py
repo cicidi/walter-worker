@@ -45,6 +45,14 @@ def one_line(text: str | None) -> str:
     return _UNSAFE.sub(" ", text or "")
 
 
+def terms_of(text: str) -> list[str]:
+    """The terms of a query typed in one line: a phrase in double quotes is one term, as in the shell (DSGN-DY).
+
+    A quote without its partner is searched as the character it is.
+    """
+    return [t for phrase, word in re.findall(r'"([^"]+)"|(\S+)', text) if (t := phrase or word).strip()]
+
+
 def _since_utc(day: date) -> str:
     """The first moment of `day` in this machine's local time, written as the database writes UTC times."""
     start = datetime(day.year, day.month, day.day).astimezone(timezone.utc)
@@ -78,13 +86,16 @@ def snippet(text: str, terms: list[str], size: int = SNIPPET) -> str:
 
 
 def search(terms: list[str], project: str | None = None, since: date | None = None,
-           limit: int = 10, db_path: str | Path | None = None) -> list[dict]:
+           limit: int = 10, db_path: str | Path | None = None,
+           within: tuple[str, list] | None = None) -> list[dict]:
     """The sessions that have a message holding every term, newest find first (DSGN-DP).
 
     Each session has id, ide, project, feature, name, cwd, created_at, the
     number of its messages found (`matches`), the time of the newest of them
     (`matched_at`) and a piece of its text (`snippet`). Secrets are replaced in
-    the name and in the piece of text (DSGN-DO). Raises NoDatabase when
+    the name and in the piece of text (DSGN-DO). `within` is a condition over
+    `sessions s` with its values, by which a page's filters narrow the search;
+    its SQL is the program's own. Raises NoDatabase when
     the database file is not there, and sqlite3.Error when it cannot be read.
     """
     terms = [_fold(t) for t in terms if t.strip()]
@@ -101,6 +112,9 @@ def search(terms: list[str], project: str | None = None, since: date | None = No
     of_project, project_value = ("", [])
     if project is not None:
         of_project, project_value = " AND s.project = ?", [project]
+    if within is not None:
+        of_project += f" AND ({within[0]})"
+        project_value = [*project_value, *within[1]]
     conn = sqlite3.connect(f"{path.resolve().as_uri()}?mode=ro", uri=True, timeout=WAIT_SECONDS)
     conn.row_factory = sqlite3.Row
     try:
