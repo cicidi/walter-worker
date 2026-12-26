@@ -89,6 +89,11 @@ def test_a_suggested_prompt_is_not_typed_text(pane):
     assert lead.tell(SID, TEXT) == "" and len(pane.sent) == 2
 
 
+def test_a_teammates_prompt_has_its_name_in_the_line_above(pane):
+    pane.screens = [one.replace("─" * 310, "─" * 300 + " @impl-k ─", 1) for one in pane.screens]
+    assert "@impl-k" in pane.screens[0] and lead.tell(SID, TEXT) == "" and len(pane.sent) == 2
+
+
 @pytest.mark.parametrize(("shown", "size", "why"), [
     (screen("choice1"), "310 50 0", "shows a question"),
     (screen("choice2c"), "310 50 0", "shows a question"),

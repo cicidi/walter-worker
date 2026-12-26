@@ -25,6 +25,7 @@ import time
 
 TEXT_LIMIT = 2000  # characters of free text
 RULE = re.compile(r"^\s*─{8,}\s*$")  # the line above a dialog and around the prompt
+TOP = re.compile(r"^\s*─{8,}(?: \S.* ─+)?\s*$")  # the line above the prompt: a teammate's or a named session's has its name in it
 BOX = re.compile(r"^\s*╌{8,}\s*$")  # the lines around a permission prompt's command
 # A row that can pass for a border: nothing but line signs, after a bar, a line number or a - or +; or a run of 8 in it.
 LINES = "[─━┄┅┈┉╌╍═╴╶╸╺╼╾—―⎯]"
@@ -205,26 +206,33 @@ def for_another_machine(ask: dict) -> dict:
     return {**ask, "answers": answers, "command": None, "mark": None}
 
 
+def prompt_box(lines: list[str]) -> tuple[int, int] | None:
+    """The lines above and below the prompt line in the plain lines of a screen. None when it shows no prompt."""
+    low = next((i for i in range(len(lines) - 1, -1, -1) if RULE.match(lines[i])), 0)
+    top = next((i for i in range(low - 1, -1, -1) if TOP.match(lines[i])), None)
+    return None if top is None else (top, low)
+
+
 def prompt_is_empty(screen: str) -> bool:
     """Whether a screen ends with the session's prompt line, and nothing is typed in it.
 
     Claude Code may show a suggested prompt there, drawn dim; it is not typed text.
     """
     lines = [line for line in plain(DIM.sub("", screen)).splitlines() if line.strip()]
-    rules = [i for i, line in enumerate(lines) if RULE.match(line)]
-    if len(rules) < 2:
+    box = prompt_box(lines)
+    if not box:
         return False
-    inside = lines[rules[-2] + 1:rules[-1]]
+    inside = lines[box[0] + 1:box[1]]
     return len(inside) == 1 and inside[0].strip() == "❯"
 
 
 def suggestion(screen: str) -> str | None:
     """The prompt Claude Code suggests at an empty prompt line, drawn dim; → takes it in the terminal (DSGN-DK)."""
     lines = [line for line in screen.splitlines() if plain(line).strip()]
-    rules = [i for i, line in enumerate(lines) if RULE.match(plain(line))]
-    if len(rules) < 2 or rules[-1] - rules[-2] != 2:
+    box = prompt_box([plain(line) for line in lines])
+    if not box or box[1] - box[0] != 2:
         return None
-    line = lines[rules[-2] + 1]
+    line = lines[box[0] + 1]
     dim = DIM.search(line)
     if not dim or plain(line[:dim.start()]).strip() != "❯":
         return None

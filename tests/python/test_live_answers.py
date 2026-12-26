@@ -209,6 +209,18 @@ def test_a_screen_with_no_dialog_to_answer_gives_none():
     assert not answers.prompt_is_empty("\n".join(lines[:at] + ["\x1b[39m❯\xa0abc"] + lines[at + 1:]))
 
 
+@pytest.mark.parametrize("label", ["@impl-r", "walter-worker-swarm-lead", "Photo fix"])
+def test_the_prompt_of_a_teammate_or_a_named_session_has_a_name_in_its_upper_line(label):
+    """Seen on Claude Code 2.1.349 on 2026-12-26: `──── @impl-r ─`, as wide as the pane."""
+    head, foot = "● Done.\n\n" + "─" * (117 - len(label)) + f" {label} ─", "─" * 120 + "\n  ⏵⏵ auto mode on\n"
+    assert answers.prompt_is_empty(f"\x1b[38;5;5m{head}\x1b[39m\n❯\xa0\n{foot}")
+    assert not answers.prompt_is_empty(f"{head}\n❯\xa0half typed\n{foot}")
+    assert not answers.prompt_is_empty(f"{head}\n❯\xa0\n  second row\n{foot}")
+    assert answers.suggestion(f"{head}\n❯\xa0\x1b[2mrun the tests\x1b[0m\n{foot}") == "run the tests"
+    # As the border of a permission prompt such a line is not certain, and the prompt stays flagged.
+    assert answers.read_dialog(screen("perm_lines").replace("─" * 120, head.split("\n")[-1]), 120, 40)["flag"]
+
+
 # ---- TST-EZ: answers in the words of a reply ---------------------------------------------------
 
 

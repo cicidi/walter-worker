@@ -10,6 +10,10 @@ against Claude Code's own list of running sessions (`claude agents --json`).
 A session the list no longer holds is closed, and the list's state replaces
 the one the events led to.
 
+The list leaves out the teammates of an agent team that run in panes of their
+own. They are found by their command line, which names the member and its team,
+and by the transcript that was begun under these names since (`_teammates`).
+
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
 that put a choice before the user, and both give the question. A session whose
@@ -24,10 +28,12 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
@@ -52,6 +58,10 @@ WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
 OPEN = ("working", "waiting", "idle")  # the states a hook records
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
+MEMBER = re.compile(r"\S*claude\S* --agent-id ([^\s@]+)@(\S+)(?: |$)")  # how Claude Code starts a teammate in a pane
+HEAD_LINES = 200  # of a transcript, read from its start to find the team it was begun in
+
+_begun: dict[str, tuple | None] = {}  # session → its team, its name there and when it began; None for one in no team
 _sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
 checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
@@ -137,6 +147,72 @@ def _only_a_program_runs(entry: dict) -> bool:
     return isinstance(own, dict) and own.get("status") == "shell" and own.get("sessionId") == entry["sessionId"]
 
 
+def _member(sid: str) -> tuple[str, str, float] | None:
+    """The team a session was begun in, its name there and when, from its transcript. None when it names none."""
+    if sid in _begun:
+        return _begun[sid]
+    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    if not path:
+        return None
+    count = 0
+    try:
+        with path.open(encoding="utf-8", errors="replace") as file:
+            for count, line in zip(range(1, HEAD_LINES + 1), file):
+                if '"teamName"' not in line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                    at = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+                    _begun[sid] = (entry["teamName"], entry["agentName"], at)
+                    return _begun[sid]
+                except (ValueError, LookupError, TypeError, AttributeError):
+                    continue  # half written, or the words stand in somebody's text
+    except OSError:
+        return None
+    if count == HEAD_LINES:  # else it may still come
+        _begun[sid] = None
+    return None
+
+
+def _elapsed(text: str) -> int | None:
+    """Seconds in what ps gives as the time since a process started: [[days-]hours:]minutes:seconds."""
+    match = re.fullmatch(r"(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)", text)
+    if not match:
+        return None
+    days, hours, minutes, seconds = (int(part or 0) for part in match.groups())
+    return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
+
+
+def _teammates(processes: list[list[str]], known: dict[str, dict]) -> dict[str, dict]:
+    """The teammates that run in processes of their own, by session. Claude Code's list leaves them out.
+
+    The command line has the member and its team, but not its session: that is the one begun under
+    these names since the process started. Two processes under one name cannot be told apart, and
+    neither is taken.
+    """
+    found = [(match.groups(), int(row[0]), time.time() - since) for row in processes if len(row) == 4
+             and (match := MEMBER.match(row[3])) and (since := _elapsed(row[2])) is not None]
+    names = Counter(member for member, _, _ in found)
+    found = [one for one in found if names[one[0]] == 1]
+    if not found:
+        return {}  # the usual case: no transcript is read
+    oldest, begun = min(started for _, _, started in found) - NEW_S, {}
+    try:
+        for path in live_dir().iterdir():
+            if not path.name.startswith(".") and path.name not in known and path.stat().st_mtime >= oldest \
+                    and (member := _member(path.name)):
+                begun[path.name] = member
+    except OSError:
+        pass  # a record was replaced while it was looked at: the next reading has it
+    mates = {}
+    for (name, team), pid, started in found:
+        own = [(at, sid) for sid, (in_team, called, at) in begun.items()
+               if (called, in_team) == (name, team) and at >= started - NEW_S]
+        if own:  # several: it was cleared, and the last one is what runs
+            mates[max(own)[1]] = {"sessionId": max(own)[1], "pid": pid, "name": name, "startedAt": started * 1000}
+    return mates
+
+
 def _ask_claude() -> dict[str, dict] | None:
     """The sessions whose process is alive, by id, each with its tmux pane. None when Claude Code cannot be asked."""
     command = _claude()
@@ -153,10 +229,12 @@ def _ask_claude() -> dict[str, dict] | None:
              if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
     for entry in alive.values():
         entry["background"] = entry.get("status") == "busy" and _only_a_program_runs(entry)
+    processes = [line.split(None, 3) for line in _run("ps", "-ww", "-eo", "pid=,ppid=,etime=,args=").splitlines()]
+    processes = [p for p in processes if len(p) > 1 and p[0].isdigit() and p[1].isdigit()]
+    alive.update(_teammates(processes, alive))
     panes = _panes() if alive else {}
     if panes:
-        pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
-        parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
+        parents = {int(p[0]): int(p[1]) for p in processes}
         for entry in alive.values():
             entry["tmux"], entry["pane"] = _place(entry["pid"], panes, parents)
     return alive
@@ -483,6 +561,8 @@ def live_sessions(now: float | None = None) -> dict:
         background = bool(entry.get("background"))
         if entry:
             says = "idle" if background else STATUS.get(entry.get("status"), state)
+            if says == "ended" and now - last > NEW_S:
+                says = "unknown"  # it runs, and its record was closed while it was not seen
             if says != state:
                 state, since = says, last or None
         elif state not in OPEN or now - last <= NEW_S:

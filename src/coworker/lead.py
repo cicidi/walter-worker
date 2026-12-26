@@ -369,8 +369,8 @@ def _typed(screen: str) -> str | None:
     from .dashboard import answers
 
     lines = answers.plain(answers.DIM.sub("", screen)).split("\n")
-    rules = [i for i, line in enumerate(lines) if answers.RULE.match(line)]
-    inside = "".join("".join(lines[rules[-2] + 1:rules[-1]]).split()) if len(rules) > 1 else ""
+    box = answers.prompt_box(lines)
+    inside = "".join("".join(lines[box[0] + 1:box[1]]).split()) if box else ""
     return inside[1:] if inside.startswith("❯") else None
 
 
