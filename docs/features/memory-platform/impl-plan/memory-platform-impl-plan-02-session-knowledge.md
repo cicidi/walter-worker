@@ -18,7 +18,7 @@ This is a part of the [implementation plan](memory-platform-impl-plan.md). It sp
 
 ## Acceptance Criteria
 
-The tasks are done and their Verify lines pass. The part as a whole is not done while QUES-X is open: a long session is sent without its instruction.
+The tasks are done and their Verify lines pass. QUES-X, a long session sent without its instruction, was closed by IMPL-X of the [entry file](memory-platform-impl-plan.md).
 
 ## Execution order
 
@@ -86,3 +86,4 @@ Status: todo
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show |
 | 0.2 | 2026-12-26 | IMPL-Y added |
+| 0.3 | 2026-12-26 | QUES-X closed |

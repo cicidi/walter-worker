@@ -5,6 +5,7 @@ No test may read the developer's real ~/.claude or ~/.coworker.
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -20,6 +21,28 @@ _SRC = _REPO_ROOT / "src"
 for _p in (str(_SRC), str(_REPO_ROOT)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+
+_KEYS: dict[str, str] = {}
+
+
+def pytest_configure(config):
+    """A plain run asks no model: tests marked `real` run only when -m names the marker, and no other test sees a key.
+
+    The keys go before a test file is loaded, because a condition of skipif is read then.
+    """
+    for name in [n for n in os.environ if re.search(r"API_KEY|_TOKEN$", n)]:
+        _KEYS[name] = os.environ.pop(name)
+    chosen = config.option.markexpr
+    if "real" not in re.findall(r"\w+", chosen):
+        config.option.markexpr = f"({chosen}) and not real" if chosen else "not real"
+
+
+@pytest.fixture(autouse=True)
+def _keys_only_for_real_tests(request, monkeypatch):
+    if request.node.get_closest_marker("real"):
+        for name, value in _KEYS.items():
+            monkeypatch.setenv(name, value)
 
 
 @pytest.fixture(scope="session", autouse=True)

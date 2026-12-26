@@ -24,6 +24,7 @@ class TestExtractionResult:
         assert r.stats["eligible_skills"] == 1
 
 
+@pytest.mark.real
 class TestExtractAndStore:
     def test_empty_transcript(self, clean_mem0, real_llm):
         if "DEEPSEEK_API_KEY" not in os.environ:
@@ -47,6 +48,7 @@ class TestExtractAndStore:
         assert result.stats.get("total_extracted", 0) >= 0
 
 
+@pytest.mark.real  # clean_mem0 needs a key
 class TestReconcile:
     def test_empty_transcript(self, clean_mem0, tmp_path):
         path = tmp_path / "empty.txt"
