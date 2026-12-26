@@ -697,8 +697,13 @@ _without_tmux() {  # a PATH of links to every program but tmux
   [[ "$(_system)" == *"tmux is missing"* ]]
 }
 
-@test "a fresh session with a tmux that is too old names its version" {
+@test "a fresh session with a tmux that is too old names its version, also when Python has no click" {
   _set_up
+  python3="$(python3 -c 'import sys; print(sys.executable)')"
+  mkdir -p "$HOME/.coworker/bin" && printf '#!/bin/sh\nexec "%s" -S "$@"\n' "$python3" > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  run "$HOME/.coworker/bin/python" -c 'import click'      # -S: only the standard library
+  [ "$status" -ne 0 ]
   printf '#!/bin/sh\necho "tmux 3.1c"\n' > "$TEST_TMP/bin/tmux"
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
