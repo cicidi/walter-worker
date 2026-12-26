@@ -131,24 +131,9 @@ _context() {
   [[ "$(_context)" == *"$PROJ-worktrees/<name>"* ]]
 }
 
-@test "says how to search earlier sessions when notes were captured" {
+@test "does not tell the session to search the memory notes, even when notes were captured" {
   mkdir -p "$HOME/.coworker/memory"
   : > "$HOME/.coworker/memory/audit.log"
-  _run_hook "$PROJ"
-  [ "$status" -eq 0 ]
-  [[ "$(_context)" == *'coworker memory search "<question>" --project demo --limit 10'* ]]
-}
-
-@test "searches the notes of the repo from the folder that holds its checkouts" {
-  mkdir -p "$HOME/.coworker/memory" "$PROJ-worktrees/fix-1"
-  : > "$HOME/.coworker/memory/audit.log"
-  git -C "$PROJ-worktrees/fix-1" init -q
-  _run_hook "$PROJ-worktrees"
-  [ "$status" -eq 0 ]
-  [[ "$(_context)" == *"--project demo --limit 10"* ]]
-}
-
-@test "does not mention the notes on a machine that never captured any" {
   _run_hook "$PROJ"
   [ "$status" -eq 0 ]
   [[ "$(_context)" != *"coworker memory search"* ]]
@@ -412,18 +397,16 @@ _mock_coworker_also() {
   chmod +x "$TEST_TMP/bin/coworker"
 }
 
-@test "gives the fixed facts before the handoff, and searches notes by the repo, not the worktree" {
+@test "gives the fixed facts before the handoff" {
   _mock_coworker
   _mock_coworker_also '[[ "$1 $2" == "feature facts" ]] && echo "FACTS OF $3"'
   git -C "$PROJ" init -q 2>/dev/null
   git -C "$PROJ" -c user.name=t -c user.email=t@t commit -q --allow-empty -m x
   git -C "$PROJ" worktree add -q "$TEST_TMP/elsewhere"
   printf '<!-- FEATURE:demo-feature START -->\n' > "$TEST_TMP/elsewhere/CLAUDE.local.md"
-  mkdir -p "$HOME/.coworker/memory" && touch "$HOME/.coworker/memory/audit.log"
   _run_hook "$TEST_TMP/elsewhere"
   ctx="$(_context)"
   [[ "$ctx" == *"FACTS OF demo-feature"*"LAST HANDOFF OF demo-feature"* ]]
-  [[ "$ctx" == *"--project $(basename "$PROJ") --limit"* ]]
 }
 
 @test "tells the user when the tracker option was refused, and the model nothing of it" {
