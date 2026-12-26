@@ -125,7 +125,7 @@ Three rules apply. A session with nothing worth keeping shows no offer, and the 
 
 Each offer has a button, "Keep as a skill". It sends `POST /api/sessions/{id}/offers?name=<name>`, which puts the method with the candidate skills in `~/.coworker/pending/skills/`, where those of the memory loop wait too (ARD-CP). There it is approved or rejected on the Evolution page like any other. Nothing is active before that, and ignoring an offer does nothing. The offer then says what became of it: that it waits, or that it was approved, rejected, or expired.
 
-The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. It is asked for in Simplified Chinese whatever the language of the prompts, because the owner reads it on the Evolution page (memory-platform ARD-T). Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but letters, digits, spaces, `_`, and `-` is taken out of it.
+The model also writes a statement that says what the method does and when to use it. That statement is the description of the candidate, because the question on the page would not do for one. It is asked for in Simplified Chinese whatever the language of the prompts, because the owner reads it on the Evolution page (memory-platform ARD-T). Four cases are kept apart. A second press changes nothing. An offer that is not in the stored summary gives 404. A candidate of the same name from another session is not replaced and gives 409. The daily limit on automatic candidates does not apply, because here the user asks. The name becomes the name of a file, so every character but the letters a to z, digits, spaces and `-` is taken out of it (core-cli PRD-AG). The model is asked for an English name. A name in another script gets eight characters computed from it, so that two such names stay two.
 
 <a id="dsgn-cy"></a>
 
@@ -180,3 +180,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.12 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.13 | 2026-12-26 | The clauses name the new requirements PRD-EZ, PRD-FZ |
 | 0.14 | 2026-12-26 | DSGN-H, DSGN-CY: Claude Haiku first, as built |
+| 0.15 | 2026-12-26 | DSGN-L: the name of a kept offer follows core-cli PRD-AG |
