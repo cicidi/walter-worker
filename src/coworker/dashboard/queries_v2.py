@@ -577,8 +577,8 @@ def _week(ts: str | None, now: datetime | None = None) -> int | None:
     return TREND_WEEKS - 1 - ago if 0 <= ago < TREND_WEEKS else None
 
 
-def _skills(conn, where: str, params: list) -> list[dict]:
-    """How often each skill was used: loaded by the agent through the Skill tool, or typed by the user as /name.
+def _skill_uses(conn, where: str, params: list) -> list[dict]:
+    """Each use of a skill: loaded by the agent through the Skill tool, or typed by the user as /name.
 
     A typed skill makes no tool call, so the two are added. A command counts
     as a skill when it is installed as one, was loaded through the tool at
@@ -602,20 +602,27 @@ def _skills(conn, where: str, params: list) -> list[dict]:
         found = _COMMAND.match(r["content"])
         if found and (found[1] in known or ":" in found[1]):
             typed.append({"skill": found[1], "use": (found[1], r["ts"]), "session_id": r["session_id"], "ts": r["ts"]})
-    skills: dict[str, dict] = {}
-    seen = set()
+    found, seen = [], set()
     for kind, uses in (("loaded", loads), ("typed", typed)):
         for use in uses:
             if not use["skill"] or use["use"] in seen:
                 continue
             seen.add(use["use"])
-            s = skills.setdefault(use["skill"], {"skill": use["skill"], "loaded": 0, "typed": 0, "in": set(), "last_used": ""})
-            s[kind] += 1
-            s["in"].add(use["session_id"])
-            s["last_used"] = max(s["last_used"], use["ts"] or "")
-            week = _week(use["ts"])
-            if week is not None:
-                s.setdefault("trend", [0] * TREND_WEEKS)[week] += 1
+            found.append({"skill": use["skill"], "kind": kind, "session_id": use["session_id"], "ts": use["ts"]})
+    return found
+
+
+def _skills(conn, where: str, params: list) -> list[dict]:
+    """How often each skill was used, by the rules of _skill_uses."""
+    skills: dict[str, dict] = {}
+    for use in _skill_uses(conn, where, params):
+        s = skills.setdefault(use["skill"], {"skill": use["skill"], "loaded": 0, "typed": 0, "in": set(), "last_used": ""})
+        s[use["kind"]] += 1
+        s["in"].add(use["session_id"])
+        s["last_used"] = max(s["last_used"], use["ts"] or "")
+        week = _week(use["ts"])
+        if week is not None:
+            s.setdefault("trend", [0] * TREND_WEEKS)[week] += 1
     rows = [{"skill": s["skill"], "calls": s["loaded"] + s["typed"], "loaded": s["loaded"], "typed": s["typed"],
              "sessions": len(s["in"]), "last_used": s["last_used"] or None,
              "trend": s.get("trend") or [0] * TREND_WEEKS} for s in skills.values()]
@@ -645,6 +652,69 @@ def tools(f: Filters) -> dict:
         # Over all time, whatever the filter: a skill is spare when nothing ever used it.
         idle = _installed_skills() - {s["skill"] for s in _skills(conn, "1=1", [])}
         return {"tools": rows, "skills": skills, "never_used": sorted(idle)}
+    finally:
+        conn.close()
+
+
+
+# ── Usage by period ──────────────────────────────────────────────────────────
+
+PERIODS = (("today", "Today", 0), ("7d", "7 days", 7), ("30d", "30 days", 30), ("all", "All time", None))
+
+
+def _period_sql(column: str, days: int | None) -> str:
+    """Whether a time falls in the period: today by the local date, N days by the clock, None for all time."""
+    if days is None:
+        return "1=1"
+    if days == 0:
+        return f"date({column}, 'localtime') = date('now', 'localtime')"
+    return f"{column} >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-{int(days)} days')"
+
+
+def _in_period(ts: str | None, days: int | None, now: datetime) -> bool:
+    """The same rule as _period_sql, for a time read in Python."""
+    if days is None:
+        return True
+    try:
+        when = datetime.fromisoformat((ts or "").replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    return when.astimezone().date() == now.astimezone().date() if days == 0 else when >= now - timedelta(days=days)
+
+
+def usage(f: Filters) -> dict:
+    """What happened today, in the last 7 and 30 days, and in all time, side by side.
+
+    A prompt or a call counts in the period it happened in, whenever its session
+    began, so a session that runs for days counts today too; a session counts in
+    a period when it had a prompt or a call in it. The time range of the filter
+    bar is left out: the periods are the range.
+    """
+    w, p = replace(f, days=0).where()
+    conn = get_db()
+    try:
+        uses, now, periods = _skill_uses(conn, w, p), datetime.now(timezone.utc), []
+        for key, label, days in PERIODS:
+            said, called = _period_sql("m.ts", days), _period_sql("tc.ts", days)
+            prompts = conn.execute(
+                f"SELECT COUNT(*) FROM messages m JOIN sessions s ON s.id = m.session_id "
+                f"WHERE {PROMPT_SQL} AND {w} AND {said}", p).fetchone()[0]
+            tools = _rows(conn, f"SELECT tc.tool, COUNT(*) AS c FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id "
+                                f"WHERE {w} AND {called} GROUP BY tc.tool", p)
+            active = conn.execute(
+                f"""SELECT COUNT(*) FROM (
+                        SELECT m.session_id FROM messages m JOIN sessions s ON s.id = m.session_id
+                        WHERE {PROMPT_SQL} AND {w} AND {said}
+                        UNION SELECT tc.session_id FROM tool_calls tc JOIN sessions s ON s.id = tc.session_id
+                        WHERE {w} AND {called})""", [*p, *p]).fetchone()[0]
+            periods.append({
+                "key": key, "label": label, "sessions": active, "prompts": prompts,
+                "tool_calls": sum(r["c"] for r in tools),
+                "skill_uses": sum(_in_period(u["ts"], days, now) for u in uses),
+                "mcp_calls": sum(r["c"] for r in tools if _family(r["tool"]) != "Built-in")})
+        return {"periods": periods}
     finally:
         conn.close()
 

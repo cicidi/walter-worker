@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Analytics Dashboard — Design: usage by period, and two graphs · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-core-prd.html">Core CLI &amp; Initiative System PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-dashboard-prd.html">Dashboard PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/2026-06-11-knowledge-skill-prd.html">Knowledge Skill PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../prd/ai-coworker-prd.html">walter-worker PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.html">Decision Record — 2025-04-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.html">Decision Record — 2026-03-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.html">Decision Record — 2026-05-01</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.html">Decision Record — 2026-05-06</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.html">Decision Record — 2026-06-11</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-12-feat-add-opencode-context-injection-initiativema-decision.html">Decision Record — 2026-06-12</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.html">Decision Record — 2026-06-16</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-23-chore-remove-self-strain-decision.html">Decision Record — 2026-06-23</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.html">Decision Record — 2026-06-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.html">Decision Record — 2026-06-30</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.html">Decision Record — 2026-07-02</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.html">Decision Record — 2026-07-07</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.html">Decision Record — 2026-07-08</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.html">Decision Record — 2026-07-10</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.html">Decision Record — 2026-07-13</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.html">Decision Record — 2026-07-17</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.html">Decision Record — 2026-07-24</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/2026-07-25-fixdashboard-restore-original-css-420442-line-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/unknown-remove-budget-related-features-from-prd-budget-fl-decision.html">Decision Record — unknown</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../design/walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../design/ai-coworker-design.html">walter-worker Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-dashboard-superpowers.html">Analytics Listener + Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-analytics-listener-design.html">Analytics Listener — Design Document</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-core-architecture-design.html">Core Architecture Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-feature-tracker.html">Feature Tracker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-06-11-planning-hub.html">Planning Hub</a></li><li class="tree-leaf"><a class="tree-link" href="../../../plan/2026-09-25-deletion-list.html">Deletion List — 2026-09-25</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2-advocate.html">Advocate report: harness loop, batch 2</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch2.html">Research: harness loop, batch 2 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3-advocate.html">Advocate report: harness loop, batch 3</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch3.html">Research: harness loop, batch 3 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4-advocate.html">Advocate report: harness loop, batch 4</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch4.html">Research: harness loop, batch 4 (config writes that can lose data)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5-advocate.html">Advocate report: harness loop, batch 5 (memory pointer in the SessionStart hook)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch5.html">Research: harness loop, batch 5 (memory is written every session and never read)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6-advocate.html">Advocate report: harness loop, batch 6</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch6.html">Research: harness loop, batch 6 (uninstall leaves MCP servers; the record is written in place; lint on tests)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7-advocate.html">Advocate report: harness loop, batch 7</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-harness-loop-batch7.html">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json-advocate.html">Advocate report: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-05-sync-wipes-claude-json.html">Research: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap-advocate.html">Advocate report: community-practices gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../research/2026-12-07-community-practices-gap.html">Community Claude Code practices vs walter-worker — gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/2026-06-12-initiative-project-level-design.html">Initiative — Global to Project-Level Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../spec/ai-coworker-spec.html">walter-worker Technical Specification</a></li><li class="tree-leaf"><a class="tree-link" href="../../../state/2026-07-26-decision-timeline.html">Decision Timeline — walter-worker</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/acceptance.html">Analytics Dashboard — Acceptance Review</a></li><li class="tree-leaf"><a class="tree-link" href="../../../work-review/2026-06-11-analytics-dashboard/report.html">Acceptance Report — Analytics Dashboard</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ai-coworker-test-plan.html">walter-worker Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design.html">analytics-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/analytics-dashboard-prd-graphs-and-periods.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd-live-answers.html">Analytics Dashboard — PRD: answer a waiting session from the page</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd-live-sessions.html">Analytics Dashboard — PRD: live sessions and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd-session-search.html">Analytics Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/analytics-dashboard-prd.html">Analytics Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html">Analytics Dashboard — Decision History, part 04 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html">Analytics Dashboard — Decision History, part 05 (live answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html">Analytics Dashboard — Decision History, part 06 (session search)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history-07-api-cleanup.html">Analytics Dashboard — Decision History, part 07 (API cleanup)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/analytics-dashboard-decision-history.html">Analytics Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="analytics-dashboard-design-graphs-and-periods.html" aria-current="page"><span class="tree-ord">3</span>Analytics Dashboard — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-live-answers.html">Analytics Dashboard — Design: answer a waiting session from the page</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-live-cards.html">Analytics Dashboard — Design: the live session card</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-live-sessions.html">Analytics Dashboard — Design: live sessions and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-session-page.html">Analytics Dashboard — Design: Session Page</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design-session-search.html">Analytics Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="analytics-dashboard-design.html">Analytics Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-04-live-cards.html">Analytics Dashboard — Implementation Plan, part 04 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-05-live-answers.html">Analytics Dashboard — Implementation Plan, part 05 (live answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-06-session-search.html">Analytics Dashboard — Implementation Plan, part 06 (session search)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-07-api-cleanup.html">Analytics Dashboard — Implementation Plan, part 07 (API cleanup)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan-08-graphs-and-periods.html">Analytics Dashboard — Implementation Plan, part 08 (usage by period, and two graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/analytics-dashboard-impl-plan.html">Analytics Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-graphs-and-periods.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-live-answers.html">Analytics Dashboard — Test Plan: live answers</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-live-cards.html">Analytics Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html">Analytics Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan-session-search.html">Analytics Dashboard — Test Plan: session search</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/analytics-dashboard-test-plan.html">Analytics Dashboard — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html">analytics-listener</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/prd/analytics-listener-prd.html"><span class="tree-ord">1</span>Analytics Listener — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/decision-history/analytics-listener-decision-history.html"><span class="tree-ord">2</span>Analytics Listener — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/design/analytics-listener-design.html"><span class="tree-ord">3</span>Analytics Listener — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html"><span class="tree-ord">4</span>Analytics Listener — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../analytics-listener/test-plan/analytics-listener-test-plan.html"><span class="tree-ord">5</span>Analytics Listener — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../core-cli/design/core-cli-design.html">core-cli</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../core-cli/prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../core-cli/test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../feature-system/design/feature-system-design.html">feature-system</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../feature-system/prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../feature-system/test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html">setup-deploy</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/prd/setup-deploy-prd.html"><span class="tree-ord">1</span>Setup and Deploy — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/decision-history/setup-deploy-decision-history.html"><span class="tree-ord">2</span>Setup and Deploy — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/design/setup-deploy-design.html"><span class="tree-ord">3</span>Setup and Deploy — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/impl-plan/setup-deploy-impl-plan.html"><span class="tree-ord">4</span>Setup and Deploy — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../setup-deploy/test-plan/setup-deploy-test-plan.html"><span class="tree-ord">5</span>Setup and Deploy — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>walter-worker</span> / <span>features</span> / <span>analytics-dashboard</span> / <span>design</span> / <span>Analytics Dashboard — Design: usage by period, and two graphs</span></nav>
+    <article class="doc" data-doc="walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-graphs-and-periods">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>Analytics Dashboard — Design: usage by period, and two graphs</h1>
+        <p class="source">Canonical: docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-graphs-and-periods.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="analytics-dashboard--design-usage-by-period-and-two-graphs">Analytics Dashboard — Design: usage by period, and two graphs</h2>
+<p>This is a part of the <a href="analytics-dashboard-design.html">design</a>. It designs the <a href="../prd/analytics-dashboard-prd-graphs-and-periods.html">PRD part</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-graphs-and-periods.html#PRD-DV">PRD-DV</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd-graphs-and-periods.html#PRD-DX">PRD-DX</a>.</p>
+<p><strong>Identifiers go on from the part on session search,</strong> which ends at <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>. The open questions of this part, <a class="id-ref" href="analytics-dashboard-design.html#QUES-CS">QUES-CS</a> and <a class="id-ref" href="analytics-dashboard-design.html#QUES-CT">QUES-CT</a>, are in the one tracker of the feature, in the <a href="analytics-dashboard-design.html">design</a>.</p>
+<h3 id="DSGN-DS"><a id="dsgn-ds"></a><a class="id-ref" href="#DSGN-DS">DSGN-DS</a> — Usage by period</h3>
+<p>The Overview has a table, &quot;Use by period&quot;, with one row for each of four periods and five figures in each row. The page asks <code>/api/v2/usage</code> for it. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-graphs-and-periods.html#PRD-DV">PRD-DV</a>.</p>
+<p>The periods:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Period</th>
+<th>What falls in it</th>
+</tr></thead><tbody>
+<tr>
+<td>Today</td>
+<td>The calendar day of this machine&#x27;s clock, from midnight local time</td>
+</tr>
+<tr>
+<td>7 days</td>
+<td>The last 7 times 24 hours, counted back from now</td>
+</tr>
+<tr>
+<td>30 days</td>
+<td>The last 30 times 24 hours, counted back from now</td>
+</tr>
+<tr>
+<td>All time</td>
+<td>Everything on record</td>
+</tr>
+</tbody></table></div>
+<p>The windows of 7 and 30 days are as long as those of the filter bar, but the figures differ from it: the filter bar picks the sessions that began in the window and counts all they did, and this table counts what happened in the window. The few calls recorded without a time count in &quot;All time&quot; only. &quot;Today&quot; is a calendar day, because &quot;the last 24 hours&quot; would mix yesterday evening into it.</p>
+<p>The figures:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>What is counted</th>
+</tr></thead><tbody>
+<tr>
+<td>Active sessions</td>
+<td>Sessions that had a prompt or a tool call in the period</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>Messages a person typed, by the rule of the Overview: not empty, and not a text that Claude Code itself put into the conversation</td>
+</tr>
+<tr>
+<td>Tool calls</td>
+<td>Every recorded call of a tool</td>
+</tr>
+<tr>
+<td>Skill uses</td>
+<td>A skill loaded by the agent or typed by the user as <code>/name</code>, by the rule of the Skills table on the page Tools and skills</td>
+</tr>
+<tr>
+<td>MCP calls</td>
+<td>Tool calls whose tool belongs to an MCP server, by the rule that groups tools by server on that page</td>
+</tr>
+</tbody></table></div>
+<p>A prompt or a call counts by its own time, not by the time its session began. A session that began 40 days ago and got one prompt this morning therefore counts today. This is why &quot;Active sessions&quot; of all time can be lower than the number of sessions in the Overview&#x27;s title: the title counts every recorded session, also one with no prompt and no call.</p>
+<p>The filters for agent, model and project apply, and so does the switch that leaves out what a script ran. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.</p>
+<h3 id="DSGN-DT"><a id="dsgn-dt"></a><a class="id-ref" href="#DSGN-DT">DSGN-DT</a> — Two graphs read from the user&#x27;s own files</h3>
+<p>Neither graph is in the analytics database. Each is read from a file of the user when the page asks, so an edit of the file shows at the next load. Nothing is stored and nothing is written.</p>
+<p><strong>The projects.</strong> <code>/api/v2/projects/graph</code> reads the project catalog, <code>~/.coworker/project.yaml</code>. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as &quot;pay is upstream of shop&quot; in the entry of shop and &quot;shop is downstream of pay&quot; in the entry of pay: that is one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because &quot;cannot be read&quot; is not &quot;has no dependency&quot;. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-graphs-and-periods.html#PRD-DW">PRD-DW</a>.</p>
+<p><strong>The skills.</strong> <code>/api/v2/skills/order</code> reads the skill-order file, the YAML or JSON file that the setting <code>skills.rules_file</code> names (DSGN-M of the feature install-and-uninstall). For a skill, that file lists the skills that must have run earlier in the session. An edge goes from each of those to the skill. The file is read as the skill gate reads it, the hook that refuses a skill whose earlier skills have not run. Of two rules for one skill the first counts. The answer names the skills that wait for themselves, and those whose rule is not a list, which the gate passes over. Names are compared as the gate compares them: without a leading <code>/</code> and without the plugin before the colon. The answer also holds the path of the file, and a sentence when the file cannot be read or parsed; in that case there are no nodes. With no file set the answer holds an empty path. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-graphs-and-periods.html#PRD-DX">PRD-DX</a>.</p>
+<p>Neither route takes the filters: a catalog and a rule file have no time and no agent.</p>
+<p>Each of the three routes of this part fails alone: its section then says that it could not load, and the rest of the page is shown.</p>
+<h3 id="DSGN-DU"><a id="dsgn-du"></a><a class="id-ref" href="#DSGN-DU">DSGN-DU</a> — The drawing</h3>
+<p>Both graphs use one drawing. It is built from SVG nodes in the page&#x27;s own script, with no library, and text is set as text, never as markup, as on the rest of the page.</p>
+<ul>
+<li>Nodes stand in columns. A node stands one column to the right of the furthest node it needs, so everything it needs is to its left and arrows point right. The one exception is a circle, below. The boxes of a column are equally wide, so an arrow that leaves one does not cross its neighbour.</li>
+<li>A node with no edge is not drawn. The Projects page names those in a sentence under the drawing.</li>
+<li>An arrow that passes a column would run behind the boxes there. It runs between two rows instead, so it is seen.</li>
+<li>When nodes need each other in a circle, the arrow that closes the circle is left out when the columns are worked out. It is drawn back to the left, dashed and red, and a sentence names its two ends. For skills that sentence matters: the gate lets none of them run until the user types one.</li>
+<li>A box shows the name, cut at the width of about 24 letters with the whole name as its tooltip. Under the name of a project stands its number of recorded sessions under the current filters, or its team when it has none, or &quot;not in the catalog&quot;. Under the name of a skill stands its number of uses; a skill never used shows no figure, not a zero.</li>
+<li>For a screen reader the drawing has one label that says each edge in words, &quot;pay comes before shop&quot;.</li>
+<li>A graph with no edge is not drawn. The page says what is missing and gives the command that records it: <code>coworker project edit &lt;name&gt; --add-upstream &lt;other&gt;</code>, or <code>coworker config set skills.rules_file &lt;path&gt;</code>.</li>
+</ul>
+<h3 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Are 7 days seven calendar days or 168 hours?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <code>Filters.where</code> in <a href="../../../../../../../src/coworker/dashboard/queries_v2.py"><code>src/coworker/dashboard/queries_v2.py</code></a> counts 168 hours for the filter bar</td>
+</tr>
+<tr>
+<td>Does a long session count today?</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <a class="id-ref" href="analytics-dashboard-design.html#QUES-CT">QUES-CT</a></td>
+</tr>
+<tr>
+<td>Is this what the older dashboard showed?</td>
+<td>人决定</td>
+<td>UNKNOWN; the older dashboard is not on this machine (<a class="id-ref" href="analytics-dashboard-design.html#QUES-CS">QUES-CS</a>)</td>
+</tr>
+<tr>
+<td>Where do the edges between skills come from?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DT">DSGN-DT</a>; <a href="../../../../../../../src/coworker/analytics/hooks/skill_gate.py"><code>src/coworker/analytics/hooks/skill_gate.py</code></a> <code>required</code></td>
+</tr>
+<tr>
+<td>Is a drawing library needed?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DU">DSGN-DU</a>; the graphs on record are small: the catalog on the owner&#x27;s machine held 14 projects on 2026-12-25 (<a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-graphs-and-periods.html#TST-FV">TST-FV</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="drawbacks-and-risks-of-this-part">Drawbacks and risks of this part</h3>
+<ul>
+<li>Several arrows that pass columns in the same row share one line between the rows and cannot be told apart there. Their ends still show where each goes.</li>
+<li>The catalog on the owner&#x27;s machine names no upstream or downstream project yet (<a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-graphs-and-periods.html#TST-FV">TST-FV</a>), so the Projects page shows the sentence and no drawing until the owner records one.</li>
+<li>The table asks the database with four periods at each load of the Overview. On the owner&#x27;s database it took 0.35 seconds on 2026-12-25 (<a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-graphs-and-periods.html#TST-FV">TST-FV</a>).</li>
+</ul>
+<h3 id="reversibility-of-this-part">Reversibility of this part</h3>
+<p>The three routes and the three sections of the pages can be removed without touching stored data: nothing is written.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created with <a class="id-ref" href="#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="#DSGN-DU">DSGN-DU</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>After review: circles, equal widths, sections that fail alone, a catalog that cannot be read; the figures differ from the filter bar&#x27;s</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../prd/analytics-dashboard-prd.html"><span class="label">Previous</span>Analytics Dashboard — PRD</a><a class="next" href="analytics-dashboard-design-live-answers.html"><span class="label">Next</span>Analytics Dashboard — Design: answer a waiting session from the page</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
 import { api, href, post, state } from "./main.js";
-import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty } from "./ui.js";
+import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
 const agentTone = (ide) => AGENT_TONE[ide] || "muted";
@@ -161,12 +161,17 @@ function standouts(fr, ad) {
 
 const REFRESH_MS = 60000;
 
+// A part of a page that has a route of its own: when it fails, the rest of the page is still shown.
+const orNothing = (asked) => asked.catch(() => null);
+const NOT_LOADED = "This part could not load. The rest of the page is complete.";
+
 // The Overview follows the work while it is open: it is drawn again when its figures have changed.
 export async function overview() {
   const memory = api("v2/memory-roi"); // takes about a second, so it is asked once and kept
   memory.catch(() => {});
-  const load = () => Promise.all(["pulse", "friction", "adoption"].map((part) => api("v2/" + part, {}, { filtered: true })));
-  const first = await load();
+  const ask = (part) => api("v2/" + part, {}, { filtered: true });
+  const load = (usage) => Promise.all([ask("pulse"), ask("friction"), ask("adoption"), usage]);
+  const first = await load(orNothing(ask("usage")));
   const root = h("div", null, overviewParts(...first, memory));
   let shown = JSON.stringify(first), busy = false;
   // Not while the user reads an opened row, has text selected, or moves through the page with the keyboard.
@@ -180,7 +185,7 @@ export async function overview() {
     if (busy || document.hidden || inUse()) return;
     busy = true;
     try {
-      const next = await load(), now = JSON.stringify(next);
+      const next = await load(ask("usage")), now = JSON.stringify(next);
       if (now !== shown && !inUse()) { // the user may have opened a row meanwhile
         root.replaceChildren(overviewParts(...next, memory));
         shown = now;
@@ -193,11 +198,28 @@ export async function overview() {
   return root;
 }
 
-function overviewParts(p, fr, ad, memory) {
+function usageSection(us) {
+  return section("Use by period", "A prompt or a call counts in the period it happened in, whenever its session began. The time range above does not change this table; the other filters do.",
+    !us ? note(NOT_LOADED) : table({
+      cols: [
+        { key: "label", label: "Period" },
+        { key: "sessions", label: "Active sessions", num: true, title: "Sessions with a prompt or a tool call in the period", render: (r) => fmt.n(r.sessions) },
+        { key: "prompts", label: "Prompts", num: true, render: (r) => fmt.n(r.prompts) },
+        { key: "tool_calls", label: "Tool calls", num: true, render: (r) => fmt.n(r.tool_calls) },
+        { key: "skill_uses", label: "Skill uses", num: true, title: "Loaded by the agent or typed by you, as on Tools and skills", render: (r) => fmt.n(r.skill_uses) },
+        { key: "mcp_calls", label: "MCP calls", num: true, title: "Tool calls that went to a connected MCP server", render: (r) => fmt.n(r.mcp_calls) },
+      ],
+      rows: us.periods,
+    }));
+}
+
+function overviewParts(p, fr, ad, us, memory) {
   const k = p.kpis;
   // A total that only some of the sessions have is not what all of them used.
   const from = (having) => (having && having < k.sessions ? `from ${fmt.n(having)} of ${fmt.n(k.sessions)} sessions` : null);
-  if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."));
+  // The time range picks sessions by when they began; a long session can be at work today and not be among them.
+  if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."),
+    us && us.periods.some((r) => r.sessions || r.skill_uses) ? usageSection(us) : null);
   const win = busiestWindow(p.heatmap);
   const cacheShare = k.tokens_cache_read ? k.tokens_cache_read / (k.tokens_cache_read + (k.tokens_input || 0)) : null;
   const series = (key) => p.daily.map((d) => d[key]);
@@ -232,6 +254,7 @@ function overviewParts(p, fr, ad, memory) {
       { label: "Tool failures", value: fmt.pct(k.error_rate), sub: `${fmt.n(k.errors)} of ${fmt.n(k.calls_known)} with a known outcome` },
     ]),
     section("What stands out", null, stand),
+    usageSection(us),
     section("Sessions per day", `The last ${p.daily.length} days.`,
       columns(daily),
       h("p", { class: "legend" }, ides.map((i) => h("span", null, h("i", { class: "swatch fill-" + agentTone(i) }), i)))),
@@ -1002,8 +1025,26 @@ async function toolDetail(t) {
     }));
 }
 
+// Names that need each other, from the arrows that close a circle.
+const circles = (edges) => [...closing(edges)].map((e) => `${e.from} and ${e.to}`).join("; ");
+
+function skillOrderNotes(order) {
+  if (order.problem) return finding("warn", "The skill-order file is not used: " + order.problem + ".");
+  const circle = circles(order.edges);
+  return [
+    circle ? finding("bad", "These wait for each other, directly or through others, so none of them can run until you type one yourself: " + circle + ".") : null,
+    order.waits_for_itself.length ? finding("bad", "These wait for themselves, so they run only when you type them: " + order.waits_for_itself.join(", ") + ".") : null,
+    order.ignored.length ? finding("warn", "The rule of these is not a list of skills, so it is not used: " + order.ignored.join(", ") + ".") : null,
+  ];
+}
+
 export async function toolsPage() {
-  const d = await api("v2/tools", {}, { filtered: true });
+  const [d, order] = await Promise.all([api("v2/tools", {}, { filtered: true }), orNothing(api("v2/skills/order"))]);
+  // The order file names a skill without its plugin, so "team:implement" counts for "implement".
+  const usesOf = Object.create(null); // a skill may be called "constructor"
+  for (const s of d.skills) { const bare = s.skill.split(":").pop(); usesOf[bare] = (usesOf[bare] || 0) + s.calls; }
+  const steps = order && flow(order.nodes.map((n) => ({ name: n.name, sub: usesOf[n.name] ? fmt.n(usesOf[n.name]) + (usesOf[n.name] === 1 ? " use" : " uses") : null })),
+    order.edges, { label: "Which skill has to run before which" });
   const groups = {};
   for (const t of d.tools) (groups[t.family] ||= []).push(t);
   const callsOf = (name) => groups[name].reduce((sum, t) => sum + t.calls, 0);
@@ -1041,6 +1082,12 @@ export async function toolsPage() {
       }),
       d.never_used.length ? finding("plain", `${fmt.n(d.never_used.length)} installed skills were never used, in any session on record: `, d.never_used.join(", "), ".") : null,
       note("What a subagent loads or calls counts in the session that started it.")),
+    section("Which skill comes first", order && order.file
+      ? ["From your skill-order file ", h("code", null, order.file), ". An arrow goes from the skill that has to run first to the skill that needs it."]
+      : "The order skills have to run in, when you have set one.",
+      !order ? note(NOT_LOADED) : skillOrderNotes(order),
+      steps || (!order || order.problem ? null : note(order.file ? "The file names no skill that has to run before another."
+        : ["No skill-order file is set. Name one with ", h("code", null, "coworker config set skills.rules_file <path>"), "."]))),
     servers.length ? section("MCP", `${fmt.n(servers.length)} servers, the most used first.`,
       servers.map((n) => disclosure(h("span", null, strong(n.replace(/^MCP: /, "")), ` ${groups[n].length} tools, ${fmt.n(callsOf(n))} calls`), () => toolTable(groups[n])))) : null,
     groups["Built-in"] ? section("Tools", `${groups["Built-in"].length} built-in tools, ${fmt.n(callsOf("Built-in"))} calls.`, toolTable(groups["Built-in"])) : null);
@@ -1131,10 +1178,22 @@ export async function filesPage() {
 const partly = (r, having, text) => (having && having < r.sessions ? [text, h("div", { class: "part" }, `${fmt.n(having)} of ${fmt.n(r.sessions)} sessions`)] : text);
 
 export async function projectsPage() {
-  const rows = await api("v2/projects", {}, { filtered: true });
+  const [rows, asked] = await Promise.all([api("v2/projects", {}, { filtered: true }), orNothing(api("v2/projects/graph"))]);
+  const graph = asked || { nodes: [], edges: [] };
   const max = Math.max(...rows.map((r) => r.sessions), 1);
+  const sessionsOf = Object.assign(Object.create(null), Object.fromEntries(rows.map((r) => [r.project, r.sessions])));
+  const linked = new Set(graph.edges.flatMap((e) => [e.from, e.to]));
+  const alone = graph.nodes.filter((n) => !linked.has(n.name)).map((n) => n.name);
+  const drawn = flow(graph.nodes.map((n) => ({
+    name: n.name, dim: !n.listed,
+    sub: !n.listed ? "not in the catalog" : sessionsOf[n.name] ? fmt.n(sessionsOf[n.name]) + (sessionsOf[n.name] === 1 ? " session" : " sessions") : n.team || null,
+  })), graph.edges, { label: "Which project is upstream of which" });
   return h("div", null,
     pageHead("Projects", `${fmt.n(rows.length)} projects have recorded sessions.`),
+    section("How the projects depend on each other", "From your project catalog. An arrow goes from an upstream project to the project that needs it.",
+      drawn || (!asked ? note(NOT_LOADED) : graph.problem ? finding("warn", "Nothing is drawn: " + graph.problem + ". ", h("code", null, "coworker project list"), " says what is wrong with it.") : null) || note("No project in the catalog names an upstream or a downstream project. Record one with ", h("code", null, "coworker project edit <name> --add-upstream <other>"), "."),
+      circles(graph.edges) ? finding("warn", "These are upstream of each other: " + circles(graph.edges) + ".") : null,
+      drawn && alone.length ? note("With no upstream or downstream recorded: " + alone.join(", ") + ".") : null),
     table({
       cols: [
         { key: "project", label: "Project" },
