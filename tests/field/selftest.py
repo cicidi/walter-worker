@@ -252,6 +252,12 @@ def checks_on_paper(folder: Path) -> None:
     spoil("a second task for one teammate", "TST-AI", "owns two tasks", swap(watch, '"owner": "impl-b"', '"owner": "impl-a"'))
     spoil("a teammate shut down before the check", "TST-AI", "shut down after the check", swap("log/accept.jsonl", '"what": "a"', '"what": "b"'))
     spoil("a pane closed by the lead", "TST-AI", "does not shut down", lambda w: Paper(w, LEAD).call(began(w, "lead") + 440, "Bash", {"command": "tmux kill-pane -t %4"}))
+    spoil("a teammate that went on after two requests, its pane not named", "TST-AI", "went on after two requests", lambda w: [
+        Paper(w, LEAD).call(began(w, "lead") + 700 + n, "SendMessage", {"to": "impl-b", "message": {"type": "shutdown_request"}}) for n in (1, 2)])
+    spoil("an open question that is never asked", "TST-Q", "non-blocking questions", swap(talk, "should the notes get a heading?", "no."))
+    spoil("a window that could not read a question before the code changed", "TST-AK", "on the start commit", lambda w: (
+        swap(watch, "Which color should the test use?", "Which color should the test use? It cannot be read as a question.")(w),
+        add(w.log / "events.jsonl", {"t": time.time() + 9999, "what": "code changed during the run", "from": "a", "to": "b", "restarted": "x"})))
     spoil("a ticket that is still open", "TST-AM", "IMPL-B", swap("home/.coworker/tracker/*/issues/02-impl-b.md", "Status: done", "Status: open"))
     spoil("a card out of order on the page", "TST-S", "in a browser", swap("log/events.jsonl", f'"cards": ["{ASK}", "{LEAD}", ', f'"cards": ["{LEAD}", "{ASK}", '))
     spoil("an error in the browser's console", "TST-S", "in a browser", swap("log/events.jsonl", '"errors": []', '"errors": ["x"]'))

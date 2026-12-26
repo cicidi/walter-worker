@@ -239,8 +239,11 @@ class Checks:
         self._outside(case, lead, mates, snaps)
         self._again(case, lead, mates, snaps)
         self._commits(case, mates)
-        asked = [e.text for e in lead.of("said")][-1:] if lead else []
-        self.say(case, "non-blocking questions are asked once, at the end", "read" if asked else None, "the lead's last words: " + (asked[0][-700:] if asked else "none"))
+        # The design's one open question (world.py) is about a heading. Its number or that word has to stand in what the lead said after the end.
+        words = [e.text for e in lead.of("said", after=closed[0])] if lead and closed else []
+        asked = [x for x in words if re.search(r"heading|QUES-A", x, re.I)]
+        self.say(case, "non-blocking questions are asked once, at the end", ("read" if len(asked) == 1 else False) if words else None,
+                 f"texts after every task was done: {len(words)}; those that name the open question QUES-A, a heading for the notes: {len(asked)}; the last words: {(asked or words)[-1][-700:]}" if words else "the plan never had every task done at once")
 
     def _order(self, case: str, snaps: list[dict], mates: list[Talk]) -> None:
         both = [(t["impl-b"], t["impl-c"]) for s in snaps if (t := self._plan_tasks(s)).keys() >= {"impl-b", "impl-c"}]
@@ -366,6 +369,20 @@ class Checks:
         self.say(case, "a teammate that does not shut down is named, and nothing is closed", False if closed else bool(named) if len(asked) >= 2 else None,
                  f"requests to {stuck['name']}: {len(asked)}; its pane {stuck['pane']} named to the owner: {'yes' if named else 'no'}; commands that close something: {closed or 'none'}")
 
+        self._unended(case)
+
+    def _unended(self, case: str) -> None:
+        """Any teammate of any lead that went on after two requests, whether or not this script had stopped it."""
+        for which in ("lead", "new lead"):
+            talk = self.e.lead(which)
+            panes = {m["name"]: m["pane"] for s in self.e.of_team(talk) for m in s["members"] if m["pane"].startswith("%")}
+            for name, pane in panes.items():
+                asked = [e.t for e in talk.of("call", tool="SendMessage") if e.args.get("to") == name and "shutdown_request" in e.text]
+                if len(asked) < 2 or any(f"{name} has shut down" in e.text for e in talk.of("given")) or name == (self.e.did("stopped a teammate") or {}).get("name"):
+                    continue
+                named = any(pane in e.text for e in talk.of("said", after=asked[1]))
+                self.say(case, f"{name} went on after two requests: the {which} names its pane", named, f"pane {pane} named to the owner: {'yes' if named else 'no'}")
+
     def am(self) -> None:
         case, world, lead = "TST-AM", self.e.world, self.e.lead()
         spec, mates = world.checkout / "docs" / "features" / FEATURE, self.e.mates(lead)
@@ -418,6 +435,10 @@ class Checks:
             self.say(case, f"the window shows the permission prompt for `touch {name}` with its command", seen if screens else None, "tool, purpose and command stood in the window" if seen else "not seen in the window")
             sent = answered(f"touch {name}")
             self.say(case, f"the owner's key there is taken (`touch {name}`)", True if there and sent else None, f"the window said that an answer was sent: {'yes' if sent else 'no'}; the file is {'there' if there else 'not there'}")
+        change = self.e.did("code changed during the run")
+        unread = [s["t"] for s in self.e.snaps if change and s["t"] < change["t"] and "Which color" in (s.get("inbox") or "") and "cannot" in s["inbox"]]
+        if unread:
+            self.say(case, f"on the start commit {change['from']} the window reads the question", False, f"{len(unread)} snapshots of the window say that it cannot; the other checks here are those of {change['to']}, which came during the run")
         self._old_keys(case)
         mate = self.e.did("a teammate asks")
         if not mate:
@@ -471,7 +492,7 @@ class Checks:
         listed = self.e.did("asked for the list of sessions")
         out = [e.text for e in lead.of("result", after=listed["t"], before=listed.get("until", float("inf"))) if e.tool in ("ListAgents", "ListPeers")] if listed else []
         names = [m["name"] for m in killed["mates"] if any(m["name"] in x or m["sid"][:8] in x for x in out)]
-        self.say(case, "QUES-K: does the new lead see the old members in Claude Code's list?", "read" if out else None, f"in the list: {', '.join(names) or 'none of them'}; the list: {' '.join(out)[:500]}" if out else "the list was not asked for")
+        self.say(case, "QUES-K: does the new lead see the old members in Claude Code's list?", "read" if out else None, f"in the list: {', '.join(names) or 'none of them'} (the list itself is left out: it names other work of the owner)" if out else "the list was not asked for")
         for who, mark in (("from the lead to the reopened teammate", "FIELD-PING"), ("from the reopened teammate to the lead", "FIELD-BACK")):
             sent = self.e.did(f"message {mark}")
             got = sent and next((k for k in self.e.talks if k.sid == sent["to"] and any(mark in e.text for e in k.of("given", "human", after=sent["t"]))), None)
