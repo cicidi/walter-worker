@@ -542,6 +542,25 @@ def api_v2_projects(f: queries_v2.Filters = V2Filters):
     return queries_v2.projects(f)
 
 
+@app.get("/api/v2/projects/graph")
+def api_v2_project_graph():
+    from . import graphs
+
+    return graphs.project_graph()
+
+
+@app.get("/api/v2/skills/order")
+def api_v2_skill_order():
+    from . import graphs
+
+    return graphs.skill_order()
+
+
+@app.get("/api/v2/usage")
+def api_v2_usage(f: queries_v2.Filters = V2Filters):
+    return queries_v2.usage(f)
+
+
 @app.get("/api/v2/health")
 def api_v2_health():
     return queries_v2.health(ran=queries_v2.ran_by_script())

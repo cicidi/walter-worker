@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md) it covers and the pytest test that implements it at commit `a0f4ce0`. The server is tested in process with FastAPI's test client against a shared in-memory SQLite database that the fixtures fill with sample rows.
 
-TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md). TST-EE to TST-EV are in the part [live cards](analytics-dashboard-test-plan-live-cards.md). TST-EW to TST-FI are in the part [live answers](analytics-dashboard-test-plan-live-answers.md). TST-FJ to TST-FQ are in the part [session search](analytics-dashboard-test-plan-session-search.md).
+TST-CA to TST-ED, among them every browser test, are in the part [live sessions](analytics-dashboard-test-plan-live-sessions.md). TST-EE to TST-EV are in the part [live cards](analytics-dashboard-test-plan-live-cards.md). TST-EW to TST-FI are in the part [live answers](analytics-dashboard-test-plan-live-answers.md). TST-FJ to TST-FQ are in the part [session search](analytics-dashboard-test-plan-session-search.md). TST-FR to TST-FV are in the part [graphs and periods](analytics-dashboard-test-plan-graphs-and-periods.md).
 
 ## Test Cases
 
@@ -87,3 +87,4 @@ Every case with a test must pass; the threshold is 100%.
 | 0.18 | 2026-12-25 | TST-H and TST-I: an OpenCode session |
 | 0.19 | 2026-12-25 | The session search part is linked |
 | 0.20 | 2026-12-25 | TST-B, TST-D, and TST-O run again after their tests lost the removed endpoints (ARD-DL) |
+| 0.21 | 2026-12-25 | The part on usage by period and two graphs is linked |
