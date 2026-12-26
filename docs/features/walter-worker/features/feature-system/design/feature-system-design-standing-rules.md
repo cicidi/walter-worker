@@ -1,0 +1,113 @@
+---
+feature: feature-system
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Feature System — Design: the standing rules
+
+This is a part of the [feature system design](feature-system-design.md). It meets the [PRD part on the standing rules](../prd/feature-system-prd-standing-rules.md). Clauses go on from the entry file, which ends at DSGN-K. Behavior was read from the code at commit `07fe388`, and the cases marked "reproduced" were run with scratch files on 2026-12-25.
+
+## Design
+
+### DSGN-L The rules file
+
+This implements PRD-U. The code is `src/coworker/rules.py`.
+
+The rules are in `~/.coworker/rules.yaml`, or in the file that the setting `hooks.rules_file` names. That setting can come from the user's settings file or from the environment variable `COWORKER_RULES_FILE`, never from a project's file (core CLI [DSGN-K](../../core-cli/design/core-cli-design-settings.md)). No command creates the file or adds a rule to it (QUES-R). A missing file, an empty file, and a file without the key `rules` all mean that there are no rules.
+
+The key `rules` holds a list. Each item has these fields:
+
+| Field | Required | Meaning |
+|---|---|---|
+| `id` | yes | A short name, used by the switch |
+| `text` | yes | The sentence the session is given |
+| `category` | no, default `habit` | Free text; the Rules page knows `safety`, `requirement` and `habit` |
+| `enabled` | no, default off | Whether the rule is written into project folders |
+| `evidence` | no | A note on why the rule exists |
+| `added` | no | The date the rule was added, as text in quotes |
+
+Other keys are ignored when the file is read. An item that lacks an id or a text, a date without quotes, or a file that is not valid YAML makes every reader fail with a Python error (QUES-O). When two rules share an id, a switch changes only the first (reproduced).
+
+### DSGN-M The rules block
+
+This implements PRD-V and PRD-W. The code is `build_rules_block` in `src/coworker/rules.py` and `_apply_rules_block` in `src/coworker/adapters/claude.py`.
+
+The block stands between the lines `<!-- COWORKER:RULES START -->` and `<!-- COWORKER:RULES END -->`. It has the heading `## Standing Rules`, a line that asks the session to follow each rule, and one list item for each enabled rule in the order of the file: the category in bold square brackets, then the text, as in `- **[safety]** Stage files by explicit path.` The line always names `~/.coworker/rules.yaml`, also when the setting names another file.
+
+Activation (DSGN-D) applies the rules block in the same write as the feature's block:
+
+| State of `CLAUDE.local.md` | At least one rule enabled | No rule enabled |
+|---|---|---|
+| Holds a complete rules block | The block is replaced in place | The block and the blank lines after it are removed |
+| Holds no rules marker | The block is added at the end of the file | Nothing changes |
+| Holds the START marker without the END marker | Everything from the START marker to the end of the file is replaced by the new block (QUES-N) | Nothing changes, so the lone marker stays |
+
+With at least one rule enabled, the command prints `injected N standing rule(s) into CLAUDE.local.md`. Outside the block only white space changes: the blank lines after the block are reduced to one, and the end of the file is trimmed to a single line break. A backslash in a rule's text is not safe when a block is replaced (QUES-S).
+
+Deactivating a feature leaves the rules block in the file (QUES-Q). `coworker purge` removes it, and only when it has its END marker (install-and-uninstall [design](../../install-and-uninstall/design/install-and-uninstall-design.md)). A new worktree starts with a copy of the original checkout's `CLAUDE.local.md` and so with its rules block, which the activation that follows writes again.
+
+Activation reads the rules file after it has removed the previous feature's block. An error in the rules file therefore leaves the folder with no active feature (QUES-O).
+
+### DSGN-N The Rules page and the switch
+
+This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../analytics-dashboard/design/analytics-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
+
+`GET /api/v2/rules` answers with the file's path, the number of rules, the number enabled, and every rule with its six fields in the order of the file.
+
+`POST /api/v2/rules/<id>?enabled=true` (or `false`) sets the flag, saves the rules file, writes the folders (DSGN-O), and answers with the rule and `synced`, the list of files it wrote. The answer is 404 for an unknown id and 422 without a value for `enabled`; both change nothing.
+
+Saving writes the whole file anew: a fixed comment of five lines, then every rule with all six fields. The user's comments and other keys are lost, and no backup is taken (QUES-M). The save goes through a temporary file and a rename, so a reader never sees half a file. Switching a rule to the value it already has also saves the file and writes the folders.
+
+The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
+
+### DSGN-O The folders that take the rules
+
+This implements PRD-Z. The code is `sync_rules` in `src/coworker/adapters/claude.py` and `checkouts` in `src/coworker/features/worktree.py`.
+
+After a switch, the block is written again in every folder that takes the rules. The folders looked at come from the project catalog. For a git checkout they are all the folders that `git worktree list` names, for any other folder that folder alone, and for a missing path none.
+
+A folder takes the rules when its `CLAUDE.local.md` has the rules START marker or the START marker of a feature block, `FEATURE` or `WW-FEATURE`. The block is applied as in DSGN-M, and a file is written only when its text changes. The files are written one after another, in place, with no backup and no lock (QUES-P).
+
+Four limits follow from this:
+
+- A project that is not in the catalog gets a switch only at its next activation.
+- A deactivated folder keeps its rules block and still gets switches, until every rule is off (QUES-Q).
+- A file whose only feature block has the old word `INITIATIVE` does not count as having a feature (reproduced). `coworker upgrade` rewrites that word (DSGN-F).
+- An edit made by hand in the rules file reaches a folder only at the next activation there, or with the next switch of any rule (QUES-R).
+
+### DSGN-P Test isolation
+
+This implements PRD-AB. Two fixtures in `tests/python/conftest.py` apply to every pytest test there: one points `COWORKER_RULES_FILE` and the other the project catalog at the test's own temporary folder. The browser tests start the dashboard with a temporary home folder (`tests/browser/conftest.py`).
+
+### Sub-problem ownership (子问题归属)
+
+| 子问题 | 归属 | 依据 |
+|---|---|---|
+| Whether the rules should also be written for Gemini CLI; activation writes only `CLAUDE.local.md` | 人决定 | UNKNOWN; no document discusses it |
+| Whether different projects should get different rules | 人决定 | UNKNOWN; no document discusses it |
+
+## Further Notes
+
+The comment at the top of `src/coworker/rules.py` still says that the next activation picks a switch up. Since PR #42 a switch is written at once (ARD-O).
+
+## Drawbacks
+
+A session that is already open keeps the rules it started with. A switch writes files in many projects in one request, and runs one `git worktree list` per catalog project, so it takes longer the more projects there are (inference from the code). When it fails partway, some folders have the new rules and others the old ones; the next switch or activation puts them right.
+
+## Open Questions
+
+The feature has one table of open questions, in the [entry file](feature-system-design.md#open-questions). QUES-M to QUES-S there are about the standing rules; QUES-M and QUES-N are blocking.
+
+## Reversibility
+
+Switching a rule back writes the same folders again. Switching every rule off takes the block out of every folder a switch reaches. What a switch drops from the rules file (QUES-M) or deletes after a broken marker (QUES-N) cannot be brought back by the tool.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |

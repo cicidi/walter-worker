@@ -1,0 +1,118 @@
+---
+feature: core-cli
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Core CLI — Design: the shipped skills
+
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the shipped skills](../prd/core-cli-prd-skills.md). Clauses go on from the part [the settings file](core-cli-design-settings.md), which ends at DSGN-K. Everything here was read from the code at `07fe388`; where the code or a skill does not meet a requirement, an open question says so.
+
+What the `coworker skill` commands do is DSGN-F in the entry file.
+
+## Implementation Decisions
+
+The checks read the files in `skills/` of the repository, not the copies on a machine. They prove what ships, and nothing about what is installed.
+
+## Design
+
+### DSGN-L — The skills in `skills/`
+
+This implements PRD-R. The folder holds the schema file and ten skill folders, each with one file, `SKILL.md`.
+
+| Skill | Version | What it is for | What it uses is specified in |
+|---|---|---|---|
+| `dashboard` | 0.1.3 | Open the dashboard, import sessions, look after the background service | [analytics-dashboard](../../analytics-dashboard/design/analytics-dashboard-design.md) |
+| `feature` | 0.3.0 | Create, edit, activate and list features, and move the session into a feature's checkout | [feature-system](../../feature-system/design/feature-system-design.md) |
+| `init` | 0.1.0 | Scan a project and write its configuration | DSGN-A |
+| `knowledge` | 0.1.0 | Summarize recorded sessions into the database, or into note cards for the note program Obsidian | [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-G, for the database |
+| `memory` | 0.2.0 | Search stored memories and the knowledge graph | [memory-platform](../../memory-platform/design/memory-platform-design.md) |
+| `project` | 0.1.0 | Keep the project catalog | DSGN-E |
+| `status` | 0.2.0 | Run `coworker status` and explain its sections | DSGN-D |
+| `tech-lead` | 0.1.0 | Know every checkout and session of a project, and pass instructions on | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-D |
+| `walter-worker-fix` | 0.2.0 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
+| `worktree-lead` | 0.1.0 | Lead several sessions that work on the plan of one checkout | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
+
+Claude Code gets the folder as the skills of the `walter-worker` plugin ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-A). The skill `walter-worker-upgrade` was taken out on 2026-12-16 (commit `b40eaa4`), because a plugin is updated by Claude Code itself.
+
+### DSGN-M — The frontmatter schema
+
+This implements PRD-S and PRD-Y, except for QUES-Z, QUES-AA and QUES-AB. `skills/SCHEMA.md` holds the rules. `tests/python/test_skill_frontmatter.py` checks some of them for every shipped skill.
+
+| Field | Required | Rule in `SCHEMA.md` | What the test checks |
+|---|---|---|---|
+| `name` | yes | lower-case words joined by dashes, unique in the repository | it is there |
+| `version` | yes | a semantic version such as `0.1.0`, changed when the text changes | it is text and not empty; `0.2` fails, because YAML reads it as a number |
+| `description` | yes | plain text: what the skill does | it is there |
+| `triggers` | yes | a list of lower-case phrases that make the skill relevant | it is a list with at least one item |
+| `when-to-use` | yes | plain text: in which situation the skill applies | it is text and not empty |
+| `aliases` | no | more trigger phrases, kept for older skills | nothing |
+| `license` | no | a license identifier such as `MIT` | nothing |
+| `compatibility` | no | a list of the AI tools the skill is written for | nothing |
+| any other | not permitted | | nothing |
+
+walter-worker's own code reads three of the fields: `init --project` reads `name` and `description` (`src/coworker/config.py`), and the dashboard reads `description` and `when-to-use` (`src/coworker/dashboard/app.py`). Which fields each AI tool reads is UNKNOWN from this repository.
+
+The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests/python/test_skill_factory_integration.py`. Each folder in its `skills/` with a file at the top level needs a `SKILL.md`; the folder `spec-html-standard`, which holds reference documents, is the one exception. Each `SKILL.md` in `skills/`, `import-skills/` and `personal-skills/` needs a `name` and a `description`. Without a checkout these tests are skipped (QUES-AG).
+
+### DSGN-N — Checks on the text of a skill
+
+| What must hold | Test | What it does not see |
+|---|---|---|
+| A `coworker` command in a code block exists (PRD-T) | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli` | A command passes when its first word is real, so a wrong subcommand passes (QUES-AF). Text outside code blocks and comment lines are not read (ARD-M) |
+| Each skill that the global template names is shipped (PRD-T) | `test_upgrade_command.py` `test_every_walter_worker_skill_the_template_names_is_shipped` | Names that do not start with `walter-worker-` |
+| No skill names a path of the-super-lab's old name (PRD-T) | `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | It looks for fixed strings only |
+| No `$` followed by a digit (PRD-U) | `test_skill_frontmatter.py` `test_no_positional_parameters` | Nothing: it reads every line |
+
+PRD-V is not enforced. The commit hook `.githooks/pre-commit` refuses a commit that changes a skill's text and not its version (ARD-J), but nothing installs it and no test compares versions (QUES-AC). How the hook works and what is wrong with it is on the page about [developer tools](../../../design/walter-worker-design-dev-tooling.md).
+
+### DSGN-O — The file `skill new` writes
+
+This implements PRD-W for a NAME that is already in lower case with dashes (QUES-AE). Where the file goes is in DSGN-F.
+
+The frontmatter has the five required fields: `name` is NAME as typed, `version` is `0.1.0`, and the other three hold text to replace. The body has the sections "When to use" and "Steps".
+
+The command does not register the skill. For a global skill it prints the lines to add under `skills:` in `coworker.yaml`; until they are there, `coworker skill list` does not show the skill. With `--project` it prints that nothing looks into a project's `.coworker/skills/` (QUES-AH). It exits with 0 in both cases, and also when the file already exists.
+
+### DSGN-P — The record of a proposed skill, and of an approved one
+
+This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md) DSGN-L).
+
+A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes.
+
+| Field | Written | Meaning |
+|---|---|---|
+| `name`, `description` | at the proposal | what was proposed |
+| `tool_call_count` | at the proposal | the number of tool calls in the session; for the training run, the number of sessions with the pattern |
+| `source_session` | at the proposal | the session, or the training run, it came from |
+| `staged_at` | at the proposal | the time in UTC |
+| `status` | at each change | `pending`, `approved`, `rejected` or `expired` |
+| `approved_at`, `rejected_at`, `expired_at` | at that change | the time in UTC |
+| `sandbox_failures`, `rejected_reason` | when the safety check fails | the reasons as a list, and as one text |
+
+| From | To | Caused by |
+|---|---|---|
+| `pending` | `approved` | `coworker skill approve`, or the Evolution page, when the safety check passes |
+| `pending` | `rejected` | `coworker skill reject`, the Evolution page, or an approval whose safety check fails |
+| `pending` | `expired` | the weekly curator, 30 days after the proposal |
+
+Only the curator looks at the status first (QUES-Q). An approval writes `approved`, runs the check, and writes `rejected` over it when the check fails, so such a record has an `approved_at` and no `rejected_at`. No command deletes a record. A new proposal of the same name replaces the file; only an offer from a session's page is refused when the name is taken.
+
+An approved skill gets a folder with two files (DSGN-F). `SKILL.md` is written once, and a later approval does not change it. Its frontmatter has a `name` and a `description` only (QUES-AD). `usage.json` is written again at every approval: `provenance` is `agent`, `total_calls` is the count of the proposal, `created_at` and `promoted_at` are the two times, `source_session` is copied, and `state` is `pending` (QUES-AI).
+
+## Open Questions
+
+The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Z to QUES-AI there are about this part.
+
+## Reversibility
+
+A shipped skill, the schema and the tests are files under version control. An approved skill is removed by hand: the folder `~/.coworker/skills/<id>/`, `~/.claude/commands/<id>.md` and, where opencode is switched on, `~/.opencode/instructions/<id>.md`. No command does it.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |

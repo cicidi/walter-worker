@@ -25,7 +25,7 @@ TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
 CONTAINER = "-worktrees"  # <repo>-worktrees holds the checkouts of <repo>
 FEATURE_MARK = re.compile(r"<!--\s*FEATURE:(\S+)\s+START\s*-->")
-OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # walter-worker's own word counts first
+OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # not written any more; counts first
 TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
 SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
 NEEDED = ("prd", "design", "impl-plan", "test-plan")  # the documents a lead cuts its tasks and checks from
@@ -99,7 +99,7 @@ def feature_of(checkout: str | Path) -> dict:
     except OSError:
         return {"feature": "", "tracker_issue": ""}
     names = OWN_MARK.findall(text) or FEATURE_MARK.findall(text)
-    # Only inside the chosen block: another harness's block can name an issue of its own.
+    # Only inside the chosen block: another block can name an issue of its own.
     if len(names) == 1:
         word = "WW-FEATURE" if OWN_MARK.search(text) else "(?:FEATURE|INITIATIVE)"
         text = re.split(rf"<!--\s*{word}:{re.escape(names[0])}\s+START\s*-->", text, maxsplit=1)[-1]

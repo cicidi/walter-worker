@@ -1,5 +1,7 @@
 # Memory Platform — Design
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md).
+
 > Initiative: self-evolving-agent | Type: design | Status: **draft v1**
 >
 > Builds on: [PRD v6](../prd/self-evolving-agent-prd.md) (requirements), [Spec v1.1](../spec/self-evolving-agent-spec.md) (technical detail)

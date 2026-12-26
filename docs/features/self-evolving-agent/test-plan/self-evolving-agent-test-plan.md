@@ -1,5 +1,7 @@
 # Self-Evolving Agent — Test Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md) and [autoworker](../../walter-worker/features/autoworker/prd/autoworker-prd.md).
+
 > Initiative: self-evolving-agent | Type: test-plan | Status: **draft v2**
 >
 > Covers: Memory Platform, Auto-Worker, Dashboard Evolution page

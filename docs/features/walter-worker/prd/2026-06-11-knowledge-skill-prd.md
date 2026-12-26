@@ -1,5 +1,7 @@
 # Knowledge Skill PRD
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../features/memory-platform/prd/memory-platform-prd.md).
+
 <!-- PROTECTED -->
 Project: walter-worker
 Owner: cicidi

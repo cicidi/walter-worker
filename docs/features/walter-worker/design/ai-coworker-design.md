@@ -1,5 +1,7 @@
 # walter-worker Design
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](../prd/walter-worker-prd.md).
+
 **Document Version:** 1.0  
 **Last Updated:** 2026-07-25  
 

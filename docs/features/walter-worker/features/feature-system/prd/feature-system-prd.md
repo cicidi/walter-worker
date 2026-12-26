@@ -22,6 +22,7 @@ This document states what the feature system must do. The [design](../design/fea
 | A session starts with the right context | After `coworker feature activate <name>`, the project's `CLAUDE.local.md` contains that feature's block and no other feature's block |
 | The user's own notes survive | Activating or deactivating changes only the text between the feature markers |
 | Old installs keep working | A machine that stored initiatives under the old name can list, show, activate, and remove them |
+| Hooks the user can steer | The edit gate can be off for a machine, a project or a folder |
 
 ## User Stories
 
@@ -30,6 +31,10 @@ As a developer starting work that spans two repositories, I want one command tha
 As a developer switching tasks, I want to activate a different feature, so that the previous feature's context is replaced rather than piled on top.
 
 As a developer who used walter-worker before the rename, I want my initiatives to keep working, so that the rename costs me nothing.
+
+As a user of a project where I do not want to name a feature before each edit, I switch the edit gate off for that project and keep it on for the others.
+
+As the owner, I name the skills I want in every session, and I write down which skill must run before which.
 
 ## Functional Requirements
 
@@ -49,9 +54,14 @@ As a developer who used walter-worker before the rename, I want my initiatives t
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
 | **PRD-M** | An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first. |
 | **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
-| **PRD-O** | walter-worker's block in `CLAUDE.local.md` has a marker word of its own, so that another tool's `FEATURE` block is never taken for it. Blocks written before keep working. |
+| **PRD-O** | walter-worker marks its block in `CLAUDE.local.md` with the word `FEATURE`. Blocks written before with another word, `WW-FEATURE` or `INITIATIVE`, keep working. |
 | **PRD-P** | A session started in a folder that has no `CLAUDE.local.md` is told which parent folder's `CLAUDE.local.md` Claude Code loaded in its place, and tells the user. |
 | **PRD-Q** | A new session is told, for each project in scope, its team, owners, on-call, Slack channels, upstream, downstream, where it runs and its stack. |
+| **PRD-R** | The user can switch the edit gate off for the whole machine, for one catalog project, or for named folders. |
+| **PRD-S** | The user can list skills that are on in every session. Each new session is told to load them. |
+| **PRD-T** | The user can write rules that say which skills must have run in a session before another skill may run. A call of a skill by the model that breaks a rule is refused and told why. A skill the user types is never refused. |
+
+PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md).
 
 ## Out of Scope
 
@@ -74,3 +84,6 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.7 | 2026-12-25 | PRD-O: a marker of its own (ARD-I) |
 | 0.8 | 2026-12-25 | PRD-P: a `CLAUDE.local.md` loaded from a parent folder is named |
 | 0.9 | 2026-12-25 | PRD-Q: a session is told the context of each project in scope |
+| 0.10 | 2026-12-25 | PRD-R to PRD-T, the switches of the edit gate and the skill settings, moved here from install-and-uninstall (PRD-W to PRD-Y) |
+| 0.11 | 2026-12-25 | PRD-O: the word is `FEATURE` again (ARD-K) |
+| 0.12 | 2026-12-25 | PRD-U to PRD-AB: the standing rules, in a part of their own (ARD-L to ARD-P) |

@@ -24,6 +24,9 @@
 # 2026-12-25; the owner removed that, because the search gives its nearest
 # notes even when none fits the question (tracker ticket 99).
 #
+# It names the search of what earlier sessions said, ww search, for when
+# CLAUDE.local.md and the tracker do not answer (analytics-dashboard DSGN-DV).
+#
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
@@ -89,7 +92,7 @@ fi
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
 RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" "$PY" -c '
-import glob, json, os, re, subprocess, sys, time
+import glob, json, os, re, shutil, subprocess, sys, time
 cw = os.environ.get("CW") or "coworker"
 out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 # systemMessage is shown to the user, not to the model; each message is one line of it.
@@ -116,7 +119,7 @@ name = None
 if os.path.isfile(local_md):
     with open(local_md, encoding="utf-8", errors="replace") as f:
         local_text = f.read()
-    # Its own word, WW-FEATURE, counts before FEATURE, which another harness writes too.
+    # WW-FEATURE is not written any more (feature-system ARD-K); a block that has it still counts first.
     m = (re.search(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->", local_text)
          or re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", local_text))
     name = m.group(1) if m else None
@@ -263,8 +266,10 @@ for path in sorted(maps, key=os.path.getmtime, reverse=True)[:3]:
             path, head.get("feature") or "not named", head.get("phase") or "not recorded",
             head.get("last_action") or "not recorded"))
 
-pattern = "docs/features/*/raw/state/spec-ticket/issues/IMPL-*.md"
-tickets = sorted(glob.glob(os.path.join(project, pattern)))
+# The local tracker folder of this feature (coworker/tracker.py): a ticket per
+# impl-plan task, and single tickets. _feature.md there is their parent, not work.
+issues = os.path.join(os.path.expanduser("~/.coworker/tracker"), name or "", "issues")
+tickets = [t for kind in ("IMPL", "TICKET") for t in sorted(glob.glob(os.path.join(issues, kind + "-*.md")))] if name else []
 if tickets:
     still_open = []
     for path in tickets:
@@ -290,6 +295,22 @@ if in_repo:
         "of work left unfinished or put off, changed to - [x] when it is done, so the next "
         "session can pick it up."
     )
+# What earlier sessions said can be searched by its words (analytics-dashboard
+# DSGN-DV). CLAUDE.local.md and the tracker say where the work stands, so they
+# come first. Nothing is said until the build has the short name. A ww on the
+# PATH that is not the built one is another program: the built one is then
+# given by its full path.
+built_ww = os.path.join(os.path.dirname(cw), "ww")
+if os.path.isabs(cw) and os.path.exists(built_ww):
+    on_path = shutil.which("ww")
+    ww = "ww" if on_path and os.path.realpath(on_path) == os.path.realpath(built_ww) else built_ww
+    msg += (" What earlier sessions said can be searched by its words: {} search <word> <word> lists the "
+            "sessions in which one message holds every word given, newest first, each with a piece of the "
+            "text and the command that resumes it. Words inside one pair of quotes are searched as one "
+            "phrase. Use it when CLAUDE.local.md and the tracker do not say what an earlier session "
+            "decided or did. It finds words that were said, not their meaning, so search for the words "
+            "the user or that session would have used. What is found is what was said then and can be "
+            "out of date. The resume command is for the user to run, not for you.").format(ww)
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
 # machine was off or asleep: then cron gets as long awake to run it.

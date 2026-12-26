@@ -15,10 +15,41 @@ Decisions that span walter-worker's sub-features. Newest first. Each decision ha
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-K | 2026-12-25 | The five areas for which pull request 141 proposed new features are written into the feature that owns their code: standing rules into feature-system, the health check into install-and-uninstall, skill commands into core-cli, the knowledge commands into memory-platform, developer tooling into this feature. Pull request 141 is closed without a merge. |
+| ARD-C | 2026-12-25 | Every area of walter-worker is a sub-feature of it: install-and-uninstall, memory-platform, autoworker and walter-worker-swarm move here from the top level. A requirement stands with the feature that owns its code, so the settings part of install-and-uninstall is divided. No new feature is made. Legacy documents stay in place and are marked as history. |
+| ARD-J | 2026-12-05 | The commit hook for skill versions is not turned on. That waits for the owner, and its defects are fixed first. |
+| ARD-I | 2026-12-05 | The lint check is a CI job that runs `ruff check src tests` with ruff fixed at version 0.15.21. |
 | **ARD-B** | 2026-11-24 | The specifications are backfilled from the code at `a0f4ce0`: each sub-feature states what the code does today, keeps its requirements, and records every gap as an Open Question for the owner. |
 | **ARD-A** | 2026-11-24 | The parent keeps entry documents that link every sub-feature and every legacy document as a part; the legacy documents are not renamed or removed without the owner's decision. |
+| ARD-H | 2026-09-25 | The shell tests of the setup scripts and of the hooks run in CI as a job of their own. |
+| ARD-G | 2026-09-25 | The test suite must pass on a machine that is not the author's: the `test` extra installs what loading the suite needs, and a test that needs more skips. |
+| ARD-F | 2026-07-07 | A mistake that shipped without an error gets a test that fails when it is made again, besides the fix. |
+| ARD-E | 2026-07-07 | A test that needs an installed walter-worker installs it into a temporary home folder, without the network. |
+| ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-K
+
+The owner decided this on 2026-12-25 (session beb7906e). The drafts of pull request 141 were written on 2026-12-12 from the code at `aee499f`; since then more than 300 commits had changed the code, and 23 of their ids had been given to other things. Each area was therefore checked against the code at `07fe388`, shortened, and given new ids. The pull request's additional pages for seven features that already existed are not taken over; they stay on its branch, `docs/30-spec-backfill`, unchecked.
+
+Rejected: five new features, because the owner wants none (ARD-C); merging the pull request and solving its conflicts, because its text describes older code.
+
+### ARD-C
+
+The owner asked on 2026-12-25 whether new features were needed to give the recent pull requests a proper home, and approved this plan after seeing where each of pull requests 124 to 163 is specified. None was needed. Four areas stood at the top level although this feature's PRD already counted two of them as its own; the PRD still named setup-deploy, which install-and-uninstall had replaced on 2026-12-15; and it did not name walter-worker-swarm at all. Pull requests 144 and 154 had put the settings file, the model switch, the edit gate and the skill rules into the install specification.
+
+The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
+
+Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (`src/coworker/constants.py`); moving computer-config, which is outside this feature by the PRD.
+
+### ARD-J
+
+A research note proposed setting `core.hooksPath` in the main clone. Its outcome was "not done", because the setting changes every session that shares the clone, "so it waits for the user". The review of the note ran the hook and found defects that "must be fixed before it is turned on". Rejected for now: turning it on at once. Evidence: [research](../research/2026-12-05-harness-loop-batch3.md) and its [review](../research/2026-12-05-harness-loop-batch3-advocate.md). The rule behind the hook is core-cli ARD-J.
+
+### ARD-I
+
+`ruff check tests` reported 73 findings; two were results that a test assigned and never checked. The commit cleared them and added the job so that they cannot pile up again. Rejected: an open version, because "a new ruff release" could "turn master red" (comment in `.github/workflows/ci.yml`). Why no format check was added is UNKNOWN. Evidence: walter-worker PR #51, commit `78f0335`.
 
 ### ARD-B
 
@@ -27,6 +58,26 @@ Seven areas had uncommitted 2026-11-04 drafts that claimed behavior the code doe
 ### ARD-A
 
 The legacy documents predate the current standard. Renaming or folding them is a restructure, which needs the owner's authorization; linking them as parts satisfies the rule that an entry document links each part, without touching their content. Rejected: deleting them, which would lose history the sub-features have not yet absorbed. Evidence: parent design QUES-A.
+
+### ARD-H
+
+pytest does not collect `.bats` files and no job ran them, so nine of the sixteen installer tests had been failing unnoticed. The hooks had no test at all; the first one found two silent failures. Rejected: running the shell tests by hand, which is how they went stale. Evidence: commits `543c7c2` and `84458f9`.
+
+### ARD-G
+
+CI installed the `test` extra and ran pytest, and neither step could have succeeded for anyone but the author, because loading the suite needs `networkx` and `openai`. The commit calls this "green here, red everywhere". A second commit made the mem0 tests look for the package before the key. Rejected: UNKNOWN; the commits name no alternative. Evidence: commits `f2086ae` and `663d189`.
+
+### ARD-F
+
+The installer called `coworker import-mcp`, which never existed, and the error was swallowed. The commit that removed the call added a test that looks up every `coworker` command in the setup scripts. A later one says that untracking the scratch files "alone would not survive the next `git add -A`". Rejected: fixing only the one case. Evidence: commits `d64f86e` and `99c6442`.
+
+### ARD-E
+
+The install tests used the developer's real home folder. The commit ran the installer into a throwaway one, with a stand-in for the skill repository. That installer is gone since commit `695b0da`; the tests of its successor, `tests/python/test_installer.py`, follow the same rule. The rule was widened to single files after a test replaced the real project catalog (PR #25, commit `67434cf`). Rejected: UNKNOWN; the commits name no alternative. Evidence: commit `c924024`, the first lines of `tests/conftest.py`.
+
+### ARD-D
+
+The first workflow had these three jobs. The comment on the build job gives its reason: it guards against what "works in dev" and is "broken when packaged". The browser job came later (analytics-dashboard ARD-CH), and so did the macOS machines (install-and-uninstall DSGN-I). Rejected: UNKNOWN; the commit names no alternative. Evidence: commit `96b5e46`.
 
 ### Legacy decision records
 
@@ -60,3 +111,6 @@ These per-day records predate this log and are parts of it. Their decisions rema
 |---|---|---|
 | 0.1 | 2026-11-04 | Draft by another agent (never committed) |
 | 0.2 | 2026-11-24 | Written as the parent entry with ARD-A and ARD-B; the 21 legacy records linked as parts |
+| 0.3 | 2026-12-25 | ARD-C: the areas are regrouped under this feature |
+| 0.4 | 2026-12-25 | ARD-D to ARD-J: decisions about the developer tooling, made between 2026-07-07 and 2026-12-05 |
+| 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |

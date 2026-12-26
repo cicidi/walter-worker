@@ -1,5 +1,7 @@
 # Dashboard UI — PRD
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [analytics-dashboard](../../walter-worker/features/analytics-dashboard/prd/analytics-dashboard-prd.md).
+
 > Initiative: self-evolving-agent | Type: PRD | Status: draft v1.0 | Date: 2026-07-28
 
 ## 1. Overview

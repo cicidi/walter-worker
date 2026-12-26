@@ -37,7 +37,7 @@ Verify: `tests/python/test_backup.py` `test_invalid_label_rejected` and `test_de
 
 ## IMPL-C — `init`
 
-Global and project initialization with the scan, confirmation, and protected `CLAUDE.md` handling (DSGN-A). Depends on: IMPL-A and IMPL-B. Blocks: nothing.
+Global and project initialization with the scan and confirmation (DSGN-A). Depends on: IMPL-A and IMPL-B. Blocks: nothing.
 
 Verify: `tests/python/test_init_command.py` `test_init_project_creates_coworker_dir`, `test_init_project_idempotent`, and `test_init_over_handwritten_claude_md_backs_up` pass.
 
@@ -55,15 +55,15 @@ Verify: `tests/python/test_cli.py` `TestStatus::test_status`, `test_project_add_
 
 ## IMPL-F — `skill` and the review queue
 
-Listing, scaffolding, and the approve and reject flow with its safety check (DSGN-F). Depends on: IMPL-A. Blocks: IMPL-K.
+Listing, scaffolding, and the approve and reject flow with its safety check (DSGN-F). Depends on: IMPL-A. Blocks: IMPL-K and IMPL-O.
 
 Verify: `tests/python/test_cli.py` `test_skill_new_duplicate` passes, and `tests/python/test_pending.py` `test_approve`, `test_reject`, and `test_promote_writes_to_both` pass.
 
 ## IMPL-G — `upgrade`
 
-The section merge (three-way against the merge base, ARD-H), plan, dry run, confirmation, backup, and protected-span check (DSGN-G). Depends on: IMPL-B. Blocks: nothing.
+The rewriting of old markers with its list, dry run, confirmation and backup, and the closing note on the rules template (DSGN-G). Depends on: IMPL-B. Blocks: nothing.
 
-Verify: `tests/python/test_upgrade_command.py` `test_upgrade_dry_run_writes_nothing`, `test_a_line_inserted_mid_section_survives`, and `test_force_takes_the_template_version` pass, and `tests/python/test_semantic_merge.py` `test_both_changed_is_a_conflict` passes.
+Verify: `tests/python/test_upgrade_command.py` `test_upgrade_leaves_the_global_claude_md_alone`, `test_upgrade_creates_no_global_claude_md`, and `test_upgrade_names_the_template_to_copy_by_hand` pass, and `tests/python/test_marker_migration.py` passes.
 
 ## IMPL-H — `restore`
 
@@ -107,6 +107,10 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: TST-V passes.
 
+IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-settings.md).
+
+IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -117,3 +121,6 @@ Verify: TST-V passes.
 | 0.5 | 2026-11-24 | Commit `634adf1`; IMPL-G names the three-way merge and its test; QUES-X added to the done bar; Depends on and Blocks labels |
 | 0.6 | 2026-12-25 | IMPL-J: owners, on-call and deploy facts (PRD-L) |
 | 0.7 | 2026-12-25 | IMPL-K: importing skills; IMPL-L: the status line |
+| 0.8 | 2026-12-25 | Part 02 added: IMPL-M and IMPL-N, moved from install-and-uninstall |
+| 0.9 | 2026-12-25 | Part 03 added: IMPL-O to IMPL-Q, the shipped skills |
+| 0.10 | 2026-12-25 | IMPL-C, IMPL-G follow the design: no `CLAUDE.md` is written |

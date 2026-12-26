@@ -13,7 +13,7 @@ Requirements are in the [PRD](../prd/analytics-listener-prd.md). Decisions are i
 
 ## Problem Statement
 
-walter-worker wants to answer questions such as "which tools do I use most", "how long do sessions last", and "what did I work on last week", and its [memory platform](../../../../memory-platform/design/memory-platform-design.md) wants the raw material of past sessions. Claude Code keeps transcripts, but not in a form that is easy to query across sessions, and it does not record tool timings or which files a session touched.
+walter-worker wants to answer questions such as "which tools do I use most", "how long do sessions last", and "what did I work on last week", and its [memory platform](../../memory-platform/design/memory-platform-design.md) wants the raw material of past sessions. Claude Code keeps transcripts, but not in a form that is easy to query across sessions, and it does not record tool timings or which files a session touched.
 
 ## Solution
 
@@ -47,7 +47,7 @@ The after-record's result is Python's `str()` of the tool response, cut to 10,00
 
 Claude Code fires `Stop` each time the assistant finishes a turn, not only when the session ends ([Claude Code hooks reference](https://docs.claude.com/en/docs/claude-code/hooks)); the hook's own comment says so (`on-stop.sh:24`). Two things follow. The `closed` time is the time of the last finished turn, not a session end. The `index.jsonl` line is written once, after the first turn, so its message and tool counts describe the first turn and never change (`on-stop.sh:30-49`).
 
-The same installer step registers `on-session-end.sh` on `SessionEnd`, which imports the chat once more (DSGN-C), then runs memory capture and close and has the dashboard's summary written (analytics dashboard, DSGN-CY), once per session (`setup/install.sh:700` at `634adf1`). Apart from the import it belongs to the [memory platform](../../../../memory-platform/design/memory-platform-design.md) feature (its DSGN-A and ARD-H), not to this one.
+The same installer step registers `on-session-end.sh` on `SessionEnd`, which imports the chat once more (DSGN-C), then runs memory capture and close and has the dashboard's summary written (analytics dashboard, DSGN-CY), once per session (`setup/install.sh:700` at `634adf1`). Apart from the import it belongs to the [memory platform](../../memory-platform/design/memory-platform-design.md) feature (its DSGN-A and ARD-H), not to this one.
 
 ### DSGN-B — Failure behavior
 
@@ -105,7 +105,7 @@ This implements PRD-F. The detector's positive case and its negative cases are t
 
 Prompts, tool inputs, tool results up to 10,000 characters, assistant text, working folders, file paths, and branch names are stored in plain text. Nothing is redacted, which does not meet PRD-G (QUES-A). Nothing is sent off the machine. Messages are stored whole; tool results are cut at 10,000 characters, since the full output stays in the transcript (ARD-F).
 
-Raw session directories are deleted by the curator of the [memory platform](../../../../memory-platform/design/memory-platform-design.md) feature (its DSGN-D). It deletes a directory when the directory's session id is in the database, the directory is older than 30 days, the weekly curator run is due, and mem0 is available (`curator.py:95-109`, `cli_memory.py:462-479`). An id in the database does not mean this directory was imported. `once` puts the id there from the transcript and skips the hook directory (`auto_import.py:319-345`), so the tool results and durations in `tools.jsonl` are deleted after 30 days without ever reaching the database (QUES-K). Since PR #22 the Stop hook puts every session's id there after its first reply.
+Raw session directories are deleted by the curator of the [memory platform](../../memory-platform/design/memory-platform-design.md) feature (its DSGN-D). It deletes a directory when the directory's session id is in the database, the directory is older than 30 days, the weekly curator run is due, and mem0 is available (`curator.py:95-109`, `cli_memory.py:462-479`). An id in the database does not mean this directory was imported. `once` puts the id there from the transcript and skips the hook directory (`auto_import.py:319-345`), so the tool results and durations in `tools.jsonl` are deleted after 30 days without ever reaching the database (QUES-K). Since PR #22 the Stop hook puts every session's id there after its first reply.
 
 The database, `index.jsonl`, and the traces are never pruned. `_unattributed/` is not pruned unless `import` has stored it as a session (DSGN-B, QUES-L). There is no delete command, and uninstall keeps `~/.coworker/analytics/`. This implements PRD-H, except for the data loss in QUES-K.
 
@@ -184,7 +184,7 @@ Removing the hook entries from `~/.claude/settings.json`, or running the uninsta
 | JSONL | A text file with one JSON object per line, appended to and never rewritten |
 | Transcript | The file Claude Code itself keeps for each session under `~/.claude/projects/` |
 | Turn | One user prompt and the assistant's full response to it; Claude Code fires the `Stop` event at the end of each turn |
-| Curator | The weekly maintenance job of the [memory platform](../../../../memory-platform/design/memory-platform-design.md) feature, which among other steps prunes old session directories |
+| Curator | The weekly maintenance job of the [memory platform](../../memory-platform/design/memory-platform-design.md) feature, which among other steps prunes old session directories |
 | mem0 | The library the memory platform uses to store and search short lessons; the curator does not run without it |
 | OpenCode | Another AI coding tool in the terminal; walter-worker reads its sessions from its database |
 | SessionEnd | The Claude Code event fired once when a session ends; the memory platform's summary hook runs on it |

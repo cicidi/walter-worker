@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Design
 
-> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
+> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
 
 Requirements are in the [PRD](../prd/setup-deploy-prd.md). Decisions and their reasons are in the [decision history](../decision-history/setup-deploy-decision-history.md). Behavior below was read from the scripts at commit `a0f4ce0`; a later fix names its own commit.
 
@@ -60,7 +60,7 @@ The the-super-lab skills are deployed on every run, whatever the user answered t
 
 ### DSGN-D — Hook registration
 
-The installer adds six hook commands to `~/.claude/settings.json`: four analytics scripts under `~/.coworker/analytics/hooks/` (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and `on-session-end.sh` on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph ([memory-platform](../../../../memory-platform/design/memory-platform-design.md) ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by `;`, `&&`, or `||` (QUES-A). It also removes from Stop each hook whose every step is `coworker memory capture` or `coworker memory close`, which earlier installs added (`setup/install.sh:687-699` at `634adf1`). A compound hook with any other step is kept whole (QUES-K). Those hooks are removed even when the user added them (QUES-J). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in `~/.config/opencode/config.json`; when it does not exist, nothing is registered. This implements PRD-F.
+The installer adds six hook commands to `~/.claude/settings.json`: four analytics scripts under `~/.coworker/analytics/hooks/` (prompt submitted, before a tool runs, after a tool runs, session stop), the correction detector on prompt submit, and `on-session-end.sh` on session end, which runs the memory summary once per session: memory capture, a model call, then close, which folds it into the memory graph ([memory-platform](../../memory-platform/design/memory-platform-design.md) ARD-H). A hook is added only when no existing entry for that event has the same command, either as its whole command or as one step of a compound command joined by `;`, `&&`, or `||` (QUES-A). It also removes from Stop each hook whose every step is `coworker memory capture` or `coworker memory close`, which earlier installs added (`setup/install.sh:687-699` at `634adf1`). A compound hook with any other step is kept whole (QUES-K). Those hooks are removed even when the user added them (QUES-J). Other entries are never changed or removed. When the OpenCode analytics plugin directory exists in the checkout, the installer also registers it in `~/.config/opencode/config.json`; when it does not exist, nothing is registered. This implements PRD-F.
 
 ### DSGN-E — Install manifest
 

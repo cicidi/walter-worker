@@ -1,5 +1,7 @@
 # CLAUDE.md Engineering: Best Practices and Anti-Patterns in AI Agent Instruction Design
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [install-and-uninstall](../../walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.md) and [core-cli](../../walter-worker/features/core-cli/prd/core-cli-prd.md).
+
 > A systematic literature review with empirical evidence from 20+ sources
 
 <!-- PROTECTED -->

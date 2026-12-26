@@ -1,3 +1,5 @@
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](walter-worker-prd.md).
+
 ```markdown
 # walter-worker PRD
 

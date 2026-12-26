@@ -1,5 +1,7 @@
 # CLAUDE.md Design — Three-Layer Architecture
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [install-and-uninstall](../../walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.md) and [core-cli](../../walter-worker/features/core-cli/prd/core-cli-prd.md).
+
 <!-- PROTECTED -->
 Project: walter-worker
 Last Updated: 2026-07-01

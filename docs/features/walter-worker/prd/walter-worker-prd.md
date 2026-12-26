@@ -35,14 +35,17 @@ As a maintainer, I want one specification per area, so that a change to one area
 
 | ID | Requirement |
 |---|---|
-| **PRD-A** | Installing, updating, and uninstalling are reversible and touch only what walter-worker wrote; see [setup-deploy](../features/setup-deploy/prd/setup-deploy-prd.md). |
-| **PRD-B** | Configuration is defined once and synced into each AI tool without removing the user's own entries; see [core-cli](../features/core-cli/prd/core-cli-prd.md). |
+| **PRD-A** | Installing, updating, and uninstalling are reversible and touch only what walter-worker wrote; see [install-and-uninstall](../features/install-and-uninstall/prd/install-and-uninstall-prd.md). |
+| **PRD-B** | Configuration is defined once and synced into each AI tool without removing the user's own entries, and walter-worker's own settings are in one file; see [core-cli](../features/core-cli/prd/core-cli-prd.md). |
 | **PRD-C** | Work spanning projects is recorded as a feature and activated per project; see [feature-system](../features/feature-system/prd/feature-system-prd.md). |
 | **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../features/analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../features/analytics-dashboard/prd/analytics-dashboard-prd.md). |
-| **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../../memory-platform/prd/memory-platform-prd.md). |
-| **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
+| **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../features/memory-platform/prd/memory-platform-prd.md). |
+| **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../features/autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where a sub-feature documents it. |
+| **PRD-I** | One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see [walter-worker-swarm](../features/walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
+
+PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
 
 ## Out of Scope
 
@@ -50,7 +53,7 @@ Tmux and status-line presentation are the [computer-config](../../computer-confi
 
 ## Resources Needed
 
-Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
+Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
 
 ## Change Log
 
@@ -58,3 +61,5 @@ Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for mem
 |---|---|---|
 | 0.1 | 2026-11-04 | Draft by another agent (never committed) |
 | 0.2 | 2026-11-24 | Written as the parent entry: links every sub-feature and every legacy PRD part; requirements span sub-features only (ARD-A) |
+| 0.3 | 2026-12-25 | PRD-A names install-and-uninstall; PRD-I added for walter-worker-swarm; four features moved under this one (ARD-C) |
+| 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |

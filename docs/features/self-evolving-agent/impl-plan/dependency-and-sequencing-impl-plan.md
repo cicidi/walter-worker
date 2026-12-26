@@ -1,5 +1,7 @@
 # Dependency & Sequencing — QA Skill vs Self-Evolution Engine
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [autoworker](../../walter-worker/features/autoworker/prd/autoworker-prd.md).
+
 > Initiative: self-evolving-agent | Type: decision doc | Status: **pending user decision**
 >
 > Companion to: [advocate review](../decision-history/2026-07-29-devil-advocate-reviews-summary.md) (Round 2 — the 2026-07-24 review; the raw directory was consolidated into this entry)

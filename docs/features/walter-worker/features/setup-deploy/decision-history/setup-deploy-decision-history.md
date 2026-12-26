@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Setup and Deploy — Decision History
 
-> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
+> Superseded on 2026-12-15 by the feature [install-and-uninstall](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md) (setup-deploy ARD-G, install-and-uninstall ARD-P).
 
 Decisions about the install, update, and uninstall scripts. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 

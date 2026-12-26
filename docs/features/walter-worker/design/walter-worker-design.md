@@ -33,17 +33,19 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 
 | Area | Code | Specification | Parent requirement |
 |---|---|---|---|
-| Install, update, uninstall | `setup/*.sh` | [setup-deploy design](../features/setup-deploy/design/setup-deploy-design.md) | PRD-A |
-| Configuration commands and sync | `src/coworker/cli.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../features/core-cli/design/core-cli-design.md) | PRD-B |
+| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../features/install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
+| Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../features/core-cli/design/core-cli-design.md) | PRD-B |
 | Features | `src/coworker/features/` | [feature-system design](../features/feature-system/design/feature-system-design.md) | PRD-C |
 | Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../features/analytics-listener/design/analytics-listener-design.md) | PRD-D |
 | Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../features/analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
-| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
-| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
+| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../features/memory-platform/design/memory-platform-design.md) | PRD-E |
+| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../features/autoworker/design/autoworker-design.md) | PRD-F |
+| Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../features/walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
+| Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
 ### DSGN-B — Rules every area follows
 
-Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls and the review loop's `claude` sessions, which implements PRD-H.
+Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
 
 ### DSGN-C — Shared home layout
 
@@ -53,7 +55,37 @@ Three rules span the areas. First, a component that runs inside an AI tool's ses
 | `~/.coworker/analytics/` (hooks, session files, database, traces) | analytics-listener |
 | `~/.coworker/memory/`, `pending/`, `safety/` | memory-platform |
 | `~/.coworker/backups/` | every area that overwrites files |
-| `~/.coworker/install-manifest.json` | setup-deploy |
+| `~/.coworker/walter-worker.json` | core-cli |
+| `~/.coworker/install-manifest.json` | setup-deploy (the old install) |
+
+### DSGN-D — Which feature a change belongs to
+
+A change is specified in the feature that owns the code it changes, by the module map (DSGN-A). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository's own checks, tests and scripts are specified in this parent feature, in the part [developer tooling](walter-worker-design-dev-tooling.md). `prd-2026-12-23-fixes` was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:
+
+- What a setting does is written with the feature that reads it; the file and the `config` commands are core-cli's.
+- A page of the dashboard is analytics-dashboard's, also when it shows another feature's data.
+- What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
+
+Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (ARD-K).
+
+| Pull requests | Feature | What they are about |
+|---|---|---|
+| 124, 125, 126, 127, 128, 130, 131, 132, 135, 136 | analytics-dashboard | Live page: cards, answers from the page, file panel, skill waves |
+| 129, 134, 138, 140 | install-and-uninstall | the plugin install and the move from the old one |
+| 133 | feature-system, analytics-dashboard | feature flags and their page |
+| 142, 164 | analytics-dashboard | the note at the start of a session: the memory search is no longer named, `ww search` is |
+| 143, 152, 159 | install-and-uninstall | the scheduled check, the test run and the services |
+| 144, 154 | core-cli, memory-platform, feature-system, install-and-uninstall | the settings file; the model switch and the redaction; the gate and the skill rules; the profile and the old uninstall script |
+| 145 | feature-system | reading the marker `WW-FEATURE` |
+| 146 | analytics-dashboard | unused endpoints removed |
+| 147 | memory-platform | skill drafts described in Chinese |
+| 148, 158 | analytics-dashboard | searching the text of recorded sessions |
+| 149, 150, 155, 161 | walter-worker-swarm | tech lead, teams, roster |
+| 153 | feature-system | naming a parent folder's `CLAUDE.local.md` |
+| 156 | install-and-uninstall, analytics-listener | start without the memory extra; test results |
+| 160 | core-cli, feature-system | owners and deploy facts in the catalog; the context a session gets |
+| 162 | analytics-dashboard | use by period and the two graphs |
+| 163 | core-cli, feature-system, memory-platform | skill import and the status line; writing the marker; what `off` stops |
 
 ### Sub-problem ownership (子问题归属)
 
@@ -69,7 +101,7 @@ Tmux presentation, the self-evolving-agent tree, and skill authoring are outside
 
 ## Further Notes
 
-The legacy documents in this feature's `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` folders predate the current spec standard and fail its path and frontmatter checks. They are kept and linked as parts until the owner decides how to fold or retire them (QUES-A).
+The legacy documents in this feature's `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` folders predate the current spec standard and fail its path and frontmatter checks. They are kept where they are. Each legacy requirement, design, specification, plan and test document says at its top that it is history and links what holds today, and the [index](../../../INDEX.md) lists all of them under Historical (ARD-C).
 
 ## Alternatives Considered
 
@@ -90,8 +122,16 @@ Facts that span areas, such as the home folder layout, live here and must be kep
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the sub-features and removed, renamed to the current standard, or kept as they are? | Kept and linked as parts on 2026-11-24; restructuring needs the owner's decision. | cicidi | no |
-| **QUES-B** | The sub-features record 16 blocking code gaps: setup-deploy QUES-F; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; analytics-dashboard QUES-G, QUES-H; memory-platform QUES-A, QUES-B, QUES-J; autoworker QUES-A. Which are fixed first? | Listed in each sub-feature design; walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the sub-features and removed, renamed to the current standard, or kept as they are? | Kept in place and marked as history on 2026-12-25 (ARD-C). Folding them in or removing them is still open. | cicidi | no |
+| **QUES-B** | The sub-features record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each sub-feature design on 2026-12-25; setup-deploy is history and not counted; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| QUES-C | The commit hook `.githooks/pre-commit` refuses a deleted `SKILL.md`, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed? | All three were seen in a throwaway repository on 2026-12-25 (DSGN-I). Whether to install the hook is core-cli QUES-AC. | cicidi | no |
+| QUES-D | `scripts/seed_dashboard.py` deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it? | At `07fe388` the deletion fails, and nothing is lost, when `replies`, `graph_queries` or `knowledge_sessions` holds rows, which is likely in a database in daily use. Any other database is emptied (DSGN-J). | cicidi | yes |
+| QUES-E | Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted? | Listed in DSGN-J. `migrate_frontmatter.py` has done its work and would now remove a key from three skills; `bridge_to_obsidian.py` deletes notes without a copy. | cicidi | no |
+| QUES-F | Some tests still read the developer's real home folder or write into it. Give every test a temporary home folder? | The tests are named in DSGN-F. Since commit `67434cf` no test reaches the real project catalog, which is the case core-cli QUES-X names. | cicidi | no |
+| QUES-G | `CLAUDE.md` says that code must pass a format check before commit, and there is none. Add one, or change the sentence? | `ruff format` would change 209 of 227 files at `07fe388`. | cicidi | no |
+| QUES-H | The shellcheck action comes from its `master` branch, while ruff's version is fixed so that a new release cannot fail the repository. Fix the action's version too? | A newer shellcheck raised a finding that commit `99ffc81` had to fix. | cicidi | no |
+| QUES-I | In CI the tests that need a key, mem0, Qdrant or the-super-lab always skip, and nothing reports which requirements go unchecked. Is that accepted? | The tests of the pages were such a case until they got a job of their own (DSGN-E). | cicidi | no |
+| QUES-J | With `DEEPSEEK_API_KEY` exported, a plain `python -m pytest tests/` sends real requests. Leave the marker `real` out unless it is asked for? | Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs `ANTHROPIC_API_KEY` can also send results from the real memory store (DSGN-F). | cicidi | no |
 
 ## Reversibility
 
@@ -151,3 +191,6 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.5 | 2026-11-24 | QUES-B updated after walter-worker PRs #16 to #21 |
 | 0.6 | 2026-11-24 | QUES-B updated after PRs #22 and #23 (16 to 14), then core-cli QUES-X and analytics-listener QUES-P added (16); glossary adds SessionEnd hook |
 | 0.7 | 2026-12-15 | Glossary adds the terms of the live card |
+| 0.8 | 2026-12-25 | DSGN-A, DSGN-C: four features moved here, install-and-uninstall in place of setup-deploy; DSGN-D: which feature a change belongs to, with pull requests 124 to 164 (ARD-C) |
+| 0.9 | 2026-12-25 | Part added: developer tooling, DSGN-E to DSGN-J; its row in DSGN-A, its place in DSGN-D, its scripts in DSGN-B; QUES-C to QUES-J |
+| 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |

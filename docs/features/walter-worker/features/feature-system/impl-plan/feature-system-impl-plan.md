@@ -17,7 +17,7 @@ Every file access goes through the name check in DSGN-A. Activation writes only 
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Only QUES-L is blocking, and it blocks IMPL-I alone.
+The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. QUES-M and QUES-N are blocking; both are about the standing rules (part 02).
 
 ## Execution order
 
@@ -31,7 +31,7 @@ Verify: `tests/python/test_features_manager.py::test_create_invalid_name` and `t
 
 ## IMPL-B — Block injection
 
-Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of `CLAUDE.local.md` (DSGN-D). Depends on IMPL-A. Blocks IMPL-C, IMPL-D, IMPL-E, and IMPL-F.
+Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of `CLAUDE.local.md` (DSGN-D). Depends on IMPL-A. Blocks IMPL-C, IMPL-D, IMPL-E, IMPL-F, and IMPL-O.
 
 Verify: `tests/python/test_local_claude_md.py` `test_inject_feature_replaces_previous` and `test_remove_feature_only_removes_specified` pass.
 
@@ -91,13 +91,13 @@ Verify: TST-S passes.
 
 ## IMPL-I — Writers of the own marker
 
-Status: done 2026-12-25 (commits `772b102`, `05b378d`)
+Status: done 2026-12-25 (commits `772b102`, `05b378d`); taken back by IMPL-N
 
 `coworker feature activate` writes `WW-FEATURE`. An older block that is walter-worker's is replaced at the next activation in that checkout; until then it is read as before (DSGN-F, ARD-J).
 
 Depends on: IMPL-H.
 
-Blocks: none.
+Blocks: IMPL-N.
 
 Verify: TST-T passes.
 
@@ -113,6 +113,50 @@ Blocks: none.
 
 Verify: TST-V passes.
 
+## IMPL-K Switches of the edit gate
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `9814763`；后续修正提交 `aa83cd1`）
+
+`src/coworker/analytics/hooks/feature_gate.py` reads `hooks.feature_gate`, `hooks.feature_gate_skip` and `hooks.sdd_scope` from the settings file. A catalog project's own file is asked before the user's, so a project can switch the gate off for itself, or keep it on a machine that has it off. A file outside the catalog is not asked. The folders of the skip list need no feature whenever the gate is on, also when a settings file says `hooks.feature_gate: true`; until commit `aa83cd1` such a line made the gate pass over the list (core-cli DSGN-K, install-and-uninstall DSGN-L).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-W passes.
+
+## IMPL-L Skill order rules
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `1f98d60`）
+
+`src/coworker/analytics/hooks/skill_gate.py` reads the skill-order file, the file that `skills.rules_file` names. For a skill, the file lists the skills that must have run earlier in the same session. The gate refuses the call until they have, and the refusal names the missing skills. A skill has run when it was called and not refused, or when the user typed it. Only a call that the model makes is checked; a skill the user types always runs. With no skill-order file, or one that cannot be read, nothing is refused (core-cli DSGN-K).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-Y passes.
+
+## IMPL-M Skills kept on in every session
+
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `be93d4c` 和 `cc289af`）
+
+`src/coworker/analytics/hooks/on-session-start.sh` reads `skills.auto_apply` and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user's; the two are not joined. Outside the catalog the user's list is the only thing the model is told. The hook also reads `memory.feature_notes` from the settings file, a catalog project's own file first (core-cli DSGN-K, install-and-uninstall DSGN-L).
+
+**依赖：** 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成
+**挡住：** 无
+**完成标准：** TST-X passes.
+
+## IMPL-N `FEATURE` written again
+
+Status: done 2026-12-25 (commit `b434f87`)
+
+`coworker feature activate` and the migration in `coworker upgrade` write `FEATURE`. Activation, deactivation and `coworker purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
+
+Depends on: IMPL-I.
+
+Blocks: none.
+
+Verify: TST-S and TST-T pass.
+
+IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -126,3 +170,6 @@ Verify: TST-V passes.
 | 0.7 | 2026-12-25 | IMPL-H (done) and IMPL-I (todo): the marker of its own (ARD-I) |
 | 0.8 | 2026-12-25 | IMPL-J (done): the context of each project in scope (PRD-Q) |
 | 0.9 | 2026-12-25 | IMPL-I done (ARD-J) |
+| 0.10 | 2026-12-25 | IMPL-K to IMPL-M moved here from install-and-uninstall (IMPL-S to IMPL-U) |
+| 0.11 | 2026-12-25 | IMPL-N: `FEATURE` written again (ARD-K) |
+| 0.12 | 2026-12-25 | IMPL-O and IMPL-P (done): the standing rules, in part 02; the blocking questions named anew |
