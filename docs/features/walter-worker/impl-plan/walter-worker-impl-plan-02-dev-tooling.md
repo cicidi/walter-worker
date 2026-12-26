@@ -1,0 +1,100 @@
+---
+feature: walter-worker
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# walter-worker — Implementation Plan, part 02 (developer tooling)
+
+This is a part of the [implementation plan](walter-worker-impl-plan.md). It records the work that built the [design part on developer tooling](../design/walter-worker-design-dev-tooling.md). The entry file is a history of the project up to 2026-07-25 and has no task ids, so they start here at IMPL-A.
+
+## Global Constraints
+
+A check gives the same result on a clean machine as on the author's. A test that needs a key, an optional package or another repository skips without it. No test changes the developer's real home folder.
+
+## Acceptance Criteria
+
+The six jobs report success on a pull request, and QUES-D of the [design](../design/walter-worker-design.md#open-questions), about `seed_dashboard.py`, is fixed or accepted by the owner. It is still open.
+
+## Execution order
+
+IMPL-C came first and gave the other checks a place to run. IMPL-A made its test job able to pass. The rest came in any order.
+
+## IMPL-A — A suite that passes on a clean machine
+
+**Status:** done 2026-09-25 (commits `f2086ae`, `663d189`, `f437a10`)
+
+The `test` extra gets what loading the suite needs, and tests that need something optional skip without it (DSGN-F).
+
+**Depends on:** IMPL-C
+**Blocks:** nothing
+**Done when:** TST-L passes.
+
+## IMPL-B — Tests kept away from real data
+
+**Status:** done 2026-12-25 (commits `c924024`, `67434cf`, `3bb302a`, `8915f6d`; what is left is QUES-F)
+
+Fixtures replace the paths of the developer's own files (DSGN-F).
+
+**Depends on:** nothing
+**Blocks:** nothing
+**Done when:** TST-N passes.
+
+## IMPL-C — The workflow
+
+**Status:** done 2026-07-07 (commit `96b5e46`); the job `browser` was added 2026-12-13 (commit `89daae0`), macOS 2026-12-16 (commit `45d7045`)
+
+The Python tests, the build of the package and the shell lint run on every pull request (DSGN-E).
+
+**Depends on:** nothing
+**Blocks:** IMPL-A, IMPL-D, IMPL-E
+**Done when:** TST-J passes.
+
+## IMPL-D — Lint job
+
+**Status:** done 2026-12-05 (PR #51, commit `78f0335`)
+
+`ruff check src tests` runs with a fixed version, after 73 findings in the tests were cleared (DSGN-G).
+
+**Depends on:** IMPL-C
+**Blocks:** nothing
+**Done when:** TST-O passes.
+
+## IMPL-E — Shell tests in CI
+
+**Status:** done 2026-09-25 (commits `543c7c2`, `84458f9`)
+
+The `bats` files run as a job, and the hooks get their first tests (DSGN-E).
+
+**Depends on:** IMPL-C
+**Blocks:** nothing
+**Done when:** TST-K passes.
+
+## IMPL-F — Guard tests
+
+**Status:** done 2026-09-25 (commits `d64f86e`, `99c6442`, `6da17ab`)
+
+`test_reference_integrity.py` and `test_repo_hygiene.py` (DSGN-H).
+
+**Depends on:** nothing
+**Blocks:** nothing
+**Done when:** TST-P passes.
+
+## IMPL-G — The commit hook and the scripts
+
+**Status:** done 2026-11-25 (hook: commit `758fdd8`; last script added: PR #28, commit `8ddabcf`)
+
+The files are in the repository as DSGN-I and DSGN-J describe them. Installing the hook is not part of this task.
+
+**Depends on:** nothing
+**Blocks:** nothing
+**Done when:** TST-Q, TST-R and TST-S pass; TST-Q does not today (QUES-C).
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | IMPL-A to IMPL-G, a record of work that was already done |

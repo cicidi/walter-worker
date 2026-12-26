@@ -21,6 +21,11 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 | **ARD-H** | 2026-12-14 | A new session is given fixed facts next to the handoff, as the-super-lab's ARD-DD decides. Notes are kept under one name for a repository. |
 | **ARD-G** | 2026-12-14 | The hooks enforce a feature before an edit, and read and write the handoff in the tracker, as the-super-lab's ARD-DB and ARD-DC decide. |
 | **ARD-F** | 2026-12-07 | Old `INITIATIVE` markers in known `CLAUDE.md` / `CLAUDE.local.md` files are migrated to `FEATURE` by `coworker upgrade`, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends ARD-C. |
+| ARD-P | 2026-12-05 | Every automated test gets its own rules file and its own project catalog. |
+| ARD-O | 2026-12-05 | A switch of a standing rule is written at once into every catalog checkout and worktree whose `CLAUDE.local.md` has an active feature or a rules block. The worktrees come from `git worktree list`. |
+| ARD-N | 2026-12-05 | The standing rules are switched on a Rules page of the dashboard, one switch per rule. |
+| ARD-M | 2026-12-05 | Activation writes the enabled standing rules into `CLAUDE.local.md` between markers of their own. Activating again replaces the block, and with no rule enabled the block is removed. |
+| ARD-L | 2026-12-05 | Standing rules are a short list the user picks by hand and keeps in `~/.coworker/rules.yaml`, with an on-off flag for each. |
 | **ARD-E** | 2026-11-24 | The review-fix pass for this backfill is applied as edits larger than the 10-line/200-character limit, authorized by the owner's 2026-11-24 instruction to decide the approach ("你自己看着弄"). |
 | **ARD-D** | 2026-11-24 | Where the code does not meet a requirement, the PRD keeps the requirement, the design states what the code does today, and the gap is a design Open Question for the owner to decide. |
 | **ARD-A** | 2026-11-24 | The uncommitted 2026-11-04 `initiative-system` drafts are renamed to `feature-system` and rewritten whole in their first commit. Their IDs were never published, so no old-to-new table is kept. |
@@ -71,6 +76,26 @@ The owner decided this on 2026-12-14 after 70 of 84 checkouts turned out to have
 
 Here: the gate fails open, and `CLAUDE.local.md` stays the only record of the active feature (ARD-B).
 
+### ARD-P
+
+Activation writes the enabled rules, so a test that activates a feature would read the developer's own file and pass or fail by what is switched on there. After ARD-O a test that switches a rule would also write into the developer's real projects. Rejected: UNKNOWN; the commits name no alternative. Evidence: walter-worker PR #35 (`d44cac8`, the rules file) and PR #42 (`2784a67`, the catalog); the fixtures `_isolate_rules_file` and `_isolate_project_catalog` in `tests/python/conftest.py`.
+
+### ARD-O
+
+After PR #35 a switch changed only the rules file, and a folder got the change at its next activation. Rejected: leaving it so, because a folder kept old rules until someone activated its feature again. The pull request says the worktrees come from `git worktree list` so that the result does not depend on where worktrees are kept. Why a folder with only a rules block counts too is UNKNOWN (design QUES-Q). Evidence: walter-worker PR #42 (`2784a67`).
+
+### ARD-N
+
+A switch changes a file, so its request follows the dashboard's rule for writes (analytics-dashboard ARD-C). Rejected: UNKNOWN; the pull request names no alternative, and no command was added (design QUES-R). Evidence: walter-worker PR #35 (`d44cac8`).
+
+### ARD-M
+
+A session reads `CLAUDE.local.md` at its start, so the rules reach it there together with the feature. The markers let a later activation replace the block or take it out, so that no old rule stays behind. Rejected: UNKNOWN; the pull request names no other place. Evidence: walter-worker PR #35 (`d44cac8`).
+
+### ARD-L
+
+The memory store held about 2,600 lessons that no session read, says the description of PR #35. The owner wanted a short list picked by hand. The comment on top of the rules file says what belongs in it: a real habit, a firm requirement, or a safety measure. Rejected: relying on the stored lessons, which had not reached the sessions. Evidence: walter-worker PR #35 (`d44cac8`), its section "Why" as quoted in the draft of PR #141, not read again on 2026-12-25; `_HEADER` in `src/coworker/rules.py`.
+
 ### ARD-E
 
 The 2026-11-24 adversarial review of this backfill found one critical, five important, and two worth-discussing findings that touch most sections of the design and the test plan. Applying them as one coherent pass keeps each document consistent with the others at every commit. Rejected: splitting the pass into many edits of at most 10 lines and 200 characters each, which would leave the documents contradicting each other between edits. Evidence: the review report `raw/review/2026-11-24-spec-review-feature-system-gaps.md` (local, not committed).
@@ -102,3 +127,4 @@ The active feature is personal working state: two people on one repository may w
 | 0.5 | 2026-12-25 | ARD-I: the marker word `WW-FEATURE`, readers first |
 | 0.6 | 2026-12-25 | ARD-J: activation writes `WW-FEATURE` |
 | 0.7 | 2026-12-25 | ARD-K: `FEATURE` again; ARD-I and ARD-J replaced |
+| 0.8 | 2026-12-25 | ARD-L to ARD-P: the standing rules, decided on 2026-12-05 |

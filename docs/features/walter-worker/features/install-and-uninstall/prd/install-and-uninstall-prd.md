@@ -11,7 +11,7 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds [setup-deploy](../../setup-deploy/prd/setup-deploy-prd.md) (ARD-P).
 
-PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went.
+PRD-V, PRD-Z and PRD-AA are in the part [settings and switches](install-and-uninstall-prd-settings.md), which also says where PRD-Q to PRD-Y went. PRD-AB to PRD-AM, about `coworker check`, are in the part [the health check](install-and-uninstall-prd-health-check.md).
 
 ## Overview
 
@@ -80,6 +80,7 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Version | Date | Change |
 |---|---|---|
+| 0.5 | 2026-12-25 | Part on the health check added: PRD-AB to PRD-AM |
 | 0.4 | 2026-12-25 | Eight requirements of the settings part moved to other features (parent ARD-C) |
 | 0.3 | 2026-12-25 | Part on settings and switches added: PRD-Q to PRD-AA |
 | 0.2 | 2026-12-15 | After the spec review: PRD-P added; PRD-A, D, H, I, L, O rewritten; Out of Scope extended; line counts corrected |

@@ -27,7 +27,7 @@ The user stories are in the [PRD](../prd/memory-platform-prd.md#user-stories).
 
 ## Implementation Decisions
 
-Language-model calls go to DeepSeek first and fall back to Gemini; embeddings are computed locally, so stored vectors never leave the machine (ARD-B). Graph writes are atomic (temporary file, then rename) (ARD-C). Capture and merge are two commands. One detached shell runs capture and then merge, so the merge folds in the dump that capture just wrote (DSGN-B, ARD-H).
+Language-model calls go to Claude Haiku, and to a cloud model only when the user named one (ARD-J); embeddings are computed locally, so stored vectors never leave the machine (ARD-B). Graph writes are atomic (temporary file, then rename) (ARD-C). Capture and merge are two commands. One detached shell runs capture and then merge, so the merge folds in the dump that capture just wrote (DSGN-B, ARD-H).
 
 ## Design
 
@@ -39,7 +39,7 @@ The installer registers `on-session-end.sh` as a SessionEnd hook, and removes ea
 
 OpenCode has no SessionEnd event. The OpenCode plugin (`.opencode/coworker-analytics/`, which the installer registers) does the same work from its `dispose` hook. In OpenCode 1.19.5 that hook fires once when OpenCode quits: at the end of `opencode run`, on `/exit`, on ctrl+c, and when the terminal closes. On quit the plugin summarises each session that finished a turn (`session.idle`) in that process. It skips subagent sessions and deleted ones. For each session it writes a payload with `session_id`, `transcript_path` and `cwd`, then starts a detached shell. That shell writes the transcript with `opencode export <session id>`, then runs capture and close as above (`session-end.ts`). An exported transcript is one JSON document, and no line in it carries a working folder, so capture takes the project from the payload's `cwd` instead (`tests/hooks/opencode-session-end.bats`).
 
-Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. If mem0 is not installed, that is an error with exit status 1, even when no key is set (QUES-E). Every other setup failure makes capture return quietly with status 0 and write nothing, not even an audit line. A missing `DEEPSEEK_API_KEY` is one such failure. A local Qdrant store that another process holds open is another, and it happens when two sessions end at once, or when a curator run opens the store at the same time (QUES-K).
+Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. If mem0 is not installed, that is an error with exit status 1, even when no key is set (QUES-E). Every other setup failure makes capture return quietly with status 0 and write nothing, not even an audit line. Before that, capture returns quietly in the same way when no model may be asked: there is no `claude` command, and no cloud model is allowed with its key set. A local Qdrant store that another process holds open is another, and it happens when two sessions end at once, or when a curator run opens the store at the same time (QUES-K).
 
 Capture leaves out a session that a script ran, or that ran in a temporary folder: it makes no model call and writes no audit line. The rule is the one that sets such sessions apart on the dashboard ([DSGN-CS](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md#dsgn-cs)), read from the transcript alone (`ran_by_script` in `analytics/scripted.py`). On 2026-12-14, 19 of the 30 lessons stored since 2026-12-13 came from tests in a temporary folder. A `claude -p` run with one prompt in a real project is left out too; its transcript stays. This narrows PRD-A and waits for the owner's word (QUES-CI of the dashboard). Lessons stored earlier from such sessions are still in the store.
 
@@ -47,9 +47,9 @@ Capture reads the last 50,000 characters of the transcript. It makes one languag
 
 Capture runs once per SessionEnd event (ARD-H). Whether a resumed session fires SessionEnd again, and so sends its transcript again, is UNKNOWN. Each run stores its lessons and stages its skill candidates once. Every staging counts against the limit of three per day (DSGN-F). `close` then merges the session's pending dump once (DSGN-B). This answers QUES-I.
 
-Three more failures make capture exit with status 1. They are an unreadable transcript, a provider failure, and a reply that is not valid JSON. The last one includes the case where DeepSeek returns only its reasoning text, which the client passes on with the prefix `[reasoning]`. Provider and JSON failures write an audit line marked `error`; an unreadable transcript writes none. The hook exits 0 whatever capture returns, so the parent design's first shared rule, that a hook ignores its own failures, now holds. A failure shows only in the audit log. The owner reported on 2026-11-24 that about 40% of capture runs log an error; the cause is UNKNOWN (QUES-O).
+Three more failures make capture exit with status 1. They are an unreadable transcript, a provider failure, and a reply that is not valid JSON. The last one includes the case where DeepSeek, when it is the allowed cloud model, returns only its reasoning text, which the client passes on with the prefix `[reasoning]`. Provider and JSON failures write an audit line marked `error`; an unreadable transcript writes none. The hook exits 0 whatever capture returns, so the parent design's first shared rule, that a hook ignores its own failures, now holds. A failure shows only in the audit log. The owner reported on 2026-11-24 that about 40% of capture runs log an error; the cause is UNKNOWN (QUES-O).
 
-The model client gives each request a 30-second limit. It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 93 seconds. When the Gemini fallback is configured and also times out, the call takes 186 seconds. The OpenAI library that sends the requests adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries, and each try makes mem0's own DeepSeek call, whose time limit is UNKNOWN. Nothing outside capture limits its run time, so a slow provider now delays only the summary (QUES-L).
+The model client gives each request a 30-second limit. It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 93 seconds. When a cloud model is allowed and also times out, the call takes 186 seconds. The OpenAI library that sends the requests to a cloud model adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries; it asks no model. Nothing outside capture limits its run time, so a slow provider now delays only the summary (QUES-L).
 
 These rules implement PRD-A, except for the silent setup failures (QUES-K) and the runs that end in an error (QUES-O).
 
@@ -107,21 +107,27 @@ Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pen
 
 ### DSGN-G — Knowledge commands
 
-`coworker knowledge summarize SESSION_ID` summarizes one session from the analytics database with a language-model call and writes a summary row, plus knowledge cards when the model returns them; an unknown session or a model failure exits 1. `knowledge analyze [--since yesterday|today|N days ago|ISO date|all] [--all]` summarizes every session in the window, continues past a failed session, and exits 1 only when none succeeded; an unrecognized `--since` exits 1. The prompt never asks for cards, so cards appear only when the model adds them unasked (QUES-G). This implements PRD-G.
+`coworker knowledge summarize SESSION_ID` summarizes one recorded session with a language-model call and stores notes, and knowledge cards when the model returns them. `coworker knowledge analyze` does it for every session in a time window. This implements PRD-G. DSGN-K to DSGN-O, in the part [the knowledge commands](memory-platform-design-session-knowledge.md), say what they read, send and store, and how they fail.
 
 ### DSGN-H — Privacy and keys
 
+Every request below that names the model client goes through `LLMClient` in `src/coworker/memory/llm.py`. The client asks Claude Haiku at Anthropic, through the `claude` command on the user's own login. Only when Haiku does not answer, or there is no `claude` command, does it ask the one cloud model that `llm.fallback` names, DeepSeek or Gemini, and only when that model's key is set. The default is `off`, and `llm.provider: off` stops it too (ARD-J, DSGN-J). `llm.model` can name another Claude model, and `llm.base_url` another address for the cloud model. Known forms of secrets are taken out first (DSGN-J).
+
 | Content | Sent to |
 |---|---|
-| The last 50,000 characters of the transcript, sent at each SessionEnd event (capture, ARD-H) | DeepSeek, or Gemini if DeepSeek fails |
-| The last 50,000 characters of each past session's transcript (`memory train`) | DeepSeek, or Gemini if DeepSeek fails |
-| Each lesson's text, when it is stored | DeepSeek, through mem0's own extraction |
-| Session excerpts up to 12,000 characters (`knowledge`) | DeepSeek, or Gemini if DeepSeek fails |
-| The title, type, and summary of up to five existing knowledge cards and of the new card, for the duplicate check in `knowledge` | DeepSeek |
+| The last 50,000 characters of the transcript, sent at each SessionEnd event (capture, ARD-H), and again when a waiting job is retried | The model client |
+| The last 50,000 characters of the messages of each past session (`memory train`); up to the first 30,000 of them once more when the answer is not JSON | The model client |
+| Session excerpts of up to 12,000 characters (`knowledge`, DSGN-O) | The model client |
+| The title, type, and summary of up to five existing knowledge cards and of the new card, for the duplicate check in `knowledge` (DSGN-O) | The model client |
+| The user's prompts and the first sentence of each reply, for the summary on the session's page ([analytics-dashboard DSGN-G](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md)) | The model client |
+| A digest of the conversation and the names of the changed files, for the handoff ([install-and-uninstall DSGN-D](../../install-and-uninstall/design/install-and-uninstall-design.md)) | The model client; the finished handoff goes to the tracker |
+| Transcripts and decisions, when someone runs `scripts/decision_extractor.py` or `scripts/gap_filler.py` | The model client, with DeepSeek as the only cloud model allowed |
+| Each lesson's text, when it is stored | No model: every caller stores the finished text without mem0's own extraction (`infer=False`) |
 | Up to five stored notes picked for the session's feature, at each SessionStart event (DSGN-E) | Anthropic, as part of the session's context |
-| The task text given to `memory validate`, sent twice through the Claude Code command line (`claude -p`); the second run is told to search stored memories, so what it finds goes too | Anthropic |
+| The task text given to `memory validate`, sent twice through the Claude Code command line (`claude -p`); the second run is told to search stored memories, so what it finds goes too | Anthropic, without the redaction (QUES-S) |
+| The task of an [auto-worker](../../autoworker/design/autoworker-design.md) round, through `claude -p`, and what that agent reads | Anthropic, without the redaction (QUES-S) |
 
-Embeddings, the vector store, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CLAUDE.local.md` stay local. mem0 telemetry is off. Keys come only from the process environment, as PRD-H says; no code reads `~/.coworker/.env`. There is no command to delete a memory (QUES-D), so that part of PRD-H is not met.
+Embeddings, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CLAUDE.local.md` stay local, and so does the vector store unless `memory.qdrant_url` names a server on another machine. mem0 telemetry is off unless `memory.telemetry` turns it on. Keys come only from the process environment, as PRD-H says; no code reads `~/.coworker/.env`. There is no command to delete a memory (QUES-D), so that part of PRD-H is not met.
 
 ### DSGN-I — Graph from Graphify, and wrong-history entries
 
@@ -139,6 +145,10 @@ This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings fi
 
 `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
 
+### DSGN-K to DSGN-O — The knowledge commands
+
+In the part [the knowledge commands](memory-platform-design-session-knowledge.md): what is called a session summary, the two commands, what they store, and what they send.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -152,7 +162,7 @@ This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings fi
 
 ## Testing Decisions
 
-The graph core is tested directly with temporary files; capture, the curator, and the CLI are tested with the language model and mem0 replaced. Some test files also hold tests that call DeepSeek or the real mem0 store; they are skipped when no key is set. The cases are in the [test plan](../test-plan/memory-platform-test-plan.md).
+The graph core is tested directly with temporary files; capture, the curator, and the CLI are tested with the language model and mem0 replaced. Some test files also hold tests that call a real model or the real mem0 store; they are skipped when no key is set. The cases are in the [test plan](../test-plan/memory-platform-test-plan.md).
 
 ## Out of Scope
 
@@ -160,7 +170,7 @@ Session recording, skill approval, `memory validate`, and `memory train` are out
 
 ## Further Notes
 
-The language-model client's documentation still names a Claude Haiku fallback that no longer exists, and the installer advertises an Anthropic key fallback that no code reads.
+mem0 has a model setting of its own. When no cloud model is allowed, walter-worker points it at an address on this machine that nothing answers, so a call by mistake cannot leave the machine (`NO_MODEL_URL` in `src/coworker/memory/mem0_client.py`).
 
 ## Alternatives Considered
 
@@ -176,7 +186,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 |---|---|
 | A bad dump blocks every later merge | The dump is moved to `pending/rejected/` (DSGN-B) |
 | Concurrent merges lose updates | A lock from reading to saving, and atomic writes (DSGN-B) |
-| Secrets in transcripts reach a provider | Not mitigated; documented in DSGN-H (QUES-D) |
+| Secrets in transcripts reach a model | Known forms are taken out before the model client sends anything (DSGN-J). Other forms are not found, and `memory validate` and the auto-worker are not covered (QUES-S) |
 | A capture run lasts minutes after the session ends | Not bounded; the detached run has no time limit, and one model call can take 93 seconds per provider before giving up (DSGN-A, QUES-L) |
 | Capture fails and no one sees it | Only the audit log records a failure; about 40% of runs log an error, for an UNKNOWN cause (QUES-O) |
 | A session ends without a SessionEnd event and gets no summary | Not mitigated; which endings fire SessionEnd is UNKNOWN |
@@ -205,6 +215,15 @@ Capture costs one language-model call per session and sends the transcript tail 
 | **QUES-P** | `memory refresh` overwrites `~/CLAUDE.local.md`, and the curator overwrites `MEMORY.md`, without the backup the parent's second shared rule requires. Add the backup? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-R** | The facts of sessions and the code are two halves without a link. Link a fact to the Graphify node of its `related_file`? The graph holds the code of one repository and the facts of all projects, so a name such as `src/app.py` needs the project of the session to be told apart. | Answered 2026-07-28: no link (ARD-I). Counted in `graph.json` on 2026-12-14: 2,170 of 2,486 facts name a file. | cicidi | no |
 | QUES-S | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | The switch: no. The owner decided on 2026-12-25 that `off` is for models asked through an API, such as DeepSeek, and that `claude -p` and Haiku stay in use. The redaction of those two commands was not decided and is as before. | cicidi | no |
+| QUES-T | The knowledge commands ask for and store four fields, while PRD-O, the `knowledge` skill and the table expect more: five required text fields and four measurements are never written, and `efficiency_score` has no stated scale. Extend the prompt, or reduce the skill and the table? | Found in the code at `07fe388` (DSGN-N). No dashboard page shows any of these columns. | cicidi | no |
+| QUES-U | PRD-P and the `knowledge` skill say that a card stands for a pattern seen in two or more sessions. Nothing compares sessions. Build that step, or change the promise? | Found in the code at `07fe388`. That the prompt does not ask for cards at all is QUES-G. | cicidi | no |
+| QUES-V | Nothing writes the table `knowledge_sessions`, so `coworker status` counts no cards for a feature. Write a link row when a card is stored? | Tried 2026-12-25: one card stored, no link row. A comment in `src/coworker/analytics/db.py` says the table is filled outside this code; no such writer was found. | cicidi | no |
+| QUES-W | A model answer that is empty or not JSON is stored as empty notes over good ones, and is reported as a success. Keep the old notes and report the failure? | Tried 2026-12-25: good notes became empty text, and the call returned as for a success. The outcome summary of the dashboard does keep the old one. Storing a row on such an answer was chosen so that a batch goes on (ARD-W); that this erases good notes is not mentioned there. | cicidi | no |
+| QUES-X | The bound of 12,000 characters cuts the end of the knowledge prompt, where the instruction and the tool calls are, so a session with eight or more long messages is sent without its instruction. Reserve room for the instruction and cut the transcript instead? | Reproduced 2026-12-25 with the model replaced: seven messages of 5,000 characters give a complete prompt of 10,798 characters, and eight give one of 12,000 without the instruction, the field names and the tool calls (DSGN-O). `knowledge summarize` sent it and reported success. What a real model answers is UNKNOWN. The one test of the bound checks only the length. | cicidi | yes |
+| QUES-Y | The `--since` bound is a local date compared as text with creation times in UTC, and `yesterday` selects today's sessions too. Compare real times, and decide what "yesterday" means? | Tried 2026-12-25 with a clock eight hours ahead of UTC: a session of 01:00 is not in the window of `today` (DSGN-M). | cicidi | no |
+| QUES-Z | `knowledge analyze` sends every session in the window again, also those that have notes. Skip them unless a flag asks for them? | Found in the code at `07fe388`. | cicidi | no |
+| QUES-AA | `skills/knowledge/SKILL.md` describes a branch that writes Obsidian cards with a local Ollama model and never asks a remote one, a table named `message`, a skill `/bug heal`, and fields that are not written. Rewrite the skill to match the commands? | No code implements the Ollama branch, the table is `messages`, and this repository has no `bug` skill (`07fe388`). The skill's sentence on which model is asked is right since 2026-12-16. | cicidi | no |
+| QUES-AB | The card count that the knowledge commands print includes cards skipped as duplicates. Count only stored cards? | Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. | cicidi | no |
 
 ## Reversibility
 
@@ -244,3 +263,4 @@ Terms used across walter-worker are in the [parent glossary](../../../design/wal
 | 0.12 | 2026-12-25 | Staging: nothing resets the counter early (analytics-dashboard ARD-DL) |
 | 0.13 | 2026-12-25 | DSGN-F: what a draft is, and its description is asked for in Chinese (ARD-T) |
 | 0.14 | 2026-12-25 | DSGN-J, the model switch and the redaction, and QUES-S moved here from install-and-uninstall |
+| 0.15 | 2026-12-25 | The knowledge commands are in a part of their own, DSGN-K to DSGN-O, and DSGN-G points to it; QUES-T to QUES-AB added. DSGN-H, DSGN-A and the risks say which model gets session content today: Claude Haiku, a cloud model only when named (ARD-J), known secrets taken out |

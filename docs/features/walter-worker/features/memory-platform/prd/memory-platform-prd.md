@@ -55,13 +55,15 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `coworker memory validate` still run (design QUES-S). |
 | **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `coworker memory validate`, are not covered. |
 
+PRD-M to PRD-S, which say in full what PRD-G asks for, are in the part [the knowledge commands](memory-platform-prd-session-knowledge.md).
+
 ## Out of Scope
 
 Recording sessions into the analytics database is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
 
 ## Resources Needed
 
-Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each defined in the [parent glossary](../../../design/walter-worker-design.md#glossary). A DeepSeek API key for capture, the curator, search, and the snapshot; a Gemini key is an optional fallback for language-model calls. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
+Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each defined in the [parent glossary](../../../design/walter-worker-design.md#glossary). The `claude` command, logged in, for capture and the other steps that ask a model; a DeepSeek or Gemini key only when the user allows that cloud model as a fallback (ARD-J). The curator, search, and the snapshot ask no model. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
 
 ## Change Log
 
@@ -74,3 +76,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.5 | 2026-12-14 | PRD-I: the weekly scan |
 | 0.6 | 2026-12-25 | PRD-H: keys are read from the environment only, not from `~/.coworker/.env` |
 | 0.7 | 2026-12-25 | PRD-K and PRD-L, the model switch and the redaction, moved here from install-and-uninstall (PRD-T, PRD-U) |
+| 0.8 | 2026-12-25 | The part on the knowledge commands added, PRD-M to PRD-S; Resources name the `claude` command (ARD-J) |

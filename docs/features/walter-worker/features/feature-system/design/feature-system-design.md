@@ -134,6 +134,10 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
+### DSGN-L to DSGN-P — The standing rules
+
+In the part [the standing rules](feature-system-design-standing-rules.md): the user's rules file, the rules block that activation writes beside the feature's block, the dashboard's switch, and the folders a switch is written into.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -171,6 +175,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | `remove` damages another project's notes | That project's file is backed up first (DSGN-E); restoring by label may bring back only some projects (QUES-J) |
 | An `edit` with several options applies only some | Not mitigated today (QUES-D) |
 | Blank lines pile up in `CLAUDE.local.md` with each activation | Not mitigated today (QUES-G) |
+| A write of the standing rules deletes the user's text | Not mitigated today (QUES-M, QUES-N) |
 
 ## Open Questions
 
@@ -188,6 +193,13 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | **QUES-J** | `remove` backs up each swept project in a per-second folder, and `coworker restore feature-remove` restores only the newest folder with that label, so a sweep that crosses a second boundary is restored only in part. Only the newest 20 folders per label are kept. Should the sweep back up all files in one folder? | Found in the code at `a0f4ce0`; until then, restore each printed backup folder by its full name. | cicidi | no |
 | **QUES-K** | A start marker without its end marker is never removed, and `deactivate` misses a marker written with extra spaces (DSGN-D). Should both cases be handled? | Found in the code at `a0f4ce0`. | cicidi | no |
 | QUES-L | Which old `FEATURE` blocks are walter-worker's, and is `WW-FEATURE` the word (ARD-I)? | All of them, and the word is `FEATURE`: the owner took `WW-FEATURE` back on 2026-12-25, because the other harness is walter-worker's own former name (ARD-K). | cicidi | no |
+| QUES-M | A switch of a standing rule rewrites the whole rules file without a backup and drops the user's comments and every key outside the six fields, so PRD-AA fails (DSGN-N). Keep the user's text and back the file up? | Reproduced on 2026-12-25 at `07fe388`: a comment and an extra key were gone after one switch, and no backup folder was made (`src/coworker/rules.py:55-66`). The same kind of gap as core CLI QUES-T. | cicidi | yes |
+| QUES-N | When a `CLAUDE.local.md` has the rules START marker without the END marker, writing the rules deletes everything after the START marker, without a backup. One switch does this in every folder that takes the rules (DSGN-M). Refuse to write such a file, or stop at the next heading? | Reproduced on 2026-12-25 at `07fe388`: a note after the marker was gone after an activation, and in two projects after one switch (`_replace_or_append_block` in `src/coworker/adapters/claude.py`). With no rule enabled nothing is deleted. The same kind of gap as core CLI QUES-S. | cicidi | yes |
+| QUES-O | The rules file is not checked. A rule without a text, a date without quotes such as `added: 2026-12-05`, or invalid YAML stops `activate` with a Python error after the old feature block was removed, so the folder has no active feature; the edit gate then refuses edits there (DSGN-G). The dashboard's two requests answer 500. Two rules may share an id. Read the rules before changing anything, and name the file in a one-line error? | Reproduced on 2026-12-25 at `07fe388`, except the refusal by the gate, which follows from DSGN-G. | cicidi | no |
+| QUES-P | A switch overwrites `CLAUDE.local.md` in other projects in place, without the backup that PRD-J asks for and without a lock, so two writers of one file can overwrite each other. Add the backup, in one folder for the whole switch (compare QUES-J), and write through a temporary file? | The missing backup was reproduced on 2026-12-25 at `07fe388`; the clash of two writers is inference from the code. | cicidi | no |
+| QUES-Q | Deactivating leaves the rules block, and the folder keeps getting switches until every rule is off; after that a switch no longer reaches it. The Rules page says that a switch reaches folders "that have an active feature". Should deactivation remove the block, or is it meant to outlive the feature? | Reproduced on 2026-12-25 at `07fe388`. PR #42 says "an active feature or a rules block" and gives no reason for the second half. | cicidi | no |
+| QUES-R | The comment on top of the rules file tells the user to edit `enabled` there, but such an edit reaches no folder until the next activation or switch, and no command creates the file, adds a rule, switches one, or writes the blocks. Is a `coworker rules` command wanted? | `src/coworker/cli.py` has no such command at `07fe388`. | cicidi | no |
+| QUES-S | A backslash in a rule's text is read as a pattern code when an existing rules block is replaced. A rule with `\d` stops the second activation with a Python error and leaves the folder with no active feature; `C:\new` is written with a line break in the middle. Insert the text as it is? | Reproduced on 2026-12-25 at `07fe388` (`pattern.sub(block_text, content)` in `_replace_or_append_block`, `src/coworker/adapters/claude.py`). `coworker project sync` uses the same function for its block. | cicidi | no |
 
 ## Reversibility
 
@@ -215,3 +227,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.6 | 2026-12-25 | The hook gives no search command with a folder name since pull request 142; the clause is removed |
 | 1.7 | 2026-12-25 | DSGN-K, the switches of the gate and the skill settings, moved here from install-and-uninstall |
 | 1.8 | 2026-12-25 | DSGN-D, DSGN-F: `FEATURE` is written again and every feature block is walter-worker's; QUES-L answered anew (ARD-K) |
+| 1.9 | 2026-12-25 | DSGN-L to DSGN-P: the standing rules, in a part of their own; QUES-M to QUES-S added (ARD-L to ARD-P) |

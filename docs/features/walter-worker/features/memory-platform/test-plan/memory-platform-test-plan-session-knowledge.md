@@ -1,0 +1,59 @@
+---
+feature: memory-platform
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Memory Platform — Test Plan: the knowledge commands
+
+This is a part of the [test plan](memory-platform-test-plan.md). It tests the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md). Identifiers go on from the entry file, which ends at TST-Z.
+
+The automated tests ran on 2026-12-25 at `07fe388`, without the tests marked `real`. The cases by hand ran the same day with a temporary home folder, a temporary database and a stand-in for the model, so nothing was sent. Tests named without a file are in `tests/python/test_knowledge.py`; those with "CLI" are in the class `TestKnowledgeCommands` of `tests/python/test_cli.py`. A result of "fail" is a known gap, with its open question.
+
+## Test Cases
+
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
+| **TST-AA** | PRD-M | A recorded session gets its notes, and the command names it and exits 0; an unknown id is told apart before the model is asked | `test_summarize_session_writes_the_summary`, `test_summarize_session_unknown_id_returns_none`, `test_get_session_data_found`, `test_get_session_data_not_found`; CLI `test_summarize_reports_the_session` | pass 2026-12-25 |
+| **TST-AB** | PRD-N | A batch goes on after one session fails and reports two of three; an empty window says so; `yesterday`, `all` and an ISO date select the right sessions | CLI `test_analyze_keeps_going_after_one_bad_session`, `test_analyze_says_so_when_nothing_matches`; `test_get_all_sessions_since_yesterday`, `test_get_all_sessions_since_all`, `test_get_all_sessions_since_honours_an_iso_date` | pass 2026-12-25 |
+| **TST-AC** | PRD-N | With the clock eight hours ahead of UTC, a session of 01:00 local time is in the window of `--since today` | by hand: compare the stored time with the bound | fail 2026-12-25: QUES-Y |
+| **TST-AD** | PRD-O | Notes are stored in the session's row; a second write replaces them; the outcome summary in the same row stays | `test_write_summary`, `test_write_summary_upsert`; `tests/python/test_outcome.py` `test_the_outcome_and_the_older_summary_live_in_one_row` | pass 2026-12-25 |
+| **TST-AE** | PRD-O | Given a session with good notes, an answer that is not JSON leaves them as they are | by hand; `test_summarize_session_survives_a_non_json_reply` checks only that nothing is raised | fail 2026-12-25: QUES-W |
+| **TST-AF** | PRD-P | A card is stored with its fields; one without a title or type is left out; the same title, or a near title of the same type, is not stored again; the model's yes or no decides the rest, and a failure counts as no | `test_write_knowledge_basic`, `test_write_knowledge_empty_list`, `test_write_knowledge_skips_duplicate`, `test_summarize_session_writes_knowledge_cards`, `test_is_duplicate_exact_title_match`, `test_is_duplicate_close_title_same_type`, `test_is_duplicate_llm_fallback_yes`, `test_is_duplicate_llm_fallback_no`, `test_ask_llm_exception_returns_false`; the card without a title or type by hand | pass 2026-12-25 |
+| **TST-AG** | PRD-O, PRD-P | The notes hold all eight fields, and a card stands for a pattern of two or more sessions and is linked to them | No test; not implemented (QUES-T, QUES-U, QUES-V) | not run |
+| **TST-AH** | PRD-Q | The prompt holds the messages and the tool calls, and is never longer than 12,000 characters | `test_build_summary_prompt_carries_the_transcript`, `test_build_summary_prompt_is_bounded` | pass 2026-12-25 |
+| **TST-AI** | PRD-Q | The prompt of a session with eight messages of 5,000 characters still holds the instruction | by hand: build the prompt and look for `## Task` | fail 2026-12-25: QUES-X |
+| **TST-AJ** | PRD-Q, PRD-S | With no `claude` command and no cloud model allowed, both commands say that the model is not available, exit 1 and send nothing | by hand | pass 2026-12-25 |
+| **TST-AK** | PRD-R | No hook, setup script or service runs a `coworker knowledge` command | by hand: search `src/`, `hooks/`, `setup/`, `scripts/` and `.opencode/` | pass 2026-12-25 |
+| **TST-AL** | PRD-S | An unknown id and a `--since` value that is not understood exit non-zero and name the value; a batch in which every session fails exits 1 and lists them | CLI `test_summarize_unknown_session_fails_loudly`, `test_analyze_rejects_an_unrecognised_since`; `test_get_all_sessions_since_rejects_nonsense`; the batch by hand | pass 2026-12-25 |
+
+That secrets are taken out of these requests is tested for every caller of the model client by TST-Z.
+
+## Test Execution Order
+
+Run `tests/python/test_knowledge.py` first, because the commands build on that module, then `TestKnowledgeCommands` and the cases by hand. None needs a network or a key.
+
+## Expected Pass Threshold
+
+Every automated case must pass. TST-AC, TST-AE, TST-AG and TST-AI stay open until the owner answers their questions; TST-AI is blocking.
+
+## Traceability
+
+| Requirement | Test cases |
+|---|---|
+| PRD-M | TST-AA |
+| PRD-N | TST-AB, TST-AC |
+| PRD-O | TST-AD, TST-AE, TST-AG |
+| PRD-P | TST-AF, TST-AG |
+| PRD-Q | TST-AH, TST-AI, TST-AJ |
+| PRD-R | TST-AK |
+| PRD-S | TST-AJ, TST-AL |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | Created from the backfilled session-knowledge test plan (TST-A to TST-R there); four gaps that were read from the code are now tried by hand |

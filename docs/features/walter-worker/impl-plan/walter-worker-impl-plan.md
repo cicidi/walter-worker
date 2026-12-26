@@ -19,6 +19,7 @@ health: active
 | 2026-07-10 | v0.6 | CLAUDE.md optimization – three-layer architecture, 95→60 lines |
 | 2026-07-25 | v0.7 | Self-evolving agent – PRD, design docs, memory substrate, auto-worker |
 | 2026-07-25 | v0.8 | Dashboard expansion – 10+ views, 96% test coverage |
+| 2026-12-25 | v0.9 | Part 02 added: [developer tooling](walter-worker-impl-plan-02-dev-tooling.md), IMPL-A to IMPL-G |
 
 ## Introduction
 
