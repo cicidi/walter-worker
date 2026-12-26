@@ -63,7 +63,7 @@ Verify: TST-BE and TST-BF pass.
 
 ## IMPL-AE — README and CI
 
-Status: todo
+Status: in progress
 
 The README names `coworker setup` as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.
 
