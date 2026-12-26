@@ -9,12 +9,13 @@ last_verified: 2026-11-24
 
 # walter-worker — Decision History
 
-Decisions that span walter-worker's sub-features. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history.
+Decisions that span walter-worker's areas. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. Decisions about one area live in that area's own decision history.
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-M | 2026-12-26 | The specifications have two levels and the order of a book. Every area of walter-worker is a feature at the top level again, and this feature keeps the overview, the shared rules and the glossary. A feature has at most three sub-features, and a sub-feature has none. `docs/INDEX.md` gives the order. |
 | ARD-L | 2026-12-26 | Documents that newer specifications replaced, or that are not walter-worker's, are deleted and not kept as history. Git keeps them at commit `07fe388`. The wrong-history folder stays. |
 | ARD-K | 2026-12-25 | The five areas for which pull request 141 proposed new features are written into the feature that owns their code: standing rules into feature-system, the health check into install-and-uninstall, skill commands into core-cli, the knowledge commands into memory-platform, developer tooling into this feature. Pull request 141 is closed without a merge. |
 | ARD-C | 2026-12-25 | Every area of walter-worker is a sub-feature of it: install-and-uninstall, memory-platform, autoworker and walter-worker-swarm move here from the top level. A requirement stands with the feature that owns its code, so the settings part of install-and-uninstall is divided. No new feature is made. Legacy documents stay in place and are marked as history. |
@@ -29,6 +30,16 @@ Decisions that span walter-worker's sub-features. Newest first. Each decision ha
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-M
+
+The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
+
+The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../analytics-dashboard/decision-history/analytics-dashboard-decision-history.md#ard-do)). No other feature is split.
+
+Changes ARD-C and walter-worker-swarm ARD-AE in one point, the place. The owner was told that this takes back a move of the day before, and agreed again. The rest of ARD-C holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.
+
+Rejected: numbers in the folder names, because the names are used by the feature marker, the branches and the tracker labels; grouping the eight under three or four new parents, which makes a third level for the dashboard.
 
 ### ARD-L
 
@@ -48,7 +59,9 @@ Rejected: five new features, because the owner wants none (ARD-C); merging the p
 
 The owner asked on 2026-12-25 whether new features were needed to give the recent pull requests a proper home, and approved this plan after seeing where each of pull requests 124 to 163 is specified. None was needed. Four areas stood at the top level although this feature's PRD already counted two of them as its own; the PRD still named setup-deploy, which install-and-uninstall had replaced on 2026-12-15; and it did not name walter-worker-swarm at all. Pull requests 144 and 154 had put the settings file, the model switch, the edit gate and the skill rules into the install specification.
 
-The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
+The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
+
+**后来的修改。** The areas are at the top level again: [ARD-M](#ard-m).
 
 Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (`src/coworker/constants.py`); moving computer-config, which is outside this feature by the PRD.
 
@@ -102,3 +115,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.4 | 2026-12-25 | ARD-D to ARD-J: decisions about the developer tooling, made between 2026-07-07 and 2026-12-05 |
 | 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |
 | 0.6 | 2026-12-26 | ARD-L: older documents are deleted; the list of daily decision records is removed |
+| 0.7 | 2026-12-26 | ARD-M: two levels, in the order of a book; the areas are at the top level again |

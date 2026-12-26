@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Core CLI — PRD: the shipped skills · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-prd-skills.html" aria-current="page">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>core-cli</span> / <span>prd</span> / <span>Core CLI — PRD: the shipped skills</span></nav>
+    <article class="doc" data-doc="core-cli/prd/core-cli-prd-skills">
+      <header class="doc-head">
+        <p class="eyebrow">core-cli</p>
+        <h1>Core CLI — PRD: the shipped skills</h1>
+        <p class="source">Canonical: docs/features/core-cli/prd/core-cli-prd-skills.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="core-cli--prd-the-shipped-skills">Core CLI — PRD: the shipped skills</h2>
+<p>This is a part of the <a href="core-cli-prd.html">core CLI PRD</a>. It says what must hold for the skills in this repository and for the records of proposed skills. The behavior, with its gaps, is in the <a href="../design/core-cli-design-skills.html">design part</a>. Identifiers go on from the part <a href="core-cli-prd-settings.html">the settings file</a>, which ends at <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>A skill is an instruction file, <code>SKILL.md</code>, that an AI coding tool loads when a task matches its description (<a href="../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>). Most skills come from another repository, the-super-lab. Some are in this repository&#x27;s own folder <code>skills/</code>; this part calls them shipped skills. A skill is plain text, so a mistake in it does not fail loudly: a user finds it only when an AI tool follows the text.</p>
+<p>What the <code>coworker skill</code> commands must do is <a class="id-ref" href="core-cli-prd.html#PRD-H">PRD-H</a> and <a class="id-ref" href="core-cli-prd.html#PRD-M">PRD-M</a> of the entry file. This part adds what a skill&#x27;s file and a proposal&#x27;s record must hold.</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>How we know it is met</th>
+</tr></thead><tbody>
+<tr>
+<td>One shape for the header of a skill</td>
+<td>Every shipped skill meets <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a></td>
+</tr>
+<tr>
+<td>A skill never points at nothing</td>
+<td>No shipped skill tells the reader to run a command, use a skill or open a path that does not exist</td>
+</tr>
+<tr>
+<td>A proposed skill can be traced</td>
+<td>Its record says what was proposed, by which session, when, and what was decided</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As a developer who installed walter-worker, I want each shipped skill to name commands that exist, so that following it never ends in &quot;no such command&quot;.</li>
+<li>As a maintainer, I want one written schema and one command that writes a file in that shape, so that I do not copy the shape from another skill and get it wrong.</li>
+<li>As a developer who reviews proposed skills, I want to see where each one came from, so that I can trust or reject it.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
+<td>The repository ships its own skills, one folder with a <code>SKILL.md</code> for each, under <code>skills/</code>. A shipped skill works with <code>coworker</code> commands or maintains walter-worker itself. General development skills live in the-super-lab.</td>
+</tr>
+<tr>
+<td><strong id="PRD-S"><a id="prd-s"></a><a class="id-ref" href="#PRD-S">PRD-S</a></strong></td>
+<td>The <code>SKILL.md</code> of a shipped skill starts with frontmatter, the block of <code>key: value</code> lines between two <code>---</code> lines, that meets <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a>: the five required fields are there, no field outside the schema is, and each value follows the rule of its field.</td>
+</tr>
+<tr>
+<td><strong id="PRD-T"><a id="prd-t"></a><a class="id-ref" href="#PRD-T">PRD-T</a></strong></td>
+<td>A shipped skill does not send the reader to something that does not exist: each <code>coworker</code> command in its code blocks is a real one, and it names no path of the-super-lab&#x27;s old name. Each walter-worker skill that the global <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> template names is shipped.</td>
+</tr>
+<tr>
+<td><strong id="PRD-U"><a id="prd-u"></a><a class="id-ref" href="#PRD-U">PRD-U</a></strong></td>
+<td>No shipped skill holds a dollar sign followed by a digit, such as <code>$1</code>. An AI tool puts the words the user typed after the skill&#x27;s name in that place, which breaks a shell command that uses it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-V"><a id="prd-v"></a><a class="id-ref" href="#PRD-V">PRD-V</a></strong></td>
+<td>A change to the text of a shipped skill comes with a change to its <code>version</code> field.</td>
+</tr>
+<tr>
+<td><strong id="PRD-W"><a id="prd-w"></a><a class="id-ref" href="#PRD-W">PRD-W</a></strong></td>
+<td><code>coworker skill new</code> writes a <code>SKILL.md</code> whose frontmatter meets the schema.</td>
+</tr>
+<tr>
+<td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
+<td>Each proposed skill is one record with its name, its description, the session it came from, when it was proposed, and its status. An approved skill keeps a record of where it came from.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Y"><a id="prd-y"></a><a class="id-ref" href="#PRD-Y">PRD-Y</a></strong></td>
+<td>Each skill in the-super-lab has a <code>SKILL.md</code> whose frontmatter has at least a <code>name</code> and a <code>description</code>. walter-worker&#x27;s tests check this where a checkout of the-super-lab is present.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>How skills reach an AI tool: <a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a>.</li>
+<li>Which session proposes a skill, and how many a day: <a href="../../memory-platform/prd/memory-platform-prd.html">memory-platform</a>.</li>
+<li>The pages on which a proposal is approved: <a href="../../analytics-dashboard/prd/analytics-dashboard-prd.html">analytics-dashboard</a>.</li>
+<li>Which skill must run before another: <a href="../../feature-system/prd/feature-system-prd.html">feature-system</a>.</li>
+<li>The commit hook that compares versions: the design page on <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>.</li>
+<li>Changing a skill automatically, or going back to an earlier text of one. Neither exists (<a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>, header).</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<p><code>pytest</code>, and for <a class="id-ref" href="#PRD-Y">PRD-Y</a> a checkout of the-super-lab.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Written from the code at <code>07fe388</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="core-cli-prd-settings.html"><span class="label">Previous</span>Core CLI — PRD: the settings file</a><a class="next" href="../decision-history/core-cli-decision-history.html"><span class="label">Next</span>Core CLI — Decision History</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

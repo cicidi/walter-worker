@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Sessions — Implementation Plan · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="live-sessions-impl-plan.html" aria-current="page">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/prd/usage-graphs-prd.html"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../usage-graphs/test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>features</span> / <span>live-sessions</span> / <span>impl-plan</span> / <span>Live Sessions — Implementation Plan</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Live Sessions — Implementation Plan</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="live-sessions--implementation-plan">Live Sessions — Implementation Plan</h2>
+<p>It holds the tasks for the <a href="../design/live-sessions-design-board.html">board</a>. The tasks for the cards are in <a href="live-sessions-impl-plan-02-cards.html">part 02</a>, and those for answers in <a href="live-sessions-impl-plan-03-answers.html">part 03</a>.</p>
+<p><strong>Identifiers are those of the whole analytics dashboard.</strong> They kept their letters when the documents were split (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>), so they are not in a row here. Which sub-feature holds which is in the <a href="../../../design/analytics-dashboard-design.html#dsgn-dw">dashboard design</a>.</p>
+<p>Each task has a status line in the form <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CL">DSGN-CL</a> gives. This plan is the first to use it. A task named under Depends on or Blocks, or in the order below, can stand in the plan of the <a href="../../../impl-plan/analytics-dashboard-impl-plan.html">site</a>, of <a href="../../session-history/impl-plan/session-history-impl-plan.html">session-history</a> or of <a href="../../usage-graphs/impl-plan/usage-graphs-impl-plan.html">usage-graphs</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>A hook never fails and never prints anything into a session.</li>
+<li>No request of the dashboard acts on a session.</li>
+<li>A value that was not recorded is shown as missing, never as zero.</li>
+<li>The command a tool runs and the text given to a subagent are never shown on the board.</li>
+<li>Spec documents are only read. The dashboard never writes one.</li>
+<li>A change of a page comes with its browser test and with the change of the test plan (<a class="id-ref" href="../../../prd/analytics-dashboard-prd.html#PRD-CT">PRD-CT</a>).</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>The part is done when every task is marked done, every test of the <a href="../test-plan/live-sessions-test-plan.html">test plan part</a> has passed, and the owner can see this feature&#x27;s own progress on the row of the session that builds it.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> are built, in this order, because <a class="id-ref" href="#IMPL-CH">IMPL-CH</a> and <a class="id-ref" href="#IMPL-CI">IMPL-CI</a> show what <a class="id-ref" href="#IMPL-CG">IMPL-CG</a> reads. <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CL">IMPL-CL</a> and IMPL-CM do not depend on them. <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CO">IMPL-CO</a> follow the review of 2026-12-13. <a class="id-ref" href="#IMPL-CP">IMPL-CP</a> changes the look of the row, <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> opens its files, and <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CR">IMPL-CR</a> draws the left column as a tree. <a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> is in another repository and can proceed in parallel.</p>
+<h3 id="IMPL-CB"><a id="impl-cb"></a><a class="id-ref" href="#IMPL-CB">IMPL-CB</a> — Live states from hooks and the running list</h3>
+<p>Record each session&#x27;s state in a file, compare it with Claude Code&#x27;s list of running sessions, and show the sessions grouped by project (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-CC">IMPL-CC</a>, <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>, <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CV">IMPL-CV</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_running_list_gives_the_state_and_the_sessions_no_hook_recorded</code> and <code>test_a_session_that_left_the_running_list_is_closed</code> pass.</p>
+<p>Status: done 2026-12-12 (PR #74)</p>
+<h3 id="IMPL-CC"><a id="impl-cc"></a><a class="id-ref" href="#IMPL-CC">IMPL-CC</a> — The tmux window of each session</h3>
+<p>The window and pane of the process, on the board and in the table (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CB">DSGN-CB</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: nothing.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_running_session_says_which_tmux_pane_it_is_in</code> passes.</p>
+<p>Status: done 2026-12-12 (PR #78)</p>
+<h3 id="IMPL-CD"><a id="impl-cd"></a><a class="id-ref" href="#IMPL-CD">IMPL-CD</a> — Questions, prompts, and the 48-hour rule</h3>
+<p>The question a reply ends with, the user&#x27;s last prompt, and the limit of <a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CA">ARD-CA</a> (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CF">DSGN-CF</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: <a class="id-ref" href="#IMPL-CE">IMPL-CE</a>, <a class="id-ref" href="#IMPL-CF">IMPL-CF</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_silent_for_two_days_is_taken_as_closed</code> and <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers</code> pass.</p>
+<p>Status: done 2026-12-13 (PR #79)</p>
+<h3 id="IMPL-CE"><a id="impl-ce"></a><a class="id-ref" href="#IMPL-CE">IMPL-CE</a> — Both sides&#x27; last words, without answer buttons</h3>
+<p>Claude&#x27;s and the user&#x27;s last words in two colors, answers shown with their question, and the removal of the buttons of PR #80 (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CB">ARD-CB</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>. Blocks: nothing.</p>
+<p>Verify: <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_choice_dialog_records_its_question_and_answers</code> and <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_the_sessions_page_watches_the_live_states</code> pass.</p>
+<p>Status: done 2026-12-13 (PR #81)</p>
+<h3 id="IMPL-CF"><a id="impl-cf"></a><a class="id-ref" href="#IMPL-CF">IMPL-CF</a> — Ready, the view by state, and the context share</h3>
+<p>The ready state, the four columns, and how full the context is (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CD">DSGN-CD</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CG">DSGN-CG</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CD">IMPL-CD</a>. Blocks: nothing.</p>
+<p>Verify: <a href="../../../../../../../tests/analytics/test_hooks.py"><code>tests/analytics/test_hooks.py</code></a> <code>test_a_reply_that_finishes_the_work_says_what_it_is_ready_for</code>, <a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_session_whose_work_is_finished_is_ready</code> and <code>test_the_context_of_a_session_is_read_from_the_end_of_its_transcript</code> pass.</p>
+<p>Status: done 2026-12-13 (PR #81)</p>
+<h3 id="IMPL-CG"><a id="impl-cg"></a><a class="id-ref" href="#IMPL-CG">IMPL-CG</a> — Read a session&#x27;s feature, rule files, and spec counts</h3>
+<p>Find the spec folder a session works on, count its documents, and count the lines of the rule files (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CH">DSGN-CH</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CI">DSGN-CI</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CJ">DSGN-CJ</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>, <a class="id-ref" href="#IMPL-CW">IMPL-CW</a>, <a class="id-ref" href="#IMPL-DB">IMPL-DB</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> passes, and the counts for this feature equal a count by hand.</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
+<h3 id="IMPL-CH"><a id="impl-ch"></a><a class="id-ref" href="#IMPL-CH">IMPL-CH</a> — Show the feature and its progress on the board</h3>
+<p>The feature&#x27;s name, stage, and counts on each row, in both views (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CJ">DSGN-CJ</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CM">DSGN-CM</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>, <a class="id-ref" href="#IMPL-CW">IMPL-CW</a>.</p>
+<p>Verify: the page is opened in a browser in both views, and the row of a session that edits a spec shows the counts the server gives.</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
+<h3 id="IMPL-CI"><a id="impl-ci"></a><a class="id-ref" href="#IMPL-CI">IMPL-CI</a> — Serve the spec pages of a session&#x27;s checkout</h3>
+<p>The address <code>/checkouts/&lt;name&gt;/</code>, the links on the row, and the note that pages are out of date (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CK">DSGN-CK</a>).</p>
+<p>Depends on: <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CA">IMPL-CA</a>, <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: <a class="id-ref" href="#IMPL-CK">IMPL-CK</a>.</p>
+<p>Verify: <a href="../../../../../../../tests/python/test_spec_progress.py"><code>tests/python/test_spec_progress.py</code></a> <code>test_a_checkout_named_by_the_board_has_its_pages</code> passes, and an address outside the folder of pages is refused.</p>
+<p>Status: done 2026-12-13 (PR #82)</p>
+<h3 id="IMPL-CJ"><a id="impl-cj"></a><a class="id-ref" href="#IMPL-CJ">IMPL-CJ</a> — The two marks in the spec standard and the skills</h3>
+<p>In the repository <code>the-super-lab</code>: the document standard names the status line and the Result column, and spec-write, implement, auto-tdd, and spec-publish write them (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CL">DSGN-CL</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Verify: the repository&#x27;s own spec and skill checks pass, and a task finished with the implement skill is marked done in its plan.</p>
+<p>Status: in progress</p>
+<h3 id="IMPL-CK"><a id="impl-ck"></a><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> — See this feature&#x27;s own progress</h3>
+<p>Build this feature&#x27;s pages, deploy, and look at the row of the session that did the work (the acceptance criterion above).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>, <a class="id-ref" href="#IMPL-CI">IMPL-CI</a>, <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CL">IMPL-CL</a>, IMPL-CM. Blocks: <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CN">IMPL-CN</a>.</p>
+<p>Verify: on the deployed dashboard, the row names <code>analytics-dashboard</code>, its link opens these pages, and its counts equal a count by hand.</p>
+<p>Status: done 2026-12-13 (PR #82, deployed at <code>ac18924</code>)</p>
+<h3 id="IMPL-CP"><a id="impl-cp"></a><a class="id-ref" href="#IMPL-CP">IMPL-CP</a> — Tiles for the files and bars for the progress</h3>
+<p>Draw each file of a row as a tile with the color and the sign of its kind, show a missing file and an outdated page by the tile&#x27;s edge, put the rule files first and the progress last, split each bar by state, and say the tmux place in words (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CQ">DSGN-CQ</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CE">DSGN-CE</a>).</p>
+<p>Depends on: <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CO">IMPL-CO</a>. Blocks: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-CZ">TST-CZ</a>, <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DA">TST-DA</a>, <a class="id-ref" href="../../../test-plan/analytics-dashboard-test-plan.html#TST-DD">TST-DD</a>, and <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DM">TST-DM</a> to <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DO">TST-DO</a> pass, and both views are looked at with real sessions.</p>
+<p>Status: done 2026-12-14 (PR #84)</p>
+<h3 id="IMPL-CQ"><a id="impl-cq"></a><a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> — The tiles open the files on the disk</h3>
+<p>Add the address <code>/local/&lt;name&gt;/</code>, which shows a rule file or a Markdown file below <code>docs</code> as a page, and link every tile to it (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CR">DSGN-CR</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CP">IMPL-CP</a>. Blocks: <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CR">IMPL-CR</a>, <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CT">IMPL-CT</a>, <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CU">IMPL-CU</a>, IMPL-CX, IMPL-CY, IMPL-CZ, <a class="id-ref" href="#IMPL-DD">IMPL-DD</a>.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-CZ">TST-CZ</a>, <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DP">TST-DP</a>, and <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DQ">TST-DQ</a> pass, and the files of real sessions are opened from the board.</p>
+<p>Status: done 2026-12-14 (PR #85)</p>
+<h3 id="IMPL-CV"><a id="impl-cv"></a><a class="id-ref" href="#IMPL-CV">IMPL-CV</a> — A compaction is named</h3>
+<p>After a compaction the row says so, in place of an empty context share (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CG">DSGN-CG</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CB">IMPL-CB</a>. Blocks: IMPL-DC.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-CI">TST-CI</a> pass.</p>
+<p>Status: done 2026-12-14 (55b97ad)</p>
+<h3 id="IMPL-CS"><a id="impl-cs"></a><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> — A reply is read by sentence, and a statement can wait</h3>
+<p>Show a session as waiting when its reply says, without a question mark, that the work goes on only after the user&#x27;s word. Read the last step only from the sentences that ask (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CC">DSGN-CC</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CD">DSGN-CD</a>). The code is <a href="../../../../../../../src/coworker/analytics/hooks/question.py"><code>src/coworker/analytics/hooks/question.py</code></a>; a machine gets it with the walter-worker upgrade, which installs the hooks.</p>
+<p>Depends on: <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CO">IMPL-CO</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-CD">TST-CD</a> and <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DS">TST-DS</a> pass.</p>
+<p>Status: done 2026-12-14 (6f8c6c8)</p>
+<h3 id="IMPL-CW"><a id="impl-cw"></a><a class="id-ref" href="#IMPL-CW">IMPL-CW</a> — The board names the work</h3>
+<p>Name a session&#x27;s feature by its last change, show a <code>spec</code> document, and leave the Markdown marks out of a reply (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CF">DSGN-CF</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CH">DSGN-CH</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CJ">DSGN-CJ</a>, <a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CQ">DSGN-CQ</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>, <a class="id-ref" href="#IMPL-CH">IMPL-CH</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DW">TST-DW</a> pass, and on the real data a session is shown with the feature it changed last.</p>
+<p>Status: done 2026-12-14 (ab7d8b9)</p>
+<h3 id="IMPL-DB"><a id="impl-db"></a><a class="id-ref" href="#IMPL-DB">IMPL-DB</a> — The figures of the status line</h3>
+<p>Store what the status line shows, show it on the Live page, work out the context share with its window, and take its cost into the database (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CX">DSGN-CX</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CG">IMPL-CG</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-EC">TST-EC</a> pass, and the owner&#x27;s script prints the same with and without the added line.</p>
+<p>Status: done 2026-12-14 (240c8fa)</p>
+<h3 id="IMPL-DD"><a id="impl-dd"></a><a class="id-ref" href="#IMPL-DD">IMPL-DD</a> — Only CLAUDE.local.md</h3>
+<p>Count and show only that rule file (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CI">DSGN-CI</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-CK">TST-CK</a>, <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DM">TST-DM</a>, and <a class="id-ref" href="../test-plan/live-sessions-test-plan.html#TST-DP">TST-DP</a> pass.</p>
+<p>Status: done 2026-12-14 (240c8fa)</p>
+<h3 id="IMPL-DE"><a id="impl-de"></a><a class="id-ref" href="live-sessions-impl-plan-02-cards.html#IMPL-DE">IMPL-DE</a> — A program in the background does not hide a question</h3>
+<p>Read from Claude Code&#x27;s own file whether a turn runs or only a program it started, and let the question or the last step of the reply decide the state then (<a class="id-ref" href="../design/live-sessions-design-board.html#DSGN-CC">DSGN-CC</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-CF">IMPL-CF</a>. Blocks: nothing.</p>
+<p>Verify: the tests of <a class="id-ref" href="../test-plan/live-sessions-test-plan-cards.html#TST-EE">TST-EE</a> pass.</p>
+<p>Status: done 2026-12-14</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-13</td>
+<td>Created with <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CA">IMPL-CA</a> to IMPL-CM; <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CA">IMPL-CA</a> to <a class="id-ref" href="#IMPL-CF">IMPL-CF</a> record finished work</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-13</td>
+<td><a class="id-ref" href="#IMPL-CK">IMPL-CK</a> done; <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CN">IMPL-CN</a> and <a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CO">IMPL-CO</a> added (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CH">ARD-CH</a>, <a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CI">ARD-CI</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CP">IMPL-CP</a> added (<a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CJ">ARD-CJ</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CQ">IMPL-CQ</a> added (<a class="id-ref" href="../decision-history/live-sessions-decision-history.html#ARD-CK">ARD-CK</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CR">IMPL-CR</a> added (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-CL">ARD-CL</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CV">IMPL-CV</a> added</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CS">IMPL-CS</a> added</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-CW">IMPL-CW</a> added</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CT">IMPL-CT</a> added</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CU">IMPL-CU</a> added</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="../../../impl-plan/analytics-dashboard-impl-plan.html#IMPL-CU">IMPL-CU</a>: the figures too</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-14</td>
+<td>IMPL-CX added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-14</td>
+<td>IMPL-CM: the later parts of DSGN-CO</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-14</td>
+<td>IMPL-CY added</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-14</td>
+<td>IMPL-CZ added</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-14</td>
+<td>IMPL-DA added</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#IMPL-DB">IMPL-DB</a>, IMPL-DC, and <a class="id-ref" href="#IMPL-DD">IMPL-DD</a> added</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="live-sessions-impl-plan-02-cards.html#IMPL-DE">IMPL-DE</a> added</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-26</td>
+<td>Moved from part 03 of the analytics-dashboard implementation plan (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); the tasks of the site, of the summary and of the usage pages went to their own plans</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="live-sessions-impl-plan-03-answers.html"><span class="label">Previous</span>Live Sessions — Implementation Plan, part 03 (answers)</a><a class="next" href="../test-plan/live-sessions-test-plan-answers.html"><span class="label">Next</span>Live Sessions — Test Plan: answers</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

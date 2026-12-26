@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Usage Graphs — PRD · prd · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/analytics-dashboard-prd.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/analytics-dashboard-decision-history.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/analytics-dashboard-design.html"><span class="tree-ord">3</span>Analytics Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/analytics-dashboard-impl-plan.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/analytics-dashboard-test-plan.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan</a></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/design/live-sessions-design.html">live-sessions</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/prd/live-sessions-prd-answers.html"><span class="tree-ord">1</span>Live Sessions — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/prd/live-sessions-prd.html">Live Sessions — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history-02-cards.html"><span class="tree-ord">2</span>Live Sessions — Decision History, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history-03-answers.html">Live Sessions — Decision History, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/decision-history/live-sessions-decision-history.html">Live Sessions — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/design/live-sessions-design-answers.html"><span class="tree-ord">3</span>Live Sessions — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design-board.html">Live Sessions — Design: the board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design-cards.html">Live Sessions — Design: the card</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/design/live-sessions-design.html">Live Sessions — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan-02-cards.html"><span class="tree-ord">4</span>Live Sessions — Implementation Plan, part 02 (cards)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan-03-answers.html">Live Sessions — Implementation Plan, part 03 (answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/impl-plan/live-sessions-impl-plan.html">Live Sessions — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan-answers.html"><span class="tree-ord">5</span>Live Sessions — Test Plan: answers</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan-cards.html">Live Sessions — Test Plan: cards</a></li><li class="tree-leaf"><a class="tree-link" href="../../live-sessions/test-plan/live-sessions-test-plan.html">Live Sessions — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design.html">session-history</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/prd/session-history-prd-search.html"><span class="tree-ord">1</span>Session History — PRD: search the text of recorded sessions</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/prd/session-history-prd.html">Session History — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history-02-search.html"><span class="tree-ord">2</span>Session History — Decision History, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/decision-history/session-history-decision-history.html">Session History — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/design/session-history-design-page.html"><span class="tree-ord">3</span>Session History — Design: an opened session</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design-search.html">Session History — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../../session-history/design/session-history-design.html">Session History — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan-02-search.html"><span class="tree-ord">4</span>Session History — Implementation Plan, part 02 (search)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/impl-plan/session-history-impl-plan.html">Session History — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan-search.html"><span class="tree-ord">5</span>Session History — Test Plan: search</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../session-history/test-plan/session-history-test-plan.html">Session History — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/usage-graphs-design.html">usage-graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="usage-graphs-prd.html" aria-current="page"><span class="tree-ord">1</span>Usage Graphs — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/usage-graphs-decision-history.html"><span class="tree-ord">2</span>Usage Graphs — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/usage-graphs-design-graphs.html"><span class="tree-ord">3</span>Usage Graphs — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/usage-graphs-design-pages.html">Usage Graphs — Design: the pages</a></li><li class="tree-leaf"><a class="tree-link" href="../design/usage-graphs-design.html">Usage Graphs — Design</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/usage-graphs-impl-plan.html"><span class="tree-ord">4</span>Usage Graphs — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/usage-graphs-test-plan.html"><span class="tree-ord">5</span>Usage Graphs — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>analytics-dashboard</span> / <span>features</span> / <span>usage-graphs</span> / <span>prd</span> / <span>Usage Graphs — PRD</span></nav>
+    <article class="doc" data-doc="analytics-dashboard/features/usage-graphs/prd/usage-graphs-prd">
+      <header class="doc-head">
+        <p class="eyebrow">analytics-dashboard</p>
+        <h1>Usage Graphs — PRD</h1>
+        <p class="source">Canonical: docs/features/analytics-dashboard/features/usage-graphs/prd/usage-graphs-prd.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="usage-graphs--prd">Usage Graphs — PRD</h2>
+<p>This is a sub-feature of the <a href="../../../prd/analytics-dashboard-prd.html">analytics dashboard</a>. It holds the pages that count and draw what was used: usage by period, the Tools and skills page, the graphs of projects, skills and knowledge, and whether asking memory helps. <a class="id-ref" href="#PRD-DV">PRD-DV</a> to <a class="id-ref" href="#PRD-DX">PRD-DX</a> are item P2-4 of the owner&#x27;s list of 2026-12-23: views that the dashboard of the older harness, skill-factory, had and this one did not. Tracker ticket cicidi/agent-job-tracker#100.</p>
+<p><strong>Identifiers are those of the whole analytics dashboard.</strong> They kept their letters when the documents were split (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>), so they are not in a row here. Which sub-feature holds which is in the <a href="../../../design/analytics-dashboard-design.html#dsgn-dw">dashboard design</a>.</p>
+<p>The behavior is in the <a href="../design/usage-graphs-design.html">design</a>, and the decisions are in the <a href="../decision-history/usage-graphs-decision-history.html">decision history</a>.</p>
+<h3 id="overview">Overview</h3>
+<p>The owner&#x27;s list names four views of the older dashboard: the project constellation, which is a graph of which project is upstream and which is downstream of another; the skill dependency graph and the skill catalog; a usage trend with counts for today, 7 days, 30 days and the total; and MCP usage. MCP is the protocol through which Claude calls tools of a connected server.</p>
+<p>Two of the four were already here on 2026-12-25. The page Tools and skills lists every skill that was used and names the installed skills that never were, which is the catalog, and it groups the calls of MCP tools by server (<a class="id-ref" href="../../../design/analytics-dashboard-design.html#DSGN-B">DSGN-B</a> of the <a href="../../../design/analytics-dashboard-design.html">design</a>). What was missing is in this part: the counts by period, and the two graphs.</p>
+<p>The older dashboard is not on the machine this part was written on, so how its pages looked is UNKNOWN. This part is a first version built from the words of the list (<a class="id-ref" href="../design/usage-graphs-design.html#QUES-CS">QUES-CS</a>).</p>
+<h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Goal</th>
+<th>Success metric</th>
+</tr></thead><tbody>
+<tr>
+<td>See at a glance how much was done today, in the last 7 days and in the last 30 days</td>
+<td>The Overview shows the four periods side by side, and the figures of &quot;all time&quot; agree with the Overview&#x27;s own totals of prompts and tool calls</td>
+</tr>
+<tr>
+<td>See how the projects depend on each other</td>
+<td>Every upstream and downstream line of the project catalog is one arrow on the Projects page</td>
+</tr>
+<tr>
+<td>See which skill has to run before which</td>
+<td>Every rule of the skill-order file that the skill gate uses is drawn or named on the page Tools and skills</td>
+</tr>
+</tbody></table></div>
+<h3 id="user-stories">User Stories</h3>
+<ul>
+<li>As the owner, I open the Overview in the evening and read how many prompts I wrote today, without changing a filter.</li>
+<li>As the owner, I look at the Projects page before a change to one project and see which projects need it.</li>
+<li>As the owner, I look at the skill order I have set and see whether it says what I meant.</li>
+</ul>
+<h3 id="functional-requirements">Functional Requirements</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Requirement</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="PRD-CS"><a id="prd-cs"></a><a class="id-ref" href="#PRD-CS">PRD-CS</a></strong></td>
+<td>The Tools and skills page shows skills first, then MCP servers, then the built-in tools. A use of a skill counts whether the agent loaded it or the user typed its name.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CW"><a id="prd-cw"></a><a class="id-ref" href="#PRD-CW">PRD-CW</a></strong></td>
+<td>The knowledge graph of the memory platform is a picture the user can turn and zoom, with every point in it, colored by kind. A click on a point names what it is linked to.</td>
+</tr>
+<tr>
+<td><strong id="PRD-CX"><a id="prd-cx"></a><a class="id-ref" href="#PRD-CX">PRD-CX</a></strong></td>
+<td>The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DM"><a id="prd-dm"></a><a class="id-ref" href="#PRD-DM">PRD-DM</a></strong></td>
+<td>The Tools and skills page shows, after a skill&#x27;s last use, a line of how often it was used in each week of the last three months (<a class="id-ref" href="../decision-history/usage-graphs-decision-history.html#ARD-DG">ARD-DG</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-DV"><a id="prd-dv"></a><a class="id-ref" href="#PRD-DV">PRD-DV</a></strong></td>
+<td>The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DW"><a id="prd-dw"></a><a class="id-ref" href="#PRD-DW">PRD-DW</a></strong></td>
+<td>The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so.</td>
+</tr>
+<tr>
+<td><strong id="PRD-DX"><a id="prd-dx"></a><a class="id-ref" href="#PRD-DX">PRD-DX</a></strong></td>
+<td>The page Tools and skills draws the skill-order file: an arrow from each skill that has to run first to the skill that needs it. When no file is set, or the file or one of its rules cannot be used, the page says so. It also says which skills wait for each other or for themselves.</td>
+</tr>
+</tbody></table></div>
+<h3 id="out-of-scope">Out of Scope</h3>
+<ul>
+<li>Another page for MCP usage or for the skill catalog: both are on the page Tools and skills.</li>
+<li>Editing the project catalog or the skill-order file from the page. The page reads them.</li>
+<li>Dependencies between skills that no file states, such as one skill&#x27;s text naming another.</li>
+</ul>
+<h3 id="resources-needed">Resources Needed</h3>
+<ul>
+<li>Limits: the page reads the project catalog and the skill-order file on this machine and sends nothing anywhere.</li>
+<li>Preferences: the drawing is built like the rest of the page, with no library added.</li>
+<li>Time: not apply.</li>
+<li>Resources: not apply.</li>
+<li>Tools: the browser tests of this feature (Playwright).</li>
+</ul>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created with <a class="id-ref" href="#PRD-DV">PRD-DV</a> to <a class="id-ref" href="#PRD-DX">PRD-DX</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>After review: what the page says about a file or a rule that cannot be used, and about circles</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard PRD (<a class="id-ref" href="../../../decision-history/analytics-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="#PRD-CS">PRD-CS</a>, <a class="id-ref" href="#PRD-CW">PRD-CW</a>, <a class="id-ref" href="#PRD-CX">PRD-CX</a> and <a class="id-ref" href="#PRD-DM">PRD-DM</a> came from the parts on live sessions and live answers</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../../session-history/decision-history/session-history-decision-history.html"><span class="label">Previous</span>Session History — Decision History</a><a class="next" href="../design/usage-graphs-design-graphs.html"><span class="label">Next</span>Usage Graphs — Design: usage by period, and two graphs</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>
