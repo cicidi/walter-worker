@@ -32,7 +32,8 @@
       
       <div class="doc-body">
         <h2 id="walter-worker-swarm--decision-history">walter-worker Swarm — Decision History</h2>
-<p>Decisions about the tech lead and the worktree team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. &quot;The owner&quot; is the person who owns this repository; the dates are the days the owner said it in the working session. <a class="id-ref" href="#ARD-K">ARD-K</a> is the exception: it is the author&#x27;s proposal and waits for the owner (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-I">QUES-I</a>).</p>
+<p>Decisions about the tech lead and the worktree team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. &quot;The owner&quot; is the person who owns this repository; the dates are the days the owner said it in the working session.</p>
+<p>On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature&#x27;s map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner&#x27;s tickets and progress notes are kept. Midway the owner said: &quot;answer yourself what you are sure of, do not ask me&quot;. A decision that says <strong>answered for the owner</strong> was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>). The owner speaks Chinese; words given in quotation marks are translations.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -40,9 +41,94 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
-<td><a class="id-ref" href="#ARD-K">ARD-K</a></td>
+<td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
 <td>2026-12-25</td>
-<td>Proposed by the author, not yet confirmed by the owner (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-I">QUES-I</a>): the first version builds the tasks <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-A">IMPL-A</a> to <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-I">IMPL-I</a> of the implementation plan. Reopening sessions from the page waits; whether a terminal version is built is design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-H">QUES-H</a>.</td>
+<td>Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
+<td>2026-12-25</td>
+<td>A worktree lead starts only in a checkout that is ready: it names one feature, the feature has a record, and its spec has the four documents a lead works from. Recorded afterwards from pull request 155.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Z">ARD-Z</a></td>
+<td>2026-12-25</td>
+<td>Answered for the owner: the three kinds of test stay. Automated tests cover what needs no Claude, a field-test script covers what real sessions do, and the owner looks at what only a real terminal shows.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td>2026-12-25</td>
+<td>Answered for the owner: how the Live page behaves is written in the analytics-dashboard documents. This feature&#x27;s documents state only what it adds to the page, and no longer say that the page never runs a command.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-25</td>
+<td>Answered for the owner: a session is told about the other sessions in its checkout when it starts, and again when that set changes. It is information only.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
+<td>2026-12-25</td>
+<td>Answered for the owner: after a lead ended, a new lead finds the old teammates in the roster, has each one that still runs write its handoff, shuts it down, and starts a new teammate for each unfinished task. Reopening an old session stays possible by hand.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-V">ARD-V</a></td>
+<td>2026-12-25</td>
+<td>Answered for the owner: the window is 10 days, then 30 days, then everything, and it widens only when nothing at all was found. It applies inside one project.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-U">ARD-U</a></td>
+<td>2026-12-25</td>
+<td>This feature stays at the top level, in one set of documents. A document that grows too long is split into parts; the feature is not split into sub-features.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-T">ARD-T</a></td>
+<td>2026-12-25</td>
+<td>This round builds seven things, listed in the appendix. Reopening an ended session from the Live page, starting a session from the page, and the small additions to the page wait. It replaces <a class="id-ref" href="#ARD-K">ARD-K</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-S">ARD-S</a></td>
+<td>2026-12-25</td>
+<td>Each checkout has a tmux session of its own, named after the checkout&#x27;s folder. Nothing enforces it: the start command that the tech lead prints makes or enters that session.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-R">ARD-R</a></td>
+<td>2026-12-25</td>
+<td>&quot;Talk it through first, and be able to trace it afterwards&quot; becomes rules: a task can be followed from its requirement to the session that did it, and a lead hands out no work while the design has a blocking open question.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-Q">ARD-Q</a></td>
+<td>2026-12-25</td>
+<td>A lead takes its tasks from the implementation plan only, never from its own judgment. One task gets one new teammate, and the lead shuts that teammate down when its task is done.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-P">ARD-P</a></td>
+<td>2026-12-25</td>
+<td>A question that a session waits on is shown by the terminal, not passed through the tech lead&#x27;s conversation. A small pop-up window lists the waiting sessions, one tab each, and types the owner&#x27;s answer straight into the session&#x27;s pane, for questions and for permission prompts, as the Live page does.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-O">ARD-O</a></td>
+<td>2026-12-25</td>
+<td>A tech lead may be replaced at any time. Each feature keeps a handoff diary in its checkout and the same handoff on the tracker; a reader takes both and uses the newer one. A priority among features is a decision like any other and goes through the decision history.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-N">ARD-N</a></td>
+<td>2026-12-25</td>
+<td>A tech lead knows where things stand, passes messages on, and prints the command that starts a worktree lead. It starts no session itself.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-M">ARD-M</a></td>
+<td>2026-12-25</td>
+<td>There is one tech lead per project, not one for all projects. It is a session started in the project&#x27;s folder of checkouts, and there is no tech-lead folder. It replaces <a class="id-ref" href="#ARD-H">ARD-H</a>.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-L">ARD-L</a></td>
+<td>2026-12-25</td>
+<td>The owner authorized rewriting the five documents of this feature in one go, in edits larger than the usual limit.</td>
+</tr>
+<tr>
+<td><del><a class="id-ref" href="#ARD-K">ARD-K</a></del></td>
+<td>2026-12-25</td>
+<td><del>Proposed by the author, not yet confirmed by the owner (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-I">QUES-I</a>): the first version builds the tasks <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-A">IMPL-A</a> to <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-I">IMPL-I</a> of the implementation plan. Reopening sessions from the page waits; whether a terminal version is built is design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-H">QUES-H</a>.</del> Replaced by <a href="#ard-t--what-this-round-builds">ARD-T</a>.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-J">ARD-J</a></td>
@@ -55,9 +141,9 @@
 <td>A worktree lead is started inside tmux, in teammate mode <code>auto</code>, with the task tools switched on through <code>--settings</code>. The owner&#x27;s tmux restore script skips every tmux server but the everyday one.</td>
 </tr>
 <tr>
-<td><a class="id-ref" href="#ARD-H">ARD-H</a></td>
+<td><del><a class="id-ref" href="#ARD-H">ARD-H</a></del></td>
 <td>2026-12-25</td>
-<td>There are two layers. A tech lead, above, is a plain session with a skill, started in a tech-lead folder of its own; it reaches other sessions with Claude Code&#x27;s messages between sessions and keeps no state of its own. Below it, each checkout has its own team.</td>
+<td><del>There are two layers. A tech lead, above, is a plain session with a skill, started in a tech-lead folder of its own; it reaches other sessions with Claude Code&#x27;s messages between sessions and keeps no state of its own. Below it, each checkout has its own team.</del> Replaced by <a href="#ard-m--one-tech-lead-per-project-no-folder">ARD-M</a>, which keeps the two layers.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-G">ARD-G</a></td>
@@ -96,14 +182,79 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a> — Details settled after the spec review</h4>
+<p><strong>Status.</strong> Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review <code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md</code>. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>).</p>
+<p><strong>Reason.</strong> Two reviewers read the rewritten documents against the code and the official pages. These eight points had to be settled for the documents to agree with the code and with each other:</p>
+<ol>
+<li>In a project&#x27;s folder of checkouts the session is the tech lead, also when the folder&#x27;s own <code>CLAUDE.local.md</code> names a feature (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-D">DSGN-D</a>). Such a file exists on this machine, and the hook would otherwise give a tech lead one feature&#x27;s facts. <strong>Rejected:</strong> deleting or changing that file (it is the owner&#x27;s).</li>
+<li>A reading adds to the diary the tracker&#x27;s handoffs that it lacks, and a handoff about one task carries the plan&#x27;s id (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-M">DSGN-M</a>). Sessions write to the tracker today as a skill of another project tells them, and with one teammate per task the newest handoff would otherwise be about one task. <strong>Rejected:</strong> changing that other project&#x27;s skill in this plan.</li>
+<li>A lead reaches an old teammate with <code>coworker lead tell</code>, which sends only to an empty prompt line, and addresses panes by their id (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>). <strong>Rejected:</strong> letting the lead type with tmux itself (a line typed into a pane that shows a question answers the question).</li>
+<li>The start command stops when a lead already runs in the checkout (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>). <strong>Rejected:</strong> leaving it to the owner to notice.</li>
+<li>The gate stops when the Open Questions table cannot be read, and only the owner changes its Blocking column (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>).</li>
+<li>Work that fails the acceptance run is the same task again and goes to a second teammate of that task, <code>impl-k-2</code>, without asking the owner (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>). <strong>Rejected:</strong> treating it as a new task, which the plan does not have.</li>
+<li>In the window, text is typed after <code>i</code>, tabs keep their place, an answer that allows something from now on needs its key twice, and nothing is sent to a pane in copy mode or in a window with synchronized panes (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-N">DSGN-N</a>). The seventh point goes beyond &quot;as on the page&quot; in one place, the second key.</li>
+<li>The window is given the current pane&#x27;s folder, because a pop-up and the status bar do not know it (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-N">DSGN-N</a>).</li>
+</ol>
+<p>Two things the review found are left to the owner as open questions and are not settled here: whether a hook enforces the gate (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-L">QUES-L</a>), and whether permission prompts are made safer before the window answers them (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>).</p>
+<h4 id="ARD-AA"><a id="ard-aa"></a><a class="id-ref" href="#ARD-AA">ARD-AA</a> — A lead starts only in a ready checkout</h4>
+<p><strong>Status.</strong> Recorded afterwards, on 2026-12-25, by the session that rewrote the documents. The requirement (<a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a>) and its code came with pull request 155 of walter-worker, whose change-log line in the PRD names the owner and that day. The owner&#x27;s own words were not found by this session: UNKNOWN; ask the owner or the session that made pull request 155.</p>
+<p><strong>Reason.</strong> As the design states it (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>): a lead has one checkout, and a teammate cannot be placed in another folder (<a class="id-ref" href="#ARD-G">ARD-G</a>), so a lead started in the wrong folder cannot be moved later. A lead cuts its tasks from the implementation plan and checks them against the test plan, so a checkout without them has nothing to hand out. <strong>Rejected:</strong> UNKNOWN; none is recorded.</p>
+<h4 id="ARD-Z"><a id="ard-z"></a><a class="id-ref" href="#ARD-Z">ARD-Z</a> — Three kinds of test</h4>
+<p><strong>Status.</strong> Answered for the owner (tracker issue 109, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-G">QUES-G</a>).</p>
+<p><strong>Reason.</strong> The three test runs of 2026-12-25 and the key test of the same day were done this way: what needs no Claude is tested with prepared data, and what Claude Code itself does is tested with real sessions in a tmux server of their own. The part of the terminal window that reads a question and sends an answer can be tested with a prepared screen text, so it is automated. <strong>Rejected:</strong> putting the field cases into the ordinary test run (they cost tokens and need a terminal).</p>
+<h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a> — Where the Live page&#x27;s requirements are written</h4>
+<p><strong>Status.</strong> Answered for the owner (tracker issue 108, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-F">QUES-F</a>).</p>
+<p><strong>Reason.</strong> The page belongs to the analytics-dashboard feature, and its design already holds how the page answers a waiting session: <a href="../../walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-answers.html"><code>docs/features/walter-worker/features/analytics-dashboard/design/analytics-dashboard-design-live-answers.md</code></a>, clauses DSGN-DE to DSGN-DL, built on 2026-12-16 in <a href="../../../../../src/coworker/dashboard/answers.py"><code>src/coworker/dashboard/answers.py</code></a>. Earlier versions of this feature&#x27;s design said that the page offers commands and never runs them, and named analytics-dashboard <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a> for it. That requirement covers only the command that resumes a session. The sentence was wrong and is taken out. <strong>Rejected:</strong> moving <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-P">PRD-P</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Q">PRD-Q</a> into the analytics-dashboard PRD now (they state what this feature adds, and the owner chose one set of documents, <a class="id-ref" href="#ARD-U">ARD-U</a>).</p>
+<h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a> — Peers are told again when they change</h4>
+<p><strong>Status.</strong> Answered for the owner (tracker issue 115).</p>
+<p><strong>Reason.</strong> The owner&#x27;s requirement of 2026-12-25 is that the sessions of one checkout know of each other. Told only at its start, a session that came first never learns of one that came later. Telling it again only when the set changed costs a few lines. <strong>Rejected:</strong> telling it at every prompt (the same lines again and again); making a session ask before it changes a file (inside a team the lead already gives each task its files, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a>).</p>
+<h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a> — After a lead ended</h4>
+<p><strong>Status.</strong> Answered for the owner (tracker issue 107, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-E">QUES-E</a>), after the owner asked on 2026-12-25 whether a lead can find its old sessions again and talk to them.</p>
+<p><strong>Reason.</strong> The roster still names every member. A resumed lead cannot take the old teammates back into its team: it does not list them, and a message to one is refused (test run 1). They can still be reached in two other ways. A teammate that survived keeps working when text is typed into its pane (test run 1), and a sentence sent from outside with tmux is taken as the user&#x27;s message (key test, <code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>). A lead that crashed gave its teammates no time to write a handoff, so the new lead asks each survivor for one first. <strong>Rejected:</strong> starting replacements at once (the handoff would be missing); keeping the old sessions as the default (they are outside any team and have no task list). Three points are not tested yet and are design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-K">QUES-K</a>.</p>
+<h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a> — The window is 10, 30, all</h4>
+<p><strong>Status.</strong> Answered for the owner (tracker issue 104, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-B">QUES-B</a>). The owner said &quot;do it your way&quot; on 2026-12-25 when shown this answer.</p>
+<p><strong>Reason.</strong> It is what was built and tested (<a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-C">TST-C</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-D">TST-D</a>), and it is one number that can be changed in one place. Since <a class="id-ref" href="#ARD-M">ARD-M</a> the brief covers one project, so the window applies inside that project. <strong>Rejected:</strong> 7 days (the owner named both; nothing speaks for changing what is built); widening when fewer than some number were found (a second number to tune).</p>
+<h4 id="ARD-U"><a id="ard-u"></a><a class="id-ref" href="#ARD-U">ARD-U</a> — Top level, one set of documents</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 103): the feature stays where it is, and one set of documents is written to the end. Other features of this repository&#x27;s code are at the top level too (<code>docs/features/install-and-uninstall/</code>, <code>docs/features/memory-platform/</code>), and the standard allows both places. The five documents had 673 lines together on that day, far below the limits. The parts of the feature depend on each other, are built in one checkout and end in one pull request. <strong>Rejected:</strong> moving it under <code>docs/features/walter-worker/features/</code> (every path and link changes and no behavior does); one sub-feature per part (about thirty documents of some twenty lines each).</p>
+<h4 id="ARD-T"><a id="ard-t"></a><a class="id-ref" href="#ARD-T">ARD-T</a> — What this round builds</h4>
+<p><strong>Reason.</strong> The owner agreed to this list on 2026-12-25 (tracker issue 118). Items that rest on answers made for the owner are marked so in their own entries. This round builds:</p>
+<ol>
+<li>One tech lead per project (<a class="id-ref" href="#ARD-M">ARD-M</a>): the brief covers the project, a session started in the folder of checkouts is told it is the tech lead, and the tech-lead folder with what was built around it is taken out.</li>
+<li>The tech lead prints the command that starts a worktree lead (<a class="id-ref" href="#ARD-N">ARD-N</a>, <a class="id-ref" href="#ARD-S">ARD-S</a>).</li>
+<li>The rules of the worktree lead (<a class="id-ref" href="#ARD-Q">ARD-Q</a>, <a class="id-ref" href="#ARD-R">ARD-R</a>, <a class="id-ref" href="#ARD-W">ARD-W</a>).</li>
+<li>The handoff diary (<a class="id-ref" href="#ARD-O">ARD-O</a>).</li>
+<li>The terminal window and the count in the tmux status bar (<a class="id-ref" href="#ARD-P">ARD-P</a>).</li>
+<li>Telling peers again when they change (<a class="id-ref" href="#ARD-X">ARD-X</a>).</li>
+<li>What was left: the field-test script and the field cases, with the three untested points of <a class="id-ref" href="#ARD-W">ARD-W</a>.</li>
+</ol>
+<p>Waiting: reopening an ended session from the Live page with one click, starting a session in a checkout from the page, and the small additions to the page listed in <code>../raw/research/2026-12-25-ade-ui-comparison.md</code>. <strong>Rejected:</strong> building those now (the owner&#x27;s standing preference is to build little and keep by hand what can be done by hand, and the terminal window covers half of them).</p>
+<h4 id="ARD-S"><a id="ard-s"></a><a class="id-ref" href="#ARD-S">ARD-S</a> — One tmux session per checkout</h4>
+<p><strong>Status.</strong> The first sentence is the owner&#x27;s, 2026-12-25: &quot;one worktree, one tmux, several panes&quot;. The rest was answered for the owner (tracker issue 114).</p>
+<p><strong>Reason.</strong> It is how the owner already works: on 2026-12-25 <code>tmux list-sessions</code> showed a session <code>walter-worker</code> for the project and a session <code>walter-worker-swarm</code> for this checkout. The reopen command already makes a session named after the checkout&#x27;s folder when none exists (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-F">DSGN-F</a>), and a team&#x27;s panes are made in the lead&#x27;s own window (test run 2). <strong>Rejected:</strong> checking the session&#x27;s name in the start command (it would refuse a lead for a habit, not for a fault); one tmux session per project with a window per checkout.</p>
+<h4 id="ARD-R"><a id="ard-r"></a><a class="id-ref" href="#ARD-R">ARD-R</a> — Talk first, trace afterwards</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 116), chose the fullest of three options. The product&#x27;s first rule is that requirement, design and verification are talked through and written down before code. Until now only one requirement carried it, the document stage on the Live page (<a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Q">PRD-Q</a>). Two rules are added. A task carries its id from the implementation plan, its teammate carries the task&#x27;s name, its ticket is marked when it is accepted, and the handoff names the session, so a requirement can be followed to the session that built it. And a lead hands out nothing while the design has a blocking open question. <strong>Rejected:</strong> showing the document stage only (nothing then keeps a lead from starting on an unfinished design); the trace without the gate.</p>
+<h4 id="ARD-Q"><a id="ard-q"></a><a class="id-ref" href="#ARD-Q">ARD-Q</a> — Tasks from the plan, one teammate per task</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 106). Claude Code&#x27;s task list starts empty and knows nothing of the implementation plan; a lead without a rule cuts the work by its own judgment. This session did so: of the three tasks it proposed, one was a task of the plan cut in two and one came from the test plan. The owner asked for a rule in the skill <code>worktree-lead</code> that the work is cut by the implementation plan. The owner also asked that the end of a teammate be explicit: a teammate does not end by itself, it goes idle and could take other work, so the lead shuts it down by name. Answered for the owner: teammates take work from the team&#x27;s task list while they work, and the lead marks the task&#x27;s ticket on the tracker when the task is accepted (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-D">QUES-D</a>). <strong>Rejected:</strong> letting an idle teammate take the next task (its name would no longer say what it did); teammates claiming tickets on the tracker directly (two lists that can disagree).</p>
+<h4 id="ARD-P"><a id="ard-p"></a><a class="id-ref" href="#ARD-P">ARD-P</a> — Questions in a terminal window, answered by keys</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 113). The owner first asked that a session&#x27;s question be passed to the tech lead&#x27;s session and answered there, and asked what it costs. Passing every message through a model costs a turn for each and fills the tech lead&#x27;s context with other sessions&#x27; text. The states and last questions of all sessions are already recorded by hooks, without a model. The owner chose to have the terminal show the question, in a small window that pops up or folds out, with a tab per session and something to choose from, and to have the window type the answer into the session&#x27;s pane. The key test of that day showed that it works (<code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>), and the Live page already does the same with a check before every key (analytics-dashboard design, DSGN-DH). Asked about permission prompts, the owner said: the same as the page, both can be answered. Answered for the owner (tracker issue 117, design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-H">QUES-H</a>): the window is a tmux pop-up and the count stands in the tmux status bar. <strong>Rejected:</strong> passing every action of every session into the tech lead&#x27;s conversation; a panel inside Claude Code (it lives in one session, needs a wide terminal, and nobody has used that interface on this machine); jumping to the pane as the only way to answer.</p>
+<h4 id="ARD-O"><a id="ard-o"></a><a class="id-ref" href="#ARD-O">ARD-O</a> — Handoff diary and tracker, the newer one wins</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 113). A tech lead that is replaced loses what the owner told it. The owner asked that a handoff be written before a session ends, per feature, in the feature&#x27;s checkout, &quot;like a diary&quot;, and that the tracker keep following every feature as well; a reader takes both, compares them, and uses the newer, &quot;because neither is certain to be complete&quot;. Asked where an instruction about priorities would go, the owner said that such a thing is a decision: it goes into the decision history, and from there it changes the order or the content of the implementation plan. Answered for the owner (tracker issue 123): the diary is <code>docs/state/handoff.md</code>, it holds the same text as the handoff on the tracker, and the newest entry of each place is compared by its time. <strong>Rejected:</strong> a place of the tech lead&#x27;s own for what it was told; one long-lived tech lead that remembers (its context fills).</p>
+<h4 id="ARD-N"><a id="ard-n"></a><a class="id-ref" href="#ARD-N">ARD-N</a> — What a tech lead does</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 113), chose the middle of three options. Asked to start work on a feature, a tech lead that only knows and passes on can say no more than &quot;run the start command yourself in that checkout&quot;. Printing the command, with the tmux step of <a class="id-ref" href="#ARD-S">ARD-S</a>, lets the owner copy and run it. <strong>Rejected:</strong> a tech lead that starts the lead itself (the lead&#x27;s permission prompts would appear in a pane nobody is looking at, and the owner opens terminals by hand, <a class="id-ref" href="#ARD-C">ARD-C</a>).</p>
+<h4 id="ARD-M"><a id="ard-m"></a><a class="id-ref" href="#ARD-M">ARD-M</a> — One tech lead per project, no folder</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25 (tracker issue 113): there is one tech lead for each project; it manages the project&#x27;s folder of checkouts, <code>&lt;project&gt;-worktrees</code>, and through it the features of that project; and no tech-lead folder is wanted, that one kind of folder is enough. What still holds of <a class="id-ref" href="#ARD-H">ARD-H</a>: there are two layers; the tech lead is a plain session with a skill; it reaches other sessions with Claude Code&#x27;s messages between sessions, because a team cannot cross folders (<a class="id-ref" href="#ARD-G">ARD-G</a>); below it each checkout has its own team. No session sees all projects any more: the Live page does. Answered for the owner (tracker issue 124): the hook that runs at the start of a session recognizes a session started in a folder of checkouts and tells it that it is the tech lead, and no instruction file is placed there, because Claude Code loads the instruction files of parent folders into every session below them. The folder <code>~/project/tech-lead</code> was moved to the trash on 2026-12-25 at the owner&#x27;s word. <strong>Rejected:</strong> one tech lead for all projects (<a class="id-ref" href="#ARD-H">ARD-H</a>); an instruction file in the folder of checkouts.</p>
+<h4 id="ARD-L"><a id="ard-l"></a><a class="id-ref" href="#ARD-L">ARD-L</a> — The five documents may be rewritten in one go</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-25: after the interview the owner agreed to the summary and said to make a new branch and start changing the five documents. The decisions above change most sections, which cannot be done in edits of ten lines. <strong>Rejected:</strong> many small edits (the documents would contradict each other between them).</p>
 <h4 id="ARD-K"><a id="ard-k"></a><a class="id-ref" href="#ARD-K">ARD-K</a> — First version is the read side</h4>
-<p><strong>Status.</strong> The author&#x27;s proposal. The owner stated the goal below; the cut was inferred from it.</p>
+<p><strong>Status.</strong> The author&#x27;s proposal, never confirmed. Replaced by <a class="id-ref" href="#ARD-T">ARD-T</a> on 2026-12-25.</p>
 <p><strong>Reason.</strong> The owner asked on 2026-12-25 for the specs to be finished and the work merged, and stated the goal as: the tech lead can manage all sessions, and the dashboard shows what every working session is doing. Reading comes before writing in every plan of this project, and the read side already meets that goal. <strong>Rejected:</strong> building the terminal version first (only a mock was asked for); letting the page run commands that reopen sessions (the dashboard&#x27;s own rule is that it offers the command and never runs it, analytics-dashboard <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>).</p>
 <h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a> — Recent first</h4>
 <p><strong>Reason.</strong> The owner said on 2026-12-25 that the tech lead should put the sessions of the last days first and widen the search only when they hold nothing, with results by session from newest to oldest. The owner named both &quot;a week&quot; and &quot;10 days&quot;; 10 is used until <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-B">QUES-B</a> is answered. <strong>Rejected:</strong> searching everything every time (658 sessions were in the analytics database on 2026-12-25, counted with a query of <code>~/.coworker/analytics/analytics.db</code>, and old ones drown the current work).</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-V">ARD-V</a> settles the length of the window and the steps of widening, which this entry left open.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a> — Lead inside tmux, mode auto, task tools on</h4>
 <p><strong>Reason.</strong> Test run 2 showed that a lead started inside tmux splits its own window and starts no second tmux server, and that the shared task list works once <code>CLAUDE_CODE_ENABLE_TODO_TOOLS</code> is passed in <code>--settings</code>. Test run 1 showed that a lead outside tmux in mode <code>tmux</code> starts a second server, in which the owner&#x27;s restore script reopened 15 saved sessions. Mode <code>auto</code> never starts a second server: outside tmux it runs teammates inside the lead&#x27;s process. The guard line was added to <code>~/.tmux/scripts/restore_on_start.sh</code> on 2026-12-25 and tested. Source: <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>; <a href="https://code.claude.com/docs/en/tools-reference.md#task-tool-availability">task tool availability</a>. <strong>Rejected:</strong> mode <code>tmux</code> outside tmux (the second server); exporting the variable in the shell (the official page says split-pane teammates do not inherit it).</p>
 <h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a> — Two layers, disposable tech lead</h4>
+<p><strong>Status.</strong> Replaced by <a class="id-ref" href="#ARD-M">ARD-M</a> on 2026-12-25. The two layers and the messages between sessions still hold; the tech-lead folder and the one tech lead for all projects do not.</p>
 <p><strong>Reason.</strong> The owner wants one place that manages several projects, each with several features, each with several sessions, and wants to be able to start a new tech lead at any time (2026-12-25). An agent team cannot be that place: it lives in one folder, ends with its lead, and cannot be found again after the lead is resumed (test run 1). Messages between sessions work across folders: in test run 3 a tech lead in one folder instructed a lead in another, which asked its two teammates and answered. <strong>Rejected:</strong> one large team under the tech lead (teammates cannot work in another folder); a tech lead that remembers (its context fills, and a second tech lead would know nothing).</p>
 <h4 id="ARD-G"><a id="ard-g"></a><a class="id-ref" href="#ARD-G">ARD-G</a> — One lead, one checkout</h4>
 <p><strong>Reason.</strong> In test run 3 the lead reported that the tool that starts a teammate has no working-folder parameter, and the team&#x27;s record showed the same folder for every member. A session has one team, and teammates cannot start teams of their own (<a href="https://code.claude.com/docs/en/agent-teams.md">official page</a>, Limitations). The owner accepted this on 2026-12-25. <strong>Rejected:</strong> telling a teammate to change folder by itself (it would not load that folder&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> at start).</p>
@@ -129,6 +280,16 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#ARD-A">ARD-A</a> to <a class="id-ref" href="#ARD-K">ARD-K</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>After the owner&#x27;s interview: <a class="id-ref" href="#ARD-L">ARD-L</a> to <a class="id-ref" href="#ARD-Z">ARD-Z</a>; <a class="id-ref" href="#ARD-H">ARD-H</a> replaced by <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-K">ARD-K</a> by <a class="id-ref" href="#ARD-T">ARD-T</a>; <a class="id-ref" href="#ARD-J">ARD-J</a> amended by <a class="id-ref" href="#ARD-V">ARD-V</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td>After the spec review: <a class="id-ref" href="#ARD-AA">ARD-AA</a> (the ready checkout of <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a>, recorded afterwards) and <a class="id-ref" href="#ARD-AB">ARD-AB</a> (eight details answered for the owner)</td>
 </tr>
 </tbody></table></div>
       </div>

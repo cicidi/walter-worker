@@ -17,13 +17,13 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
-| **TST-A** | PRD-B | With a catalog of two projects, one with two checkouts, the brief lists both projects, the three checkouts with their branches, each checkout's active feature and its unfinished lines | `tests/python/test_lead_brief.py::test_brief_lists_projects_checkouts_features` | pass 2026-12-25 |
-| **TST-B** | PRD-B | A catalog entry whose folder is missing is listed with a remark, and the rest of the brief is printed | `tests/python/test_lead_brief.py::test_missing_project_does_not_stop_brief` | pass 2026-12-25 |
-| **TST-C** | PRD-C | Sessions of different projects come out by last activity, newest first; one older than 10 days is left out, and comes back with `--days 30` and with `--all`. A session that runs now is listed although the database does not hold it yet, or holds it outside the window | `tests/python/test_lead_brief.py::test_sessions_recent_first_and_window`, `::test_a_running_session_is_listed_before_the_importer_has_stored_it` | pass 2026-12-25 |
+| **TST-A** | PRD-B | For a project with two checkouts, the brief lists both checkouts with their branches, each checkout's active feature and its unfinished lines | `tests/python/test_lead_brief.py::test_brief_lists_projects_checkouts_features` | not run: the case changed with ARD-M; it passed on 2026-12-25 in its first form, with two projects |
+| **TST-B** | PRD-B | A project whose folder is missing is named with that remark, and the rest of the brief is printed | `tests/python/test_lead_brief.py::test_missing_project_does_not_stop_brief` | not run: the case changed with ARD-M; it passed on 2026-12-25 in its first form |
+| **TST-C** | PRD-C | Sessions of different checkouts of the project come out by last activity, newest first, and a session of another project is left out; one older than 10 days is left out, and comes back with `--days 30` and with `--all`. A session that runs now is listed although the database does not hold it yet, or holds it outside the window | `tests/python/test_lead_brief.py::test_sessions_recent_first_and_window`, `::test_a_running_session_is_listed_before_the_importer_has_stored_it` | not run: the case changed with ARD-M; it passed on 2026-12-25 in its first form, across projects |
 | **TST-D** | PRD-D | A search that finds a note from 5 days ago returns it and names the 10-day period; one whose only match is 20 days old widens to 30 days and says so; results of two sessions come newest first | `tests/python/test_memory_search_window.py` | pass 2026-12-25 |
 | **TST-E** | PRD-L | Importing a transcript whose lines carry a name and a team fills `team` and `agent_name`; a transcript without them leaves both empty | `tests/python/test_roster.py::test_import_fills_team_and_name` | pass 2026-12-25 |
 | **TST-F** | PRD-L, PRD-N | The session whose id starts with the eight characters of a team's name is found as its lead, and the team's members are listed after the lead has ended | `tests/python/test_roster.py::test_lead_and_members` | pass 2026-12-25 |
-| **TST-G** | PRD-G | `coworker lead folder` and `coworker upgrade` create the tech-lead folder under `projects_root` with its `CLAUDE.local.md` and leave the project catalog as it was; run again with a changed file in the folder, they change nothing; a dry run of the upgrade makes nothing. The same call inside `coworker self-install` has no automated case | `tests/python/test_tech_lead_folder.py` | pass 2026-12-25 |
+| **TST-G** | PRD-G | No longer a case. It tested that install, upgrade and `coworker lead folder` make the tech-lead folder, which ARD-M took out; TST-X and TST-Y test what PRD-G asks now | `tests/python/test_tech_lead_folder.py`, rewritten for TST-Y by IMPL-K | n/a: withdrawn on 2026-12-25 with ARD-M; it passed on that day in its first form |
 | **TST-H** | PRD-I | Inside tmux the start command builds the Claude Code call with mode `auto` and both switches in `--settings`; outside tmux it stops with a message unless `--no-panes` is given | `tests/python/test_lead_start.py` | pass 2026-12-25 |
 | **TST-I** | PRD-M | With two other sessions running in the same checkout and one in another, the facts the session-start hook asks for name the two and not the third; with none they add nothing. The case calls the facts with prepared data; that the hook passes its session id on is not tested | `tests/python/test_session_start_peers.py` | pass 2026-12-25 |
 | **TST-J** | PRD-F, PRD-N | For an ended session the reopen command prints a command with the checkout's folder and the session's id, and starts no process. A session that runs now and a session of another tool are refused. A folder name with shell characters stays one argument | `tests/python/test_lead_reopen.py` | pass 2026-12-25 |
@@ -32,6 +32,20 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-M** | PRD-Q | A feature with a final PRD, a draft design and no test plan is reported as exactly that | `tests/python/test_live_teams.py::test_document_stage` | pass 2026-12-25 |
 | **TST-U** | PRD-O, PRD-P, PRD-Q | In a browser, a project holds one group per checkout; a team's cards stand together with the lead first, each with its mark and task; the tab's title counts the sessions that wait, and a card that starts to wait stays where it was; a feature's tile says the state of each document | `tests/browser/test_pages.py::test_a_project_holds_a_group_for_each_checkout`, `::test_a_team_stands_together_and_the_tab_counts_who_waits`, `::test_a_tile_says_the_state_of_its_document` | pass 2026-12-25 |
 | **TST-V** | PRD-R | A folder that is no checkout is refused. A checkout is refused with each thing it lacks: the feature context, the feature's record, and the missing documents by name. In a folder of checkouts the command lists them with their feature and whether they are ready, starts in the one whose number is typed, refuses one that is not ready, and stops when nothing is typed | `tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused`, `::test_a_checkout_is_refused_with_each_thing_it_lacks`, `::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there` | pass 2026-12-25 |
+| **TST-W** | PRD-A, PRD-B | With a catalog of two projects, the brief run in one project's folder of checkouts, or in one of its checkouts, lists that project only; `--project` names the other; run in a folder of no catalog project it prints the two names and no session | `tests/python/test_lead_brief.py`, new tests written with IMPL-K | not run |
+| **TST-X** | PRD-G | What the session-start hook gives a session that starts in a catalog project's folder of checkouts says that it is the tech lead of that project and names the skill `tech-lead`. It says the same, and gives no feature's facts or handoff, when that folder's own `CLAUDE.local.md` names a feature. A session in a checkout below that folder, and one in a folder of checkouts of no catalog project, are not told | `tests/python/test_facts.py`, new tests written with IMPL-K | not run |
+| **TST-Y** | PRD-G | Install and upgrade make no tech-lead folder, `coworker lead folder` is no command any more, and the key `projects_root` of `~/.coworker/coworker.yaml` is read nowhere, while the dashboard's `dashboard.projects_root` still is | `tests/python/test_tech_lead_folder.py`, rewritten with IMPL-K | not run |
+| **TST-Z** | PRD-S, PRD-I | `coworker lead start --print --checkout <folder>`, run from another folder, prints a tmux step that names a session after the checkout's folder and then the start command with panes, and starts no process. It does so from a shell that is not inside tmux. A folder name with shell characters stays one argument | `tests/python/test_lead_start.py`, new tests written with IMPL-L | not run |
+| **TST-AA** | PRD-AA, PRD-H | With a design whose Open Questions table has a question marked blocking, the start command stops and names that question's id, with and without `--print`; with none marked blocking it goes on; with a design that has no such table, or one that cannot be read, it stops and says so. With a lead recorded as running in the same checkout it stops and names that session, and `--replace` starts anyway | `tests/python/test_lead_start.py`, new tests written with IMPL-M | not run |
+| **TST-AB** | PRD-T | `coworker handoff write` adds the entry to the checkout's diary and sends the same text to a stand-in for the tracker; a second handoff is added below the first and replaces nothing; both copies carry the same time line; a secret in the text is removed before it is sent, and a tracker that is not private gets nothing. With the tracker out of reach the entry goes to the diary alone and the command says so, and the next write sends it. The handoff walter-worker writes for a closed session lands in both places too | `tests/python/test_handoff.py`, new tests written with IMPL-O | not run |
+| **TST-AC** | PRD-U | With the diary's newest handoff about the feature later than the tracker's, the diary's is shown and the tracker's date is named; with the tracker's later, the other way round; the same handoff in both places is shown once, with no remark; with one place empty the other is shown with that remark. A later handoff about one task is listed in one line and not shown in place of the feature's. After a reading, a handoff that only the tracker had is in the diary too. The brief shows the same one | `tests/python/test_handoff.py` and `tests/python/test_lead_brief.py`, new tests written with IMPL-O | not run |
+| **TST-AD** | PRD-V | With three sessions in the state `waiting`, two of them in the project of the folder given with `--folder`, the window's data has two tabs, each with the session's name, its checkout and how long it has waited; `--all`, and a folder of no catalog project, give three; a session that is `idle` gets no tab. When a session starts to wait while the window is open its tab comes last, and the tab of one that stopped waiting stays in its place, marked. A prepared screen text with a question and three numbered answers gives that question and those answers; one with a permission prompt gives the tool and what it is for | A new test file for the window, written with IMPL-P | not run |
+| **TST-AE** | PRD-W | The key of an answer, a digit or a letter, reaches the page's answer entry with that session's id, the mark of the question shown and that key. Text typed after `i` reaches it as text, also when it starts with a digit or with `q`. When the pane's screen no longer shows the question of the tab, nothing is sent and the tab says that the question changed. Nothing is sent to a pane in copy mode or in a window with synchronized panes. An answer that allows something from now on is sent only at the second press. A session without a pane shows the remark and sends nothing | The same file, with a stand-in for tmux | not run |
+| **TST-AF** | PRD-X | `--count --folder <folder>` prints the number of sessions in the state `waiting` of that folder's project, and 0 with none; `--tmux` prints two lines, each of which passes the current pane's folder, and changes no file | The same file | not run |
+| **TST-AG** | PRD-AC | A session was told of one peer at its start. A second peer starts: at the session's next message the facts name both and say who came. At the message after that they add nothing. When a peer ends, the session is told once | `tests/python/test_session_start_peers.py`, new tests written with IMPL-Q | not run |
+| **TST-AH** | PRD-Y, PRD-Z, PRD-AB, PRD-N | The skill `worktree-lead` states each rule of design DSGN-I and each step of DSGN-K, and every `coworker` command it names exists | A test that reads `skills/worktree-lead/SKILL.md`, written with IMPL-N | not run |
+| **TST-AN** | PRD-O | The Live data of a session whose folder is a catalog project's folder of checkouts names that project and carries the tech-lead mark; a session in a checkout carries none | `tests/python/test_live_teams.py`, new tests written with IMPL-K | not run |
+| **TST-AO** | PRD-N, PRD-F | The brief's `--json` carries the pane id of a session that runs in tmux. `coworker lead tell` sends its line and Enter to that pane id when the prepared screen shows an empty prompt line; with a screen that shows a question or a permission prompt, and for a session without a pane, it sends nothing and says why. `coworker lead reopen impl-k`, with a session of that name in this checkout and a newer one in another, takes this checkout's and lists the other | `tests/python/test_lead_brief.py`, `tests/python/test_lead_reopen.py` and a new test file for `tell`, written with IMPL-R | not run |
 
 ### Field tests and by hand
 
@@ -40,19 +54,25 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-N** | PRD-E | A session in one folder sends an instruction by name to a lead in another folder; the lead asks its two teammates and the answer comes back | By hand: two sessions in two folders in a tmux server of their own, as in test run 3 | pass 2026-12-25 |
 | **TST-O** | PRD-I | A lead started with the start command inside tmux gets its teammates as panes of its own window, no new tmux server appears, and a task file is written for each task | Field-test script (IMPL-I) | not run |
 | **TST-P** | PRD-H | Both teammates report the marker words placed in the checkout's `CLAUDE.md` and `CLAUDE.local.md`, and the team's record shows one folder for all members | By hand, as in test run 3; later the field-test script | pass 2026-12-25 |
-| **TST-Q** | PRD-J, PRD-K | Given a plan with three tasks, two of which change the same file, the lead names three teammates after the tasks, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end | Field-test script, then reading the lead's transcript | not run |
+| **TST-Q** | PRD-J, PRD-K, PRD-Y | Given a plan with three open tasks, two of which change the same file, the lead puts exactly those three on the team's task list under the plan's ids, names three teammates after them, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end. Asked for work that the plan does not have, it asks the owner and adds no task. One task is made to fail the acceptance step: it goes to a new teammate named after the task with a number, and the owner is not asked. `git log --name-only` shows that each teammate's commits hold only the files of its task | Field-test script, then reading the lead's transcript | not run |
 | **TST-R** | PRD-N | A teammate that was shut down is resumed by its session id in a new pane and states the first task it was given | By hand, as in test runs 1 and 3 | pass 2026-12-25 |
 | **TST-S** | PRD-O, PRD-P, PRD-Q | With a real lead and two teammates running, the Live page in a browser shows them grouped under their project and checkout with the lead first, and the browser console shows no error | By hand with Playwright | not run |
-
-| **TST-T** | PRD-A, PRD-B | A session started in the tech-lead folder and asked one question ("what is everyone working on?") reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: `coworker lead folder`, then `claude -n tech-lead` in that folder; compare the answer with `coworker lead brief --json` | pass 2026-12-25 |
+| **TST-T** | PRD-A, PRD-B, PRD-G, PRD-S | A session started in a project's folder of checkouts and asked one question ("what is everyone working on?") reads the brief before it answers, and its answer names the project's checkouts and the sessions the brief lists for the last 10 days. Asked to start work on one feature, it prints the start command with the tmux step and starts no session | By hand: `claude -n tech-lead` in `~/project/walter-worker-worktrees`; compare the answer with `coworker lead brief --json` | not run: the case changed with ARD-M |
+| **TST-AI** | PRD-Z | When the lead has checked the first task, that task's teammate is shut down: its pane is gone and its session has ended, while the lead and the other teammate go on. No teammate owns two tasks in the team's task files. When a teammate does not shut down after the second request, the lead names its pane to the owner and closes nothing | Field-test script (IMPL-I) | not run |
+| **TST-AJ** | PRD-N | The lead is killed while two teammates work. A lead started anew reads the old team from the brief, with the pane id of each member that still runs. The case passes when each survivor's handoff is in the diary after `coworker lead tell`, the new lead has named the old panes to the owner before one is closed, and its new teammates carry the second names of their tasks and were told the old sessions' ids. It also writes down three points of design QUES-K, whichever way they turn out: whether the new lead sees the old members in Claude Code's list of sessions; whether a survivor does what the typed line asks; whether the lead and a reopened old teammate can send each other a message | Field-test script, then reading the new lead's transcript | not run |
+| **TST-AK** | PRD-W | A real session waits on a question with numbered answers: the window shows it, a number typed there is taken, and the session goes on with that answer. A real session waits on a permission prompt: the window shows the tool and what it is for, and the key the owner presses there is taken. A teammate of a real team asks for a permission: the case writes down which session the Live records show as waiting and on which pane the prompt stands (design QUES-K), and the window answers it there. A key typed in a tab whose question has meanwhile been answered in the pane is refused | Field-test script; the owner presses the keys | not run |
+| **TST-AL** | PRD-V, PRD-X | In the owner's own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session's pane, and `q` closes the window. The status bar shows the count, and it changes when a session starts to wait | By hand, after the owner added the two lines that `coworker lead inbox --tmux` prints | not run |
+| **TST-AM** | PRD-AB | After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement's id, the design clause that covers it and the task that builds that clause are found. The task's entry in the task files carries the plan's id, the roster holds a session with that name, `coworker lead reopen <id>` finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task's id and names the session | Field-test script, then reading the records | not run |
 
 The three cases marked pass were run on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is `../raw/research/2026-12-25-agent-teams-field-test.md`. They go back to not run when Claude Code's behavior or the case changes. TST-S was run in part on 2026-12-25: the page was opened with 8 real sessions, grouped by project and checkout, with no console error; no real team was running, so the team marks were seen in the automated cases only, and the case stays not run.
 
-TST-T was run on 2026-12-25 with the installed tool: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session's answer.
+TST-T was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session's answer. In its present form it is not run.
+
+Two things were tried on 2026-12-25 ahead of TST-AK, against Claude Code 2.1.349 and without the window: a sentence and a numbered choice typed from outside with tmux were taken by a waiting session. A permission prompt was not tried. The record is `../raw/research/2026-12-25-terminal-window-and-send-keys.md`.
 
 ## Test Execution Order
 
-The automated cases run first, in any order, with `pytest`. TST-S follows, because it needs the page built. The field cases TST-O, TST-P and TST-Q run last and once per release of this feature, after a Claude Code update, or when the start command changes.
+The automated cases run first, in any order, with `pytest`. TST-S follows, because it needs the page built. The field cases TST-O, TST-P, TST-Q, TST-AI, TST-AK and TST-AM run next with the field-test script, and TST-AJ after them, because it kills the lead. They run once per release of this feature, after a Claude Code update, or when the start command, the window or the skill changes. TST-T and TST-AL are done by hand at the end, in the owner's own terminal.
 
 ## Expected Pass Threshold
 
@@ -62,24 +82,35 @@ Every automated case passes. Every field and by-hand case has been run and passe
 
 | Requirement | Cases |
 |---|---|
-| PRD-A | TST-T |
-| PRD-B | TST-A, TST-B, TST-T |
+| PRD-A | TST-W, TST-T |
+| PRD-B | TST-A, TST-B, TST-W, TST-T |
 | PRD-C | TST-C |
 | PRD-D | TST-D |
 | PRD-E | TST-N |
-| PRD-F | TST-J |
-| PRD-G | TST-G |
-| PRD-H | TST-P |
-| PRD-I | TST-H, TST-O |
+| PRD-F | TST-J, TST-AO |
+| PRD-G | TST-X, TST-Y, TST-T |
+| PRD-H | TST-P, TST-AA |
+| PRD-I | TST-H, TST-O, TST-Z |
 | PRD-J | TST-Q |
 | PRD-K | TST-Q |
 | PRD-L | TST-E, TST-F |
 | PRD-M | TST-I |
-| PRD-N | TST-F, TST-J, TST-R |
-| PRD-O | TST-K, TST-U, TST-S |
+| PRD-N | TST-F, TST-J, TST-R, TST-AH, TST-AJ, TST-AO |
+| PRD-O | TST-K, TST-U, TST-S, TST-AN |
 | PRD-P | TST-L, TST-U, TST-S |
 | PRD-Q | TST-M, TST-U, TST-S |
 | PRD-R | TST-V |
+| PRD-S | TST-Z, TST-T |
+| PRD-T | TST-AB |
+| PRD-U | TST-AC |
+| PRD-V | TST-AD, TST-AL |
+| PRD-W | TST-AE, TST-AK |
+| PRD-X | TST-AF, TST-AL |
+| PRD-Y | TST-AH, TST-Q |
+| PRD-Z | TST-AH, TST-AI |
+| PRD-AA | TST-AA |
+| PRD-AB | TST-AH, TST-AM |
+| PRD-AC | TST-AG |
 
 ## Change Log
 
@@ -90,3 +121,5 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 0.3 | 2026-12-25 | After the spec review: TST-T and TST-U added; TST-C, TST-G, TST-I, TST-J, TST-K say what their tests show; TST-N covers PRD-E only |
 | 0.4 | 2026-12-25 | TST-T run by hand after the merge: pass |
 | 0.5 | 2026-12-25 | TST-V: the start command checks the checkout |
+| 0.6 | 2026-12-25 | After the owner's interview (ARD-L to ARD-Z): TST-W to TST-AM added; TST-A, TST-B, TST-C, TST-Q and TST-T changed and back to not run; TST-G withdrawn |
+| 0.7 | 2026-12-25 | After the spec review (ARD-AB): TST-AN and TST-AO added; TST-X, TST-Y, TST-Z, TST-AA to TST-AF, TST-Q, TST-T, TST-AI, TST-AJ, TST-AK and TST-AM say what the review added |

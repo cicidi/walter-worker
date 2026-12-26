@@ -45,23 +45,23 @@
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td>With a catalog of two projects, one with two checkouts, the brief lists both projects, the three checkouts with their branches, each checkout&#x27;s active feature and its unfinished lines</td>
+<td>For a project with two checkouts, the brief lists both checkouts with their branches, each checkout&#x27;s active feature and its unfinished lines</td>
 <td><code>tests/python/test_lead_brief.py::test_brief_lists_projects_checkouts_features</code></td>
-<td>pass 2026-12-25</td>
+<td>not run: the case changed with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a>; it passed on 2026-12-25 in its first form, with two projects</td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td>A catalog entry whose folder is missing is listed with a remark, and the rest of the brief is printed</td>
+<td>A project whose folder is missing is named with that remark, and the rest of the brief is printed</td>
 <td><code>tests/python/test_lead_brief.py::test_missing_project_does_not_stop_brief</code></td>
-<td>pass 2026-12-25</td>
+<td>not run: the case changed with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a>; it passed on 2026-12-25 in its first form</td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-C">PRD-C</a></td>
-<td>Sessions of different projects come out by last activity, newest first; one older than 10 days is left out, and comes back with <code>--days 30</code> and with <code>--all</code>. A session that runs now is listed although the database does not hold it yet, or holds it outside the window</td>
+<td>Sessions of different checkouts of the project come out by last activity, newest first, and a session of another project is left out; one older than 10 days is left out, and comes back with <code>--days 30</code> and with <code>--all</code>. A session that runs now is listed although the database does not hold it yet, or holds it outside the window</td>
 <td><code>tests/python/test_lead_brief.py::test_sessions_recent_first_and_window</code>, <code>::test_a_running_session_is_listed_before_the_importer_has_stored_it</code></td>
-<td>pass 2026-12-25</td>
+<td>not run: the case changed with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a>; it passed on 2026-12-25 in its first form, across projects</td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -87,9 +87,9 @@
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td><code>coworker lead folder</code> and <code>coworker upgrade</code> create the tech-lead folder under <code>projects_root</code> with its <code>CLAUDE.local.md</code> and leave the project catalog as it was; run again with a changed file in the folder, they change nothing; a dry run of the upgrade makes nothing. The same call inside <code>coworker self-install</code> has no automated case</td>
-<td><a href="../../../../../tests/python/test_tech_lead_folder.py"><code>tests/python/test_tech_lead_folder.py</code></a></td>
-<td>pass 2026-12-25</td>
+<td>No longer a case. It tested that install, upgrade and <code>coworker lead folder</code> make the tech-lead folder, which <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a> took out; <a class="id-ref" href="#TST-X">TST-X</a> and <a class="id-ref" href="#TST-Y">TST-Y</a> test what <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a> asks now</td>
+<td><a href="../../../../../tests/python/test_tech_lead_folder.py"><code>tests/python/test_tech_lead_folder.py</code></a>, rewritten for <a class="id-ref" href="#TST-Y">TST-Y</a> by <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
+<td>n/a: withdrawn on 2026-12-25 with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a>; it passed on that day in its first form</td>
 </tr>
 <tr>
 <td><strong id="TST-H"><a id="tst-h"></a><a class="id-ref" href="#TST-H">TST-H</a></strong></td>
@@ -147,6 +147,104 @@
 <td><code>tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused</code>, <code>::test_a_checkout_is_refused_with_each_thing_it_lacks</code>, <code>::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there</code></td>
 <td>pass 2026-12-25</td>
 </tr>
+<tr>
+<td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
+<td>With a catalog of two projects, the brief run in one project&#x27;s folder of checkouts, or in one of its checkouts, lists that project only; <code>--project</code> names the other; run in a folder of no catalog project it prints the two names and no session</td>
+<td><a href="../../../../../tests/python/test_lead_brief.py"><code>tests/python/test_lead_brief.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
+<td>What the session-start hook gives a session that starts in a catalog project&#x27;s folder of checkouts says that it is the tech lead of that project and names the skill <code>tech-lead</code>. It says the same, and gives no feature&#x27;s facts or handoff, when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder, and one in a folder of checkouts of no catalog project, are not told</td>
+<td><a href="../../../../../tests/python/test_facts.py"><code>tests/python/test_facts.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
+<td>Install and upgrade make no tech-lead folder, <code>coworker lead folder</code> is no command any more, and the key <code>projects_root</code> of <code>~/.coworker/coworker.yaml</code> is read nowhere, while the dashboard&#x27;s <code>dashboard.projects_root</code> still is</td>
+<td><a href="../../../../../tests/python/test_tech_lead_folder.py"><code>tests/python/test_tech_lead_folder.py</code></a>, rewritten with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
+<td><code>coworker lead start --print --checkout &lt;folder&gt;</code>, run from another folder, prints a tmux step that names a session after the checkout&#x27;s folder and then the start command with panes, and starts no process. It does so from a shell that is not inside tmux. A folder name with shell characters stays one argument</td>
+<td><a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-L">IMPL-L</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AA">PRD-AA</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-H">PRD-H</a></td>
+<td>With a design whose Open Questions table has a question marked blocking, the start command stops and names that question&#x27;s id, with and without <code>--print</code>; with none marked blocking it goes on; with a design that has no such table, or one that cannot be read, it stops and says so. With a lead recorded as running in the same checkout it stops and names that session, and <code>--replace</code> starts anyway</td>
+<td><a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-M">IMPL-M</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-T">PRD-T</a></td>
+<td><code>coworker handoff write</code> adds the entry to the checkout&#x27;s diary and sends the same text to a stand-in for the tracker; a second handoff is added below the first and replaces nothing; both copies carry the same time line; a secret in the text is removed before it is sent, and a tracker that is not private gets nothing. With the tracker out of reach the entry goes to the diary alone and the command says so, and the next write sends it. The handoff walter-worker writes for a closed session lands in both places too</td>
+<td><a href="../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-O">IMPL-O</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AC"><a id="tst-ac"></a><a class="id-ref" href="#TST-AC">TST-AC</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-U">PRD-U</a></td>
+<td>With the diary&#x27;s newest handoff about the feature later than the tracker&#x27;s, the diary&#x27;s is shown and the tracker&#x27;s date is named; with the tracker&#x27;s later, the other way round; the same handoff in both places is shown once, with no remark; with one place empty the other is shown with that remark. A later handoff about one task is listed in one line and not shown in place of the feature&#x27;s. After a reading, a handoff that only the tracker had is in the diary too. The brief shows the same one</td>
+<td><a href="../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a> and <a href="../../../../../tests/python/test_lead_brief.py"><code>tests/python/test_lead_brief.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-O">IMPL-O</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a></td>
+<td>With three sessions in the state <code>waiting</code>, two of them in the project of the folder given with <code>--folder</code>, the window&#x27;s data has two tabs, each with the session&#x27;s name, its checkout and how long it has waited; <code>--all</code>, and a folder of no catalog project, give three; a session that is <code>idle</code> gets no tab. When a session starts to wait while the window is open its tab comes last, and the tab of one that stopped waiting stays in its place, marked. A prepared screen text with a question and three numbered answers gives that question and those answers; one with a permission prompt gives the tool and what it is for</td>
+<td>A new test file for the window, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-P">IMPL-P</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a></td>
+<td>The key of an answer, a digit or a letter, reaches the page&#x27;s answer entry with that session&#x27;s id, the mark of the question shown and that key. Text typed after <code>i</code> reaches it as text, also when it starts with a digit or with <code>q</code>. When the pane&#x27;s screen no longer shows the question of the tab, nothing is sent and the tab says that the question changed. Nothing is sent to a pane in copy mode or in a window with synchronized panes. An answer that allows something from now on is sent only at the second press. A session without a pane shows the remark and sends nothing</td>
+<td>The same file, with a stand-in for tmux</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
+<td><code>--count --folder &lt;folder&gt;</code> prints the number of sessions in the state <code>waiting</code> of that folder&#x27;s project, and 0 with none; <code>--tmux</code> prints two lines, each of which passes the current pane&#x27;s folder, and changes no file</td>
+<td>The same file</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AC">PRD-AC</a></td>
+<td>A session was told of one peer at its start. A second peer starts: at the session&#x27;s next message the facts name both and say who came. At the message after that they add nothing. When a peer ends, the session is told once</td>
+<td><a href="../../../../../tests/python/test_session_start_peers.py"><code>tests/python/test_session_start_peers.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-Q">IMPL-Q</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
+<td>The skill <code>worktree-lead</code> states each rule of design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a> and each step of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>, and every <code>coworker</code> command it names exists</td>
+<td>A test that reads <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-N">IMPL-N</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a></td>
+<td>The Live data of a session whose folder is a catalog project&#x27;s folder of checkouts names that project and carries the tech-lead mark; a session in a checkout carries none</td>
+<td><a href="../../../../../tests/python/test_live_teams.py"><code>tests/python/test_live_teams.py</code></a>, new tests written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a></td>
+<td>The brief&#x27;s <code>--json</code> carries the pane id of a session that runs in tmux. <code>coworker lead tell</code> sends its line and Enter to that pane id when the prepared screen shows an empty prompt line; with a screen that shows a question or a permission prompt, and for a session without a pane, it sends nothing and says why. <code>coworker lead reopen impl-k</code>, with a session of that name in this checkout and a newer one in another, takes this checkout&#x27;s and lists the other</td>
+<td><a href="../../../../../tests/python/test_lead_brief.py"><code>tests/python/test_lead_brief.py</code></a>, <a href="../../../../../tests/python/test_lead_reopen.py"><code>tests/python/test_lead_reopen.py</code></a> and a new test file for <code>tell</code>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-R">IMPL-R</a></td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <h4 id="field-tests-and-by-hand">Field tests and by hand</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -179,8 +277,8 @@
 </tr>
 <tr>
 <td><strong id="TST-Q"><a id="tst-q"></a><a class="id-ref" href="#TST-Q">TST-Q</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a></td>
-<td>Given a plan with three tasks, two of which change the same file, the lead names three teammates after the tasks, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a></td>
+<td>Given a plan with three open tasks, two of which change the same file, the lead puts exactly those three on the team&#x27;s task list under the plan&#x27;s ids, names three teammates after them, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end. Asked for work that the plan does not have, it asks the owner and adds no task. One task is made to fail the acceptance step: it goes to a new teammate named after the task with a number, and the owner is not asked. <code>git log --name-only</code> shows that each teammate&#x27;s commits hold only the files of its task</td>
 <td>Field-test script, then reading the lead&#x27;s transcript</td>
 <td>not run</td>
 </tr>
@@ -198,12 +296,54 @@
 <td>By hand with Playwright</td>
 <td>not run</td>
 </tr>
+<tr>
+<td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a></td>
+<td>A session started in a project&#x27;s folder of checkouts and asked one question (&quot;what is everyone working on?&quot;) reads the brief before it answers, and its answer names the project&#x27;s checkouts and the sessions the brief lists for the last 10 days. Asked to start work on one feature, it prints the start command with the tmux step and starts no session</td>
+<td>By hand: <code>claude -n tech-lead</code> in <code>~/project/walter-worker-worktrees</code>; compare the answer with <code>coworker lead brief --json</code></td>
+<td>not run: the case changed with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a></td>
+</tr>
+<tr>
+<td><strong id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a></td>
+<td>When the lead has checked the first task, that task&#x27;s teammate is shut down: its pane is gone and its session has ended, while the lead and the other teammate go on. No teammate owns two tasks in the team&#x27;s task files. When a teammate does not shut down after the second request, the lead names its pane to the owner and closes nothing</td>
+<td>Field-test script (<a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
+<td>The lead is killed while two teammates work. A lead started anew reads the old team from the brief, with the pane id of each member that still runs. The case passes when each survivor&#x27;s handoff is in the diary after <code>coworker lead tell</code>, the new lead has named the old panes to the owner before one is closed, and its new teammates carry the second names of their tasks and were told the old sessions&#x27; ids. It also writes down three points of design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-K">QUES-K</a>, whichever way they turn out: whether the new lead sees the old members in Claude Code&#x27;s list of sessions; whether a survivor does what the typed line asks; whether the lead and a reopened old teammate can send each other a message</td>
+<td>Field-test script, then reading the new lead&#x27;s transcript</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a></td>
+<td>A real session waits on a question with numbered answers: the window shows it, a number typed there is taken, and the session goes on with that answer. A real session waits on a permission prompt: the window shows the tool and what it is for, and the key the owner presses there is taken. A teammate of a real team asks for a permission: the case writes down which session the Live records show as waiting and on which pane the prompt stands (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-K">QUES-K</a>), and the window answers it there. A key typed in a tab whose question has meanwhile been answered in the pane is refused</td>
+<td>Field-test script; the owner presses the keys</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
+<td>In the owner&#x27;s own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session&#x27;s pane, and <code>q</code> closes the window. The status bar shows the count, and it changes when a session starts to wait</td>
+<td>By hand, after the owner added the two lines that <code>coworker lead inbox --tmux</code> prints</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a></td>
+<td>After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement&#x27;s id, the design clause that covers it and the task that builds that clause are found. The task&#x27;s entry in the task files carries the plan&#x27;s id, the roster holds a session with that name, <code>coworker lead reopen &lt;id&gt;</code> finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task&#x27;s id and names the session</td>
+<td>Field-test script, then reading the records</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
-<p>| <strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong> | <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a> | A session started in the tech-lead folder and asked one question (&quot;what is everyone working on?&quot;) reads the brief before it answers, and its answer names every catalog project and every session that runs now; the session-start hook does not ask it to create a feature | By hand: <code>coworker lead folder</code>, then <code>claude -n tech-lead</code> in that folder; compare the answer with <code>coworker lead brief --json</code> | pass 2026-12-25 |</p>
 <p>The three cases marked pass were run on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes. <a class="id-ref" href="#TST-S">TST-S</a> was run in part on 2026-12-25: the page was opened with 8 real sessions, grouped by project and checkout, with no console error; no real team was running, so the team marks were seen in the automated cases only, and the case stays not run.</p>
-<p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 with the installed tool: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer.</p>
+<p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer. In its present form it is not run.</p>
+<p>Two things were tried on 2026-12-25 ahead of <a class="id-ref" href="#TST-AK">TST-AK</a>, against Claude Code 2.1.349 and without the window: a sentence and a numbered choice typed from outside with tmux were taken by a waiting session. A permission prompt was not tried. The record is <code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p>The automated cases run first, in any order, with <code>pytest</code>. <a class="id-ref" href="#TST-S">TST-S</a> follows, because it needs the page built. The field cases <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-Q">TST-Q</a> run last and once per release of this feature, after a Claude Code update, or when the start command changes.</p>
+<p>The automated cases run first, in any order, with <code>pytest</code>. <a class="id-ref" href="#TST-S">TST-S</a> follows, because it needs the page built. The field cases <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AM">TST-AM</a> run next with the field-test script, and <a class="id-ref" href="#TST-AJ">TST-AJ</a> after them, because it kills the lead. They run once per release of this feature, after a Claude Code update, or when the start command, the window or the skill changes. <a class="id-ref" href="#TST-T">TST-T</a> and <a class="id-ref" href="#TST-AL">TST-AL</a> are done by hand at the end, in the owner&#x27;s own terminal.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every automated case passes. Every field and by-hand case has been run and passes before the feature is called done; a field case that fails after a Claude Code update is a defect to report, not a case to drop.</p>
 <h3 id="traceability">Traceability</h3>
@@ -213,11 +353,11 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a></td>
-<td><a class="id-ref" href="#TST-T">TST-T</a></td>
+<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-C">PRD-C</a></td>
@@ -233,19 +373,19 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a></td>
-<td><a class="id-ref" href="#TST-J">TST-J</a></td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-AO">TST-AO</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td><a class="id-ref" href="#TST-G">TST-G</a></td>
+<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-H">PRD-H</a></td>
-<td><a class="id-ref" href="#TST-P">TST-P</a></td>
+<td><a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AA">TST-AA</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a></td>
+<td><a class="id-ref" href="#TST-H">TST-H</a>, <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Z">TST-Z</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a></td>
@@ -265,11 +405,11 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-R">TST-R</a></td>
+<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-R">TST-R</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AO">TST-AO</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a></td>
-<td><a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-U">TST-U</a>, <a class="id-ref" href="#TST-S">TST-S</a></td>
+<td><a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-U">TST-U</a>, <a class="id-ref" href="#TST-S">TST-S</a>, <a class="id-ref" href="#TST-AN">TST-AN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-P">PRD-P</a></td>
@@ -282,6 +422,50 @@
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-R">PRD-R</a></td>
 <td><a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a></td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-T">PRD-T</a></td>
+<td><a class="id-ref" href="#TST-AB">TST-AB</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-U">PRD-U</a></td>
+<td><a class="id-ref" href="#TST-AC">TST-AC</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a></td>
+<td><a class="id-ref" href="#TST-AD">TST-AD</a>, <a class="id-ref" href="#TST-AL">TST-AL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-W">PRD-W</a></td>
+<td><a class="id-ref" href="#TST-AE">TST-AE</a>, <a class="id-ref" href="#TST-AK">TST-AK</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
+<td><a class="id-ref" href="#TST-AF">TST-AF</a>, <a class="id-ref" href="#TST-AL">TST-AL</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-Q">TST-Q</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-AI">TST-AI</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AA">PRD-AA</a></td>
+<td><a class="id-ref" href="#TST-AA">TST-AA</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a></td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-AM">TST-AM</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AC">PRD-AC</a></td>
+<td><a class="id-ref" href="#TST-AG">TST-AG</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -314,6 +498,16 @@
 <td>0.5</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-V">TST-V</a>: the start command checks the checkout</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td>After the owner&#x27;s interview (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-L">ARD-L</a> to <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-Z">ARD-Z</a>): <a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-AM">TST-AM</a> added; <a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-Q">TST-Q</a> and <a class="id-ref" href="#TST-T">TST-T</a> changed and back to not run; <a class="id-ref" href="#TST-G">TST-G</a> withdrawn</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td>After the spec review (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AB">ARD-AB</a>): <a class="id-ref" href="#TST-AN">TST-AN</a> and <a class="id-ref" href="#TST-AO">TST-AO</a> added; <a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-AA">TST-AA</a> to <a class="id-ref" href="#TST-AF">TST-AF</a>, <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-T">TST-T</a>, <a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a>, <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AM">TST-AM</a> say what the review added</td>
 </tr>
 </tbody></table></div>
       </div>
