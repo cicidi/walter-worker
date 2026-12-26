@@ -80,8 +80,24 @@ def launchd_dir(home: Path) -> Path:
     return home / "Library" / "LaunchAgents"
 
 
+def _path_for_services(path: str) -> str:
+    """`path` without Claude Code's stand-in for rm.
+
+    A shell of a Claude Code session has <its config folder>/rm-guard/<hash>
+    first on PATH: one program, rm, that guards an agent's shell commands. An
+    install run from such a session would put it before the real rm of the
+    dashboard, the checks and the test run; and the folder is the session's.
+    """
+    return os.pathsep.join(p for p in path.split(os.pathsep) if Path(p).parent.name != "rm-guard")
+
+
 def _env(environ) -> dict[str, str]:
-    return {k: environ[k] for k in PASSED_ENV if environ.get(k)}
+    env = {k: environ[k] for k in PASSED_ENV if environ.get(k)}
+    if "PATH" in env:
+        env["PATH"] = _path_for_services(env["PATH"])
+        if not env["PATH"]:
+            del env["PATH"]
+    return env
 
 
 def tests_checkout() -> Path | None:
