@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-X | 2026-12-25 | Every setting can be written in one file, `~/.coworker/walter-worker.json`, with a catalog project's own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file's `profile` decides whether personal skills are linked. |
 | ARD-W | 2026-12-25 | The imported skills are a plugin of their own, `mattpocock-skills`, named after the repository they came from and rooted at `import-skills/`; `walter-worker` depends on it too. |
 | ARD-V | 2026-12-16 | SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside `~/.coworker/`. |
 | ARD-U | 2026-12-16 | Every cloud model, including Z.ai in `scripts/polish-loop-driver.sh`, is off by default; a user who wants one turns it on and sets up its API key, in opencode for opencode. |
@@ -40,6 +41,15 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
 
 ## Evidence Appendix
+
+### ARD-X
+
+The owner's PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that `coworker config show` list every value and where it came from.
+Before this, settings were in four kinds of place: environment variables, the `options:` section of `~/.coworker/coworker.yaml` ([ARD-E](#ard-e)), empty marker files such as `~/.coworker/notify-off`, and a `tracker:` line in a CLAUDE.md file (design DSGN-C, DSGN-E, DSGN-L at `f4fde25`).
+The order, the keys and the limits on a project's file are in design DSGN-M. A project's file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on.
+This changes [ARD-E](#ard-e) in one point: ARD-E rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was ARD-E's reason for the option.
+Rejected: new keys in `coworker.yaml` (the PRD names a JSON file; a hook has no YAML parser without the package and already reads `sdd_scope` there with a regular expression, `feature_gate.py` `everywhere()`), and reading a project's file in any folder.
+Not built: `session.storage.type` takes only `sqlite`, `llm.provider` only `claude` and `off`, and nothing reads `tracker.url` or `tracker.auth` yet; the PRD also names postgres, jsonl and Jira. The rules file of `skills.rules_file` has a format made for this change, because the format of the earlier harness's `skill-rules.yaml` was not at hand.
 
 ### ARD-W
 
@@ -123,6 +133,8 @@ The owner chose queue-and-retry over skipping, which silently loses memory when 
 
 At `44112ad` memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly ([outbound research](../raw/research/outbound-data-paths.md)). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in `~/.coworker/coworker.yaml` (design DSGN-C). Rejected: a setting edited only in `coworker.yaml` and two independent switches. This changes the model chain the memory platform records in memory-platform ARD-B (design QUES-B).
 
+Later change: [ARD-X](#ard-x) added `llm.fallback` in `~/.coworker/walter-worker.json`, which is asked before the `cloud_llm` option; the option still works when the file does not name a model.
+
 ### ARD-D
 
 The owner required one `coworker` per machine. The research recommended the plugin's own data folder, which uninstall removes ([CLI research](../raw/research/cli-with-plugin.md)); that fails when the opencode script installed first, or when Claude Code is removed while opencode still needs the tool. A fixed path that neither uninstall touches keeps one copy in every order. Rejected: the plugin's data folder with take-over logic in both installers.
@@ -143,6 +155,7 @@ The owner first chose an installer script, then switched to plugins so that main
 
 | Version | Date | Change |
 |---|---|---|
+| 0.6 | 2026-12-25 | ARD-X added (one settings file); ARD-E gets a later-change note |
 | 0.5 | 2026-12-25 | ARD-W added (imported skills are the `mattpocock-skills` plugin); ARD-H gets a later-change note |
 | 0.4 | 2026-12-16 | ARD-V added (SDD steering only in catalog projects) |
 | 0.3 | 2026-12-16 | ARD-U added (Z.ai off by default) |

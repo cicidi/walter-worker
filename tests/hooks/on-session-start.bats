@@ -431,6 +431,11 @@ _mock_coworker_also() {
   : > "$HOME/.coworker/memory/feature-notes/off"
   _run_hook "$PROJ"
   [[ "$(_context)" == *"Notes picked"* ]]
+  # A catalog project's own file is asked first.
+  git -C "$PROJ" init -q && mkdir -p "$PROJ/.coworker"
+  printf '{"memory": {"feature_notes": false}}' > "$PROJ/.coworker/walter-worker.json"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"Notes picked"* ]]
 }
 
 # PRD 2026-12-23 P2-1: skills.auto_apply in walter-worker.json.

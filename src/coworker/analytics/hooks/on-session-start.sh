@@ -337,7 +337,9 @@ if always:
 # turns them off or on; when it says nothing, an empty file named off turns them off.
 # They come last: a sentence added after them would read as part of the last note.
 notes_dir = os.path.expanduser("~/.coworker/memory/feature-notes")
-notes_on = setting(user_file, "memory", "feature_notes")
+notes_on = setting(own_file, "memory", "feature_notes") if own_file else None
+if notes_on is None:
+    notes_on = setting(user_file, "memory", "feature_notes")
 if isinstance(notes_on, str):
     notes_on = notes_on.strip().lower() not in ("0", "false", "off", "no")
 if not isinstance(notes_on, bool):
