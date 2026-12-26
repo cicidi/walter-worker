@@ -206,7 +206,8 @@ def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
     got, script = tmp_path / "got", tmp_path / "stand_in.py"
     script.write_text(STAND_IN)
     try:
-        subprocess.run(["tmux", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
+        # -f: with the user's own ~/.tmux.conf, their sessions would be restored into this server.
+        subprocess.run(["tmux", "-f", "/dev/null", "new-session", "-d", "-s", "t", f"{sys.executable} {script} {got}"], check=True)
         pane = subprocess.run(["tmux", "list-panes", "-t", "t", "-F", "#{pane_id}"], capture_output=True, text=True).stdout.strip()
         deadline = time.time() + 5
         while not got.exists() and time.time() < deadline:
