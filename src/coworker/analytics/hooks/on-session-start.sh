@@ -20,9 +20,9 @@
 # action), the local tickets that are not done, and the unticked lines of
 # docs/state/todo.md. In a git checkout it asks the agent to keep todo.md current.
 #
-# Last, when this machine has captured session notes, it says how to search
-# them. The SessionEnd hook stores notes after every session, and nothing told
-# the next session they exist: recall ran in about 3% of sessions.
+# It does not tell the session to search the memory notes. It did until
+# 2026-12-25; the owner removed that, because the search gives its nearest
+# notes even when none fits the question (tracker ticket 99).
 #
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
@@ -115,12 +115,6 @@ if os.path.isfile(local_md):
         m = re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", f.read())
     name = m.group(1) if m else None
 sid = os.environ["SID"]
-# Notes are kept under one name for a repo and all its worktrees (coworker.facts.memory_project).
-common = subprocess.run(["git", "-C", project, "rev-parse", "--path-format=absolute", "--git-common-dir"],
-                        capture_output=True, text=True).stdout.strip()
-# So is the folder that holds them: app-worktrees is app.
-memory_project = os.path.basename(os.path.dirname(common) if common.endswith("/.git") else project)
-memory_project = re.sub(r"(?<=.)-worktrees?$", "", memory_project)
 parent, base = os.path.split(project.rstrip("/"))
 if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"
@@ -252,14 +246,6 @@ if in_repo:
         f" Keep {todo} current while you work: one line starting with - [ ] for each piece "
         "of work left unfinished or put off, changed to - [x] when it is done, so the next "
         "session can pick it up."
-    )
-if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
-    msg += (
-        " Notes from earlier sessions can be searched. Before you ask the user for "
-        "background on this project, or work out again what an earlier session may "
-        "have decided or fixed, run: coworker memory search \"<question>\" --project "
-        f"{memory_project} --limit 10. If the command reports an error, "
-        "say so; do not take it to mean there are no notes."
     )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
