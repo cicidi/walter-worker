@@ -5,6 +5,7 @@ import shutil
 import re
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 
@@ -12,6 +13,9 @@ from ..config import leaves_folder
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 from ..templates.local_claude_md import MARKER_DIALECT, active_feature
 from .. import backup
+
+if TYPE_CHECKING:
+    from ..rules import Rule
 
 CLAUDE_GLOBAL_DIR = Path.home() / ".claude"
 CLAUDE_GLOBAL_SETTINGS = CLAUDE_GLOBAL_DIR / "settings.json"
@@ -408,6 +412,9 @@ def inject_static_context(
 def inject_feature(
     config: FeatureConfig, project_dir: Path | None = None
 ) -> list[str]:
+    from ..rules import load_rules
+
+    rules = load_rules()  # first: a wrong rules file changes nothing
     actions = []
     block = _build_feature_block(config)
     target = _resolve_local_md(project_dir)
@@ -421,7 +428,7 @@ def inject_feature(
     from ..templates.local_claude_md import inject_feature_into_local_md
     updated = inject_feature_into_local_md(content, block)
     try:
-        updated, rule_count = _apply_rules_block(updated)
+        updated, rule_count = _apply_rules_block(updated, rules)
     except OpenBlock as error:  # the feature is active all the same
         rule_count = 0
         actions.append(f"standing rules not written into {target}: {error}")
@@ -433,15 +440,14 @@ def inject_feature(
     return actions
 
 
-def _apply_rules_block(content: str) -> tuple[str, int]:
+def _apply_rules_block(content: str, rules: list[Rule]) -> tuple[str, int]:
     """Write the enabled standing rules into the text, replacing the old block.
 
     With no rule enabled the block is taken out, so switching every rule off
     and activating again leaves no stale rules behind.
     """
-    from ..rules import RULES_END, RULES_START, build_rules_block, load_rules
+    from ..rules import RULES_END, RULES_START, build_rules_block
 
-    rules = load_rules()
     block = build_rules_block(rules)
     if block is None:
         _refuse_open_block(content, RULES_START, RULES_END)
@@ -456,38 +462,38 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
 _FEATURE_MARK = re.compile(r"<!-- (?:WW-FEATURE|FEATURE):\S+ START -->")
 
 
-def sync_rules() -> tuple[list[str], list[str]]:
-    """Rewrite the rules block in every folder that already takes the rules.
+def rules_blocks(rules: list[Rule]) -> tuple[dict[Path, str], list[str]]:
+    """The new text of every folder's CLAUDE.local.md that these rules change. Writes nothing.
 
     A folder takes the rules when its CLAUDE.local.md has an active feature or
     a rules block. The folders looked at are each catalog project's checkout
-    and that repo's worktrees. Returns the files that changed, and the files
-    left as they are because the end marker of the rules block is missing.
+    and that repo's worktrees. Returns the new texts, and the files to leave
+    as they are because the end marker of the rules block is missing.
     """
     from ..config import load_project_catalog
     from ..features.worktree import checkouts
-    from ..rules import RULES_START
+    from ..rules import RULES_START, RulesError
 
-    changed: list[str] = []
+    changed: dict[Path, str] = {}
     skipped: list[str] = []
-    seen: set[Path] = set()
-    for project in load_project_catalog().projects:
-        for folder in checkouts(Path(project.local_path).expanduser()):
-            target = folder / "CLAUDE.local.md"
-            if target in seen or not target.is_file():
-                continue
-            seen.add(target)
-            content = target.read_text()
-            if RULES_START not in content and not _FEATURE_MARK.search(content):
-                continue
-            try:
-                updated, _ = _apply_rules_block(content)
-            except OpenBlock:
-                skipped.append(str(target))
-                continue
-            if updated != content:
-                target.write_text(updated)
-                changed.append(str(target))
+    targets = [folder / "CLAUDE.local.md" for project in load_project_catalog().projects
+               for folder in checkouts(Path(project.local_path).expanduser())]
+    for target in dict.fromkeys(targets):
+        if not target.is_file():
+            continue
+        try:
+            content = target.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            raise RulesError(f"Nothing was changed, because {target} cannot be read as UTF-8 text: {error}") from None
+        if RULES_START not in content and not _FEATURE_MARK.search(content):
+            continue
+        try:
+            updated, _ = _apply_rules_block(content, rules)
+        except OpenBlock:
+            skipped.append(str(target))
+            continue
+        if updated != content:
+            changed[target] = updated
     return changed, skipped
 
 

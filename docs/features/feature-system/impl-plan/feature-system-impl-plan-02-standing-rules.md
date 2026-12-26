@@ -19,7 +19,7 @@ This is a part of the [implementation plan](feature-system-impl-plan.md). It rec
 
 ## Acceptance Criteria
 
-Both tasks are done. QUES-M, QUES-N and QUES-S are closed by IMPL-S. The part as a whole is accepted when the other questions about the standing rules are fixed or accepted by the owner.
+Both tasks are done. The questions about the standing rules are closed: QUES-M, QUES-N and QUES-S by IMPL-S, QUES-O to QUES-R by IMPL-U.
 
 ## Execution order
 
@@ -55,3 +55,4 @@ Verify: TST-AG and TST-AH pass.
 |---|---|---|
 | 0.1 | 2026-12-25 | Record of the shipped work of PRs #35 and #42, starting from the draft in PR #141 |
 | 0.2 | 2026-12-26 | IMPL-S closed QUES-M, QUES-N and QUES-S |
+| 0.3 | 2026-12-26 | IMPL-U closed QUES-O to QUES-R |

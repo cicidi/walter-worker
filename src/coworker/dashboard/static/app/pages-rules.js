@@ -65,7 +65,7 @@ export async function rulesPage() {
       h("div", null, h("dt", null, "Rules file"), h("dd", { class: "ledger-path" }, h("code", null, data.path)))),
     h("div", { class: "findings" },
       finding(null, "Starting or activating a feature writes the rules that are ", strong("on"), " into that folder's CLAUDE.local.md."),
-      finding(null, "A switch changed here is written at once into every project folder and worktree that has an active feature. A session that is already open keeps its old rules until it is restarted.")),
+      finding(null, "A switch changed here is written at once into every project folder and worktree that has an active feature or already holds the rules; they stay there when the feature ends, because they hold in every session. An edit made in the file by hand reaches a folder with the next switch here or the next activation there. A session that is already open keeps its old rules until it is restarted.")),
     rules.length ? groups : empty("No rules yet.", "Add them to the rules file; each needs an id and a text."),
     note("Keep the list short. A rule belongs here only when it is a real habit, a firm requirement, or a safety measure."));
 }
