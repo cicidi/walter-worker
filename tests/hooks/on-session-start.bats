@@ -355,6 +355,39 @@ _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   [[ "$(_context)" == *"coworker feature start <name> -p $PROJ"* ]]
 }
 
+# Claude Code loads the CLAUDE.local.md of every folder above the session's.
+@test "a folder with no CLAUDE.local.md is told which parent folder's file was loaded" {
+  _run_hook "$PROJ"
+  ctx="$(_context)"
+  [[ "$ctx" == *"$PROJ has no CLAUDE.local.md of its own"* ]]
+  [[ "$ctx" == *"comes from a parent folder: $HOME/CLAUDE.local.md."* ]]
+  [[ "$ctx" == *"Tell the user"* ]]
+  [[ "$ctx" != *"parent-feature"* ]]
+}
+
+@test "a folder of checkouts with no CLAUDE.local.md is told the parent folder's file too" {
+  box="$HOME/project/demo-worktrees"
+  mkdir -p "$box/demo"
+  git -C "$box/demo" init -q
+  _run_hook "$box"
+  ctx="$(_context)"
+  [[ "$ctx" == *"$box has no CLAUDE.local.md of its own"* ]]
+  [[ "$ctx" == *"comes from a parent folder: $HOME/CLAUDE.local.md."* ]]
+}
+
+@test "a folder with its own CLAUDE.local.md is told nothing of a parent folder's" {
+  echo "# notes" > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"$HOME/CLAUDE.local.md"* ]]
+  [[ "$(_context)" != *"of its own"* ]]
+}
+
+@test "with no CLAUDE.local.md in any folder above, nothing is said of one" {
+  rm "$HOME/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"of its own"* ]]
+}
+
 # A coworker that answers `handoff show` and records every call.
 _mock_coworker() {
   mkdir -p "$TEST_TMP/bin"
