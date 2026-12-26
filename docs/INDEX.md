@@ -18,24 +18,38 @@ Covers the overview, the shared rules, the glossary, developer tooling.
 
 ## 1. Install: install-and-uninstall
 
-Covers install, update, uninstall, services, health check.
+Covers install, update, uninstall, setup of tmux and the status bar, services, health check.
 
 - [Install and Uninstall — PRD](features/install-and-uninstall/prd/install-and-uninstall-prd.md)
 - [Install and Uninstall — PRD: the health check](features/install-and-uninstall/prd/install-and-uninstall-prd-health-check.md)
 - [Install and Uninstall — PRD: settings and switches](features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md)
+- [Install and Uninstall — PRD: setup of the terminal](features/install-and-uninstall/prd/install-and-uninstall-prd-setup.md)
 - [Install and Uninstall — Design](features/install-and-uninstall/design/install-and-uninstall-design.md)
 - [Install and Uninstall — Design: the health check](features/install-and-uninstall/design/install-and-uninstall-design-health-check.md)
+- [Install and Uninstall — Design: setup of the terminal](features/install-and-uninstall/design/install-and-uninstall-design-setup.md)
 - [Install and Uninstall — Implementation Plan](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
 - [Install and Uninstall — Implementation Plan, part 02 (settings and switches)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings.md)
 - [Install and Uninstall — Implementation Plan, part 03 (the health check)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-03-health-check.md)
+- [Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-04-setup.md)
 - [Install and Uninstall — Test Plan](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
 - [Install and Uninstall — Test Plan: the health check](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check.md)
 - [Install and Uninstall — Test Plan: settings and switches](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md)
+- [Install and Uninstall — Test Plan: setup of the terminal](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-setup.md)
 - [Install and Uninstall — Decision History](features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
 
-## 2. Configure: core-cli
+## 2. The terminal: tmux
 
-Covers configuration commands, settings file, project catalog, skill import, status line.
+Covers session names, colors, save and restore, resuming Claude sessions.
+
+- [tmux — PRD](features/tmux/prd/tmux-prd.md)
+- [tmux — Design](features/tmux/design/tmux-design.md)
+- [tmux — Implementation Plan](features/tmux/impl-plan/tmux-impl-plan.md)
+- [tmux — Test Plan](features/tmux/test-plan/tmux-test-plan.md)
+- [tmux — Decision History](features/tmux/decision-history/tmux-decision-history.md)
+
+## 3. Configure: core-cli
+
+Covers configuration commands, settings file, project catalog, skill import.
 
 - [Core CLI — PRD](features/core-cli/prd/core-cli-prd.md)
 - [Core CLI — PRD: the settings file](features/core-cli/prd/core-cli-prd-settings.md)
@@ -51,7 +65,7 @@ Covers configuration commands, settings file, project catalog, skill import, sta
 - [Core CLI — Test Plan: the shipped skills](features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/core-cli/decision-history/core-cli-decision-history.md)
 
-## 3. Daily work: feature-system
+## 4. Daily work: feature-system
 
 Covers features, edit gate, handoff, what a session is told, standing rules.
 
@@ -65,65 +79,80 @@ Covers features, edit gate, handoff, what a session is told, standing rules.
 - [Feature System — Test Plan: the standing rules](features/feature-system/test-plan/feature-system-test-plan-standing-rules.md)
 - [Feature System — Decision History](features/feature-system/decision-history/feature-system-decision-history.md)
 
-## 4. The web pages: analytics-dashboard
+## 5. What the user sees: ui
 
-Covers the site, its pages and its interface.
+Covers the three places where walter-worker shows something.
 
-- [Analytics Dashboard — PRD](features/analytics-dashboard/prd/analytics-dashboard-prd.md)
-- [Analytics Dashboard — Design](features/analytics-dashboard/design/analytics-dashboard-design.md)
-- [Analytics Dashboard — Implementation Plan](features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md)
-- [Analytics Dashboard — Test Plan](features/analytics-dashboard/test-plan/analytics-dashboard-test-plan.md)
-- [Analytics Dashboard — Decision History](features/analytics-dashboard/decision-history/analytics-dashboard-decision-history.md)
+- [UI — PRD](features/ui/prd/ui-prd.md)
+- [UI — Design](features/ui/design/ui-design.md)
+- [UI — Implementation Plan](features/ui/impl-plan/ui-impl-plan.md)
+- [UI — Test Plan](features/ui/test-plan/ui-test-plan.md)
+- [UI — Decision History](features/ui/decision-history/ui-decision-history.md)
 
-### 4.1 live-sessions
+### 5.1 claude-status-bar
 
-Covers the sessions that run now, their cards, answers from the page.
+Covers the line under the prompt of Claude Code.
 
-- [Live Sessions — PRD](features/analytics-dashboard/features/live-sessions/prd/live-sessions-prd.md)
-- [Live Sessions — PRD: answer a waiting session from the page](features/analytics-dashboard/features/live-sessions/prd/live-sessions-prd-answers.md)
-- [Live Sessions — Design](features/analytics-dashboard/features/live-sessions/design/live-sessions-design.md)
-- [Live Sessions — Design: answer a waiting session from the page](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-answers.md)
-- [Live Sessions — Design: the board and spec progress](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md)
-- [Live Sessions — Design: the card](features/analytics-dashboard/features/live-sessions/design/live-sessions-design-cards.md)
-- [Live Sessions — Implementation Plan](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan.md)
-- [Live Sessions — Implementation Plan, part 02 (cards)](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan-02-cards.md)
-- [Live Sessions — Implementation Plan, part 03 (answers)](features/analytics-dashboard/features/live-sessions/impl-plan/live-sessions-impl-plan-03-answers.md)
-- [Live Sessions — Test Plan](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan.md)
-- [Live Sessions — Test Plan: answers](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan-answers.md)
-- [Live Sessions — Test Plan: cards](features/analytics-dashboard/features/live-sessions/test-plan/live-sessions-test-plan-cards.md)
-- [Live Sessions — Decision History](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history.md)
-- [Live Sessions — Decision History, part 02 (cards)](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history-02-cards.md)
-- [Live Sessions — Decision History, part 03 (answers)](features/analytics-dashboard/features/live-sessions/decision-history/live-sessions-decision-history-03-answers.md)
+- [Claude Status Bar — PRD](features/ui/features/claude-status-bar/prd/claude-status-bar-prd.md)
+- [Claude Status Bar — Design](features/ui/features/claude-status-bar/design/claude-status-bar-design.md)
+- [Claude Status Bar — Implementation Plan](features/ui/features/claude-status-bar/impl-plan/claude-status-bar-impl-plan.md)
+- [Claude Status Bar — Test Plan](features/ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md)
+- [Claude Status Bar — Decision History](features/ui/features/claude-status-bar/decision-history/claude-status-bar-decision-history.md)
 
-### 4.2 session-history
+### 5.2 web-dashboard
 
-Covers past sessions, their summaries, how to resume and find them.
+Covers the site and its pages: live sessions, session history, usage and graphs.
 
-- [Session History — PRD](features/analytics-dashboard/features/session-history/prd/session-history-prd.md)
-- [Session History — PRD: search the text of recorded sessions](features/analytics-dashboard/features/session-history/prd/session-history-prd-search.md)
-- [Session History — Design](features/analytics-dashboard/features/session-history/design/session-history-design.md)
-- [Session History — Design: an opened session](features/analytics-dashboard/features/session-history/design/session-history-design-page.md)
-- [Session History — Design: search the text of recorded sessions](features/analytics-dashboard/features/session-history/design/session-history-design-search.md)
-- [Session History — Implementation Plan](features/analytics-dashboard/features/session-history/impl-plan/session-history-impl-plan.md)
-- [Session History — Implementation Plan, part 02 (search)](features/analytics-dashboard/features/session-history/impl-plan/session-history-impl-plan-02-search.md)
-- [Session History — Test Plan](features/analytics-dashboard/features/session-history/test-plan/session-history-test-plan.md)
-- [Session History — Test Plan: search](features/analytics-dashboard/features/session-history/test-plan/session-history-test-plan-search.md)
-- [Session History — Decision History](features/analytics-dashboard/features/session-history/decision-history/session-history-decision-history.md)
-- [Session History — Decision History, part 02 (search)](features/analytics-dashboard/features/session-history/decision-history/session-history-decision-history-02-search.md)
+- [Web Dashboard — PRD](features/ui/features/web-dashboard/prd/web-dashboard-prd.md)
+- [Web Dashboard — PRD: answer a waiting session from the page](features/ui/features/web-dashboard/prd/web-dashboard-prd-live-answers.md)
+- [Web Dashboard — PRD: live sessions](features/ui/features/web-dashboard/prd/web-dashboard-prd-live-sessions.md)
+- [Web Dashboard — PRD: session history](features/ui/features/web-dashboard/prd/web-dashboard-prd-session-history.md)
+- [Web Dashboard — PRD: search the text of recorded sessions](features/ui/features/web-dashboard/prd/web-dashboard-prd-session-search.md)
+- [Web Dashboard — PRD: usage and graphs](features/ui/features/web-dashboard/prd/web-dashboard-prd-usage-graphs.md)
+- [Web Dashboard — Design](features/ui/features/web-dashboard/design/web-dashboard-design.md)
+- [Web Dashboard — Design: answer a waiting session from the page](features/ui/features/web-dashboard/design/web-dashboard-design-live-answers.md)
+- [Web Dashboard — Design: the live board and spec progress](features/ui/features/web-dashboard/design/web-dashboard-design-live-board.md)
+- [Web Dashboard — Design: live cards](features/ui/features/web-dashboard/design/web-dashboard-design-live-cards.md)
+- [Web Dashboard — Design: live sessions](features/ui/features/web-dashboard/design/web-dashboard-design-live-sessions.md)
+- [Web Dashboard — Design: session history](features/ui/features/web-dashboard/design/web-dashboard-design-session-history.md)
+- [Web Dashboard — Design: an opened session](features/ui/features/web-dashboard/design/web-dashboard-design-session-page.md)
+- [Web Dashboard — Design: search the text of recorded sessions](features/ui/features/web-dashboard/design/web-dashboard-design-session-search.md)
+- [Web Dashboard — Design: usage and graphs](features/ui/features/web-dashboard/design/web-dashboard-design-usage-graphs.md)
+- [Web Dashboard — Design: tools, memory, evolution and knowledge](features/ui/features/web-dashboard/design/web-dashboard-design-usage-pages.md)
+- [Web Dashboard — Design: usage by period, and two graphs](features/ui/features/web-dashboard/design/web-dashboard-design-usage-periods.md)
+- [Web Dashboard — Implementation Plan](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.md)
+- [Web Dashboard — Implementation Plan, part 02 (live sessions)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-02-live-sessions.md)
+- [Web Dashboard — Implementation Plan, part 03 (live cards)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-03-live-cards.md)
+- [Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-04-live-answers.md)
+- [Web Dashboard — Implementation Plan, part 05 (session history)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-05-session-history.md)
+- [Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-06-session-search.md)
+- [Web Dashboard — Implementation Plan, part 07 (usage and graphs)](features/ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan-07-usage-graphs.md)
+- [Web Dashboard — Test Plan](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan.md)
+- [Web Dashboard — Test Plan: answer a waiting session from the page](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-answers.md)
+- [Web Dashboard — Test Plan: live cards](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-cards.md)
+- [Web Dashboard — Test Plan: live sessions](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-live-sessions.md)
+- [Web Dashboard — Test Plan: session history](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-session-history.md)
+- [Web Dashboard — Test Plan: search the text of recorded sessions](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-session-search.md)
+- [Web Dashboard — Test Plan: usage and graphs](features/ui/features/web-dashboard/test-plan/web-dashboard-test-plan-usage-graphs.md)
+- [Web Dashboard — Decision History](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md)
+- [Web Dashboard — Decision History, part 02 (live sessions)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-02-live-sessions.md)
+- [Web Dashboard — Decision History, part 03 (live cards)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-03-live-cards.md)
+- [Web Dashboard — Decision History, part 04 (answer a waiting session from the page)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-04-live-answers.md)
+- [Web Dashboard — Decision History, part 05 (session history)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-05-session-history.md)
+- [Web Dashboard — Decision History, part 06 (search the text of recorded sessions)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-06-session-search.md)
+- [Web Dashboard — Decision History, part 07 (usage and graphs)](features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-07-usage-graphs.md)
 
-### 4.3 usage-graphs
+### 5.3 terminal-dashboard
 
-Covers usage by period, tools and skills, graphs.
+Covers `ww dashboard`.
 
-- [Usage Graphs — PRD](features/analytics-dashboard/features/usage-graphs/prd/usage-graphs-prd.md)
-- [Usage Graphs — Design](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design.md)
-- [Usage Graphs — Design: usage by period, and two graphs](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design-graphs.md)
-- [Usage Graphs — Design: the pages](features/analytics-dashboard/features/usage-graphs/design/usage-graphs-design-pages.md)
-- [Usage Graphs — Implementation Plan](features/analytics-dashboard/features/usage-graphs/impl-plan/usage-graphs-impl-plan.md)
-- [Usage Graphs — Test Plan](features/analytics-dashboard/features/usage-graphs/test-plan/usage-graphs-test-plan.md)
-- [Usage Graphs — Decision History](features/analytics-dashboard/features/usage-graphs/decision-history/usage-graphs-decision-history.md)
+- [Terminal Dashboard — PRD](features/ui/features/terminal-dashboard/prd/terminal-dashboard-prd.md)
+- [Terminal Dashboard — Design](features/ui/features/terminal-dashboard/design/terminal-dashboard-design.md)
+- [Terminal Dashboard — Implementation Plan](features/ui/features/terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.md)
+- [Terminal Dashboard — Test Plan](features/ui/features/terminal-dashboard/test-plan/terminal-dashboard-test-plan.md)
+- [Terminal Dashboard — Decision History](features/ui/features/terminal-dashboard/decision-history/terminal-dashboard-decision-history.md)
 
-## 5. Recording: analytics-listener
+## 6. Recording: analytics-listener
 
 Covers recording and importing sessions.
 
@@ -133,7 +162,7 @@ Covers recording and importing sessions.
 - [Analytics Listener — Test Plan](features/analytics-listener/test-plan/analytics-listener-test-plan.md)
 - [Analytics Listener — Decision History](features/analytics-listener/decision-history/analytics-listener-decision-history.md)
 
-## 6. Memory: memory-platform
+## 7. Memory: memory-platform
 
 Covers lessons, knowledge graph, model calls.
 
@@ -147,7 +176,7 @@ Covers lessons, knowledge graph, model calls.
 - [Memory Platform — Test Plan: the knowledge commands](features/memory-platform/test-plan/memory-platform-test-plan-session-knowledge.md)
 - [Memory Platform — Decision History](features/memory-platform/decision-history/memory-platform-decision-history.md)
 
-## 7. Several sessions: walter-worker-swarm
+## 8. Several sessions: walter-worker-swarm
 
 Covers tech lead, teams of sessions.
 
@@ -157,7 +186,7 @@ Covers tech lead, teams of sessions.
 - [walter-worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
 - [walter-worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
 
-## 8. Unattended runs: autoworker
+## 9. Unattended runs: autoworker
 
 Covers the review loop.
 

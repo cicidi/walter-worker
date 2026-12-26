@@ -36,8 +36,8 @@ ARD-A and ARD-B in the [decision history](../decision-history/ui-decision-histor
 | Order | Sub-feature | Where it is seen | Code |
 |---|---|---|---|
 | 1 | [claude-status-bar](../features/claude-status-bar/design/claude-status-bar-design.md) | under the prompt of Claude Code | `src/coworker/analytics/draw_status.py`, `coworker statusline` |
-| 2 | web-dashboard | a browser, on `localhost:8099` | `src/coworker/dashboard/` |
-| 3 | terminal-dashboard | a terminal, with `ww dashboard` | `src/coworker/tui/` |
+| 2 | [web-dashboard](../features/web-dashboard/design/web-dashboard-design.md) | a browser, on `localhost:8099` | `src/coworker/dashboard/` |
+| 3 | [terminal-dashboard](../features/terminal-dashboard/design/terminal-dashboard-design.md) | a terminal, with `ww dashboard` | `src/coworker/tui/` |
 
 The order is the owner's (PRD-A).
 

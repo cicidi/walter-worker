@@ -43,7 +43,7 @@ Verify: `tests/python/test_db_migration.py` `test_rename_migrates_column_and_pre
 
 ## IMPL-D — Importers
 
-Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B, IMPL-F and the [analytics dashboard](../../analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.md), which reads the database.
+Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B, IMPL-F and the [analytics dashboard](../../ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.md), which reads the database.
 
 Verify: `tests/python/test_import_data.py` `test_import_session_basic` and `test_import_session_pre_and_post_merge` pass, and `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_run_once_hooks_skips_dot_and_underscore_dirs`, `test_run_daemon_one_iteration`, `test_the_end_of_a_session_catches_up_on_interrupted_turns`, and `test_a_session_in_which_nothing_happened_is_not_stored` pass.
 

@@ -25,7 +25,7 @@ This implements PRD-R. The folder holds the schema file and ten skill folders, e
 
 | Skill | Version | What it is for | What it uses is specified in |
 |---|---|---|---|
-| `dashboard` | 0.1.3 | Open the dashboard, import sessions, look after the background service | [analytics-dashboard](../../analytics-dashboard/design/analytics-dashboard-design.md) |
+| `dashboard` | 0.1.3 | Open the dashboard, import sessions, look after the background service | [analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design.md) |
 | `feature` | 0.3.0 | Create, edit, activate and list features, and move the session into a feature's checkout | [feature-system](../../feature-system/design/feature-system-design.md) |
 | `init` | 0.1.0 | Scan a project and write its configuration | DSGN-A |
 | `knowledge` | 0.1.0 | Summarize recorded sessions into the database, or into note cards for the note program Obsidian | [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-G, for the database |
@@ -79,7 +79,7 @@ The command does not register the skill. For a global skill it prints the lines 
 
 ### DSGN-P — The record of a proposed skill, and of an approved one
 
-This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../analytics-dashboard/features/session-history/design/session-history-design-page.md) DSGN-L).
+This implements PRD-X. The code is `src/coworker/memory/pending.py`. Who proposes a skill and the limit of three a day are in [memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-F. The limit does not bind an offer that the user keeps from a session's page ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md) DSGN-L).
 
 A proposed skill is one file, `~/.coworker/pending/skills/<id>.json`. The id is the name in lower case with spaces turned into dashes.
 

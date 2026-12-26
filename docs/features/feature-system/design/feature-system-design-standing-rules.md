@@ -54,7 +54,7 @@ Activation reads the rules file after it has removed the previous feature's bloc
 
 ### DSGN-N The Rules page and the switch
 
-This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../analytics-dashboard/design/analytics-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
+This implements PRD-X and PRD-Y. The addresses, the header that every write request must carry, and who may reach the dashboard are in the [dashboard's design](../../ui/features/web-dashboard/design/web-dashboard-design.md) (its DSGN-C and DSGN-D). This clause says what the two requests do and what the page shows. The code is in `src/coworker/dashboard/app.py` and `src/coworker/dashboard/static/app/pages-rules.js`.
 
 `GET /api/v2/rules` answers with the file's path, the number of rules, the number enabled, and every rule with its six fields in the order of the file.
 

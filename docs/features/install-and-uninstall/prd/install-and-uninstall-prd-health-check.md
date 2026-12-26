@@ -17,7 +17,7 @@ Identifiers go on from the part [settings and switches](install-and-uninstall-pr
 
 Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). `coworker check` replaces them: it runs on a schedule, and the next session start shows its result.
 
-It is not the dashboard's Data health page, which shows how completely each field is recorded and belongs to [analytics-dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md).
+It is not the dashboard's Data health page, which shows how completely each field is recorded and belongs to [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md).
 
 ## Goals and Success Metrics
 

@@ -38,7 +38,7 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-A** | Installing, updating, and uninstalling are reversible and touch only what walter-worker wrote; see [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md). |
 | **PRD-B** | Configuration is defined once and synced into each AI tool without removing the user's own entries, and walter-worker's own settings are in one file; see [core-cli](../../core-cli/prd/core-cli-prd.md). |
 | **PRD-C** | Work spanning projects is recorded as a feature and activated per project; see [feature-system](../../feature-system/prd/feature-system-prd.md). |
-| **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md). |
+| **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../../analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../../ui/features/web-dashboard/prd/web-dashboard-prd.md). |
 | **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../../memory-platform/prd/memory-platform-prd.md). |
 | **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |

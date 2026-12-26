@@ -18,7 +18,7 @@ This parent test plan says how to run every area's tests and maps the parent req
 | **TST-A** | PRD-A | Install, update, and uninstall behave as specified | [install-and-uninstall test plan](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) |
 | **TST-B** | PRD-B | Configuration commands and sync behave as specified | [core-cli test plan](../../core-cli/test-plan/core-cli-test-plan.md) |
 | **TST-C** | PRD-C | Feature commands and activation behave as specified | [feature-system test plan](../../feature-system/test-plan/feature-system-test-plan.md) |
-| **TST-D** | PRD-D | Session capture, import, and the dashboard behave as specified | [analytics-listener test plan](../../analytics-listener/test-plan/analytics-listener-test-plan.md), [analytics-dashboard test plan](../../analytics-dashboard/test-plan/analytics-dashboard-test-plan.md) |
+| **TST-D** | PRD-D | Session capture, import, and the dashboard behave as specified | [analytics-listener test plan](../../analytics-listener/test-plan/analytics-listener-test-plan.md), [analytics-dashboard test plan](../../ui/features/web-dashboard/test-plan/web-dashboard-test-plan.md) |
 | **TST-E** | PRD-E | Memory capture, merge, curation, and snapshots behave as specified | [memory-platform test plan](../../memory-platform/test-plan/memory-platform-test-plan.md) |
 | **TST-F** | PRD-F | The review loop and `find-issues` behave as specified | [autoworker test plan](../../autoworker/test-plan/autoworker-test-plan.md) |
 | **TST-G** | PRD-G | No hook stops a session through its own failure | The hook cases in the analytics-listener and memory-platform test plans |

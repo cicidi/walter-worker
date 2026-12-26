@@ -24,7 +24,7 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | Job | What it runs | What it catches |
 |---|---|---|
 | `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, macOS on Apple Silicon, and macOS on Intel | A failing test; a test that cannot be loaded without optional packages; a command that works on Linux only |
-| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../analytics-dashboard/features/live-sessions/design/live-sessions-design-board.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
+| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../ui/features/web-dashboard/design/web-dashboard-design-live-board.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
 | `lint` | `ruff check src tests` with ruff 0.15.21 | Unused imports, unused results, and ruff's other default findings |
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `coworker analytics create-db` and `coworker status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |

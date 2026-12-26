@@ -23,9 +23,9 @@ Builds the [design](../design/ui-design.md). The tasks of the status bar are in 
 
 ## IMPL-A — The dashboard's documents move
 
-Status: todo
+Status: done 2026-12-26 (branch `feat/ui`)
 
-After pull request 174 is merged: the documents of analytics-dashboard and of its three sub-features become web-dashboard, with live-sessions, session-history and usage-graphs as parts of it. The documents on `ww dashboard` become terminal-dashboard. `docs/INDEX.md`, the module map and the pages follow (DSGN-A).
+After pull request 174 was merged: the documents of analytics-dashboard and of its three sub-features become web-dashboard, with live-sessions, session-history and usage-graphs as parts of it. The documents on `ww dashboard` become terminal-dashboard. `docs/INDEX.md`, the module map and the pages follow (DSGN-A).
 
 Depends on: none
 

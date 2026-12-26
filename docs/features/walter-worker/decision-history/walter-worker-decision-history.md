@@ -44,7 +44,7 @@ Changes ARD-M in one point: the chapter of the dashboard is the chapter `ui`, an
 
 The owner asked on 2026-12-26 for features in the order of a book: from simple to complex, from installing to using, from the pages the user sees to what works behind them. A parent has no more than three sub-features; one that has more gives them to the level above. Three levels are avoided. This feature had eight sub-features, and analytics-dashboard was about to need sub-features of its own, which would have been a third level.
 
-The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../analytics-dashboard/decision-history/analytics-dashboard-decision-history.md#ard-do)). No other feature is split.
+The eight move to `docs/features/<name>/`. Their names, their tracker labels and all identifiers stay the same. analytics-dashboard is split into live-sessions, session-history and usage-graphs ([ARD-DO](../../ui/features/web-dashboard/decision-history/web-dashboard-decision-history.md#ard-do)). No other feature is split.
 
 Changes ARD-C and walter-worker-swarm ARD-AE in one point, the place. The owner was told that this takes back a move of the day before, and agreed again. The rest of ARD-C holds: a requirement stands with the feature that owns its code, and no new feature is made for an area.
 
