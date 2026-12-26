@@ -670,7 +670,9 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
         return 409, "The session is no longer in its tmux pane."
     if not ask:
         return 409, "The session no longer waits on a question it can be answered on from here."
-    if ask["mark"] != seen:
+    # The other sessions were read since: the pane is looked at once more, as the last thing before the key.
+    now_asked = ask["mark"] == seen and answers.read(pane, session["question"] if session["state"] == "waiting" else None)
+    if not now_asked or now_asked["mark"] != seen:
         return 409, "The session has moved on to another question."
     stopped = answers.send(pane, ask, key, text)
     return (409 if stopped else 200), stopped

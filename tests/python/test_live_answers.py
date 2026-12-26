@@ -416,6 +416,22 @@ def test_text_for_one_prompt_does_not_go_to_the_next(permission, monkeypatch):
     assert [args[-1] for args, _ in permission.sent] == ["4"]
 
 
+@pytest.mark.parametrize("then", [made_up((" │ echo two > b.txt", " │ rm -rf b.txt")), screen("choice1"), screen("textq"), "$ "],
+                         ids=["next prompt", "a question", "no question", "a shell"])
+def test_the_pane_is_read_once_more_right_before_the_key(permission, monkeypatch, then):
+    """Between the reading of this session and the key the other sessions are read; the prompt can change meanwhile."""
+    ask = live_ask(client())
+    whole = live.live_sessions
+
+    def and_then_it_changes(now=None):
+        found = whole(now)
+        permission.shown = then
+        return found
+    monkeypatch.setattr(live, "live_sessions", and_then_it_changes)
+    late = client().post("/api/v2/sessions/s1/answer", json={"mark": ask["mark"], "key": "1"}, headers=HEADER)
+    assert late.status_code == 409 and "another question" in late.json()["detail"] and permission.sent == []
+
+
 # ---- TST-FB: keys reach a real pane ------------------------------------------------------------
 
 STAND_IN = r"""
