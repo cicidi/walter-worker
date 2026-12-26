@@ -35,7 +35,7 @@ The `test` extra gets what loading the suite needs, and tests that need somethin
 
 ## IMPL-B — Tests kept away from real data
 
-**Status:** done 2026-12-25 (commits `c924024`, `67434cf`, `3bb302a`, `8915f6d`; what is left is QUES-F)
+**Status:** done 2026-12-25 (commits `c924024`, `67434cf`, `3bb302a`, `8915f6d`; QUES-F was left to IMPL-I)
 
 Fixtures replace the paths of the developer's own files (DSGN-F).
 
@@ -91,7 +91,7 @@ The files are in the repository as DSGN-I and DSGN-J describe them. Installing t
 
 **Depends on:** nothing
 **Blocks:** nothing
-**Done when:** TST-Q, TST-R and TST-S pass; TST-Q does not today (QUES-C).
+**Done when:** TST-Q, TST-R and TST-S pass. TST-Q passes since IMPL-I.
 
 ## IMPL-H — Tests and a script that cannot do harm
 
@@ -111,11 +111,11 @@ QUES-C and QUES-E to QUES-H: the commit hook says why it refuses and reads the s
 
 Depends on: IMPL-H. Blocks: nothing.
 
-Files: `.githooks/pre-commit`, `.github/workflows/`, `tests/python/conftest.py`, `scripts/`, `CLAUDE.md`
+Files: `.githooks/pre-commit`, `.github/workflows/ci.yml`, `tests/conftest.py`, `tests/python/test_skill_versions.py`, `tests/python/test_no_harm.py`, `scripts/`, `CLAUDE.md`
 
 Verify: TST-Y passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #200)
 
 ## Change Log
 
@@ -125,3 +125,4 @@ Status: todo
 | 0.2 | 2026-12-26 | IMPL-H added |
 | 0.3 | 2026-12-26 | IMPL-I added |
 | 0.4 | 2026-12-26 | IMPL-H done; the acceptance criteria no longer wait for QUES-D |
+| 0.5 | 2026-12-26 | IMPL-I done |

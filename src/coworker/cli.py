@@ -1436,6 +1436,7 @@ def feature_remove(name, proj_dir, force):
     config = mgr.show(name)
     if config is None:
         raise click.ClickException(f"Feature '{name}' not found.")
+    had_block = {pd.resolve()} if mgr.active_name() == name else set()
     if not force:
         ok = click.confirm(f"Remove feature '{name}' permanently?", default=False)
         if not ok:
@@ -1454,15 +1455,23 @@ def feature_remove(name, proj_dir, force):
     # Removing it from the project you happen to be in left the block behind
     # everywhere else, so an agent working in another project was still told it
     # had an active feature that no longer exists anywhere. Sweep the catalog
-    # for that block — only that block, matched by name, so a project with a
+    # for that block, and the worktrees of its projects, where `feature start`
+    # writes it — only that block, matched by name, so a project with a
     # different feature active is untouched.
     from .adapters.claude import _resolve_local_md
+    from .features.worktree import checkouts, left_over, main_checkout
     from .templates.local_claude_md import remove_feature_from_local_md
 
-    swept = []
+    places = {pd.resolve(): str(pd)}
     for entry in load_project_catalog().projects:
-        other = Path(entry.local_path)
-        if not other.exists() or other.resolve() == pd.resolve():
+        places.setdefault(Path(entry.local_path).resolve(), entry.name)
+    for folder in list(places):
+        for checkout in checkouts(folder):
+            places.setdefault(checkout.resolve(), str(checkout))
+
+    swept = []
+    for other, shown in places.items():
+        if not other.exists() or other == pd.resolve():
             continue
         local_md = _resolve_local_md(other)
         if not local_md.exists():
@@ -1472,12 +1481,24 @@ def feature_remove(name, proj_dir, force):
         if updated != content:
             backup.snapshot([local_md], "feature-remove")
             local_md.write_text(updated, encoding="utf-8")
-            swept.append(entry.name)
+            swept.append(shown)
+            had_block.add(other)
 
     if swept:
         console.print(
             f"[dim]Also cleared the '{name}' block in: {', '.join(swept)}[/dim]"
         )
+
+    # A worktree or a branch can hold work that is nowhere else, so neither is deleted here.
+    repos = dict.fromkeys(main for folder in places if folder.is_dir() and (main := main_checkout(folder)))
+    left, commands = left_over(list(repos), name, had_block)
+    if left:
+        console.print("[yellow]Kept[/yellow], because it can hold work that is not merged:")
+        for line in left:
+            console.print(f"  [dim]{line}[/dim]", soft_wrap=True)
+        console.print("  To remove it (git refuses while work in it is not committed or not merged):")
+        for command in commands:
+            console.print(f"  {command}", soft_wrap=True, markup=False, highlight=False)
 
     # The docs are deliberately left alone — they hold authored PRDs and specs,
     # and deleting them on a `remove` would be real data loss. What was wrong is

@@ -1,4 +1,5 @@
-"""TST-X: a plain test run holds no key and asks no model, and the seed script leaves the database in use alone."""
+"""TST-X and TST-Y: a plain test run holds no key, asks no model and has its own home folder, and the seed script leaves
+the database in use alone."""
 import os
 import re
 import sqlite3
@@ -40,6 +41,43 @@ def test_only_a_test_marked_real_sees_a_key_and_only_when_asked_for(tmp_path, ar
     assert done.returncode == 0, done.stdout + done.stderr
     assert re.findall(r"::(\w+) PASSED", done.stdout) == [ran]
     assert "1 deselected" in done.stdout
+
+
+HOME_PROBE = """
+import os
+from pathlib import Path
+import pytest
+
+AT_LOAD = Path.home()
+
+@pytest.mark.parametrize("n", [1, 2])
+def test_plain(n):
+    from coworker import config
+    assert AT_LOAD == Path.home() == config.GLOBAL_DIR.parent != Path(os.environ["STARTED_WITH"])
+    assert list(Path.home().iterdir()) == []
+    (Path.home() / "folder").mkdir()
+    (Path.home() / "folder" / "file").touch()
+    (Path.home() / "link").symlink_to(os.environ["STARTED_WITH"])
+
+@pytest.mark.integration
+def test_the_real_store():
+    if os.environ["ASKED"]:
+        assert AT_LOAD == Path.home() == Path(os.environ["STARTED_WITH"])
+"""
+
+
+@pytest.mark.parametrize("args, asked", [([], ""), (["-m", "not integration"], ""), (["-m", "integration"], "yes")])
+def test_each_test_has_an_empty_home_folder_of_its_own(tmp_path, args, asked):
+    """TST-Y. What the developer has there is neither read nor changed, unless the run asks for the real store."""
+    (tmp_path / "test_probe.py").write_text(HOME_PROBE)
+    home = tmp_path / "home"
+    home.mkdir()
+    (home / "mine").write_text("keep")
+    env = {**os.environ, "PYTHONPATH": str(REPO / "tests"), "HOME": str(home), "STARTED_WITH": str(home), "ASKED": asked}
+    done = subprocess.run([sys.executable, "-m", "pytest", "-q", "-p", "conftest", "-p", "no:cacheprovider", *args, "test_probe.py"],
+                          cwd=tmp_path, env=env, capture_output=True, text=True, timeout=120)
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert [p.name for p in home.iterdir()] == ["mine"] and (home / "mine").read_text() == "keep"
 
 
 def _database(path: Path) -> Path:

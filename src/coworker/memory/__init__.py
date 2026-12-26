@@ -13,7 +13,7 @@ Public API:
     validate — Claude SDK validation harness (A/B comparison).
     safety — Circuit breaker. (Sandbox lives in pending; rollback is not
              implemented — see the module docstring.)
-    metrics — Evolution metrics collection and scoring.
+    metrics — The evolution score.
 
     graph — Memory Graph data model (Node, Edge, Graph).
     confidence — Confidence tier → numeric score mapping.

@@ -1,53 +1,42 @@
 #!/usr/bin/env bash
-# pre-commit: block commits that modify a SKILL.md without bumping its version: field.
+# Refuses a changed skills/*/SKILL.md whose version: line did not change with it.
+#
+#   .githooks/pre-commit            what is staged, against the last commit (Git runs it so)
+#   .githooks/pre-commit <commit>   the last commit, against where it left <commit> (CI runs it so)
+#
+# A new skill passes, a deleted one too, and so does a change of the file's mode alone.
 set -euo pipefail
 
-# Only run on staged SKILL.md files
-STAGED_SKILLS=$(git diff --cached --name-only -- 'skills/*/SKILL.md' 2>/dev/null || true)
-if [[ -z "$STAGED_SKILLS" ]]; then
-    exit 0
+if [[ $# -gt 0 ]]; then
+    old=$(git merge-base "$1" HEAD)
+    new=HEAD
+    range=("$old" "$new")
+else
+    old=HEAD
+    new=""  # ":<path>" is the staged file
+    range=(--cached)
+    git rev-parse --verify --quiet HEAD >/dev/null || exit 0  # the first commit
 fi
 
-get_version() {
-    # Extract version: VALUE from SKILL.md frontmatter (file or git object).
-    local target="$1"
-    if [[ "$target" == "HEAD:"* ]]; then
-        local ref="${target#HEAD:}"
-        grep -m1 '^version:' <(git show "HEAD:$ref" 2>/dev/null) | sed 's/version: *//' | xargs
-    else
-        grep -m1 '^version:' "$target" 2>/dev/null | sed 's/version: *//' | xargs
-    fi
+version() {
+    git show "$1" | awk '/^---[ \t]*$/ { fence++ } fence == 1 && /^version:/ && !v { sub(/^version:[ \t]*/, ""); v = $0 } END { print v }'
 }
 
 errors=0
-for f in $STAGED_SKILLS; do
-    # If file is new (not in HEAD), skip version-bump check
-    if ! git cat-file -e "HEAD:$f" 2>/dev/null; then
-        continue
+while IFS= read -r file; do
+    [[ -n "$file" ]] || continue
+    [[ "$(git rev-parse "$old:$file")" != "$(git rev-parse "$new:$file")" ]] || continue
+    now=$(version "$new:$file")
+    if [[ -z "$now" ]]; then
+        echo "ERROR: $file has no version: line in its header" >&2
+        errors=1
+    elif [[ "$now" == "$(version "$old:$file")" ]]; then
+        echo "ERROR: $file changed and its version did not (still $now)" >&2
+        errors=1
     fi
+done <<< "$(git diff "${range[@]}" --no-renames --diff-filter=M --name-only -- 'skills/*/SKILL.md')"
 
-    old_ver=$(get_version "HEAD:$f")
-    new_ver=$(get_version "$f")
-
-    if [[ -z "$new_ver" ]]; then
-        echo "ERROR: $f — missing version: field in frontmatter"
-        errors=$((errors + 1))
-        continue
-    fi
-
-    # If content is unchanged vs HEAD, skip (version unchanged is fine)
-    if grep -qv '^[+-]version:' <(git diff --cached "$f" 2>/dev/null) || true; then
-        # Content beyond version changed — version must also change
-        if [[ "$old_ver" == "$new_ver" ]]; then
-            echo "ERROR: $f — body changed but version not bumped (was $old_ver)"
-            errors=$((errors + 1))
-        fi
-    fi
-done
-
-if [[ $errors -gt 0 ]]; then
-    echo ""
-    echo "To bypass (not recommended): git commit --no-verify"
-    exit 1
+if [[ $errors -gt 0 && $# -eq 0 ]]; then
+    echo "Raise the version: line and stage it. To commit all the same: git commit --no-verify" >&2
 fi
-exit 0
+exit "$errors"

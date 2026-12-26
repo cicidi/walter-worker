@@ -189,6 +189,20 @@
 <td><code>test_analytics_normalize.py</code> <code>test_utc_iso_accepts_every_stored_format</code>, <code>test_canonical_tool_and_minutes</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a></td>
+<td>Hook records with a local time and its offset are stored in UTC, also a file operation and the use of a skill; a text that is no time stays; <code>repair</code> corrects rows stored before and leaves the others</td>
+<td><code>test_import_data.py</code> <code>test_the_calls_of_hook_records_are_stored_in_utc</code>; <code>test_analytics_normalize.py</code> <code>test_repair_moves_local_hook_times_to_utc</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
+<td>An OpenCode session with a prompt, a tool call and a compaction leaves nothing under <code>~/.coworker/analytics/</code>, and the compaction still asks for the state file</td>
+<td><a href="../../../../../tests/hooks/opencode-record.bats"><code>tests/hooks/opencode-record.bats</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p>The following behavior is not covered by any test today:</p>
 <ul>
@@ -222,7 +236,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-M">TST-M</a>, <a class="id-ref" href="#TST-N">TST-N</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-I">TST-I</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-M">TST-M</a>, <a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-W">TST-W</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-E">PRD-E</a></td>
@@ -282,7 +296,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a></td>
-<td><a class="id-ref" href="#TST-U">TST-U</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a>, <a class="id-ref" href="#TST-V">TST-V</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -360,6 +374,11 @@
 <td>1.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-T">TST-T</a> and <a class="id-ref" href="#TST-U">TST-U</a> added; <a class="id-ref" href="#TST-C">TST-C</a> and the threshold corrected</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-V">TST-V</a> and <a class="id-ref" href="#TST-W">TST-W</a> added (<a class="id-ref" href="../design/analytics-listener-design.html#QUES-R">QUES-R</a>, <a class="id-ref" href="../design/analytics-listener-design.html#QUES-S">QUES-S</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -37,8 +37,8 @@ Developer tooling is everything in the repository that checks or supports the co
 |---|---|
 | **PRD-J** | Every pull request and every push to `master` runs these checks on clean Linux machines: the Python tests and the shell tests, the dashboard's pages in a real browser, the lint check, a build and install of the package, and a lint of the shell scripts. The tests are run on the system the work is done on: on Linux for work done on Linux, on the Mac for work done on a Mac. Nothing waits for the other system. |
 | **PRD-K** | The Python tests pass on a machine that has only the `test` extra, no provider key, and no checkout of the-super-lab. A test that needs one of those skips when it is absent, and has a marker by which it can be selected or left out. |
-| **PRD-L** | No test reads or changes the developer's real `~/.claude` or `~/.coworker`. A test that needs an installed walter-worker gets a temporary home folder. |
-| **PRD-M** | Code passes the lint check and the format check before it is committed. The version of the lint tool is fixed, so that a new release of the tool cannot fail an unchanged repository. |
+| **PRD-L** | No test reads or changes the developer's real `~/.claude` or `~/.coworker`: each test has a home folder of its own. Only a run that asks for the tests of real services uses the real one. |
+| **PRD-M** | Code passes the lint check before it is committed. The versions of the lint tools are fixed, so that a new release of the tool cannot fail an unchanged repository. |
 | **PRD-N** | A mistake that once shipped without any error gets a test that fails when it is made again. |
 | **PRD-O** | Each file in `scripts/` has a stated purpose, stated inputs and outputs, and a stated caller. A script that nothing calls, or that no longer fits the repository, is named as such. |
 | **PRD-P** | A script that sends data to another machine is documented with what it sends and where. A script that deletes or overwrites the user's data does so only when the user asked for exactly that. |
@@ -64,3 +64,4 @@ GitHub Actions; Python 3.11 with pytest; ruff 0.15.21; `bats` and `shellcheck` f
 | 0.1 | 2026-12-25 | PRD-J to PRD-P, checked against the repository at `07fe388` |
 | 0.2 | 2026-12-26 | PRD-J: tests run on the system the work is done on (ARD-N) |
 | 0.3 | 2026-12-26 | PRD-W added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.4 | 2026-12-26 | PRD-L: a home folder for each test (QUES-F). PRD-M: no format check (QUES-G) |

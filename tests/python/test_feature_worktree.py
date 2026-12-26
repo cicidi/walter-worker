@@ -250,3 +250,77 @@ def test_the_main_issue_is_in_the_block_and_goes_with_the_feature(repo, monkeypa
     assert "Tracker issue: me/tracker#7" in (repo / "CLAUDE.local.md").read_text()
     run(main, ["feature", "activate", "two", "--create", *at])
     assert "me/tracker#7" not in (repo / "CLAUDE.local.md").read_text()
+
+
+# ── feature remove (feature-system QUES-AA) ──────────────────────────────────
+
+def _block(name):
+    return f"# notes\n\n<!-- FEATURE:{name} START -->\n## Active Feature: {name}\n<!-- FEATURE:{name} END -->\n"
+
+
+@pytest.fixture
+def started(repo, temp_coworker_dir, temp_features_dir):
+    """The feature demo, started in a worktree of a project of the catalog."""
+    from coworker.config import save_feature, save_project_catalog
+    from coworker.models import FeatureConfig, ProjectCatalog, ProjectEntry
+
+    save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="app", local_path=str(repo))]))
+    save_feature(FeatureConfig(name="demo"))
+    path, _ = ensure_worktree(repo, "demo")
+    (path / "CLAUDE.local.md").write_text(_block("demo"))
+    return path
+
+
+def _remove(where):
+    result = CliRunner().invoke(main, ["feature", "remove", "demo", "--force", "-p", str(where)])
+    assert result.exit_code == 0, result.output
+    return result.output.replace("\n", " ")
+
+
+def test_remove_clears_the_worktree_and_names_what_is_left(started, repo, tmp_path):
+    other, _ = ensure_worktree(repo, "other")
+    (other / "CLAUDE.local.md").write_text(_block("other"))
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+
+    said = _remove(elsewhere)
+
+    assert (started / "CLAUDE.local.md").read_text() == "# notes\n"
+    assert (other / "CLAUDE.local.md").read_text() == _block("other")
+    assert started.is_dir() and git(started, "branch", "--show-current") == "feat/demo"
+    assert f"git -C {repo} worktree remove {started}" in said
+    assert f"git -C {repo} branch -d feat/demo" in said
+    assert "other" not in said
+    # The commands do what they say, in this order.
+    git(repo, "worktree", "remove", str(started))
+    git(repo, "branch", "-d", "feat/demo")
+
+
+def test_remove_run_in_the_worktree_names_it_too(started, repo):
+    said = _remove(started)
+    assert "FEATURE:demo" not in (started / "CLAUDE.local.md").read_text()
+    assert f"git -C {repo} worktree remove {started}" in said
+
+
+def test_remove_names_a_branch_that_has_no_worktree(started, repo):
+    git(repo, "worktree", "remove", str(started))
+    said = _remove(repo)
+    assert "worktree remove" not in said
+    assert f"git -C {repo} branch -d feat/demo" in said
+
+
+def test_remove_says_nothing_of_worktrees_when_none_is_left(started, repo):
+    git(repo, "worktree", "remove", str(started))
+    git(repo, "branch", "-d", "feat/demo")
+    said = _remove(repo)
+    assert "git -C" not in said
+
+
+def test_remove_names_a_worktree_of_another_branch_that_worked_on_the_feature(started, repo, tmp_path):
+    aside = tmp_path / "aside"
+    git(repo, "worktree", "add", "-q", "-b", "fix/one", str(aside))
+    (aside / "CLAUDE.local.md").write_text(_block("demo"))
+    said = _remove(repo)
+    assert (aside / "CLAUDE.local.md").read_text() == "# notes\n"
+    assert f"git -C {repo} worktree remove {aside}" in said and "fix/one" in said
+    assert "branch -d fix/one" not in said      # that branch is not the feature's

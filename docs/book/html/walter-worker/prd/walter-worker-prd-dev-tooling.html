@@ -79,11 +79,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
-<td>No test reads or changes the developer&#x27;s real <code>~/.claude</code> or <code>~/.coworker</code>. A test that needs an installed walter-worker gets a temporary home folder.</td>
+<td>No test reads or changes the developer&#x27;s real <code>~/.claude</code> or <code>~/.coworker</code>: each test has a home folder of its own. Only a run that asks for the tests of real services uses the real one.</td>
 </tr>
 <tr>
 <td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
-<td>Code passes the lint check and the format check before it is committed. The version of the lint tool is fixed, so that a new release of the tool cannot fail an unchanged repository.</td>
+<td>Code passes the lint check before it is committed. The versions of the lint tools are fixed, so that a new release of the tool cannot fail an unchanged repository.</td>
 </tr>
 <tr>
 <td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
@@ -132,6 +132,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-W">PRD-W</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-L">PRD-L</a>: a home folder for each test (<a class="id-ref" href="../design/walter-worker-design.html#QUES-F">QUES-F</a>). <a class="id-ref" href="#PRD-M">PRD-M</a>: no format check (<a class="id-ref" href="../design/walter-worker-design.html#QUES-G">QUES-G</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -199,7 +199,7 @@
 <td>Nothing: it reads every line</td>
 </tr>
 </tbody></table></div>
-<p><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a> is not enforced. The commit hook <code>.githooks/pre-commit</code> refuses a commit that changes a skill&#x27;s text and not its version (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-J">ARD-J</a>), but nothing installs it and no test compares versions (<a class="id-ref" href="core-cli-design.html#QUES-AC">QUES-AC</a>). How the hook works and what is wrong with it is on the page about <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>.</p>
+<p>CI enforces <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a>. The job <code>lint</code> of each pull request runs <code>.githooks/pre-commit</code>, which refuses a skill whose text changed and whose version did not (<a class="id-ref" href="core-cli-design.html#QUES-AC">QUES-AC</a>). The same script works as a commit hook for who installs it. How it works is on the page about <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>, <a class="id-ref" href="core-cli-design.html#DSGN-I">DSGN-I</a>.</p>
 <a id="dsgn-o--the-file-skill-new-writes"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — The file <code>skill new</code> writes</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a>. A NAME that is not in small letters, digits and dashes is refused (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a>). Where the file goes is in <a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>.</p>
 <p>The frontmatter has the five required fields: <code>name</code> is NAME as typed, <code>version</code> is <code>0.1.0</code>, and the other three hold text to replace. The body has the sections &quot;When to use&quot; and &quot;Steps&quot;.</p>
@@ -295,6 +295,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-O">DSGN-O</a>, <a class="id-ref" href="#DSGN-P">DSGN-P</a>: the rule for names (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a> is checked in CI (<a class="id-ref" href="core-cli-design.html#QUES-AC">QUES-AC</a>, walter-worker <a class="id-ref" href="../impl-plan/core-cli-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

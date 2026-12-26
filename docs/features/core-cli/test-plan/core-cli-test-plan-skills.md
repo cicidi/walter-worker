@@ -23,7 +23,7 @@ A result of pass 2026-12-25 means that the named tests passed on that day on Lin
 | TST-AE | PRD-T | Each command in a code block has a real first word; each skill the template names is shipped; no skill names a path of the-super-lab's old name | `test_reference_integrity.py` `test_all_skill_code_refs_resolve_in_cli`; `test_upgrade_command.py` `test_every_walter_worker_skill_the_template_names_is_shipped`; `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | pass 2026-12-25 |
 | TST-AF | PRD-T | Each command in a code block is real with its subcommand | No test yet (QUES-AF). By hand: every such command was looked up in the command tree, and all exist | pass 2026-12-25 |
 | TST-AG | PRD-U | No shipped skill holds `$` followed by a digit | `test_skill_frontmatter.py` `test_no_positional_parameters`, once for each skill | pass 2026-12-25 |
-| TST-AH | PRD-V | A changed text comes with a changed version | No test yet (QUES-AC). By hand, with `git diff aee499f..07fe388 -- skills`: of the five skills that changed and stayed, only `dashboard` has a new version | fail 2026-12-25: four versions did not change |
+| TST-AH | PRD-V | A changed text comes with a changed version | CI job `lint`, which runs the check on each pull request; `tests/python/test_skill_versions.py` | pass 2026-12-26 |
 | TST-AI | PRD-W | `skill new` writes the five required fields and says how the skill is found, or that nothing finds it | `test_skill_frontmatter.py` `test_scaffold_conforms`; `test_cli.py` `test_skill_new`, `test_skill_new_project`, `test_project_says_nothing_discovers_that_directory`, `test_global_says_which_base_the_path_is_relative_to` | pass 2026-12-25 |
 | TST-AJ | PRD-W | `skill new` refuses a NAME that is not in lower case with dashes, or that leaves the skills folder | `test_skill_names.py` `test_a_new_skill` | pass 2026-12-26 |
 | TST-AK | PRD-X | A proposal is recorded as `pending`; after 30 days it is `expired`, unless it was decided; the same approved file goes to both command folders, or only to Claude Code's when opencode is off | `test_pending.py` `test_stage_and_list`, `test_expire_old_items`, `test_recent_items_not_expired`, `test_already_approved_not_expired`, `test_the_two_dirs_stay_equal`, `test_with_opencode_off_only_the_claude_dir_gets_it`. Approving and rejecting are TST-J | pass 2026-12-25 |
@@ -36,7 +36,7 @@ TST-AC first, because the other checks of a skill read a file whose frontmatter 
 
 ## Expected Pass Threshold
 
-Every case with a test must pass. TST-AD and TST-AH fail today; each belongs to an open question that does not block. TST-AL counts as not run where it is skipped, which includes the checks on GitHub.
+Every case with a test must pass. TST-AD fails today; it belongs to an open question that does not block. TST-AL counts as not run where it is skipped, which includes the checks on GitHub.
 
 ## Traceability
 
@@ -59,3 +59,4 @@ Every case with a test must pass. TST-AD and TST-AH fail today; each belongs to 
 | 0.1 | 2026-12-25 | TST-AB to TST-AM |
 | 0.2 | 2026-12-26 | Traceability of PRD-AF |
 | 0.3 | 2026-12-26 | TST-AJ has a test and passes |
+| 0.4 | 2026-12-26 | TST-AH passes: CI makes the check (walter-worker IMPL-I) |

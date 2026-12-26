@@ -1,43 +1,42 @@
 #!/usr/bin/env bats
 
-# What the OpenCode plugin writes under ~/.coworker/analytics/sessions while a
-# session runs. Drives .opencode/coworker-analytics/index.ts under bun with
-# OpenCode-shaped calls (@opencode-ai/plugin 1.17.4).
+# The OpenCode plugin writes nothing of its own while a session runs: sessions come
+# from opencode.db (analytics-listener QUES-S). Drives .opencode/coworker-analytics/index.ts
+# under bun with OpenCode-shaped calls (@opencode-ai/plugin 1.17.4).
 
 setup() {
   command -v bun >/dev/null || skip "bun is not installed"
   TEST_TMP="$(mktemp -d)"
   export HOME="$TEST_TMP/home"
-  mkdir -p "$HOME"
+  mkdir -p "$HOME/.coworker/bin"
+  printf '#!/bin/sh\n' > "$HOME/.coworker/bin/coworker"
+  chmod +x "$HOME/.coworker/bin/coworker"
   PLUGIN="$(cd "$BATS_TEST_DIRNAME/../.." && pwd)/.opencode/coworker-analytics/index.ts"
   cat > "$TEST_TMP/drive.ts" <<'DRIVE'
+// OpenCode passes Bun's shell; this one prints what it is asked to run.
+const $: any = { nothrow: () => (text: any, ...v: any[]) => { console.log(String.raw({ raw: text }, ...v)); return { quiet() {} } } }
 const plugin = (await import(process.argv[2])).default
-const hooks: any = await plugin.server({ directory: "/p/my-app", $: null } as any)
+const hooks: any = await plugin.server({ directory: "/p/my-app", $ } as any)
 await hooks.event({ event: { type: "session.created", properties: { info: { id: "ses_1" } } } })
-await hooks["chat.message"](
+await hooks["chat.message"]?.(
   { sessionID: "ses_1" },
-  { message: { id: "msg_1", role: "user" }, parts: [{ type: "text", text: "fix the login" }, { type: "text", text: "and test it" }] },
+  { message: { id: "msg_1", role: "user" }, parts: [{ type: "text", text: "fix the login" }] },
 )
+await hooks["tool.execute.before"]?.({ tool: "bash", callID: "c1" }, { args: { command: "ls" } })
+await hooks["tool.execute.after"]?.({ tool: "bash", callID: "c1" }, { output: "a", metadata: {} })
 await hooks["experimental.session.compacting"]({ sessionID: "ses_1" }, { context: [] })
 DRIVE
-  bun "$TEST_TMP/drive.ts" "$PLUGIN"
-  SESSION="$(echo "$HOME"/.coworker/analytics/sessions/*)"
+  bun "$TEST_TMP/drive.ts" "$PLUGIN" > "$TEST_TMP/calls"
 }
 
 teardown() {
   rm -rf "$TEST_TMP"
 }
 
-# OpenCode passes the parts beside the message, not in it.
-@test "a message is recorded with its text" {
-  run python3 -c 'import json,sys; r=json.loads(open(sys.argv[1]).readline()); print(r["type"], r["content"])' "$SESSION/messages.jsonl"
-  [ "$output" = "user fix the login and test it" ]
+@test "a session leaves no folder under analytics/sessions" {
+  [ ! -e "$HOME/.coworker/analytics" ]
 }
 
-# `coworker analytics once` skips these folders by the field ide; without it the
-# session is imported a second time beside the copy from opencode.db.
-@test "a compaction keeps the fields the session started with" {
-  grep -q '^compacted: ' "$SESSION/session.yaml"
-  grep -q '^ide: "opencode"$' "$SESSION/session.yaml"
-  grep -q '^session_id: ' "$SESSION/session.yaml"
+@test "a compaction still asks for the state file to be updated" {
+  [ "$(cat "$TEST_TMP/calls")" = "$HOME/.coworker/bin/coworker state-update" ]
 }

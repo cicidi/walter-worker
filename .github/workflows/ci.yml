@@ -29,7 +29,13 @@ jobs:
           sys.exit("\n".join(wrong) or None)
           EOF
       # Without tmux or the plugins the tmux tests skip; here that is a failure.
-      - run: python -m pytest tests/ -q
+      # The tests get a home folder of their own, so the one they were started
+      # with is still empty after them (walter-worker TST-Y).
+      - run: |
+          mkdir "$RUNNER_TEMP/home"
+          HOME="$RUNNER_TEMP/home" python -m pytest tests/ -q
+          left=$(find "$RUNNER_TEMP/home" -mindepth 1)
+          test -z "$left" || { echo "The tests left files in the home folder:"; echo "$left"; exit 1; }
         env:
           COWORKER_TMUX_TESTS: required
           COWORKER_TEST_TMUX_PLUGINS: ${{ runner.temp }}/.coworker/tmux/plugins
@@ -52,15 +58,22 @@ jobs:
   # Unused imports and unused results in tests: 73 had piled up, two of them
   # results a test assigned and never checked. Pinned so that a new ruff
   # release cannot turn master red.
+  #
+  # The second check is the commit hook's: a changed skill needs a new version.
+  # Here nobody has to install the hook. It needs the commits of both sides.
   lint:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - run: pip install ruff==0.15.21
       - run: ruff check src tests
+      - if: github.event_name == 'pull_request'
+        run: .githooks/pre-commit "origin/$GITHUB_BASE_REF"
 
   wheel-smoke:
     runs-on: ubuntu-latest
@@ -86,12 +99,14 @@ jobs:
           /tmp/venv/bin/python -c 'from coworker.tui.app import Dashboard; import pathlib, coworker.tui as t; assert (pathlib.Path(t.__file__).parent / Dashboard.CSS_PATH).is_file()'
           /tmp/venv/bin/python -c 'from coworker.tmux_block import FILES, SHIPPED; assert all((SHIPPED / f).is_file() for f in FILES), SHIPPED'
 
+  # Pinned like ruff, the action and the program it downloads.
   shellcheck:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: ludeeus/action-shellcheck@master
+      - uses: ludeeus/action-shellcheck@00cae500b08a931fb5698e11e79bfbd38e612a38  # 2.0.0
         with:
+          version: v0.12.0
           severity: warning
           additional_files: "setup/uninstall.sh"
 

@@ -55,6 +55,7 @@ The cases below also have a result.
 | **TST-BG** | PRD-V, PRD-Z, PRD-AA | A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three folders leaves one backup with all their files; a folder keeps the rules and the switches when its feature ends | `tests/python/test_rules.py` `test_an_activation_reads_the_rules_before_it_changes_anything`, `test_the_page_says_what_is_wrong_in_the_file`, `test_a_switch_makes_one_backup_of_all_it_changes`, `test_a_folder_that_cannot_be_read_stops_the_switch_before_it_changes_anything`, `test_a_folder_that_cannot_be_written_is_named_with_the_way_back`, `test_a_folder_keeps_the_rules_and_the_switches_when_its_feature_ends`; `tests/browser/test_pages.py` `test_the_rules_page_says_what_is_wrong_in_the_file_and_when_an_edit_counts` | pass 2026-12-26 |
 | **TST-BH** | PRD-AZ | The branch that is recorded | `test_feature_worktree.py` `test_feature_start_records_the_worktree_branch`, `test_feature_start_outside_git_records_no_branch` | pass 2026-12-26 |
 | **TST-BI** | PRD-AY | A worktree of its own, used again; `--no-worktree`; git refuses | `test_feature_worktree.py` `test_feature_start_activates_in_the_worktree`, `test_asking_twice_reuses_the_worktree`, `test_feature_start_no_worktree_keeps_the_old_behaviour`, `test_feature_start_falls_back_when_git_refuses` | pass 2026-12-26 |
+| **TST-BJ** | PRD-H | `remove` run elsewhere, in the original and in the worktree: the block in the worktree is gone, another feature's stays, the worktree and the branch are still there, and the printed commands remove them; a branch without a worktree is named; with nothing left nothing is said; a worktree of another branch that had the block is named without that branch | `test_feature_worktree.py`, the five tests that start with `test_remove_` | pass 2026-12-26 |
 
 TST-Z to TST-AN are in the part [the standing rules](feature-system-test-plan-standing-rules.md). TST-AO to TST-AX are in the part [the PR mode](feature-system-test-plan-pr-mode.md).
 
@@ -79,7 +80,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-E | TST-E, TST-F, TST-L |
 | PRD-F | TST-G |
 | PRD-G | TST-H |
-| PRD-H | TST-I |
+| PRD-H | TST-I, TST-BJ |
 | PRD-I | TST-J |
 | PRD-J | TST-K |
 | PRD-K | TST-M, TST-P |
@@ -137,4 +138,5 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.12 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
 | 1.13 | 2026-12-26 | TST-BE has tests and passes |
 | 1.14 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |
-| 1.15 | 2026-12-26 | TST-BG names its tests and passes |
+| 1.15 | 2026-12-26 | TST-BJ added (QUES-AA) |
+| 1.16 | 2026-12-26 | TST-BG names its tests and passes |
