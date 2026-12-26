@@ -277,7 +277,7 @@ def test_remove_unbinds_only_the_keys_that_call_walter_workers_plugin(server):
 
 
 def test_a_plugin_the_users_file_loads_has_its_keys_after_remove(server):
-    shutil.copytree(server.install_plugins(), server.home / ".tmux" / "plugins")
+    shutil.copytree(server.install_plugins(), server.home / ".tmux" / "plugins", symlinks=True)
     (server.home / ".tmux.conf").write_text("run-shell ~/.tmux/plugins/tmux-resurrect/resurrect.tmux\n")
     server.start()
     setup(server.home, answer=True)
