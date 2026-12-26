@@ -98,9 +98,16 @@
 <td>By hand: run the three searches, time the first with <code>time</code>, paste the command</td>
 <td>not run: the three searches pass on 2026-12-25 (0.15 seconds; the folder and the transcript of the printed command exist); pasting the command into a terminal is left to the owner</td>
 </tr>
+<tr>
+<td><strong id="TST-FW"><a id="tst-fw"></a><a class="id-ref" href="#TST-FW">TST-FW</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a></td>
+<td>In a project of the catalog whose build has <code>ww</code>, the note for the model names <code>ww search</code>, says to use it when CLAUDE.local.md and the tracker do not answer, and says the resume command is for the user; when the <code>ww</code> on the <code>PATH</code> is another program, or none is there, the note gives the built one by its full path; with no <code>ww</code> built, and outside the catalog, nothing is said of the search</td>
+<td><a href="../../../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a></td>
+<td>pass 2026-12-25</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FQ">TST-FQ</a> runs last, on the branch before the merge.</p>
+<p>The automated cases run with the rest: <code>python -m pytest tests/python tests/analytics tests/browser</code>. <a class="id-ref" href="#TST-FW">TST-FW</a> runs with <code>bats tests/hooks/</code>. <a class="id-ref" href="#TST-FQ">TST-FQ</a> runs last, on the branch before the merge.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
 <p>Every case passes. A case that fails stops the delivery of its task.</p>
 <h3 id="traceability">Traceability</h3>
@@ -140,6 +147,10 @@
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a></td>
 <td><a class="id-ref" href="#TST-FM">TST-FM</a>, <a class="id-ref" href="#TST-FQ">TST-FQ</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a></td>
+<td><a class="id-ref" href="#TST-FW">TST-FW</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -161,6 +172,11 @@
 <td>0.3</td>
 <td>2026-12-25</td>
 <td>Results of the first run; <a class="id-ref" href="#TST-FL">TST-FL</a> names the import that replaces; <a class="id-ref" href="#TST-FM">TST-FM</a> as it is run</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-FW">TST-FW</a>, the note at the start of a session</td>
 </tr>
 </tbody></table></div>
       </div>

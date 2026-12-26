@@ -39,7 +39,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>Every case of the <a href="../test-plan/analytics-dashboard-test-plan-session-search.html">test plan part</a> passes, the whole test suite and <code>ruff check</code> pass, and on the owner&#x27;s database a phrase from a known session finds that session with a command that resumes it (<a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-session-search.html#TST-FQ">TST-FQ</a>).</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-DS">IMPL-DS</a> and <a class="id-ref" href="#IMPL-DT">IMPL-DT</a> do not depend on each other and can be built in either order. <a class="id-ref" href="#IMPL-DU">IMPL-DU</a> needs both: it puts the command on the search and is typed under the name <code>ww</code>.</p>
+<p><a class="id-ref" href="#IMPL-DS">IMPL-DS</a> and <a class="id-ref" href="#IMPL-DT">IMPL-DT</a> do not depend on each other and can be built in either order. <a class="id-ref" href="#IMPL-DU">IMPL-DU</a> needs both: it puts the command on the search and is typed under the name <code>ww</code>. <a class="id-ref" href="#IMPL-DZ">IMPL-DZ</a> comes after <a class="id-ref" href="#IMPL-DU">IMPL-DU</a>, because the note names the command.</p>
 <h3 id="IMPL-DS"><a id="impl-ds"></a><a class="id-ref" href="#IMPL-DS">IMPL-DS</a> — The name <code>ww</code></h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（PR #158）</p>
 <p><code>pyproject.toml</code> names <code>ww</code> as a second entry point of the program. The installer links <code>~/.coworker/bin/ww</code> and <code>~/.local/bin/ww</code> beside the two links for <code>coworker</code>, under the same rule for a file that is already there, and <code>coworker purge</code> removes the <code>ww</code> links too (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>, <a class="id-ref" href="../design/analytics-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>). The design, the implementation plan, and the test plan of the feature install-and-uninstall get this change in the same pull request, because that feature owns the links.</p>
@@ -56,8 +56,14 @@
 <p><strong>状态：</strong> 已完成 2026-12-25（PR #158）</p>
 <p><code>ww search</code> calls the search of <a class="id-ref" href="#IMPL-DT">IMPL-DT</a>, adds to each session the resume command of <a class="id-ref" href="../design/analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>, and prints the result as text or as JSON, with the cases and exit codes of <a class="id-ref" href="../design/analytics-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>. The README names <code>ww</code> and the new command.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DS">IMPL-DS</a>, <a class="id-ref" href="#IMPL-DT">IMPL-DT</a></p>
-<p><strong>挡住：</strong> 无</p>
+<p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DZ">IMPL-DZ</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-session-search.html#TST-FN">TST-FN</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-session-search.html#TST-FP">TST-FP</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-session-search.html#TST-FQ">TST-FQ</a> pass.</p>
+<h3 id="IMPL-DZ"><a id="impl-dz"></a><a class="id-ref" href="#IMPL-DZ">IMPL-DZ</a> — The note at the start of a session</h3>
+<p><strong>状态：</strong> 已完成 2026-12-25（PR #164）</p>
+<p><code>on-session-start.sh</code> adds the sentences of <a class="id-ref" href="../design/analytics-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a> to the note for the model, when the build has <code>ww</code> (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). Tracker ticket cicidi/agent-job-tracker#126.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DU">IMPL-DU</a></p>
+<p><strong>挡住：</strong> 无</p>
+<p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-session-search.html#TST-FW">TST-FW</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -78,6 +84,11 @@
 <td>0.3</td>
 <td>2026-12-25</td>
 <td>After the review: no index; <a class="id-ref" href="#IMPL-DS">IMPL-DS</a> is now the name <code>ww</code> with its links</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-DZ">IMPL-DZ</a>, the note at the start of a session</td>
 </tr>
 </tbody></table></div>
       </div>
