@@ -32,6 +32,7 @@
       
       <div class="doc-body">
         <h2 id="memory-graph--spec">Memory Graph — Spec</h2>
+<blockquote class="callout" data-label="NOTE"><p><strong>Historical.</strong> Kept for its reasons and its history. What holds today is specified in <a href="../../walter-worker/features/memory-platform/prd/memory-platform-prd.html">memory-platform</a>.</p></blockquote>
 <blockquote class="callout" data-label="NOTE"><p>Initiative: self-evolving-agent | Type: spec | Status: <strong>draft v1.0</strong>  The Memory Graph is a stigmergy-inspired knowledge graph that federates static code/document structure (from Graphify) with dynamic session experience (from AI transcript extraction). Agents deposit traces, later agents follow the strongest paths, and the graph self-reinforces over time.</p></blockquote>
 <hr>
 <h3 id="0-background">§0 Background</h3>
@@ -409,7 +410,7 @@ def _similarity(a: str, b: str) -&gt; float:
             my_graph.add(edge)
         # existing edges: skip — preserve our weights</code></pre>
 <h4 id="53-schedule">5.3 Schedule</h4>
-<blockquote class="callout" data-label="NOTE"><p>Built on 2026-12-14 as <code>coworker memory sync --scan</code>, repeated by the weekly curator and not by cron: <a href="../../memory-platform/design/memory-platform-design.html">memory platform</a>, DSGN-I.</p></blockquote>
+<blockquote class="callout" data-label="NOTE"><p>Built on 2026-12-14 as <code>coworker memory sync --scan</code>, repeated by the weekly curator and not by cron: <a href="../../walter-worker/features/memory-platform/design/memory-platform-design.html">memory platform</a>, DSGN-I.</p></blockquote>
 <ul>
 <li><strong>On install:</strong> <code>graphify .</code> once, import skeleton</li>
 <li><strong>Weekly cron:</strong> <code>0 3 * * 0</code> (Sunday 3am) re-sync — new code/docs from <code>git pull</code> not seen in sessions</li>

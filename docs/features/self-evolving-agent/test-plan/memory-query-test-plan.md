@@ -1,5 +1,7 @@
 # Memory Query System — Test Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md).
+
 ## Background
 
 After the memory query code refactoring, two core scenarios need verification:

@@ -1,5 +1,7 @@
 # Deletion List — 2026-09-25
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](../prd/walter-worker-prd.md).
+
 > `[DelList]` — over-engineered subsystems, rarely-used features, and code with
 > no path from any entry point. Nothing here is deleted yet; this is the list to
 > rule on.

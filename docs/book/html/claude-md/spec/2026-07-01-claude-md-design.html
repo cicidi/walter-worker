@@ -32,6 +32,7 @@
       
       <div class="doc-body">
         <h2 id="claudemd-design--three-layer-architecture">CLAUDE.md Design — Three-Layer Architecture</h2>
+<blockquote class="callout" data-label="NOTE"><p><strong>Historical.</strong> Kept for its reasons and its history. What holds today is specified in <a href="../../walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a> and <a href="../../walter-worker/features/core-cli/prd/core-cli-prd.html">core-cli</a>.</p></blockquote>
 <p>&lt;!-- PROTECTED --&gt; Project: walter-worker Last Updated: 2026-07-01 Initiative: claude-md-design &lt;!-- END PROTECTED --&gt;</p>
 <h3 id="overview">Overview</h3>
 <p>Redesign how CLAUDE.md works across walter-worker — separating concerns into three distinct layers: Global (programming philosophy), Project (meta-controller), Skill (workflow execution). All configuration <span class="lvl lvl--must">MUST</span> be compatible with both Claude Code and OpenCode. No tool-specific features (e.g., <code>.claude/rules/</code>) unless they have an OpenCode equivalent.</p>

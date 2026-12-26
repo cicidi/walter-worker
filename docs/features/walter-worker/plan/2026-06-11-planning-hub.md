@@ -1,5 +1,7 @@
 # Planning Hub
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](../prd/walter-worker-prd.md).
+
 <!-- PROTECTED -->
 Project: walter-worker
 Last Updated: 2026-06-11

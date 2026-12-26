@@ -15,6 +15,8 @@
 
 # walter-worker Technical Specification
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [walter-worker](../prd/walter-worker-prd.md).
+
 **Version:** 1.2 (2026-07-25)  
 **Status:** Active Development – Waves 2–4 Memory, Self-Evolving Agent  
 

@@ -1,5 +1,7 @@
 # Self-Evolving Agent — Implementation Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [memory-platform](../../walter-worker/features/memory-platform/prd/memory-platform-prd.md) and [autoworker](../../walter-worker/features/autoworker/prd/autoworker-prd.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a self-evolving agent platform — mem0 memory substrate, dual-IDE capture hooks, self-evolution engine, auto-worker QA loop, and Evolution dashboard page. All real infrastructure: real mem0, real SQLite, real DeepSeek Flash, real Claude SDK.

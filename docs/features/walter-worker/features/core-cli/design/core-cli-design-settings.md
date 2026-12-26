@@ -1,0 +1,70 @@
+---
+feature: core-cli
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Core CLI — Design: the settings file
+
+This is a part of the [core CLI design](core-cli-design.md). It meets the [PRD part on the settings file](../prd/core-cli-prd-settings.md). Clauses go on from the entry file, which ends at DSGN-J. DSGN-K was DSGN-M of install-and-uninstall until 2026-12-25.
+
+## Design
+
+### DSGN-K One settings file
+
+This implements PRD-O, PRD-P and PRD-Q.
+
+Every setting can be written in `~/.coworker/walter-worker.json` (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value of its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
+
+For one setting, the first place that has a value wins:
+
+| Order | Place | Notes |
+|---|---|---|
+| 1 | its environment variable | for one run; an empty variable counts as unset |
+| 2 | `<project>/.coworker/walter-worker.json` | only in a catalog project or a worktree of one, and never for a setting marked "user file only" |
+| 3 | `~/.coworker/walter-worker.json` | the user's file |
+| 4 | the place it had before | the `cloud_llm` and `tracker_repo` options (install-and-uninstall DSGN-C), `sdd_scope` in `coworker.yaml`, the marker files `~/.coworker/notify-off` and `feature-notes/off` |
+| 5 | the default | |
+
+The tracker keeps the order of install-and-uninstall DSGN-E, in which a project's places come before the machine's: the project's settings file, the project's `tracker:` line, the user's settings file, the global `tracker:` line, the `tracker_repo` option, then the local folder (`src/coworker/tracker.py` `resolve`).
+
+The sections, with the settings a project's file may also set in bold:
+
+| Section | Settings |
+|---|---|
+| top level | `profile`: `work` (default) or `personal` |
+| `llm` | `provider` (`claude`, or `off`: never a cloud model through an API; Claude is still asked), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
+| `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
+| `session.storage` | `type` (`sqlite` only), `path` |
+| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
+| `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
+| `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `rules_file` |
+| `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
+| `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (install-and-uninstall DSGN-G); empty by default |
+
+**Secrets** (`llm.auth`, `tracker.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
+
+**Commands.** `coworker config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `coworker config get KEY` prints one value. `coworker config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is.
+
+**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
+
+**Who reads the settings.** What a setting changes is written with the feature that reads it:
+
+| Setting | Written in |
+|---|---|
+| `llm` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-J |
+| `hooks.sdd_scope`, `hooks.feature_gate`, `hooks.feature_gate_skip`, `skills.auto_apply`, `skills.rules_file` | [feature-system design](../../feature-system/design/feature-system-design.md) DSGN-K |
+| `profile`, `check.tests_checkout`, the plugin options, the tracker's places | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G, DSGN-C, DSGN-E |
+
+## Open Questions
+
+The feature has one table of open questions, in the [entry file](core-cli-design.md#open-questions). QUES-Y there is about the settings file.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | DSGN-M of install-and-uninstall moved here as DSGN-K (parent ARD-C) |

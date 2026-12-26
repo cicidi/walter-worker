@@ -1,5 +1,7 @@
 # Initiative — Global to Project-Level Design
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [feature-system](../features/feature-system/prd/feature-system-prd.md).
+
 > **SUPERSEDED on 2026-07-02**: This design was reversed. Initiatives are now stored GLOBALLY at `~/.coworker/initiatives/` (not project-level). The storage spec below is kept for historical reference. See `src/coworker/config.py:INITIATIVES_DIR` and `coworker-blueprint.md §7` for the current global model.
 
 ## 1. Requirements

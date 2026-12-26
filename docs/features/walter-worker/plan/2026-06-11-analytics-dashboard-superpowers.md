@@ -1,5 +1,7 @@
 # Analytics Listener + Dashboard — Implementation Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [analytics-listener](../features/analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../features/analytics-dashboard/prd/analytics-dashboard-prd.md).
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Build a complete analytics pipeline: listener captures Claude Code + OpenCode sessions → import script processes raw data into SQLite → Knowledge Skill summarizes sessions → Dashboard displays everything.

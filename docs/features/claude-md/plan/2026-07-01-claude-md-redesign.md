@@ -1,5 +1,7 @@
 # CLAUDE.md Redesign Implementation Plan
 
+> **Historical.** Kept for its reasons and its history. What holds today is specified in [install-and-uninstall](../../walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.md) and [core-cli](../../walter-worker/features/core-cli/prd/core-cli-prd.md).
+
 > **For agentic workers:** Use TDD — each task writes tests first, then implements. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Implement the three-layer CLAUDE.md architecture (Global → Project → Local) in walter-worker, generate canonical templates, update init/install/update/initiative commands, and dogfood on walter-worker itself.

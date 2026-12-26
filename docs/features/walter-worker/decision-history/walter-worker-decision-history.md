@@ -15,10 +15,19 @@ Decisions that span walter-worker's sub-features. Newest first. Each decision ha
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-C | 2026-12-25 | Every area of walter-worker is a sub-feature of it: install-and-uninstall, memory-platform, autoworker and walter-worker-swarm move here from the top level. A requirement stands with the feature that owns its code, so the settings part of install-and-uninstall is divided. No new feature is made. Legacy documents stay in place and are marked as history. |
 | **ARD-B** | 2026-11-24 | The specifications are backfilled from the code at `a0f4ce0`: each sub-feature states what the code does today, keeps its requirements, and records every gap as an Open Question for the owner. |
 | **ARD-A** | 2026-11-24 | The parent keeps entry documents that link every sub-feature and every legacy document as a part; the legacy documents are not renamed or removed without the owner's decision. |
 
 ## Evidence Appendix
+
+### ARD-C
+
+The owner asked on 2026-12-25 whether new features were needed to give the recent pull requests a proper home, and approved this plan after seeing where each of pull requests 124 to 163 is specified. None was needed. Four areas stood at the top level although this feature's PRD already counted two of them as its own; the PRD still named setup-deploy, which install-and-uninstall had replaced on 2026-12-15; and it did not name walter-worker-swarm at all. Pull requests 144 and 154 had put the settings file, the model switch, the edit gate and the skill rules into the install specification.
+
+The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
+
+Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (`src/coworker/constants.py`); moving computer-config, which is outside this feature by the PRD.
 
 ### ARD-B
 
@@ -60,3 +69,4 @@ These per-day records predate this log and are parts of it. Their decisions rema
 |---|---|---|
 | 0.1 | 2026-11-04 | Draft by another agent (never committed) |
 | 0.2 | 2026-11-24 | Written as the parent entry with ARD-A and ARD-B; the 21 legacy records linked as parts |
+| 0.3 | 2026-12-25 | ARD-C: the areas are regrouped under this feature |
