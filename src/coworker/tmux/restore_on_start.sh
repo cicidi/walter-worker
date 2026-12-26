@@ -19,17 +19,31 @@ saves_folder() (
 )
 
 # tmux-resurrect finds a session by the beginning of its name, so it takes
-# walter-worker for restored when walter-worker-ui is open. Create the sessions
-# of the save $1 first, each in the folder and with the window number of its
-# first pane.
-create_sessions() {
-  awk -F '\t' '$1 == "pane" && !seen[$2]++ { print $2 "\t" $3 "\t" substr($8, 2) }' "$1" |
-    while IFS=$tab read -r session window folder; do
-      tmux has-session -t "=$session" 2>/dev/null && continue
-      folder=${folder/\\ / } # tmux-resurrect writes the first space as "\ "
-      first=$(tmux new-session -d -P -F '#{window_index}' -s "$session" -c "$folder") || continue
-      [ "$first" = "$window" ] || tmux move-window -s "=$session:$first" -t "=$session:$window"
+# walter-worker for restored when walter-worker-ui is open. Create such a
+# session of the save $1 first, with one placeholder window under a number that
+# the save does not use. tmux-resurrect then makes all windows of the save, and
+# starts their programs, which it does not do in a pane that is there before.
+# Prints the placeholder, the session and its active window in the save.
+create_shadowed_sessions() {
+  awk -F '\t' '
+    $1 == "pane" { if ($3 >= spare[$2]) spare[$2] = $3 + 1; if ($4 == 1) active[$2] = $3 }
+    END { for (s in spare) print s "\t" spare[s] "\t" active[s] }' "$1" |
+    while IFS=$tab read -r session spare active; do
+      tmux has-session -t "=$session" && continue
+      tmux has-session -t "$session" || continue
+      window=$(tmux new-session -d -P -F '#{window_id}' -s "$session") || continue
+      tmux move-window -s "$window" -t "=$session:$spare"
+      printf '%s\t%s\t%s\n' "$window" "$session" "$active"
     done
+}
+
+# Close the placeholders, but never the only window of a session.
+close_placeholders() {
+  while IFS=$tab read -r window session active; do
+    [ "$(tmux list-windows -t "=$session" | wc -l)" -gt 1 ] || continue
+    tmux select-window -t "=$session:$active"
+    tmux kill-window -t "$window"
+  done
 }
 
 restore() {
@@ -38,9 +52,10 @@ restore() {
   folder=$(saves_folder)
   [ "$folder" = "$early_folder" ] || save=$(readlink "$folder/last")
   cd "$folder" && [ -f "$save" ] || return
-  create_sessions "$save"
+  placeholders=$(create_shadowed_sessions "$save")
   ln -sfn "$save" last
   "$plugin/scripts/restore.sh"
+  [ -z "$placeholders" ] || close_placeholders <<<"$placeholders"
 }
 
 [ -x "$plugin/scripts/restore.sh" ] || exit 0

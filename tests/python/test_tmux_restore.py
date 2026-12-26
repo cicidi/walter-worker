@@ -34,15 +34,17 @@ def folder_of(server, name: str) -> Path:
     return path
 
 
-def write_save(server, stamp: str, panes, folder: str = ".tmux/resurrect") -> Path:
+def write_save(server, stamp: str, panes, folder: str = ".tmux/resurrect", command="", active=None) -> Path:
     """A save as tmux-resurrect writes it, and `last` pointing at it.
 
-    `panes` holds (session, window, pane, folder of the pane)."""
+    `panes` holds (session, window, pane, folder of the pane). `command` runs in
+    each pane, and `active` is the number of the active window."""
     path = folder_of(server, folder) / f"tmux_resurrect_{stamp}.txt"
     lines = []
     for session, window, pane, where in panes:
         where = str(where).replace(" ", "\\ ", 1)
-        lines.append(f"pane\t{session}\t{window}\t1\t:*\t{pane}\ttitle\t:{where}\t1\tsh\t:")
+        here = int(active in (None, window))
+        lines.append(f"pane\t{session}\t{window}\t{here}\t:\t{pane}\ttitle\t:{where}\t1\tsh\t:{command}")
     path.write_text("\n".join(lines) + "\n")
     last = path.parent / "last"
     last.unlink(missing_ok=True)
@@ -186,3 +188,37 @@ def test_the_restore_does_not_wait_for_resume(server):
     wait_for_restore(server)
     assert not (server.home / "resumed").exists()
     wait_for(lambda: (server.home / "resumed").exists(), what="the end of resume")
+
+
+def programs(server) -> list[str]:
+    return server.tmux(
+        "list-panes", "-a", "-F", "#{session_name}:#{window_index}.#{pane_index} #{pane_current_command}"
+    ).splitlines()
+
+
+def test_a_plain_tmux_is_replaced_and_the_programs_run_again(server):
+    """Also when the save holds two sessions of which one name begins the other."""
+    (server.home / "text").write_text("line\n" * 500)
+    names = ("alpha", "walter-worker", "walter-worker-ui")
+    saved = [(name, window, 0, server.home) for name in names for window in (0, 1)]
+    write_save(server, "20260101T000000", saved, command="less text")
+    server.start("0")
+    server.attach("0")
+    expected = [f"{name}:{window}.0 less" for name in names for window in (0, 1)]
+    wait_for(lambda: programs(server) == expected, timeout=20, what=f"{expected}")
+
+
+@pytest.mark.parametrize("base", ["0", "1"])
+@pytest.mark.parametrize("attached", [False, True])
+def test_a_shadowed_session_comes_back_whole(server, base, attached):
+    """Its programs run, its active window is active, and nothing else is in it."""
+    (server.home / ".tmux.conf").write_text(BLOCK + f"set -g base-index {base}\n")
+    (server.home / "text").write_text("line\n" * 500)
+    saved = [("walter-worker", w, p, server.home) for w, p in ((1, 0), (3, 0), (3, 1), (5, 0))]
+    write_save(server, "20260101T000000", saved, command="less text", active=3)
+    server.start("walter-worker-ui")
+    if attached:
+        server.attach("walter-worker-ui")
+    expected = [f"walter-worker:{w}.{p} less" for _, w, p, _ in saved] + [f"walter-worker-ui:{base}.0 sh"]
+    wait_for(lambda: programs(server) == expected, timeout=20, what=f"{expected}")
+    assert server.tmux("display", "-p", "-t", "=walter-worker:", "#{window_index}") == "3"
