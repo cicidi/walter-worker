@@ -42,7 +42,7 @@
 <p>The read side goes first: <a class="id-ref" href="#IMPL-DL">IMPL-DL</a> reads what a session waits on and <a class="id-ref" href="#IMPL-DM">IMPL-DM</a> finds text questions and their answers. <a class="id-ref" href="#IMPL-DN">IMPL-DN</a> sends answers, and <a class="id-ref" href="#IMPL-DO">IMPL-DO</a> draws them on the card.</p>
 <h3 id="IMPL-DL"><a id="impl-dl"></a><a class="id-ref" href="#IMPL-DL">IMPL-DL</a> — Read the dialog from the pane</h3>
 <p><strong>状态：</strong> 已完成 2026-12-16（PR #130）</p>
-<p>The live states keep each pane&#x27;s tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane&#x27;s screen and finds the dialog at its foot (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of <a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>. The live states carry it as <code>ask</code>, with <code>can_send</code> true only for a request from this machine (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DI">DSGN-DI</a>).</p>
+<p>The live states keep each pane&#x27;s tmux id beside its place, as PR #80 did. For a waiting session in tmux the server reads the pane&#x27;s screen and finds the dialog at its foot (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>): a choice dialog of one or more questions, or a permission prompt with its tool and purpose line and not its command. Each question gets the mark of <a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>. The live states carry it as <code>ask</code>, with <code>can_send</code> true only for a request from this machine (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DI">DSGN-DI</a>). Changed later: <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DM">ARD-DM</a> has the command read and shown on this machine; IMPL-S of walter-worker-swarm builds that.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DN">IMPL-DN</a>, <a class="id-ref" href="#IMPL-DO">IMPL-DO</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-EW">TST-EW</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-answers.html#TST-EX">TST-EX</a> pass.</p>
@@ -117,6 +117,11 @@
 <td>0.6</td>
 <td>2026-12-16</td>
 <td><a class="id-ref" href="#IMPL-DR">IMPL-DR</a> done (PR #136)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-DL">IMPL-DL</a> notes <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-05-live-answers.html#ARD-DM">ARD-DM</a></td>
 </tr>
 </tbody></table></div>
       </div>

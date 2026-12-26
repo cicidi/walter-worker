@@ -33,13 +33,18 @@
       <div class="doc-body">
         <h2 id="analytics-dashboard--decision-history-part-05-live-answers">Analytics Dashboard — Decision History, part 05 (live answers)</h2>
 <p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decisions of 2026-12-16 about answering a waiting session from the Live page. The behavior is in the <a href="../design/analytics-dashboard-design-live-answers.html">design part on live answers</a>. Choices the AI made and the owner has not confirmed are open questions in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
-<p><strong>Identifiers go on from part 04,</strong> which ends at <a class="id-ref" href="analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>.</p>
+<p><strong>Identifiers go on from part 04,</strong> which ends at <a class="id-ref" href="analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>. <a class="id-ref" href="#ARD-DM">ARD-DM</a>, of 2026-12-25, is here too, because it changes a rule of this part.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
 <th>Date</th>
 <th>Decision</th>
 </tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-DM">ARD-DM</a></td>
+<td>2026-12-25</td>
+<td>A permission prompt is read with the command in its box. The mark covers the command, and the card shows it to a browser on this machine only.</td>
+</tr>
 <tr>
 <td><a class="id-ref" href="#ARD-DH">ARD-DH</a></td>
 <td>2026-12-16</td>
@@ -77,6 +82,11 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DM"><a id="ard-dm"></a><a class="id-ref" href="#ARD-DM">ARD-DM</a></h4>
+<p>The owner, 2026-12-25, in the feature walter-worker-swarm (its ARD-AC), where the reason and the rejected options are written in full.</p>
+<p>Until now the card left the command out, because it can hold a secret (<a class="id-ref" href="../design/analytics-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a>). So the owner allowed a command unseen, and two like prompts in a row had the same mark.</p>
+<p>Answered for the owner: the command goes only to this machine and is kept nowhere; a prompt whose whole command the reader cannot be sure to show is answered in the terminal; a new prompt on the page takes no click for a moment; another machine gets no mark of it.</p>
+<p>Rejected: showing the command to every machine that opens the page. Evidence: the owner&#x27;s answer of 2026-12-25 in session f6a4fba2.</p>
 <h4 id="ARD-DH"><a id="ard-dh"></a><a class="id-ref" href="#ARD-DH">ARD-DH</a></h4>
 <p>The owner saw that working was the one state without a figure and asked for one. A person at a laptop, 🧑‍💻, rocks a little as if typing. It changes <a class="id-ref" href="#ARD-DF">ARD-DF</a>&#x27;s list of states; closed and unknown keep their dot.</p>
 <p>Rejected: 👷 and 🏃, which do not say the work is at a keyboard. Evidence: the owner&#x27;s message of 2026-12-16 in session 6aa508bf.</p>
@@ -124,6 +134,11 @@
 <td>0.4</td>
 <td>2026-12-16</td>
 <td>Added <a class="id-ref" href="#ARD-DH">ARD-DH</a></td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td>Added <a class="id-ref" href="#ARD-DM">ARD-DM</a>: the command of a permission prompt is read and shown on this machine</td>
 </tr>
 </tbody></table></div>
       </div>
