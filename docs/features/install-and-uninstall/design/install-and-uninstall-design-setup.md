@@ -51,7 +51,7 @@ A user who had such a setup by hand, as the owner did, has lines that do the sam
 
 The lines taken out, and a status line that was replaced, are kept in `~/.coworker/setup.json`.
 
-tmux-continuum switches off the user service `tmux.service` of systemd when it is loaded without `@continuum-boot on` (`systemd_disable.sh` at `0698e8f`). A user can have a service of that name of their own. When it is enabled, setup says so in the printed steps, before the question.
+tmux-continuum switches off the user service `tmux.service` of systemd when it is loaded without `@continuum-boot on` (`systemd_disable.sh` at `0698e8f`). A user can have a service of that name of their own. When it is enabled, setup says so in the printed steps, before the question. When its file is a regular one in `~/.config/systemd/user/`, setup also says how to keep it: `set -g @continuum-boot on` above the block, put there after setup, because a new block goes above everything. For a service from elsewhere this advice is not given, because the plugin would then write a file of its own over it (`systemd_enable.sh`).
 
 When the server named `default` runs, setup lets it read the user's whole file, not the shipped one alone, so that the user's values win there too. No session is closed.
 
@@ -77,3 +77,4 @@ When the server named `default` runs, setup lets it read the user's whole file, 
 | 0.3 | 2026-12-26 | Exit status; which lines are not shown; what `--remove` does with the status bar and the keys |
 | 0.4 | 2026-12-26 | A `tmux.service` of the user's is named before the question |
 | 0.5 | 2026-12-26 | DSGN-U: when a save counts as missing, and only a fresh start renews the files |
+| 0.6 | 2026-12-26 | DSGN-T: how a user keeps a `tmux.service` |
