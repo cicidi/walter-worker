@@ -102,18 +102,24 @@ The command is `ww search` (ARD-DK). `ww` is a second, short name of the `cowork
 
 With `--json` the command prints one JSON object and nothing else: `query` with the terms, and `sessions`, a list that is empty when nothing is found. Each session has `id`, `ide`, `project`, `feature`, `name`, `created_at`, `matched_at`, `matches`, `snippet`, and `resume`. `created_at` is the stored time of the session and `matched_at` that of its best message, both in UTC. `resume` holds `command` and `reason` as DSGN-I gives them: both can be set, and both are null for a session of a tool that DSGN-I has no command for. This implements PRD-DQ and PRD-DS.
 
+## DSGN-DV — The note at the start of a session
+
+At the start of a session the hook `on-session-start.sh` gives the model a note. In a project of the catalog the note names `ww search` and says what it lists. It says to use the search when CLAUDE.local.md and the tracker do not say what an earlier session decided or did. That is the order the owner set (ARD-DM). It also says that the search finds words that were said and not their meaning, that the words of a query must stand in one message, and that words in one pair of quotes are one phrase. It says that the command printed is for the user to run, and that what is found was said then and can be out of date.
+
+The note says nothing of the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
+
 ## Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
 |---|---|---|
 | Is reading every message fast enough? | AI 查 | DSGN-DM |
-| Does the first version need an index? | AI 查完人决定 | QUES-CO |
+| Does the first version need an index? | AI 查完人决定 | QUES-CO, ARD-DM |
 | Are Chinese words of one or two characters found? | AI 查 | DSGN-DM, DSGN-DP |
 | Is the search a command or a page? | 人决定 | ARD-DJ |
 | What is the command called? | 人决定 | ARD-DK |
-| Must all terms stand in one message? | AI 查完人决定 | QUES-CQ |
-| Should Claude be told to use this search at the start of a session? | 人决定 | QUES-CP |
-| Is a secret in a prompt sent on when Claude reads a find? | AI 查完人决定 | DSGN-DO, QUES-CR |
+| Must all terms stand in one message? | AI 查完人决定 | QUES-CQ, ARD-DM |
+| Should Claude be told to use this search at the start of a session? | 人决定 | ARD-DM, DSGN-DV |
+| Is a secret in a prompt sent on when Claude reads a find? | AI 查完人决定 | DSGN-DO, QUES-CR, ARD-DM |
 | How long does a search take on a much larger database? | AI 查 | UNKNOWN; measured only at 27,721 messages, the rest is the estimate of DSGN-DN |
 
 ## Drawbacks and risks of this part
@@ -138,3 +144,4 @@ Removing the command removes the search. Nothing was stored for it, so nothing i
 | 0.2 | 2026-12-25 | The command is `ww search` (ARD-DK) |
 | 0.3 | 2026-12-25 | After the review: no index in the first version (DSGN-DN), secrets are replaced (DSGN-DO), each argument is one term, time zone, invalid values |
 | 0.4 | 2026-12-25 | As built: opened for reading only and the time it takes (DSGN-DN), names and control characters (DSGN-DO), the line for no finds (DSGN-DR) |
+| 0.5 | 2026-12-25 | DSGN-DV, the note at the start of a session; the owner's answers in the ownership table (ARD-DM) |

@@ -106,9 +106,13 @@
 <td><strong id="PRD-DU"><a id="prd-du"></a><a class="id-ref" href="#PRD-DU">PRD-DU</a></strong></td>
 <td>The command is typed as <code>ww search</code>. <code>ww</code> is a second, short name of the program beside <code>coworker</code>, installed and removed with it.</td>
 </tr>
+<tr>
+<td><strong id="PRD-DY"><a id="prd-dy"></a><a class="id-ref" href="#PRD-DY">PRD-DY</a></strong></td>
+<td>At the start of a session in a project of the catalog, Claude is told that <code>ww search</code> finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>A search box on the dashboard&#x27;s pages is not asked for; the owner works in the terminal (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DJ">ARD-DJ</a>). The memory search is not changed, and whether it stays is not decided here (<a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CP">QUES-CP</a> in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.</p>
+<p>A search box on the dashboard&#x27;s pages is not asked for; the owner works in the terminal (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DJ">ARD-DJ</a>). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names <code>ww search</code> (<a class="id-ref" href="#PRD-DY">PRD-DY</a>). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> not apply; SQLite is already used, and no module of it is added (design part, <a class="id-ref" href="../design/analytics-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a>).</li>
@@ -132,6 +136,11 @@
 <td>0.2</td>
 <td>2026-12-25</td>
 <td>After the review: <a class="id-ref" href="#PRD-DP">PRD-DP</a>, <a class="id-ref" href="#PRD-DQ">PRD-DQ</a>, <a class="id-ref" href="#PRD-DT">PRD-DT</a> reworded, <a class="id-ref" href="#PRD-DU">PRD-DU</a> added, no index is needed</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-DY">PRD-DY</a>, the note at the start of a session (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DM">ARD-DM</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -116,7 +116,7 @@ A project in scope that the catalog does not hold is named in one line with the 
 
 `feature create` makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.
 
-A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
+A session's notes are stored under the folder name of the repository's original checkout, for every worktree. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
 Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
 
@@ -203,3 +203,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.2 | 2026-12-25 | DSGN-F names PRD-O; DSGN-G and DSGN-J point to the settings file; QUES-L added |
 | 1.3 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-P) |
 | 1.4 | 2026-12-25 | DSGN-I: the context of each project in scope (PRD-Q) |
+| 1.5 | 2026-12-25 | The hook gives no search command with a folder name since pull request 142; the clause is removed |

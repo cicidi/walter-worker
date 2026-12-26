@@ -129,7 +129,7 @@ The average number of tool calls per model is over the sessions that made one. T
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md). DSGN-DS to DSGN-DU, usage by period and two graphs, are in the part [graphs and periods](analytics-dashboard-design-graphs-and-periods.md).
+DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR and DSGN-DV, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md). DSGN-DS to DSGN-DU, usage by period and two graphs, are in the part [graphs and periods](analytics-dashboard-design-graphs-and-periods.md).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -211,10 +211,10 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
 | QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
 | QUES-CN | Is `coworker analytics search` the right name for the search command (DSGN-DR)? | Answered by the owner on 2026-12-25: no, the command is `ww search` (ARD-DK). | cicidi | no |
-| QUES-CO | Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner's database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs DSGN-DN lists. | No index, by the AI's choice after the review of 2026-12-25. One can be added later behind the same command. | cicidi | no |
-| QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | The owner removed the memory search from the note on 2026-12-25. Whether it names `ww search` once that is built is open. | cicidi | no |
-| QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | One message, by the AI's choice. | cicidi | no |
-| QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Yes for the first version, by the AI's choice: it is what the handoff and the outcome summary use. | cicidi | no |
+| QUES-CO | Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner's database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs DSGN-DN lists. | Answered by the owner on 2026-12-25: no index (ARD-DM). One can be added later behind the same command. | cicidi | no |
+| QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | Answered by the owner on 2026-12-25: the note names `ww search` (ARD-DM, DSGN-DV). The memory search was removed from it the same day. | cicidi | no |
+| QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | Answered by the owner on 2026-12-25: one message (ARD-DM). | cicidi | no |
+| QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Answered by the owner on 2026-12-25: yes for the first version (ARD-DM). It is what the handoff and the outcome summary use. | cicidi | no |
 | QUES-CS | Do the usage table and the two graphs show what the owner used in the older skill-factory dashboard (DSGN-DS, DSGN-DT)? | UNKNOWN: that dashboard is not on this machine. A first version stands, built from the words of the owner's list. | cicidi | no |
 | QUES-CT | Should a session that runs over several days count as active on each day it did something (DSGN-DS)? | Yes, by the AI's choice: otherwise today's work in a session begun yesterday would not show. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
@@ -276,3 +276,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.30 | 2026-12-25 | The session search part is linked; QUES-CN to QUES-CR and two terms added |
 | 0.31 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |
 | 0.32 | 2026-12-25 | The part on usage by period and two graphs is linked; three routes in DSGN-C; QUES-CS and QUES-CT |
+| 0.33 | 2026-12-25 | QUES-CO to QUES-CR are answered (ARD-DM); DSGN-DV is in the session search part |

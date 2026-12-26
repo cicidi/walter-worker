@@ -23,7 +23,7 @@ Every case of the [test plan part](../test-plan/analytics-dashboard-test-plan-se
 
 ## Execution order
 
-IMPL-DS and IMPL-DT do not depend on each other and can be built in either order. IMPL-DU needs both: it puts the command on the search and is typed under the name `ww`.
+IMPL-DS and IMPL-DT do not depend on each other and can be built in either order. IMPL-DU needs both: it puts the command on the search and is typed under the name `ww`. IMPL-DZ comes after IMPL-DU, because the note names the command.
 
 ## IMPL-DS — The name `ww`
 
@@ -57,9 +57,21 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 
 **依赖：** IMPL-DS, IMPL-DT
 
-**挡住：** 无
+**挡住：** IMPL-DZ
 
 **完成标准：** TST-FN, TST-FP, and TST-FQ pass.
+
+## IMPL-DZ — The note at the start of a session
+
+**状态：** 未开始
+
+`on-session-start.sh` adds the sentences of DSGN-DV to the note for the model, when the build has `ww` (ARD-DM). Tracker ticket cicidi/agent-job-tracker#126.
+
+**依赖：** IMPL-DU
+
+**挡住：** 无
+
+**完成标准：** TST-FW passes.
 
 ## Change Log
 
@@ -68,3 +80,4 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 | 0.1 | 2026-12-25 | Created with IMPL-DS to IMPL-DU |
 | 0.2 | 2026-12-25 | IMPL-DU installs the name `ww` and builds `ww search` (ARD-DK) |
 | 0.3 | 2026-12-25 | After the review: no index; IMPL-DS is now the name `ww` with its links |
+| 0.4 | 2026-12-25 | IMPL-DZ, the note at the start of a session |

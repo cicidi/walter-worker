@@ -122,7 +122,7 @@
 <p>The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command <code>coworker project show</code>.</p>
 <p>A project in scope that the catalog does not hold is named in one line with the command that records it, <code>coworker project add</code>. A catalog that cannot be read is said in one line; the other facts are still given.</p>
 <p><code>feature create</code> makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.</p>
-<p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, <code>&lt;repo&gt;-worktrees</code>, has the repository&#x27;s name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.</p>
+<p>A session&#x27;s notes are stored under the folder name of the repository&#x27;s original checkout, for every worktree. The folder that holds the checkouts, <code>&lt;repo&gt;-worktrees</code>, has the repository&#x27;s name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.</p>
 <p>Claude Code loads the <code>CLAUDE.local.md</code> of every folder above the session&#x27;s folder. When the session&#x27;s folder, a project or a folder that holds checkouts, has no <code>CLAUDE.local.md</code>, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session&#x27;s own. A folder with a <code>CLAUDE.local.md</code> of its own is told nothing. Like the rest of the hook&#x27;s text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-P">PRD-P</a>.</p>
 <h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Feature flags</h4>
 <p>The rules are PIPE-H-N in the-super-lab (ARD-DF there). <code>flags.py</code> keeps them in <code>~/.coworker/flags.json</code>; a name it does not hold has its default. <code>coworker flag</code> and the dashboard&#x27;s Flags page switch them.</p>
@@ -357,6 +357,11 @@
 <td>1.4</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the context of each project in scope (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-Q">PRD-Q</a>)</td>
+</tr>
+<tr>
+<td>1.5</td>
+<td>2026-12-25</td>
+<td>The hook gives no search command with a folder name since pull request 142; the clause is removed</td>
 </tr>
 </tbody></table></div>
       </div>
