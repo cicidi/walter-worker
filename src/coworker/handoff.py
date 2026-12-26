@@ -6,7 +6,7 @@ coworker.tracker decides which). The same text stands in the handoff diary of th
 checkout, docs/state/handoff.md (walter-worker-swarm DSGN-M), which is only added
 to. This module does what the command, the hooks and the brief need:
 
-write  put a session's handoff in both places, and send what the tracker lacks
+write  put a session's handoff in both places, and send what never reached the tracker
 show   the handoff a new session should read, and whether it is out of date
 newest the same handoff as data, for the brief; changes nothing
 auto   write one for a closed session that changed files and left none
@@ -22,6 +22,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -230,10 +231,12 @@ def _diary(path: Path | None, feature: str) -> list[dict]:
     return [h for h in _blocks(path) if h["feature"] in ("", feature)] if path else []
 
 
-def _to_diary(path: Path, feature: str, found: list[dict], new: bool = False) -> None:
-    """Add the handoffs the diary lacks. A `new` one is always added: its time moves on when it is taken."""
-    if not path.exists():
-        _keep_out_of_git(path)
+def _to_diary(path: Path, feature: str, found: list[dict], new: bool = False) -> str:
+    """Add the handoffs the diary lacks. A `new` one is always added: its time moves on when it is taken.
+
+    Returns git's exclude file when a line was added to it, else "".
+    """
+    excluded = "" if path.exists() else _keep_out_of_git(path)
     with appending(path, "Handoff diary: added to by `coworker handoff`, never by hand") as f:
         have = {_key(h) for h in _diary(path, feature)}
         for h in found:
@@ -241,7 +244,10 @@ def _to_diary(path: Path, feature: str, found: list[dict], new: bool = False) ->
                 h["at"] = _stamp(_when(h["at"]) + 1)
             if _key(h) not in have:
                 have.add(_key(h))
+                if new:
+                    _note(feature, "wait", [_key(h)])
                 f.write(f"\n{_text(h, feature)}\n")
+    return excluded
 
 
 def _text(h: dict, feature: str) -> str:
@@ -249,15 +255,60 @@ def _text(h: dict, feature: str) -> str:
     return f"{h['body']}\n<!-- written:{h['at']} feature:{feature} -->"
 
 
-def _keep_out_of_git(path: Path) -> None:
-    """Not every repository ignores docs/state/, and a handoff must not be committed into one."""
+def _keep_out_of_git(path: Path) -> str:
+    """Not every repository ignores docs/state/, and a handoff must not be committed into one.
+
+    Adds one line to git's own exclude file, which is never committed, and returns that file; "" when
+    git ignores the diary already.
+    """
     top = str(path.parents[2])
     if _git(top, "check-ignore", DIARY):
-        return
+        return ""
     exclude = Path(top, _git(top, "rev-parse", "--git-path", "info/exclude") or ".git/info/exclude")
     exclude.parent.mkdir(parents=True, exist_ok=True)
+    before = exclude.read_text(encoding="utf-8", errors="replace") if exclude.exists() else ""
     with open(exclude, "a", encoding="utf-8") as f:
-        f.write(f"\n/{DIARY}\n")
+        f.write(("\n" if before and not before.endswith("\n") else "") + f"/{DIARY}\n")
+    return str(exclude)
+
+
+def _excluded(file: str) -> str:
+    return f"The diary {DIARY} must not be committed and git did not ignore it: one line was added to {file}."
+
+
+def _note(feature: str, what: str, keys: list[tuple[str, str]]) -> None:
+    """Keep on this machine that a handoff written here waits for the tracker (`wait`) or is known to be there (`sent`).
+
+    The file is only added to. Each line begins with a line break, so one cut by a crash spoils no other.
+    """
+    if not keys:
+        return
+    path = _home("handoff", f"{feature}.sent.jsonl")
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "a", encoding="utf-8") as f:
+            f.write("".join("\n" + json.dumps([what, *key], ensure_ascii=False) for key in keys))
+    except OSError:
+        pass  # a handoff with no note is not sent later, which is the safe side
+
+
+def _noted(feature: str) -> tuple[set[tuple[str, str]], set[tuple[str, str]]]:
+    """(the handoffs that never reached a tracker, the ones that did).
+
+    One that did is never sent again: it may have been deleted there because of what it says.
+    """
+    noted: dict[str, set[tuple[str, str]]] = {"wait": set(), "sent": set()}
+    try:
+        lines = _home("handoff", f"{feature}.sent.jsonl").read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        lines = []
+    for line in lines:
+        try:
+            what, who, at = json.loads(line)
+            noted[what].add((who, at))
+        except (ValueError, KeyError, TypeError):
+            continue
+    return noted["wait"] - noted["sent"], noted["sent"]
 
 
 # ── write ───────────────────────────────────────────────────────────────────
@@ -268,10 +319,11 @@ class Written(NamedTuple):
     tracker: str   # where the tracker's copy is, "" when it has none
     why: str       # what went wrong with the tracker, or ""
     retry: bool    # the tracker could not be reached: a later write sends it
+    excluded: str = ""  # git's exclude file, when a line was added so that the diary is not committed
 
 
 def write(feature: str, root: str, text: str, session: str = "", now: float | None = None) -> Written:
-    """Put a handoff into the checkout's diary and onto the tracker, with what the tracker lacks from before."""
+    """Put a handoff into the checkout's diary and onto the tracker, with what never reached it before."""
     text = text.strip()
     if not FEATURE_NAME_RE.match(feature):
         raise ValueError(f"not a feature name: {feature!r}")
@@ -285,31 +337,31 @@ def write(feature: str, root: str, text: str, session: str = "", now: float | No
 
 def _store(feature: str, root: str, text: str, where: Tracker | None = None, now: float | None = None) -> Written:
     h = _handoff(WRITTEN.sub("", text), _stamp(time.time() if now is None else now), "")
-    path = diary_path(root)
+    path, excluded = diary_path(root), ""
     if path:
         try:
-            _to_diary(path, feature, [h], new=True)  # first, so that nothing the tracker does can lose it
+            excluded = _to_diary(path, feature, [h], new=True)  # first, so that nothing the tracker does can lose it
         except OSError:
             path = None  # a full disk or a read-only folder: the tracker still gets it
     try:
         sent, why = _send(feature, root, where or resolve(root), path, h)
-        return Written(str(path or ""), sent, why, bool(why and sent))
+        return Written(str(path or ""), sent, why, bool(why and sent), excluded)
     except FAILED as exc:
-        return Written(str(path or ""), "", f"the tracker could not be reached: {exc}", True)
+        return Written(str(path or ""), "", f"the tracker could not be reached: {exc}", True, excluded)
 
 
 def _send(feature: str, root: str, where: Tracker, path: Path | None, h: dict) -> tuple[str, str]:
-    """Send `h` and the diary's other handoffs that the tracker lacks. (where `h` is, what went wrong).
+    """Send `h` and the diary's other handoffs that never reached a tracker. (where `h` is, what went wrong).
 
-    Raises when `h` itself could not be sent. A handoff with no time line is not sent: which feature
-    it is about is not certain.
+    Raises when `h` itself could not be sent. What the tracker lacks but once had is not sent, nor is
+    a handoff with no time line: which feature it is about is not certain.
     """
     _home("handoff").mkdir(parents=True, exist_ok=True)
     with open(_home("handoff", f"{feature}.lock"), "w", encoding="utf-8") as lock:
         # The next writer finds the issue this one opened, and what it sent.
         fcntl.flock(lock, fcntl.LOCK_EX)
         if where.kind == "local":
-            there = local_handoffs(feature)
+            there, place = local_handoffs(feature), str(map_path(feature))
 
             def post(text: str) -> str:
                 return str(append_handoff(feature, text))
@@ -326,21 +378,27 @@ def _send(feature: str, root: str, where: Tracker, path: Path | None, h: dict) -
             issue = issue or main_issue(feature, root, create=True, where=where)
             if issue is None:
                 return "", "no single main issue"
-            there = handoffs(repo, issue[1])
+            there, place = handoffs(repo, issue[1]), "#".join(issue)
 
             def post(text: str) -> str:
                 return _gh("issue", "comment", issue[1], "--repo", repo, "--body-file", "-", stdin=text).strip()
         have = {_key(x): x["url"] for x in there}
-        lacking = {_key(x): x for x in [*(d for d in _diary(path, feature) if d["feature"]), h] if _key(x) not in have}
+        waiting, sent = _noted(feature)
+        _note(feature, "sent", sorted(waiting & have.keys()))  # posted just before a crash
+        lacking = {_key(x): x for x in _diary(path, feature) if x["feature"] and _key(x) in waiting - have.keys()}
+        if _key(h) not in sent | have.keys():
+            lacking[_key(h)] = h
         problem = None
         for key, x in sorted(lacking.items(), key=lambda item: item[0][1]):
             try:
                 have[key] = post(_text(x, feature))
             except (OSError, RuntimeError) as exc:  # one it refuses must not hold back the others
                 problem = exc
-        if _key(h) not in have:
+                continue
+            _note(feature, "sent", [key])
+        if _key(h) in lacking and _key(h) not in have:
             raise problem
-        return have[_key(h)], f"an earlier handoff was not sent: {problem}" if problem else ""
+        return have.get(_key(h), place), f"an earlier handoff was not sent: {problem}" if problem else ""
 
 
 # ── show ────────────────────────────────────────────────────────────────────
@@ -389,6 +447,7 @@ class Reading:
     issue: str = ""     # the main issue, or the local map.md; "" when it was not read
     missing: str = ""   # why the tracker was not read, or ""
     saved_on: str = ""  # `tracker` is the copy saved then
+    excluded: str = ""  # git's exclude file, when filling the diary added a line to it
 
     def all(self) -> list[dict]:
         """Oldest first; one that is in both places once."""
@@ -436,10 +495,11 @@ def read(feature: str, root: str, where: Tracker, budget: float = 5, fill: bool 
                 cache.parent.mkdir(parents=True, exist_ok=True)
                 cache.write_text(json.dumps({"issue": got.issue, "handoffs": got.tracker}, ensure_ascii=False),
                                  encoding="utf-8")
+            _note(feature, "sent", sorted(_noted(feature)[0] & {_key(h) for h in got.tracker}))
             have = {_key(h) for h in got.diary}
             lacking = [h for h in got.tracker if _key(h) not in have]
             if path and lacking:
-                _to_diary(path, feature, lacking)
+                got.excluded = _to_diary(path, feature, lacking)
         except OSError:
             pass  # a folder that cannot be written to can still be read
     return got
@@ -537,6 +597,8 @@ def _last(feature: str, root: str, session: str, budget: float, task: str) -> st
     remark = _remark(got, full[0] if full else None)
     if remark:
         lines.append(remark)
+    if got.excluded:
+        lines.append(_excluded(got.excluded))
     if full and where.kind == "github" and not got.missing:
         ended = closed_since(full[0], timeout=max(0.5, end - time.monotonic()))
         if ended:
@@ -706,13 +768,18 @@ def _auto_one(feature: str, rows: list[dict], session: str, transcript: str, llm
     if _wrote_own(there, session, rows):
         return "the session wrote its own"
     own = [h for h in _diary(path, feature) if _wrote_own([h], session, rows)]
-    if own:  # the tracker was out of reach when it was written
+    if own:
+        if _key(own[-1]) not in _noted(feature)[0]:
+            return "the session wrote its own"  # it was on the tracker once
+        # The tracker was out of reach when it was written.
         sent, why = _send(feature, root, where, path, own[-1])
         return sent or f"{why}, it is only in {path}"
     text = _summary(feature, rows, session, transcript, llm, github=where.kind == "github")
     if not text:
         return "nothing was said, nothing written"
     w = _store(feature, root, text, where)
+    if w.excluded:
+        print(_excluded(w.excluded), file=sys.stderr)  # the hook keeps it in logs/handoff.log
     kept = f"written to {w.diary} only" if w.diary else "nothing written"
     if not w.tracker:
         if w.retry:

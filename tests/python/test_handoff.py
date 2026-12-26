@@ -29,6 +29,7 @@ def box(tmp_path, monkeypatch):
     root = tmp_path / "app"
     root.mkdir()
     subprocess.run(["git", "init", "-q", "-b", "feat/pay", str(root)], check=True)
+    (root / ".gitignore").write_text("docs/state/\n")
     (root / "CLAUDE.local.md").write_text("tracker: github:me/tracker\n")
     b = SimpleNamespace(root=root, home=tmp_path, comments=[], prs={}, posted=[], offline=False, visibility="PRIVATE",
                         issues=[{"number": 7, "title": "[map] pay", "labels": [{"name": "wayfinder:map"}]}], asked=[],
@@ -372,6 +373,64 @@ def test_out_of_reach_goes_to_the_diary_and_the_next_write_sends_it(box):
     assert len(box.posted) == 3, "nothing is sent twice"
 
 
+def test_what_was_deleted_on_the_tracker_is_not_sent_again(box):
+    box.comments = [comment(T0 - 60, body="- made there", session="s0")]
+    handoff.write("pay", str(box.root), entry("- sent by us"), now=T0)
+    handoff.show("pay", str(box.root))
+    assert "- made there" in box.diary.read_text()
+    box.comments = []
+    handoff.write("pay", str(box.root), entry("- new", session="s2"), now=T0 + 5)
+    assert ["- new" in p[2] for p in box.posted] == [False, True]
+
+
+def test_the_handoff_of_a_closed_session_is_not_sent_again_either(box):
+    talk = box.edited()
+    handoff.auto("s1", str(talk), llm=box.llm)
+    assert box.comments == [] and handoff.auto("s1", str(talk), llm=box.llm) == ["pay: the session wrote its own"]
+    assert len(box.posted) == 1
+
+
+def test_a_new_main_issue_gets_the_new_handoff_and_what_never_reached_a_tracker(box):
+    handoff.write("pay", str(box.root), entry("- old"), now=T0)
+    in_diary(box, T0 + 5, "- never sent", session="s2")
+    box.issues[0]["number"] = 9
+    handoff.write("pay", str(box.root), entry("- new", session="s3"), now=T0 + 9)
+    assert [(p[0], p[2].splitlines()[1]) for p in box.posted] == [("7", "- old"), ("9", "- never sent"), ("9", "- new")]
+
+
+@pytest.mark.parametrize("seen_by", ["write", "show"])
+def test_a_crash_after_the_post_does_not_send_it_twice(box, monkeypatch, seen_by):
+    real = handoff._note
+    monkeypatch.setattr(handoff, "_note", lambda feature, what, keys: real(feature, what, keys) if what == "wait" else 1 / 0)
+    with pytest.raises(ZeroDivisionError):
+        handoff.write("pay", str(box.root), entry("- first"), now=T0)
+    monkeypatch.setattr(handoff, "_note", real)
+    on_tracker(box)
+    if seen_by == "write":
+        handoff.write("pay", str(box.root), entry("- second", session="s2"), now=T0 + 5)
+    else:
+        handoff.show("pay", str(box.root))
+    box.comments = []  # once seen there it is known, also when it is deleted later
+    handoff.write("pay", str(box.root), entry("- third", session="s3"), now=T0 + 9)
+    assert sum("- first" in p[2] for p in box.posted) == 1
+
+
+def test_a_line_cut_by_a_crash_spoils_no_other(box):
+    in_diary(box, T0, "- first")
+    with open(box.home / ".coworker/handoff/pay.sent.jsonl", "a") as f:
+        f.write('\n["wait", "s')
+    in_diary(box, T0 + 1, "- second", session="s2")
+    handoff.write("pay", str(box.root), entry("- third", session="s3"), now=T0 + 5)
+    assert len(box.posted) == 3
+
+
+def test_with_the_record_lost_nothing_old_is_sent(box):
+    in_diary(box, T0, "- first")
+    (box.home / ".coworker/handoff/pay.sent.jsonl").unlink()
+    handoff.write("pay", str(box.root), entry("- second", session="s2"), now=T0 + 5)
+    assert len(box.posted) == 1 and "- second" in box.posted[0][2]
+
+
 def test_one_entry_the_tracker_refuses_does_not_hold_back_the_others(box):
     box.refuse = "too long"
     assert handoff.write("pay", str(box.root), entry("- too long"), now=T0).retry
@@ -419,17 +478,37 @@ def test_a_local_tracker_plays_the_trackers_part(box):
     assert text.count("下一步: x") == 1 and "diary" not in text and box.posted == []
 
 
-def test_the_diary_is_never_committed_and_only_in_a_checkout(box):
-    def status():
-        return subprocess.run(["git", "-C", str(box.root), "status", "--short", "-uall"], capture_output=True,
-                              text=True).stdout
-
-    handoff.write("pay", str(box.root / "."), entry(), now=T0)
-    assert box.diary.exists() and "handoff.md" not in status()
+def test_there_is_a_diary_only_in_a_checkout(box):
     gone = handoff.write("pay", str(box.home / "gone"), entry(), now=T0)
-    assert gone.diary == "" and not (box.home / "gone").exists()
+    assert gone.diary == "" and gone.tracker and not (box.home / "gone").exists()
     (box.root / "sub").mkdir()
     assert handoff.write("pay", str(box.root / "sub"), entry(session="s2"), now=T0).diary == str(box.diary)
+
+
+@pytest.mark.parametrize("by", ["write", "show", "auto"])
+def test_the_diary_is_kept_out_of_git_with_one_line_and_it_says_so(box, capsys, by):
+    exclude = box.root / ".git/info/exclude"
+    exclude.write_text("mine")
+    box.comments = [comment(T0)]
+
+    def run():
+        if by == "write":
+            return handoff.write("pay", str(box.root), entry(), now=T0).excluded
+        if by == "show":
+            return handoff.show("pay", str(box.root))
+        handoff.auto("s1", str(box.edited()), llm=box.llm)
+        return capsys.readouterr().err
+
+    assert str(exclude) not in run() and exclude.read_text() == "mine", "git ignores it already"
+    box.diary.unlink()
+    (box.root / ".gitignore").unlink()
+    box.edited(ts=handoff.time.time() + 60)
+    assert str(exclude) in run() and exclude.read_text() == "mine\n/docs/state/handoff.md\n"
+    status = subprocess.run(["git", "-C", str(box.root), "status", "--short", "-uall"], capture_output=True, text=True)
+    assert box.diary.exists() and "handoff.md" not in status.stdout
+    box.diary.unlink()
+    run()
+    assert exclude.read_text().count("handoff.md") == 1
 
 
 def test_a_diary_that_cannot_be_written_does_not_keep_it_from_the_tracker(box):
