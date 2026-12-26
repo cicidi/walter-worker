@@ -13,7 +13,7 @@ last_verified: 2026-11-24
 
 The memory platform lets walter-worker remember across sessions. At the end of each Claude Code session, it asks a language model to extract lessons and candidate skills from the transcript. Lessons go into a local vector store, a database that finds text by meaning rather than by exact words. Facts about code, documents, and decisions go into a local knowledge graph at `~/.coworker/memory/graph.json`. Later sessions query both, and a weekly curator ages old memories. A snapshot of the project's memories can be written into `~/CLAUDE.local.md`, so the next session starts with them. A related command group, `coworker knowledge`, summarizes recorded sessions into the analytics database. Capture runs once per session, from a detached SessionEnd hook (design DSGN-A, ARD-H).
 
-This feature implements PRD-E of the [parent walter-worker PRD](../../walter-worker/prd/walter-worker-prd.md), and it must meet the parent's PRD-G (no component blocks a session through its own failure) and PRD-H (session content leaves the machine only where documented). Terms are defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary).
+This feature implements PRD-E of the [parent walter-worker PRD](../../../prd/walter-worker-prd.md), and it must meet the parent's PRD-G (no component blocks a session through its own failure) and PRD-H (session content leaves the machine only where documented). Terms are defined in the [parent glossary](../../../design/walter-worker-design.md#glossary).
 
 This document states what the memory platform must do. The [design](../design/memory-platform-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`, and capture's trigger at `634adf1`.
 
@@ -52,11 +52,11 @@ As a privacy-conscious developer, I want to know which content goes to which pro
 
 ## Out of Scope
 
-Recording sessions into the analytics database is the [analytics listener](../../walter-worker/features/analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../walter-worker/features/core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
+Recording sessions into the analytics database is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). Approving and rejecting staged skills is done through `coworker skill`, in the [core CLI](../../core-cli/prd/core-cli-prd.md). The model-backed validation command (`memory validate`) and batch training (`memory train`) are experimental and described only briefly.
 
 ## Resources Needed
 
-Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each defined in the [parent glossary](../../walter-worker/design/walter-worker-design.md#glossary). A DeepSeek API key for capture, the curator, search, and the snapshot; a Gemini key is an optional fallback for language-model calls. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
+Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each defined in the [parent glossary](../../../design/walter-worker-design.md#glossary). A DeepSeek API key for capture, the curator, search, and the snapshot; a Gemini key is an optional fallback for language-model calls. Graphify for `init` and `sync`. Tests live under `tests/memory/` and `tests/python/`.
 
 ## Change Log
 

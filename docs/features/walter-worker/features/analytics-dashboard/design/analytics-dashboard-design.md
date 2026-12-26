@@ -205,7 +205,7 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Closed 2026-12-14: the standard has both (`skills/spec-organize/SPEC-STANDARD.md` in `the-super-lab`, its ARD-CY), and `spec-write`, `implement`, and `auto-tdd` follow it. Every form it names was read right by the dashboard. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Closed: either; the identifiers do not clash. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
-| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
+| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
 | QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
 | QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
@@ -221,7 +221,7 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 
 ## Reversibility
 
-Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md), a pending skill can be marked rejected with `coworker skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN.
+Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the [memory platform](../../memory-platform/prd/memory-platform-prd.md), a pending skill can be marked rejected with `coworker skill reject`. Whether a promoted skill can be taken back by a command is UNKNOWN.
 
 ## Terms
 

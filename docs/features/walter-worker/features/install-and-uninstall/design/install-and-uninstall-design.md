@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Design
 
-How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds [setup-deploy](../../walter-worker/features/setup-deploy/design/setup-deploy-design.md) (ARD-P).
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../../design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds [setup-deploy](../../setup-deploy/design/setup-deploy-design.md) (ARD-P).
 
 ## Problem Statement
 

@@ -9,13 +9,13 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — PRD
 
-Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds [setup-deploy](../../walter-worker/features/setup-deploy/prd/setup-deploy-prd.md) (ARD-P).
+Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds [setup-deploy](../../setup-deploy/prd/setup-deploy-prd.md) (ARD-P).
 
 Settings and switches, PRD-Q to PRD-AA, are in the part [settings and switches](install-and-uninstall-prd-settings.md).
 
 ## Overview
 
-walter-worker is two things: the `coworker` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../walter-worker/design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
+walter-worker is two things: the `coworker` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../../design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
 
 The owner uses walter-worker on several machines: Linux and macOS, a work computer and a personal one, and later other people will use it too. Every machine should run the same harness and the same skills, while each machine keeps its own knowledge, memory, analytics and settings. A machine's data must stay on that machine. Installing, updating and uninstalling should each take one step, so that keeping several machines current stays simple.
 

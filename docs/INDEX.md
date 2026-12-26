@@ -34,19 +34,19 @@
 
 ## Install And Uninstall
 
-- [Install and Uninstall — PRD](features/install-and-uninstall/prd/install-and-uninstall-prd.md)
-- [Install and Uninstall — Design](features/install-and-uninstall/design/install-and-uninstall-design.md)
-- [Install and Uninstall — Decision History](features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
-- [Install and Uninstall — Implementation Plan](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
-- [Install and Uninstall — Test Plan](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
+- [Install and Uninstall — PRD](features/walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.md)
+- [Install and Uninstall — Design](features/walter-worker/features/install-and-uninstall/design/install-and-uninstall-design.md)
+- [Install and Uninstall — Decision History](features/walter-worker/features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
+- [Install and Uninstall — Implementation Plan](features/walter-worker/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
+- [Install and Uninstall — Test Plan](features/walter-worker/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
 
 ## Walter Worker Swarm
 
-- [Walter Worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
-- [Walter Worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
-- [Walter Worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
-- [Walter Worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
-- [Walter Worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
+- [Walter Worker Swarm — PRD](features/walter-worker/features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
+- [Walter Worker Swarm — Design](features/walter-worker/features/walter-worker-swarm/design/walter-worker-swarm-design.md)
+- [Walter Worker Swarm — Decision History](features/walter-worker/features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
+- [Walter Worker Swarm — Implementation Plan](features/walter-worker/features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
+- [Walter Worker Swarm — Test Plan](features/walter-worker/features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
 
 ## Self Evolving Agent
 
@@ -256,42 +256,42 @@ vendored slide toolkit. Still on disk, out of version control._
 
 ### decision-history
 
-- [Auto-worker — Decision History](features/autoworker/decision-history/autoworker-decision-history.md)
+- [Auto-worker — Decision History](features/walter-worker/features/autoworker/decision-history/autoworker-decision-history.md)
 
 ### design
 
-- [Auto-worker — Design](features/autoworker/design/autoworker-design.md)
+- [Auto-worker — Design](features/walter-worker/features/autoworker/design/autoworker-design.md)
 
 ### impl-plan
 
-- [Auto-worker — Implementation Plan](features/autoworker/impl-plan/autoworker-impl-plan.md)
+- [Auto-worker — Implementation Plan](features/walter-worker/features/autoworker/impl-plan/autoworker-impl-plan.md)
 
 ### prd
 
-- [Auto-worker — PRD](features/autoworker/prd/autoworker-prd.md)
+- [Auto-worker — PRD](features/walter-worker/features/autoworker/prd/autoworker-prd.md)
 
 ### test-plan
 
-- [Auto-worker — Test Plan](features/autoworker/test-plan/autoworker-test-plan.md)
+- [Auto-worker — Test Plan](features/walter-worker/features/autoworker/test-plan/autoworker-test-plan.md)
 
 ## Memory Platform
 
 ### decision-history
 
-- [Memory Platform — Decision History](features/memory-platform/decision-history/memory-platform-decision-history.md)
+- [Memory Platform — Decision History](features/walter-worker/features/memory-platform/decision-history/memory-platform-decision-history.md)
 
 ### design
 
-- [Memory Platform — Design](features/memory-platform/design/memory-platform-design.md)
+- [Memory Platform — Design](features/walter-worker/features/memory-platform/design/memory-platform-design.md)
 
 ### impl-plan
 
-- [Memory Platform — Implementation Plan](features/memory-platform/impl-plan/memory-platform-impl-plan.md)
+- [Memory Platform — Implementation Plan](features/walter-worker/features/memory-platform/impl-plan/memory-platform-impl-plan.md)
 
 ### prd
 
-- [Memory Platform — PRD](features/memory-platform/prd/memory-platform-prd.md)
+- [Memory Platform — PRD](features/walter-worker/features/memory-platform/prd/memory-platform-prd.md)
 
 ### test-plan
 
-- [Memory Platform — Test Plan](features/memory-platform/test-plan/memory-platform-test-plan.md)
+- [Memory Platform — Test Plan](features/walter-worker/features/memory-platform/test-plan/memory-platform-test-plan.md)

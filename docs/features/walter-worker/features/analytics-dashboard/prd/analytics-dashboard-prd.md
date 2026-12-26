@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 ## Overview
 
-The analytics dashboard is a local web page, started with `coworker analytics dashboard`, that shows what the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `coworker knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
+The analytics dashboard is a local web page, started with `coworker analytics dashboard`, that shows what the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md) recorded: sessions, the tools and files they used, skills, knowledge cards (entries that `coworker knowledge` derives from recorded sessions and stores in the analytics database), features, costs, errors, and the memory graph. It must also let the user act on a few things from the page, such as approving a skill that the memory loop proposed. The memory loop is the part of the [memory platform](../../memory-platform/prd/memory-platform-prd.md) that extracts candidate skills from finished sessions and stages them for review. The dashboard reads the local analytics database and a few other local stores. By default it must be reachable only from the machine it runs on.
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
@@ -56,7 +56,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 
 ## Out of Scope
 
-Recording and importing sessions is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). The memory graph itself and the skill proposal loop belong to the [memory platform](../../../../memory-platform/prd/memory-platform-prd.md). A login with several users is not provided; there is one password (ARD-N).
+Recording and importing sessions is the [analytics listener](../../analytics-listener/prd/analytics-listener-prd.md). The memory graph itself and the skill proposal loop belong to the [memory platform](../../memory-platform/prd/memory-platform-prd.md). A login with several users is not provided; there is one password (ARD-N).
 
 ## Resources Needed
 

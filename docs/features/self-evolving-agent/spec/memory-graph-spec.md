@@ -416,7 +416,7 @@ def sync_graphify_skeleton(my_graph, new_graphify_json):
 
 ### 5.3 Schedule
 
-> Built on 2026-12-14 as `coworker memory sync --scan`, repeated by the weekly curator and not by cron: [memory platform](../../memory-platform/design/memory-platform-design.md), DSGN-I.
+> Built on 2026-12-14 as `coworker memory sync --scan`, repeated by the weekly curator and not by cron: [memory platform](../../walter-worker/features/memory-platform/design/memory-platform-design.md), DSGN-I.
 
 - **On install:** `graphify .` once, import skeleton
 - **Weekly cron:** `0 3 * * 0` (Sunday 3am) re-sync — new code/docs from `git pull` not seen in sessions

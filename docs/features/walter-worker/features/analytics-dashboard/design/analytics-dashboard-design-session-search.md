@@ -88,7 +88,7 @@ The resume command is the one the Session history gives, from the same code ([Se
 ww search <term>... [--project <name>] [--since <YYYY-MM-DD>] [--limit <n>] [--json]
 ```
 
-The command is `ww search` (ARD-DK). `ww` is a second, short name of the `coworker` program. Both names start the same program, so `coworker search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
+The command is `ww search` (ARD-DK). `ww` is a second, short name of the `coworker` program. Both names start the same program, so `coworker search` is the same command. The installer puts the name `ww` where it puts `coworker`, and removing the program removes both; the feature [install and uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) owns these links. The database is found as the listener finds it (its DSGN-C). This implements PRD-DU.
 
 | Case | What the command does |
 |---|---|

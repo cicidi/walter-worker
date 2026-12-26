@@ -38,8 +38,8 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 | Features | `src/coworker/features/` | [feature-system design](../features/feature-system/design/feature-system-design.md) | PRD-C |
 | Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../features/analytics-listener/design/analytics-listener-design.md) | PRD-D |
 | Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../features/analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
-| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
-| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
+| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../features/memory-platform/design/memory-platform-design.md) | PRD-E |
+| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../features/autoworker/design/autoworker-design.md) | PRD-F |
 
 ### DSGN-B — Rules every area follows
 

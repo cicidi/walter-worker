@@ -39,8 +39,8 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-B** | Configuration is defined once and synced into each AI tool without removing the user's own entries; see [core-cli](../features/core-cli/prd/core-cli-prd.md). |
 | **PRD-C** | Work spanning projects is recorded as a feature and activated per project; see [feature-system](../features/feature-system/prd/feature-system-prd.md). |
 | **PRD-D** | Sessions are recorded locally and shown on a local dashboard; see [analytics-listener](../features/analytics-listener/prd/analytics-listener-prd.md) and [analytics-dashboard](../features/analytics-dashboard/prd/analytics-dashboard-prd.md). |
-| **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../../memory-platform/prd/memory-platform-prd.md). |
-| **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
+| **PRD-E** | Lessons are kept across sessions and curated; see [memory-platform](../features/memory-platform/prd/memory-platform-prd.md). |
+| **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../features/autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where a sub-feature documents it. |
 

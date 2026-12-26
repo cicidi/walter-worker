@@ -21,7 +21,7 @@ The feature is not done while the blocking open questions are open. They are QUE
 
 ## Execution order
 
-IMPL-A and IMPL-B come first, because capture, merge, and queries build on the stores. IMPL-F depends on IMPL-A and comes next, because capture stages skills through its circuit breaker. IMPL-C depends on IMPL-A, IMPL-B, and IMPL-F. IMPL-D depends on IMPL-A and IMPL-B. IMPL-E depends on IMPL-A. IMPL-H depends on IMPL-B. IMPL-G depends on IMPL-A for its model client and reads the [analytics listener](../../walter-worker/features/analytics-listener/impl-plan/analytics-listener-impl-plan.md)'s database.
+IMPL-A and IMPL-B come first, because capture, merge, and queries build on the stores. IMPL-F depends on IMPL-A and comes next, because capture stages skills through its circuit breaker. IMPL-C depends on IMPL-A, IMPL-B, and IMPL-F. IMPL-D depends on IMPL-A and IMPL-B. IMPL-E depends on IMPL-A. IMPL-H depends on IMPL-B. IMPL-G depends on IMPL-A for its model client and reads the [analytics listener](../../analytics-listener/impl-plan/analytics-listener-impl-plan.md)'s database.
 
 ## IMPL-A — Vector store and model client
 
