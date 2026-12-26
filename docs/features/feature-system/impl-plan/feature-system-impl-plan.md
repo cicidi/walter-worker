@@ -161,11 +161,23 @@ IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-
 
 PRD-AX: comments and other keys, a missing end marker, a backslash.
 
-Depends on: nothing. Blocks: nothing.
+Depends on: nothing. Blocks: IMPL-U.
 
 Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`
 
 Verify: TST-BE passes.
+
+Status: todo
+
+## IMPL-U — A wrong rules file stops nothing halfway
+
+QUES-O to QUES-R: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.
+
+Depends on: IMPL-S. Blocks: nothing.
+
+Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`, the page Rules
+
+Verify: TST-BG passes.
 
 Status: todo
 
@@ -187,3 +199,4 @@ Status: todo
 | 0.12 | 2026-12-25 | IMPL-O and IMPL-P (done): the standing rules, in part 02; the blocking questions named anew |
 | 0.13 | 2026-12-26 | IMPL-Q and IMPL-R (done): the PR mode, in part 03 |
 | 0.14 | 2026-12-26 | IMPL-S added |
+| 0.15 | 2026-12-26 | IMPL-U added |

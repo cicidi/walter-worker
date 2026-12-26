@@ -313,28 +313,28 @@
 <tr>
 <td id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></td>
 <td>The rules file is not checked. A rule without a text, a date without quotes such as <code>added: 2026-12-05</code>, or invalid YAML stops <code>activate</code> with a Python error after the old feature block was removed, so the folder has no active feature; the edit gate then refuses edits there (<a class="id-ref" href="#DSGN-G">DSGN-G</a>). The dashboard&#x27;s two requests answer 500. Two rules may share an id. Read the rules before changing anything, and name the file in a one-line error?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code>, except the refusal by the gate, which follows from <a class="id-ref" href="#DSGN-G">DSGN-G</a>.</td>
+<td>Reproduced on 2026-12-25 at <code>07fe388</code>, except the refusal by the gate, which follows from <a class="id-ref" href="#DSGN-G">DSGN-G</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, read and check first; one line names the file and the rule.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-P"><a id="ques-p"></a><a class="id-ref" href="#QUES-P">QUES-P</a></td>
 <td>A switch overwrites <code>CLAUDE.local.md</code> in other projects in place, without the backup that <a class="id-ref" href="../prd/feature-system-prd.html#PRD-J">PRD-J</a> asks for and without a lock, so two writers of one file can overwrite each other. Add the backup, in one folder for the whole switch (compare <a class="id-ref" href="#QUES-J">QUES-J</a>), and write through a temporary file?</td>
-<td>The missing backup was reproduced on 2026-12-25 at <code>07fe388</code>; the clash of two writers is inference from the code.</td>
+<td>The missing backup was reproduced on 2026-12-25 at <code>07fe388</code>; the clash of two writers is inference from the code. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, one backup folder for the whole switch, and a write through a temporary file.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></td>
 <td>Deactivating leaves the rules block, and the folder keeps getting switches until every rule is off; after that a switch no longer reaches it. The Rules page says that a switch reaches folders &quot;that have an active feature&quot;. Should deactivation remove the block, or is it meant to outlive the feature?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code>. PR #42 says &quot;an active feature or a rules block&quot; and gives no reason for the second half.</td>
+<td>Reproduced on 2026-12-25 at <code>07fe388</code>. PR #42 says &quot;an active feature or a rules block&quot; and gives no reason for the second half. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> the block stays, because the rules hold in every session; the page says so.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
 <td>The comment on top of the rules file tells the user to edit <code>enabled</code> there, but such an edit reaches no folder until the next activation or switch, and no command creates the file, adds a rule, switches one, or writes the blocks. Is a <code>coworker rules</code> command wanted?</td>
-<td><a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a> has no such command at <code>07fe388</code>.</td>
+<td><a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a> has no such command at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> no command; the comment says when an edit takes effect.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -517,6 +517,11 @@
 <td>1.13</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> answered (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>); <a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> decided (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
+</tr>
+<tr>
+<td>1.14</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-O">QUES-O</a>, <a class="id-ref" href="#QUES-P">QUES-P</a>, <a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-R">QUES-R</a></td>
 </tr>
 </tbody></table></div>
       </div>

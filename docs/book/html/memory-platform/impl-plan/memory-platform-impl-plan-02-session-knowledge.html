@@ -62,6 +62,12 @@
 <p>The duplicate question goes through the model client and no longer straight to DeepSeek. The commands say when no model may be asked. The notes no longer replace the whole row, which now also holds the outcome summary (<a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p><strong>Depends on:</strong> <a class="id-ref" href="#IMPL-U">IMPL-U</a>, <a class="id-ref" href="#IMPL-V">IMPL-V</a> <strong>Blocks:</strong> nothing</p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a>, <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan-session-knowledge.html#TST-AJ">TST-AJ</a> pass.</p>
+<a id="impl-y--the-knowledge-commands-do-what-they-say"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> — The knowledge commands do what they say</h3>
+<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-V">QUES-V</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-Y">QUES-Y</a> to <a class="id-ref" href="../design/memory-platform-design.html#QUES-AB">QUES-AB</a>: real times in the window, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.</p>
+<p>Depends on: <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <a href="../../../../../src/coworker/cli_analytics.py"><code>src/coworker/cli_analytics.py</code></a>, <a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AQ">TST-AQ</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -72,6 +78,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
