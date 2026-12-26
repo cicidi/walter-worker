@@ -293,20 +293,6 @@ def told_again(root: str, session: str) -> str:
     return text
 
 
-def tech_lead(folder: str) -> str:
-    """What a session started in a catalog project's folder of checkouts is told; "" for any other folder
-    (walter-worker-swarm DSGN-D)."""
-    from . import lead
-
-    catalog = [{"name": p.name, "local_path": p.local_path} for p in load_project_catalog().projects]
-    name = lead.led_project(folder, catalog)
-    if not name:
-        return ""
-    return (f"This session is the tech lead of the project {name}, because it was started in {folder}, the folder that "
-            "holds the project's checkouts. Before you answer the first message, use the skill `tech-lead`. A "
-            "feature named in a CLAUDE.local.md of this folder is not this session's.")
-
-
 def facts(feature: str, root: str, session: str = "") -> str:
     config = load_feature(feature)
     unread = ""

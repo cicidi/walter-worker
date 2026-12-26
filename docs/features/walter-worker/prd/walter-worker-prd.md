@@ -43,7 +43,7 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-F** | An unattended review loop can run against a project and reports failures honestly; see [autoworker](../../autoworker/prd/autoworker-prd.md). |
 | **PRD-G** | No component blocks or noticeably slows an AI tool's session because of its own failure. |
 | **PRD-H** | Session content leaves the machine only where an area documents it. |
-| **PRD-I** | One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
+| **PRD-I** | One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see [walter-worker-swarm](../../walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
 
 PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
 

@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Design: the PR mode · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-design-pr-mode.html" aria-current="page">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>design</span> / <span>Feature System — Design: the PR mode</span></nav>
+    <article class="doc" data-doc="feature-system/design/feature-system-design-pr-mode">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Design: the PR mode</h1>
+        <p class="source">Canonical: docs/features/feature-system/design/feature-system-design-pr-mode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--design-the-pr-mode">Feature System — Design: the PR mode</h2>
+<p>This is a part of the <a href="feature-system-design.html">feature system design</a>. It meets the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Clauses go on from the part <a href="feature-system-design-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>. Behavior was read from the code at commit <code>f723df5a</code>. Unless another file is named, the code is <a href="../../../../../src/coworker/analytics/hooks/pr_mode.py"><code>src/coworker/analytics/hooks/pr_mode.py</code></a>.</p>
+<p>The PR mode is specified here because what a hook asks or refuses belongs to this feature (walter-worker <a href="../../walter-worker/design/walter-worker-design.html#dsgn-d">DSGN-D</a>).</p>
+<p>A hook is a command that Claude Code runs at a fixed moment. Two are used here: <code>PreToolUse</code> runs before each tool call and can stop it, and <code>UserPromptSubmit</code> runs when the user sends a message and can hold it back.</p>
+<h3 id="flow">Flow</h3>
+<pre class="mermaid">flowchart TD
+  A[Claude is about to call a tool] --&gt; B{Would the call switch the PR mode?}
+  B -- yes --&gt; ASK[Claude Code asks the user]
+  B -- no --&gt; C{Does the call open or merge a pull request?}
+  C -- no --&gt; GO[The PR mode says nothing]
+  C -- yes --&gt; S{Does the session have a mode?}
+  S -- ask --&gt; ASK
+  S -- auto --&gt; GO
+  S -- none --&gt; N{Does the call name a repository that is no remote of its folder?}
+  N -- yes --&gt; ASK
+  N -- no --&gt; F{Is its folder in a git checkout?}
+  F -- no --&gt; ASK
+  F -- yes --&gt; R{Does the repository have a mode?}
+  R -- ask --&gt; ASK
+  R -- auto --&gt; GO
+  R -- none --&gt; K{Is the project in the catalog?}
+  K -- yes --&gt; ASK
+  K -- no --&gt; GO</pre>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="#DSGN-Q">DSGN-Q</a> The modes and where they are kept</h4>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a> and <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Level</th>
+<th>File</th>
+<th>Content</th>
+</tr></thead><tbody>
+<tr>
+<td>Session</td>
+<td><code>~/.coworker/analytics/sessions/&lt;session id&gt;/pr-mode</code></td>
+<td>One word, <code>ask</code> or <code>auto</code></td>
+</tr>
+<tr>
+<td>Repository</td>
+<td><code>~/.coworker/pr-mode.json</code></td>
+<td>One entry for each repository: the path of its original checkout, and the word</td>
+</tr>
+</tbody></table></div>
+<p>A git worktree is a second folder of the same repository. The path of the original checkout is worked out from the worktree, so all worktrees share one entry. Both files are written to a temporary file and renamed, so a hook never reads half a file. Two sessions that set a repository at the same moment are not kept apart (<a class="id-ref" href="feature-system-design.html#QUES-V">QUES-V</a>).</p>
+<p>The function <code>mode_at</code> answers for a session and a folder. It takes the session&#x27;s word, else the repository&#x27;s. With neither, the answer is <code>ask</code> when the folder is in a project of the catalog or in no git checkout at all; for any other repository there is no mode, and nothing is checked. With the setting <code>sdd_scope: all</code>, every git checkout counts as in the catalog, as for the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>). A missing file, a repository file that is not valid JSON and an unknown word count as no setting. A session file that is not UTF-8 text stops the script with an error (<a class="id-ref" href="feature-system-design.html#QUES-Z">QUES-Z</a>).</p>
+<h4 id="DSGN-R"><a id="dsgn-r"></a><a class="id-ref" href="#DSGN-R">DSGN-R</a> The command <code>/pr-mode</code></h4>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>The user types</th>
+<th>Effect</th>
+</tr></thead><tbody>
+<tr>
+<td><code>/pr-mode</code></td>
+<td>Switches this session to the other mode</td>
+</tr>
+<tr>
+<td><code>/pr-mode ask</code>, <code>/pr-mode auto</code></td>
+<td>Sets this session</td>
+</tr>
+<tr>
+<td><code>/pr-mode reset</code></td>
+<td>Drops the session&#x27;s setting</td>
+</tr>
+<tr>
+<td>the same with <code>--repo</code></td>
+<td>Does it for the repository of the session&#x27;s folder</td>
+</tr>
+</tbody></table></div>
+<p>The hook <code>on-user-prompt.sh</code> hands a message that names <code>pr-mode</code> to <code>pr_mode.py prompt</code>. When the whole message is the command, the script carries it out and answers with <code>decision: block</code>: Claude Code shows the reply, and the message does not reach the model. The hook ends there, before it records the prompt. Otherwise the dashboard would show the session as working on a turn that never began. Any other message goes on as usual.</p>
+<p>The reply names the mode, what set it, and what it means. An unknown word, or <code>--repo</code> outside a git checkout, changes nothing and says so. When <code>--repo</code> is used in a session that has a setting of its own, the reply says that the session&#x27;s setting still wins.</p>
+<p><a href="../../../../../skills/pr-mode/SKILL.md"><code>skills/pr-mode/SKILL.md</code></a> makes the command known to Claude Code. The model cannot start it (<code>disable-model-invocation: true</code>). If its text reaches the model after all, it says that the hook did not run and that nothing is to be changed.</p>
+<p>The shortcut is an entry in the user&#x27;s <code>~/.claude/keybindings.json</code> that runs <code>command:pr-mode</code>; the skill shows the text to copy. It is bound twice, as Ctrl+P then R and as Ctrl+P then Ctrl+R, so that it also works while Ctrl is held down. No command of walter-worker writes this entry (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
+<h4 id="DSGN-S"><a id="dsgn-s"></a><a class="id-ref" href="#DSGN-S">DSGN-S</a> The question before a call</h4>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a> and <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>.</p>
+<p><code>on-pre-tool.sh</code> first looks for a few words in the call, so that most calls start no further program. A call that has them goes to <code>pr_mode.py gate</code>. When the user has to decide, the script prints <code>permissionDecision: &quot;ask&quot;</code> with the reason, and Claude Code shows its permission dialog. For one call only one reply is printed: a refusal by the edit gate (<a class="id-ref" href="feature-system-design.html#DSGN-G">DSGN-G</a>) comes before the question, and the question takes the place of a note from that gate (<a class="id-ref" href="feature-system-design.html#QUES-Z">QUES-Z</a>).</p>
+<p>The question holds in Claude Code&#x27;s default, auto and bypassPermissions modes; the other permission modes were not tried. Where nobody can answer, in <code>claude -p</code> and in a subagent, the call does not run. Both were tried in live sessions on 2026-12-26 (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a>). The reason therefore tells Claude to stop and report instead of trying another way.</p>
+<p>A call that names a repository which is no remote of its folder&#x27;s checkout asks, unless the session itself is set to <code>auto</code>. In a fork, the original repository is usually a remote too, so the fork&#x27;s mode covers it (<a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a>). An error while the call is judged asks too. An error before that, such as a hook payload that is not JSON, prints nothing, and the call goes on (<a class="id-ref" href="feature-system-design.html#QUES-U">QUES-U</a>).</p>
+<p>These calls would switch the mode and ask in both modes:</p>
+<ul>
+<li>a shell command that writes, moves or deletes one of the two files by its path, runs <code>pr_mode.py prompt</code>, or types <code>/pr-mode</code> into a terminal with <code>tmux send-keys</code>;</li>
+<li>an edit of one of the two files with an editing tool;</li>
+<li>a tool that sends a prompt beginning with <code>/pr-mode</code> later on, such as <code>CronCreate</code>.</li>
+</ul>
+<p>Reading the files with a common program such as <code>cat</code>, <code>grep</code> or <code>jq</code>, or writing about them in a commit message or a note, does not ask. Other programs that name the files ask, also when they only read, such as <code>sed</code>.</p>
+<p>Some ways to switch the mode are not found: <code>claude -p &#x27;/pr-mode auto --repo&#x27;</code>, a change after <code>cd</code> into the session&#x27;s folder, deleting that whole folder, and a script that writes the file (<a class="id-ref" href="feature-system-design.html#QUES-Y">QUES-Y</a>).</p>
+<h4 id="DSGN-T"><a id="dsgn-t"></a><a class="id-ref" href="#DSGN-T">DSGN-T</a> Which calls are found</h4>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>Calls that count</th>
+</tr></thead><tbody>
+<tr>
+<td><code>gh pr</code></td>
+<td><code>create</code>, <code>new</code> and <code>merge</code>, with any options; not with <code>--help</code></td>
+</tr>
+<tr>
+<td><code>gh api</code></td>
+<td><code>POST</code> to <code>repos/&lt;owner&gt;/&lt;name&gt;/pulls</code>; <code>PUT</code> to <code>…/pulls/&lt;number&gt;/merge</code>; the GraphQL requests that create a pull request, merge one, or switch on merging by itself</td>
+</tr>
+<tr>
+<td>MCP tools</td>
+<td>The tools of a GitHub server that create or merge a pull request or switch on merging by itself</td>
+</tr>
+</tbody></table></div>
+<p>In the tools <code>Bash</code> and <code>Monitor</code> the class <code>Reader</code> splits the shell text into its commands. Text in quotes stays one word, so a commit message that mentions <code>gh pr merge</code> is not a call. The search goes on inside these places, up to five levels deep:</p>
+<ul>
+<li>command substitutions, and programs that start another one, such as <code>sudo</code>, <code>timeout</code>, <code>xargs</code>, <code>find</code> and <code>ssh</code>;</li>
+<li>the text given to <code>bash -c</code> or <code>eval</code>, sent to a shell through a pipe, or written in a here-document (lines of input inside the command itself);</li>
+<li>a shell script that the command runs, either as the first argument of a shell (<code>bash ship.sh</code>) or by a path that ends in <code>.sh</code> (<code>./ship.sh</code>). The file is read first, up to 200,000 characters. A script that the same command writes just before is known from its text.</li>
+</ul>
+<p><code>cd</code> and <code>pushd</code> are followed, so that a call is judged by the folder it runs in. <code>popd</code>, <code>cd -</code> and the end of a subshell are not followed: after <code>(cd ../other &amp;&amp; ls); gh pr create</code> the call is judged by the folder <code>../other</code> (<a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a>).</p>
+<p>Some scripts are not read: one started with <code>source</code> or <code>.</code>, one without the ending <code>.sh</code>, one started through <code>sudo</code>, <code>timeout</code> or <code>nohup</code>, and one after a shell option with a value, such as <code>bash -o pipefail ship.sh</code>. A command kept in a variable, as in <code>C=&#x27;gh pr merge 5&#x27;; $C</code>, is not found either.</p>
+<p>Calls that other programs make are not found. On 2026-12-26 the gate let <code>curl -X POST</code> to GitHub&#x27;s address for pull requests, <code>python3 -c</code> with <code>gh pr create</code> inside, and <code>hub pull-request</code> go on (<a class="id-ref" href="feature-system-design.html#QUES-T">QUES-T</a>).</p>
+<h4 id="DSGN-U"><a id="dsgn-u"></a><a class="id-ref" href="#DSGN-U">DSGN-U</a> The mode in the status line</h4>
+<p>This implements <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>. <code>pull_requests</code> in <a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a> calls <code>mode_at</code> and draws, for example, <code>🔀 PR: ask (repo)</code> beside the branch. The colors are in the <a href="../../core-cli/design/core-cli-design.html">core CLI design</a> <a class="id-ref" href="feature-system-design.html#DSGN-J">DSGN-J</a>.</p>
+<p>Claude Code redraws the line after a message, but <code>/pr-mode</code> starts no turn. For the switch to show within seconds, <code>statusLine</code> in <code>~/.claude/settings.json</code> needs <code>refreshInterval</code>, a number of seconds. <code>coworker statusline on</code> does not write it (<a class="id-ref" href="feature-system-design.html#QUES-W">QUES-W</a>).</p>
+<h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Which modes and levels there are, and the shortcut</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-R">ARD-R</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-S">ARD-S</a></td>
+</tr>
+<tr>
+<td>Whether the question holds in each permission mode</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a></td>
+</tr>
+<tr>
+<td>Which forms of a call are found</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>; what is left is <a class="id-ref" href="feature-system-design.html#QUES-T">QUES-T</a></td>
+</tr>
+<tr>
+<td>What a hook that cannot start should do</td>
+<td>人决定</td>
+<td>UNKNOWN; <a class="id-ref" href="feature-system-design.html#QUES-U">QUES-U</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="further-notes">Further Notes</h3>
+<p>The skill <code>walter-worker-fix</code> had a merge rule of its own; it now follows the PR mode. A written rule in a user&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> still holds beside the PR mode, because the mode only decides whether Claude Code stops.</p>
+<h3 id="drawbacks">Drawbacks</h3>
+<p>The shell reader is a small copy of a shell&#x27;s rules and has to grow with every new form of the call. With the shortcut, Ctrl+P in the input box waits for a second key, so it can have no other use there.</p>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A form of the call is not found, and a pull request is opened without the question</td>
+<td>New forms get a test case first. PR #180 closed the gaps found after PR #177. The known rest is <a class="id-ref" href="feature-system-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="feature-system-design.html#QUES-X">QUES-X</a> and <a class="id-ref" href="feature-system-design.html#QUES-Y">QUES-Y</a></td>
+</tr>
+<tr>
+<td>A harmless command asks, and the user gets used to saying yes</td>
+<td>Quoted text is not read as a command. <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AP">TST-AP</a> holds the known harmless forms</td>
+</tr>
+<tr>
+<td>A session left in <code>auto</code> is forgotten</td>
+<td>The status line shows <code>auto</code> in yellow, and a new session starts without a setting of its own</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<p>The feature has one table of open questions, in the <a href="feature-system-design.html#open-questions">entry file</a>. <a class="id-ref" href="feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="feature-system-design.html#QUES-Z">QUES-Z</a> there are about the PR mode. None is blocking.</p>
+<h3 id="reversibility">Reversibility</h3>
+<p><code>/pr-mode reset</code>, with and without <code>--repo</code>, drops the settings. <code>/pr-mode auto --repo</code> ends the questions in one repository. Taking the shortcut out of <code>~/.claude/keybindings.json</code> frees Ctrl+P again. A pull request opened in <code>auto</code> can be closed; a merge can only be undone by a further commit.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Written from the code at <code>f723df5a</code>, after walter-worker PRs #177 and #180</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-design.html"><span class="label">Previous</span>Feature System — Design</a><a class="next" href="feature-system-design-standing-rules.html"><span class="label">Next</span>Feature System — Design: the standing rules</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

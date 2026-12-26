@@ -49,8 +49,8 @@
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-B">PRD-B</a></td>
-<td><code>init --project</code> creates the project configuration, writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and keeps the user&#x27;s text in <code>CLAUDE.local.md</code></td>
-<td><code>test_init_command.py</code> <code>test_init_project_creates_coworker_dir</code>, <code>test_init_project_writes_no_claude_md</code>, <code>test_init_leaves_a_handwritten_claude_md_alone</code>; <code>test_cli.py</code> <code>test_user_text_survives_a_second_init</code></td>
+<td><code>init --project</code> creates the project configuration, writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, and keeps an existing configuration and the user&#x27;s text in <code>CLAUDE.local.md</code></td>
+<td><code>test_init_command.py</code> <code>test_init_project_creates_coworker_dir</code>, <code>test_init_project_writes_no_claude_md</code>, <code>test_init_leaves_a_handwritten_claude_md_alone</code>, <code>test_a_second_init_keeps_the_users_own_config</code>; <code>test_cli.py</code> <code>test_user_text_survives_a_second_init</code></td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>

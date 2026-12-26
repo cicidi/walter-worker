@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-design.html" aria-current="page"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-design.html" aria-current="page"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -103,7 +103,7 @@
 </ol>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-H">PRD-H</a> and <a class="id-ref" href="../prd/feature-system-prd.html#PRD-J">PRD-J</a>. Activation and deactivation in the current project take no backup; <a class="id-ref" href="../prd/feature-system-prd.html#PRD-J">PRD-J</a> asks for one only in other projects.</p>
 <h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The old &quot;initiative&quot; name</h4>
-<p><strong>The marker word (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</strong> This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-O">PRD-O</a>. Activation writes <code>FEATURE</code> and replaces every earlier feature block, whatever its name and whichever of the three words it has: <code>FEATURE</code>, <code>WW-FEATURE</code> or <code>INITIATIVE</code>. <code>coworker purge</code> removes the same blocks. <code>WW-FEATURE</code> was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the <code>WW-FEATURE</code> block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, <code>active_feature()</code> in <a href="../../../../../src/coworker/templates/local_claude_md.py"><code>src/coworker/templates/local_claude_md.py</code></a>; the two hooks that cannot import the package hold the same rule (<code>feature_gate.py</code> <code>feature_of</code>, <code>on-session-start.sh</code>). The tech lead&#x27;s brief keeps its own reader, <code>feature_of</code> in <a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>: it looks for <code>WW-FEATURE</code> blocks first, then for <code>FEATURE</code> blocks, and names a feature only when it finds exactly one block of that word.</p>
+<p><strong>The marker word (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</strong> This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-O">PRD-O</a>. Activation writes <code>FEATURE</code> and replaces every earlier feature block, whatever its name and whichever of the three words it has: <code>FEATURE</code>, <code>WW-FEATURE</code> or <code>INITIATIVE</code>. <code>coworker purge</code> removes the same blocks. <code>WW-FEATURE</code> was written for a short time on 2026-12-25. Every reader still knows it, and in a file that has such a block and another one, the <code>WW-FEATURE</code> block is the active feature. A block ends only at its own END marker. One function gives the active name to the package, <code>active_feature()</code> in <a href="../../../../../src/coworker/templates/local_claude_md.py"><code>src/coworker/templates/local_claude_md.py</code></a>; the two hooks that cannot import the package hold the same rule (<code>feature_gate.py</code> <code>feature_of</code>, <code>on-session-start.sh</code>). The brief of a feature&#x27;s lead keeps its own reader, <code>feature_of</code> in <a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>: it looks for <code>WW-FEATURE</code> blocks first, then for <code>FEATURE</code> blocks, and names a feature only when it finds exactly one block of that word.</p>
 <p>When <code>~/.coworker/features/</code> does not exist and <code>~/.coworker/initiatives/</code> does, every read and write uses the old folder. Old <code>INITIATIVE</code> markers are recognized when blocks are removed or replaced, and an old <code>INITIATIVE_PLACEHOLDER</code> is rewritten to the new spelling on the next activation. <code>coworker upgrade</code> first rewrites old markers, the <code>## Active Initiative:</code> heading that opens a marker block, and the old placeholder to the form written today in the home folder&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and <code>CLAUDE.local.md</code> and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>). The SessionStart hook still reads an old marker and reports it as <code>Feature: &lt;name&gt;</code>. Every one of these read paths, the migration, and the <code>coworker initiative</code> group are deprecated and go after 0.2.0 (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>). <code>coworker initiative</code> is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break <a class="id-ref" href="../prd/feature-system-prd.html#PRD-I">PRD-I</a> today: a project whose only block uses the old marker shows no active feature (<a class="id-ref" href="#QUES-B">QUES-B</a>), and <code>remove</code> fails half-way on a machine that has only the old folder (<a class="id-ref" href="#QUES-C">QUES-C</a>). Any access to a record, including <code>list</code> and <code>show</code>, creates <code>~/.coworker/features/</code> when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (<a class="id-ref" href="#QUES-I">QUES-I</a>).</p>
 <h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — The feature gate</h4>
 <p>The rules are PIPE-H-I to PIPE-H-K in the-super-lab&#x27;s pipeline design part &quot;feature context&quot;. <code>on-pre-tool.sh</code> hands each edit and each <code>git commit</code> to <code>feature_gate.py</code>. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-K">PRD-K</a>.</p>
@@ -134,6 +134,8 @@
 <p><strong>Skill order.</strong> <code>skills.rules_file</code> names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of <code>skill_gate.py</code> (<a href="../../../../../tests/python/test_skill_flow.py"><code>tests/python/test_skill_flow.py</code></a>).</p>
 <h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a> — The standing rules</h4>
 <p>In the part <a href="feature-system-design-standing-rules.html">the standing rules</a>: the user&#x27;s rules file, the rules block that activation writes beside the feature&#x27;s block, the dashboard&#x27;s switch, and the folders a switch is written into.</p>
+<h4 id="DSGN-Q"><a id="dsgn-q"></a><a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a> to <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a> — The PR mode</h4>
+<p>In the part <a href="feature-system-design-pr-mode.html">the PR mode</a>: when Claude stops before it opens or merges a pull request.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -293,7 +295,7 @@
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>A switch of a standing rule rewrites the whole rules file without a backup and drops the user&#x27;s comments and every key outside the six fields, so <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a> fails (<a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-N">DSGN-N</a>). Keep the user&#x27;s text and back the file up?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI QUES-T.</td>
+<td>Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI <a class="id-ref" href="#QUES-T">QUES-T</a>.</td>
 <td>cicidi</td>
 <td>yes</td>
 </tr>
@@ -336,6 +338,55 @@
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>A backslash in a rule&#x27;s text is read as a pattern code when an existing rules block is replaced. A rule with <code>\d</code> stops the second activation with a Python error and leaves the folder with no active feature; <code>C:\new</code> is written with a line break in the middle. Insert the text as it is?</td>
 <td>Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
+<td>Calls by <code>curl</code>, Python or <code>hub</code>, and some script forms, are not found (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Cover them?</td>
+<td>Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
+<td>When the PR mode&#x27;s script cannot start or read its input, the call goes on (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Should it ask?</td>
+<td>Tried on 2026-12-26 with a broken payload.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
+<td>Two sessions that set a repository&#x27;s PR mode at once can lose one setting. Add a lock?</td>
+<td>Inferred from <code>switch</code> in <code>pr_mode.py</code>; not reproduced.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-W"><a id="ques-w"></a><a class="id-ref" href="#QUES-W">QUES-W</a></td>
+<td>The PR mode&#x27;s shortcut and <code>refreshInterval</code> are set by hand on each machine (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>). Should <code>coworker</code> write them?</td>
+<td>UNKNOWN</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-X"><a id="ques-x"></a><a class="id-ref" href="#QUES-X">QUES-X</a></td>
+<td>After a subshell, <code>popd</code> or <code>cd -</code>, and in a fork, a call can be judged by the wrong repository (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Fix?</td>
+<td>Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
+<td><code>claude -p &#x27;/pr-mode auto&#x27;</code> and three other ways switch the PR mode without the question (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Close them?</td>
+<td>Tried on the gate on 2026-12-26, not live.</td>
+<td>cicidi</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
+<td>A session&#x27;s mode file that is not UTF-8 raises an error, and the question hides the edit gate&#x27;s note (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Fix both?</td>
+<td>Tried on 2026-12-26.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -448,10 +499,15 @@
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-C">DSGN-C</a>: a bad name is one line and exit status 2; <code>edit</code> splits a decision into its four parts and saves all options or none; <a class="id-ref" href="#QUES-A">QUES-A</a> and <a class="id-ref" href="#QUES-D">QUES-D</a> answered</td>
 </tr>
+<tr>
+<td>1.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a> to <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>: the PR mode, in a part of its own; <a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> added (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a> to <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-U">ARD-U</a>)</td>
+</tr>
 </tbody></table></div>
       </div>
     </article>
-    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/feature-system-decision-history.html"><span class="label">Previous</span>Feature System — Decision History</a><a class="next" href="feature-system-design-standing-rules.html"><span class="label">Next</span>Feature System — Design: the standing rules</a></nav>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/feature-system-decision-history-02-pr-mode.html"><span class="label">Previous</span>Feature System — Decision History, part 02 (the PR mode)</a><a class="next" href="feature-system-design-pr-mode.html"><span class="label">Next</span>Feature System — Design: the PR mode</a></nav>
   </main>
 </div>
 <footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>

@@ -76,6 +76,12 @@
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a></td>
 </tr>
 <tr>
+<td><code>pr-mode</code></td>
+<td>0.1.1</td>
+<td>Switch whether Claude asks before it opens or merges a pull request</td>
+<td><a href="../../feature-system/design/feature-system-design-pr-mode.html">feature-system</a> DSGN-R</td>
+</tr>
+<tr>
 <td><code>project</code></td>
 <td>0.1.0</td>
 <td>Keep the project catalog</td>
@@ -88,21 +94,15 @@
 <td><a class="id-ref" href="core-cli-design.html#DSGN-D">DSGN-D</a></td>
 </tr>
 <tr>
-<td><code>tech-lead</code></td>
-<td>0.1.0</td>
-<td>Know every checkout and session of a project, and pass instructions on</td>
-<td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="core-cli-design.html#DSGN-D">DSGN-D</a></td>
-</tr>
-<tr>
 <td><code>walter-worker-fix</code></td>
-<td>0.2.0</td>
+<td>0.2.1</td>
 <td>Fix walter-worker&#x27;s own code: find the cause, change, test, open a pull request, distribute</td>
 <td>this row</td>
 </tr>
 <tr>
 <td><code>worktree-lead</code></td>
-<td>0.1.0</td>
-<td>Lead several sessions that work on the plan of one checkout</td>
+<td>0.3.0</td>
+<td>Lead one feature, and the sessions that work on its plan</td>
 <td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a> <a class="id-ref" href="core-cli-design.html#DSGN-I">DSGN-I</a></td>
 </tr>
 </tbody></table></div>
@@ -285,6 +285,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-L">DSGN-L</a> to <a class="id-ref" href="#DSGN-P">DSGN-P</a>, written from the code at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: the skill <code>pr-mode</code></td>
 </tr>
 </tbody></table></div>
       </div>

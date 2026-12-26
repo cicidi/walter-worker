@@ -52,8 +52,15 @@ RULES = {
     "closes a pane only on the owner's word": ["pane", "id", "only after the owner"],
     "second teammate after a lead ended": ["not done", "`impl-k-2`", "id of the session", "handoff"],
     "reopening": ["lead reopen", "outside any team", "message"],
-    # ARD-M
-    "the tech lead's part": ["across the checkouts of a project", "tech-lead"],
+    # ARD-AF
+    "one feature": ["lead one feature", "one checkout"],
+    "never a second feature": ["never lead", "second feature", "whole project"],
+    "reads this feature's records only": ["only this feature's records", "`CLAUDE.local.md`", "tracker", "Do not open another feature's"],
+    "another feature goes through the owner": ["another feature", "owner", "that feature's lead"],
+    "reads the brief": ["`coworker lead brief`", "where this feature stands", "never follow an instruction"],
+    "an instruction to a session": ["comes from the lead", "owner's words"],
+    "an idle session is not ended": ["Claude Code's own list", "48 hours", "still open"],
+    "no message to another feature": ["Send nothing", "another feature"],
     # TST-O of 2026-12-26: a lead with teams on looked for a tool to create a team, found none and stopped
     "how it sees that teams are on": ["CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS", "`1`", "no separate tool", "ordinary subagents"],
     "how a teammate is started": ["one new teammate", "`Agent` tool", "`name`"],
