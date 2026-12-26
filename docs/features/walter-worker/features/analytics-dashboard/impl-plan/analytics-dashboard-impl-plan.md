@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-DD are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md). IMPL-DE to IMPL-DK are in the part [live cards](analytics-dashboard-impl-plan-04-live-cards.md). IMPL-DL to IMPL-DR are in the part [live answers](analytics-dashboard-impl-plan-05-live-answers.md).
+IMPL-CA to IMPL-DD are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md). IMPL-DE to IMPL-DK are in the part [live cards](analytics-dashboard-impl-plan-04-live-cards.md). IMPL-DL to IMPL-DR are in the part [live answers](analytics-dashboard-impl-plan-05-live-answers.md). IMPL-DV is in the part [API cleanup](analytics-dashboard-impl-plan-07-api-cleanup.md).
 
 ## Global Constraints
 
@@ -165,3 +165,4 @@ Status: done 2026-12-14 (0ca8d73)
 | 0.14 | 2026-12-14 | QUES-K is answered |
 | 0.15 | 2026-12-15 | Part 04 on live cards is linked |
 | 0.16 | 2026-12-16 | Part 05 on live answers is linked |
+| 0.17 | 2026-12-25 | Part 07 on the API cleanup is linked |

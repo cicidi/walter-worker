@@ -159,8 +159,8 @@ async def require_dashboard_header(
 ) -> None:
     """Reject a state-changing request a foreign page could have made.
 
-    The write endpoints approve and reject skills, rewrite ~/CLAUDE.local.md and
-    reset the circuit breaker. A cross-origin form POST needs no preflight, so
+    The write endpoints approve and reject skills, change a skill's status and
+    write a session's summary. A cross-origin form POST needs no preflight, so
     without this any page the user happens to visit could reach them on
     localhost — the response would be unreadable to that page, but the side
     effect is the point. Requiring a custom header forces a preflight, which
@@ -204,44 +204,9 @@ def from_this_machine(request: Request) -> bool:
             and not any(name in headers for name in PROXY_HEADERS))
 
 
-@app.get("/api/overview")
-def api_overview():
-    return queries.query_overview()
-
-
-@app.get("/api/sessions")
-def api_sessions(limit: Limit = 50):
-    return queries.query_sessions(limit)
-
-
 @app.get("/api/sessions/{session_id}")
 def api_session_detail(session_id: str):
     return queries.query_session_detail(session_id)
-
-
-@app.get("/api/skills")
-def api_skills():
-    return queries.query_skills()
-
-
-@app.get("/api/tools")
-def api_tools():
-    return queries.query_tools()
-
-
-@app.get("/api/files")
-def api_files(project: str = None, file_type: str = None):
-    return queries.query_files(project, file_type)
-
-
-@app.get("/api/knowledge")
-def api_knowledge():
-    return queries.query_knowledge()
-
-
-@app.get("/api/features")
-def api_features():
-    return queries.query_features()
 
 
 @app.get("/api/sessions/{session_id}/timeline")
@@ -285,26 +250,6 @@ def api_session_offer_accept(session_id: str, name: str):
         raise HTTPException(status_code=404, detail="The summary of this session holds no such offer.")
     except outcome.Taken:
         raise HTTPException(status_code=409, detail="There is a draft of this name from another session. See the Evolution page.")
-
-
-@app.get("/api/skill-sessions")
-def api_skill_sessions():
-    return queries.query_skill_sessions()
-
-
-@app.get("/api/top-files")
-def api_top_files(limit: Limit = 50):
-    return queries.query_top_files(limit)
-
-
-@app.get("/api/file-summary")
-def api_file_summary():
-    return queries.query_file_summary()
-
-
-@app.get("/api/file-stats")
-def api_file_stats():
-    return queries.query_file_stats()
 
 
 # ---------------------------------------------------------------------------
@@ -423,22 +368,6 @@ def api_evolution_skill_detail(name: str):
     raise HTTPException(status_code=404, detail=f"Skill '{name}' not found")
 
 
-@app.get("/api/evolution/experiences")
-def api_evolution_experiences(auto_train: bool = True, project: str = "", status: str = "active"):
-    return queries.query_evolution_experiences(auto_train=auto_train, project=project, status=status)
-
-
-@app.get("/api/evolution/experiences/{exp_id}")
-def api_evolution_experience_detail(exp_id: str):
-    try:
-        from coworker.memory.mem0_client import Mem0Client
-        mem0 = Mem0Client.from_config()
-        entry = mem0.get(exp_id)
-        return {"id": exp_id, "memory": entry.get("memory", ""), "metadata": entry.get("metadata", {})}
-    except Exception:
-        raise HTTPException(status_code=404, detail=f"Experience '{exp_id}' not found")
-
-
 @app.get("/api/evolution/pending")
 def api_evolution_pending():
     return queries.query_evolution_pending()
@@ -486,178 +415,9 @@ def api_evolution_skill_status(name: str, status: str = "active"):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ---------------------------------------------------------------------------
-# Enhanced monitoring endpoints
-# ---------------------------------------------------------------------------
-
-
-@app.get("/api/projects")
-def api_projects():
-    """Project comparison — side-by-side metrics."""
-    return queries.query_projects()
-
-
-@app.get("/api/hotspots")
-def api_hotspots(limit: Limit = 30):
-    """Most frequently modified files with churn metrics."""
-    return queries.query_file_hotspots(limit)
-
-
-@app.get("/api/activity")
-def api_activity(hours: int = 24):
-    """Hourly activity breakdown."""
-    return queries.query_activity_timeline(hours)
-
-
-@app.get("/api/errors")
-def api_errors():
-    """Error patterns across tools and sessions."""
-    tool_errors = queries.query_error_patterns()
-    session_errors = queries.query_session_errors(10)
-    return {"tool_errors": tool_errors, "session_errors": session_errors,
-            "unknown_status": queries.query_unknown_error_status()}
-
-
-@app.get("/api/memory-stats")
-def api_memory_stats():
-    """Memory platform health."""
-    return queries.query_memory_stats()
-
-
-@app.post("/api/memory/refresh-snapshot", dependencies=[RequireDashboard])
-def api_memory_refresh():
-    """Trigger CLAUDE.local.md snapshot refresh."""
-    from coworker.memory.inject import build_snapshot, inject_into_local_md
-    from coworker.memory.mem0_client import Mem0Client
-    try:
-        mem0 = Mem0Client.from_config()
-        import os
-        local_md = os.path.expanduser("~/CLAUDE.local.md")
-        snapshot = build_snapshot(mem0)
-        inject_into_local_md(str(local_md), snapshot)
-        return {"status": "refreshed"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/memory/reset-circuit", dependencies=[RequireDashboard])
-def api_memory_reset_circuit():
-    """Reset the circuit breaker."""
-    from coworker.memory.safety import reset_circuit_breaker
-    reset_circuit_breaker()
-    return {"status": "reset"}
-
-
-@app.get("/api/session-errors")
-def api_session_errors(limit: Limit = 20):
-    """Sessions with the most errors."""
-    return queries.query_session_errors(limit)
-
-
-@app.get("/api/cost-analytics")
-def api_cost_analytics():
-    return queries.query_cost_analytics()
-
-
-@app.get("/api/models")
-def api_models():
-    return queries.query_models()
-
-
-@app.get("/api/model-usage")
-def api_model_usage():
-    return queries.query_model_usage()
-
-
-@app.get("/api/efficiency")
-def api_efficiency():
-    return queries.query_efficiency_insights()
-
-
-@app.get("/api/data-quality")
-def api_data_quality():
-    return queries.query_data_quality()
-
-
-# ═══════════════════════════════════════════════════════
-# Restored original endpoints (required by dashboard.js)
-# ═══════════════════════════════════════════════════════
-
 @app.get("/api/sessions/{session_id}/messages")
 def api_session_messages(session_id: str):
     return queries.query_session_messages(session_id)
-
-
-@app.get("/api/skill-detail")
-def api_skill_detail(name: str = None, days: int = 1):
-    return queries.query_skill_detail(name, days)
-
-
-@app.get("/api/skill-timeline")
-def api_skill_timeline(name: str, days: int = 1):
-    return queries.query_skill_timeline(name, days)
-
-
-@app.get("/api/tool-detail")
-def api_tool_detail(tool: str = None):
-    return queries.query_tool_detail(tool)
-
-
-@app.get("/api/tool-sessions")
-def api_tool_sessions(tool: str, limit: Limit = 50):
-    return queries.query_tool_sessions(tool, limit)
-
-
-@app.get("/api/file-detail")
-def api_file_detail(file_path: str = None, project: str = None, limit: Limit = 200):
-    return queries.query_file_detail(file_path, project, limit)
-
-
-@app.get("/api/daily-sessions")
-def api_daily_sessions(days: int = 14):
-    return queries.query_daily_sessions(days)
-
-
-def _sessions_using_skill(name: str) -> list[str]:
-    """Session ids in which this skill appears.
-
-    A Skill tool call names its target in the args JSON — `{"skill": "name"}` —
-    and calls made *inside* a skill carry it in parent_skill, so both are
-    matched.
-
-    Both endpoints that need this share the predicate. One of them compared
-    `tool` to two different values, which no row can satisfy: it returned
-    nothing always, so the dashboard's per-skill session count read "—" for
-    every skill and the green sessions badge never rendered.
-
-    Do not "simplify" this to `tool = ?`. It reads like the obvious spelling and
-    is unsatisfiable, since `tool` is already known to be 'Skill'.
-    """
-    conn = queries._get_db_conn()
-    try:
-        rows = conn.execute(
-            "SELECT DISTINCT session_id FROM tool_calls "
-            "WHERE (tool = 'Skill' AND args LIKE ?) OR parent_skill = ?",
-            (f"%{name}%", name),
-        ).fetchall()
-        return [r[0] for r in rows]
-    finally:
-        conn.close()
-
-
-@app.get("/api/skill-session-ids")
-def api_skill_session_ids(name: str):
-    return _sessions_using_skill(name)
-
-
-@app.get("/api/skill-mentions")
-def api_skill_mentions(name: str):
-    return _sessions_using_skill(name)
-
-
-@app.get("/api/knowledge/{knowledge_id}/sessions")
-def api_knowledge_sessions(knowledge_id: int):
-    return queries.query_knowledge_sessions(knowledge_id)
 
 
 # ── v2: the redesigned dashboard. Every route takes the global filters. ──────

@@ -1274,14 +1274,14 @@ def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
     """Before a release: every page opens on the real data, and the head figures equal a plain count."""
     from coworker.analytics import db as analytics
     from coworker.dashboard import app as dashboard
-    from coworker.dashboard import queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+    from coworker.dashboard import queries, queries_evolution, queries_memory_roi, queries_v2
 
     def connect(*_args, **_kw):
         conn = sqlite3.connect(f"file:{os.environ['COWORKER_CHECK_DB']}?mode=ro", uri=True)
         conn.row_factory = sqlite3.Row
         return conn
 
-    for module in (analytics, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2):
+    for module in (analytics, queries, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
     count = lambda sql: f"{connect().execute(sql).fetchone()[0]:,}"  # noqa: E731

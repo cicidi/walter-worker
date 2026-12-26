@@ -43,7 +43,7 @@ As a developer who runs several sessions at once, I want each session's state, o
 | **PRD-A** | `coworker analytics dashboard` starts the page on a chosen port and host, defaulting to the loopback address, warns when bound elsewhere, and can point at a different database. |
 | **PRD-B** | The page shows sessions, the tools, skills, and files they used, projects, rules, memory, the health of the data, insights, and the evolution of skills. The groups are those of PRD-CR. |
 | **PRD-C** | Every page reads data through a documented HTTP interface; each read endpoint answers without a server error even when the database is empty or new. |
-| **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, switching a rule, writing a session's summary, and accepting an offered method. Refreshing the memory snapshot and resetting the memory circuit breaker are left to the command line (ARD-CR). |
+| **PRD-D** | Actions that change state are accepted only from the dashboard's own page. These actions are approving or rejecting proposed skills, changing a skill's status, switching a rule, writing a session's summary, and accepting an offered method. Refreshing the memory snapshot is left to the command line (ARD-CR). The memory circuit breaker has no reset: it clears when its 24-hour window ends (ARD-DL). |
 | **PRD-E** | Every number on the page comes from recorded data; a figure that has no data behind it is shown as missing, not as zero. |
 | **PRD-F** | The summary refreshes itself while the page is open. |
 | **PRD-G** | The user can open one session and see its messages, tool calls, file operations, summary, and statistics, and a timeline that merges them in time order. |
@@ -76,3 +76,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.8 | 2026-12-15 | The live sessions part holds PRD-CY to PRD-DC |
 | 0.9 | 2026-12-16 | The live answers part is linked |
 | 0.10 | 2026-12-25 | PRD-K: OpenCode sessions too |
+| 0.11 | 2026-12-25 | PRD-D: the circuit breaker has no reset (ARD-DL) |
