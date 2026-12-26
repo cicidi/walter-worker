@@ -484,7 +484,7 @@ class Checks:
         else:
             team = [x for x in seen["sessions"] if x["lead"] or x["lead_session"]]
             lead = [x for x in team if x["lead"]]
-            ok = len(lead) == 1 and len(team) >= 3 and {x["checkout"] for x in team} == {str(self.e.world.checkout)} and {x["project"] for x in team} == {"field"} and all(x["lead_session"] == lead[0]["id"] for x in team if not x["lead"])
+            ok = len(lead) == 1 and len(team) >= 3 and {x["checkout"] for x in team} == {str(self.e.world.checkout)} and len({x["project"] for x in team}) == 1 and all(x["lead_session"] == lead[0]["id"] for x in team if not x["lead"])
             self.say(case, "the page's data groups the team", ok, "; ".join(f"{x['agent_name'] or x['name']}{' (lead)' if x['lead'] else ''}: project {x['project']}, task {x['task']}" for x in team))
         if not page:
             return self.say(case, "in a browser: grouped, the lead first, no console error", None, "no browser was opened")

@@ -383,6 +383,13 @@ class Driver:
 
     def page(self, lead: dict | None) -> None:
         """Opens the Live page of this branch on the test's own records, and looks at it in a browser."""
+        port = self.serve_page()
+        if lead:  # a teammate has its team on the page once its first reply is stored
+            self.wait(lambda: sum(bool(s["lead_session"]) for s in self.sessions()) >= 2, 180, "two teammates with their team in the records", pause=3)
+        self.browse(port)
+
+    def serve_page(self) -> int:
+        """Starts the dashboard on a free port and waits until it answers."""
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0))
             port = s.getsockname()[1]
@@ -394,8 +401,10 @@ class Driver:
                 if s.connect_ex(("127.0.0.1", port)) == 0:
                     break
             time.sleep(0.5)
-        if lead:  # a teammate has its team on the page once its first reply is stored
-            self.wait(lambda: sum(bool(s["lead_session"]) for s in self.sessions()) >= 2, 180, "two teammates with their team in the records", pause=3)
+        return port
+
+    def browse(self, port: int) -> None:
+        """Notes the page's data, and the order of its cards in a browser."""
         self.note("live page data", sessions=self.sessions())
         try:
             from playwright.sync_api import sync_playwright
@@ -408,6 +417,10 @@ class Driver:
                 page.goto(f"http://127.0.0.1:{port}/dashboard/#/live")
                 page.wait_for_selector("#main h1")
                 page.wait_for_timeout(5000)
+                show = page.get_by_role("button", name="Show", exact=True)
+                if show.is_visible():  # sessions in a temporary folder, as these are, are folded away
+                    show.click()
+                    page.wait_for_timeout(2000)
                 cards = page.eval_on_selector_all("li.live-item", "all => all.map(one => one.dataset.sid)")
                 page.screenshot(path=picture, full_page=True)
                 browser.close()
