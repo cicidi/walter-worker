@@ -102,7 +102,8 @@ class World:
         own = f"HOME={q(str(self.home))}; PATH={q(str(self.bin))}:$PATH; PYTHONPATH={q(str(src))}; PYTHONUSERBASE={q(site.getuserbase())}; COWORKER_NOTIFY=0\n" \
               "export HOME PATH PYTHONPATH PYTHONUSERBASE COWORKER_NOTIFY; unset COWORKER_CONFIG COWORKER_ANALYTICS_DB COWORKER_QDRANT_URL\n"
         line = "printf '%s\\t%s\\t%s\\n' \"$(date +%s)\" \"${CLAUDE_CODE_SESSION_ID:-}\" "
-        script(self.bin / "coworker", f"{line} \"$*\" >> {q(str(self.log / 'coworker.tsv'))}\n{own}"
+        # The hooks' memory steps are left out: in a new home folder each first downloads a model, and no case is about them.
+        script(self.bin / "coworker", f"{line} \"$*\" >> {q(str(self.log / 'coworker.tsv'))}\n[ \"$1\" = memory ] && exit 0\n{own}"
                f"exec {q(py)} -c 'import sys; from coworker.cli import main; sys.argv[0] = \"coworker\"; main()' \"$@\"\n")
         shutil.copy2(self.bin / "coworker", self.bin / "ww")
         script(self.bin / "python", f"{own}exec {q(py)} \"$@\"\n")
@@ -132,9 +133,6 @@ class World:
         (own / "project.yaml").write_text(f"projects:\n- name: field\n  local_path: {self.checkout}\n", encoding="utf-8")
         (own / "coworker.yaml").write_text("cloud_llm: 'off'\n", encoding="utf-8")
         (own / "first-session-message.shown").touch()
-        # The weekly care of the memory notes counts as done: in a new home folder it first downloads a model, inside the Stop hook.
-        (own / "memory").mkdir()
-        (own / "memory" / ".curator_last_run").write_text(str(time.time()), encoding="utf-8")
         (own / "features" / f"{FEATURE}.yaml").write_text(
             f"name: {FEATURE}\ndescription: A made-up feature for a field test\nstatus: active\ncreated: '2026-12-26'\n"
             "projects:\n- name: field\n  role: peer\n", encoding="utf-8")
