@@ -126,19 +126,20 @@ def send(sid: str, seen: str, key: str | None, text: str | None) -> str:
     return f"Nothing was sent. {stopped}" if stopped.startswith("The session ") else stopped
 
 
-def jump(pane: str) -> str:
-    """Shows a session's pane in the owner's terminal. Returns what stopped it, or nothing."""
+def jump(pane: str, client: str = "") -> str:
+    """Shows a session's pane in the terminal `client`. Returns what stopped it, or nothing."""
     from . import lead
     from .dashboard import answers
 
     if not lead.in_tmux():
         return "This window runs outside tmux and cannot go to a pane. Its place stands above."
-    # A pop-up runs in no pane, so tmux cannot tell whose terminal it is: it is the one that was used last.
-    done = answers._tmux("list-clients", "-F", "#{client_activity} #{client_name}")
-    clients = [line.split(" ", 1) for line in done.stdout.decode().splitlines()] if done and done.returncode == 0 else []
-    if clients:
-        done = answers._tmux("switch-client", "-c", max(clients, key=lambda c: int(c[0]))[1], "-t", pane)
-    return "" if clients and done and done.returncode == 0 else "tmux could not go to the session's pane."
+    if not client:
+        # A pop-up runs in no pane, so tmux cannot tell whose terminal it is: the one used last is taken.
+        done = answers._tmux("list-clients", "-F", "#{client_activity} #{client_name}")
+        clients = [line.split(" ", 1) for line in done.stdout.decode().splitlines()] if done and done.returncode == 0 else []
+        client = max(clients, key=lambda c: int(c[0]))[1] if clients else ""
+    done = answers._tmux("switch-client", "-c", client, "-t", pane) if client else None
+    return "" if done and done.returncode == 0 else "tmux could not go to the session's pane."
 
 
 # ---- what is shown, and what a key does -------------------------------------------------------------
@@ -493,7 +494,7 @@ def _work(jobs: queue.Queue, results: queue.Queue, wake: int, project: str, cata
         os.write(wake, b".")
 
 
-def run(project: str, catalog: list[dict]) -> None:
+def run(project: str, catalog: list[dict], client: str = "") -> None:
     """The window in this terminal, until the owner closes it."""
     import termios  # here, because the whole CLI loads this file, and Windows has neither
     import tty
@@ -558,7 +559,7 @@ def run(project: str, catalog: list[dict]) -> None:
                 continue
             if action[0] == "answer":
                 jobs.put(action)
-            elif action[0] == "close" or not (stopped := jump(action[1])):
+            elif action[0] == "close" or not (stopped := jump(action[1], client)):
                 return
             else:
                 window._say(stopped, "bad")
@@ -579,18 +580,21 @@ def tmux_lines() -> list[str]:
 
     tmux puts the pane's folder into a pop-up's start folder but not into its
     command; in the status bar q: guards the signs that a shell would act on.
+    run-shell -C fills in the terminal in which the key was pressed; the doubled
+    # leaves the folder for the pop-up to fill in.
     """
     program = shlex.quote(shutil.which("coworker") or "coworker") + " lead inbox"
-    return [f'bind-key a display-popup -E -w 80% -h 80% -d "#{{pane_current_path}}" "{program} --folder ."',
+    return [f'bind-key a run-shell -C "display-popup -E -w 80% -h 80% -d \\"##{{pane_current_path}}\\" \\"{program} --client #{{client_name}} --folder .\\""',
             f'set -ag status-right " #[fg=#F2C94C]❓#({program} --count --folder #{{q:pane_current_path}}) "']
 
 
 @click.command("inbox")
 @click.option("--folder", default=".", type=click.Path(), help="The folder whose project is shown (default: current)")
 @click.option("--all", "everything", is_flag=True, help="The sessions of every project")
+@click.option("--client", default="", help="The tmux terminal that Enter switches to a session's pane (default: the one used last)")
 @click.option("--count", is_flag=True, help="Print the number of waiting sessions and end")
 @click.option("--tmux", "lines", is_flag=True, help="Print the two lines for the tmux configuration; installs nothing")
-def inbox_cmd(folder, everything, count, lines):
+def inbox_cmd(folder, everything, client, count, lines):
     """The sessions that wait for you, one tab each: read the question and answer it with a key."""
     from .cli_lead import _catalog
 
@@ -606,4 +610,4 @@ def inbox_cmd(folder, everything, count, lines):
         return
     if not (sys.stdin.isatty() and sys.stdout.isatty()):
         raise click.ClickException("The window needs a terminal. --count prints the number of waiting sessions.")
-    run(project, catalog)
+    run(project, catalog, client)

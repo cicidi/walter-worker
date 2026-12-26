@@ -524,8 +524,10 @@ def test_enter_goes_to_the_sessions_pane(machine, monkeypatch):
     assert Owner(machine).press("\r") == ("go", "%1")
     assert inbox.jump("%1") == ""
     assert machine.tmux.sent == [(("switch-client", "-c", "/dev/pts/2", "-t", "%1"), None)]  # the client used last
+    assert inbox.jump("%1", "/dev/pts/1") == ""
+    assert machine.tmux.sent[1][0][2] == "/dev/pts/1"  # the client the key was pressed in, though another was used later
     monkeypatch.delenv("TMUX")
-    assert "outside tmux" in inbox.jump("%1") and len(machine.tmux.sent) == 1
+    assert "outside tmux" in inbox.jump("%1") and len(machine.tmux.sent) == 2
 
 
 # ---- TST-AF: the count and the lines for tmux -----------------------------------------------------
@@ -565,10 +567,11 @@ def test_the_window_needs_a_terminal(machine):
 
 @pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
 def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
-    """The folder's name holds what a shell would act on. The program is a stand-in that writes down its folder."""
+    """The folder's name holds what a shell would act on. The program is a stand-in that writes down its folder,
+    and for the key also the terminal it was pressed in, one of two."""
     folder, got, program = tmp_path / "odd (a) $b's; x", tmp_path / "got", tmp_path / "coworker"
     folder.mkdir()
-    program.write_text(f'#!/bin/sh\nfor last; do :; done\ncd "$last" && pwd > {got}-"$3"\n')
+    program.write_text(f'#!/bin/sh\nfor last; do :; done\necho "$4" > {got}-terminal"$3"\ncd "$last" && pwd > {got}-"$3"\n')
     program.chmod(0o755)
     monkeypatch.setattr(inbox.shutil, "which", lambda name: str(program))
     conf = tmp_path / "conf"
@@ -577,17 +580,19 @@ def test_the_printed_lines_work_in_a_tmux_of_its_own(tmp_path, monkeypatch):
     env.pop("TMUX", None)
 
     def tmux(server, *args):
-        subprocess.run(["tmux", "-L", server, *args], env=env, check=True, capture_output=True)
+        return subprocess.run(["tmux", "-L", server, *args], env=env, check=True, capture_output=True, text=True).stdout.strip()
     try:
         tmux("in", "-f", str(conf), "new-session", "-d", "-s", "t", "-c", str(folder), "sleep 60")
         tmux("out", "-f", "/dev/null", "new-session", "-d", "-s", "o", "-x", "100", "-y", "30", "env -u TMUX tmux -L in attach -t t")
-        for name in ("--count", "--folder"):
+        tmux("out", "new-session", "-d", "-s", "other", "-x", "100", "-y", "30", "env -u TMUX tmux -L in attach -t t")
+        for name in ("--count", "--client"):
             deadline = time.time() + 10
             while not (at := Path(f"{got}-{name}")).exists() and time.time() < deadline:
-                if name == "--folder":
+                if name == "--client":
                     tmux("out", "send-keys", "-t", "o", "C-b", "a")
                 time.sleep(0.3)
             assert at.read_text().strip() == str(folder)
+        assert Path(f"{got}-terminal--client").read_text().strip() == tmux("out", "display-message", "-p", "-t", "o", "#{pane_tty}")
     finally:
         for server in ("in", "out"):
             subprocess.run(["tmux", "-L", server, "kill-server"], env=env, capture_output=True)
