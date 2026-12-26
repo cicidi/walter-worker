@@ -39,17 +39,20 @@ def project_graph() -> dict:
     A project that an entry names and the catalog does not hold is drawn too,
     marked as not listed: the user wrote the name. `problem` says that the
     catalog could not be read, which is not the same as having no dependency.
+    `left_out` names the entries that are written wrongly, which cost only themselves.
     """
     try:
-        projects = load_project_catalog().projects
+        catalog = load_project_catalog()
     except Exception:  # noqa: BLE001 - whatever is wrong with the user's file, the page says so and stays up
-        return {"problem": "the project catalog cannot be read", "nodes": [], "edges": []}
+        return {"problem": "the project catalog cannot be read", "left_out": [], "nodes": [], "edges": []}
+    projects = catalog.projects
+    left_out = [_text(e["name"]) if isinstance(e, dict) and e.get("name") else "an entry without a name" for e in catalog.wrong]
     listed = {_text(p.name): _text(p.team or "") for p in projects}
     pairs = [(_text(up.name), _text(p.name)) for p in projects for up in p.upstream]
     pairs += [(_text(p.name), _text(down.name)) for p in projects for down in p.downstream]
     graph = _graph(pairs, known=listed)
     graph["nodes"] = [{"name": n, "listed": n in listed, "team": listed.get(n, "")} for n in graph["nodes"]]
-    return {"problem": "", **graph}
+    return {"problem": "", "left_out": left_out, **graph}
 
 
 def skill_order() -> dict:
