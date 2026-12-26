@@ -965,11 +965,15 @@ def project_show(name):
         if p.name == name:
             import yaml
             data = p.model_dump(exclude_none=True)
-            console.print(
-                yaml.dump(data, default_flow_style=False, allow_unicode=True)
-            )
+            # Not through rich: it drops what stands in square brackets and wraps long values.
+            click.echo(yaml.dump(data, default_flow_style=False, allow_unicode=True))
             return
     raise click.ClickException(f"Project '{name}' not found.")
+
+
+def _full_path(path: str) -> str:
+    """Hooks and other commands read a project's path from any folder, so `.` must not reach the catalog."""
+    return str(Path(path).expanduser().resolve())
 
 
 @project.command("add")
@@ -987,7 +991,7 @@ def project_add(name, local_path, repo, team):
 
     entry = ProjectEntry(
         name=name,
-        local_path=local_path or str(Path.cwd()),
+        local_path=_full_path(local_path or "."),
         repo=repo or "",
         team=team or "",
     )
@@ -1036,7 +1040,7 @@ def project_edit(
     for p in catalog.projects:
         if p.name == name:
             if local_path:
-                p.local_path = local_path
+                p.local_path = _full_path(local_path)
             if repo:
                 p.repo = repo
             for up in add_upstream:

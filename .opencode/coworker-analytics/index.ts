@@ -46,7 +46,7 @@ export default {
         try {
           const msg = output.message
           const type = msg.role === "user" ? "user" : "assistant"
-          const content = msg.parts?.map((p: any) => p.text || p.tool_use?.name || "").filter(Boolean).join(" ") || ""
+          const content = output.parts.map((p: any) => p.text || "").filter(Boolean).join(" ")
           currentRecorder.writeJSONL("messages.jsonl", {
             ts: new Date().toISOString(),
             type,
