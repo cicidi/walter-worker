@@ -53,7 +53,7 @@ Two figures differ from what Claude Code reports, for a session whose model was 
 | this bar | nothing |
 | another command | says which, and asks whether to replace it; with `--yes` alone it is kept |
 
-The replaced setting is in the backup, so `coworker restore statusline` brings it back. This meets PRD-F.
+Setup keeps the replaced setting, and `coworker setup --remove` puts that one value back. `coworker restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment, with every other change made since undone. This meets PRD-F.
 
 <a id="dsgn-c"></a>
 
@@ -101,7 +101,7 @@ None. What to improve is ui QUES-A.
 
 ## Reversibility
 
-`coworker statusline off`, or `coworker restore statusline` for the setting from before.
+`coworker statusline off`, or `coworker setup --remove` for the setting from before.
 
 
 ## Change Log
@@ -109,3 +109,4 @@ None. What to improve is ui QUES-A.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | How the setting from before comes back |

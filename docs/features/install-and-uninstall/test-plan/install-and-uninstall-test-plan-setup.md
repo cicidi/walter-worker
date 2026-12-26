@@ -15,12 +15,12 @@ This is a part of the [test plan](install-and-uninstall-test-plan.md). Cases go 
 
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
-| **TST-AY** | PRD-AN, PRD-AO, PRD-AP | tmux missing, too old, or in place; the right command for brew, apt, dnf and pacman; `sudo` only after a yes of its own; with `--yes` or without a terminal it is printed and not run | `tests/python/test_setup.py` | not run |
+| **TST-AY** | PRD-AN, PRD-AO, PRD-AP | tmux missing, too old, or in place; the right command for brew, apt, dnf and pacman; `sudo` only after a yes of its own; with `--yes` or without a terminal it is printed and not run; an install that brings an old version is reported | `tests/python/test_setup.py` | not run |
 | **TST-AZ** | PRD-AS, PRD-AR | A plugin is fetched at its commit; another commit or a failed download leaves the old one in place; a second run fetches nothing | the same file | not run |
 | **TST-BA** | PRD-AO, PRD-AP | `--dry-run` and a no change nothing; without `cargo` setup still succeeds | the same file | not run |
-| **TST-BB** | PRD-AQ, PRD-AR | The block goes to the top of an existing file, into a new one, into the target of a link, and into `~/.config/tmux/tmux.conf` when only that is there; the text of the user stays byte for byte; a second run changes nothing; `coworker restore setup` brings the old file back | `tests/python/test_tmux_block.py` | not run |
-| **TST-BC** | PRD-AP | The lines the shipped file replaces are found in the owner's file of 2026-12-26 (a copy without paths of a person is the fixture), and only on a yes are they taken out; lines of the user's own stay | the same file | not run |
-| **TST-BD** | PRD-AT | `--remove` gives back the file as it was without the block, and leaves the saves and the notes | the same file | not run |
+| **TST-BB** | PRD-AQ, PRD-AR | The block goes to the top of an existing file, into a new one, into the target of a link, and into `~/.config/tmux/tmux.conf` when only that is there; the text of the user stays byte for byte; a second run changes nothing; `coworker restore setup` brings the old file back; the saves are for the user only; a running server keeps the user's own values | `tests/python/test_tmux_block.py` | not run |
+| **TST-BC** | PRD-AP | The lines the shipped file replaces are found in the owner's file of 2026-12-26 (a copy without paths of a person is the fixture), its `status-right` and `@continuum-restore on` among them, and only on a yes are they taken out; lines of the user's own stay | the same file | not run |
+| **TST-BD** | PRD-AT | `--remove` gives back the file as it was before setup, byte for byte, also when lines were taken out, puts the old status line back, unsets the hooks in the running server, and leaves the saves and the notes | the same file | not run |
 | **TST-BE** | PRD-AU | The check fails without a plugin, without the block and without the call in `status-right`; it is skipped where setup never ran | `tests/python/test_cli_check.py` | not run |
 | **TST-BF** | PRD-AN, PRD-AT | A fresh session without tmux shows the line once a day; a changed shipped file is copied again; purge stops while the block is there | `tests/hooks/on-session-start.bats`, `tests/python/test_purge.py` | not run |
 
@@ -38,3 +38,4 @@ Every case passes.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | After the spec review: cases for what is kept and put back |

@@ -40,6 +40,7 @@ tmux is a program that keeps several terminals open in one window and keeps them
 | **PRD-F** | A save also records which Claude Code session ran in which pane. After a restore, each of these panes has the command that resumes its session typed in, and the user starts it with Enter. |
 | **PRD-G** | The user's own `~/.tmux.conf` stays theirs: walter-worker adds one marked block, after a backup, and what the user writes below it wins. |
 | **PRD-H** | Without the plugins or without `claude-tmux` tmux still starts, without an error message. |
+| **PRD-I** | The saves hold the command line of every pane. Only the user can read them, and setup says what they hold and where they are. |
 
 ## Out of Scope
 
@@ -62,3 +63,4 @@ tmux is a program that keeps several terminals open in one window and keeps them
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | PRD-I: who can read the saves |

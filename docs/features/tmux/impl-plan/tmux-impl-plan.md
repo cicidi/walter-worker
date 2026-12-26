@@ -13,7 +13,7 @@ Builds the [design](../design/tmux-design.md). The tasks that put it onto a mach
 
 ## Global Constraints
 
-- No test and no command of this plan touches the tmux server of the person who runs it: tests use `tmux -L <own name>` and a home folder of their own.
+- No test and no command of this plan touches the tmux server of the person who runs it: tests set `TMUX_TMPDIR` and `HOME` to folders of their own, unset `TMUX`, and use the server name `default` there; `-L` only for the cases with a server of another name.
 - Shell code runs with the `bash` 3.2 of macOS and uses no option that only GNU tools have.
 - New code goes under `src/coworker/` with tests under `tests/`, and passes `ruff`, `shellcheck` and `pytest`.
 
@@ -66,7 +66,7 @@ Verify: TST-G and TST-H pass.
 
 Status: todo
 
-Run `coworker setup` there: the block goes into `~/.tmux.conf`, the lines that the shipped file replaces come out, after a backup. The running server reads the new file and no session is closed.
+Run `coworker setup` there: the block goes into `~/.tmux.conf`, the lines that the shipped file replaces come out, after a backup. The running server reads the user's whole file and no session is closed.
 
 Depends on: IMPL-A, IMPL-C, and install-and-uninstall IMPL-AC
 
@@ -80,3 +80,4 @@ Verify: TST-J passes. TST-K waits for the next restart of the machine.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | How the tests get a server of their own |

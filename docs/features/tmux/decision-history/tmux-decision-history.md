@@ -40,7 +40,7 @@ Answered for the owner. walter-worker is public and other people have a `~/.tmux
 
 ### ARD-B
 
-The owner, 2026-12-26: "I have installed many things here; you have to bring them all over", and "make sure that all of this works". The files read are `~/.tmux.conf` (47 lines), `~/.tmux/scripts/` and `~/.tmux/plugins/`.
+The owner, 2026-12-26: "I have installed many things here; you have to bring them all over", and "make sure that all of this works". The files read are `~/.tmux.conf` (42 lines), `~/.tmux/scripts/` and `~/.tmux/plugins/`.
 
 ### ARD-A
 

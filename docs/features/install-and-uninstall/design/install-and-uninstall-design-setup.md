@@ -23,7 +23,7 @@ The command goes through these steps. It first looks at all of them, prints one 
 |---|---|---|
 | tmux | installs it when it is missing or older than 3.2 | prints the command, goes on, and ends with status 1 |
 | plugins | fetches tmux-resurrect and tmux-continuum into `~/.coworker/tmux/plugins/` | keeps what is there and says so |
-| configuration | writes `~/.coworker/tmux/` and the block in `~/.tmux.conf` (DSGN-T) | says why |
+| configuration | writes `~/.coworker/tmux/` and the block in `~/.tmux.conf` (DSGN-T); sets the folder of the saves to mode 0700, and says where it is and that it holds the command line of every pane | says why |
 | `claude-tmux` | installs it with `cargo install claude-tmux --locked` when `cargo` is there and the program is not | says that it is optional and how to get it; this is no failure |
 | status bar | switches walter-worker's on ([claude-status-bar DSGN-B](../../ui/features/claude-status-bar/design/claude-status-bar-design.md#dsgn-b)) | says why |
 
@@ -33,7 +33,7 @@ The command goes through these steps. It first looks at all of them, prints one 
 | `--yes` | answer the one question with yes. Questions about `sudo` and about the user's own settings are answered with no |
 | `--remove` | take setup's work out again |
 
-**Installing tmux.** On macOS it is `brew install tmux`. On Linux it is the first of `apt-get`, `dnf` and `pacman` that is there, with `sudo`; the user sees the whole command and confirms it (PRD-AP). Without a terminal to ask on, the command is printed and not run. Where none of them is found, the user is told to install tmux by hand.
+**Installing tmux.** On macOS it is `brew install tmux`. On Linux it is the first of `apt-get`, `dnf` and `pacman` that is there, with `sudo`; the user sees the whole command and confirms it (PRD-AP). Without a terminal to ask on, the command is printed and not run. Where none of them is found, the user is told to install tmux by hand. After the install setup looks at the version again, because an older system can still bring one below 3.2. When a tmux server runs, setup says before the question that new windows may not reach it until it is restarted.
 
 **Fetching the plugins.** Each is fetched with git at the commit named in tmux ARD-D into a folder beside its place, its commit is compared, and only then it takes its place (PRD-AS). An unfinished download therefore never replaces a working plugin. This and `cargo` are the only connections setup makes; it sends nothing about the user.
 
@@ -45,11 +45,13 @@ The command goes through these steps. It first looks at all of them, prints one 
 
 Setup backs the file up under the label `setup` and puts the block of [tmux DSGN-A](../../tmux/design/tmux-design.md#dsgn-a) at its top (PRD-AQ). When the block is there, it is brought up to date in place. The file is written in one step, so that an interruption leaves the old one. A file that is a link is followed, and the file it points to is changed.
 
-A user who had such a setup by hand, as the owner did, has lines that do the same as the shipped file: the same options with the same values, the loading of the two plugins, and a call of `restore_on_start.sh`. Setup shows them and asks whether to take them out. On no, or with `--yes` alone, they stay: the restore still runs once, because both scripts use the same mark, and the user's values win. A comment that stands directly above lines that all go is taken out with them.
+A user who had such a setup by hand, as the owner did, has lines that do the same as the shipped file: the same options with the same values, the loading of the two plugins, and a call of `restore_on_start.sh`. Two more kinds of line belong to them although their value differs: a `status-right` that calls `continuum_save.sh`, shown with what replaces it, and `@continuum-restore on`, which would restore a second time. Setup shows them all and asks whether to take them out. On no, or with `--yes` alone, they stay: the restore still runs once, because both scripts use the same mark, and the user's values win. A comment that stands directly above lines that all go is taken out with them.
 
-When a tmux server runs, setup lets it read the new file. No session is closed.
+The lines taken out, and a status line that was replaced, are kept in `~/.coworker/setup.json`.
 
-`--remove` takes the block out, deletes `~/.coworker/tmux/` except the notes, and runs `coworker statusline off` (PRD-AT). `coworker purge` stops and names `coworker setup --remove` while the block is there.
+When the server named `default` runs, setup lets it read the user's whole file, not the shipped one alone, so that the user's values win there too. No session is closed.
+
+`--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. It switches the status bar off and puts the kept status line back. It lets the running server read the file and unsets the two hooks of tmux-resurrect, because they and the save would point to files that are gone. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `coworker purge` stops and names `coworker setup --remove` while the block is there.
 
 <a id="dsgn-u"></a>
 
@@ -67,3 +69,4 @@ When a tmux server runs, setup lets it read the new file. No session is closed.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | After the spec review: what was taken out is kept and put back; which file the server reads; two more kinds of line; private saves; the version after an install |
