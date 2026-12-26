@@ -1,0 +1,58 @@
+"""The roster: which session belonged to which team (walter-worker-swarm DSGN-G).
+
+Claude Code names a team ``session-`` followed by the first eight characters of
+its lead's session id, and writes the team and the member's name on the lines
+of each teammate's transcript. The lead's own transcript carries neither.
+"""
+from __future__ import annotations
+
+import sqlite3
+
+PREFIX = "session-"
+
+
+def lead_prefix(team: str | None) -> str | None:
+    """The start of the lead's session id that a team's name holds. None for a name of another shape."""
+    if not team or not team.startswith(PREFIX) or len(team) == len(PREFIX):
+        return None
+    return team[len(PREFIX):]
+
+
+def link(conn: sqlite3.Connection, sid: str, team: str | None) -> None:
+    """Join a session and its team, whichever of the two was stored first.
+
+    A teammate gets its lead's session once that session is known. A session
+    that turns out to lead a team is written into the members stored before it.
+    """
+    if prefix := lead_prefix(team):
+        lead = conn.execute(
+            "SELECT id FROM sessions WHERE id LIKE ? AND id != ? ORDER BY created_at LIMIT 1",
+            (prefix + "%", sid)).fetchone()
+        conn.execute("UPDATE sessions SET lead_session = ? WHERE id = ?", (lead[0] if lead else None, sid))
+    conn.execute("UPDATE sessions SET lead_session = ? WHERE team = ? AND id != ?", (sid, PREFIX + sid[:8], sid))
+
+
+def members(conn: sqlite3.Connection, team: str) -> dict:
+    """A team's lead and its members, the oldest member first. The lead is None while its session is not stored."""
+    prefix = lead_prefix(team)
+    lead = conn.execute(
+        "SELECT id, name, cwd, created_at, closed_at FROM sessions WHERE id LIKE ? AND (team IS NULL OR team != ?) "
+        "ORDER BY created_at LIMIT 1", (prefix + "%", team)).fetchone() if prefix else None
+    rows = conn.execute(
+        "SELECT id, agent_name, name, cwd, created_at, closed_at FROM sessions WHERE team = ? ORDER BY created_at, id",
+        (team,)).fetchall()
+    keys = ("id", "agent_name", "name", "cwd", "created_at", "closed_at")
+    return {
+        "team": team,
+        "lead": dict(zip(("id", "name", "cwd", "created_at", "closed_at"), lead)) if lead else None,
+        "members": [dict(zip(keys, row)) for row in rows],
+    }
+
+
+def in_checkout(conn: sqlite3.Connection, cwd: str) -> list[dict]:
+    """The sessions that ran in one folder, the newest first, each with its team and its name there."""
+    rows = conn.execute(
+        "SELECT id, name, team, agent_name, lead_session, created_at, closed_at FROM sessions "
+        "WHERE cwd = ? ORDER BY COALESCE(closed_at, created_at) DESC, id", (cwd,)).fetchall()
+    keys = ("id", "name", "team", "agent_name", "lead_session", "created_at", "closed_at")
+    return [dict(zip(keys, row)) for row in rows]

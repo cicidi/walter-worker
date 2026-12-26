@@ -20,10 +20,12 @@ REFERENCE_ONLY_DIRS = {"spec-html-standard"}
 # These tests assert against a *second* repository, which is not part of this
 # one. A fresh clone and CI do not have it, so they must skip rather than fail —
 # as written they hard-asserted the author's own checkout and went red for
-# everyone else.
+# everyone else. The folder can also be there and be something else: another
+# checkout at that path has no CONVENTIONS.md, and that is skipped too.
 pytestmark = pytest.mark.skipif(
-    not THE_SUPER_LAB_SRC.exists(),
-    reason=f"the-super-lab not found at {THE_SUPER_LAB_SRC} (set THE_SUPER_LAB_DIR)",
+    not (THE_SUPER_LAB_SRC / "CONVENTIONS.md").is_file(),
+    reason=f"no the-super-lab checkout (a folder with CONVENTIONS.md) at {THE_SUPER_LAB_SRC} "
+           "(set THE_SUPER_LAB_DIR)",
 )
 
 

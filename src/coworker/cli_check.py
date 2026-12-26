@@ -32,6 +32,8 @@ from pathlib import Path
 
 import click
 
+from . import settings
+
 HOOKS_MARK = "/.coworker/analytics/hooks/"
 #: A finished reply is stored within seconds; one still missing after this long will not come.
 MAX_LAG_HOURS = 2
@@ -164,8 +166,7 @@ def check_session_data(home: Path) -> Result:
     transcripts = list((home / ".claude" / "projects").glob("*/*.jsonl"))
     if not transcripts:
         return None
-    db = Path(os.environ.get("COWORKER_ANALYTICS_DB",
-                             str(home / ".coworker" / "analytics" / "analytics.db")))
+    db = settings.chosen_path("session.storage.path") or home / ".coworker" / "analytics" / "analytics.db"
     if not db.is_file():
         return False, "analytics.db is missing"
     try:

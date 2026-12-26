@@ -40,6 +40,14 @@
 - [Install and Uninstall — Implementation Plan](features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
 - [Install and Uninstall — Test Plan](features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
 
+## Walter Worker Swarm
+
+- [Walter Worker Swarm — PRD](features/walter-worker-swarm/prd/walter-worker-swarm-prd.md)
+- [Walter Worker Swarm — Design](features/walter-worker-swarm/design/walter-worker-swarm-design.md)
+- [Walter Worker Swarm — Decision History](features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.md)
+- [Walter Worker Swarm — Implementation Plan](features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md)
+- [Walter Worker Swarm — Test Plan](features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.md)
+
 ## Self Evolving Agent
 
 ### decision-history

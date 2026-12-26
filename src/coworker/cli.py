@@ -31,6 +31,8 @@ from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
 from .cli_autoworker import register_autoworker
 from .cli_check import register_check
+from .cli_config import register_config
+from .cli_lead import register_lead
 from .cli_options import register_options
 from .cli_self_install import register_self_install
 from .cli_tracker import register_tracker
@@ -737,6 +739,12 @@ def upgrade(dry_run, auto_confirm):
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
+    if not dry_run:
+        from . import cli_lead
+
+        folder, done = cli_lead.ensure_folder()
+        for line in done:
+            console.print(f"tech-lead folder {folder}: {line}", soft_wrap=True)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
@@ -1230,10 +1238,11 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
 @feature.command("facts")
 @click.argument("name")
 @click.option("--project", "-p", "proj_dir", default=".", type=click.Path(), help="The checkout")
-def feature_facts(name, proj_dir):
-    """Print the fixed facts a new session is given: places, people, dependencies, documents, decisions."""
+@click.option("--session", default="", help="The session that asks; it is left out of the sessions running in the checkout")
+def feature_facts(name, proj_dir, session):
+    """Print the fixed facts a new session is given: places, the sessions running there, people, documents, decisions."""
     from .facts import facts
-    click.echo(facts(name, str(Path(proj_dir).resolve())))
+    click.echo(facts(name, str(Path(proj_dir).resolve()), session))
 
 
 @feature.command("list")
@@ -1590,6 +1599,8 @@ register_knowledge_commands(main)
 register_autoworker(main)
 register_check(main)
 register_options(main)
+register_config(main)
+register_lead(main)
 register_self_install(main)
 register_tracker(main)
 register_service(main)

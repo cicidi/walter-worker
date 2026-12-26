@@ -22,7 +22,9 @@ Usage: opencode-cursor.sh install [--personal] [--tracker-repo OWNER/REPO] [--cl
   uninstall  Remove the skill links, the opencode plugin entry and ~/.coworker/src/.
              The rest of ~/.coworker/ (coworker, your data and settings) stays.
 
-  --personal              also link the-super-lab personal-skills/
+  --personal              this is a personal machine: also link the-super-lab personal-skills/,
+                          and keep "profile": "personal" in ~/.coworker/walter-worker.json.
+                          Without it the profile in that file decides (default: work).
   --tracker-repo REPO     owner/repo of your private GitHub tracker (empty: local tracker)
   --cloud-llm VALUE       off, deepseek, gemini or zai (default off)
 
@@ -60,6 +62,13 @@ if cmd == "options-get":
 elif cmd == "options-set":
     from coworker.options import mirror_plugin_options
     mirror_plugin_options(os.environ)
+elif cmd == "profile":
+    # The profile of this machine (coworker/settings.py). With an argument and no
+    # profile set yet, the argument is kept as the profile.
+    from coworker.settings import find, get, set_user
+    if args and (args[0] == "set" or find("profile").layer == "default"):
+        set_user("profile", "personal")
+    print(get("profile"))
 elif cmd == "opencode-enabled":
     from coworker.options import set_opencode_enabled
     set_opencode_enabled(args[0] == "true")
@@ -185,6 +194,17 @@ has_personal_links() {
   return 1
 }
 
+# Personal skills go only on a machine whose profile is personal (walter-worker.json,
+# coworker/settings.py). --personal says so and is kept there. A machine that has
+# the links from before the profile existed is taken as personal once.
+personal_profile() {
+  if [ "$PERSONAL" = 1 ]; then profile=$(py profile set)
+  elif has_personal_links; then profile=$(py profile keep)
+  else profile=$(py profile)
+  fi || die "could not read the profile in $CW/walter-worker.json."
+  if [ "$profile" = personal ]; then PERSONAL=1; else PERSONAL=0; fi
+}
+
 refresh_links() {
   linked=""
   for tool in opencode cursor; do
@@ -266,6 +286,7 @@ do_install() {
   fetch "$TSL_REPO_URL" "$TSL"
   build
   set_options
+  personal_profile
   refresh_links
   register_plugin
   model_note
@@ -276,10 +297,10 @@ do_install() {
 do_update() {
   command -v git >/dev/null 2>&1 || die "git is needed."
   [ -d "$WW/.git" ] && [ -d "$TSL/.git" ] || die "not installed: $SRC has no clones. Run install first."
-  if [ "$PERSONAL" = 0 ] && has_personal_links; then PERSONAL=1; fi
   fetch "$WW_REPO_URL" "$WW"
   fetch "$TSL_REPO_URL" "$TSL"
   build
+  personal_profile
   refresh_links
   register_plugin
   log "Updated."

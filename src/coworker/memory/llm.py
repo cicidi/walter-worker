@@ -6,6 +6,9 @@ is the one named by the `cloud_llm` option in ~/.coworker/coworker.yaml
 (deepseek or gemini), reached through the OpenAI-compatible API and only when its
 key is set. With `off` (the default) no cloud model is ever asked, whatever keys
 are set; a key alone turns nothing on.
+
+Whichever model is asked, keys, tokens and passwords are taken out of the
+messages first (coworker.redact).
 """
 
 from __future__ import annotations
@@ -21,6 +24,9 @@ import time
 from dataclasses import dataclass, field
 
 from openai import OpenAI
+
+from .. import settings
+from ..redact import redact
 
 logger = logging.getLogger(__name__)
 
@@ -40,8 +46,8 @@ def claude_env(extra: dict[str, str] | None = None) -> dict[str, str]:
 
 
 def claude_cli() -> str | None:
-    """Path of the `claude` command, or None when it is not installed."""
-    return shutil.which("claude")
+    """Path of the `claude` command, or None when it is not installed or llm.provider is off."""
+    return shutil.which("claude") if settings.get("llm.provider") == "claude" else None
 
 
 class ModelUnavailable(RuntimeError):
@@ -81,21 +87,28 @@ FALLBACK_CHAIN: list[dict[str, str]] = [
 
 
 def cloud_provider() -> dict[str, str] | None:
-    """The cloud model the `cloud_llm` option allows, or None.
+    """The cloud model the setting llm.fallback allows, or None.
 
-    None for `off` and for `zai`: Z.ai is used only by the polish-loop script,
-    through opencode, never by this client.
+    The setting is the plugin option `cloud_llm` unless walter-worker.json names
+    another (coworker/settings.py). None for `off` and for `zai`: Z.ai is used
+    only by the polish-loop script, through opencode, never by this client.
+    llm.base_url, when set, is the address asked instead of the service's own.
     """
-    from ..options import read_options
+    name = settings.get("llm.fallback")
+    cloud = next((c for c in FALLBACK_CHAIN if c["provider"] == name), None)
+    base_url = settings.get("llm.base_url")
+    return {**cloud, "base_url": base_url} if cloud and base_url else cloud
 
-    name = read_options().cloud_llm
-    return next((c for c in FALLBACK_CHAIN if c["provider"] == name), None)
+
+def cloud_key(cloud: dict[str, str]) -> str:
+    """The cloud model's key: what llm.auth points at, else the service's own variable."""
+    return settings.secret("llm.auth") or os.environ.get(cloud["api_key_env"], "")
 
 
 def model_available() -> bool:
     """Whether any allowed model can be asked: Haiku, or the allowed cloud model with its key set."""
     cloud = cloud_provider()
-    return bool(claude_cli() or (cloud and os.environ.get(cloud["api_key_env"])))
+    return bool(claude_cli() or (cloud and cloud_key(cloud)))
 
 
 @dataclass
@@ -171,6 +184,12 @@ class LLMClient:
         Raises:
             RuntimeError: All providers exhausted.
         """
+        # Keys, tokens and passwords are taken out here, so no caller can send
+        # one by forgetting to. A system message is the program's own text and
+        # stays as written.
+        messages = [{**m, "content": redact(m["content"])}
+                    if m.get("role") != "system" and isinstance(m.get("content"), str) else m
+                    for m in messages]
         providers = self._build_provider_list()
         last_error: Exception | None = None
 
@@ -195,13 +214,12 @@ class LLMClient:
         Haiku when the `claude` command exists, then the cloud model `cloud_llm`
         allows when its key is set. Nothing else, whatever keys are set.
 
-        Supports COWORKER_LLM_MODELS env var override:
-        e.g. COWORKER_LLM_MODELS="sonnet" (replaces the primary's model)
+        The setting llm.model (COWORKER_LLM_MODELS) replaces the primary's model,
+        e.g. "sonnet".
         """
         providers: list[dict[str, str]] = []
 
-        # Allow env var override of model names
-        override = os.environ.get("COWORKER_LLM_MODELS", "")
+        override = settings.get("llm.model")
         model_overrides = [m.strip() for m in override.split(",") if m.strip()] if override else []
 
         cloud = cloud_provider()
@@ -215,16 +233,14 @@ class LLMClient:
 
         fallback = self._fallback
         if cloud and allowed != self._primary["provider"] and (fallback is True or (fallback and allowed in fallback)):
-            api_key = os.environ.get(str(cloud["api_key_env"]), "")
+            api_key = cloud_key(cloud)
             if api_key:
                 providers.append({**cloud, "api_key": api_key})
         if not providers:
             if cloud:
                 reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
             else:
-                from ..options import read_options
-
-                reason = f"cloud_llm is {read_options().cloud_llm}, so no cloud model may stand in"
+                reason = f"cloud_llm is {settings.get('llm.fallback')}, so no cloud model may stand in"
             head = ("the `claude` command is not installed" if self._primary["provider"] == "claude"
                     else f"{self._primary['provider']} is not the model cloud_llm allows")
             raise ModelUnavailable(

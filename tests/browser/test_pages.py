@@ -124,15 +124,14 @@ def test_a_page_whose_data_fails_says_so(page, board):
 
 def test_the_home_page_leads_to_both_parts(page, board):
     page.goto(board.url + "/")
-    expect(page.locator("#specs")).to_have_attribute("aria-disabled", "true")  # no spec pages are linked yet
+    expect(page.locator("#specs")).to_have_attribute("href", "/specs/")
     specs = board.web / "specs"
     (specs / "shop").mkdir(parents=True)
-    (specs / "index.html").write_text("<h1>All specs</h1>")
     (specs / "shop" / "index.html").write_text("<html><body><h1>Shop specs</h1></body></html>")
     page.goto(board.url + "/specs/shop/")
     page.get_by_role("link", name="Dashboard").click()
     page.locator("#nav").get_by_role("link", name="Spec", exact=True).click()
-    expect(page.locator("h1")).to_have_text("All specs")
+    expect(page.locator("h1")).to_have_text("Specs")  # the list, made when it is opened
     page.goto(board.url + "/#/tools")  # the address from before the home page
     expect(page).to_have_url(re.compile("/dashboard/#/tools"))
 
@@ -889,6 +888,89 @@ def test_an_open_card_holds_its_place(page, board):
     page.mouse.move(1590, 990)
     expect(names).to_have_text(["alpha", "Beta"], timeout=5_000)
     expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
+
+
+def test_a_project_holds_a_group_for_each_checkout(page, board):
+    """walter-worker-swarm DSGN-L: by project, the cards stand under their checkout: its folder, its branch, a count."""
+    root = board.home / "project"
+    for folder, branch in (("shop", "master"), ("shop-worktrees/shop-fix", "fix/9-cart")):
+        (root / folder / ".git").mkdir(parents=True)
+        (root / folder / ".git/HEAD").write_text(f"ref: refs/heads/{branch}\n")
+    (root / "shop/src").mkdir()
+    board.live.put("new-1", name="main one", cwd=str(root / "shop"))
+    board.live.put("new-2", "idle", name="main two", cwd=str(root / "shop/src"))  # a folder inside it: the same checkout
+    board.live.put("new-3", name="fixer", cwd=str(root / "shop-worktrees/shop-fix"))
+    go(page, board, "live", "Live")
+    expect(page.locator(".live-project")).to_have_count(1)
+    expect(page.locator(".live-project > h3")).to_have_text("shop 2 working · 1 idle")
+    checkouts = page.locator(".live-project .live-checkout")
+    expect(checkouts.locator("h4")).to_have_text(["shop master 2", "shop-fix fix/9-cart 1"])
+    expect(checkouts.nth(0).locator("[data-live=name]")).to_have_text(["main one", "main two"])
+    expect(checkouts.nth(1).locator("[data-live=name]")).to_have_text(["fixer"])
+    expect(checkouts.nth(1).locator(".live-folder")).to_have_attribute("title", str(root / "shop-worktrees/shop-fix"))
+    expect(page).to_have_title("Live · Coworker")  # nobody waits
+    page.get_by_role("button", name="By state").click()  # a column has no checkouts
+    expect(page.locator(".live-item")).to_have_count(3)
+    expect(page.locator(".live-checkout")).to_have_count(0)
+
+
+def test_a_team_stands_together_and_the_tab_counts_who_waits(page, board):
+    """DSGN-L: the lead first and its teammates under it, each with its mark and its task; the tab counts who waits."""
+    lead, one, two = "aaaa1111-lead", "bbbb2222-one", "cccc3333-two"
+    team = "session-aaaa1111"
+    conn = sqlite3.connect(board.database)
+    conn.executemany(
+        "INSERT INTO sessions (id, ide, project, cwd, model, created_at, team, agent_name, lead_session) "
+        "VALUES (?, 'claude-code', 'shop', '/p/shop', 'claude-x', '2026-12-25T10:00:00.000Z', ?, ?, ?)",
+        [(lead, None, None, None), (one, team, "impl-1", lead), (two, team, "impl-2", lead)])
+    conn.commit()
+    conn.close()
+    tasks = board.home / ".claude" / "tasks" / team
+    tasks.mkdir(parents=True)
+    (tasks / "1.json").write_text(json.dumps({"id": "1", "subject": "impl-1: write <b>the</b> roster", "status": "in_progress",
+                                              "blocks": [], "blockedBy": [], "metadata": {"owner": "impl-1"}}))
+    board.live.put(lead, name="zulu")
+    board.live.put(one, name="mate b")
+    board.live.put(two, name="mate a")
+    board.live.put("solo-1", name="aardvark")
+    go(page, board, "live", "Live")
+    names = page.locator(".live-checkout [data-live=name]")
+    expect(names).to_have_text(["aardvark", "zulu", "mate a", "mate b"])  # A to Z, the team where its first card goes
+    expect(item(page, "zulu").locator("[data-live=team]")).to_have_text("lead · 2 teammates")
+    expect(item(page, "mate b").locator("[data-live=team]")).to_have_text("teammate impl-1 of zulu")
+    expect(item(page, "mate b").locator(".live-task")).to_have_text("task: impl-1: write <b>the</b> roster")
+    expect(item(page, "mate a").locator(".live-task")).to_be_hidden()  # it has taken no task
+    expect(item(page, "aardvark").locator("[data-live=team]")).to_be_hidden()  # in no team: no mark
+    expect(page.locator(".live-item.is-teammate")).to_have_count(2)
+    expect(page).to_have_title("Live · Coworker")
+    now = int(time.time())
+    board.live.put(one, "waiting", name="mate b", since=now - 120)
+    expect(page).to_have_title("(1) Live · Coworker", timeout=10_000)
+    board.live.put("solo-1", "waiting", name="aardvark", since=now - 900)
+    expect(page).to_have_title("(2) Live · Coworker", timeout=10_000)
+    expect(names).to_have_text(["aardvark", "zulu", "mate a", "mate b"])  # a card that waits stays where it was (ARD-CT)
+    board.live.close(two)
+    expect(item(page, "zulu").locator("[data-live=team]")).to_have_text("lead · 1 teammate")
+    page.locator("#nav").get_by_role("link", name="Overview", exact=True).click()
+    expect(page).to_have_title("Overview · Coworker")  # the count stays on the Live page
+    page.wait_for_timeout(1_500)
+    expect(page).to_have_title("Overview · Coworker")
+
+
+def test_a_tile_says_the_state_of_its_document(page, board):
+    """DSGN-L: the state a document gives itself at its top stands on its tile; one that says nothing has none."""
+    spec = board.repo / "docs/features/search"
+    for kind, state in (("prd", "final"), ("design", "draft")):
+        path = spec / kind / f"search-{kind}.md"
+        path.write_text(f"---\nfeature: search\nstate: {state}\n---\n\n" + path.read_text())
+    board.live.put("alpha-1", name="first", spec=str(spec))
+    go(page, board, "live")
+    tiles = opened(page, "first").locator(".live-spec .tiles-five .tile")
+    expect(tiles.locator(".tile-state")).to_have_text(["final", "draft"])
+    expect(tiles.nth(0)).to_have_text("PRD 6 final")
+    expect(tiles.nth(0).locator(".tile-state")).to_have_css("color", tiles.nth(3).locator(".tile-name").evaluate(
+        "(el) => getComputedStyle(el).color"))  # final: the green of the tests
+    expect(tiles.nth(2).locator(".tile-state")).to_have_count(0)
 
 
 def test_what_a_script_ran_stands_apart(page, board):

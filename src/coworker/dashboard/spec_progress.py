@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from ..templates.local_claude_md import active_feature
+
 SOFTWARE = ("prd", "design", "impl-plan", "test-plan", "decision-history")
 RESEARCH = ("proposal", "synthesis", "judgment-log", "monitoring-plan", "verification")
 OLDER = ("spec",)  # one document that holds the requirements and the design, from before the two were parted
@@ -24,7 +26,6 @@ PAGES = Path("docs/book/html")
 BUILT_S = 5  # a checkout writes a document and its page in any order; a page older by less is not out of date
 
 _SPEC = re.compile(r"^(/.+/docs/features/.+?)/(?:" + "|".join(KINDS) + r")/[^/]+\.md$")
-_MARKER = re.compile(r"<!-- (?:FEATURE|INITIATIVE):(\S+) START -->")
 _CELLS = re.compile(r"(?<!\\)\|")
 _RULE = re.compile(r"^\|[\s:|-]+\|?$")
 _ANSWERED = re.compile(r"(?:\d{4}-\d\d-\d\d\s*)?(?:decided|answered|closed|resolved|已定|已决定|已回答|已解决|已答|已关闭|不再适用)", re.I)
@@ -86,10 +87,9 @@ def _standing(spec: Path, here: Path | None) -> Path | None:
 def _active(checkout: Path) -> str | None:
     """The feature `coworker feature activate` wrote into the checkout's CLAUDE.local.md."""
     try:
-        found = _MARKER.search((checkout / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
+        return active_feature((checkout / "CLAUDE.local.md").read_text(encoding="utf-8", errors="replace"))
     except OSError:
         return None
-    return found[1] if found else None
 
 
 def _named(checkout: Path, feature: str) -> Path | None:

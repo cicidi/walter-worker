@@ -8,12 +8,12 @@ from __future__ import annotations
 
 import json
 import logging
-import os
 import time
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 
+from .. import settings
 from .llm import ModelUnavailable
 
 logger = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ def _get_skill_threshold() -> int:
     place is what stops the prompt's stated threshold and the check that
     enforces it from drifting apart.
     """
-    return int(os.environ.get("COWORKER_SKILL_THRESHOLD", "10"))
+    return settings.get("memory.skill_threshold")
 
 # ---------------------------------------------------------------------------
 # Prompts

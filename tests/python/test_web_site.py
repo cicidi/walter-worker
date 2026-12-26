@@ -1,17 +1,17 @@
 """The website folder: every project's spec pages beside the dashboard (web/README.md).
 
-The pages stay in each project. web/link_specs.py links them into web/specs,
+The pages stay in each project. link_specs links them into the website folder,
 and the dashboard serves that folder at /specs.
 """
 
 from __future__ import annotations
 
-import importlib.util
 import shutil
 from pathlib import Path
 
 import pytest
 from coworker.dashboard import app as dashboard
+from coworker.dashboard import link_specs as link_specs_module
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -20,10 +20,7 @@ REPO = Path(__file__).resolve().parents[2]
 
 @pytest.fixture(scope="module")
 def link_specs():
-    spec = importlib.util.spec_from_file_location("link_specs", REPO / "web" / "link_specs.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return link_specs_module
 
 
 def _project(root: Path, rel: str, *, pages: bool = True, git: str | None = "dir") -> Path:
@@ -41,8 +38,9 @@ def _project(root: Path, rel: str, *, pages: bool = True, git: str | None = "dir
 
 
 @pytest.fixture
-def projects(tmp_path):
+def projects(tmp_path, monkeypatch):
     root = tmp_path / "project"
+    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(root))  # the server lists these, not the developer's
     _project(root, "alpha")
     _project(root, "group-worktrees/beta")
     _project(root, "group-worktrees/beta-feature", git="file")
@@ -162,9 +160,6 @@ def test_every_kind_of_spec_page_has_the_bar_on_top(link_specs, projects, tmp_pa
 def test_the_list_of_specs_is_made_when_it_is_opened(link_specs, projects, tmp_path, monkeypatch):
     """TST-ET: a project that got pages after the server started shows; one that is gone, and its link, go."""
     web = tmp_path / "web"
-    web.mkdir()
-    (web / "link_specs.py").write_text((REPO / "web" / "link_specs.py").read_text(encoding="utf-8"), encoding="utf-8")
-    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(projects))
     server = FastAPI()
     dashboard.mount_specs(server, web)
     client = TestClient(server)
@@ -195,22 +190,37 @@ def test_the_home_page_leads_to_both_parts():
     assert 'h("a", { class: "up", href: "/" }, "← Home")' in main  # the way back up from the dashboard
 
 
-def test_before_the_links_are_made_nothing_is_found(tmp_path):
-    # A fresh checkout has no web/specs: the address must answer 404, not fail.
+def test_a_machine_with_no_spec_pages_gets_an_empty_list(tmp_path, monkeypatch):
+    # No website folder and no project yet: the list is made and is empty, and no page fails.
+    monkeypatch.setenv("COWORKER_PROJECTS_ROOT", str(tmp_path / "project"))
     server = FastAPI()
     dashboard.mount_specs(server, tmp_path / "web")
     client = TestClient(server)
-    assert client.get("/specs/").status_code == 404
     assert client.get("/specs/alpha/index.html").status_code == 404
+    listing = client.get("/specs/")
+    assert listing.status_code == 200 and "0 projects" in listing.text
 
 
-def test_the_page_is_told_whether_there_are_specs(tmp_path, monkeypatch):
-    client = TestClient(dashboard.app)
-    monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path))
-    assert client.get("/api/v2/site").json() == {"specs": None}
-    (tmp_path / "specs").mkdir()
-    (tmp_path / "specs" / "index.html").write_text("home", encoding="utf-8")
-    assert client.get("/api/v2/site").json() == {"specs": "/specs/"}
+def test_the_page_is_told_where_the_specs_are():
+    assert TestClient(dashboard.app).get("/api/v2/site").json() == {"specs": "/specs/"}
+
+
+def test_the_website_folder_of_an_installed_package(tmp_path, monkeypatch):
+    """An installed package has no checkout above it: the folder was looked for inside the Python
+    installation, so /specs was never found. It is ~/.coworker/web there."""
+    monkeypatch.delenv("COWORKER_WEB_DIR", raising=False)
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+    installed = tmp_path / "venv/lib/python3.12/site-packages/coworker/dashboard/link_specs.py"
+    monkeypatch.setattr(link_specs_module, "__file__", str(installed))
+    assert link_specs_module.web_dir() == tmp_path / "home/.coworker/web"
+
+    checkout = tmp_path / "checkout"
+    (checkout / "web").mkdir(parents=True)
+    monkeypatch.setattr(link_specs_module, "__file__", str(checkout / "src/coworker/dashboard/link_specs.py"))
+    assert link_specs_module.web_dir() == checkout / "web"
+
+    monkeypatch.setenv("COWORKER_WEB_DIR", str(tmp_path / "chosen"))
+    assert link_specs_module.web_dir() == tmp_path / "chosen"
 
 
 def test_no_spec_pages_are_committed_here():

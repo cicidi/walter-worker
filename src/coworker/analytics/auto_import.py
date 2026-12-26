@@ -4,7 +4,7 @@ import time
 from bisect import bisect_right
 from pathlib import Path
 from datetime import datetime, timedelta
-from . import status_line
+from . import roster, status_line
 from .db import get_db
 from .lookups import questions
 from .normalize import canonical_tool, minutes_between, model_name, project_from_cwd, project_from_slug, utc_iso
@@ -199,6 +199,7 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     agent_of: dict[str, str] = {}  # of the replies, those a sub-agent gave
     clock: list[str] = []  # the latest time up to each line
     names: dict[str, str] = {}  # the last name given by the user, and by Claude Code
+    team = agent_name = None  # a teammate's lines carry its team and its name there
     answered = False
     # tool_use_id -> (is_error, error text, milliseconds) from the tool_result blocks.
     results: dict[str, tuple[int, str | None, int | None]] = {}
@@ -282,6 +283,8 @@ def import_claude_jsonl(jsonl_file: Path, conn):
             names[etype] = str(obj.get("customTitle") or obj.get("aiTitle") or "").strip()
         if etype not in ("user", "assistant"):
             continue
+        if obj.get("teamName"):
+            team, agent_name = obj["teamName"], obj.get("agentName") or agent_name
         answered = answered or etype == "assistant"
         if ts:
             created = created or ts
@@ -346,14 +349,16 @@ def import_claude_jsonl(jsonl_file: Path, conn):
     # An upsert, not INSERT OR REPLACE: REPLACE deletes the old row first, and
     # the foreign keys from messages and tool_calls refuse that.
     conn.execute(
-        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name)
-           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?)
+        """INSERT INTO sessions (id, ide, project, cwd, model, created_at, closed_at, name, team, agent_name)
+           VALUES (?, 'claude-code', ?, ?, ?, ?, ?, ?, ?, ?)
            ON CONFLICT(id) DO UPDATE SET ide='claude-code', project=excluded.project,
                cwd=excluded.cwd, model=excluded.model, created_at=excluded.created_at,
-               closed_at=excluded.closed_at, name=excluded.name""",
+               closed_at=excluded.closed_at, name=excluded.name,
+               team=excluded.team, agent_name=excluded.agent_name""",
         (sid, project, cwd, model, created_u, closed_u,
-         names.get("custom-title") or names.get("ai-title") or None),
+         names.get("custom-title") or names.get("ai-title") or None, team, agent_name if team else None),
     )
+    roster.link(conn, sid, team)
     conn.executemany(
         "INSERT OR IGNORE INTO messages (session_id, seq, type, content, ts) VALUES (?, ?, ?, ?, ?)",
         message_rows)

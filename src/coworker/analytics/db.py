@@ -1,12 +1,11 @@
 import sqlite3
-import os
 from pathlib import Path
 
+from .. import settings
 from .normalize import without_container
 
 def _default_db_path() -> Path:
-    return Path(os.environ.get("COWORKER_ANALYTICS_DB",
-               str(Path.home() / ".coworker" / "analytics" / "analytics.db")))
+    return settings.path("session.storage.path")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (
@@ -20,7 +19,10 @@ CREATE TABLE IF NOT EXISTS sessions (
     created_at    TEXT NOT NULL,
     closed_at     TEXT,
     graph_enabled INTEGER DEFAULT 0,
-    name          TEXT
+    name          TEXT,
+    team          TEXT,
+    agent_name    TEXT,
+    lead_session  TEXT
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -199,6 +201,7 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     # Migration: add graph_enabled column to existing databases (spec §9.5)
     _migrate_add_graph_enabled(conn)
     _migrate_add_session_name(conn)
+    _migrate_add_team_columns(conn)
     _migrate_add_session_stat_columns(conn)
     _migrate_add_session_summary_columns(conn)
     _migrate_add_tool_call_is_error(conn)
@@ -290,6 +293,14 @@ def _migrate_add_session_name(conn: sqlite3.Connection) -> None:
     """sessions.name: what the agent or the user called the session, NULL when nobody named it."""
     if "name" not in {row[1] for row in conn.execute("PRAGMA table_info(sessions)")}:
         conn.execute("ALTER TABLE sessions ADD COLUMN name TEXT")
+
+
+def _migrate_add_team_columns(conn: sqlite3.Connection) -> None:
+    """The roster (walter-worker-swarm DSGN-G): a teammate's team, its name there, and its lead's session."""
+    have = {row[1] for row in conn.execute("PRAGMA table_info(sessions)")}
+    for column in ("team", "agent_name", "lead_session"):
+        if column not in have:
+            conn.execute(f"ALTER TABLE sessions ADD COLUMN {column} TEXT")
 
 
 def _migrate_rename_initiative_to_feature(conn: sqlite3.Connection) -> None:

@@ -1,5 +1,4 @@
 from __future__ import annotations
-import re
 from datetime import datetime
 from pathlib import Path
 
@@ -14,6 +13,7 @@ from ..models import (
     FeatureConfig,
 )
 from ..adapters.claude import inject_feature, remove_feature
+from ..templates.local_claude_md import active_feature
 from ..config import _validate_feature_name
 
 def _local_md_path(project_dir: Path) -> Path:
@@ -21,10 +21,7 @@ def _local_md_path(project_dir: Path) -> Path:
 
 
 def _extract_active_name(content: str) -> str | None:
-    m = re.search(r"<!--\s*FEATURE:(\S+)\s+START\s*-->", content)
-    if m:
-        return m.group(1)
-    return None
+    return active_feature(content)
 
 
 class FeatureManager:
