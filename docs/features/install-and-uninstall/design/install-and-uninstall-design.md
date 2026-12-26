@@ -71,7 +71,7 @@ A skill cannot point at a file of another plugin by path, because each plugin is
 - The script side rebuilds on `update` only when the build key changed and the fetched commit is not older than the one in `build.json` (`git merge-base --is-ancestor`; when git cannot tell, it rebuilds). The plugin side applies the same check when a git checkout holds both commits, so a plugin version older than a build the script made does not replace it.
 - A development install, made with `coworker self-install --editable <checkout>`, is marked in `build.json`; neither the plugin nor the script then rebuilds over it (review finding R16). `coworker self-install <checkout>` without `--editable` makes a normal build, which ends the development install.
 
-**How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in `src/coworker/analytics/hooks/common.sh`; until the old installer is removed (IMPL-K) the `coworker` on the `PATH` and the system `python3` stand in when `~/.coworker/bin` has none. While there is no `coworker` at all, every hook other than SessionStart exits at once without output. The plugin's `hooks/hooks.json` runs each shell hook as `bash "${CLAUDE_PLUGIN_ROOT}/…"`, so a script needs no executable bit.
+**How hooks call it.** Hooks call `~/.coworker/bin/coworker`, and every Python step in a hook, including the `python3` calls inside the shell hooks, uses `~/.coworker/bin/python`. That Python is 3.11 or later on every system, which also fixes the macOS problem in the Problem Statement. The shell hooks find both in `src/coworker/analytics/hooks/common.sh`; a `coworker` on the `PATH` is never called, and the system `python3` stands in for Python only (PRD-Z). While there is no `coworker` at all, every hook other than SessionStart exits at once without output. A SessionStart that is not fresh then tells the user that `coworker` is not built and that a new session builds it. The plugin's `hooks/hooks.json` runs each shell hook as `bash "${CLAUDE_PLUGIN_ROOT}/…"`, so a script needs no executable bit.
 
 **First install time.** A first build took 2.5 s to 12 s and a rebuild 0.7 s on Linux; the check before a build takes under 1 ms ([CLI research](../raw/research/cli-with-plugin.md)). The session-start program does the build first and then the rest of its work, so other hooks do not run against a half-built tool. It is `hooks/session-start.sh`: it runs `setup/coworker-installer.sh plugin` with the SessionStart payload, then `on-session-start.sh`, and prints one JSON object whose `systemMessage` has the installer's message first. With no `coworker` after the installer ran (no uv, or a first build that failed), it prints only the installer's message. Its timeout is 180 s, for a first build that also downloads Python on a slow network.
 
@@ -174,6 +174,10 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **A machine that slept.** No timer runs while the machine sleeps, so an old result alone does not mean that the check stopped. `coworker check` writes into each result how long the machine had been awake since it started (`awake`, from a clock that stands still during sleep on Linux and on macOS). The session-start hook says that the check "has not run since" a time only when the machine has been awake since that result for longer than the check may be late: 2 hours. For a result from before the last start, or one without the clock, it counts the time awake since the start. Read from `src/coworker/cli_check.py` and `src/coworker/analytics/hooks/on-session-start.sh`; the cases are in `tests/hooks/on-session-start.bats`. On this Linux machine the clocks were 224.3 hours since the start and 21.7 hours awake on 2026-12-25; the clock was not checked on a Mac.
 
+**The test run** (ARD-Y). An installed package has no test suite, so `coworker service install` schedules the lint and the tests only on a machine whose setting `check.tests_checkout` (DSGN-M) names a walter-worker source checkout: `coworker config set check.tests_checkout <folder>`, then `coworker service install`. It adds `walter-worker-tests.service` and `.timer` on Linux and `com.walter-worker.tests` on macOS, which run `coworker check --tests` at 06:15 and 18:15 and write to the same log. `coworker service status` then has a third line, `tests`. An install with the setting cleared removes these files and the last result, `~/.coworker/status/harness-tests.json`; otherwise the session-start hook would take the old result for a test run that stopped. A setting that names a folder without `tests/` fails the install before anything is written.
+
+`coworker check --tests` tests the checkout the package itself runs from when that is a source checkout, as on a developer's editable install, and else the named one. It runs `ruff check src tests` and `pytest tests` there and writes counts and a verdict, never the output. It uses its own Python when that has pytest and ruff. Otherwise `uv` (ARD-T) starts them: `uv run --no-project --with-editable ".[test]"` for pytest and `uv run --no-project --with ruff==<the version .github/workflows/ci.yml pins>` for ruff, which leaves no file in the checkout. Without `uv` the result is a failure that says so. The checkout is tested as it stands, with whatever branch and uncommitted changes it has; the result names the commit. The code is `src/coworker/cli_check.py` and `src/coworker/service.py`; the cases are in `tests/python/test_cli_check.py` and `tests/python/test_service.py`. Not tested: a real launchd.
+
 **Purge** (ARD-M, PRD-G): `coworker purge` refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of `~/.coworker/` (including the tool, the local tracker, backups, `.env` with any API keys, and the Qdrant data), the `~/.local/bin/coworker` link, the services, and the walter-worker blocks in the `CLAUDE.local.md` of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted `.env` unasked is why `.env` is never touched outside a confirmed purge (ARD-P).
 
 As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`/`INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
@@ -244,6 +248,15 @@ From the [macOS research](../raw/research/macos-gaps.md), which was not yet run 
 | PRD-N move from the old install | DSGN-H |
 | PRD-O optional Qdrant by hand | DSGN-I |
 | PRD-P first-session message | DSGN-C |
+| PRD-Q one settings file | DSGN-M |
+| PRD-R `config show` | DSGN-M |
+| PRD-S secrets as references | DSGN-M |
+| PRD-T, PRD-U no model, redaction | DSGN-M, DSGN-D |
+| PRD-V personal skills by profile | DSGN-M, DSGN-G |
+| PRD-W edit gate switches | DSGN-M, DSGN-L |
+| PRD-X, PRD-Y skills kept on, skill order | DSGN-M |
+| PRD-Z the unbuilt `coworker` is said | DSGN-B |
+| PRD-AA old uninstall restores nothing | DSGN-H |
 
 ### DSGN-L Non-interference
 
@@ -298,6 +311,7 @@ The sections, with the settings a project's file may also set in bold:
 | `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
 | `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `rules_file` |
 | `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
+| `check` | `tests_checkout`: a walter-worker source checkout whose lint and tests are run twice a day (DSGN-G); empty by default |
 
 **Secrets** (`llm.auth`, `tracker.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
 
@@ -308,7 +322,7 @@ The sections, with the settings a project's file may also set in bold:
 What the file changes in the sections above:
 
 - **DSGN-C.** The two plugin options still work. `llm.fallback` and `tracker.project` are asked before them.
-- **DSGN-D.** `llm.provider: off` stops every model call, Haiku included. Every message is passed through `coworker.redact` before any model is asked, in the one place all calls go through (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+- **DSGN-D.** `llm.provider: off` stops every call of the model client, to Haiku and to the `llm.fallback` model; the auto-worker and `coworker memory validate` start `claude` themselves and are not stopped (QUES-F). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
 - **DSGN-G.** The opencode/cursor script links the-super-lab's `personal-skills/` only when `profile` is `personal`. `--personal` writes that profile. A machine that has the links and no profile is recorded as personal once (`tests/python/test_opencode_cursor_script.py`). With Claude Code the personal skills remain a plugin of their own (ARD-H).
 - **DSGN-L.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 - **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
@@ -358,6 +372,8 @@ The rejected options are recorded per decision in the decision history's Evidenc
 | QUES-B | The memory platform's decision history still records DeepSeek with Gemini as its model chain (memory-platform ARD-B). | Answered 2026-12-16: memory-platform ARD-J records the new rule and points to this feature's ARD-E | cicidi | no |
 | QUES-C | Should opencode and cursor get hooks too? (moved from setup-deploy QUES-B) | Deferred by the owner on 2026-11-23 | cicidi | no |
 | QUES-D | `scripts/polish-loop-driver.sh` sends the repository to Z.ai's GLM model through opencode. Should it be allowed only when the user switches it on, like DeepSeek and Gemini, or removed? | Answered 2026-12-16: off by default, allowed only when `cloud_llm` is `zai` (ARD-U) | cicidi | no |
+| QUES-E | `tracker.url` and `tracker.auth` are accepted and nothing reads them. Build a use for them, or drop them? | Open since ARD-X (IMPL-P) | cicidi | no |
+| QUES-F | Should `llm.provider: off` and the redaction also reach the auto-worker and `coworker memory validate`, which run `claude -p` themselves? | Open; found in review, 2026-12-25 | cicidi | no |
 
 ## Reversibility
 
@@ -367,6 +383,9 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.16 | 2026-12-25 | DSGN-G: the test run, scheduled only where `check.tests_checkout` names a source checkout (ARD-Y); DSGN-M: the `check` section |
+| 0.15 | 2026-12-25 | DSGN-M: `off` also stops the fallback model (commit `aa83cd1`); the system message is not redacted; QUES-F added |
+| 0.14 | 2026-12-25 | DSGN-B: a `coworker` on the `PATH` is never called (PRD-Z); DSGN-K covers PRD-Q to PRD-AA; QUES-E added |
 | 0.13 | 2026-12-25 | DSGN-G: a machine that slept is not a check that stopped |
 | 0.12 | 2026-12-25 | DSGN-M added (one settings file, ARD-X); DSGN-H: `--restore-pristine` restores nothing, old command files are listed |
 | 0.11 | 2026-12-25 | DSGN-A: four plugins; the imported skills are the `mattpocock-skills` plugin, rooted at `import-skills/` (ARD-W) |

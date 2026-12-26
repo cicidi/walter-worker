@@ -76,7 +76,7 @@ This implements PRD-H and PRD-J. Activation and deactivation in the current proj
 
 ### DSGN-F — The old "initiative" name
 
-**The marker of its own (ARD-I).** Every reader also knows `<!-- WW-FEATURE:<name> START -->` and `END`. When a file has such a block and a `FEATURE` block, the `WW-FEATURE` block is the active feature. Activation still writes `FEATURE`; the readers are released first so that a session already running does not lose its feature when the writers change. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The tech lead's brief keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
+**The marker of its own (ARD-I).** This implements PRD-O. Every reader also knows `<!-- WW-FEATURE:<name> START -->` and `END`. When a file has such a block and a `FEATURE` block, the `WW-FEATURE` block is the active feature. Activation still writes `FEATURE`; the readers are released first so that a session already running does not lose its feature when the writers change. One function gives the active name to the package, `active_feature()` in `src/coworker/templates/local_claude_md.py`; the two hooks that cannot import the package hold the same rule (`feature_gate.py` `feature_of`, `on-session-start.sh`). The tech lead's brief keeps its own reader, `feature_of` in `src/coworker/lead.py`: it looks for `WW-FEATURE` blocks first, then for `FEATURE` blocks, and names a feature only when it finds exactly one block of that word.
 
 When `~/.coworker/features/` does not exist and `~/.coworker/initiatives/` does, every read and write uses the old folder. Old `INITIATIVE` markers are recognized when blocks are removed or replaced, and an old `INITIATIVE_PLACEHOLDER` is rewritten to the new spelling on the next activation. `coworker upgrade` first rewrites old markers, the `## Active Initiative:` heading that opens a marker block, and the old placeholder to the `FEATURE` form in the home folder's `CLAUDE.md` and `CLAUDE.local.md` and in those of every checkout and worktree of every catalog project; it backs up each file it changes, does not write a file without old markers, and changes nothing on a second run (ARD-F). The SessionStart hook still reads an old marker and reports it as `Feature: <name>`. Every one of these read paths, the migration, and the `coworker initiative` group are deprecated and go after 0.2.0 (ARD-F). `coworker initiative` is a hidden command group that mirrors all eight subcommands and prints a deprecation notice on standard error. Two gaps break PRD-I today: a project whose only block uses the old marker shows no active feature (QUES-B), and `remove` fails half-way on a machine that has only the old folder (QUES-C). Any access to a record, including `list` and `show`, creates `~/.coworker/features/` when neither folder exists. If the old folder is restored after that, the new empty folder still wins and the old records are no longer seen (QUES-I).
 
@@ -89,6 +89,8 @@ The gate finds the checkout of the file, not of the session. It refuses when `CL
 Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.jsonl`. A worktree with no feature takes the one this session last used in the same repository, and Claude is told.
 
 `COWORKER_FEATURE_GATE=off` turns the gate off for one session. The auto-worker and `coworker memory validate` set it, because nobody is there to answer.
+
+The settings file can turn the gate off for the machine, for one catalog project, or for named folders (install-and-uninstall design DSGN-M).
 
 ### DSGN-H — The handoff
 
@@ -108,13 +110,13 @@ People and dependencies are lists of a name and a note in the record, set with `
 
 A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
-Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-O.
+Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
 
 ### DSGN-J — Feature flags
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
 
-Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. Hooks and tools read the file with the standard library.
+Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (install-and-uninstall design DSGN-M). Hooks and tools read the file with the standard library.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -169,6 +171,7 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | **QUES-I** | `list` and `show` create the empty folder `~/.coworker/features/` when no record folder exists, even for an invalid name, and that folder then wins over a later-restored `initiatives/` folder. Should reads stop creating the folder? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-J** | `remove` backs up each swept project in a per-second folder, and `coworker restore feature-remove` restores only the newest folder with that label, so a sweep that crosses a second boundary is restored only in part. Only the newest 20 folders per label are kept. Should the sweep back up all files in one folder? | Found in the code at `a0f4ce0`; until then, restore each printed backup folder by its full name. | cicidi | no |
 | **QUES-K** | A start marker without its end marker is never removed, and `deactivate` misses a marker written with extra spaces (DSGN-D). Should both cases be handled? | Found in the code at `a0f4ce0`. | cicidi | no |
+| QUES-L | Which old `FEATURE` blocks are walter-worker's, and is `WW-FEATURE` the word (ARD-I)? | Open; needs a file that shows the clash. | cicidi | yes, for IMPL-I only |
 
 ## Reversibility
 
@@ -189,4 +192,5 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.9 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |
 | 1.0 | 2026-12-16 | DSGN-H: a broken reply gets a skeleton handoff; DSGN-J: feature flags |
 | 1.1 | 2026-12-25 | DSGN-F: readers know the marker `WW-FEATURE` (ARD-I) |
-| 1.2 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-O) |
+| 1.2 | 2026-12-25 | DSGN-F names PRD-O; DSGN-G and DSGN-J point to the settings file; QUES-L added |
+| 1.3 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-P) |

@@ -1,9 +1,11 @@
 """`coworker check` — is the walter-worker installation on this machine working.
 
-Meant for cron. The quick checks run every half hour and the test run twice a
-day; each writes a small result file under ~/.coworker/status/, and the
-SessionStart hook reads those files, so a failure is seen at the start of the
-next session instead of in a log nobody opens.
+Meant for a timer (`coworker service install`). The quick checks run every half
+hour. The test run, twice a day, exists only on a machine that names a source
+checkout in the setting check.tests_checkout: an installed package has no test
+suite of its own. Each writes a small result file under ~/.coworker/status/,
+and the SessionStart hook reads those files, so a failure is seen at the start
+of the next session instead of in a log nobody opens.
 
 The two scripts this replaces asked the dashboard on a port it had left and
 reported it down 3124 times; the one true thing they reported, a failing test,
@@ -16,10 +18,12 @@ is asked over HTTP, not through `systemctl --user`.
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import os
 import plistlib
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -240,13 +244,51 @@ def _run(cmd: list[str], repo: Path, timeout: int) -> tuple[int, str]:
         return -1, ""
 
 
+def tests_checkout() -> Path | None:
+    """The source checkout whose tests are run: the one this package runs from,
+    else the one the setting check.tests_checkout names. None when there is neither."""
+    own = Path(__file__).resolve().parents[2]
+    if (own / "tests").is_dir():
+        return own
+    named = settings.chosen_path("check.tests_checkout")
+    return named if named and (named / "tests").is_dir() else None
+
+
+def _python_for(repo: Path) -> tuple[list[str], list[str]] | None:
+    """How Python is started for ruff and for pytest in `repo`; None when it cannot be.
+
+    This Python when it has both, as in a developer's install. An installed
+    package has neither: there uv makes an environment from the checkout's own
+    [test] extra, kept outside the checkout, with ruff as CI pins it (a newer
+    ruff reports findings that CI does not).
+    """
+    if importlib.util.find_spec("pytest") and importlib.util.find_spec("ruff"):
+        return [sys.executable], [sys.executable]
+    uv = shutil.which("uv")
+    if not uv:
+        return None
+    try:
+        pin = re.search(r"ruff==[\w.]+", (repo / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8"))
+    except OSError:
+        pin = None
+    return ([uv, "run", "--no-project", "--with", pin.group(0) if pin else "ruff", "python"],
+            [uv, "run", "--no-project", "--with-editable", ".[test]", "python"])
+
+
 def run_tests(repo: Path) -> dict:
     """ruff and pytest in `repo`. Counts and a verdict only; never the output."""
     _, commit = _run(["git", "rev-parse", "--short", "HEAD"], repo, 30)
-    ruff_rc, _ = _run([sys.executable, "-m", "ruff", "check", "src", "tests"], repo, 120)
-    rc, out = _run([sys.executable, "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
+    pythons = _python_for(repo)
+    if pythons is None:
+        return {**_stamp(), "ok": False, "repo": str(repo), "commit": commit.strip(),
+                "detail": "this Python has no pytest and ruff, and uv is not on PATH"}
+    ruff_rc, _ = _run([*pythons[0], "-m", "ruff", "check", "src", "tests"], repo, TEST_TIMEOUT)
+    rc, out = _run([*pythons[1], "-m", "pytest", "tests", "-q", "-p", "no:cacheprovider"],
                    repo, TEST_TIMEOUT)
-    last = out.strip().splitlines()[-1] if out.strip() else ""
+    # pytest's summary line ("3 failed, 9 passed in 3.2s"). Not simply the last line:
+    # the errors stream follows the output, and uv writes a line of its own there.
+    summaries = [ln for ln in out.splitlines() if re.search(r"\d+ \w+.* in [\d.]+s", ln)]
+    last = summaries[-1] if summaries else ""
     counts = {word: int(n) for n, word in re.findall(r"(\d+) (passed|failed|skipped|error)", last)}
     if rc == -1:
         detail = f"pytest timed out after {TEST_TIMEOUT} s"
@@ -273,7 +315,8 @@ def write_result(path: Path, data: dict) -> None:
 def register_check(main_group: click.Group) -> None:
     @main_group.command("check")
     @click.option("--tests", is_flag=True,
-                  help="Run ruff and the test suite of this checkout instead of the quick checks.")
+                  help="Run ruff and the test suite of a source checkout instead of the quick checks: "
+                       "the one this package runs from, else the one check.tests_checkout names.")
     def check(tests: bool):
         """Check that this machine's walter-worker installation works.
 
@@ -282,9 +325,12 @@ def register_check(main_group: click.Group) -> None:
         """
         home = Path.home()
         if tests:
-            repo = Path(__file__).resolve().parents[2]
-            if not (repo / "tests").is_dir():
-                raise click.ClickException(f"{repo} is not a source checkout: no tests folder")
+            repo = tests_checkout()
+            if repo is None:
+                raise click.ClickException(
+                    "no source checkout to test: this package is installed, and the setting "
+                    "check.tests_checkout names no folder with tests. "
+                    "Name one: coworker config set check.tests_checkout <folder>")
             result = run_tests(repo)
             write_result(status_dir(home) / "harness-tests.json", result)
             click.echo(f"[{result['time']}] tests at {result['commit']}: "

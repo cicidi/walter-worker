@@ -162,6 +162,8 @@ KEYS: tuple[Key, ...] = (
         "or ~/.coworker/web for an installed package.", env="COWORKER_WEB_DIR", user_only=True),
     Key("dashboard.projects_root", "~/project", "The folder whose projects the spec website lists.",
         env="COWORKER_PROJECTS_ROOT", user_only=True),
+    Key("check.tests_checkout", "", "A walter-worker source checkout. `coworker service install` then schedules "
+        "its lint and tests twice a day. Empty: no test run is scheduled.", user_only=True),
 )
 BY_NAME = {key.name: key for key in KEYS}
 

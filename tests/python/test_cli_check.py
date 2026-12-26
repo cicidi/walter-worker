@@ -214,6 +214,7 @@ def test_test_run_records_counts_and_never_the_output(tmp_path, monkeypatch):
     outputs = iter([(0, "abc1234\n"), (0, "All checks passed!\n"),
                     (1, "FAILED tests/x.py::t - secret=hunter2\n1 failed, 9 passed, 2 skipped in 3.2s\n")])
     monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: next(outputs))
+    monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
 
     result = cc.run_tests(tmp_path)
 
@@ -222,8 +223,87 @@ def test_test_run_records_counts_and_never_the_output(tmp_path, monkeypatch):
     assert "hunter2" not in json.dumps(result)
 
 
+def test_test_run_finds_the_summary_before_what_uv_prints_after_it(tmp_path, monkeypatch):
+    outputs = iter([(0, "abc1234\n"), (0, ""),
+                    (0, "....\n1959 passed, 90 skipped, 1 xfailed in 31.96s\nInstalled 34 packages in 36ms\n")])
+    monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: next(outputs))
+    monkeypatch.setattr(cc, "_python_for", lambda repo: (["uv"], ["uv"]))
+
+    result = cc.run_tests(tmp_path)
+
+    assert result["ok"] is True and (result["passed"], result["skipped"]) == (1959, 90)
+    assert result["detail"] == "1959 passed, 90 skipped"
+
+
 def test_test_run_that_times_out_is_a_failure(tmp_path, monkeypatch):
     outputs = iter([(0, "abc1234\n"), (0, ""), (-1, "")])
     monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: next(outputs))
+    monkeypatch.setattr(cc, "_python_for", lambda repo: (["py"], ["py"]))
     result = cc.run_tests(tmp_path)
     assert result["ok"] is False and "timed out" in result["detail"]
+
+
+# An installed package has no test suite and no pytest: the checkout is named by a
+# setting, and uv starts its tools (install-and-uninstall ARD-Y).
+
+def _installed_package(tmp_path, monkeypatch):
+    """coworker as an installed package: its folder has no tests beside it."""
+    site = tmp_path / "lib" / "site-packages" / "coworker"
+    site.mkdir(parents=True)
+    monkeypatch.setattr(cc, "__file__", str(site / "cli_check.py"))
+    monkeypatch.setattr(cc.Path, "home", lambda: tmp_path)
+    monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "walter-worker.json"))
+
+
+def test_an_installed_package_tests_the_checkout_the_setting_names(tmp_path, monkeypatch):
+    _installed_package(tmp_path, monkeypatch)
+    checkout = tmp_path / "src-checkout"
+    (checkout / "tests").mkdir(parents=True)
+    _write(tmp_path / "walter-worker.json", json.dumps({"check": {"tests_checkout": str(checkout)}}))
+    seen = []
+    monkeypatch.setattr(cc, "run_tests", lambda repo: seen.append(repo) or {
+        **cc._stamp(), "ok": True, "commit": "abc1234", "detail": "9 passed"})
+
+    result = CliRunner().invoke(main, ["check", "--tests"])
+
+    assert result.exit_code == 0, result.output
+    assert seen == [checkout]
+    assert json.loads((tmp_path / ".coworker" / "status" / "harness-tests.json").read_text())["ok"] is True
+
+
+def test_an_installed_package_without_the_setting_says_how_to_name_a_checkout(tmp_path, monkeypatch):
+    _installed_package(tmp_path, monkeypatch)
+
+    result = CliRunner().invoke(main, ["check", "--tests"])
+
+    assert result.exit_code == 1
+    assert "coworker config set check.tests_checkout" in result.output
+    assert not (tmp_path / ".coworker" / "status" / "harness-tests.json").exists()
+
+
+def test_a_named_folder_without_tests_is_no_checkout(tmp_path, monkeypatch):
+    _installed_package(tmp_path, monkeypatch)
+    (tmp_path / "empty").mkdir()
+    _write(tmp_path / "walter-worker.json", json.dumps({"check": {"tests_checkout": str(tmp_path / "empty")}}))
+    assert cc.tests_checkout() is None
+
+
+def test_without_pytest_uv_starts_the_tools_with_ruff_as_ci_pins_it(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(cc.shutil, "which", lambda name: "/opt/uv" if name == "uv" else None)
+    _write(tmp_path / ".github" / "workflows" / "ci.yml", "      - run: pip install ruff==0.15.21\n")
+
+    ruff, pytest_ = cc._python_for(tmp_path)
+
+    assert ruff == ["/opt/uv", "run", "--no-project", "--with", "ruff==0.15.21", "python"]
+    assert pytest_ == ["/opt/uv", "run", "--no-project", "--with-editable", ".[test]", "python"]
+
+
+def test_without_pytest_and_without_uv_the_test_run_is_a_failure_that_says_why(tmp_path, monkeypatch):
+    monkeypatch.setattr(cc.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(cc.shutil, "which", lambda name: None)
+    monkeypatch.setattr(cc, "_run", lambda cmd, repo, timeout: (0, "abc1234\n"))
+
+    result = cc.run_tests(tmp_path)
+
+    assert result["ok"] is False and "uv is not on PATH" in result["detail"]

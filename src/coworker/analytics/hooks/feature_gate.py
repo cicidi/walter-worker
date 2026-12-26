@@ -139,9 +139,11 @@ def left_alone(target, root):
     ours = hooks_of(SETTINGS)
     theirs = hooks_of(os.path.join(root, ".coworker", "walter-worker.json")) if listed(root) else {}
     for said in (os.environ.get("COWORKER_FEATURE_GATE"), theirs.get("feature_gate"), ours.get("feature_gate")):
-        if said not in (None, ""):  # the first place that says anything decides
-            return str(said).strip().lower() in OFF_WORDS
-    skip = ours.get("feature_gate_skip")
+        if said not in (None, ""):  # the first place that says anything decides whether the gate is on
+            if str(said).strip().lower() in OFF_WORDS:
+                return True
+            break
+    skip = ours.get("feature_gate_skip")  # with the gate on, the folders of the skip list still need no feature
     return any(inside(target, os.path.realpath(os.path.expanduser(folder)))
                for folder in (skip if isinstance(skip, list) else []) if isinstance(folder, str) and folder)
 

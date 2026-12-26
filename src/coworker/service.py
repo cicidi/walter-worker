@@ -4,9 +4,15 @@ Linux: systemd user units in ~/.config/systemd/user/
     walter-worker-dashboard.service   the dashboard, Restart=on-failure
     walter-worker-check.service       one `coworker check`
     walter-worker-check.timer         starts it every 30 minutes
+    walter-worker-tests.service       one `coworker check --tests`
+    walter-worker-tests.timer         starts it at 06:15 and 18:15
 macOS: LaunchAgents in ~/Library/LaunchAgents/
     com.walter-worker.dashboard.plist the dashboard, kept alive
     com.walter-worker.check.plist     `coworker check` every 30 minutes
+    com.walter-worker.tests.plist     `coworker check --tests` at 06:15 and 18:15
+
+The test run exists only on a machine whose setting check.tests_checkout names
+a source checkout (ARD-Y): an installed package has no test suite of its own.
 
 Both run ~/.coworker/bin/coworker and log to ~/.coworker/logs/. The names differ
 from the hand-made `coworker-dashboard.service` of the old install, so the two
@@ -25,16 +31,23 @@ import subprocess
 import sys
 from pathlib import Path
 
+from . import settings
+
 DASHBOARD_PORT = 8099
 CHECK_EVERY_MINUTES = 30
+#: When the test run starts each day, as (hour, minute): the times of the cron line it replaces.
+TESTS_AT = ((6, 15), (18, 15))
 #: Variables of the installing shell the services get; secrets are never written into these files.
 PASSED_ENV = ("PATH", "COWORKER_QDRANT_URL")
 
 SD_DASHBOARD = "walter-worker-dashboard.service"
 SD_CHECK = "walter-worker-check.service"
 SD_TIMER = "walter-worker-check.timer"
+SD_TESTS = "walter-worker-tests.service"
+SD_TESTS_TIMER = "walter-worker-tests.timer"
 LD_DASHBOARD = "com.walter-worker.dashboard"
 LD_CHECK = "com.walter-worker.check"
+LD_TESTS = "com.walter-worker.tests"
 HANDMADE_UNIT = "coworker-dashboard.service"
 
 
@@ -71,6 +84,15 @@ def _env(environ) -> dict[str, str]:
     return {k: environ[k] for k in PASSED_ENV if environ.get(k)}
 
 
+def tests_checkout() -> Path | None:
+    """The source checkout the setting check.tests_checkout names, or None: then no test run is scheduled."""
+    return settings.chosen_path("check.tests_checkout")
+
+
+def _tests_times() -> str:
+    return " and ".join(f"{h:02d}:{m:02d}" for h, m in TESTS_AT)
+
+
 # ── unit and plist text ─────────────────────────────────────────────────────
 
 def _sd(value: str) -> str:
@@ -81,12 +103,33 @@ def _sd(value: str) -> str:
     return value
 
 
-def systemd_units(home: Path, environ=os.environ) -> dict[str, str]:
-    """File name -> text of the three systemd units."""
+def systemd_units(home: Path, environ=os.environ, tests: bool = False) -> dict[str, str]:
+    """File name -> text of the three systemd units; with `tests`, of the test run's two as well."""
     exe = _sd(str(coworker_path(home)))
     env = "".join(f"Environment={_sd(f'{k}={v}')}\n" for k, v in _env(environ).items())
     dash_log = logs_dir(home) / "dashboard.log"
     check_log = logs_dir(home) / "harness-check.log"
+    test_units = {} if not tests else {
+        SD_TESTS: (
+            "# Written by `coworker service install`; started by walter-worker-tests.timer.\n"
+            "[Unit]\n"
+            "Description=walter-worker lint and tests (coworker check --tests)\n\n"
+            "[Service]\n"
+            "Type=oneshot\n"
+            f"{env}"
+            f"ExecStart={exe} check --tests\n"
+            f"StandardOutput=append:{check_log}\n"
+            f"StandardError=append:{check_log}\n"),
+        SD_TESTS_TIMER: (
+            "# Written by `coworker service install`; removed by `coworker service remove`.\n"
+            "[Unit]\n"
+            f"Description=Run coworker check --tests at {_tests_times()}\n\n"
+            "[Timer]\n"
+            + "".join(f"OnCalendar=*-*-* {h:02d}:{m:02d}:00\n" for h, m in TESTS_AT)
+            + "Persistent=true\n\n"
+            "[Install]\n"
+            "WantedBy=timers.target\n"),
+    }
     return {
         SD_DASHBOARD: (
             "# Written by `coworker service install`; removed by `coworker service remove`.\n"
@@ -121,11 +164,12 @@ def systemd_units(home: Path, environ=os.environ) -> dict[str, str]:
             "Persistent=true\n\n"
             "[Install]\n"
             "WantedBy=timers.target\n"),
+        **test_units,
     }
 
 
-def launchd_plists(home: Path, environ=os.environ) -> dict[str, bytes]:
-    """File name -> bytes of the two LaunchAgent plists."""
+def launchd_plists(home: Path, environ=os.environ, tests: bool = False) -> dict[str, bytes]:
+    """File name -> bytes of the two LaunchAgent plists; with `tests`, of the test run's as well."""
     exe = str(coworker_path(home))
     env = _env(environ)
     dash_log = str(logs_dir(home) / "dashboard.log")
@@ -146,11 +190,22 @@ def launchd_plists(home: Path, environ=os.environ) -> dict[str, bytes]:
         "StandardOutPath": check_log,
         "StandardErrorPath": check_log,
     }
+    test_run = {
+        "Label": LD_TESTS,
+        "ProgramArguments": [exe, "check", "--tests"],
+        "StartCalendarInterval": [{"Hour": h, "Minute": m} for h, m in TESTS_AT],
+        "StandardOutPath": check_log,
+        "StandardErrorPath": check_log,
+    }
     if env:
         dashboard["EnvironmentVariables"] = env
         check["EnvironmentVariables"] = dict(env)
-    return {f"{LD_DASHBOARD}.plist": plistlib.dumps(dashboard),
-            f"{LD_CHECK}.plist": plistlib.dumps(check)}
+        test_run["EnvironmentVariables"] = dict(env)
+    out = {f"{LD_DASHBOARD}.plist": plistlib.dumps(dashboard),
+           f"{LD_CHECK}.plist": plistlib.dumps(check)}
+    if tests:
+        out[f"{LD_TESTS}.plist"] = plistlib.dumps(test_run)
+    return out
 
 
 # ── running systemctl and launchctl ─────────────────────────────────────────
@@ -179,10 +234,29 @@ def _domain() -> str:
 def installed_units(home: Path, platform: str | None = None) -> list[Path]:
     """The service files `install` wrote that are on disk now."""
     if _system(platform) == "systemd":
-        files = [systemd_dir(home) / n for n in (SD_DASHBOARD, SD_CHECK, SD_TIMER)]
+        files = [systemd_dir(home) / n for n in (SD_DASHBOARD, SD_CHECK, SD_TIMER, SD_TESTS, SD_TESTS_TIMER)]
     else:
-        files = [launchd_dir(home) / f"{n}.plist" for n in (LD_DASHBOARD, LD_CHECK)]
+        files = [launchd_dir(home) / f"{n}.plist" for n in (LD_DASHBOARD, LD_CHECK, LD_TESTS)]
     return [f for f in files if f.is_file()]
+
+
+def _drop_test_run(home: Path, system: str) -> None:
+    """Stop and delete the test run's services and its last result.
+
+    The result goes too: the session-start hook takes an old result for a test
+    run that stopped, and this one was switched off.
+    """
+    if system == "systemd":
+        files = [f for f in (systemd_dir(home) / SD_TESTS_TIMER, systemd_dir(home) / SD_TESTS) if f.is_file()]
+        if files:
+            _systemctl("disable", "--now", SD_TESTS_TIMER, check=False)
+    else:
+        files = [f for f in (launchd_dir(home) / f"{LD_TESTS}.plist",) if f.is_file()]
+        if files:
+            _run(["launchctl", "bootout", f"{_domain()}/{LD_TESTS}"], check=False)
+    for f in files:
+        f.unlink()
+    (home / ".coworker" / "status" / "harness-tests.json").unlink(missing_ok=True)
 
 
 def handmade(home: Path, platform: str | None = None) -> list[str]:
@@ -202,25 +276,37 @@ def handmade(home: Path, platform: str | None = None) -> list[str]:
 
 
 def install(home: Path, platform: str | None = None, environ=os.environ) -> list[str]:
-    """Write the service files and start them. Returns lines to show the user."""
+    """Write the service files and start them. Returns lines to show the user.
+
+    The test run is installed when check.tests_checkout names a checkout, and
+    removed when it names none.
+    """
     system = _system(platform)
+    checkout = tests_checkout()
+    if checkout is not None and not (checkout / "tests").is_dir():
+        raise ServiceError(f"check.tests_checkout is {checkout}, which has no tests folder. "
+                           "Name a walter-worker source checkout, or clear the setting: "
+                           "coworker config set check.tests_checkout \"\"")
     if not coworker_path(home).exists():
         raise ServiceError(f"{coworker_path(home)} does not exist; start a Claude Code "
                            "session with the walter-worker plugin first, or run the installer.")
     logs_dir(home).mkdir(parents=True, exist_ok=True)
+    if checkout is None:
+        _drop_test_run(home, system)
     if system == "systemd":
         folder = systemd_dir(home)
         folder.mkdir(parents=True, exist_ok=True)
-        for name, text in systemd_units(home, environ).items():
+        for name, text in systemd_units(home, environ, tests=checkout is not None).items():
             (folder / name).write_text(text)
+        started = [SD_DASHBOARD, SD_TIMER] + ([SD_TESTS_TIMER] if checkout is not None else [])
         _systemctl("daemon-reload")
-        _systemctl("enable", SD_DASHBOARD, SD_TIMER)
+        _systemctl("enable", *started)
         # restart, not start: a second install applies changed files to a running service
-        _systemctl("restart", SD_DASHBOARD, SD_TIMER)
+        _systemctl("restart", *started)
     else:
         folder = launchd_dir(home)
         folder.mkdir(parents=True, exist_ok=True)
-        for name, data in launchd_plists(home, environ).items():
+        for name, data in launchd_plists(home, environ, tests=checkout is not None).items():
             (folder / name).write_bytes(data)
             label = name.removesuffix(".plist")
             _run(["launchctl", "bootout", f"{_domain()}/{label}"], check=False)
@@ -228,6 +314,8 @@ def install(home: Path, platform: str | None = None, environ=os.environ) -> list
     out = [f"Dashboard: http://127.0.0.1:{DASHBOARD_PORT} (log {logs_dir(home) / 'dashboard.log'})",
            f"coworker check: every {CHECK_EVERY_MINUTES} minutes "
            f"(log {logs_dir(home) / 'harness-check.log'})"]
+    if checkout is not None:
+        out.append(f"coworker check --tests: at {_tests_times()}, the lint and tests of {checkout} (same log)")
     if system == "systemd" and not (Path("/var/lib/systemd/linger") / pwd.getpwuid(os.getuid()).pw_name).exists():
         out.append("The services stop when you log out. To keep them running: loginctl enable-linger")
     old = handmade(home, platform)
@@ -256,10 +344,10 @@ def remove(home: Path, platform: str | None = None) -> list[Path]:
     if not files:
         return []
     if _system(platform) == "systemd":
-        names = [f.name for f in files if f.name != SD_CHECK]
+        names = [f.name for f in files if f.name not in (SD_CHECK, SD_TESTS)]
         if names:
             _systemctl("disable", "--now", *names, check=False)
-        _systemctl("stop", SD_CHECK, check=False)
+        _systemctl("stop", SD_CHECK, *[n for n in (SD_TESTS,) if (systemd_dir(home) / n).is_file()], check=False)
         for f in files:
             f.unlink()
         _systemctl("daemon-reload", check=False)
@@ -271,7 +359,7 @@ def remove(home: Path, platform: str | None = None) -> list[Path]:
 
 
 def status(home: Path, platform: str | None = None) -> list[dict]:
-    """One entry per service: name, installed, state, file.
+    """One entry per service: name, installed, state, file. The test run has an entry only when it is installed.
 
     state is systemctl's `is-active` word on Linux (active, inactive, failed, ...)
     and on macOS `running`, `loaded` or `not loaded`; "-" when not installed.
@@ -279,14 +367,20 @@ def status(home: Path, platform: str | None = None) -> list[dict]:
     system = _system(platform)
     out = []
     if system == "systemd":
-        for name, unit in (("dashboard", SD_DASHBOARD), ("check", SD_TIMER)):
+        rows = [("dashboard", SD_DASHBOARD), ("check", SD_TIMER)]
+        if (systemd_dir(home) / SD_TESTS_TIMER).is_file():
+            rows.append(("tests", SD_TESTS_TIMER))
+        for name, unit in rows:
             f = systemd_dir(home) / unit
             state = "-"
             if f.is_file():
                 state = _systemctl("is-active", unit, check=False).stdout.strip() or "unknown"
             out.append({"name": name, "installed": f.is_file(), "state": state, "file": str(f)})
     else:
-        for name, label in (("dashboard", LD_DASHBOARD), ("check", LD_CHECK)):
+        rows = [("dashboard", LD_DASHBOARD), ("check", LD_CHECK)]
+        if (launchd_dir(home) / f"{LD_TESTS}.plist").is_file():
+            rows.append(("tests", LD_TESTS))
+        for name, label in rows:
             f = launchd_dir(home) / f"{label}.plist"
             state = "-"
             if f.is_file():
