@@ -192,6 +192,12 @@ def test_a_question_in_plan_mode_is_a_choice():
     assert ask["kind"] == "choice" and len(ask["answers"]) == 3 and "Which database" in ask["question"]
 
 
+def test_a_choice_that_is_partly_scrolled_away_takes_no_answer():
+    rows = screen("choice1").split("\n")
+    at = next(i for i, row in enumerate(rows) if "Which database" in row)
+    assert answers.read_dialog("\n".join([*rows[:at], "  ↑ 14 more lines", *rows[at:]])) is None
+
+
 def test_choices_are_read_the_same_with_the_size_of_the_pane():
     for name in ("choice1", "choice2", "choice2b", "choice2c"):
         ask = answers.read_dialog(screen(name), 310, 40)
@@ -293,8 +299,11 @@ class Tmux:
 
     def __init__(self, shown: str, size: str = "310 50 0"):
         self.shown, self.size, self.sent = shown, size, []
+        self.next = []  # the screens that follow, one after each key
 
     def __call__(self, *args, data=None):
+        if args[0] == "send-keys" and self.next:
+            self.shown = self.next.pop(0)
         if args[0] == "capture-pane":
             return subprocess.CompletedProcess(args, 0, f"{self.shown.rstrip(chr(10))}\n{self.size}\n".encode(), b"")
         self.sent.append((args, data))
@@ -317,6 +326,8 @@ def client(host="127.0.0.1", port=8099, peer="127.0.0.1") -> TestClient:
 
 
 HEADER = {"X-Coworker-Dashboard": "1"}
+# The captured screen of "Type something else", whose number is 3 there and 4 in choice1.
+OPEN = screen("typing").replace("❯ 3. Type", "❯ 4. Type")
 
 
 def mark_now() -> str:
@@ -361,6 +372,7 @@ def test_each_kind_of_answer_presses_its_keys(waiting, monkeypatch, caplog):
     assert waiting.sent == [(("send-keys", "-t", "%9", "-l", "2"), None)]
     waiting.sent.clear()
     secret = 'Use "Redis" $(rm -rf x)\nand say why'
+    waiting.next = [OPEN]
     assert here.post("/api/v2/sessions/s1/answer", json={"mark": mark_now(), "text": secret}, headers=HEADER).status_code == 200
     kinds = [args[0] for args, _ in waiting.sent]
     assert kinds == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
@@ -457,15 +469,49 @@ def test_the_command_is_kept_nowhere(permission, caplog, tmp_path, monkeypatch):
     assert not [path for path in kept if b"echo two" in path.read_bytes()]
 
 
-def test_text_for_one_prompt_does_not_go_to_the_next(permission, monkeypatch):
-    """After the key of "No" the next prompt may be up, where Enter would take its first answer, Yes."""
-    ask = prompt("perm_lines")
-
-    def next_prompt(seconds):
-        permission.shown = made_up((" │ echo two > b.txt", " │ rm -rf b.txt"))
-    monkeypatch.setattr(answers.time, "sleep", next_prompt)
-    assert "not sent" in answers.send("%9", ask, None, "use a temp folder")
+@pytest.mark.parametrize("then", [
+    made_up((" │ echo two > b.txt", " │ rm -rf b.txt")), screen("perm_lines"), screen("choice1"), screen("choice_named"),
+    screen("perm_borders"), "$ ", screen("typing")],
+    ids=["next prompt", "the same command again", "a question", "a named session's question", "a flagged prompt", "a shell", "a line in a dialog"])
+def test_text_goes_only_to_the_prompt_line_that_a_refusal_leaves(permission, then):
+    """After the key of "No" a dialog may be up, where Enter would take its highlighted answer: Yes."""
+    permission.next = [then]
+    assert "not sent" in answers.send("%9", prompt("perm_lines"), None, "use a temp folder")
     assert [args[-1] for args, _ in permission.sent] == ["4"]
+
+
+def test_text_after_a_refusal_is_sent_at_the_empty_prompt_line(permission):
+    permission.next = [screen("textq")]
+    assert answers.send("%9", prompt("perm_lines"), None, "use a temp folder") == ""
+    assert [args[0] for args, _ in permission.sent] == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
+
+
+def test_a_dialog_that_comes_a_moment_after_the_refusal_gets_no_text(permission, monkeypatch):
+    permission.next, naps = [screen("textq")], []
+
+    def later(seconds):
+        naps.append(seconds)
+        if len(naps) == 2:
+            permission.shown = screen("perm_lines")
+    monkeypatch.setattr(answers.time, "sleep", later)
+    assert "not sent" in answers.send("%9", prompt("perm_lines"), None, "use a temp folder")
+    assert [args[-1] for args, _ in permission.sent] == ["4"]
+
+
+@pytest.mark.parametrize("then", [screen("perm_lines"), screen("choice1"), "$ "], ids=["a permission prompt", "a question", "a shell"])
+def test_enter_is_not_pressed_when_a_dialog_came_after_the_text(permission, monkeypatch, then):
+    permission.next = [screen("textq")]
+    monkeypatch.setattr(answers, "_paste", lambda pane, text: setattr(permission, "shown", then) or True)
+    assert "Enter was not pressed" in answers.send("%9", prompt("perm_lines"), None, "use a temp folder")
+    assert [args[-1] for args, _ in permission.sent] == ["4"]
+
+
+@pytest.mark.parametrize("then", [screen("choice1"), screen("typing"), screen("perm_lines"), screen("textq")],
+                         ids=["not opened", "another line", "a permission prompt", "no dialog"])
+def test_text_for_a_choice_goes_only_to_its_open_line(waiting, then):
+    waiting.next = [then]
+    assert "not sent" in answers.send("%9", answers.read_dialog(screen("choice1")), None, "Redis")
+    assert [args[-1] for args, _ in waiting.sent] == ["4"]
 
 
 @pytest.mark.parametrize("then", [made_up((" │ echo two > b.txt", " │ rm -rf b.txt")), screen("choice1"), screen("textq"), "$ ",
@@ -493,6 +539,7 @@ out = open(sys.argv[1], "wb")
 fd = sys.stdin.fileno()
 tty.setraw(fd)
 os.write(sys.stdout.fileno(), b"\x1b[?2004h")  # asks for bracketed paste, as Claude Code does
+os.write(sys.stdout.fileno(), "  ❯ 3. Type something else\r\n\r\n  enter to submit · esc to cancel\r\n".encode())
 while True:
     out.write(os.read(fd, 1024)); out.flush()
 """

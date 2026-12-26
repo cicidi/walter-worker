@@ -74,6 +74,14 @@ def _rows(screen: str) -> list[str]:
     return screen.removesuffix("\n").split("\n")
 
 
+def _unnamed(lines: list[str]) -> list[str]:
+    """The rows without the session's name below a dialog: it is no part of it, and nothing can stand below that."""
+    end = [i for i in range(len(lines)) if lines[i].strip()][-2:]
+    if len(end) == 2 and CANCEL in lines[end[0]] and NAMED.match(lines[end[1]].rstrip()):
+        lines = [*lines[:end[1]], "", *lines[end[1] + 1:]]
+    return lines
+
+
 def _footer(lines: list[str]) -> tuple[int, bool] | None:
     """The row of a dialog's footer, and whether a hint stands below it. None when no dialog is open."""
     last = [i for i in range(len(lines)) if lines[i].strip()][-3:]
@@ -95,10 +103,7 @@ def read_dialog(screen: str, width: int | None = None, height: int | None = None
     other one is a permission prompt, which also has `command`, the text of
     its box, and `flag`: None, or why it takes no answer from here.
     """
-    lines = _rows(screen)
-    end = [i for i in range(len(lines)) if lines[i].strip()][-2:]
-    if len(end) == 2 and CANCEL in lines[end[0]] and NAMED.match(lines[end[1]].rstrip()):
-        lines[end[1]] = ""  # the session's name: no part of the dialog, and nothing can stand below it
+    lines = _unnamed(_rows(screen))
     found = _footer(lines)
     if not found or "enter to submit" in lines[found[0]]:
         return None
@@ -121,11 +126,13 @@ def read_dialog(screen: str, width: int | None = None, height: int | None = None
 
 
 def _choice(lines: list[str]) -> dict | None:
-    """A question of Claude's, from the rows on the screen above its footer."""
+    """A question of Claude's, from the rows on the screen above its footer. None when a part of it is scrolled away."""
+    if any(ABOVE.match(line) for line in lines):
+        return None
     top = next((i for i in range(len(lines) - 1, -1, -1) if RULE.match(lines[i])), -1)
     asked, answers = [], []
     for line in lines[top + 1:]:
-        if not line.strip() or ABOVE.match(line):
+        if not line.strip():
             continue
         option = OPTION.match(line)
         if option:
@@ -349,6 +356,37 @@ def _paste(pane: str, text: str) -> bool:
     return bool(pasted) and pasted.returncode == 0
 
 
+def _takes_text(pane: str, ask: dict, empty: bool = True) -> bool:
+    """Whether the pane surely shows the line a text for this question goes to.
+
+    "Type something else" opens a line in the dialog itself, whose footer then says "enter to submit". "No" closes a
+    permission prompt and leaves the session at its prompt line. Anything else on the screen is no such line.
+    """
+    found = screen(pane)
+    if found is None:
+        return False
+    shown = "\n".join(_rows(found[0])[-found[2]:])
+    lines = _rows(plain(shown))
+    if ask["kind"] == "choice":
+        foot = _footer(_unnamed(lines))
+        at = [m.group(1) for line in lines if line.strip().startswith("❯") and (m := OPTION.match(line))]
+        return bool(foot) and "enter to submit" in lines[foot[0]] and at[-1:] == [ask["free"]]
+    if _footer(_unnamed(lines)):
+        return False
+    return prompt_is_empty(shown) if empty else prompt_box([line for line in lines if line.strip()]) is not None
+
+
+def _opens(pane: str, ask: dict) -> bool:
+    """Waits a moment for that line, and sees it twice, because the next dialog may be drawn a little later."""
+    seen = 0
+    for _ in range(12):
+        time.sleep(0.2)
+        seen = seen + 1 if _takes_text(pane, ask) else 0
+        if seen == 2:
+            return True
+    return False
+
+
 def send(pane: str, ask: dict, key: str | None, text: str | None) -> str:
     """Presses the keys of one answer in a pane. Returns what went wrong, or nothing."""
     if ask["kind"] == "permission" and (ask["flag"] or not ask["command"]):
@@ -360,12 +398,15 @@ def send(pane: str, ask: dict, key: str | None, text: str | None) -> str:
         if ask["free"]:  # first the answer that opens a line to type on
             if not _keys(pane, ask["free"]):
                 return "tmux could not reach the session's pane."
-            time.sleep(0.3)
-            if ask["kind"] == "permission":  # "No" may have closed it: Enter would then say Yes to the next one
-                now = read(pane, None)
-                if now and now["kind"] == "permission" and now["command"] != ask["command"]:
-                    return "The prompt was refused, but the text was not sent: another permission prompt came up."
-        if not _paste(pane, text) or not _keys(pane, "Enter", literal=False):
+            if not _opens(pane, ask):
+                return ("The prompt was refused" if ask["kind"] == "permission" else "The line to type on was chosen") + (
+                    ", but the text was not sent: no open line for it was seen in the pane.")
+        if not _paste(pane, text):
+            return "tmux could not reach the session's pane."
+        time.sleep(0.1)
+        if not _takes_text(pane, ask, empty=False):  # Enter would take the highlighted answer of a dialog that came up
+            return "The text was put into the pane, but Enter was not pressed: the pane shows something else by now."
+        if not _keys(pane, "Enter", literal=False):
             return "tmux could not reach the session's pane."
         return ""
     if key not in keys:
