@@ -30,9 +30,10 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 
 | Step | Command |
 |---|---|
-| Install | `claude plugin marketplace add cicidi/walter-worker` then `claude plugin install walter-worker@walter-worker` |
+| 1. Install | `claude plugin marketplace add cicidi/walter-worker` then `claude plugin install walter-worker@walter-worker`, then start a session |
+| 2. Set up the terminal | `coworker setup`, in a terminal ([what it does](#set-up-the-terminal)) |
 | Update | `claude plugin update walter-worker@walter-worker`, then start a new session |
-| Uninstall | `claude plugin uninstall walter-worker@walter-worker --prune -y` |
+| Uninstall | `coworker setup --remove`, then `claude plugin uninstall walter-worker@walter-worker --prune -y` |
 
 Installing brings [the-super-lab](https://github.com/cicidi/the-super-lab) skills with it: its own as
 `/the-super-lab:<name>`, and the ones it imported from mattpocock/skills as `/mattpocock-skills:<name>`.
@@ -45,6 +46,29 @@ Two options, set with `/plugin configure walter-worker@walter-worker` in a sessi
 |---|---|
 | `tracker_repo` | `owner/repo` of a **private** GitHub repo for tickets and handoffs. Empty: a local folder, `~/.coworker/tracker/` |
 | `cloud_llm` | `off` (default), `deepseek`, `gemini` or `zai`. Anything but `off` sends session content to that provider when Claude Haiku is unavailable |
+
+### Set up the terminal
+
+walter-worker uses [tmux](https://github.com/tmux/tmux) 3.2 or later. `coworker setup` shows what is
+there and everything it would do, and asks before it does it:
+
+| Step | What it does |
+|---|---|
+| tmux | Installs it when it is missing or too old: with `brew` on macOS, with `apt-get`, `dnf` or `pacman` on Linux |
+| plugins | Fetches tmux-resurrect and tmux-continuum, each at a fixed commit, into `~/.coworker/tmux/` |
+| configuration | Puts a block of three lines at the top of `~/.tmux.conf`. What you write below it wins |
+| claude-tmux | Installs it when `cargo` is there. It is optional |
+| status bar | Switches on the status line of Claude Code |
+
+It asks again before it uses `sudo` and before it changes something you made. `~/.tmux.conf` is backed
+up first. You can run it again at any time: what is in place is left alone.
+
+```bash
+coworker setup --dry-run    # shows the steps and changes nothing
+coworker setup --yes        # does not ask; prints what needs sudo instead of running it, and keeps what is yours
+coworker setup --remove     # takes its work out again; tmux and your saved tmux sessions stay
+coworker tmux open          # makes or enters the tmux session of the checkout you are in
+```
 
 ### OpenCode and Cursor
 
@@ -59,8 +83,9 @@ A skill name you already have is skipped, never replaced.
 
 ### What it leaves alone
 
-walter-worker never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
-its hooks come with the plugin, and its own data lives in `~/.coworker/`. The SDD
+Installing the plugin never edits your `~/.claude/settings.json`, `CLAUDE.md` files or skills:
+its hooks come with the plugin, and its own data lives in `~/.coworker/`. Only commands you
+run change files of yours, such as `coworker setup` and `coworker statusline on`. The SDD
 steering (refusing an edit in a checkout with no feature, feature context at session
 start) acts only in projects of the coworker catalog (`coworker project add`). To have
 it in every git checkout, run `coworker config set hooks.sdd_scope all`.
@@ -197,6 +222,8 @@ python -m pytest tests/ -v
 
 Tests that need `[memory]`, a `DEEPSEEK_API_KEY`, or a checkout of
 the-super-lab skip when those are absent, so the suite passes on a clean machine.
+The tests of the tmux configuration skip without tmux, and some also without
+`COWORKER_TEST_TMUX_PLUGINS`, a folder that holds tmux-resurrect and tmux-continuum.
 
 ## Built On
 

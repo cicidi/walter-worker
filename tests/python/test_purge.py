@@ -16,7 +16,7 @@ from pathlib import Path
 import pytest
 from click.testing import CliRunner
 
-from coworker import cli_purge, purge
+from coworker import cli_purge, migrate, purge, tmux_block
 from coworker.cli import main as cli_main
 
 FAKE = r"""#!/bin/sh
@@ -191,6 +191,23 @@ def test_refuses_while_script_installed(env, how):
     assert r.exit_code != 0
     assert "sh ~/.coworker/src/walter-worker/setup/opencode-cursor.sh uninstall" in r.output
     assert snapshot(env.root) == before
+
+
+def test_refuses_while_the_block_is_in_the_tmux_configuration(env):
+    """TST-BF. setup --remove comes before statusline off: only then the status line from before is put back."""
+    conf = env.home / ".tmux.conf"
+    conf.write_text(tmux_block.BLOCK + "set -g mouse on\n")
+    (env.home / ".claude" / "settings.json").write_text(json.dumps({"statusLine": {"type": "command", "command": migrate.DRAW}}))
+    assert purge.blockers(env.home) == ["coworker setup --remove", "coworker statusline off"]
+    (env.home / ".claude" / "settings.json").unlink()
+    before = snapshot(env.root)
+    r = run(input="yes\n")
+    assert r.exit_code != 0
+    assert "  coworker setup --remove\n" in r.output and "Nothing was deleted" in r.output
+    assert snapshot(env.root) == before
+    conf.write_text("set -g mouse on\n")
+    assert run(input="yes\n").exit_code == 0
+    assert not env.cw.exists() and conf.read_text() == "set -g mouse on\n"
 
 
 def test_foreign_skill_links_do_not_block(env):

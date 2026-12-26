@@ -9,7 +9,9 @@ from datetime import datetime, timezone
 
 import pytest
 from click.testing import CliRunner
+from tmux_server import tmux_server
 
+from coworker import backup, setup_steps, tmux_block
 from coworker import cli_check as cc
 from coworker.cli import main
 
@@ -184,6 +186,117 @@ def test_claude_state_fails_on_a_file_that_does_not_parse(tmp_path, monkeypatch)
 
 def test_claude_state_is_skipped_without_the_file(tmp_path):
     assert cc.check_claude_state(tmp_path) is None
+
+
+# ── tmux (TST-BE) ────────────────────────────────────────────────────────────
+
+
+def _set_up(home, monkeypatch, plugins=None):
+    """A machine where `coworker setup` did its work; the server that runs is not asked unless a test says so."""
+    monkeypatch.setattr(backup, "BACKUP_ROOT", home / ".coworker" / "backups")
+    monkeypatch.setattr(setup_steps, "tmux_version", lambda: "3.4")
+    monkeypatch.setattr(tmux_block, "server_runs", lambda: False)
+    for name, commit in setup_steps.PLUGINS.items():
+        place = setup_steps.plugin_folder(home, name)
+        _write(place / ".git" / "HEAD", commit + "\n")
+        if not plugins:
+            _write(place / f"{name.removeprefix('tmux-')}.tmux", "")
+    tmux_block.copy_shipped(home)
+    tmux_block.put_block(home)
+
+
+def test_tmux_is_skipped_where_setup_never_ran(tmp_path, monkeypatch):
+    monkeypatch.setattr(setup_steps, "tmux_version", lambda: None)
+    assert cc.check_tmux(tmp_path) is None
+
+
+def test_tmux_passes_when_setup_did_its_work(tmp_path, monkeypatch):
+    _set_up(tmp_path, monkeypatch)
+    ok, detail = cc.check_tmux(tmp_path)
+    assert ok and "3.4" in detail
+
+
+@pytest.mark.parametrize("version, said", [(None, "tmux is missing"), ("3.1c", "tmux 3.1c is older than 3.2")])
+def test_tmux_fails_when_it_is_missing_or_too_old(tmp_path, monkeypatch, version, said):
+    _set_up(tmp_path, monkeypatch)
+    monkeypatch.setattr(setup_steps, "tmux_version", lambda: version)
+    ok, detail = cc.check_tmux(tmp_path)
+    assert not ok and said in detail and "coworker setup" in detail
+
+
+@pytest.mark.parametrize("name", setup_steps.PLUGINS)
+def test_tmux_fails_without_a_plugin_or_with_another_commit_of_it(tmp_path, monkeypatch, name):
+    _set_up(tmp_path, monkeypatch)
+    head = setup_steps.plugin_folder(tmp_path, name) / ".git" / "HEAD"
+    head.write_text("0" * 40 + "\n")
+    ok, detail = cc.check_tmux(tmp_path)
+    assert not ok and name in detail
+    head.unlink()
+    assert not cc.check_tmux(tmp_path)[0]
+
+
+def test_tmux_fails_without_the_block(tmp_path, monkeypatch):
+    _set_up(tmp_path, monkeypatch)
+    (tmp_path / ".tmux.conf").write_text("set -g mouse on\n")
+    ok, detail = cc.check_tmux(tmp_path)
+    assert not ok and "block" in detail
+
+
+def test_tmux_that_does_not_answer_is_a_failure_and_no_error(tmp_path, monkeypatch):
+    _set_up(tmp_path, monkeypatch)
+
+    def hangs():
+        raise cc.subprocess.TimeoutExpired("tmux", 30)
+    monkeypatch.setattr(tmux_block, "server_runs", hangs)
+    ok, detail = cc.check_tmux(tmp_path)
+    assert not ok and "timed out" in detail
+
+
+@pytest.fixture
+def tmux(monkeypatch):
+    """A machine where setup ran, with a tmux server of its own that is not started yet."""
+    runs = tmux_block.server_runs
+    with tmux_server() as server:
+        _set_up(server.home, monkeypatch, plugins=server.install_plugins())
+        monkeypatch.setattr(tmux_block, "server_runs", runs)
+        # By the path of the socket: never the server of the person who runs this.
+        monkeypatch.setattr(tmux_block, "_tmux", lambda *args: server.run(*args))
+        yield server
+
+
+def test_tmux_fails_when_status_right_does_not_call_the_save(tmux):
+    tmux.start()
+    assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
+    conf = tmux.home / ".tmux.conf"
+    conf.write_text(tmux_block.BLOCK + "set -g status-right mine\n")
+    tmux.tmux("source-file", str(conf))
+    ok, detail = cc.check_tmux(tmux.home)
+    assert not ok and f"below walter-worker's block in {conf} replaces the one that saves" in detail
+    assert "coworker setup" not in detail       # it keeps the user's line
+    conf.write_text(tmux_block.BLOCK)           # what the message says to do
+    tmux.tmux("source-file", str(conf))
+    assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
+
+
+def test_tmux_fails_when_an_old_session_is_in_no_save(tmux, monkeypatch):
+    # No save of its own while the test runs: the test saves.
+    (tmux.home / ".tmux.conf").write_text(tmux_block.BLOCK + "set -g @continuum-save-interval 0\n")
+    tmux.start("walter-worker")
+    save = [str(setup_steps.plugin_folder(tmux.home, "tmux-resurrect") / "scripts" / "save.sh"), "quiet"]
+    tmux.tmux("run-shell", " ".join(save))
+    tmux.tmux("new-session", "-d", "-s", "walter")
+    assert cc.check_tmux(tmux.home)[0]          # young, and no terminal is attached
+    monkeypatch.setattr(cc, "MAX_UNSAVED_SECONDS", -60)     # as if all of it were long ago
+    assert cc.check_tmux(tmux.home)[0]          # without a terminal tmux saves nothing, and none is due
+    tmux.attach("walter-worker")
+    ok, detail = cc.check_tmux(tmux.home)
+    assert not ok and "not in the last save of tmux: walter" in detail and "walter-worker" not in detail
+    time.sleep(1.1)     # the name of a save is its second
+    tmux.tmux("run-shell", " ".join(save))
+    assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
+    monkeypatch.setattr(cc, "MAX_UNSAVED_SECONDS", 600)
+    tmux.tmux("new-session", "-d", "-s", "new")
+    assert cc.check_tmux(tmux.home)[0]          # begun a moment ago
 
 
 # ── the command ──────────────────────────────────────────────────────────────

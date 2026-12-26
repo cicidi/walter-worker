@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Implementation Plan, part 04 (setup of the terminal) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../design/install-and-uninstall-design-setup.html">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-impl-plan-04-setup.html" aria-current="page">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>impl-plan</span> / <span>Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-04-setup">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-04-setup.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--implementation-plan-part-04-setup-of-the-terminal">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</h2>
+<p>This is a part of the <a href="install-and-uninstall-impl-plan.html">implementation plan</a>. It builds <a href="../design/install-and-uninstall-design-setup.html">DSGN-S to DSGN-U</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>No test installs a system package, calls <code>sudo</code>, reaches the network or touches the real home folder: package managers, <code>git</code> and <code>cargo</code> are stand-ins in a temporary folder.</li>
+<li>A file of the user&#x27;s is backed up before it is changed.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<ul>
+<li><a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> of the <a href="../test-plan/install-and-uninstall-test-plan-setup.html">test plan part</a> pass.</li>
+<li>On the owner&#x27;s machine <code>coworker setup</code> run twice changes something the first time and nothing the second time.</li>
+</ul>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> first. <a class="id-ref" href="#IMPL-AC">IMPL-AC</a> and <a class="id-ref" href="#IMPL-AD">IMPL-AD</a> can be done side by side after it. <a class="id-ref" href="#IMPL-AE">IMPL-AE</a> is last.</p>
+<a id="impl-ab--the-frame-of-coworker-setup-tmux-and-the-plugins"></a><h3 id="IMPL-AB"><a id="impl-ab"></a><a class="id-ref" href="#IMPL-AB">IMPL-AB</a> — The frame of <code>coworker setup</code>, tmux and the plugins</h3>
+<p>Status: done 2026-12-26 (8829da05)</p>
+<p><a href="../../../../../src/coworker/cli_setup.py"><code>src/coworker/cli_setup.py</code></a> and <code>setup_steps.py</code>: the list of steps, the options, the question, the steps for tmux, the plugins, <code>claude-tmux</code> and the status bar (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-S">DSGN-S</a>). The step for the configuration is called here and built in <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>.</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a>, <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AY">TST-AY</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-AZ">TST-AZ</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BA">TST-BA</a> and claude-status-bar <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-C">TST-C</a> pass.</p>
+<a id="impl-ac--the-block-in-tmuxconf"></a><h3 id="IMPL-AC"><a id="impl-ac"></a><a class="id-ref" href="#IMPL-AC">IMPL-AC</a> — The block in <code>~/.tmux.conf</code></h3>
+<p>Status: done 2026-12-26 (8829da05)</p>
+<p><a href="../../../../../src/coworker/tmux_block.py"><code>src/coworker/tmux_block.py</code></a>: writing, updating and removing the block, and finding the lines the shipped file replaces (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-T">DSGN-T</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, tmux <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-A">IMPL-A</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BB">TST-BB</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BC">TST-BC</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BD">TST-BD</a> pass.</p>
+<a id="impl-ad--check-session-start-purge"></a><h3 id="IMPL-AD"><a id="impl-ad"></a><a class="id-ref" href="#IMPL-AD">IMPL-AD</a> — Check, session start, purge</h3>
+<p>Status: done 2026-12-26 (eb1e1af8)</p>
+<p>The check <code>tmux</code> in <code>cli_check.py</code>, the line at session start, the renewal of the two files after an update, and the stop in <code>purge.py</code> (<a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-U">DSGN-U</a>, <a class="id-ref" href="../design/install-and-uninstall-design-setup.html#DSGN-T">DSGN-T</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-AE">IMPL-AE</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BE">TST-BE</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-setup.html#TST-BF">TST-BF</a> pass.</p>
+<a id="impl-ae--readme-and-ci"></a><h3 id="IMPL-AE"><a id="impl-ae"></a><a class="id-ref" href="#IMPL-AE">IMPL-AE</a> — README and CI</h3>
+<p>Status: in progress</p>
+<p>The README names <code>coworker setup</code> as the second step of an install. CI installs tmux on both systems, so that the tests that need it run.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-AB">IMPL-AB</a>, <a class="id-ref" href="#IMPL-AC">IMPL-AC</a>, <a class="id-ref" href="#IMPL-AD">IMPL-AD</a></p>
+<p>Blocks: none</p>
+<p>Verify: the CI job <code>test</code> runs the tmux tests and skips none of them.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>The CI job runs on Linux only (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-impl-plan-03-health-check.html"><span class="label">Previous</span>Install and Uninstall — Implementation Plan, part 03 (the health check)</a><a class="next" href="../test-plan/install-and-uninstall-test-plan.html"><span class="label">Next</span>Install and Uninstall — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

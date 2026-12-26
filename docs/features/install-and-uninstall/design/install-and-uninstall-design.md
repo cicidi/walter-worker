@@ -9,7 +9,7 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Design
 
-How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `coworker check`, are in the part [the health check](install-and-uninstall-design-health-check.md).
+How walter-worker meets the [PRD](../prd/install-and-uninstall-prd.md). The reasons for each choice are in the [decision history](../decision-history/install-and-uninstall-decision-history.md); the tasks are in the [impl-plan](../impl-plan/install-and-uninstall-impl-plan.md) and the checks in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). Terms such as harness, hook, plugin, marketplace, uv and LaunchAgent are in the [walter-worker glossary](../../walter-worker/design/walter-worker-design.md#glossary). Code references are to commit `44112ad` on `master`. This feature succeeds setup-deploy (`docs/features/walter-worker/features/setup-deploy/design/setup-deploy-design.md` at `07fe388`) (ARD-P). DSGN-N to DSGN-R, about `coworker check`, are in the part [the health check](install-and-uninstall-design-health-check.md). DSGN-S to DSGN-U, about tmux and `coworker setup`, are in the part [setup of the terminal](install-and-uninstall-design-setup.md).
 
 ## Problem Statement
 
@@ -329,7 +329,7 @@ The rejected options are recorded per decision in the decision history's Evidenc
 
 | Risk | Mitigation |
 |---|---|
-| A `master` commit breaks every machine at the next update (ARD-I) | CI on Linux and macOS before merge; users without automatic updates can wait |
+| A `master` commit breaks every machine at the next update (ARD-I) | CI on Linux before merge, and a run on a Mac by who works on one; users without automatic updates can wait |
 | Two sessions build at once, or a build fails offline | file lock, build into a new folder, switch only on success (DSGN-B) |
 | An old session puts back an old build | build only on a fresh start and from the installed plugin version (DSGN-B) |
 | Handoffs from a work machine and a personal one share one repository (ARD-G) | each machine's items carry its own label; public repositories are refused |
@@ -361,7 +361,8 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
-| 0.25 | 2026-12-26 | The clauses name the new requirements PRD-AV to PRD-AZ |
+| 0.25 | 2026-12-26 | Part on setup of the terminal added: DSGN-S to DSGN-U |
+| 0.26 | 2026-12-26 | The clauses name the new requirements PRD-AV to PRD-AZ |
 | 0.24 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.23 | 2026-12-25 | Part on the health check added: DSGN-N to DSGN-R, QUES-G to QUES-N; DSGN-G: the 36-hour limit of the test run |
 | 0.22 | 2026-12-25 | The feature block is written with `FEATURE` again, and purge removes every feature block (feature-system ARD-K) |
@@ -386,3 +387,4 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 | 0.3 | 2026-12-16 | DSGN-B after IMPL-C: installer files, the Python wrapper, the commit check on the plugin side, `self-install` without `--editable`, the repeated shadowing message |
 | 0.2 | 2026-12-15 | Revised after the spec review: build safety, PATH link, services, purge scope, option mirror, first-session message, tracker order and privacy, migration detection, more outbound paths; DSGN-A now includes `import-skills/` |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
+| 0.2 | 2026-12-26 | Risks: CI is on Linux only (walter-worker ARD-N) |

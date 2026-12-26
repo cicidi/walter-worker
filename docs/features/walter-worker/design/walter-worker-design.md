@@ -33,11 +33,14 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 
 | Area | Code | Specification | Parent requirement |
 |---|---|---|---|
-| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
+| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_setup.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
 | Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../../core-cli/design/core-cli-design.md) | PRD-B |
+| tmux: configuration, names, save and restore | `src/coworker/tmux/`, `cli_tmux.py`, `tmux_sessions.py` | [tmux design](../../tmux/design/tmux-design.md) | PRD-Q |
+| The Claude status bar | `src/coworker/analytics/draw_status.py` | [claude-status-bar design](../../ui/features/claude-status-bar/design/claude-status-bar-design.md) | PRD-R |
 | Features | `src/coworker/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
 | Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
-| Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../../analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
+| Web dashboard | `src/coworker/dashboard/` | [web-dashboard design](../../ui/features/web-dashboard/design/web-dashboard-design.md) | PRD-D |
+| Terminal dashboard | `src/coworker/tui/`, `cli_tui.py` | [terminal-dashboard design](../../ui/features/terminal-dashboard/design/terminal-dashboard-design.md) | PRD-R |
 | Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
 | Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
 | The lead of a feature, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
@@ -53,13 +56,14 @@ The specifications have two levels, and a feature has at most three sub-features
 |---|---|---|
 | 0 | walter-worker | the overview, the shared rules, the glossary, developer tooling |
 | 1 | install-and-uninstall | installing, updating, removing |
-| 2 | core-cli | configuration, the project catalog, skills |
-| 3 | feature-system | daily work: features, handoff, rules |
-| 4 | analytics-dashboard | the web pages; sub-features live-sessions, session-history, usage-graphs |
-| 5 | analytics-listener | recording and importing the sessions the pages show |
-| 6 | memory-platform | lessons and the knowledge graph |
-| 7 | walter-worker-swarm | several sessions together |
-| 8 | autoworker | unattended runs |
+| 2 | tmux | the terminal every session runs in: names, colors, save and restore |
+| 3 | core-cli | configuration, the project catalog, skills |
+| 4 | feature-system | daily work: features, handoff, rules |
+| 5 | ui | what the user sees; sub-features claude-status-bar, web-dashboard, terminal-dashboard |
+| 6 | analytics-listener | recording and importing the sessions the pages show |
+| 7 | memory-platform | lessons and the knowledge graph |
+| 8 | walter-worker-swarm | several sessions together |
+| 9 | autoworker | unattended runs |
 
 ### DSGN-B — Rules every area follows
 
@@ -85,7 +89,8 @@ The package installs one program under two names, `ww` and `coworker` (PRD-X). W
 A change is specified in the feature that owns the code it changes, by the module map (DSGN-A). A batch of fixes that touches several areas is no feature: each fix goes to its own area. The repository's own checks, tests and scripts are specified in this parent feature, in the part [developer tooling](walter-worker-design-dev-tooling.md). `prd-2026-12-23-fixes` was such a batch; it has no documents, and its pull requests are spread over the areas below. Three borders are easy to miss:
 
 - What a setting does is written with the feature that reads it; the file and the `config` commands are core-cli's.
-- A page of the dashboard is analytics-dashboard's, also when it shows another feature's data. Which of its three sub-features holds an identifier is in its [DSGN-DW](../../analytics-dashboard/design/analytics-dashboard-design.md#dsgn-dw).
+- A page of the dashboard is web-dashboard's, also when it shows another feature's data. The code, older pull requests and the list below call it `analytics-dashboard`, its name until 2026-12-26. Which of its parts holds an identifier is in its [DSGN-DW](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-dw).
+- What stands in tmux's configuration is tmux's; that `coworker setup` installs it is install-and-uninstall's. How Claude Code's status bar looks is claude-status-bar's.
 - What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
 
 Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was not merged: five areas of it were checked against the code and written into existing features (ARD-K).
@@ -119,7 +124,7 @@ Each area's test plan lists its cases; the [parent test plan](../test-plan/walte
 
 ## Out of Scope
 
-Tmux presentation and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
+The terminal program and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
 
 ## Further Notes
 
@@ -199,6 +204,9 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | Glide | The slow movement of a card from the place it stood to its new place |
 | Reduced motion | A setting of the operating system by which a user asks web pages for fewer movements |
 | Disclosure button | A button that shows or hides a part of a page and tells screen readers which it is (`aria-expanded`) |
+| tmux | A program that keeps terminals running in named sessions, each with windows and panes, also when nobody looks at them |
+| Pop-up | A small window that tmux 3.2 and later draws over the panes |
+| Status bar | Two lines have this name: tmux's, at the foot of the terminal, and Claude Code's, under its prompt. The specifications say which |
 | tmux place | The tmux session, window, and pane a session runs in |
 
 ## Change Log
@@ -217,4 +225,5 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
 | 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |
 | 0.12 | 2026-12-26 | DSGN-K: two levels and the order of the specifications (ARD-M) |
-| 0.13 | 2026-12-26 | The clauses name the new requirements PRD-X |
+| 0.13 | 2026-12-26 | tmux, the Claude status bar and the terminal dashboard in the module map; the chapters; three terms (ARD-O) |
+| 0.14 | 2026-12-26 | The clauses name the new requirements PRD-X |

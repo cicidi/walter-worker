@@ -21,7 +21,7 @@ The behavior was read from `src/coworker/cli_check.py`, `src/coworker/service.py
 
 This implements PRD-AB, PRD-AG, PRD-AH and PRD-AL.
 
-`coworker check` runs the four quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. A skipped check prints nothing and is absent from the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
+`coworker check` runs the five quick checks of DSGN-O in the order of that table. It prints one line for each check that ran: the time in square brackets, `ok` or `FAILED`, the name, and a sentence of detail. A skipped check prints nothing and is absent from the result (QUES-H). The exit status is 1 when a check failed, and 0 otherwise, also when every check was skipped.
 
 `coworker check --tests` does the test run in place of the quick checks and prints one line. When it finds no checkout to test, it says how to name one, exits with status 1 and writes no result.
 
@@ -48,6 +48,7 @@ This implements PRD-AC, PRD-AD, PRD-AE and PRD-AF. Each check is a function of t
 | `hooks` | at least one walter-worker hook is listed and every listed file exists | the plugin is not installed, there is no manifest of the old install, and no hook is listed |
 | `session data` | no finished reply is missing from the database | Claude Code has no transcripts (its record files of sessions) |
 | `claude state` | `~/.claude.json` holds a key besides `mcpServers` | the file does not exist |
+| `tmux` | the version, the plugins and the block are in place, and the sessions are saved ([DSGN-U](install-and-uninstall-design-setup.md#dsgn-u)) | `coworker setup` never ran |
 
 **Dashboard.** The port is taken from the first of these that exists: the macOS service file `com.walter-worker.dashboard.plist`, `walter-worker-dashboard.service`, or the hand-made `coworker-dashboard.service` of the old install. For the last two, the override files in the folder `<service file>.d/` count too, and the last `--port` wins. Without a port it is 8099. The check sends one request to `http://127.0.0.1:<port>/` and waits at most five seconds. Any HTTP reply passes, also 401, which asks for a password. The service file alone decides whether a dashboard is expected, so a service that the user stopped on purpose fails.
 
@@ -109,3 +110,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 |---|---|---|
 | 0.1 | 2026-12-25 | First version: DSGN-N to DSGN-R, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
 | 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
+| 0.3 | 2026-12-26 | DSGN-N, DSGN-O: the fifth quick check, `tmux` |

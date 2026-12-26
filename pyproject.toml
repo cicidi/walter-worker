@@ -61,3 +61,4 @@ markers = [
 coworker = []
 "coworker.dashboard" = ["static/**/*"]
 "coworker.tui" = ["*.tcss"]
+"coworker.tmux" = ["tmux.conf", "restore_on_start.sh"]

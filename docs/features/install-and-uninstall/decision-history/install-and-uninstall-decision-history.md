@@ -15,6 +15,8 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AJ | 2026-12-26 | Installing the plugin and preparing the terminal are two steps. The second is one command that the user runs, `coworker setup`; the plugin only says that it is needed. |
+| ARD-AI | 2026-12-26 | tmux 3.2 or later is a prerequisite, like `uv`. Without it walter-worker still records sessions and shows the dashboards, and tells the user. |
 | ARD-AH | 2026-12-25 | A scheduled check counts as stopped only when the machine was awake for longer than the check may be late since the last result; time off or asleep does not count. |
 | ARD-Y | 2026-12-25 | The twice-a-day run of the lint and the tests is scheduled only on a machine whose setting `check.tests_checkout` names a walter-worker source checkout; other machines get no test run. |
 | ARD-X | 2026-12-25 | Every setting can be written in one file, `~/.coworker/walter-worker.json`, with a catalog project's own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file's `profile` decides whether personal skills are linked. |
@@ -51,6 +53,14 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-Z | 2026-12-05 | One command in the package, `coworker check`, replaces the two check scripts outside the repository. The quick checks run every half hour, the test suite twice a day, and the next session start shows the last result. |
 
 ## Evidence Appendix
+
+### ARD-AJ
+
+The owner asked on 2026-12-26 that installing also brings tmux and its plugins, and that everything works. Answered for the owner how. A Claude Code plugin runs only hooks: they have no terminal to ask on, and on Linux a system package needs the password of the administrator. Rejected: installing from the session-start hook, and a separate shell script, which would have to be fetched and kept up to date by itself.
+
+### ARD-AI
+
+The owner, 2026-12-26: with the team lead in walter-worker, tmux is a must ([tmux ARD-A](../../tmux/decision-history/tmux-decision-history.md)). The number 3.2 is the first version with pop-ups ([tmux CHANGES](https://raw.githubusercontent.com/tmux/tmux/master/CHANGES)). Answered for the owner: a missing tmux stops nothing that can work without it (walter-worker PRD-G). Rejected: refusing to start without tmux.
 
 ### ARD-AH
 
@@ -216,6 +226,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.10 | 2026-12-26 | ARD-AI and ARD-AJ added (tmux is required; `coworker setup`) |
 | 0.9 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8 | 2026-12-25 | ARD-Z to ARD-AH added (the health check, from the draft in walter-worker PR #141) |
 | 0.7 | 2026-12-25 | ARD-Y added (the test run is scheduled only where a source checkout is named) |

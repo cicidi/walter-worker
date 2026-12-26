@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install and Uninstall — Design: setup of the terminal · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/install-and-uninstall-prd.html"><span class="tree-ord">1</span>Install and Uninstall — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-health-check.html">Install and Uninstall — PRD: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/install-and-uninstall-prd-setup.html">Install and Uninstall — PRD: setup of the terminal</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="install-and-uninstall-design.html"><span class="tree-ord">3</span>Install and Uninstall — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design-health-check.html">Install and Uninstall — Design: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="install-and-uninstall-design-setup.html" aria-current="page">Install and Uninstall — Design: setup of the terminal</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-02-settings.html">Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/install-and-uninstall-impl-plan-04-setup.html">Install and Uninstall — Implementation Plan, part 04 (setup of the terminal)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-health-check.html">Install and Uninstall — Test Plan: the health check</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/install-and-uninstall-test-plan-setup.html">Install and Uninstall — Test Plan: setup of the terminal</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>install-and-uninstall</span> / <span>design</span> / <span>Install and Uninstall — Design: setup of the terminal</span></nav>
+    <article class="doc" data-doc="install-and-uninstall/design/install-and-uninstall-design-setup">
+      <header class="doc-head">
+        <p class="eyebrow">install-and-uninstall</p>
+        <h1>Install and Uninstall — Design: setup of the terminal</h1>
+        <p class="source">Canonical: docs/features/install-and-uninstall/design/install-and-uninstall-design-setup.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="install-and-uninstall--design-setup-of-the-terminal">Install and Uninstall — Design: setup of the terminal</h2>
+<p>This is a part of the <a href="install-and-uninstall-design.html">install and uninstall design</a> and meets the <a href="../prd/install-and-uninstall-prd-setup.html">PRD part on setup</a>. Clauses go on from <a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-R">DSGN-R</a>. The decisions are <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AI">ARD-AI</a> and <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-AJ">ARD-AJ</a> in the <a href="../decision-history/install-and-uninstall-decision-history.html">decision history</a>.</p>
+<h3 id="design">Design</h3>
+<a id="dsgn-s"></a>
+<a id="dsgn-s--coworker-setup"></a><h4 id="DSGN-S"><a class="id-ref" href="#DSGN-S">DSGN-S</a> — <code>coworker setup</code></h4>
+<p>The command goes through these steps. It first looks at all of them, prints one line for each with what is there and what it would do, and asks once (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AO">PRD-AO</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a>). A step that has nothing to do says &quot;in place&quot; (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AR">PRD-AR</a>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Step</th>
+<th>Does</th>
+<th>When it cannot</th>
+</tr></thead><tbody>
+<tr>
+<td>tmux</td>
+<td>installs it when it is missing or older than 3.2</td>
+<td>prints the command, goes on, and ends with status 1</td>
+</tr>
+<tr>
+<td>plugins</td>
+<td>fetches tmux-resurrect and tmux-continuum into <code>~/.coworker/tmux/plugins/</code></td>
+<td>keeps what is there and says so</td>
+</tr>
+<tr>
+<td>configuration</td>
+<td>writes <code>~/.coworker/tmux/</code> and the block in <code>~/.tmux.conf</code> (<a class="id-ref" href="#DSGN-T">DSGN-T</a>); sets the folder of the saves to mode 0700, and says where it is and that it holds the command line of every pane</td>
+<td>says why</td>
+</tr>
+<tr>
+<td><code>claude-tmux</code></td>
+<td>installs it with <code>cargo install claude-tmux --locked</code> when <code>cargo</code> is there and the program is not</td>
+<td>says that it is optional and how to get it; this is no failure</td>
+</tr>
+<tr>
+<td>status bar</td>
+<td>switches walter-worker&#x27;s on (<a href="../../ui/features/claude-status-bar/design/claude-status-bar-design.html#dsgn-b">claude-status-bar DSGN-B</a>)</td>
+<td>says why</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Option</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td><code>--dry-run</code></td>
+<td>print the steps and change nothing</td>
+</tr>
+<tr>
+<td><code>--yes</code></td>
+<td>answer the one question with yes. Questions about <code>sudo</code> and about the user&#x27;s own settings are answered with no</td>
+</tr>
+<tr>
+<td><code>--remove</code></td>
+<td>take setup&#x27;s work out again</td>
+</tr>
+</tbody></table></div>
+<p><strong>Installing tmux.</strong> On macOS it is <code>brew install tmux</code>. On Linux it is the first of <code>apt-get</code>, <code>dnf</code> and <code>pacman</code> that is there, with <code>sudo</code>; the user sees the whole command and confirms it (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AP">PRD-AP</a>). Without a terminal to ask on, the command is printed and not run. Where none of them is found, the user is told to install tmux by hand. After the install setup looks at the version again, because an older system can still bring one below 3.2. When a tmux server runs, setup says before the question that new windows may not reach it until it is restarted.</p>
+<p><strong>Fetching the plugins.</strong> Each is fetched with git at the commit named in tmux <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-D">ARD-D</a> into a folder beside its place, its commit is compared, and only then it takes its place (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AS">PRD-AS</a>). An unfinished download therefore never replaces a working plugin. This and <code>cargo</code> are the only connections setup makes; it sends nothing about the user.</p>
+<p><strong>The exit status</strong> is 1 when tmux, a plugin, the configuration or the status bar could not be put in place. It is 0 for a dry run, a no, a missing <code>claude-tmux</code>, and a run without a terminal and without <code>--yes</code>.</p>
+<p><strong>Without a terminal</strong> and without <code>--yes</code>, setup prints the steps and changes nothing.</p>
+<a id="dsgn-t"></a>
+<a id="dsgn-t--the-users-tmuxconf"></a><h4 id="DSGN-T"><a class="id-ref" href="#DSGN-T">DSGN-T</a> — The user&#x27;s <code>~/.tmux.conf</code></h4>
+<p>Setup backs the file up under the label <code>setup</code> and puts the block of <a href="../../tmux/design/tmux-design.html#dsgn-a">tmux DSGN-A</a> at its top (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AQ">PRD-AQ</a>). When the block is there, it is brought up to date in place. The file is written in one step, so that an interruption leaves the old one. A file that is a link is followed, and the file it points to is changed.</p>
+<p>A user who had such a setup by hand, as the owner did, has lines that do the same as the shipped file: the same options with the same values, the loading of the two plugins, and a call of <code>restore_on_start.sh</code>. Two more kinds of line belong to them although their value differs: a <code>status-right</code> that calls <code>continuum_save.sh</code>, shown with what replaces it, and <code>@continuum-restore on</code>, which would restore a second time. Setup shows them all and asks whether to take them out. On no, or with <code>--yes</code> alone, they stay: the restore still runs once, because both scripts use the same mark, and the user&#x27;s values win. A line of the user&#x27;s that does something similar in other words, such as their own key for <code>claude-tmux</code>, is not among them and wins. When the user sets an option twice, with different values, none of its lines is shown. A comment that stands directly above lines that all go is taken out with them.</p>
+<p>The lines taken out, and a status line that was replaced, are kept in <code>~/.coworker/setup.json</code>.</p>
+<p>tmux-continuum switches off the user service <code>tmux.service</code> of systemd when it is loaded without <code>@continuum-boot on</code> (<code>systemd_disable.sh</code> at <code>0698e8f</code>). A user can have a service of that name of their own. When it is enabled, setup says so in the printed steps, before the question. When its file is a regular one in <code>~/.config/systemd/user/</code>, setup also says how to keep it: <code>set -g @continuum-boot on</code> above the block, put there after setup, because a new block goes above everything. For a service from elsewhere this advice is not given, because the plugin would then write a file of its own over it (<code>systemd_enable.sh</code>).</p>
+<p>When the server named <code>default</code> runs, setup lets it read the user&#x27;s whole file, not the shipped one alone, so that the user&#x27;s values win there too. No session is closed.</p>
+<p><code>--remove</code> takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in <code>~/.coworker/tmux/</code>, because they would point to files that are gone, and then lets the server read the file. Then it deletes <code>~/.coworker/tmux/</code> except the notes, and <code>setup.json</code>, and names the folder of the saves, which stays (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AT">PRD-AT</a>). <code>coworker purge</code> stops and names <code>coworker setup --remove</code> while the block is there.</p>
+<a id="dsgn-u"></a>
+<a id="dsgn-u--telling-the-user"></a><h4 id="DSGN-U"><a class="id-ref" href="#DSGN-U">DSGN-U</a> — Telling the user</h4>
+<p><strong>At the start of a session</strong> (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AN">PRD-AN</a>). When tmux is missing or older than 3.2, or setup never ran, the session-start hook shows one line through <code>systemMessage</code>: what is missing, and <code>coworker setup</code>. It does so at a fresh start and at most once a day.</p>
+<p><strong>In <code>coworker check</code></strong> (<a class="id-ref" href="../prd/install-and-uninstall-prd-setup.html#PRD-AU">PRD-AU</a>). A fifth quick check, <code>tmux</code>, looks at the version, the two plugins and the block. When a server named <code>default</code> runs, it also looks whether its <code>status-right</code> calls the save, and whether the last save misses a session. It names each session that has been open for more than ten minutes and is not in the last save, when that save is older than ten minutes too and a terminal has been attached for that long; without a terminal tmux draws no status bar and so saves nothing. A change of windows or panes alone is not noticed, because tmux gives no time for it. On a machine where setup never ran the check is skipped, as others are when their part is not used (<a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>).</p>
+<p><strong>After an update.</strong> The shipped configuration can change with a new version. The installer of <a class="id-ref" href="install-and-uninstall-design.html#DSGN-B">DSGN-B</a> does not touch <code>~/.coworker/tmux/</code>; a fresh session start copies the two files again when setup ran before and they differ. A session that is compacted does not, because it still runs the hook of the old version and would bring the old files back. They are walter-worker&#x27;s own files, so no question is asked.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Change</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>First version</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>After the spec review: what was taken out is kept and put back; which file the server reads; two more kinds of line; private saves; the version after an install</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>Exit status; which lines are not shown; what <code>--remove</code> does with the status bar and the keys</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>A <code>tmux.service</code> of the user&#x27;s is named before the question</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-U">DSGN-U</a>: when a save counts as missing, and only a fresh start renews the files</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-T">DSGN-T</a>: how a user keeps a <code>tmux.service</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="install-and-uninstall-design-health-check.html"><span class="label">Previous</span>Install and Uninstall — Design: the health check</a><a class="next" href="../impl-plan/install-and-uninstall-impl-plan.html"><span class="label">Next</span>Install and Uninstall — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

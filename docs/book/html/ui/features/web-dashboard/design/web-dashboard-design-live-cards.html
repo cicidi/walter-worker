@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Design: live cards · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-cards.html" aria-current="page">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>design</span> / <span>Web Dashboard — Design: live cards</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/design/web-dashboard-design-live-cards">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Design: live cards</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/design/web-dashboard-design-live-cards.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--design-live-cards">Web Dashboard — Design: live cards</h2>
+<p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-live-sessions.html">live sessions design</a>, which holds the required sections and the open questions. It says how one card of the Live page looks, folds, and moves. The requirements are <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DC">PRD-DC</a> in the <a href="../prd/web-dashboard-prd-live-sessions.html">PRD</a>. The decisions are in the <a href="../decision-history/web-dashboard-decision-history-03-live-cards.html">decision history part 02</a>, and the tasks in the <a href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">implementation plan part 02</a>. Terms such as card, folded card, status block, stage color, glide, and reduced motion are in the <a href="../../../../walter-worker/design/walter-worker-design.html#glossary">glossary</a>.</p>
+<p>Where the data of a card comes from stays in the <a href="web-dashboard-design-live-board.html">board part</a>: the board in <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, what was said last in <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CF">DSGN-CF</a>, and the status line figures in <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>. Where that part and this one disagree about the look of a card, this part holds.</p>
+<a id="dsgn-cz"></a>
+<a id="dsgn-cz--the-order-of-the-cards"></a><h3 id="DSGN-CZ"><a class="id-ref" href="#DSGN-CZ">DSGN-CZ</a> — The order of the cards</h3>
+<p>In both views of the board, the cards of a group are in the order of the alphabet by the name the card shows. Upper and lower case count the same, and numbers in a name compare by value, so &quot;session 9&quot; stands before &quot;session 10&quot;. A session that has no name shows, and is sorted by, &quot;session&quot; followed by the first eight characters of its id. Two cards with the same name are ordered by session id, so the order never flickers between two redraws.</p>
+<p>In the view by project a closed session keeps its place among the others, so a change of state moves no card there. The view by state shows no closed session. In it a card moves when its state moves it to another column, and there it takes its place by name. A card the user has open is held in place until it is left (<a class="id-ref" href="#DSGN-DD">DSGN-DD</a>).</p>
+<p>This replaces two earlier rules of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, closed sessions last and the newest state first in a column (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CZ">PRD-CZ</a>.</p>
+<a id="dsgn-da--a-card-that-changes-place-glides"></a><h3 id="DSGN-DA"><a id="dsgn-da"></a><a class="id-ref" href="#DSGN-DA">DSGN-DA</a> — A card that changes place glides</h3>
+<p>The board is redrawn every second. When a redraw puts a card in another place than before, the card does not jump. It glides from where it was seen to where it now stands. Its path bows upward in an arc whose height in pixels is 20 plus one fifth of the distance, and never more than 90. The glide takes 1.4 seconds, starts slowly, and slows down before it lands. On the way the card grows by 4 percent, tilts by 1.5 degrees, and casts a larger shadow, and all three are back to nothing when it lands. Three dashed outlines in yellow follow it along the same path, each 0.11 seconds after the one before and fainter than it. Each outline is taken away when its own trip ends, so the last one goes about a third of a second after the card has landed. A new glide of the same card does not take away the outlines of the one before; they finish their trip.</p>
+<p>The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a>). The numbers in this clause are the AI&#x27;s choice and wait for the owner&#x27;s judgment (<a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What is seen</th>
+</tr></thead><tbody>
+<tr>
+<td>A card is renamed, or a session comes in before it</td>
+<td>The card glides to its new place</td>
+</tr>
+<tr>
+<td>A card moves to another column or group</td>
+<td>The old card is taken away at once, and the card in the new place glides in from where the old one stood</td>
+</tr>
+<tr>
+<td>A card that is still gliding must move again</td>
+<td>It starts the new glide from where it is seen at that moment</td>
+</tr>
+<tr>
+<td>The page opens, or the view is switched</td>
+<td>Nothing glides; the cards are simply drawn</td>
+</tr>
+<tr>
+<td>Another card opens or folds above it (<a class="id-ref" href="#DSGN-DD">DSGN-DD</a>)</td>
+<td>The card moves with that opening, not with a glide</td>
+</tr>
+<tr>
+<td>The card itself is open by hover or keyboard focus</td>
+<td>It does not move until it is left; then it glides to its new place</td>
+</tr>
+<tr>
+<td>The user asked for reduced motion</td>
+<td>Nothing glides</td>
+</tr>
+</tbody></table></div>
+<p>This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a>.</p>
+<a id="dsgn-db"></a>
+<a id="dsgn-db--the-status-block"></a><h3 id="DSGN-DB"><a class="id-ref" href="#DSGN-DB">DSGN-DB</a> — The status block</h3>
+<p>A card ends with what the session&#x27;s status line shows in the terminal, with the same signs. The owner&#x27;s script prints four lines; the card shows them in three, ordered so that the first line holds what a folded card keeps (<a class="id-ref" href="#DSGN-DD">DSGN-DD</a>). The owner left three items out: the user and the machine, the changes not yet committed, and the last commit (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CU">ARD-CU</a>). An item with nothing to show is not drawn, and a value that was not given is never shown as zero. PR #124 built an earlier order of the same items; <a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html#IMPL-DH">IMPL-DH</a> brings the card to this one.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Line</th>
+<th>Sign and label</th>
+<th>Value</th>
+<th>Where it comes from</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>🤖 model</td>
+<td>The model&#x27;s name</td>
+<td>The status line file of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>, which the owner&#x27;s status line script fills</td>
+</tr>
+<tr>
+<td>1</td>
+<td>🧠 effort</td>
+<td>low, medium, high, or max</td>
+<td>The status line file</td>
+</tr>
+<tr>
+<td>1</td>
+<td>💭 ctx</td>
+<td>A bar and the percentage of the context that is used</td>
+<td>The session&#x27;s transcript, as <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CG">DSGN-CG</a> says</td>
+</tr>
+<tr>
+<td>1</td>
+<td>💰 cost</td>
+<td>Dollars</td>
+<td>The status line file</td>
+</tr>
+<tr>
+<td>1</td>
+<td>🔄 turns</td>
+<td>Prompts so far</td>
+<td>The hooks&#x27; counts and the database, as <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a> says</td>
+</tr>
+<tr>
+<td>1</td>
+<td>🔧 tool calls</td>
+<td>Tool calls so far</td>
+<td>The same counts</td>
+</tr>
+<tr>
+<td>2</td>
+<td>📁 project</td>
+<td>The project the session&#x27;s folder belongs to</td>
+<td><a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>🎯 feature</td>
+<td>The feature, or &quot;none&quot;</td>
+<td><a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CH">DSGN-CH</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td>🕐 start</td>
+<td>The clock time the session began</td>
+<td>The time of the last drawing of the status line, less the elapsed time</td>
+</tr>
+<tr>
+<td>2</td>
+<td>⏱️ elapsed</td>
+<td>How long the session has run</td>
+<td>The status line file, from Claude Code&#x27;s <code>total_duration_ms</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>⚡ avg_api</td>
+<td>The time spent waiting on the model, divided by the turns</td>
+<td>The status line file, from Claude Code&#x27;s <code>total_api_duration_ms</code></td>
+</tr>
+<tr>
+<td>3</td>
+<td>🌿 branch</td>
+<td>The git branch checked out in the session&#x27;s folder</td>
+<td>Read from that folder</td>
+</tr>
+<tr>
+<td>3</td>
+<td>✏️ claude_change</td>
+<td>Lines Claude added and removed, or &quot;clean&quot;</td>
+<td>The status line file</td>
+</tr>
+<tr>
+<td>3</td>
+<td>📂</td>
+<td>The session&#x27;s folder, with the home folder written as <code>~</code></td>
+<td>The small file the hooks keep for each session</td>
+</tr>
+<tr>
+<td>3</td>
+<td>🪪 session</td>
+<td>The name, <code>#</code>, and the first eight characters of the id</td>
+<td>The list of running sessions that <code>claude agents --json</code> prints</td>
+</tr>
+</tbody></table></div>
+<p>The tmux place, which says in which terminal window the session runs, stands on the name line of the card and not in the block (<a class="id-ref" href="#DSGN-DD">DSGN-DD</a>). The tmux session&#x27;s name is a small label with a ground of its own color: every card of one tmux session has the same color, and another tmux session has another. The color comes from the name, so it is the same on every load (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a>).</p>
+<p>The status line script hands the two times to the hook of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>, which keeps them in the same file as the cost. Claude Code counts both for one run of its process, and a resumed session can start them again from zero. The hook therefore adds the times of the earlier runs, as <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a> already does for the cost and the lines, so elapsed, start, and avg_api cover the whole session (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>). The branch is read from the session&#x27;s folder at every poll, also in a worktree, which is a second checkout of the same repository. When no branch is checked out, the card shows the first eight characters of the commit instead.</p>
+<p>A value takes a stage color by its size: green, yellow, orange, or red. The thresholds of cost, effort, turns, elapsed, and avg_api are those of the owner&#x27;s status line script (<code>~/.claude/statusline-command.sh</code>). The context has four colors where the script has three, because the owner asked for green, yellow, orange, and red (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CU">ARD-CU</a>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>Green</th>
+<th>Yellow</th>
+<th>Orange</th>
+<th>Red</th>
+</tr></thead><tbody>
+<tr>
+<td>Context</td>
+<td>below 50%</td>
+<td>50% to 69%</td>
+<td>70% to 84%</td>
+<td>85% and more</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>up to $1</td>
+<td>up to $3</td>
+<td>—</td>
+<td>above $3</td>
+</tr>
+<tr>
+<td>Effort</td>
+<td>low</td>
+<td>medium</td>
+<td>any other word</td>
+<td>high</td>
+</tr>
+<tr>
+<td>Turns</td>
+<td>up to 100</td>
+<td>above 100</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Elapsed</td>
+<td>up to 30 minutes</td>
+<td>up to one hour</td>
+<td>—</td>
+<td>above one hour</td>
+</tr>
+<tr>
+<td>Avg_api</td>
+<td>up to 3 seconds</td>
+<td>up to 8 seconds</td>
+<td>—</td>
+<td>above 8 seconds</td>
+</tr>
+</tbody></table></div>
+<p>The bar of the context runs from green through yellow and orange to red over its whole length, and shows as much of that run as is used. Effort &quot;max&quot; is lilac. Red text is drawn in the lighter red of the theme, because the darker one does not reach the contrast of <a class="id-ref" href="web-dashboard-design.html#DSGN-CN">DSGN-CN</a> on the card.</p>
+<p>No item reaches past the edge of the card. A value too long for its line goes on the next line and may break inside a word, which a long folder path needs. On 2026-12-15 the owner saw a folder path run out of the card, because each item was kept on one line whatever its length; this rule removes that fault (<a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html#IMPL-DF">IMPL-DF</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DA">PRD-DA</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EN">PRD-EN</a>.</p>
+<a id="dsgn-dc--the-two-sunken-boxes"></a><h3 id="DSGN-DC"><a id="dsgn-dc"></a><a class="id-ref" href="#DSGN-DC">DSGN-DC</a> — The two sunken boxes</h3>
+<p>What the user said last and what Claude said last each stand in a small box of their own. A box has a ground darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, white for the user and clay for Claude, and the rules of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CF">DSGN-CF</a>: who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of <a class="id-ref" href="web-dashboard-design.html#DSGN-CN">DSGN-CN</a>. This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DB">PRD-DB</a>.</p>
+<a id="dsgn-dd--the-folded-card-and-the-open-card"></a><h3 id="DSGN-DD"><a id="dsgn-dd"></a><a class="id-ref" href="#DSGN-DD">DSGN-DD</a> — The folded card and the open card</h3>
+<p>A card is folded unless something opens it. The folded card shows only what is needed to know where to go next (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CV">ARD-CV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>).</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part</th>
+<th>Folded</th>
+<th>Open</th>
+</tr></thead><tbody>
+<tr>
+<td>The state and how long the session has been in it, the name, and the tmux place</td>
+<td>shown</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>The project, in the view by state only, where no group names it</td>
+<td>shown</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>The two boxes of <a class="id-ref" href="#DSGN-DC">DSGN-DC</a></td>
+<td>shown</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>What the session is doing now, such as &quot;Edit index.py&quot; or &quot;thinking&quot;</td>
+<td>shown</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>Line 1 of the status block: model, effort, context, cost, turns, tool calls</td>
+<td>shown</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>The feature, its files, and its progress (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CQ">DSGN-CQ</a>)</td>
+<td>hidden</td>
+<td>shown</td>
+</tr>
+<tr>
+<td>Lines 2 and 3 of the status block</td>
+<td>hidden</td>
+<td>shown</td>
+</tr>
+</tbody></table></div>
+<p>The time beside the state is how long the session has been in that state, not the clock time it began (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CV">ARD-CV</a>).</p>
+<p>The card follows the disclosure pattern of the W3C (https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/). The session&#x27;s name is a button that says whether the card is open (<code>aria-expanded</code>). While the card is folded, its hidden parts cannot be reached with the Tab key and are not read by a screen reader.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>What the user does</th>
+<th>What the card does</th>
+</tr></thead><tbody>
+<tr>
+<td>The mouse pointer rests on the card for 200 milliseconds</td>
+<td>It opens. A pointer that only passes over the card opens nothing</td>
+</tr>
+<tr>
+<td>The pointer leaves the card</td>
+<td>It folds after 300 milliseconds, unless the pointer comes back first</td>
+</tr>
+<tr>
+<td>The Tab key reaches the name button, and Enter or Space is pressed</td>
+<td>It opens, or folds if it is open</td>
+</tr>
+<tr>
+<td>Escape is pressed inside an open card</td>
+<td>It folds, and the focus goes back to the name button</td>
+</tr>
+<tr>
+<td>The focus leaves an open card</td>
+<td>It folds</td>
+</tr>
+<tr>
+<td>A tap on a touch screen, where there is no pointer to rest</td>
+<td>It opens; a second tap on the card folds it; a tap elsewhere or on another card folds it. A tap on a link of an open card follows the link</td>
+</tr>
+</tbody></table></div>
+<p>On a touch screen the card ignores hover, because a touch browser keeps a tapped element hovered until something else is tapped.</p>
+<p>Opening, the hidden parts grow from no height to their full height and fade in, in about half a second; folding is the same movement backwards. The cards below are pushed down and pulled up with it, and on a wide window the groups in the rows below move too. While a card is open, its text and numbers still change with every redraw, but the card is not moved to another place. When it folds, it glides to the place the order gives it (<a class="id-ref" href="#DSGN-DA">DSGN-DA</a>). A user who asked for reduced motion sees the card open and fold at once. This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-DC">PRD-DC</a>.</p>
+<h3 id="子问题归属">子问题归属</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>The order of the cards</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a></td>
+</tr>
+<tr>
+<td>Which items of the status line a card shows, their lines, and their colors</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CU">ARD-CU</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a></td>
+</tr>
+<tr>
+<td>What a folded card keeps: the time in the state, the tmux place, the tool calls, what it is doing</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CV">ARD-CV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a></td>
+</tr>
+<tr>
+<td>How the keyboard and a touch screen open a card</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>; https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/</td>
+</tr>
+<tr>
+<td>How an open card and the redraw get along</td>
+<td>人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a></td>
+</tr>
+<tr>
+<td>Speed, path, and trail of the glide</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a> for the direction; the numbers wait in <a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a></td>
+</tr>
+<tr>
+<td>The two delays of hover, 200 and 300 milliseconds</td>
+<td>AI 查</td>
+<td>The AI&#x27;s choice within <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>; <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a> tries them by hand</td>
+</tr>
+<tr>
+<td>Whether a resumed run starts <code>total_duration_ms</code> again from zero</td>
+<td>AI 查</td>
+<td>UNKNOWN: no resume was watched. <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a> makes the figures right either way, as <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a> does for the cost; <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EQ">TST-EQ</a> covers it</td>
+</tr>
+<tr>
+<td>Existing browser tests that click or measure the files of a card, which a folded card hides</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html#IMPL-DH">IMPL-DH</a> lists them</td>
+</tr>
+<tr>
+<td>Long values in other items, such as a branch or a session name</td>
+<td>AI 查</td>
+<td>The rule of <a class="id-ref" href="#DSGN-DB">DSGN-DB</a> covers every item; <a class="id-ref" href="../test-plan/web-dashboard-test-plan-live-cards.html#TST-EK">TST-EK</a> tries a long path, branch, and name</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-15</td>
+<td>Created with <a class="id-ref" href="#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="#DSGN-DD">DSGN-DD</a>: what PR #124 built, the fault of the long path, tracker ticket 74, and the owner&#x27;s answers to the spec review (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td>The tmux session&#x27;s name is a colored label (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard design (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EN">PRD-EN</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-design-live-board.html"><span class="label">Previous</span>Web Dashboard — Design: the live board and spec progress</a><a class="next" href="web-dashboard-design-live-sessions.html"><span class="label">Next</span>Web Dashboard — Design: live sessions</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

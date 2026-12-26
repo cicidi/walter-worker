@@ -34,8 +34,8 @@ def register_purge(main_group: click.Group) -> None:
         home = Path.home()
         blocking = purge.blockers(home)
         if blocking:
-            click.echo("walter-worker is still installed. Uninstall it first, otherwise the next "
-                       "session start rebuilds what purge deletes:", err=True)
+            click.echo("walter-worker is still in use on this machine. Run this first, in this order. Purge "
+                       "would delete what these commands need, or the next session start would rebuild it:", err=True)
             for cmd in blocking:
                 click.echo(f"  {cmd}", err=True)
             if not dry_run:

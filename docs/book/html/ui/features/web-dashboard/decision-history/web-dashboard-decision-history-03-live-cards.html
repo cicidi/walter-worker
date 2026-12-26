@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Decision History, part 03 (live cards) · decision-history · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-03-live-cards.html" aria-current="page">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design-usage-periods.html">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../design/web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>decision-history</span> / <span>Web Dashboard — Decision History, part 03 (live cards)</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/decision-history/web-dashboard-decision-history-03-live-cards">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Decision History, part 03 (live cards)</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/decision-history/web-dashboard-decision-history-03-live-cards.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--decision-history-part-03-live-cards">Web Dashboard — Decision History, part 03 (live cards)</h2>
+<p>This is a part of the <a href="web-dashboard-decision-history-02-live-sessions.html">decision history</a>. It holds the owner&#x27;s decisions of 2026-12-15 about how a card of the Live page looks, folds, and moves, and about the file panel (<a class="id-ref" href="#ARD-DA">ARD-DA</a>, in <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>). The behavior is in the <a href="../design/web-dashboard-design-live-cards.html">design part on cards</a>. Choices the AI made and the owner has not confirmed are open questions in the <a href="../design/web-dashboard-design-live-sessions.html#open-questions">entry design</a>.</p>
+<h3 id="decision-log">Decision Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Date</th>
+<th>Decision</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="#ARD-DA">ARD-DA</a></td>
+<td>2026-12-15</td>
+<td>A tile opens its file in a panel that drifts in over the right half of the window, not in a new window.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CZ">ARD-CZ</a></td>
+<td>2026-12-15</td>
+<td>On a card the tmux session&#x27;s name is a colored label; one tmux session has one color, another has another.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CX">ARD-CX</a></td>
+<td>2026-12-15</td>
+<td>The folded card also keeps the tmux place. A card opens by a disclosure button, by a resting pointer, or by a tap, and is not moved while open. Elapsed and model time count every run of a session.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CW">ARD-CW</a></td>
+<td>2026-12-15</td>
+<td>A card that changes place moves there slowly and visibly, like a cartoon, and leaves a trace of its path.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CV">ARD-CV</a></td>
+<td>2026-12-15</td>
+<td>A card is folded until it is hovered, focused, or tapped. Folded, it keeps the state with the time in it, the two sunken boxes, what it is doing, and model, effort, context, cost, turns, and tool calls.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CU">ARD-CU</a></td>
+<td>2026-12-15</td>
+<td>A card shows what the status line shows, with its signs and colors, except the user, the uncommitted change, and the last commit. The context is a bar in green, yellow, orange, and red.</td>
+</tr>
+<tr>
+<td><a class="id-ref" href="#ARD-CT">ARD-CT</a></td>
+<td>2026-12-15</td>
+<td>In every group the cards are in the order of the alphabet by session name.</td>
+</tr>
+</tbody></table></div>
+<h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DA"><a id="ard-da"></a><a class="id-ref" href="#ARD-DA">ARD-DA</a></h4>
+<p>The owner found the new windows that the tiles opened tiring to look at, and asked for a box that drifts in with a movement, floats over the right half of the screen, has a half see-through ground, fits the size of the screen, and scrolls. It replaces the new tab of <a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>. The owner said the box comes &quot;from left to right&quot; and floats on the right half; the AI read it as a drawer from the right edge, which the owner can change.</p>
+<p>Rejected: a new window or tab for every file, as before. Evidence: the owner&#x27;s message of 2026-12-15 in session 6aa508bf; tracker ticket cicidi/agent-job-tracker#75.</p>
+<h4 id="ARD-CZ"><a id="ard-cz"></a><a class="id-ref" href="#ARD-CZ">ARD-CZ</a></h4>
+<p>The owner asked that the tmux session&#x27;s name be a label with a small ground of its own color, the same for one tmux session and different between sessions, the colors chosen at random. The color is worked out from the name, so it looks random but stays the same after a reload.</p>
+<p>Rejected: a color drawn anew on each load, which would change under the user&#x27;s eyes. Evidence: the owner&#x27;s message of 2026-12-15 in session 6aa508bf.</p>
+<h4 id="ARD-CX"><a id="ard-cx"></a><a class="id-ref" href="#ARD-CX">ARD-CX</a></h4>
+<p>The spec review of 2026-12-15 found that the folded card of <a class="id-ref" href="#ARD-CV">ARD-CV</a> hid the tmux place the PRD&#x27;s first goal needs, that nothing on a folded card could take the keyboard, that a redraw could move an open card away from the pointer, that a touch browser keeps a tapped card hovered, and that a resumed session restarts the two times. The owner chose, for each, the first of two options: keep the tmux place (and the project in the view by state) on the folded card; follow the W3C disclosure pattern, with Enter, Space, and Escape; hold an open card in place, open it after the pointer rests and fold it after a short grace; on touch, open with a tap and fold with a second tap or a tap elsewhere; and add the times of earlier runs as the hook does for the cost.</p>
+<p>Rejected: hiding the tmux place and the project; making the whole card focusable without a button; opening the card as an overlay above the others; a tap that toggles only its own card; leaving the times per run and saying so. Evidence: <code>raw/review/2026-12-15-spec-review-live-cards-gaps.md</code>; the owner&#x27;s answers of 2026-12-15 in session <code>6cfefe81</code>; <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DD">DSGN-DD</a>.</p>
+<h4 id="ARD-CW"><a id="ard-cw"></a><a class="id-ref" href="#ARD-CW">ARD-CW</a></h4>
+<p>The owner wanted to see a card travel when cards swap places, for example left and right, and asked that it not be fast, that it look like a cartoon or a video, and that it leave a trace. Before, a card that moved simply stood somewhere else at the next redraw.</p>
+<p>Rejected: nothing was weighed against it. The speed, the arc, and the three outlines were chosen by the AI and built in PR #124; whether they are right is <a class="id-ref" href="../design/web-dashboard-design.html#QUES-CK">QUES-CK</a>. Evidence: the owner&#x27;s instruction of 2026-12-15 in session <code>6cfefe81</code>; <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a>.</p>
+<h4 id="ARD-CV"><a id="ard-cv"></a><a class="id-ref" href="#ARD-CV">ARD-CV</a></h4>
+<p>The owner asked for a short version of each card in tracker ticket 74, written in session <code>521bd8c8</code> and passed to session <code>6cfefe81</code>. A board of many open cards was too long to see at a glance. The owner then answered four questions in session <code>6cfefe81</code>: the time beside the state is how long the session has been in it; the tool calls stay on the folded card; the line of what the session is doing stays too; and besides the mouse, keyboard focus and a tap open a card.</p>
+<p>Rejected: the clock time the state began; the tool calls and the doing line only in the open card; a card that opens only with the mouse. Evidence: <code>gh issue view 74 -R cicidi/agent-job-tracker</code>; the owner&#x27;s answers of 2026-12-15 in session <code>6cfefe81</code>; <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DC">DSGN-DC</a>, <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DD">DSGN-DD</a>.</p>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-CX">ARD-CX</a> adds the tmux place to what the folded card keeps, and says how the keyboard and a touch screen open it.</p>
+<h4 id="ARD-CU"><a id="ard-cu"></a><a class="id-ref" href="#ARD-CU">ARD-CU</a></h4>
+<p>The owner wanted the card to show all of the status line, signs included, except the GitHub changes, the last commit, and the user. For the context the owner asked for a bar whose colors run green, yellow, orange, red, and for the cost to be colored as in the status line.</p>
+<p>Rejected: the status line&#x27;s own context bar, which has three colors at 50% and 80%; showing the uncommitted change and the last commit, which belong to the folder rather than to the session (<a class="id-ref" href="../design/web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>). Evidence: the owner&#x27;s instructions of 2026-12-15 in session <code>6cfefe81</code>; <code>~/.claude/statusline-command.sh</code>; <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>.</p>
+<h4 id="ARD-CT"><a id="ard-ct"></a><a class="id-ref" href="#ARD-CT">ARD-CT</a></h4>
+<p>The owner asked that the cards be ordered by session name in the order of the alphabet. Before, closed sessions went last in the view by project, and in the view by state the session that came to its state last stood first, so a card moved whenever a state changed.</p>
+<p>Rejected: keeping closed sessions last; the newest state first in a column. Evidence: the owner&#x27;s instruction of 2026-12-15 in session <code>6cfefe81</code>; <a class="id-ref" href="../design/web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a>.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-15</td>
+<td>Created with <a class="id-ref" href="#ARD-CT">ARD-CT</a> to <a class="id-ref" href="#ARD-CX">ARD-CX</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>: a bar at the top of every spec page, and a list of every project&#x27;s specs</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-15</td>
+<td><a class="id-ref" href="#ARD-CZ">ARD-CZ</a>, the tmux label, and <a class="id-ref" href="#ARD-DA">ARD-DA</a>, the file panel</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Moved from part 04 of the analytics-dashboard decision history (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>); <a class="id-ref" href="web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>, the way back on spec pages, stays with the site</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-decision-history-02-live-sessions.html"><span class="label">Previous</span>Web Dashboard — Decision History, part 02 (live sessions)</a><a class="next" href="web-dashboard-decision-history-04-live-answers.html"><span class="label">Next</span>Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

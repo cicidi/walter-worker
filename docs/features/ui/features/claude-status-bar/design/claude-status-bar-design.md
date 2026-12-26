@@ -1,0 +1,133 @@
+---
+feature: claude-status-bar
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Claude Status Bar — Design
+
+How walter-worker meets the [PRD](../prd/claude-status-bar-prd.md). Decisions are in the [decision history](../decision-history/claude-status-bar-decision-history.md). DSGN-A was core-cli DSGN-J until 2026-12-26.
+
+## Problem Statement
+
+The owner's bar was a shell script in `~/.claude/`, under no version control. It used `stat -c` and `date -d`, which a Mac does not have, and it would have to be copied to every machine by hand.
+
+## Solution
+
+The program `coworker` draws the bar itself. `coworker setup` switches it on during installation.
+
+## User Stories
+
+In the [PRD](../prd/claude-status-bar-prd.md#user-stories).
+
+## Implementation Decisions
+
+ARD-A and ARD-B in the [decision history](../decision-history/claude-status-bar-decision-history.md).
+
+## Design
+
+<a id="dsgn-a"></a>
+
+### DSGN-A — `coworker statusline`
+
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. This meets PRD-D and PRD-E.
+
+`draw` (`src/coworker/analytics/draw_status.py`) prints the four rows of PRD-A. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails. An item that does not fit goes to the next line whole (PRD-B).
+
+Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router (PRD-C). The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
+
+The version is the first seven characters of the commit that the installed `coworker` was built from, and the day of the build, both from `~/.coworker/build.json`. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.
+
+Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner's theme.
+
+| Row | Items, each with the color of its value |
+|---|---|
+| 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
+| 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
+| 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
+| 4 | 🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243 |
+
+| Value | Calm | Yellow 220 | Red 131 |
+|---|---|---|---|
+| ctx | green 71, below 50% | from 50% | from 80% |
+| cost | soft green 108, up to $1 | over $1 | over $3 |
+| elapsed | soft green 108, up to 30 minutes | over 30 minutes | over 1 hour |
+| avg_api | soft green 108, up to 3 s | over 3 s | over 8 s |
+| turns | soft green 108, up to 100 | over 100 | never |
+| effort | low: soft green 108 | medium | high; max is rose 211 |
+
+`draw` also keeps the figures for the dashboards (PRD-G; web dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
+
+<a id="dsgn-b"></a>
+
+### DSGN-B — Switched on by `coworker setup`
+
+`coworker setup` ([install-and-uninstall DSGN-S](../../../../install-and-uninstall/design/install-and-uninstall-design-setup.md#dsgn-s)) looks at the setting `statusLine`:
+
+| What is set | What setup does |
+|---|---|
+| nothing | switches the bar on |
+| this bar | nothing |
+| another command | says which, and asks whether to replace it; with `--yes` alone it is kept |
+
+Setup keeps the replaced setting, and `coworker setup --remove` puts that one value back. `coworker restore statusline-on` is the other way; it brings back the whole `settings.json` of that moment, with every other change made since undone. This meets PRD-F.
+
+<a id="dsgn-c"></a>
+
+### DSGN-C — Compared with the owner's script
+
+Both were given the same input on 2026-12-26, in a temporary home folder. The four rows held the same items with the same values. Two labels differ: the script says `github_change` and `last_commited`, the program says `local_change` and `last_commit`, because the lines counted are not on GitHub yet and "commited" is a misspelling. The script also ran `ccusage` every two minutes and used nothing of its answer; the program does not.
+
+### Sub-problem ownership (子问题归属)
+
+| Sub-problem | Owner | Evidence |
+|---|---|---|
+| Which items the bar shows | 人决定 | the owner's script, ARD-A |
+| Whether an install may switch it on | AI 查完人决定 | ARD-B |
+| Whether nothing of the script is lost | AI 查 | DSGN-C |
+
+## Testing Decisions
+
+The drawing, the counting and the switching are tested with prepared input and a temporary home folder. The comparison with the owner's script is by hand, because the script is not in the repository.
+
+## Out of Scope
+
+As in the [PRD](../prd/claude-status-bar-prd.md#out-of-scope).
+
+## Further Notes
+
+The file `~/.claude/turn-counter-<session>.json` was the script's; the program counts in `~/.coworker/analytics/status/<session>.turns`.
+
+## Alternatives Considered
+
+Shipping the shell script as it was: rejected, because of the commands a Mac lacks and its three hard-wired paths.
+
+## Drawbacks
+
+The prices of routed models are a table that someone has to keep.
+
+## Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| Claude Code changes the document it hands over | A missing figure is shown as `?` or left out; the bar never fails |
+
+## Open Questions
+
+None. What to improve is ui QUES-A.
+
+## Reversibility
+
+`coworker statusline off`, or `coworker setup --remove` for the setting from before.
+
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | How the setting from before comes back |
+| 0.3 | 2026-12-26 | DSGN-A: the colors, the PR mode, the installed version, the path of the project, and the name and ID apart, as built on master |

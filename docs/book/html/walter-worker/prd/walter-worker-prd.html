@@ -76,7 +76,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-D"><a id="prd-d"></a><a class="id-ref" href="#PRD-D">PRD-D</a></strong></td>
-<td>Sessions are recorded locally and shown on a local dashboard; see <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a> and <a href="../../analytics-dashboard/prd/analytics-dashboard-prd.html">analytics-dashboard</a>.</td>
+<td>Sessions are recorded locally and shown on a local dashboard; see <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics-listener</a> and <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</td>
 </tr>
 <tr>
 <td><strong id="PRD-E"><a id="prd-e"></a><a class="id-ref" href="#PRD-E">PRD-E</a></strong></td>
@@ -99,13 +99,21 @@
 <td>One session leads each feature: it knows where the feature stands, and a team of sessions can work on it in its checkout; see <a href="../../walter-worker-swarm/prd/walter-worker-swarm-prd.html">walter-worker-swarm</a>.</td>
 </tr>
 <tr>
+<td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
+<td>walter-worker brings the tmux it needs, set up and with sessions that come back after a restart; see <a href="../../tmux/prd/tmux-prd.html">tmux</a>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
+<td>The user sees the state of a session under its prompt, in a browser and in a terminal, with the same figures; see <a href="../../ui/prd/ui-prd.html">ui</a>.</td>
+</tr>
+<tr>
 <td><strong id="PRD-X"><a id="prd-x"></a><a class="id-ref" href="#PRD-X">PRD-X</a></strong></td>
 <td>The product is called walter-worker. Its program has two names, <code>ww</code> and <code>coworker</code>, and both work. Whether <code>coworker</code> is given up is not decided.</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a> to <a class="id-ref" href="walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-prd-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>Tmux and status-line presentation belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.</p>
+<p>The terminal program itself (WezTerm) and the shell belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <p>Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the <code>claude</code> command for the review loop. API keys for a language-model provider where an area says so.</p>
 <h3 id="change-log">Change Log</h3>
@@ -146,6 +154,11 @@
 </tr>
 <tr>
 <td>0.7</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-Q">PRD-Q</a> (tmux) and <a class="id-ref" href="#PRD-R">PRD-R</a> (ui) added; tmux and the status line are no longer out of scope (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-O">ARD-O</a>)</td>
+</tr>
+<tr>
+<td>0.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-X">PRD-X</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>

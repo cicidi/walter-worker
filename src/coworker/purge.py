@@ -3,6 +3,8 @@
 Uninstalling removes only the software; purge is the second level and runs only
 when the user asks. It refuses while a walter-worker plugin or the opencode/cursor
 script is installed, because the next session start would rebuild what it deleted.
+It also refuses while walter-worker's block is in the user's tmux configuration: what
+`coworker setup --remove` puts back is kept in ~/.coworker/ (DSGN-T).
 
 What it deletes, in this order:
     the services (coworker.service.remove)
@@ -28,7 +30,7 @@ from pathlib import Path
 
 import yaml
 
-from . import migrate, service
+from . import migrate, service, tmux_block
 from .installer import NAMES
 from .features.worktree import checkouts
 from .models import ProjectCatalog
@@ -84,11 +86,14 @@ def script_installed(home: Path) -> bool:
 
 
 def blockers(home: Path) -> list[str]:
-    """The uninstall commands for what is still installed; empty when purge may run."""
+    """The commands that take out what is still installed, in order; empty when purge may run."""
     names = {k: k.split("@")[0] for k in installed_plugins(home)}
+    # First, because it also puts back the status line from before; after `statusline off` it does not.
+    cmds = ["coworker setup --remove"] if tmux_block.block_there(home) else []
     # Purge deletes the command that status line runs.
     settings = migrate._read_json(migrate.settings_path(home))
-    cmds = ["coworker statusline off"] if migrate.draws_status_line(settings) else []
+    if migrate.draws_status_line(settings):
+        cmds.append("coworker statusline off")
     if "walter-worker" in names.values():
         # --prune also removes the-super-lab and mattpocock-skills, installed as its
         # dependencies; were one installed on its own, the next purge names it.

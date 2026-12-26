@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Dashboard — Design: usage by period, and two graphs · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../../prd/ui-prd.html"><span class="tree-ord">1</span>UI — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../../decision-history/ui-decision-history.html"><span class="tree-ord">2</span>UI — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../../design/ui-design.html"><span class="tree-ord">3</span>UI — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../../impl-plan/ui-impl-plan.html"><span class="tree-ord">4</span>UI — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../../test-plan/ui-test-plan.html"><span class="tree-ord">5</span>UI — Test Plan</a></li><li class="tree-branch"><details><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html">claude-status-bar</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/prd/claude-status-bar-prd.html"><span class="tree-ord">1</span>Claude Status Bar — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/decision-history/claude-status-bar-decision-history.html"><span class="tree-ord">2</span>Claude Status Bar — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/design/claude-status-bar-design.html"><span class="tree-ord">3</span>Claude Status Bar — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/impl-plan/claude-status-bar-impl-plan.html"><span class="tree-ord">4</span>Claude Status Bar — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../claude-status-bar/test-plan/claude-status-bar-test-plan.html"><span class="tree-ord">5</span>Claude Status Bar — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html">terminal-dashboard</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/prd/terminal-dashboard-prd.html"><span class="tree-ord">1</span>Terminal Dashboard — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/decision-history/terminal-dashboard-decision-history.html"><span class="tree-ord">2</span>Terminal Dashboard — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/design/terminal-dashboard-design.html"><span class="tree-ord">3</span>Terminal Dashboard — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/impl-plan/terminal-dashboard-impl-plan.html"><span class="tree-ord">4</span>Terminal Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../../terminal-dashboard/test-plan/terminal-dashboard-test-plan.html"><span class="tree-ord">5</span>Terminal Dashboard — Test Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design.html">web-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/web-dashboard-prd-live-answers.html"><span class="tree-ord">1</span>Web Dashboard — PRD: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-live-sessions.html">Web Dashboard — PRD: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-history.html">Web Dashboard — PRD: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-session-search.html">Web Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd-usage-graphs.html">Web Dashboard — PRD: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/web-dashboard-prd.html">Web Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html"><span class="tree-ord">2</span>Web Dashboard — Decision History, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-03-live-cards.html">Web Dashboard — Decision History, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-04-live-answers.html">Web Dashboard — Decision History, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-05-session-history.html">Web Dashboard — Decision History, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-06-session-search.html">Web Dashboard — Decision History, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html">Web Dashboard — Decision History, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/web-dashboard-decision-history.html">Web Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="web-dashboard-design-live-answers.html"><span class="tree-ord">3</span>Web Dashboard — Design: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-board.html">Web Dashboard — Design: the live board and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-cards.html">Web Dashboard — Design: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-live-sessions.html">Web Dashboard — Design: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-history.html">Web Dashboard — Design: session history</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-page.html">Web Dashboard — Design: an opened session</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-session-search.html">Web Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-graphs.html">Web Dashboard — Design: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-pages.html">Web Dashboard — Design: tools, memory, evolution and knowledge</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design-usage-periods.html" aria-current="page">Web Dashboard — Design: usage by period, and two graphs</a></li><li class="tree-leaf"><a class="tree-link" href="web-dashboard-design.html">Web Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-02-live-sessions.html"><span class="tree-ord">4</span>Web Dashboard — Implementation Plan, part 02 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-03-live-cards.html">Web Dashboard — Implementation Plan, part 03 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-04-live-answers.html">Web Dashboard — Implementation Plan, part 04 (answer a waiting session from the page)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-05-session-history.html">Web Dashboard — Implementation Plan, part 05 (session history)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-06-session-search.html">Web Dashboard — Implementation Plan, part 06 (search the text of recorded sessions)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan-07-usage-graphs.html">Web Dashboard — Implementation Plan, part 07 (usage and graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/web-dashboard-impl-plan.html">Web Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-answers.html"><span class="tree-ord">5</span>Web Dashboard — Test Plan: answer a waiting session from the page</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-cards.html">Web Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-live-sessions.html">Web Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-history.html">Web Dashboard — Test Plan: session history</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-session-search.html">Web Dashboard — Test Plan: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan-usage-graphs.html">Web Dashboard — Test Plan: usage and graphs</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/web-dashboard-test-plan.html">Web Dashboard — Test Plan</a></li></ul></details></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../../../index.html">Docs</a> / <span>ui</span> / <span>features</span> / <span>web-dashboard</span> / <span>design</span> / <span>Web Dashboard — Design: usage by period, and two graphs</span></nav>
+    <article class="doc" data-doc="ui/features/web-dashboard/design/web-dashboard-design-usage-periods">
+      <header class="doc-head">
+        <p class="eyebrow">ui</p>
+        <h1>Web Dashboard — Design: usage by period, and two graphs</h1>
+        <p class="source">Canonical: docs/features/ui/features/web-dashboard/design/web-dashboard-design-usage-periods.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="web-dashboard--design-usage-by-period-and-two-graphs">Web Dashboard — Design: usage by period, and two graphs</h2>
+<p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-usage-graphs.html">usage graphs design</a>. It designs <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DV">PRD-DV</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a> of the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>. Its open questions, <a class="id-ref" href="web-dashboard-design.html#QUES-CS">QUES-CS</a> and <a class="id-ref" href="web-dashboard-design.html#QUES-CT">QUES-CT</a>, are in the <a href="web-dashboard-design-usage-graphs.html#open-questions">entry design</a>.</p>
+<a id="dsgn-ds--usage-by-period"></a><h3 id="DSGN-DS"><a id="dsgn-ds"></a><a class="id-ref" href="#DSGN-DS">DSGN-DS</a> — Usage by period</h3>
+<p>The Overview has a table, &quot;Use by period&quot;, with one row for each of four periods and five figures in each row. The page asks <code>/api/v2/usage</code> for it. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DV">PRD-DV</a>.</p>
+<p>The periods:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Period</th>
+<th>What falls in it</th>
+</tr></thead><tbody>
+<tr>
+<td>Today</td>
+<td>The calendar day of this machine&#x27;s clock, from midnight local time</td>
+</tr>
+<tr>
+<td>7 days</td>
+<td>The last 7 times 24 hours, counted back from now</td>
+</tr>
+<tr>
+<td>30 days</td>
+<td>The last 30 times 24 hours, counted back from now</td>
+</tr>
+<tr>
+<td>All time</td>
+<td>Everything on record</td>
+</tr>
+</tbody></table></div>
+<p>The windows of 7 and 30 days are as long as those of the filter bar, but the figures differ from it: the filter bar picks the sessions that began in the window and counts all they did, and this table counts what happened in the window. The few calls recorded without a time count in &quot;All time&quot; only. &quot;Today&quot; is a calendar day, because &quot;the last 24 hours&quot; would mix yesterday evening into it.</p>
+<p>The figures:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Figure</th>
+<th>What is counted</th>
+</tr></thead><tbody>
+<tr>
+<td>Active sessions</td>
+<td>Sessions that had a prompt or a tool call in the period</td>
+</tr>
+<tr>
+<td>Prompts</td>
+<td>Messages a person typed, by the rule of the Overview: not empty, and not a text that Claude Code itself put into the conversation</td>
+</tr>
+<tr>
+<td>Tool calls</td>
+<td>Every recorded call of a tool</td>
+</tr>
+<tr>
+<td>Skill uses</td>
+<td>A skill loaded by the agent or typed by the user as <code>/name</code>, by the rule of the Skills table on the page Tools and skills</td>
+</tr>
+<tr>
+<td>MCP calls</td>
+<td>Tool calls whose tool belongs to an MCP server, by the rule that groups tools by server on that page</td>
+</tr>
+</tbody></table></div>
+<p>A prompt or a call counts by its own time, not by the time its session began. A session that began 40 days ago and got one prompt this morning therefore counts today. This is why &quot;Active sessions&quot; of all time can be lower than the number of sessions in the Overview&#x27;s title: the title counts every recorded session, also one with no prompt and no call.</p>
+<p>The filters for agent, model and project apply, and so does the switch that leaves out what a script ran. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.</p>
+<a id="dsgn-dt--two-graphs-read-from-the-users-own-files"></a><h3 id="DSGN-DT"><a id="dsgn-dt"></a><a class="id-ref" href="#DSGN-DT">DSGN-DT</a> — Two graphs read from the user&#x27;s own files</h3>
+<p>Neither graph is in the analytics database. Each is read from a file of the user when the page asks, so an edit of the file shows at the next load. Nothing is stored and nothing is written.</p>
+<p><strong>The projects.</strong> <code>/api/v2/projects/graph</code> reads the project catalog, <code>~/.coworker/project.yaml</code>. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as &quot;pay is upstream of shop&quot; in the entry of shop and &quot;shop is downstream of pay&quot; in the entry of pay: that is one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because &quot;cannot be read&quot; is not &quot;has no dependency&quot;. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>.</p>
+<p><strong>The skills.</strong> <code>/api/v2/skills/order</code> reads the skill-order file, the YAML or JSON file that the setting <code>skills.rules_file</code> names (DSGN-M of the feature install-and-uninstall). For a skill, that file lists the skills that must have run earlier in the session. An edge goes from each of those to the skill. The file is read as the skill gate reads it, the hook that refuses a skill whose earlier skills have not run. Of two rules for one skill the first counts. The answer names the skills that wait for themselves, and those whose rule is not a list, which the gate passes over. Names are compared as the gate compares them: without a leading <code>/</code> and without the plugin before the colon. The answer also holds the path of the file, and a sentence when the file cannot be read or parsed; in that case there are no nodes. With no file set the answer holds an empty path. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DX">PRD-DX</a>.</p>
+<p>Neither route takes the filters: a catalog and a rule file have no time and no agent.</p>
+<p>Each of the three routes of this part fails alone: its section then says that it could not load, and the rest of the page is shown.</p>
+<a id="dsgn-du--the-drawing"></a><h3 id="DSGN-DU"><a id="dsgn-du"></a><a class="id-ref" href="#DSGN-DU">DSGN-DU</a> — The drawing</h3>
+<p>Both graphs use one drawing. It is built from SVG nodes in the page&#x27;s own script, with no library, and text is set as text, never as markup, as on the rest of the page.</p>
+<ul>
+<li>Nodes stand in columns. A node stands one column to the right of the furthest node it needs, so everything it needs is to its left and arrows point right. The one exception is a circle, below. The boxes of a column are equally wide, so an arrow that leaves one does not cross its neighbour.</li>
+<li>A node with no edge is not drawn. The Projects page names those in a sentence under the drawing.</li>
+<li>An arrow that passes a column would run behind the boxes there. It runs between two rows instead, so it is seen.</li>
+<li>When nodes need each other in a circle, the arrow that closes the circle is left out when the columns are worked out. It is drawn back to the left, dashed and red, and a sentence names its two ends. For skills that sentence matters: the gate lets none of them run until the user types one.</li>
+<li>A box shows the name, cut at the width of about 24 letters with the whole name as its tooltip. Under the name of a project stands its number of recorded sessions under the current filters, or its team when it has none, or &quot;not in the catalog&quot;. Under the name of a skill stands its number of uses; a skill never used shows no figure, not a zero.</li>
+<li>For a screen reader the drawing has one label that says each edge in words, &quot;pay comes before shop&quot;.</li>
+<li>A graph with no edge is not drawn. The page says what is missing and gives the command that records it: <code>coworker project edit &lt;name&gt; --add-upstream &lt;other&gt;</code>, or <code>coworker config set skills.rules_file &lt;path&gt;</code>.</li>
+</ul>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>.</p>
+<h3 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Are 7 days seven calendar days or 168 hours?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <code>Filters.where</code> in <a href="../../../../../../../src/coworker/dashboard/queries_v2.py"><code>src/coworker/dashboard/queries_v2.py</code></a> counts 168 hours for the filter bar</td>
+</tr>
+<tr>
+<td>Does a long session count today?</td>
+<td>AI 查完人决定</td>
+<td><a class="id-ref" href="#DSGN-DS">DSGN-DS</a>; <a class="id-ref" href="web-dashboard-design.html#QUES-CT">QUES-CT</a></td>
+</tr>
+<tr>
+<td>Is this what the older dashboard showed?</td>
+<td>人决定</td>
+<td>UNKNOWN; the older dashboard is not on this machine (<a class="id-ref" href="web-dashboard-design.html#QUES-CS">QUES-CS</a>)</td>
+</tr>
+<tr>
+<td>Where do the edges between skills come from?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DT">DSGN-DT</a>; <a href="../../../../../../../src/coworker/analytics/hooks/skill_gate.py"><code>src/coworker/analytics/hooks/skill_gate.py</code></a> <code>required</code></td>
+</tr>
+<tr>
+<td>Is a drawing library needed?</td>
+<td>AI 查</td>
+<td><a class="id-ref" href="#DSGN-DU">DSGN-DU</a>; the graphs on record are small: the catalog on the owner&#x27;s machine held 14 projects on 2026-12-25 (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="drawbacks-and-risks-of-this-part">Drawbacks and risks of this part</h3>
+<ul>
+<li>Several arrows that pass columns in the same row share one line between the rows and cannot be told apart there. Their ends still show where each goes.</li>
+<li>The catalog on the owner&#x27;s machine names no upstream or downstream project yet (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>), so the Projects page shows the sentence and no drawing until the owner records one.</li>
+<li>The table asks the database with four periods at each load of the Overview. On the owner&#x27;s database it took 0.35 seconds on 2026-12-25 (<a class="id-ref" href="../test-plan/web-dashboard-test-plan-usage-graphs.html#TST-FV">TST-FV</a>).</li>
+</ul>
+<h3 id="reversibility-of-this-part">Reversibility of this part</h3>
+<p>The three routes and the three sections of the pages can be removed without touching stored data: nothing is written.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>Created with <a class="id-ref" href="#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="#DSGN-DU">DSGN-DU</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>After review: circles, equal widths, sections that fail alone, a catalog that cannot be read; the figures differ from the filter bar&#x27;s</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>Moved from a part of the analytics-dashboard design (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="web-dashboard-design-usage-pages.html"><span class="label">Previous</span>Web Dashboard — Design: tools, memory, evolution and knowledge</a><a class="next" href="web-dashboard-design.html"><span class="label">Next</span>Web Dashboard — Design</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../../../assets/app.js"></script>
+</body>
+</html>

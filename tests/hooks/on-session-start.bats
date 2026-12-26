@@ -6,6 +6,7 @@
 setup() {
   # The physical path: on macOS mktemp gives /var/..., a link to /private/var/..., and
   # git reports the real one, so a test that compares paths needs them to agree.
+  OLD_PATH="$PATH"
   TEST_TMP="$(cd "$(mktemp -d)" && pwd -P)"
   export HOME="$TEST_TMP/home"
   mkdir -p "$HOME"
@@ -16,10 +17,15 @@ setup() {
   # The model is told things only in catalog projects (install-and-uninstall DSGN-L).
   mkdir -p "$HOME/.coworker"
   printf 'projects:\n- name: all\n  local_path: %s\n' "$HOME/project" > "$HOME/.coworker/project.yaml"
-  HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-start.sh"
+  SRC="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
+  HOOK="$SRC/coworker/analytics/hooks/on-session-start.sh"
+  # What it says of coworker setup was said today; the tests about that take the file away.
+  mkdir -p "$HOME/.coworker/status"
+  date +%Y-%m-%d | tr -d '\n' > "$HOME/.coworker/status/setup-told"
 }
 
 teardown() {
+  PATH="$OLD_PATH"
   rm -rf "$TEST_TMP"
 }
 
@@ -647,4 +653,104 @@ _stub_coworker() {
   _run_hook "$PROJ"
   [[ "$(_context)" == *'[cut at 5500 characters; the rest: `coworker handoff show demo-feature'* ]]
   [[ "$(_context)" != *"NOT LOADED"* ]]
+}
+
+# ── coworker setup (install-and-uninstall DSGN-U, TST-BF) ────────────────────
+
+_set_up() {  # a machine where coworker setup ran, and nothing was said today
+  rm "$HOME/.coworker/status/setup-told"
+  export PYTHONPATH="$SRC"                          # not a coworker the python3 here may have
+  mkdir -p "$HOME/.coworker/tmux" "$TEST_TMP/bin"
+  echo '{}' > "$HOME/.coworker/setup.json"
+  cp "$SRC/coworker/tmux/tmux.conf" "$SRC/coworker/tmux/restore_on_start.sh" "$HOME/.coworker/tmux/"
+  printf '#!/bin/sh\necho "tmux 3.4"\n' > "$TEST_TMP/bin/tmux" && chmod +x "$TEST_TMP/bin/tmux"
+  export PATH="$TEST_TMP/bin:$PATH"
+}
+
+_without_tmux() {  # a PATH of links to every program but tmux
+  local d f
+  mkdir -p "$TEST_TMP/no-tmux"
+  while IFS= read -r -d : d; do
+    for f in "$d"/*; do
+      [ -x "$f" ] && [ "${f##*/}" != tmux ] && [ ! -e "$TEST_TMP/no-tmux/${f##*/}" ] && ln -s "$f" "$TEST_TMP/no-tmux/"
+    done
+  done <<< "$PATH:"
+  rm "$TEST_TMP/bin/tmux"
+  export PATH="$TEST_TMP/no-tmux"
+}
+
+@test "a fresh session without tmux shows the line, once a day" {
+  _set_up
+  python3="$(python3 -c 'import sys; print(sys.executable)')"
+  _without_tmux
+  mkdir -p "$HOME/.coworker/bin" && printf '#!/bin/sh\nexec "%s" "$@"\n' "$python3" > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [ "$(_system)" = "walter-worker: tmux is missing. To set up tmux and the status bar, run this in a terminal: coworker setup" ]
+  [[ "$(_context)" != *"tmux is missing"* ]]
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [ -z "$(_system)" ]
+  printf 2026-01-01 > "$HOME/.coworker/status/setup-told"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"tmux is missing"* ]]
+}
+
+@test "a fresh session with a tmux that is too old names its version, also when Python has no click" {
+  _set_up
+  python3="$(python3 -c 'import sys; print(sys.executable)')"
+  mkdir -p "$HOME/.coworker/bin" && printf '#!/bin/sh\nexec "%s" -S "$@"\n' "$python3" > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  run "$HOME/.coworker/bin/python" -c 'import click'      # -S: only the standard library
+  [ "$status" -ne 0 ]
+  printf '#!/bin/sh\necho "tmux 3.1c"\n' > "$TEST_TMP/bin/tmux"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_system)" == "walter-worker: tmux 3.1c is older than 3.2. "*"coworker setup" ]]
+}
+
+@test "a machine where setup never ran is told so, and gets no tmux files" {
+  _set_up
+  rm -r "$HOME/.coworker/setup.json" "$HOME/.coworker/tmux"
+  _run_hook "$PROJ"
+  [[ "$(_system)" == *"coworker setup has not run on this machine"* ]]
+  [ ! -e "$HOME/.coworker/tmux" ]
+}
+
+@test "with tmux there and setup done nothing is said" {
+  _set_up
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [ -z "$(_system)" ]
+  [ ! -e "$HOME/.coworker/status/setup-told" ]
+}
+
+@test "a shipped file that differs is copied again at a fresh start, and only then" {
+  _set_up
+  echo old > "$HOME/.coworker/tmux/tmux.conf"
+  rm "$HOME/.coworker/tmux/restore_on_start.sh"
+  printf '{"session_id":"sess1","cwd":"%s","source":"compact"}' "$PROJ" | bash "$HOOK"
+  [ "$(cat "$HOME/.coworker/tmux/tmux.conf")" = old ]
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [ -z "$(_system)" ]
+  cmp "$SRC/coworker/tmux/tmux.conf" "$HOME/.coworker/tmux/tmux.conf"
+  cmp "$SRC/coworker/tmux/restore_on_start.sh" "$HOME/.coworker/tmux/restore_on_start.sh"
+  [ -x "$HOME/.coworker/tmux/restore_on_start.sh" ]
+}
+
+@test "the session starts as ever when the tmux files cannot be written" {
+  _set_up
+  rm -r "$HOME/.coworker/tmux" "$HOME/.coworker/status"
+  echo x > "$HOME/.coworker/tmux"
+  echo x > "$HOME/.coworker/status"
+  rm "$HOME/.coworker/setup.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"Session sess1"* ]]
+  echo '{}' > "$HOME/.coworker/setup.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"Session sess1"* ]]
 }
