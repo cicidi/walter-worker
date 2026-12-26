@@ -68,7 +68,7 @@ The requirements are in seven groups. They stay in this one document; a document
 | ID | Requirement |
 |---|---|
 | **PRD-H** | The lead works in its feature's checkout and runs one agent team there. Every teammate works in that same folder and branch and loads the same `CLAUDE.md` and `CLAUDE.local.md`. A lead never manages another feature, another checkout or another project, and a checkout ends with one pull request (ARD-B, ARD-G, ARD-AF). "Worktree lead" in this document is this lead. |
-| **PRD-I** | One command starts a lead with agent teams and the shared task list switched on, inside the tmux session of its checkout, which is named after the folder; nothing enforces that name (ARD-S). No second tmux server is started (ARD-I). |
+| **PRD-I** | One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate appears as a pane of the same window and no second tmux server is started (ARD-I). Each checkout has a tmux session of its own, named after the checkout's folder; nothing enforces it (ARD-S). |
 | **PRD-R** | A worktree lead starts only in a checkout that is ready: its own `CLAUDE.local.md` names one feature, that feature has a record in walter-worker, and its spec holds a PRD, a design, an implementation plan and a test plan. Started in a folder that only holds checkouts, the command lists them and asks which one. A folder that is no checkout, or a checkout that lacks one of the three, is refused with what it lacks, and a lead found in such a folder hands out no task (ARD-AA). |
 | **PRD-AA** | A worktree lead hands out no task while the feature's design has an open question marked blocking. It says which question blocks and waits (ARD-R). |
 | **PRD-Y** | The tasks a lead hands out are the tasks of the implementation plan, and each carries the plan's id. A lead that wants to cut a task of the plan into several, or to add a task the plan does not have, asks the owner first (ARD-Q). |
@@ -103,7 +103,6 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | **PRD-T** | Before a session stops, and after a pull request is merged, the session writes a handoff: what was done, what is left, what was decided and not yet written into the spec, and what comes next. The same text goes to two places: the handoff diary of the feature, a file in the feature's checkout that is only added to, and the feature's issue on the tracker (ARD-O). |
 | **PRD-U** | Whoever reads the handoff of a feature, a new session or the lead's brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate's handoff about one task is listed with the feature's handoff and never taken for it (ARD-O, ARD-AB). |
 | **PRD-AF** | The handoff diary is kept out of git. When git tracks it already, whoever writes a handoff is warned. |
-| **PRD-AG** | The teammates of a checkout stand side by side in a tmux session of their own, `<project>-<worktree>-swarm`. It is used again when it is there. A project name that the folder already begins with is not said twice (ARD-AG). |
 
 ### Terminal window
 
@@ -153,4 +152,3 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.6 | 2026-12-25 | The place of the documents: ARD-AE |
 | 0.7 | 2026-12-26 | One lead per feature, and no tech lead of a project any more (ARD-AF): PRD-A, PRD-B, PRD-C, PRD-E, PRD-F, PRD-G, PRD-H, PRD-O, PRD-S |
 | 0.8 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
-| 0.9 | 2026-12-26 | PRD-I: the lead stays alone; PRD-AG added (ARD-AG) |
