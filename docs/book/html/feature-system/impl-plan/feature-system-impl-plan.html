@@ -52,7 +52,7 @@
 <p>Deactivate in the current project, delete the record, and clear the block from other catalog projects after backing each file up (<a class="id-ref" href="../design/feature-system-design.html#DSGN-E">DSGN-E</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. Blocks <a class="id-ref" href="#IMPL-E">IMPL-E</a>.</p>
 <p>Verify: <code>tests/python/test_features_manager.py::test_remove_deactivates_if_active</code> passes, and <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestFeatureRemoveSweepsOtherProjects</code> and <code>TestFeatureRemoveReportsKeptDocs</code> pass. The backup taken before the sweep has no test yet (<a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-K">TST-K</a> in the test plan).</p>
 <a id="impl-e--old-initiative-name"></a><h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Old &quot;initiative&quot; name</h3>
-<p>Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden <code>initiative</code> command group (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>). <code>coworker upgrade</code> migrates old markers in the known files (<a href="../../../../../src/coworker/marker_migration.py"><code>src/coworker/marker_migration.py</code></a>). All of it is removed after 0.2.0 (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks nothing.</p>
+<p>Read the old folder in place, recognize old markers and the old placeholder, and keep the hidden <code>initiative</code> command group (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>). <code>ww upgrade</code> migrates old markers in the known files (<a href="../../../../../src/coworker/marker_migration.py"><code>src/coworker/marker_migration.py</code></a>). All of it is removed after 0.2.0 (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-F">ARD-F</a>). Depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-D">IMPL-D</a>. Blocks nothing.</p>
 <p>Verify: <a href="../../../../../tests/python/test_local_claude_md.py"><code>tests/python/test_local_claude_md.py</code></a> <code>test_legacy_placeholder_is_read_and_upgraded</code>, <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_alias_mirrors_every_feature_subcommand</code>, and <a href="../../../../../tests/python/test_marker_migration.py"><code>tests/python/test_marker_migration.py</code></a> pass.</p>
 <a id="impl-f--the-feature-gate-and-the-handoff"></a><h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — The feature gate and the handoff</h3>
 <p>Status: done 2026-12-14 (branch feat/feature-context-handoff)</p>
@@ -74,7 +74,7 @@
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> passes.</p>
 <a id="impl-i--writers-of-the-own-marker"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Writers of the own marker</h3>
 <p>Status: done 2026-12-25 (commits <code>772b102</code>, <code>05b378d</code>); taken back by <a class="id-ref" href="#IMPL-N">IMPL-N</a></p>
-<p><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. An older block that is walter-worker&#x27;s is replaced at the next activation in that checkout; until then it is read as before (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>).</p>
+<p><code>ww feature activate</code> writes <code>WW-FEATURE</code>. An older block that is walter-worker&#x27;s is replaced at the next activation in that checkout; until then it is read as before (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-N">IMPL-N</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> passes.</p>
@@ -98,7 +98,7 @@
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-X">TST-X</a> passes.</p>
 <a id="impl-n-feature-written-again"></a><h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
 <p>Status: done 2026-12-25 (commit <code>b434f87</code>)</p>
-<p><code>coworker feature activate</code> and the migration in <code>coworker upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>coworker purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
+<p><code>ww feature activate</code> and the migration in <code>ww upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>ww purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
@@ -110,11 +110,11 @@
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BE">TST-BE</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #192)</p>
 <a id="impl-u--a-wrong-rules-file-stops-nothing-halfway"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — A wrong rules file stops nothing halfway</h3>
-<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.</p>
+<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the Rules page says where a switch goes and when an edit made by hand counts.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
-<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>, the page Rules</p>
+<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>, <a href="../../../../../src/coworker/features/manager.py"><code>src/coworker/features/manager.py</code></a>, <a href="../../../../../src/coworker/cli.py"><code>src/coworker/cli.py</code></a>, the page Rules in the browser and in the terminal</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BG">TST-BG</a> passes.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #204)</p>
 <a id="impl-v--removing-a-feature-reaches-its-worktree"></a><h3 id="IMPL-V"><a id="impl-v"></a><a class="id-ref" href="#IMPL-V">IMPL-V</a> — Removing a feature reaches its worktree</h3>
 <p>The answer to <a class="id-ref" href="../design/feature-system-design.html#QUES-AA">QUES-AA</a> (<a class="id-ref" href="../design/feature-system-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
@@ -216,6 +216,11 @@
 <td>0.18</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-V">IMPL-V</a> added and done</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-U">IMPL-U</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

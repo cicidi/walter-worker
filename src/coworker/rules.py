@@ -142,7 +142,7 @@ def set_enabled(rule_id: str, enabled: bool) -> tuple[Rule, list[str], list[str]
             _replace(file, text)
         except OSError as error:
             raise RulesError(f"{file} cannot be written: {error.strerror}. What was written before it "
-                             "goes back with: coworker restore rules") from None
+                             "goes back with: ww restore rules") from None
     return rule, [str(file) for file in changed], skipped
 
 

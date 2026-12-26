@@ -55,7 +55,7 @@
 <td id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
 <td>a settings file with a good value, a value its setting cannot take, and a file that is not JSON</td>
-<td><code>coworker config show</code> lists every setting with its value and source, and says what is wrong in the file; <code>config get</code> prints one value and refuses an unknown name; <code>config set</code> writes one value, keeps the rest, refuses a value the setting cannot take, and leaves a file it cannot read alone</td>
+<td><code>ww config show</code> lists every setting with its value and source, and says what is wrong in the file; <code>config get</code> prints one value and refuses an unknown name; <code>config set</code> writes one value, keeps the rest, refuses a value the setting cannot take, and leaves a file it cannot read alone</td>
 <td><a href="../../../../../tests/python/test_settings.py"><code>tests/python/test_settings.py</code></a>: <code>test_config_show_lists_every_value_and_its_source</code>, <code>test_config_show_says_what_is_wrong_in_the_file</code>, <code>test_config_get_prints_one_value_and_refuses_an_unknown_key</code>, <code>test_a_value_the_key_cannot_take_is_said_and_skipped</code>, <code>test_a_file_that_is_not_json_changes_nothing</code>, <code>test_config_set_writes_one_value_and_keeps_the_rest</code>, <code>test_config_set_refuses_what_the_key_cannot_take</code>, <code>test_config_set_leaves_a_file_it_cannot_read_alone</code></td>
 <td>通过 2026-12-25</td>
 </tr>
@@ -78,9 +78,9 @@
 <tr>
 <td id="TST-AA"><a id="tst-aa"></a><a class="id-ref" href="#TST-AA">TST-AA</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a></td>
-<td>the owner&#x27;s Linux machine after the merge, with the <code>coworker</code> the dashboard runs from</td>
-<td><code>coworker config show</code> lists every setting with a source; <code>coworker config set</code> of a setting in a scratch file writes it, and a plain-text secret is refused</td>
-<td>by hand: run <code>coworker config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>coworker config set hooks.sdd_scope all</code> and <code>coworker config set llm.auth &lt;text&gt;</code></td>
+<td>the owner&#x27;s Linux machine after the merge, with the <code>ww</code> the dashboard runs from</td>
+<td><code>ww config show</code> lists every setting with a source; <code>ww config set</code> of a setting in a scratch file writes it, and a plain-text secret is refused</td>
+<td>by hand: run <code>ww config show</code>; then, with <code>COWORKER_CONFIG</code> naming a scratch file, <code>ww config set hooks.sdd_scope all</code> and <code>ww config set llm.auth &lt;text&gt;</code></td>
 <td>通过 2026-12-25</td>
 </tr>
 </tbody></table></div>
@@ -116,6 +116,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Moved from install-and-uninstall (parent <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a>)</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

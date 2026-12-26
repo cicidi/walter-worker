@@ -43,7 +43,7 @@
 <p>The default bind is <code>127.0.0.1</code> because the data includes full prompts (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>). A login is asked for when a password is set, and the server refuses to listen beyond the loopback address without one (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A cross-site write is blocked by requiring the header <code>X-Coworker-Dashboard: 1</code> on every write request, which a page on another site cannot send without the browser asking this server first (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-C">ARD-C</a>). The header protects only against a page whose origin differs from the dashboard&#x27;s. It does not protect against DNS rebinding, an attack in which a foreign site makes the browser treat that site as the dashboard&#x27;s own origin. Against that the server, when it has no password, answers only requests addressed to <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code>. With a password set any name is answered, because the browser has no login for the foreign name. The server offers no WebSocket, since browsers let any site open one.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a--starting-the-server"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Starting the server</h4>
-<p><code>coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest is five minutes old, for the right one too (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A request without a login is no guess. Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
+<p><code>ww analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]</code> starts uvicorn. <code>--db</code> sets the environment variable <code>COWORKER_ANALYTICS_DB</code>, which names the database file, for the run and restores the old value afterwards. Without <code>--db</code> the server uses that variable if it is set, else <code>~/.coworker/analytics/analytics.db</code>. Any host other than the literal <code>127.0.0.1</code> or <code>::1</code> prints a warning. A host other than <code>127.0.0.1</code>, <code>::1</code>, and <code>localhost</code> is refused unless the environment variable <code>COWORKER_DASHBOARD_PASSWORD</code> is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends ten wrong passwords within five minutes gets 429 until the oldest is five minutes old, for the right one too (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>). A request without a login is no guess. Without a password a request addressed to a name other than <code>localhost</code>, <code>127.0.0.1</code>, or <code>[::1]</code> gets 403. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FT">PRD-FT</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GD">PRD-GD</a>.</p>
 <p>The page also works when it is opened with the login in its address. The browser asks for each file of the page anew (<code>Cache-Control: no-cache</code>), so old and new files never mix.</p>
 <a id="dsgn-b"></a>
@@ -257,7 +257,7 @@
 </tr>
 <tr>
 <td><code>POST /api/v2/rules/{id}?enabled=true|false</code></td>
-<td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown</td>
+<td>Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown; 409 with the reason when a file it needs is wrong or cannot be read</td>
 </tr>
 <tr>
 <td><code>POST /api/v2/flags/{name}?on=true|false</code></td>
@@ -505,17 +505,17 @@
 <tr>
 <td>The edit gate (<code>hooks.feature_gate</code>), old notes at the start (<code>memory.feature_notes</code>), notes taken from a session (<code>memory.capture</code>), the handoff written at the end (<code>hooks.auto_handoff</code>), being told of the other sessions in the checkout (<code>hooks.peers</code>), desktop notices (<code>hooks.notify</code>)</td>
 <td><code>~/.coworker/walter-worker.json</code></td>
-<td><code>coworker config set</code></td>
+<td><code>ww config set</code></td>
 </tr>
 <tr>
 <td>The cloud model (<code>llm.fallback</code>), a choice of <code>off</code> and the models there are</td>
 <td>the same file</td>
-<td><code>coworker config set</code></td>
+<td><code>ww config set</code></td>
 </tr>
 <tr>
 <td>The skills kept on (<code>skills.auto_apply</code>), one switch for each installed skill and each name in the list</td>
 <td>the same file</td>
-<td><code>coworker config set</code></td>
+<td><code>ww config set</code></td>
 </tr>
 <tr>
 <td>OpenCode</td>
@@ -525,7 +525,7 @@
 <tr>
 <td>The status line</td>
 <td><code>statusLine</code> in Claude Code&#x27;s <code>settings.json</code></td>
-<td><code>coworker statusline on</code> and <code>off</code></td>
+<td><code>ww statusline on</code> and <code>off</code></td>
 </tr>
 </tbody></table></div>
 <p>A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one: only the status line has one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.</p>
@@ -816,7 +816,7 @@
 </tr>
 </tbody></table></div>
 <h3 id="reversibility">Reversibility</h3>
-<p>Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a>, a pending skill can be marked rejected with <code>coworker skill reject</code>. Whether a promoted skill can be taken back by a command is UNKNOWN.</p>
+<p>Stopping the server ends all access. The write actions change skill status and pending items. A skill status can be set back from the page. In the <a href="../../../../memory-platform/prd/memory-platform-prd.html">memory platform</a>, a pending skill can be marked rejected with <code>ww skill reject</code>. Whether a promoted skill can be taken back by a command is UNKNOWN.</p>
 <h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
@@ -856,7 +856,7 @@
 </tr>
 <tr>
 <td>Knowledge cards</td>
-<td>Entries in the analytics database&#x27;s <code>knowledge</code> table that <code>coworker knowledge</code> derives from recorded sessions</td>
+<td>Entries in the analytics database&#x27;s <code>knowledge</code> table that <code>ww knowledge</code> derives from recorded sessions</td>
 </tr>
 <tr>
 <td>Hook directories</td>
@@ -1101,6 +1101,11 @@
 <td>0.45</td>
 <td>2026-12-26</td>
 <td><code>POST /api/evolution/approve/{id}</code> refuses an item that was rejected (core-cli <a class="id-ref" href="#QUES-Q">QUES-Q</a>)</td>
+</tr>
+<tr>
+<td>0.46</td>
+<td>2026-12-26</td>
+<td><code>/api/v2/rules</code> answers 409 with the reason when the rules file is wrong (feature-system IMPL-U)</td>
 </tr>
 </tbody></table></div>
       </div>

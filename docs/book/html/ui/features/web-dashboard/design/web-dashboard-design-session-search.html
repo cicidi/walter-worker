@@ -72,7 +72,7 @@
 <td>No message found, although 32 sessions hold it</td>
 </tr>
 <tr>
-<td><code>coworker analytics --help</code>, from start to end</td>
+<td><code>ww analytics --help</code>, from start to end</td>
 <td>0.10 seconds</td>
 </tr>
 <tr>
@@ -126,7 +126,7 @@
 <p>The resume command is the one the Session history gives, from the same code (<a href="web-dashboard-design-session-page.html#dsgn-i">Session page</a>, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a>). The search adds no rule of its own to it. <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a> gives a command together with a note when a session can be resumed but its folder is gone, and it gives neither for a session of a tool it has no command for. To do this, <a class="id-ref" href="web-dashboard-design-session-page.html#DSGN-I">DSGN-I</a> reads the names of the transcript folders and OpenCode&#x27;s list of sessions. The search prints the command and never runs it. This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DP">PRD-DP</a> and <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DT">PRD-DT</a>.</p>
 <a id="dsgn-dr--the-command"></a><h3 id="DSGN-DR"><a id="dsgn-dr"></a><a class="id-ref" href="#DSGN-DR">DSGN-DR</a> — The command</h3>
 <pre><code>ww search &lt;term&gt;... [--project &lt;name&gt;] [--since &lt;YYYY-MM-DD&gt;] [--limit &lt;n&gt;] [--json]</code></pre>
-<p>The command is <code>ww search</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>). <code>ww</code> is a second, short name of the <code>coworker</code> program. Both names start the same program, so <code>coworker search</code> is the same command. The installer puts the name <code>ww</code> where it puts <code>coworker</code>, and removing the program removes both; the feature <a href="../../../../install-and-uninstall/design/install-and-uninstall-design.html">install and uninstall</a> owns these links. The database is found as the listener finds it (its <a class="id-ref" href="web-dashboard-design.html#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a>.</p>
+<p>The command is <code>ww search</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-06-session-search.html#ARD-DK">ARD-DK</a>). <code>ww</code> is the name of the program, and <code>coworker</code> its older one (walter-worker PRD-X). Both names start the same program, so <code>ww search</code> is the same command. The installer puts the name <code>ww</code> where it puts <code>coworker</code>, and removing the program removes both; the feature <a href="../../../../install-and-uninstall/design/install-and-uninstall-design.html">install and uninstall</a> owns these links. The database is found as the listener finds it (its <a class="id-ref" href="web-dashboard-design.html#DSGN-C">DSGN-C</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-DU">PRD-DU</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Case</th>
 <th>What the command does</th>
@@ -320,6 +320,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-FF">PRD-FF</a></td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><code>ww</code> is the name of the program (walter-worker PRD-X)</td>
 </tr>
 </tbody></table></div>
       </div>

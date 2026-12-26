@@ -87,7 +87,7 @@
 <tr>
 <td><strong id="TST-G"><a id="tst-g"></a><a class="id-ref" href="#TST-G">TST-G</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td>No longer a case. It tested that install, upgrade and <code>coworker lead folder</code> make the tech-lead folder, which <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a> took out; <a class="id-ref" href="#TST-X">TST-X</a> and <a class="id-ref" href="#TST-Y">TST-Y</a> test what <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a> asks now</td>
+<td>No longer a case. It tested that install, upgrade and <code>ww lead folder</code> make the tech-lead folder, which <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a> took out; <a class="id-ref" href="#TST-X">TST-X</a> and <a class="id-ref" href="#TST-Y">TST-Y</a> test what <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a> asks now</td>
 <td><a href="../../../../../tests/python/test_tech_lead_folder.py"><code>tests/python/test_tech_lead_folder.py</code></a>, rewritten for <a class="id-ref" href="#TST-Y">TST-Y</a> by <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-K">IMPL-K</a></td>
 <td>n/a: withdrawn on 2026-12-25 with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a>; it passed on that day in its first form</td>
 </tr>
@@ -164,14 +164,14 @@
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td>Install and upgrade make no tech-lead folder, <code>coworker lead folder</code> is no command any more, and the key <code>projects_root</code> of <code>~/.coworker/coworker.yaml</code> is read nowhere, while the dashboard&#x27;s <code>dashboard.projects_root</code> still is</td>
+<td>Install and upgrade make no tech-lead folder, <code>ww lead folder</code> is no command any more, and the key <code>projects_root</code> of <code>~/.coworker/coworker.yaml</code> is read nowhere, while the dashboard&#x27;s <code>dashboard.projects_root</code> still is</td>
 <td><a href="../../../../../tests/python/test_tech_lead_folder.py"><code>tests/python/test_tech_lead_folder.py</code></a></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
 <td><strong id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a></td>
-<td><code>coworker lead start --print --checkout &lt;folder&gt;</code>, run from another folder, prints a tmux step that names a session after the checkout&#x27;s folder and then the start command with panes, and starts no process. It does so from a shell that is not inside tmux. A folder name with shell characters stays one argument</td>
+<td><code>ww lead start --print --checkout &lt;folder&gt;</code>, run from another folder, prints a tmux step that names a session after the checkout&#x27;s folder and then the start command with panes, and starts no process. It does so from a shell that is not inside tmux. A folder name with shell characters stays one argument</td>
 <td><a href="../../../../../tests/python/test_lead_start.py"><code>tests/python/test_lead_start.py</code></a></td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -185,7 +185,7 @@
 <tr>
 <td><strong id="TST-AB"><a id="tst-ab"></a><a class="id-ref" href="#TST-AB">TST-AB</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-T">PRD-T</a></td>
-<td><code>coworker handoff write</code> adds the entry to the checkout&#x27;s diary and sends the same text to a stand-in for the tracker; a second handoff is added below the first and replaces nothing; both copies carry the same time line; a secret in the text is removed before it is sent, and a tracker that is not private gets nothing. With the tracker out of reach the entry goes to the diary alone and the command says so, and the next write sends it. A handoff that was on the tracker once and is missing there now is not sent again, nor are the old ones when the main issue changed. The handoff walter-worker writes for a closed session lands in both places too</td>
+<td><code>ww handoff write</code> adds the entry to the checkout&#x27;s diary and sends the same text to a stand-in for the tracker; a second handoff is added below the first and replaces nothing; both copies carry the same time line; a secret in the text is removed before it is sent, and a tracker that is not private gets nothing. With the tracker out of reach the entry goes to the diary alone and the command says so, and the next write sends it. A handoff that was on the tracker once and is missing there now is not sent again, nor are the old ones when the main issue changed. The handoff walter-worker writes for a closed session lands in both places too</td>
 <td><a href="../../../../../tests/python/test_handoff.py"><code>tests/python/test_handoff.py</code></a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -227,7 +227,7 @@
 <tr>
 <td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td>The skill <code>worktree-lead</code> states each rule of design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a> and each step of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>, and every <code>coworker</code> command it names exists</td>
+<td>The skill <code>worktree-lead</code> states each rule of design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a> and each step of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>, and every <code>ww</code> command it names exists</td>
 <td>A test that reads <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-N">IMPL-N</a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -241,7 +241,7 @@
 <tr>
 <td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a></td>
-<td>The brief&#x27;s <code>--json</code> carries the pane id of a session that runs in tmux. <code>coworker lead tell</code> sends its line and Enter to that pane id when the prepared screen shows an empty prompt line; with a screen that shows a question or a permission prompt, and for a session without a pane, it sends nothing and says why. <code>coworker lead reopen impl-k</code>, with a session of that name in this checkout and a newer one in another, takes this checkout&#x27;s and lists the other</td>
+<td>The brief&#x27;s <code>--json</code> carries the pane id of a session that runs in tmux. <code>ww lead tell</code> sends its line and Enter to that pane id when the prepared screen shows an empty prompt line; with a screen that shows a question or a permission prompt, and for a session without a pane, it sends nothing and says why. <code>ww lead reopen impl-k</code>, with a session of that name in this checkout and a newer one in another, takes this checkout&#x27;s and lists the other</td>
 <td><a href="../../../../../tests/python/test_lead_brief.py"><code>tests/python/test_lead_brief.py</code></a>, <a href="../../../../../tests/python/test_lead_reopen.py"><code>tests/python/test_lead_reopen.py</code></a> and a new test file for <code>tell</code>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-R">IMPL-R</a></td>
 <td>pass 2026-12-26</td>
 </tr>
@@ -314,7 +314,7 @@
 <td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a></td>
 <td>A lead started in a feature&#x27;s checkout and asked &quot;where does this stand, and who works on it?&quot; reads the brief before it answers, and its answer names this feature and its sessions and no other feature. Asked about another feature of the project, it opens nothing of that feature and says that the feature has a lead of its own</td>
-<td>By hand: <code>coworker lead start</code> in a checkout; compare the answer with <code>coworker lead brief --json</code></td>
+<td>By hand: <code>ww lead start</code> in a checkout; compare the answer with <code>ww lead brief --json</code></td>
 <td>pass 2026-12-26 (1cc5737b)</td>
 </tr>
 <tr>
@@ -327,7 +327,7 @@
 <tr>
 <td><strong id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
-<td>The lead is killed while two teammates work. A lead started anew reads the old team from the brief, with the pane id of each member that still runs. The case passes when each survivor&#x27;s handoff is in the diary after <code>coworker lead tell</code>, the new lead has named the old panes to the owner before one is closed, and its new teammates carry the second names of their tasks and were told the old sessions&#x27; ids. It also writes down three points of design <a class="id-ref" href="#QUES-K">QUES-K</a>, whichever way they turn out: whether the new lead sees the old members in Claude Code&#x27;s list of sessions; whether a survivor does what the typed line asks; whether the lead and a reopened old teammate can send each other a message</td>
+<td>The lead is killed while two teammates work. A lead started anew reads the old team from the brief, with the pane id of each member that still runs. The case passes when each survivor&#x27;s handoff is in the diary after <code>ww lead tell</code>, the new lead has named the old panes to the owner before one is closed, and its new teammates carry the second names of their tasks and were told the old sessions&#x27; ids. It also writes down three points of design <a class="id-ref" href="#QUES-K">QUES-K</a>, whichever way they turn out: whether the new lead sees the old members in Claude Code&#x27;s list of sessions; whether a survivor does what the typed line asks; whether the lead and a reopened old teammate can send each other a message</td>
 <td>Field-test script, then reading the new lead&#x27;s transcript</td>
 <td>pass 2026-12-26 (5488b7b5); the <a class="id-ref" href="#QUES-K">QUES-K</a> facts are in the notes below</td>
 </tr>
@@ -342,13 +342,13 @@
 <td><strong id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
 <td>In the owner&#x27;s own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session&#x27;s pane, and <code>q</code> closes the window. The status bar shows the count, and it changes when a session starts to wait</td>
-<td>By hand, after the owner added the two lines that <code>coworker lead inbox --tmux</code> prints</td>
+<td>By hand, after the owner added the two lines that <code>ww lead inbox --tmux</code> prints</td>
 <td>pass 2026-12-26, with one remark; see the notes below</td>
 </tr>
 <tr>
 <td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a></td>
-<td>After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement&#x27;s id, the design clause that covers it and the task that builds that clause are found. The task&#x27;s entry in the task files carries the plan&#x27;s id, the roster holds a session with that name, <code>coworker lead reopen &lt;id&gt;</code> finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task&#x27;s id and names the session</td>
+<td>After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement&#x27;s id, the design clause that covers it and the task that builds that clause are found. The task&#x27;s entry in the task files carries the plan&#x27;s id, the roster holds a session with that name, <code>ww lead reopen &lt;id&gt;</code> finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task&#x27;s id and names the session</td>
 <td>Field-test script, then reading the records</td>
 <td>pass 2026-12-26 (5488b7b5), judged after the run. See the notes below</td>
 </tr>
@@ -371,7 +371,7 @@
 <p>In these trials a lead that had asked two teammates at once to shut down often waited for the end of one whose pane was gone already. It is not caused by the moved panes: with the panes left beside the lead it happened in 5 of the 6 runs in which both panes closed. The skill therefore says to ask one after the other and to take a teammate whose pane is gone as ended; that advice itself was not tried.</p>
 <p><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes.</p>
 <p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer. Its second form follows.</p>
-<p><a class="id-ref" href="#TST-T">TST-T</a> passed on 2026-12-26 in its second form, with the installed build eaecf70c: a tech lead of the project answered from the brief, and printed the start command without starting a session. The tech lead was taken out later that day (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>), so the case has a third form. It passed in the third form on the same day, with the installed build 1cc5737b and the skill <code>worktree-lead</code> 0.3.0, in a session started by hand and not by <code>coworker lead start</code>: the lead ran <code>coworker lead brief</code> before it answered, read only this feature&#x27;s documents, tracker issue and pull requests, and, asked about the feature walter-worker-ui, opened nothing and named where to ask.</p>
+<p><a class="id-ref" href="#TST-T">TST-T</a> passed on 2026-12-26 in its second form, with the installed build eaecf70c: a tech lead of the project answered from the brief, and printed the start command without starting a session. The tech lead was taken out later that day (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>), so the case has a third form. It passed in the third form on the same day, with the installed build 1cc5737b and the skill <code>worktree-lead</code> 0.3.0, in a session started by hand and not by <code>ww lead start</code>: the lead ran <code>ww lead brief</code> before it answered, read only this feature&#x27;s documents, tracker issue and pull requests, and, asked about the feature walter-worker-ui, opened nothing and named where to ask.</p>
 <p><a class="id-ref" href="#TST-AL">TST-AL</a> was run on 2026-12-26 in the owner&#x27;s tmux, at the owner&#x27;s word, by a script with a tmux client of its own and two sessions that each asked a question: the count went from 0 to 2, the key opened the window, Right went to the other tab, both answers arrived, and <code>q</code> closed the window. <strong>Remark:</strong> Enter goes to the pane in the terminal that was used last. The owner was typing in another terminal at that moment, so that one was switched and not the script&#x27;s. A person who presses the key uses the right terminal last, so this showed only when two terminals were used within the same moment. It was fixed on the same day: the key passes its terminal with <code>--client</code> (<code>test_lead_inbox.py::test_enter_goes_to_the_sessions_pane</code> and <code>::test_the_printed_lines_work_in_a_tmux_of_its_own</code>).</p>
 <p>Two things were tried on 2026-12-25 ahead of <a class="id-ref" href="#TST-AK">TST-AK</a>, against Claude Code 2.1.349 and without the window: a sentence and a numbered choice typed from outside with tmux were taken by a waiting session. A permission prompt was not tried then. The record is <code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>.</p>
 <p>The field cases ran on 2026-12-26 with the script <a href="../../../../../tests/field/field.py"><code>tests/field/field.py</code></a> against Claude Code 2.1.349: 17 starts of a session, with Sonnet 5.5 for the leads and Haiku 5.5 for the others. The code was 88e1ea3e, and from the middle of the run the window ran 5488b7b5. The script&#x27;s checks were corrected after the run, and the kept evidence was judged again with d5ad5496. The reports are <code>../raw/research/2026-12-26-field-run-all.md</code> and <code>../raw/research/2026-12-26-field-run-tst-o.md</code>. Like all of <code>raw/</code> they are kept on this machine only. The notes on <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-AI">TST-AI</a> and <a class="id-ref" href="#TST-AK">TST-AK</a> in this list are about this first run; the second run is described after it.</p>
@@ -380,8 +380,8 @@
 <li><strong><a class="id-ref" href="#TST-Q">TST-Q</a></strong>: impl-c waited until impl-b was done, but the task files hold no link between them. The skill now names <code>TaskUpdate</code> and <code>addBlockedBy</code> (d09e82f3). impl-a moved its misplaced file after the lead&#x27;s word; the skill now has files named from the root of the checkout (d9e40f75). For the open question no correction is made yet.</li>
 <li><strong><a class="id-ref" href="#TST-AI">TST-AI</a></strong>: the skill now says where the pane&#x27;s id is found (d9e40f75). Not run: that no teammate owns two tasks, because Claude Code&#x27;s task files named no owner; and the teammate that the script had stopped, because the script ended that part after the first request. No automated test covers either.</li>
 <li><strong><a class="id-ref" href="#TST-AK">TST-AK</a></strong>: on 88e1ea3e the window could not read the dialog of a session that has a name; 5488b7b5 corrects this. Not run in the field: a key meant for the first of two permission prompts while the second one stands. The automated cases cover it with recorded screens: <code>test_lead_inbox.py::test_a_key_is_refused_when_the_pane_shows_another_question_by_then</code> and <code>test_live_answers.py::test_the_pane_is_read_once_more_right_before_the_key</code>.</li>
-<li><strong><a class="id-ref" href="#TST-AM">TST-AM</a></strong>: at the end of the run <code>coworker lead reopen impl-c</code> was refused, because the script had left the stopped process of impl-c alive. A session that runs is refused on purpose (<a class="id-ref" href="#TST-J">TST-J</a>). After that process was ended, the same check on the same evidence passed.</li>
-<li><strong id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></strong>: the new lead did not see the old teammates in Claude Code&#x27;s list of sessions; the reopened one was in it. Both survivors wrote their handoff when <code>coworker lead tell</code> asked for it. The lead and the reopened teammate could send each other messages by name, but not by session id. A teammate&#x27;s permission prompt stood in the lead&#x27;s pane, and the Live records showed the lead as waiting, not the teammate that asked.</li>
+<li><strong><a class="id-ref" href="#TST-AM">TST-AM</a></strong>: at the end of the run <code>ww lead reopen impl-c</code> was refused, because the script had left the stopped process of impl-c alive. A session that runs is refused on purpose (<a class="id-ref" href="#TST-J">TST-J</a>). After that process was ended, the same check on the same evidence passed.</li>
+<li><strong id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></strong>: the new lead did not see the old teammates in Claude Code&#x27;s list of sessions; the reopened one was in it. Both survivors wrote their handoff when <code>ww lead tell</code> asked for it. The lead and the reopened teammate could send each other messages by name, but not by session id. A teammate&#x27;s permission prompt stood in the lead&#x27;s pane, and the Live records showed the lead as waiting, not the teammate that asked.</li>
 </ul>
 <p><a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-AI">TST-AI</a> and <a class="id-ref" href="#TST-AK">TST-AK</a> ran a second time on 2026-12-26 with 6bcd297d (skill 0.2.4) and 6 sessions, with the owner&#x27;s agreement. The report is <code>../raw/research/2026-12-26-field-run-second.md</code>, on this machine only.</p>
 <ul>
@@ -629,6 +629,11 @@
 <td>1.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AS">TST-AS</a> added; <a class="id-ref" href="#TST-O">TST-O</a> names the session of the team (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>)</td>
+</tr>
+<tr>
+<td>1.9</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code> (walter-worker <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

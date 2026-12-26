@@ -32,10 +32,10 @@
       
       <div class="doc-body">
         <h2 id="install-and-uninstall--prd-the-health-check">Install and Uninstall — PRD: the health check</h2>
-<p>This is a part of the <a href="install-and-uninstall-prd.html">install and uninstall PRD</a>. It holds the requirements for <code>coworker check</code>, the command that says whether the walter-worker installation on this machine still works. The behavior is in the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. The code and its messages call it the harness check.</p>
+<p>This is a part of the <a href="install-and-uninstall-prd.html">install and uninstall PRD</a>. It holds the requirements for <code>ww check</code>, the command that says whether the walter-worker installation on this machine still works. The behavior is in the <a href="../design/install-and-uninstall-design-health-check.html">design part</a>. The code and its messages call it the harness check.</p>
 <p>Identifiers go on from the part <a href="install-and-uninstall-prd-settings.html">settings and switches</a>, which ends at <a class="id-ref" href="install-and-uninstall-prd-settings.html#PRD-AA">PRD-AA</a>.</p>
 <h3 id="overview">Overview</h3>
-<p>Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). <code>coworker check</code> replaces them: it runs on a schedule, and the next session start shows its result.</p>
+<p>Two scripts outside the repository used to check the installation every 30 minutes. They asked the dashboard on a port it had left and reported it down 3124 times while it was up. The one true thing they found, a failing test, was written to a log that nobody read (walter-worker PR #52). <code>ww check</code> replaces them: it runs on a schedule, and the next session start shows its result.</p>
 <p>It is not the dashboard&#x27;s Data health page, which shows how completely each field is recorded and belongs to <a href="../../ui/features/web-dashboard/prd/web-dashboard-prd.html">analytics-dashboard</a>.</p>
 <h3 id="goals-and-success-metrics">Goals and Success Metrics</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -73,7 +73,7 @@
 </tr></thead><tbody>
 <tr>
 <td id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></td>
-<td><code>coworker check</code> runs the quick checks and prints one line per check: the time, the verdict, the check&#x27;s name and one short sentence. A check that does not apply on this machine is skipped and named as skipped; it neither passes nor fails. A check that breaks is a failed check. The exit status is 1 when a check failed, and 0 otherwise.</td>
+<td><code>ww check</code> runs the quick checks and prints one line per check: the time, the verdict, the check&#x27;s name and one short sentence. A check that does not apply on this machine is skipped and named as skipped; it neither passes nor fails. A check that breaks is a failed check. The exit status is 1 when a check failed, and 0 otherwise.</td>
 </tr>
 <tr>
 <td id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></td>
@@ -93,7 +93,7 @@
 </tr>
 <tr>
 <td id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></td>
-<td><code>coworker check --tests</code> runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools&#x27; output. A run that takes longer than its time limit is a failure.</td>
+<td><code>ww check --tests</code> runs the linter and the test suite of a source checkout and changes no source file. The result holds the checkout, the commit, the counts and a verdict, never the tools&#x27; output. A run that takes longer than its time limit is a failure.</td>
 </tr>
 <tr>
 <td id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></td>

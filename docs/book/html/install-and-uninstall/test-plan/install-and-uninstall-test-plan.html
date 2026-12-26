@@ -63,7 +63,7 @@
 <td id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a></td>
 <td>four orders: plugin only, script only, plugin then script, script then plugin</td>
-<td><code>~/.coworker/bin/coworker</code> is the only <code>coworker</code> that hooks, skills and the script call; no second copy is installed</td>
+<td><code>~/.coworker/bin/ww</code> is the only <code>ww</code> that hooks, skills and the script call; no second copy is installed</td>
 <td>automated shell test per order</td>
 <td>部分通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>；四种顺序的 shell 测试未写</td>
 </tr>
@@ -143,7 +143,7 @@
 <td id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a></td>
 <td><code>~/.coworker/</code> with data, a service, and a walter-worker block in a project&#x27;s <code>CLAUDE.local.md</code></td>
-<td>with a plugin installed, <code>coworker purge</code> refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes, end of input, or input that is not a terminal deletes nothing; yes leaves no <code>~/.coworker/</code>, no link (<code>coworker</code> or <code>ww</code>), no service and no block, keeps the rest of <code>CLAUDE.local.md</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, a real file at <code>~/.local/bin/coworker</code> and the files next to each deleted path, and says GitHub issues remain</td>
+<td>with a plugin installed, <code>ww purge</code> refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes, end of input, or input that is not a terminal deletes nothing; yes leaves no <code>~/.coworker/</code>, no link (<code>coworker</code> or <code>ww</code>), no service and no block, keeps the rest of <code>CLAUDE.local.md</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, a real file at <code>~/.local/bin/coworker</code> and the files next to each deleted path, and says GitHub issues remain</td>
 <td>pytest with a temporary home (<a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>)</td>
 <td>部分通过：pytest <a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>；2026-12-16 临时 HOME 演练（no 不删、yes 删除）；有服务和 CLAUDE.local.md 块的场景未跑；<code>ww</code> 的链接：pytest 通过（2026-12-25）</td>
 </tr>
@@ -151,9 +151,9 @@
 <td id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-L">PRD-L</a></td>
 <td>hashes of <code>~/.claude/CLAUDE.md</code> and of a project&#x27;s <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> taken before install</td>
-<td>both are the same after install, <code>coworker init</code>, <code>coworker project sync</code>, a session with a feature active, update and uninstall</td>
+<td>both are the same after install, <code>ww init</code>, <code>ww project sync</code>, a session with a feature active, update and uninstall</td>
 <td>automated shell test</td>
-<td>部分通过：2026-12-16 临时 HOME 演练，安装和各 hook 前后 CLAUDE.md 哈希相同；<code>coworker init</code> 未在演练里跑</td>
+<td>部分通过：2026-12-16 临时 HOME 演练，安装和各 hook 前后 CLAUDE.md 哈希相同；<code>ww init</code> 未在演练里跑</td>
 </tr>
 <tr>
 <td id="TST-O"><a id="tst-o"></a><a class="id-ref" href="#TST-O">TST-O</a></td>
@@ -161,7 +161,7 @@
 <td>a machine set up with the old <code>install.sh</code>; a second one whose manifest was deleted</td>
 <td>after installing the plugin, its hooks only show the migration message on both; after <code>bash setup/uninstall.sh</code> they work, no hook runs twice, and no skill is listed twice</td>
 <td>automated in temp HOMEs: <a href="../../../../../tests/python/test_migrate.py"><code>tests/python/test_migrate.py</code></a> <code>test_tst_o_a_machine_of_the_old_install_sh</code>, <code>test_tst_o_b_a_machine_whose_manifest_was_deleted</code>; then by hand on the owner&#x27;s Linux machine, the second case in a container</td>
-<td>部分通过：pytest 两个用例；2026-12-16 临时 HOME 演练（无 manifest）14/14；2026-12-25 业主机器（有 manifest）：装 plugin 后 <code>uninstall.sh</code> 删 153 个文件和 8 个 hook，新会话没有重名的 skill，<code>coworker check</code> 四项 ok；迁移提示和 hook 不重复运行没有单独看</td>
+<td>部分通过：pytest 两个用例；2026-12-16 临时 HOME 演练（无 manifest）14/14；2026-12-25 业主机器（有 manifest）：装 plugin 后 <code>uninstall.sh</code> 删 153 个文件和 8 个 hook，新会话没有重名的 skill，<code>ww check</code> 四项 ok；迁移提示和 hook 不重复运行没有单独看</td>
 </tr>
 <tr>
 <td id="TST-P"><a id="tst-p"></a><a class="id-ref" href="#TST-P">TST-P</a></td>
@@ -199,7 +199,7 @@
 <td id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a></td>
 <td>two sessions start at once; then a rebuild runs with the network cut</td>
-<td>one build happens; the failed rebuild leaves the old <code>coworker</code> working and <code>build.json</code> unchanged; with a real file at <code>~/.local/bin/coworker</code> it is left and the user is told; the short name <code>ww</code> is linked under the same rule (analytics-dashboard TST-FM)</td>
+<td>one build happens; the failed rebuild leaves the old build working and <code>build.json</code> unchanged; with a real file at <code>~/.local/bin/coworker</code> it is left and the user is told; the short name <code>ww</code> is linked under the same rule (analytics-dashboard TST-FM)</td>
 <td>pytest on the installer</td>
 <td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）；<code>ww</code> 的链接：pytest 通过（2026-12-25）</td>
 </tr>
@@ -215,9 +215,9 @@
 <td id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a></td>
 <td>a clean Linux and a clean macOS machine</td>
-<td><code>coworker service install</code> starts the dashboard and schedules <code>coworker check</code>; <code>remove</code> stops and removes both</td>
+<td><code>ww service install</code> starts the dashboard and schedules <code>ww check</code>; <code>remove</code> stops and removes both</td>
 <td>automated shell test on each system</td>
-<td>部分通过：pytest <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a>（模拟）；2026-12-25 业主机器（Linux systemd）<code>coworker service install</code> 后 dashboard 和 check 定时器都是 active；<code>remove</code> 和 launchd 未跑</td>
+<td>部分通过：pytest <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a>（模拟）；2026-12-25 业主机器（Linux systemd）<code>ww service install</code> 后 dashboard 和 check 定时器都是 active；<code>remove</code> 和 launchd 未跑</td>
 </tr>
 <tr>
 <td id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></td>
@@ -404,6 +404,11 @@
 <td>0.12</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-H">TST-H</a> without the scripts that are gone (walter-worker <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-26</td>
+<td>The program is called <code>ww</code> (walter-worker PRD-X)</td>
 </tr>
 </tbody></table></div>
       </div>
