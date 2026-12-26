@@ -155,7 +155,7 @@ Blocks: none.
 
 Verify: TST-S and TST-T pass.
 
-IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md).
+IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q and IMPL-R are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
 
 ## Change Log
 
@@ -173,3 +173,4 @@ IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-
 | 0.10 | 2026-12-25 | IMPL-K to IMPL-M moved here from install-and-uninstall (IMPL-S to IMPL-U) |
 | 0.11 | 2026-12-25 | IMPL-N: `FEATURE` written again (ARD-K) |
 | 0.12 | 2026-12-25 | IMPL-O and IMPL-P (done): the standing rules, in part 02; the blocking questions named anew |
+| 0.13 | 2026-12-26 | IMPL-Q and IMPL-R (done): the PR mode, in part 03 |

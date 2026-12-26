@@ -138,6 +138,10 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 In the part [the standing rules](feature-system-design-standing-rules.md): the user's rules file, the rules block that activation writes beside the feature's block, the dashboard's switch, and the folders a switch is written into.
 
+### DSGN-Q to DSGN-U — The PR mode
+
+In the part [the PR mode](feature-system-design-pr-mode.md): when Claude stops before it opens or merges a pull request.
+
 ### Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -200,6 +204,13 @@ Because the block is the only record of activation, any tool that rewrites `CLAU
 | QUES-Q | Deactivating leaves the rules block, and the folder keeps getting switches until every rule is off; after that a switch no longer reaches it. The Rules page says that a switch reaches folders "that have an active feature". Should deactivation remove the block, or is it meant to outlive the feature? | Reproduced on 2026-12-25 at `07fe388`. PR #42 says "an active feature or a rules block" and gives no reason for the second half. | cicidi | no |
 | QUES-R | The comment on top of the rules file tells the user to edit `enabled` there, but such an edit reaches no folder until the next activation or switch, and no command creates the file, adds a rule, switches one, or writes the blocks. Is a `coworker rules` command wanted? | `src/coworker/cli.py` has no such command at `07fe388`. | cicidi | no |
 | QUES-S | A backslash in a rule's text is read as a pattern code when an existing rules block is replaced. A rule with `\d` stops the second activation with a Python error and leaves the folder with no active feature; `C:\new` is written with a line break in the middle. Insert the text as it is? | Reproduced on 2026-12-25 at `07fe388` (`pattern.sub(block_text, content)` in `_replace_or_append_block`, `src/coworker/adapters/claude.py`). `coworker project sync` uses the same function for its block. | cicidi | no |
+| QUES-T | Calls by `curl`, Python or `hub`, and some script forms, are not found (DSGN-T). Cover them? | Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-U | When the PR mode's script cannot start or read its input, the call goes on (DSGN-S). Should it ask? | Tried on 2026-12-26 with a broken payload. | cicidi | no |
+| QUES-V | Two sessions that set a repository's PR mode at once can lose one setting. Add a lock? | Inferred from `switch` in `pr_mode.py`; not reproduced. | cicidi | no |
+| QUES-W | The PR mode's shortcut and `refreshInterval` are set by hand on each machine (DSGN-R, DSGN-U). Should `coworker` write them? | UNKNOWN | cicidi | no |
+| QUES-X | After a subshell, `popd` or `cd -`, and in a fork, a call can be judged by the wrong repository (DSGN-S, DSGN-T). Fix? | Tried on 2026-12-26 at `f723df5a`. | cicidi | no |
+| QUES-Y | `claude -p '/pr-mode auto'` and three other ways switch the PR mode without the question (DSGN-S). Close them? | Tried on the gate on 2026-12-26, not live. | cicidi | no |
+| QUES-Z | A session's mode file that is not UTF-8 raises an error, and the question hides the edit gate's note (DSGN-Q, DSGN-S). Fix both? | Tried on 2026-12-26. | cicidi | no |
 
 ## Reversibility
 
@@ -229,3 +240,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.8 | 2026-12-25 | DSGN-D, DSGN-F: `FEATURE` is written again and every feature block is walter-worker's; QUES-L answered anew (ARD-K) |
 | 1.9 | 2026-12-25 | DSGN-L to DSGN-P: the standing rules, in a part of their own; QUES-M to QUES-S added (ARD-L to ARD-P) |
 | 1.10 | 2026-12-26 | DSGN-A, DSGN-C: a bad name is one line and exit status 2; `edit` splits a decision into its four parts and saves all options or none; QUES-A and QUES-D answered |
+| 1.11 | 2026-12-26 | DSGN-Q to DSGN-U: the PR mode, in a part of its own; QUES-T to QUES-Z added (ARD-Q to ARD-U) |
