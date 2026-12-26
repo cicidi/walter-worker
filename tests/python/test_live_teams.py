@@ -69,6 +69,28 @@ def box(tmp_path, monkeypatch):
     return made
 
 
+def test_a_session_below_a_shell_has_its_pane_also_with_the_ps_of_a_mac(tmp_path, monkeypatch):
+    """That ps takes all that follows the first = of an -o as the title of one column."""
+    programs = {
+        "claude": f"""echo '[{{"sessionId": "{ONE}", "pid": 300, "status": "idle"}}]'""",
+        "tmux": r"printf '100\tmain\t0.0\t%%7\n'",
+        "ps": """columns=
+while [ $# -gt 0 ]; do
+  case "$1" in *o) shift; columns="$columns ${1%%=*}" ;; esac
+  shift
+done
+row() { line=; for c in $columns; do case $c in pid) line="$line $1" ;; ppid) line="$line $2" ;; esac; done; echo "$line"; }
+row 100 1; row 300 100""",
+    }
+    for name, body in programs.items():
+        (tmp_path / name).write_text(f"#!/bin/sh\n{body}\n")
+        (tmp_path / name).chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:/usr/bin:/bin")
+    monkeypatch.setenv("HOME", str(tmp_path))
+    entry = live._ask_claude()[ONE]
+    assert (entry["tmux"], entry["pane"]) == ("main", "%7")
+
+
 def test_team_fields_and_grouping(box):
     """TST-K: a lead and two teammates carry one team, each its name, and the lead its mark, in one project and checkout."""
     box.store(ONE, TEAM, "impl-1")  # stored before its lead, as a teammate that ends first is

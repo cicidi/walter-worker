@@ -25,6 +25,7 @@ def reopen(monkeypatch):
     conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, name) VALUES ('oc-1', 'opencode', ?, '2026-12-24T10:00:00Z', 'oc-1')", (CWD,))
     conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, name) VALUES ('sid-h', 'claude-code', ?, '2026-12-24T10:00:00Z', 'hostile')",
                  ("/home/u/it's; rm -rf $HOME",))
+    conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, name) VALUES ('sid-d', 'claude-code', '/home/u/site.v2', '2026-12-24T10:00:00Z', 'dotted')")
     live: list[dict] = []
     ran = []
     monkeypatch.setattr("coworker.analytics.db.get_db", lambda *a, **k: type("Kept", (), {
@@ -71,6 +72,13 @@ def test_names_with_shell_characters_stay_one_argument(reopen):
     run, _, _ = reopen
     argv = shlex.split(run("hostile").stdout.strip())
     assert argv[argv.index("-c") + 1] == "/home/u/it's; rm -rf $HOME" and argv[argv.index("-s") + 1] == "it's; rm -rf $HOME"
+
+
+def test_the_tmux_session_has_the_name_tmux_keeps(reopen):
+    """tmux allows no dot in a name: `coworker tmux open` finds the session by the same rule (tmux DSGN-C)."""
+    run, _, _ = reopen
+    argv = shlex.split(run("dotted").stdout.strip())
+    assert argv[argv.index("-s") + 1] == "site_v2" and argv[argv.index("-c") + 1] == "/home/u/site.v2"
 
 
 def test_an_unknown_session_is_an_error(reopen):

@@ -17,6 +17,8 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from .cli_tmux import session_name
+
 DAYS = 10  # the window of the brief (ARD-J)
 TODO_LINES = 3  # unticked lines of a checkout's todo shown in the brief
 TABLE_ROWS = 40  # sessions listed in the Markdown brief; --json has them all
@@ -245,7 +247,7 @@ def reopen_command(session: dict, live: list[dict]) -> str:
             if s.get("state") != "ended" and cwd in (s.get("checkout"), s.get("cwd")) and s.get("tmux")]
     if here:
         return f"tmux split-window -t {shlex.quote(here[0].split(':')[0] + ':')} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
-    return f"tmux new-session -d -s {shlex.quote(Path(cwd).name)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+    return f"tmux new-session -d -s {shlex.quote(session_name(Path(cwd).name))} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
 
 
 def start_argv(checkout: str | Path, panes: bool = True) -> list[str]:
