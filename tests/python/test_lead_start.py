@@ -91,7 +91,17 @@ def test_the_settings_name_the_hook_that_checks_a_task_unless_it_is_left_out(mon
     printed, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-task-hook")
     _, ran = _start_inside(monkeypatch, tmp_path, "--no-task-hook")
     for argv in (shlex.split(printed.stdout), ran[0][1]):
-        assert list(_settings(argv)) == ["env"]
+        assert "TaskCreated" not in _settings(argv)["hooks"]
+
+
+def test_the_settings_name_the_hook_that_moves_the_teammates_panes_only_when_there_are_panes(monkeypatch, tmp_path):
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print")
+    entry, = _settings(shlex.split(printed.stdout))["hooks"]["PostToolUse"]
+    python, *_, script = shlex.split(entry["hooks"][0]["command"])
+    assert entry["matcher"] == "Agent" and python == sys.executable and os.path.isfile(script) and script.endswith("team_panes.py")
+    assert "tmux switch-client -t search-team" in printed.stderr
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-panes")
+    assert "PostToolUse" not in _settings(shlex.split(printed.stdout))["hooks"] and "switch-client" not in printed.stderr
 
 
 def test_without_print_it_runs_claude_in_the_checkout(monkeypatch, tmp_path):

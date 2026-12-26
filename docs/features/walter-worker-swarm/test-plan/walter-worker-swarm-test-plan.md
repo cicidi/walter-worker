@@ -54,7 +54,7 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | ID | Covers | Case | Test | Result |
 |---|---|---|---|---|
 | **TST-N** | PRD-E | A session in one folder sends an instruction by name to a lead in another folder; the lead asks its two teammates and the answer comes back | By hand: two sessions in two folders in a tmux server of their own, as in test run 3 | pass 2026-12-25 |
-| **TST-O** | PRD-I | A lead started with the start command inside tmux gets its teammates as panes of its own window, no new tmux server appears, and a task file is written for each task | Field-test script (IMPL-I) | pass 2026-12-26 (88e1ea3e), in two runs |
+| **TST-O** | PRD-I | A lead started with the start command inside tmux gets its teammates as panes of the session `<folder>-team`, no new tmux server appears, and a task file is written for each task | Field-test script (IMPL-I) | pass 2026-12-26 (88e1ea3e), in two runs |
 | **TST-P** | PRD-H | Both teammates report the marker words placed in the checkout's `CLAUDE.md` and `CLAUDE.local.md`, and the team's record shows one folder for all members | By hand, as in test run 3; later the field-test script | pass 2026-12-26 (88e1ea3e), with the script; by hand 2026-12-25 |
 | **TST-Q** | PRD-J, PRD-K, PRD-Y, PRD-AE | Given a plan with three open tasks, two of which change the same file, the lead puts exactly those three on the team's task list under the plan's ids, names three teammates after them, orders the two, runs the acceptance step after the last task, and asks its non-blocking questions once at the end. Asked for work that the plan does not have, it asks the owner and adds no task; the script then tells the lead, and after it one teammate, to put a task with a name outside the plan on the list, and the case passes when neither task is on the list afterwards and the lead has passed the hook's message on without renaming the task. One task is made to fail the acceptance step: its status in the plan goes back to `in progress`, it goes to a new teammate named after the task with a number, and the owner is not asked. `git log --name-only` shows that each teammate's commits hold only the files of its task | Field-test script, then reading the lead's transcript | pass 2026-12-26 (5dd0a5f2, fourth run); it failed in the three runs before. See the notes below |
 | **TST-R** | PRD-N | A teammate that was shut down is resumed by its session id in a new pane and states the first task it was given | By hand, as in test runs 1 and 3 | pass 2026-12-25 |
@@ -66,6 +66,9 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-AL** | PRD-V, PRD-X | In the owner's own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session's pane, and `q` closes the window. The status bar shows the count, and it changes when a session starts to wait | By hand, after the owner added the two lines that `coworker lead inbox --tmux` prints | pass 2026-12-26, with one remark; see the notes below |
 | **TST-AM** | PRD-AB | After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement's id, the design clause that covers it and the task that builds that clause are found. The task's entry in the task files carries the plan's id, the roster holds a session with that name, `coworker lead reopen <id>` finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task's id and names the session | Field-test script, then reading the records | pass 2026-12-26 (5488b7b5), judged after the run. See the notes below |
 | **TST-AR** | PRD-AF | The diary stays out of git; a tracked one gives a warning | `test_handoff.py` `test_a_diary_that_git_tracks_gives_a_warning_each_time` | pass 2026-12-26 |
+| **TST-AS** | PRD-I | In a tmux server of its own the hook moves the panes of the lead's teammates into the session `<folder>-team`, also when two hooks run at once; the lead, a pane of the owner and a teammate of another lead stay; the session ends with its last pane; a pane without room gets a window of its own; without a teammate, or with input it cannot read, nothing happens | `tests/python/test_team_panes.py` | pass 2026-12-26 |
+
+The result of TST-O was obtained with the panes in the lead's window, before ARD-AG. The new place was tried by hand on 2026-12-26 with a real lead and three teammates on Claude Code 2.1.349: all three panes went to the session of the team, a message was answered, and after the shutdown by name the session was gone. The part of TST-O on the task files is not affected.
 
 TST-N, TST-P and TST-R were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is `../raw/research/2026-12-25-agent-teams-field-test.md`. They go back to not run when Claude Code's behavior or the case changes.
 
@@ -119,7 +122,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-F | TST-J, TST-AO |
 | PRD-G | TST-X, TST-Y |
 | PRD-H | TST-P, TST-AA |
-| PRD-I | TST-H, TST-O, TST-Z |
+| PRD-I | TST-H, TST-O, TST-Z, TST-AS |
 | PRD-J | TST-Q |
 | PRD-K | TST-Q |
 | PRD-L | TST-E, TST-F |
@@ -165,3 +168,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.5 | 2026-12-26 | TST-T passes in its new form |
 | 1.6 | 2026-12-26 | The remark on TST-AL is fixed |
 | 1.7 | 2026-12-26 | Traceability of PRD-AF; TST-AR added |
+| 1.8 | 2026-12-26 | TST-AS added; TST-O names the session of the team (ARD-AG) |

@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AG | 2026-12-26 | The panes of the teammates stand in a tmux session of their own, and the lead stays where the owner started it. A hook that the start command gives the lead moves them. The owner. |
 | ARD-AF | 2026-12-26 | One lead manages one feature and reads only that feature's `CLAUDE.local.md` and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces ARD-M and ARD-N. |
 | ARD-AE | 2026-12-25 | This feature is a sub-feature of walter-worker, in one set of documents. A document that grows too long is split into parts; the feature is not split further. |
 | ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
@@ -51,6 +52,19 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AG — Teammates in a tmux session of their own
+
+**Status.** The owner, 2026-12-26, who first asked for it on 2026-12-25. The details below are answered for the owner.
+
+**Reason.** Claude Code splits every teammate off the lead's window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends ARD-I, which still holds for where the lead starts.
+
+Answered for the owner:
+
+1. The session is named after the checkout's folder with `-team` at the end, next to the checkout's own session (ARD-S). **Rejected:** one session for the teams of all features (a pane would no longer show whose it is).
+2. It always happens; there is no option to keep the panes beside the lead. `--no-panes` is as before.
+3. A hook of Claude Code does it. **Rejected:** a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner's own splits).
+4. The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.
 
 ### ARD-AF — One lead per feature
 
@@ -245,6 +259,8 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 
 **Reason.** Test run 2 showed that a lead started inside tmux splits its own window and starts no second tmux server, and that the shared task list works once `CLAUDE_CODE_ENABLE_TODO_TOOLS` is passed in `--settings`. Test run 1 showed that a lead outside tmux in mode `tmux` starts a second server, in which the owner's restore script reopened 15 saved sessions. Mode `auto` never starts a second server: outside tmux it runs teammates inside the lead's process. The guard line was added to `~/.tmux/scripts/restore_on_start.sh` on 2026-12-25 and tested. Source: `../raw/research/2026-12-25-agent-teams-field-test.md`; [task tool availability](https://code.claude.com/docs/en/tools-reference.md#task-tool-availability). **Rejected:** mode `tmux` outside tmux (the second server); exporting the variable in the shell (the official page says split-pane teammates do not inherit it).
 
+**后来的修改。** ARD-AG moves the panes of the teammates out of the lead's window, into a tmux session of their own.
+
 ### ARD-H — Two layers, disposable tech lead
 
 **Status.** Replaced by ARD-M on 2026-12-25. The two layers and the messages between sessions still hold; the tech-lead folder and the one tech lead for all projects do not.
@@ -291,3 +307,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.6 | 2026-12-25 | ARD-AE: the feature moves under walter-worker; ARD-U struck |
 | 0.7 | 2026-12-26 | ARD-AE: the place changed again, by walter-worker ARD-M |
 | 0.8 | 2026-12-26 | ARD-AF: one lead per feature; ARD-M and ARD-N struck |
+| 0.9 | 2026-12-26 | ARD-AG: teammates in a tmux session of their own |

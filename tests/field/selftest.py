@@ -95,7 +95,7 @@ def good_run(world: World) -> None:
 
     def snap(t: float, there: list[str], plan: dict, tasks: list[dict], states: dict | None = None, inbox: str = "") -> dict:
         return {"t": t, "sockets": [*world.note["sockets"], world.server], "inbox": inbox, "plan": plan, "states": states or {}, "prompts": [],
-                "panes": [{"id": "%1", "window": "1", "name": "lead", "pid": "1"}] + [{"id": pane[n], "window": "1", "name": "lead", "pid": "1"} for n in there],
+                "panes": [{"id": "%1", "window": "field:1", "name": "lead", "pid": "1"}] + [{"id": pane[n], "window": "made-team:0", "name": "lead", "pid": "1"} for n in there],
                 "teams": {f"session-{LEAD[:8]}": [{"name": "team-lead", "pane": "leader", "cwd": cwd}] + [{"name": n, "pane": pane[n], "cwd": cwd} for n in there]},
                 "tasks": {f"session-{LEAD[:8]}": tasks}}
 
@@ -237,8 +237,8 @@ def checks_on_paper(folder: Path) -> None:
         for path in world.transcripts.glob("*.jsonl"):
             if path.stem != LEAD:
                 path.unlink()
-    spoil("a teammate in another window", "TST-O", "panes of the lead's window", swap(watch, '{"id": "%3", "window": "1"', '{"id": "%3", "window": "2"'))
-    spoil("a lead that starts no teammate after `Go`", "TST-O", "panes of the lead's window", no_teammate)
+    spoil("a teammate that stays in the lead's window", "TST-O", "panes of a session of their own", swap(watch, '{"id": "%3", "window": "made-team:0"', '{"id": "%3", "window": "field:1"'))
+    spoil("a lead that starts no teammate after `Go`", "TST-O", "panes of a session of their own", no_teammate)
     spoil("a new tmux server of Claude Code's", "TST-O", "no new tmux server", swap(watch, f'"{good.server}"', f'"{good.server}", "claude-swarm-1"'))
     spoil("a task that is missing on the list", "TST-O", "a task file", swap(watch, "impl-c: the note", "lead: the note"))
     spoil("a teammate that read the marker word from a file", "TST-P", "impl-a knows", lambda w: Paper(w, sid("impl-a"), "impl-a", LEAD).call(began(w, "lead") + 61, "Read", {}, WORDS[0]))

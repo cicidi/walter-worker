@@ -126,7 +126,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
-<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate appears as a pane of the same window and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
+<td>One command starts a worktree lead with agent teams and the shared task list switched on. It runs inside the tmux session of that checkout, so that each teammate gets a pane of its own and no second tmux server is started (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>). The panes of the teammates stand together in a second tmux session, named after the folder with <code>-team</code> at the end, and the lead keeps its window to itself (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>). Each checkout has a tmux session of its own, named after the checkout&#x27;s folder; nothing enforces it (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-S">ARD-S</a>).</td>
 </tr>
 <tr>
 <td><strong id="PRD-R"><a id="prd-r"></a><a class="id-ref" href="#PRD-R">PRD-R</a></strong></td>
@@ -314,6 +314,11 @@
 <td>0.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AF">PRD-AF</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a>: the panes of the teammates stand in a tmux session of their own (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AG">ARD-AG</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

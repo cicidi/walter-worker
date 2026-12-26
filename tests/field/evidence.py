@@ -186,13 +186,18 @@ class Checks:
             started = any(m["name"] != "team-lead" for s in snaps for m in s["members"]) or bool(mates)
             go = self.e.did("asked for words")
             ended = lead and go and [e.text for e in lead.of("said", after=go["t"])][-1:]
-            self.say("TST-O", "teammates are panes of the lead's window", False if started or ended else None,
+            self.say("TST-O", "teammates are panes of a session of their own", False if started or ended else None,
                      "teammates ran, and no team record names a pane" if started else f"after `Go` the lead started no teammate; it said: {ended[0][:400]}" if ended else "no teammate was seen")
         else:
-            snap, window, panes = shared
-            where = {p["id"]: p["window"] for p in snap["panes"]}
-            self.say("TST-O", "teammates are panes of the lead's window", all(where.get(p) == window for p in panes),
-                     f"the lead stands in window {window}; the teammates' panes: {', '.join(f'{p} in {where.get(p)}' for p in panes)}")
+            _, window, _ = shared
+            seen: dict[str, set] = {}  # each teammate's pane with the windows it stood in: it is moved right after it starts
+            for snap in snaps:
+                where = {p["id"]: p["window"] for p in snap["panes"]}
+                for m in snap["members"]:
+                    if m["pane"] in where:
+                        seen.setdefault(m["pane"], set()).add(where[m["pane"]])
+            self.say("TST-O", "teammates are panes of a session of their own", bool(seen) and all(any(w.split(":")[0].endswith("-team") for w in at) for at in seen.values()),
+                     f"the lead stands in {window}; the teammates' panes: {', '.join(f'{p} in {sorted(at)}' for p, at in seen.items())}")
         new = {n for s in snaps for n in s["sockets"]} - set(self.e.world.note["sockets"]) - {self.e.world.server}
         swarm = sorted(n for n in new if n.startswith("claude-swarm"))
         self.say("TST-O", "no new tmux server appears", not swarm if snaps else None,

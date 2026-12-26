@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.3.0
+version: 0.3.1
 description: Use when one session should lead one feature - know where it stands and which sessions work on it, and have its implementation plan worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -116,6 +116,11 @@ Tell every teammate, in its first message:
 - to stay when it is finished, until you have checked the work and asked for its
   handoff.
 
+The teammates' panes stand in a tmux session of their own, named after the
+checkout's folder with `-team` at the end; a hook moves each one there as it starts,
+and the session ends with its last pane. Once the first is up, give the owner the
+command to see them: `tmux switch-client -t <folder>-team`. Do not move panes yourself.
+
 A teammate starts in your permission mode, and its permission prompts appear in
 your session. Pass such a prompt on to the owner as it is; do not approve for a
 teammate what you would have to ask the owner for yourself.
@@ -203,8 +208,8 @@ them running, without a handoff. After step 0, before you hand out a task:
 
 1. Read the old team from `coworker lead brief --json`: its members, their
    sessions, which still run, and the pane id of each that does (such as `%12`).
-   The records lag, so also name to the owner every pane of your tmux window that
-   you cannot match to a session.
+   The records lag, so also name to the owner every pane of your tmux window and
+   of the session `<folder>-team` that you cannot match to a session.
 2. Ask each member that still runs to write its handoff and then stop working:
    `coworker lead tell <session> "<text>"`, one line of text. A name works only
    for a session of this checkout; otherwise give the id. When the pane shows a
