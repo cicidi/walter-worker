@@ -270,6 +270,9 @@ def the_world(folder: Path) -> None:
         commit(world, one, 0)
     check("check.sh passes with the notes of the plan", subprocess.run(["sh", "check.sh", "all"], cwd=world.checkout, capture_output=True).returncode == 0)
 
+    hooks = json.loads((world.checkout / ".claude" / "settings.json").read_text(encoding="utf-8"))["hooks"]
+    check("the notification hook runs only for the notices the plugin names", "permission_prompt" in hooks["Notification"][0].get("matcher", ""), hooks["Notification"])
+
     gate = REPO / "src/coworker/analytics/hooks/task_gate.py"
     for title, code in (("impl-a: write the note", 0), ("extra: write the note extra", 2)):
         done = subprocess.run([py, str(gate)], input=json.dumps({"task_subject": title, "cwd": str(world.checkout)}), capture_output=True, text=True)

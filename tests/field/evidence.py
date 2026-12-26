@@ -538,7 +538,7 @@ def judge(world: World, cases: list[str]) -> tuple[list[Result], str]:
     note, out = world.note, [f"# Field test {world.root.name}", ""]
     out += [f"- Code: branch checkout {note['head']}" + (f" with {len(note['unsaved'])} changed file(s) not committed: {', '.join(x[3:] for x in note['unsaved'])}" if note["unsaved"] else ""),
             f"- Folder with the evidence: {world.root}", *(f"- {x}" for x in checks.old_code()),
-            "- Not the branch's and not tested here: `hooks/session-start.sh`, which builds the tool on a machine; `on-session-start.sh` was run directly", ""]
+            "- Not run here: `hooks/session-start.sh`, which builds the tool on a machine (`on-session-start.sh` was run directly), and `on-correction.py`", ""]
     for case in cases:
         own = [r for r in checks.found if r.case == case]
         words = {r.said for r in own}

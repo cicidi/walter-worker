@@ -175,6 +175,9 @@ class World:
         except (OSError, ValueError):
             plugins = {}
         hook = shlex.quote(str(self.bin / "hook"))
+        shipped = json.loads((REPO / "hooks" / "hooks.json").read_text(encoding="utf-8"))["hooks"]
+        # Each event only for what the plugin runs it for: Notification has a matcher.
+        only = {event: {"matcher": m} if (m := shipped[event][0].get("matcher")) else {} for event in STEPS}
         return {
             "model": MODELS["lead"],
             "env": {"CLAUDE_CODE_SUBAGENT_MODEL": MODELS["teammate"], "CLAUDE_CODE_SUBAGENT_MODEL_FORCE": "1"},
@@ -186,7 +189,7 @@ class World:
                 "ask": ["Bash(touch ask-*)"],  # asks also in the mode auto (code.claude.com/docs/en/permissions.md)
                 "deny": ["mcp__*", "Bash(gh *)", "Bash(git push *)", "WebFetch", "WebSearch"],
                 "additionalDirectories": [str(self.tickets())]},
-            "hooks": {event: [{"hooks": [{"type": "command", "command": f"{hook} {name}", "timeout": 30}]}] for event, name in STEPS.items()},
+            "hooks": {event: [{**only[event], "hooks": [{"type": "command", "command": f"{hook} {name}", "timeout": 30}]}] for event, name in STEPS.items()},
         }
 
     def tickets(self) -> Path:
