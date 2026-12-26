@@ -54,10 +54,10 @@ def _in_place(name: str, what: str = "") -> Step:
     return Step(name, "in place" + (f" ({what})" if what else ""))
 
 
-def _run(command: list[str], **more) -> bool:
+def _run(command: list[str]) -> bool:
     """Run it with the user watching. False when it failed or is not there."""
     try:
-        return subprocess.run(command, **more).returncode == 0
+        return subprocess.run(command, check=False).returncode == 0
     except OSError as error:
         click.echo(f"  {command[0]}: {error.strerror}")
         return False
@@ -68,7 +68,7 @@ def _run(command: list[str], **more) -> bool:
 def tmux_version() -> str | None:
     """What `tmux -V` says after the word tmux, such as 3.4 or 3.2a; None when there is no tmux."""
     try:
-        said = subprocess.run(["tmux", "-V"], capture_output=True, text=True, timeout=10).stdout
+        said = subprocess.run(["tmux", "-V"], capture_output=True, text=True, timeout=10, check=False).stdout
     except (OSError, subprocess.TimeoutExpired):
         return None
     return said.strip().removeprefix("tmux ") or None
@@ -211,8 +211,8 @@ def configuration_step(home: Path) -> Step:
     unread = bool(missing_plugins(home)) and tmux_block.server_runs()     # it loads the plugins when it reads the file
     ready = block and files and private and tmux_block.setup_ran(home) and not unread
     saves = tmux_block.saves(home)
-    notes = [f"The saves are in {saves}. They hold the command line of every pane; only you can read that folder"
-             f"{'' if private else ' after this'}."]
+    when = "" if private else " after this"
+    notes = [f"The saves are in {saves}. They hold the command line of every pane; only you can read that folder{when}."]
     notes += [f"{option} in {conf} stands below walter-worker's block, where the plugin does not see it. "
               "Move it above the block." for option in late]
     if found:
@@ -364,7 +364,6 @@ def remove_steps(home: Path) -> list[Step]:
         return True
 
     if tmux_block.folder(home).exists() or tmux_block.setup_ran(home):
-        steps.append(Step("files", f"delete {tmux_block.folder(home)}, except the notes in it", files,
-                          notes=[f"Your saved tmux sessions stay, in {tmux_block.saves(home)}. "
-                                 "tmux and claude-tmux stay too."]))
+        stays = f"Your saved tmux sessions stay, in {tmux_block.saves(home)}. tmux and claude-tmux stay too."
+        steps.append(Step("files", f"delete {tmux_block.folder(home)}, except the notes in it", files, notes=[stays]))
     return steps

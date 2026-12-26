@@ -29,7 +29,7 @@ FILES = ("tmux.conf", "restore_on_start.sh")
 START = "# >>> walter-worker tmux >>>"
 END = "# <<< walter-worker tmux <<<"
 BLOCK = f"{START}\nsource-file -q ~/.coworker/tmux/tmux.conf\n{END}\n"
-_BLOCK = re.compile(rf"^{re.escape(START)}\n.*?^{re.escape(END)}(?:\n|\Z)", re.M | re.S)
+_BLOCK = re.compile(rf"^{re.escape(START)}\n.*?^{re.escape(END)}(?:\n|\Z)", re.MULTILINE | re.DOTALL)
 
 #: Options the two plugins read only when they are loaded: below the block they come too late.
 READ_AT_LOAD = {"@resurrect-save", "@resurrect-restore", "@continuum-boot", "@continuum-boot-options",
@@ -169,9 +169,9 @@ _TOKEN = re.compile(r"""
   | (?P<open>\{)
   | (?P<close>\})
   | (?P<word>(?: "(?:\\.|[^"\\])*" | '[^']*' | \\. | [^\s;"'\\] )+)
-""", re.X | re.S)
-_PART = re.compile(r""""((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)|([^"'\\]+)""", re.S)
-_ESCAPE = re.compile(r"\\(.)", re.S)
+""", re.VERBOSE | re.DOTALL)
+_PART = re.compile(r""""((?:\\.|[^"\\])*)"|'([^']*)'|\\(.)|([^"'\\]+)""", re.DOTALL)
+_ESCAPE = re.compile(r"\\(.)", re.DOTALL)
 
 
 @dataclass
@@ -463,7 +463,7 @@ def make_private(home: Path) -> None:
 # ── the running server ──────────────────────────────────────────────────────
 
 def _tmux(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(["tmux", "-L", "default", *args], capture_output=True, text=True, timeout=30)
+    return subprocess.run(["tmux", "-L", "default", *args], capture_output=True, text=True, timeout=30, check=False)
 
 
 def server_runs() -> bool:
