@@ -36,7 +36,7 @@
 <h3 id="global-constraints">Global Constraints</h3>
 <p>No memory step may stop a session: capture without a key returns quietly, and the curator on the hook path always exits 0. Capture and then merge run once per session, detached from a SessionEnd hook (design <a class="id-ref" href="../design/memory-platform-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>). Graph writes are atomic. Skill promotion needs human approval.</p>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The feature is not done while the blocking open questions are open. They are <a class="id-ref" href="../design/memory-platform-design.html#QUES-A">QUES-A</a> (what happens to a bad dump), <a class="id-ref" href="../design/memory-platform-design.html#QUES-J">QUES-J</a> (the edges of folded nodes) and <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> (a long session is summarized without its instruction). The first two are built (<a class="id-ref" href="#IMPL-I">IMPL-I</a>) and wait for the owner to confirm the choice; <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> is not built. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
+<p>The feature is not done while the blocking open questions are open. They are <a class="id-ref" href="../design/memory-platform-design.html#QUES-A">QUES-A</a> (what happens to a bad dump) and <a class="id-ref" href="../design/memory-platform-design.html#QUES-J">QUES-J</a> (the edges of folded nodes). Both are built (<a class="id-ref" href="#IMPL-I">IMPL-I</a>) and wait for the owner to confirm the choice. Beyond that, it is done when the tasks below are done, their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a> come first, because capture, merge, and queries build on the stores. <a class="id-ref" href="#IMPL-F">IMPL-F</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and comes next, because capture stages skills through its circuit breaker. <a class="id-ref" href="#IMPL-C">IMPL-C</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>, <a class="id-ref" href="#IMPL-B">IMPL-B</a>, and <a class="id-ref" href="#IMPL-F">IMPL-F</a>. <a class="id-ref" href="#IMPL-D">IMPL-D</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> and <a class="id-ref" href="#IMPL-B">IMPL-B</a>. <a class="id-ref" href="#IMPL-E">IMPL-E</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a>. <a class="id-ref" href="#IMPL-H">IMPL-H</a> depends on <a class="id-ref" href="#IMPL-B">IMPL-B</a>. <a class="id-ref" href="#IMPL-G">IMPL-G</a> depends on <a class="id-ref" href="#IMPL-A">IMPL-A</a> for its model client and reads the <a href="../../analytics-listener/impl-plan/analytics-listener-impl-plan.html">analytics listener</a>&#x27;s database.</p>
 <a id="impl-a--vector-store-and-model-client"></a><h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Vector store and model client</h3>
@@ -81,9 +81,9 @@
 <a id="impl-x--sessions-of-scripts-the-model-in-the-background-and-notes-that-stay"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> — Sessions of scripts, the model in the background, and notes that stay</h3>
 <p><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a> and <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
 <p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>.</p>
-<p>Files: <code>src/coworker/memory/</code>, <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <code>outcome.py</code>, <code>hooks/on-stop.sh</code>, <code>on-session-start.sh</code></p>
+<p>Files: <code>src/coworker/memory/</code>, <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <code>outcome.py</code>, <code>hooks/on-session-start.sh</code>, <a href="../../../../../src/coworker/llm_queue.py"><code>src/coworker/llm_queue.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AN">TST-AN</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AP">TST-AP</a> pass.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #193)</p>
 <a id="impl-z--a-failed-capture-says-why"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — A failed capture says why</h3>
 <p><a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-O">QUES-O</a>: the audit log names the kind of failure without any session text, and a run ends after ten minutes.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
@@ -155,6 +155,11 @@
 <td>0.12</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-X">IMPL-X</a> done; <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> left the done bar</td>
 </tr>
 </tbody></table></div>
       </div>

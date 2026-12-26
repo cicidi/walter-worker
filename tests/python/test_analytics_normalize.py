@@ -72,10 +72,17 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
       INSERT INTO sessions (id, ide, project, cwd, created_at) VALUES
         ('claude-20260610T173400-631', 'claude', 'dotfiles', '/x', '2026-06-10T17:34:00+08:00'),
         ('orphan', 'claude', '-home-u-project-repo', '', '2026-07-01T10:00:00-0700'),
-        ('2026-07-02-T143004-ii176n', 'opencode', '', '/tmp', '2026-07-02T21:30:04.208Z');
+        ('2026-07-02-T143004-ii176n', 'opencode', '', '/tmp', '2026-07-02T21:30:04.208Z'),
+        ('ses_a', 'opencode', '', '/tmp', '2026-07-02T21:30:04.208Z'),
+        ('2026-07-03-T090000-hooked', '', '', '', ''), ('2026-07-04-T090000-other', '', '', '', '');
       INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('orphan', 1, 'user', 'hi', '');
       INSERT INTO tool_calls (session_id, call_id, tool, args, ts) VALUES
-        ('orphan', 'c1', 'Skill', '{"skill":"commit"}', ''), ('orphan', 'c2', 'bash', '{}', '');
+        ('orphan', 'c1', 'Skill', '{"skill":"commit"}', ''), ('orphan', 'c2', 'bash', '{}', ''),
+        ('ses_a', 'c3', 'bash', '{}', '2026-07-02T21:31:00.000Z'), ('ses_a', 'c4', 'bash', '{}', '2026-07-02T21:32:00.000Z'),
+        -- The hooks once wrote neither the agent nor a start. All calls of the first stand in ses_a, not those of the second.
+        ('2026-07-03-T090000-hooked', 'c3', 'bash', '{}', '2026-07-02T21:31:01.000Z'),
+        ('2026-07-04-T090000-other', 'c4', 'bash', '{}', '2026-07-02T21:32:01.000Z'),
+        ('2026-07-04-T090000-other', 'c5', 'bash', '{}', '2026-07-02T21:33:01.000Z');
       INSERT INTO skills (name, total_calls) VALUES ('seeded', 25);
       INSERT INTO knowledge (title, type, session_id, generated_at) VALUES ('fake', 'best', 'claude-20260610T173400-631', 'x');
     """)
@@ -98,14 +105,14 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
     report = rep.repair(db, verbose=False)
 
     c = sqlite3.connect(db)
-    assert sorted(r[0] for r in c.execute("SELECT id FROM sessions")) == ["orphan", "ses_a"]
-    assert (report["seed_sessions"], report["opencode_duplicates"], report["fake_knowledge"]) == (1, 1, 1)
+    assert sorted(r[0] for r in c.execute("SELECT id FROM sessions")) == ["2026-07-04-T090000-other", "orphan", "ses_a"]
+    assert (report["seed_sessions"], report["opencode_duplicates"], report["fake_knowledge"]) == (1, 2, 1)
     assert c.execute("SELECT ide, project, created_at FROM sessions WHERE id='orphan'").fetchone() == (
         "claude-code", "repo", "2026-07-01T17:00:00.000Z")
     assert c.execute("SELECT message_count, tool_count, skill_count FROM session_stats "
                      "WHERE session_id='orphan'").fetchone() == (1, 2, 1)
     assert c.execute("SELECT name, total_calls FROM skills").fetchall() == [("commit", 1)]
-    assert sorted(r[0] for r in c.execute("SELECT tool FROM tool_calls")) == ["Bash", "Skill"]
+    assert sorted(r[0] for r in c.execute("SELECT tool FROM tool_calls WHERE session_id = 'orphan'")) == ["Bash", "Skill"]
     assert Path(report["backup"]).exists()
 
 

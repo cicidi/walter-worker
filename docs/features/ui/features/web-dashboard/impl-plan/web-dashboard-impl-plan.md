@@ -195,11 +195,11 @@ Store no copy of a call, an answer or a prompt, and correct old records in `anal
 
 Depends on: nothing. Blocks: nothing.
 
-Files: `src/coworker/analytics/auto_import.py`, `db.py`, `repair.py`, `roster.py`, a new module for the relations, and the command
+Files: `src/coworker/analytics/auto_import.py`, `copies.py`, `relations.py`, `db.py`, `repair.py`, `status_line.py`, `hooks/status_line.py`, and `src/coworker/cli_session.py`
 
 Verify: TST-HF and TST-HG pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #194)
 
 ## IMPL-EH — All sessions in the figures, and totals that say from how many
 
@@ -254,4 +254,5 @@ Status: done 2026-12-26 (PR #195)
 | 0.23 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.24 | 2026-12-26 | IMPL-EG to IMPL-EI added |
 | 0.25 | 2026-12-26 | IMPL-DI is done |
-| 0.26 | 2026-12-26 | IMPL-EI is done |
+| 0.26 | 2026-12-26 | IMPL-EG is done |
+| 0.27 | 2026-12-26 | IMPL-EI is done |

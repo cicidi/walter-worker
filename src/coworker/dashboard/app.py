@@ -614,13 +614,16 @@ def api_v2_rules():
 def api_v2_rule_set(rule_id: str, enabled: bool):
     """Switch one rule on or off and write the change into the folders that take the rules."""
     from coworker.adapters.claude import sync_rules
-    from coworker.rules import set_enabled
+    from coworker.rules import NotSwitched, set_enabled
 
     try:
         rule = set_enabled(rule_id, enabled)
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Rule '{rule_id}' not found")
-    return {**rule.model_dump(), "synced": sync_rules()}
+    except NotSwitched as error:
+        raise HTTPException(status_code=409, detail=str(error))
+    synced, skipped = sync_rules()
+    return {**rule.model_dump(), "synced": synced, "skipped": skipped}
 
 
 @app.get("/api/v2/flags")

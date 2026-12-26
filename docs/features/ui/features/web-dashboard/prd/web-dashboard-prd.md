@@ -65,6 +65,7 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-FY** | The Data health page counts only the user's own sessions and shows the last 30 days beside all time. |
 | **PRD-GA** | Every total counts all sessions, also those a script ran. A filter "Only mine" leaves those out, and it holds for all pages with filters (ARD-DW). |
 | **PRD-GB** | The switches of walter-worker stand on one page: those of features that cost money, send content out, or interrupt the user, and every switch that exists already. |
+| **PRD-GD** | Beyond this machine the dashboard is open only with a password. When one is set, every request needs it, and an address that guesses wrong too often has to wait. |
 
 ## Out of Scope
 
@@ -97,3 +98,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.18 | 2026-12-26 | PRD-FN, PRD-FQ to PRD-FY added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.19 | 2026-12-26 | PRD-FN on every page; PRD-FW: the Live page and the search too; PRD-GA and PRD-GB added |
+| 0.20 | 2026-12-26 | PRD-GD, the password, added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |

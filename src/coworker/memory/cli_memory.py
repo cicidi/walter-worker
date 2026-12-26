@@ -341,27 +341,21 @@ def register_memory_commands(main_group: click.Group) -> None:
             console.print("Not captured: memory.capture is off (coworker config set memory.capture true).")
             return
 
-        # A test or a trial has nothing to teach: the lessons of such sessions
-        # came first in the store and were picked for real ones.
-        from coworker.analytics.scripted import ran_by_script
-        from coworker.memory.capture import project_cwd
-
-        try:
-            text = Path(transcript_path).read_text(encoding="utf-8", errors="replace")
-            if ran_by_script(Path(transcript_path), project_cwd(text) or payload.get("cwd") or ""):
-                console.print("Not captured: the session was run by a script or in a temporary folder.")
-                return
-        except OSError:
-            pass  # process_session_end reports a transcript it cannot read
-
+        from coworker.llm_queue import put
         from coworker.memory.capture import process_session_end
         from coworker.memory.llm import LLMClient, model_available
-        from coworker.memory.mem0_client import ConfigError, Mem0Client
+        from coworker.memory.mem0_client import ConfigError, Mem0Client, SearchModelMissing
+
+        job = {"session_id": session_id, "transcript_path": transcript_path, "cwd": payload.get("cwd") or ""}
 
         if not model_available():
             return  # no `claude` command and no cloud model allowed: model features are off (DSGN-D)
         try:
             mem0 = Mem0Client.from_config()
+        except SearchModelMissing:
+            put("capture", session_id, job)
+            console.print("Queued: the search model is still to be fetched; done at a later session start or end.")
+            return
         except ConfigError:
             # The Stop hook runs this at the end of every session, so an
             # unconfigured machine must be distinguishable from a broken one.
@@ -385,10 +379,7 @@ def register_memory_commands(main_group: click.Group) -> None:
 
         if result.unavailable is not None:
             if result.unavailable.retry_later:
-                from coworker.llm_queue import put
-
-                put("capture", session_id, {"session_id": session_id, "transcript_path": transcript_path,
-                                            "cwd": payload.get("cwd") or ""})
+                put("capture", session_id, job)
                 console.print("Queued: Haiku did not answer and cloud_llm is off; retried at the next session start or end.")
             return
         if result.error:
@@ -606,6 +597,23 @@ def register_memory_commands(main_group: click.Group) -> None:
         if not changed:
             console.print("[dim]Both snapshots unchanged.[/dim]")
 
+
+    @memory.command("fetch-model")
+    def memory_fetch_model():
+        """Download the model that finds notes by meaning (66 MB), once.
+
+        The SessionStart hook runs this in the background; no other step downloads it.
+        """
+        from datetime import datetime
+
+        from coworker.memory import search_model
+
+        try:
+            done = search_model.fetch()
+        except Exception as exc:  # noqa: BLE001 - the library raises many kinds; the next session start tries again
+            raise click.ClickException(f"{datetime.now():%Y-%m-%d %H:%M} the search model was not fetched: {exc}")
+        if done:
+            click.echo(f"{datetime.now():%Y-%m-%d %H:%M} {done}")
 
     @memory.command("curate")
     @click.option("--if-due", is_flag=True,

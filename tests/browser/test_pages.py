@@ -1304,10 +1304,15 @@ def test_a_catalog_that_cannot_be_read_is_not_called_empty(page, board, tmp_path
     path = config.PROJECT_CATALOG_PATH
     assert path.is_relative_to(tmp_path), "never the user's own catalog"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("projects:\n- name: alpha\n  local_path: /p/alpha\n  upstream: [beta]\n")
+    path.write_text("projects: [\n")
     go(page, board, "projects", "Projects")
     graph = section(page, "how-the-projects-depend-on-each-other")
     expect(graph).to_contain_text("the project catalog cannot be read")
+    expect(graph).not_to_contain_text("No project in the catalog")
+
+    path.write_text("projects:\n- name: alpha\n  local_path: /p/alpha\n  upstream: [beta]\n")
+    page.reload()
+    expect(graph).to_contain_text("left out: alpha")
     expect(graph).not_to_contain_text("No project in the catalog")
 
 
@@ -1551,6 +1556,19 @@ def test_a_switch_that_is_not_saved_says_why_and_stays(page, board, monkeypatch)
     expect(line.get_by_role("switch")).to_have_attribute("aria-checked", "true")
     assert settings.user_file().read_text() == "{not json"
     page.errors.clear()
+
+
+def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypatch):
+    """A rules block without its end marker: nobody can say where the user's own text begins (PRD-AX)."""
+    catalog = tmp_path / "catalog.yaml"
+    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    catalog.write_text(f"projects:\n- {{name: app, local_path: {tmp_path}}}\n")
+    notes = tmp_path / "CLAUDE.local.md"
+    notes.write_text(before := "<!-- COWORKER:RULES START -->\nold\n\nMy own note.\n")
+    go(page, board, "rules", "Rules")
+    page.get_by_role("switch", name="Enable: Keep names short").click()
+    expect(page.locator(".switch-msg").filter(has_text="Left as it is")).to_contain_text(str(notes))
+    assert notes.read_text() == before
 
 
 # ── Insights ─────────────────────────────────────────────────────────────────

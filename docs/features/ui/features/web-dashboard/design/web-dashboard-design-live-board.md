@@ -296,6 +296,8 @@ Claude Code counts the cost and the lines for one run of its process. When a ses
 | The same run, and a figure is lower | The figure before stays: this drawing is older and finished late, or a new run has not been recorded yet |
 | A cost the script worked out itself | It covers the whole transcript, so it stands alone |
 
+The file also keeps the first cost shown for the session as `first`: a session that goes on from another under a new id starts with the cost of that one ([DSGN-CO](web-dashboard-design-usage-pages.md)).
+
 A run is told by the process that the `SessionStart` hook records. A run that begins anew and passes the last figure of the run before in its first drawing would be taken for one that went on; its first figure is near zero, so this is not expected.
 
 The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
@@ -350,3 +352,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.42 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.43 | 2026-12-26 | Terms: the running list leaves out teammates in panes, and the server adds them (0da6bd21, 9e246e2e, walter-worker-swarm) |
 | 0.44 | 2026-12-26 | The clauses name the new requirements PRD-EL to PRD-FU |
+| 0.45 | 2026-12-26 | DSGN-CX: the first cost shown is kept (PRD-FG) |

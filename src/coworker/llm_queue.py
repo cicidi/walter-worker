@@ -4,7 +4,8 @@ When Haiku fails and no cloud model may stand in (`cloud_llm` is off), a job
 that can be redone later is written here as one JSON file: its kind, the
 payload needed to redo it, the failed attempts so far and when it was made.
 Three kinds can wait: memory extraction (`capture`), the session summary
-(`summary`) and the handoff (`handoff`). Interactive callers (the dashboard
+(`summary`) and the handoff (`handoff`). A capture also waits here for the
+search model, for as long as its download takes (memory/search_model.py). Interactive callers (the dashboard
 button, `knowledge`) are told the model is not available instead.
 
 `coworker llm-queue retry`, which the SessionStart and SessionEnd hooks run in
@@ -104,6 +105,8 @@ def retry() -> list[str]:
     jobs = sorted(folder.glob("*.json")) if folder.is_dir() else []
     if not jobs:
         return []
+    from .memory.mem0_client import SearchModelMissing
+
     lines = []
     with open(folder / ".lock", "w", encoding="utf-8") as lock:
         try:
@@ -124,6 +127,8 @@ def retry() -> list[str]:
                 continue
             try:
                 HANDLERS[job["kind"]](job["payload"])
+            except SearchModelMissing:
+                continue  # nothing was tried
             except Exception as exc:  # noqa: BLE001 - any failure is one failed attempt
                 attempts = int(job.get("attempts", 0)) + 1
                 if attempts >= MAX_ATTEMPTS:
