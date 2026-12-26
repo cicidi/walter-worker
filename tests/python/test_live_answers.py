@@ -2,7 +2,9 @@
 
 The screens under fixtures/live_answers were captured from Claude Code 2.1.348
 in a tmux pane on 2026-12-16, with the folder in them renamed; those named
-perm_* from Claude Code 2.1.349 on 2026-12-25, unchanged. A screen a test
+perm_* from Claude Code 2.1.349 on 2026-12-25, unchanged. The two named
+teammate_* are the foot of two teammates' panes, 2.1.349 on 2026-12-26, with
+their colors; the conversation and the owner's status line were taken out. A screen a test
 changes or makes up is called made_up there: no Claude Code drew it.
 """
 
@@ -209,6 +211,25 @@ def test_a_screen_with_no_dialog_to_answer_gives_none():
     assert not answers.prompt_is_empty("\n".join(lines[:at] + ["\x1b[39m❯\xa0abc"] + lines[at + 1:]))
 
 
+@pytest.mark.parametrize("name", ["teammate_idle", "teammate_working"])
+def test_the_empty_prompt_of_a_real_teammate_is_seen(name):
+    assert " @impl-" in answers.plain(screen(name)).split("\n")[0]
+    assert answers.prompt_is_empty(screen(name))
+    assert not answers.prompt_is_empty(screen(name).replace("❯\xa0", "❯\xa0half typed"))
+
+
+@pytest.mark.parametrize("name", sorted(path.stem for path in SCREENS.glob("perm*.txt")))
+def test_a_name_in_a_border_makes_no_permission_prompt_safer(name):
+    """Such a line above a prompt changes nothing of it; in the place of its border it leaves the prompt flagged."""
+    width, height = SIZE.get(name, (120, 40))
+    named = "─" * (width - 10) + " @impl-r ─"
+    before, above = prompt(name), answers.read_dialog(f"{named}\n{screen(name)}", width, height)
+    assert {k: above[k] for k in ("flag", "command", "answers")} == {k: before[k] for k in ("flag", "command", "answers")}
+    assert not answers.prompt_is_empty(f"{named}\n{screen(name)}")
+    instead = answers.read_dialog(screen(name).replace("─" * width, named), width, height)
+    assert instead["flag"] and instead["answers"] == []
+
+
 @pytest.mark.parametrize("label", ["@impl-r", "walter-worker-swarm-lead", "Photo fix"])
 def test_the_prompt_of_a_teammate_or_a_named_session_has_a_name_in_its_upper_line(label):
     """Seen on Claude Code 2.1.349 on 2026-12-26: `──── @impl-r ─`, as wide as the pane."""
@@ -324,8 +345,9 @@ def test_each_kind_of_answer_presses_its_keys(waiting, monkeypatch, caplog):
 def test_a_text_question_is_answered_at_the_prompt(waiting, monkeypatch):
     monkeypatch.delenv("COWORKER_DASHBOARD_PASSWORD", raising=False)
     waiting.shown = screen("textq")
-    record = {"sessions": [{"id": "s1", "state": "waiting", "question": None}]}
-    ask = answers.read("%9", "Which option do you want? A. Keep the cache (recommended) B. Drop the cache. Reply with A or B.")
+    question = "Which option do you want? A. Keep the cache (recommended) B. Drop the cache. Reply with A or B."
+    record = {"sessions": [{"id": "s1", "state": "waiting", "question": question}]}
+    ask = answers.read("%9", question)
     record["sessions"][0]["ask"] = ask
     monkeypatch.setattr(live, "live_sessions", lambda now=None: record)
     assert ask["kind"] == "text" and [a["key"] for a in ask["answers"]] == ["A", "B"]
