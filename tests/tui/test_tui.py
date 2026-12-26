@@ -931,8 +931,8 @@ def test_a_clock_that_ticks_while_cards_are_made_ends_nothing(board, monkeypatch
         at = app.screen.query_one(boards.Board)
         await until(pilot, lambda: len(app.screen.query(boards.Card)) == 1)
         shown = []
-        monkeypatch.setattr(boards.Card, "show", lambda *a: shown.append(a))
-        async with at.drawing:
+        async with at.drawing:  # free only when the cards are made, and each has shown itself once
+            monkeypatch.setattr(boards.Card, "show", lambda *a: shown.append(a))
             at.ticks = 0
             at.tick()
         assert not shown
