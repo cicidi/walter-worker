@@ -88,6 +88,40 @@ def test_told_again_when_a_peer_comes_and_when_one_leaves(monkeypatch, tmp_path,
     assert told([me]) == ""
 
 
+MATES = [{"id": f"{n}{n}{n}{n}{n}{n}{n}{n}-9", "state": "idle", "cwd": HERE, "name": f"impl-{n}", "agent_name": f"impl-{n}",
+          "team": "session-eeeeeeee", "lead_session": ME} for n in (1, 2)]
+
+
+def test_a_lead_is_not_told_that_its_own_team_came_or_left(monkeypatch, tmp_path, told):
+    me, other = LIVE[4], LIVE[0]
+    _facts(monkeypatch, tmp_path, [me])
+    assert told([me, *MATES]) == "" and told([me, {**MATES[0], "lead_session": None}]) == "" and told([me]) == ""
+    text = told([me, *MATES, other])
+    assert "Came: search-lead (id aaaaaaaa)." in text and "  - impl-1 (idle" in text  # all that run are listed then
+    text = told([me, MATES[1]])
+    assert "Left: search-lead (id aaaaaaaa)." in text
+    # What was kept before this rule names teammates: one that ended since is no news either.
+    kept = tmp_path / ".coworker" / "analytics" / "sessions" / ME / "peers.json"
+    kept.write_text(json.dumps({"checkout": HERE, "peers": {MATES[0]["id"]: "impl-1"}}))
+    assert told([me, {**MATES[0], "state": "ended"}]) == ""
+
+
+def test_a_teammate_is_told_its_team_at_the_start_and_then_only_of_others(monkeypatch, tmp_path, told):
+    lead, other = {**LIVE[1], "team": None, "id": "99999999-9", "name": "the-lead"}, LIVE[0]
+    me = {**LIVE[4], "team": "session-99999999", "agent_name": "impl-3", "lead_session": lead["id"]}
+    mate = {**MATES[0], "team": me["team"], "lead_session": lead["id"]}
+    text = _facts(monkeypatch, tmp_path, [me, lead, mate])
+    assert "  - the-lead" in text and "  - impl-1" in text  # they share its files
+    assert told([me, lead]) == "" and told([me, mate, lead]) == "" and told([me]) == ""
+    assert "Came: search-lead (id aaaaaaaa)." in told([me, lead, other])
+
+
+def test_a_session_outside_the_team_is_told_of_its_members(monkeypatch, tmp_path, told):
+    mate = {**MATES[0], "team": "session-aaaaaaaa", "lead_session": LIVE[0]["id"]}
+    _facts(monkeypatch, tmp_path, [LIVE[4], LIVE[0]])
+    assert "Came: impl-1 (id 11111111)." in told([LIVE[4], LIVE[0], mate])
+
+
 def test_a_peer_that_only_changed_what_it_does_is_not_told_again(monkeypatch, tmp_path, told):
     _facts(monkeypatch, tmp_path, [LIVE[0], LIVE[4]])
     assert told([{**LIVE[0], "state": "waiting", "name": "renamed", "prompt": "Something else"}, LIVE[4]]) == ""
