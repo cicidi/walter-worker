@@ -60,7 +60,7 @@ def test_the_block_holds_only_enabled_rules(two_rules):
 def test_activating_a_feature_writes_the_enabled_rules(two_rules, tmp_path):
     actions = inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
     text = (tmp_path / "CLAUDE.local.md").read_text()
-    assert "<!-- FEATURE:demo START -->" in text
+    assert "<!-- WW-FEATURE:demo START -->" in text
     assert "Stage explicit paths only." in text
     assert "Write derived content" not in text
     assert any("1 standing rule" in a for a in actions)
@@ -81,7 +81,7 @@ def test_switching_every_rule_off_removes_the_block(two_rules, tmp_path):
     inject_feature(FeatureConfig(name="demo"), project_dir=tmp_path)
     text = (tmp_path / "CLAUDE.local.md").read_text()
     assert RULES_START not in text and "Stage explicit paths only." not in text
-    assert "<!-- FEATURE:demo START -->" in text
+    assert "<!-- WW-FEATURE:demo START -->" in text
 
 
 def test_no_rules_file_leaves_the_local_md_without_a_block(tmp_path):

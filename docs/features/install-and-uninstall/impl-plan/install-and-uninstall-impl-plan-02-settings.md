@@ -51,9 +51,9 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 
 ## IMPL-Q The model switch and the redaction
 
-**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `64f4ae8`、`3d80853` 和 `15ae1cd`；后续修正提交 `aa83cd1`）
+**状态：** 已完成 2026-12-25（walter-worker PR #144，提交 `64f4ae8`、`3d80853` 和 `15ae1cd`；后续修正提交 `aa83cd1` 和 `772b102`）
 
-`LLMClient.chat` in `src/coworker/memory/llm.py` is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it and are reached by neither the switch nor the redaction: the auto-worker and `coworker memory validate` start a whole Claude Code agent with `claude -p` (QUES-F in the design). It now passes every message, except the system message that holds the caller's own instructions, through `coworker.redact`, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller's own list unchanged. With `llm.provider` set to `off` it asks no model, neither Haiku nor the cloud model of `llm.fallback`; until commit `aa83cd1` the cloud model was still asked when its key was set. Nothing is queued for later then. `llm.fallback`, `llm.base_url` and `llm.auth` name the cloud model that may stand in, and are asked before the `cloud_llm` option. `scripts/polish-loop-driver.sh`, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (DSGN-M, DSGN-D).
+`LLMClient.chat` in `src/coworker/memory/llm.py` is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and `coworker memory validate` start a whole Claude Code agent with `claude -p` (QUES-F in the design). It now passes every message, except the system message that holds the caller's own instructions, through `coworker.redact`, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller's own list unchanged. With `llm.provider` set to `off` it asks Haiku and never the cloud model of `llm.fallback`. Between PR #144 and commit `772b102` it did not ask Haiku either, which was not what the owner meant. `llm.fallback`, `llm.base_url` and `llm.auth` name the cloud model that may stand in, and are asked before the `cloud_llm` option. `scripts/polish-loop-driver.sh`, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (DSGN-M, DSGN-D).
 
 **依赖：** IMPL-O
 **挡住：** 无
@@ -125,3 +125,4 @@ The parts of walter-worker that read a setting ask the settings module: the trac
 |---|---|---|
 | 0.2 | 2026-12-25 | Acceptance Criteria: TST-AI passed |
 | 0.1 | 2026-12-25 | First draft, written after walter-worker PR #144 was merged: IMPL-O to IMPL-W |
+| 0.2 | 2026-12-25 | IMPL-Q: `off` no longer stops Haiku |

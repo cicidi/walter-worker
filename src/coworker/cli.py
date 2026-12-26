@@ -832,6 +832,50 @@ Describe when the AI should invoke this skill.
         )
 
 
+@skill.command("import")
+@click.argument("folder", required=False, type=click.Path(exists=True, file_okay=False, path_type=Path))
+@click.option("--only", multiple=True, metavar="SKILL", help="Import only this skill. Can be given more than once.")
+@click.option("--dry-run", is_flag=True, help="Say what would be imported and write nothing.")
+@click.option("--force", is_flag=True, help="Also replace an imported skill that you have edited since. It is backed up first.")
+def skill_import(folder, only, dry_run, force):
+    """Import the skills in FOLDER, called as /coworker:<skill>.
+
+    Without FOLDER, a skill-factory checkout on this machine is looked for, and
+    when there is none you are asked for a folder.
+    """
+    from . import skill_import as importer
+
+    home = Path.home()
+    if folder is None:
+        folder = importer.find_source(home)
+        if folder:
+            click.echo(f"Found {folder}")
+        elif sys.stdin.isatty():
+            answer = click.prompt("No skill-factory was found. Folder to import skills from (empty: none)",
+                                  default="", show_default=False).strip()
+            folder = Path(answer).expanduser() if answer else None
+        if folder is None or not folder.is_dir():
+            raise click.ClickException("No folder to import from. Name one: coworker skill import <folder>")
+    try:
+        done = importer.run(folder, home, only=only, dry_run=dry_run, force=force)
+    except (ValueError, OSError) as error:
+        raise click.ClickException(str(error)) from None
+    if not done:
+        raise click.ClickException(f"No skill in {folder}: a skill is a folder with a SKILL.md.")
+    said = {"new": "would be imported" if dry_run else "imported",
+            "updated": "would be updated" if dry_run else "updated",
+            "unchanged": "already here, the same",
+            "changed-here": "kept: you edited it since the import (--force replaces it, after a backup)",
+            "several": "left out: more than one folder has this name; name the folder you want instead",
+            "name": "left out: a skill's name may hold only letters, digits, dots, dashes and underscores",
+            "link": "left out: its SKILL.md is a link to a file elsewhere",
+            "provided": "left out: an installed plugin has a skill of this name (--only imports it anyway)"}
+    for name, state in done:
+        click.echo(f"  {name}: {said[state]}")
+    if not dry_run and any(state in ("new", "updated") for _, state in done):
+        click.echo(f"Written to {importer.destination(home)}. A session started from now on has them as /coworker:<skill>.")
+
+
 @skill.command("pending")
 @click.option("--approve-all", is_flag=True, help="Approve all pending items")
 @click.option("--type", "item_type", default=None, help="Filter by type (lesson, convention, preference)")

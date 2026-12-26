@@ -144,8 +144,8 @@ class TestFeatureBlock:
     def test_minimal_feature(self):
         config = FeatureConfig(name="test")
         block = _build_feature_block(config)
-        assert "<!-- FEATURE:test START -->" in block
-        assert "<!-- FEATURE:test END -->" in block
+        assert "<!-- WW-FEATURE:test START -->" in block
+        assert "<!-- WW-FEATURE:test END -->" in block
         assert "## Active Feature: test" in block
 
     def test_full_feature(self):

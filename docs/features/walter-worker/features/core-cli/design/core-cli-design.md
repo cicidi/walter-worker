@@ -83,9 +83,24 @@ A `--deploy` value without a name is refused and nothing is saved. A deploy fact
 
 A failed check marks the item rejected. `skill reject ID` marks it rejected. `approve` does not look at the item's current status, so a rejected item is promoted if a later `approve` passes the check (QUES-Q). For both commands an unknown ID prints "Not found" and exits 0. This implements PRD-H, except for QUES-Q, QUES-R, QUES-W, and the fact that a failed safety check is also reported as "Not found" (QUES-D).
 
+**`skill import [FOLDER]`** implements PRD-M (`src/coworker/skill_import.py`). Without FOLDER it takes the project `skill-factory` of the catalog, else a folder of that name in a usual place such as `~/project/`; when there is none it asks for a folder in a terminal, and otherwise stops with a message. A skill is a folder with a `SKILL.md`, up to four folders below the given one; hidden folders are passed over.
+
+The skills are copied to `~/.claude/skills/coworker/`. Claude Code loads a folder there that has a `.claude-plugin/plugin.json` as a plugin of that name (`claude plugin init --help`, 2026-12-25). So a skill `deploy` is called `/coworker:deploy` and hides no other skill. A session started after the import has them.
+
+| At the import | What happens |
+|---|---|
+| The skill is new, or changed in FOLDER only | It is copied |
+| The copy was edited here since the last import | It is kept, also when only a file was added to it; `--force` replaces it after a backup |
+| An installed plugin has a skill of this name | It is left out; `--only <skill>` imports it |
+| A hidden file, such as `.env`, or a link to one or to a file outside the skill | It is not copied |
+| Two folders have the same name, or the name has a space | The skill is left out, and the command says so |
+| `~/.claude/skills/coworker/` exists and this command did not make it | The command stops and changes nothing |
+
+`imported.json` in that folder records where each skill came from and a checksum of it, which is how an edit is noticed. `--dry-run` only says what would happen. A skill deleted in FOLDER stays here. Each skill is copied beside its place first and then moved there whole, so an import that is cut short can be run again. The folders `node_modules` and `__pycache__` are not copied and not counted as an edit.
+
 ### DSGN-G — `upgrade`
 
-`upgrade [--dry-run] [-y] [--force]` first rewrites old `INITIATIVE` markers as `FEATURE` in the known `CLAUDE.md` and `CLAUDE.local.md` files, with a backup; it lists them, and with `--dry-run`, or without a terminal and without `-y`, stops there; in a terminal without `-y` it asks before rewriting (feature-system DSGN-F). It then compares `~/.claude/CLAUDE.md`, section by section (a section is a heading and the text under it), with the current template. These sections are kept: a section inside a protected span or containing a `<!-- FEATURE:` or `<!-- INITIATIVE:` marker, a section identical to the template, a section the user only appended to, a section whose template text is still a placeholder such as `_(none configured)_`, and a section the template does not have. Any other differing section is decided against the merge base `~/.coworker/claude-md-base.md`, the template as last written (ARD-H). Only the template changed means overwrite, only the user changed means keep, and both changed means a conflict. Without a base, a section where the user added lines and the template added none is a conflict and is kept, and any other differing section is overwritten. A template section with a new heading is appended.
+`upgrade [--dry-run] [-y] [--force]` first rewrites old `INITIATIVE` markers as `WW-FEATURE`, or as `FEATURE` when another feature block in the file is the active one, in the known `CLAUDE.md` and `CLAUDE.local.md` files, with a backup; it lists them, and with `--dry-run`, or without a terminal and without `-y`, stops there; in a terminal without `-y` it asks before rewriting (feature-system DSGN-F). It then compares `~/.claude/CLAUDE.md`, section by section (a section is a heading and the text under it), with the current template. These sections are kept: a section inside a protected span or containing a `<!-- WW-FEATURE:`, `<!-- FEATURE:` or `<!-- INITIATIVE:` marker, a section identical to the template, a section the user only appended to, a section whose template text is still a placeholder such as `_(none configured)_`, and a section the template does not have. Any other differing section is decided against the merge base `~/.coworker/claude-md-base.md`, the template as last written (ARD-H). Only the template changed means overwrite, only the user changed means keep, and both changed means a conflict. Without a base, a section where the user added lines and the template added none is a conflict and is kept, and any other differing section is overwritten. A template section with a new heading is appended.
 
 The command prints the plan. An overwrite made without a base lists up to five of the lines it replaces; a conflict lists up to five lines it would lose. `--force` turns conflicts into overwrites. `--dry-run` stops after the plan. With no `~/.claude/CLAUDE.md` it prints a hint to run the installer and exits 0. Without a terminal and without `-y` it prints a refusal and exits 0. When no section would be overwritten or appended it prints "Already up to date"; otherwise it asks for confirmation.
 
@@ -100,6 +115,16 @@ Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.coworker/backups
 `state-update [TASK] [-s SUMMARY]` walks up from the current folder to the first folder containing a `.coworker/` folder or a `CLAUDE.local.md` file, and exits silently with status 0 if none is found. It writes `<root>/docs/state/state-<TASK>.md`, where TASK defaults to today's date. A new file gets a heading, a start time, a status line, and a `## Progress` section; an existing file gets a timestamped update with the summary.
 
 Once `~/.coworker/` exists (`init --global` creates it), the walk from any folder under the home folder stops at the home folder at the latest. A repository that walter-worker does not manage therefore gets its note written to `~/docs/state/state-<date>.md` when someone runs the command there by hand (QUES-L). Since ARD-G, no Stop hook runs it. PRD-K is therefore not met: it requires doing nothing outside a managed project. The summary is also ignored when the file is first created (QUES-H).
+
+### DSGN-J — `statusline`
+
+Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. Nothing switches it on by itself. This implements PRD-N.
+
+`draw` (`src/coworker/analytics/draw_status.py`) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder and session. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.
+
+Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
+
+`draw` also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -191,3 +216,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.6 | 2026-12-07 | DSGN-G: `upgrade` migrates old `INITIATIVE` markers first (issue #60) |
 | 0.7 | 2026-12-14 | `skill approve`: what the `SKILL.md` of an approved skill holds |
 | 0.8 | 2026-12-25 | DSGN-E: owners, on-call, Slack channels and deploy facts (PRD-L); `project sync` writes `CLAUDE.local.md` |
+| 0.9 | 2026-12-25 | DSGN-F: `skill import` (PRD-M); DSGN-J: `statusline` (PRD-N) |

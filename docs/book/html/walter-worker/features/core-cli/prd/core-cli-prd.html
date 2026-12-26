@@ -111,6 +111,14 @@
 <td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
 <td>A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. <code>project edit</code> records them.</td>
 </tr>
+<tr>
+<td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
+<td><code>skill import</code> brings the skills of a folder on this machine into Claude Code, called as <code>/coworker:&lt;skill&gt;</code>. It looks for a checkout of skill-factory, the older harness, and otherwise takes a folder the user names. It only reads that folder, sends nothing, and does not overwrite a skill the user has edited since.</td>
+</tr>
+<tr>
+<td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
+<td>walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user&#x27;s own is not replaced unless the user says so.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>A Cursor adapter: <code>sync</code> does not write Cursor configuration; skills reach Cursor through the installer (<a href="../../setup-deploy/prd/setup-deploy-prd.html">setup-deploy</a>). Expanding <code>$VARIABLE</code> references or reading <code>~/.coworker/.env</code> for secrets: values are copied as written (<a class="id-ref" href="../design/core-cli-design.html#QUES-G">QUES-G</a> in the design). The feature commands, analytics, memory, and the auto-worker.</p>
@@ -141,6 +149,11 @@
 <td>0.4</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#PRD-L">PRD-L</a>: owners, on-call, Slack channels and deploy facts in the catalog</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#PRD-M">PRD-M</a>: importing skills; <a class="id-ref" href="#PRD-N">PRD-N</a>: the status line</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><strong><a class="id-ref" href="#ARD-J">ARD-J</a></strong></td>
+<td>2026-12-25</td>
+<td><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. A <code>FEATURE</code> block counts as walter-worker&#x27;s own only when its name is a feature on record; any other is left alone.</td>
+</tr>
+<tr>
 <td><strong><a class="id-ref" href="#ARD-I">ARD-I</a></strong></td>
 <td>2026-12-25</td>
 <td>walter-worker gets a marker word of its own, <code>WW-FEATURE</code>. First step, done: every reader knows it, and its block counts before a <code>FEATURE</code> block in the same file. Nothing writes it yet; the writers change in a later release.</td>
@@ -86,7 +91,12 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-J"><a id="ard-j"></a><a class="id-ref" href="#ARD-J">ARD-J</a></h4>
+<p>The owner chose the <code>ww</code> prefix on 2026-12-25 (session 4f144b5f), which confirms the word of <a class="id-ref" href="#ARD-I">ARD-I</a>. No <code>CLAUDE.local.md</code> that shows the clash was at hand, so the rule for old blocks is the AI&#x27;s: walter-worker keeps a record of each of its features in <code>~/.coworker/features/</code>, and a name without a record is not its own.</p>
+<p>The cost of a wrong guess is small. A leftover block of walter-worker&#x27;s, of a feature that was removed, stays in the file, but the <code>WW-FEATURE</code> block counts first. Rejected: removing every <code>FEATURE</code> block, as before, because that deletes the other harness&#x27;s block.</p>
+<p>A session that started before the readers were released (PR #145) reads only <code>FEATURE</code>, so its edit gate can refuse edits in a checkout activated after this change. Such a session has to be restarted.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a></h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-J">ARD-J</a> carries out the second step: the writers changed, and <a class="id-ref" href="../design/feature-system-design.html#QUES-L">QUES-L</a> is answered.</p>
 <p>The owner&#x27;s PRD of 2026-12-23, item P1-5 (given in session 4f144b5f on 2026-12-25, not kept in this repository), says the <code>FEATURE:</code> marker clashes with the one an earlier harness writes, and asks for a marker that is walter-worker&#x27;s alone. How the two harnesses clash on a real machine is UNKNOWN here: the earlier harness is not on the machine where this was built, and the PRD&#x27;s detailed notes were not at hand. Ask the owner for one <code>CLAUDE.local.md</code> that shows the clash before the writers change.</p>
 <p>The change is split in two because of sessions that are already running. A session keeps the hook files of the plugin version it started with, while the <code>coworker</code> command on the machine is rebuilt by the next fresh session. If one release changed the readers and the writers together, <code>coworker feature activate</code> would write the new word into a checkout, and an older session&#x27;s edit gate, which reads only <code>FEATURE</code> and <code>INITIATIVE</code>, would refuse every edit there. That is inference from how the plugin builds <code>coworker</code> (install-and-uninstall design <a class="id-ref" href="../design/feature-system-design.html#DSGN-B">DSGN-B</a>), not an observed failure.</p>
 <p>So this step only teaches the readers: the edit gate, the session-start hook, <code>coworker feature</code> (the active name, removal), the dashboard&#x27;s progress page, the merge that protects a block, <code>coworker purge</code>, the copy of <code>CLAUDE.local.md</code> into a new worktree, and the tech lead&#x27;s brief (<code>feature_of</code> in <a href="../../../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>) (<a href="../../../../../../../tests/python/test_own_marker.py"><code>tests/python/test_own_marker.py</code></a>, <a href="../../../../../../../tests/hooks/on-session-start.bats"><code>tests/hooks/on-session-start.bats</code></a>). The word <code>WW-FEATURE</code> was chosen by the agent that built this step; the owner may change it before the writers do.</p>
@@ -137,6 +147,11 @@
 <td>0.5</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#ARD-I">ARD-I</a>: the marker word <code>WW-FEATURE</code>, readers first</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-J">ARD-J</a>: activation writes <code>WW-FEATURE</code></td>
 </tr>
 </tbody></table></div>
       </div>
