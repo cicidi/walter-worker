@@ -331,7 +331,7 @@ Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done
 
 ## IMPL-W — Teammates in a tmux session of their own
 
-Status: in progress
+Status: done 2026-12-26 (PR #186)
 
 The start command gives the lead a hook that moves the pane of each new teammate into the tmux session `<folder>-team` (design DSGN-H, ARD-AG). The skill `worktree-lead` tells the owner how to see that session. The start command no longer prints the hint for a wider pane.
 
