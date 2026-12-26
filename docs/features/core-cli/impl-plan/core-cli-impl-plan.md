@@ -121,7 +121,7 @@ Files: `src/coworker/config.py`, `models.py`, the skill commands
 
 Verify: TST-AP and TST-AQ pass.
 
-Status: todo
+Status: done 2026-12-26 (PR #190)
 
 ## Change Log
 
@@ -138,3 +138,4 @@ Status: todo
 | 0.10 | 2026-12-25 | IMPL-C, IMPL-G follow the design: no `CLAUDE.md` is written |
 | 0.11 | 2026-12-26 | IMPL-L moved to claude-status-bar (ui ARD-A) |
 | 0.12 | 2026-12-26 | IMPL-R added |
+| 0.13 | 2026-12-26 | IMPL-R is done |

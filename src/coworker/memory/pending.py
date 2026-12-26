@@ -15,6 +15,8 @@ import logging
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
+from ..config import SKILL_NAME_RULE, leaves_folder, valid_skill_name
+
 logger = logging.getLogger(__name__)
 
 DEFAULT_PENDING_DIR = "~/.coworker/pending/skills"
@@ -30,6 +32,16 @@ AUTO_EXPIRE_DAYS = 30
 
 def _pending_dir() -> Path:
     return Path(DEFAULT_PENDING_DIR).expanduser()
+
+
+def _skill_id(name: str) -> str:
+    return name.replace(" ", "-").lower()
+
+
+def _record(skill_id: str) -> Path | None:
+    """The file of a proposal; None when there is none, or when the id would lead out of the queue."""
+    path = _pending_dir() / f"{skill_id}.json"
+    return path if not leaves_folder(skill_id) and path.exists() else None
 
 
 def _sandbox_check(data: dict) -> list[str]:
@@ -48,8 +60,8 @@ def _sandbox_check(data: dict) -> list[str]:
     # Check 1: Valid name
     if not name or len(name) < 3:
         issues.append("Skill name too short (<3 chars)")
-    if any(c in name for c in ("$", "`", "|", ";", "&", ">", "<")):
-        issues.append("Skill name contains dangerous shell characters")
+    if not valid_skill_name(_skill_id(name)):
+        issues.append(f"Skill name refused: {SKILL_NAME_RULE}")
 
     # Check 2: No dangerous shell patterns
     dangerous_patterns = [
@@ -73,7 +85,7 @@ def _promote_to_active(data: dict) -> None:
     skill_name = data.get("name", "")
     if not skill_name:
         return
-    skill_id = skill_name.replace(" ", "-").lower()
+    skill_id = _skill_id(skill_name)
     active_dir = Path(DEFAULT_ACTIVE_DIR).expanduser() / skill_id
     active_dir.mkdir(parents=True, exist_ok=True)
 
@@ -136,9 +148,9 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
 
 def find(name: str) -> dict | None:
     """The draft of that name, whatever was decided on it."""
-    path = _pending_dir() / f"{name.replace(' ', '-').lower()}.json"
+    path = _record(_skill_id(name))
     try:
-        return json.loads(path.read_text())
+        return json.loads(path.read_text()) if path else None
     except (OSError, ValueError):
         return None
 
@@ -147,7 +159,7 @@ def stage_skill(name: str, description: str, tool_call_count: int, session_id: s
     """Stage a new skill candidate to the pending queue.
 
     Returns the skill ID (filename without .json). Raises RuntimeError when the
-    circuit breaker has tripped.
+    name is refused or the circuit breaker has tripped.
 
     The breaker caps auto-evolution at 3 skills per 24h (spec §6/§9). It was
     implemented and tested in memory/safety.py but nothing consulted it: this
@@ -161,13 +173,15 @@ def stage_skill(name: str, description: str, tool_call_count: int, session_id: s
         record_auto_evolution,
     )
 
+    skill_id = _skill_id(name)
+    if not valid_skill_name(skill_id):
+        raise RuntimeError(f"Skill {name!r} is not proposed: {SKILL_NAME_RULE}")
     if not by_user and not record_auto_evolution("create", name, description):
         raise RuntimeError(
             f"Circuit breaker tripped - refusing to stage skill {name!r} "
             f"(limit {CIRCUIT_BREAKER_LIMIT} per {CIRCUIT_BREAKER_WINDOW_HOURS}h)"
         )
 
-    skill_id = name.replace(" ", "-").lower()
     payload = {
         "name": name,
         "description": description,
@@ -201,8 +215,8 @@ def list_pending() -> list[dict]:
 
 def approve(skill_id: str) -> bool:
     """Approve a pending skill — promote to active skills directory."""
-    path = _pending_dir() / f"{skill_id}.json"
-    if not path.exists():
+    path = _record(skill_id)
+    if not path:
         return False
     data = json.loads(path.read_text())
     data["status"] = "approved"
@@ -227,14 +241,14 @@ def approve(skill_id: str) -> bool:
 
 def failures(skill_id: str) -> list[str]:
     """Why the safety check refused a skill; empty when it did not."""
-    path = _pending_dir() / f"{skill_id}.json"
-    return json.loads(path.read_text()).get("sandbox_failures", []) if path.exists() else []
+    path = _record(skill_id)
+    return json.loads(path.read_text()).get("sandbox_failures", []) if path else []
 
 
 def reject(skill_id: str) -> bool:
     """Reject a pending skill."""
-    path = _pending_dir() / f"{skill_id}.json"
-    if not path.exists():
+    path = _record(skill_id)
+    if not path:
         return False
     data = json.loads(path.read_text())
     data["status"] = "rejected"

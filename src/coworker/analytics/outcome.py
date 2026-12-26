@@ -8,6 +8,7 @@ summary of a session that ended waits in ~/.coworker/llm-queue/.
 from __future__ import annotations
 
 import fcntl
+import hashlib
 import json
 import re
 import threading
@@ -30,8 +31,9 @@ outcome: one paragraph, in the language most of the prompts are written in, that
 session did, what it finished, and what is left. 100 to 200 characters in Chinese; 50 to 90 words in another \
 language. State only what the record shows. If it does not show that something was finished, say so.
 
-offers: a method the session worked out that is worth keeping as a reusable skill: a short name, and one sentence in \
-the same language that says what the method is and asks whether to keep it. method: what the method does and when to \
+offers: a method the session worked out that is worth keeping as a reusable skill: a short name in English, of small \
+letters, digits and dashes only, and one sentence in the language of the outcome that says what the method is and asks \
+whether to keep it. method: what the method does and when to \
 use it, as a statement in Simplified Chinese whatever language the prompts are in, because the user reads it to \
 approve the skill. Most sessions have none, and an empty list \
 is a right answer. Never invent one."""
@@ -99,8 +101,9 @@ def read(session_id: str) -> dict | None:
 
 
 def _draft_name(name: str) -> str:
-    """A name that is safe as the name of a file: the model made it up."""
-    return " ".join(re.sub(r"[^\w\s-]", " ", name).split())[:60]
+    """A name that a skill may have (core-cli PRD-AG): the model made it up. Two names that differ in other scripts stay two."""
+    kept = " ".join(re.sub(r"[^A-Za-z0-9\s-]", " ", name).split()).strip("- ")[:50]
+    return kept if name.isascii() and kept else f"{kept} {hashlib.sha256(name.encode()).hexdigest()[:8]}".strip()
 
 
 def _decided(session_id: str, name: str) -> str | None:

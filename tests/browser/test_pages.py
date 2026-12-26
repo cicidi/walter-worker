@@ -1249,10 +1249,15 @@ def test_a_catalog_that_cannot_be_read_is_not_called_empty(page, board, tmp_path
     path = config.PROJECT_CATALOG_PATH
     assert path.is_relative_to(tmp_path), "never the user's own catalog"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("projects:\n- name: alpha\n  local_path: /p/alpha\n  upstream: [beta]\n")
+    path.write_text("projects: [\n")
     go(page, board, "projects", "Projects")
     graph = section(page, "how-the-projects-depend-on-each-other")
     expect(graph).to_contain_text("the project catalog cannot be read")
+    expect(graph).not_to_contain_text("No project in the catalog")
+
+    path.write_text("projects:\n- name: alpha\n  local_path: /p/alpha\n  upstream: [beta]\n")
+    page.reload()
+    expect(graph).to_contain_text("left out: alpha")
     expect(graph).not_to_contain_text("No project in the catalog")
 
 
