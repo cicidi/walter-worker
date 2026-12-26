@@ -6,6 +6,9 @@ is the one named by the `cloud_llm` option in ~/.coworker/coworker.yaml
 (deepseek or gemini), reached through the OpenAI-compatible API and only when its
 key is set. With `off` (the default) no cloud model is ever asked, whatever keys
 are set; a key alone turns nothing on.
+
+Whichever model is asked, keys, tokens and passwords are taken out of the
+messages first (coworker.redact).
 """
 
 from __future__ import annotations
@@ -21,6 +24,8 @@ import time
 from dataclasses import dataclass, field
 
 from openai import OpenAI
+
+from ..redact import redact
 
 logger = logging.getLogger(__name__)
 
@@ -171,6 +176,12 @@ class LLMClient:
         Raises:
             RuntimeError: All providers exhausted.
         """
+        # Keys, tokens and passwords are taken out here, so no caller can send
+        # one by forgetting to. A system message is the program's own text and
+        # stays as written.
+        messages = [{**m, "content": redact(m["content"])}
+                    if m.get("role") != "system" and isinstance(m.get("content"), str) else m
+                    for m in messages]
         providers = self._build_provider_list()
         last_error: Exception | None = None
 
