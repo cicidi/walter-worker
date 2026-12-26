@@ -51,6 +51,7 @@ As a developer who used walter-worker before the rename, I want my initiatives t
 | **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
 | **PRD-O** | walter-worker's block in `CLAUDE.local.md` has a marker word of its own, so that another tool's `FEATURE` block is never taken for it. Blocks written before keep working. |
 | **PRD-P** | A session started in a folder that has no `CLAUDE.local.md` is told which parent folder's `CLAUDE.local.md` Claude Code loaded in its place, and tells the user. |
+| **PRD-Q** | A new session is told, for each project in scope, its team, owners, on-call, Slack channels, upstream, downstream, where it runs and its stack. |
 
 ## Out of Scope
 
@@ -72,3 +73,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.6 | 2026-12-14 | PRD-N: the fixed facts (ARD-H) |
 | 0.7 | 2026-12-25 | PRD-O: a marker of its own (ARD-I) |
 | 0.8 | 2026-12-25 | PRD-P: a `CLAUDE.local.md` loaded from a parent folder is named |
+| 0.9 | 2026-12-25 | PRD-Q: a session is told the context of each project in scope |

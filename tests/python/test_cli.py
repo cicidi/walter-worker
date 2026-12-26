@@ -207,6 +207,110 @@ class TestProjectEdit:
         assert result.exit_code == 0
         assert "Updated project" in result.output
 
+    def test_project_edit_records_who_owns_it_and_where_it_runs(self, temp_coworker_dir):
+        """Team, owners, on-call, Slack channels and deploy facts (PRD 2026-12-23 P2-7)."""
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="pay", local_path="/tmp/pay")]))
+        result = runner.invoke(main, [
+            "project", "edit", "pay", "--team", "payments", "--add-owner", "ann", "--add-owner", "bob",
+            "--add-owner", "ann", "--oncall", "pay-oncall", "--add-slack", "#pay", "--add-slack", "#pay",
+            "--deploy", "env=prod", "--deploy", "url=https://pay.example.test/health?x=1"])
+        assert result.exit_code == 0, result.output
+        (entry,) = load_project_catalog().projects
+        assert (entry.team, entry.owners, entry.oncall) == ("payments", ["ann", "bob"], "pay-oncall")
+        assert [s.channel for s in entry.refs.slack] == ["#pay"]
+        assert entry.deploy == {"env": "prod", "url": "https://pay.example.test/health?x=1"}
+        shown = runner.invoke(main, ["project", "show", "pay"]).output
+        assert "pay-oncall" in shown and "ann" in shown and "#pay" in shown and "prod" in shown
+
+    def test_project_edit_takes_a_deploy_fact_away_and_refuses_one_without_a_name(self, temp_coworker_dir):
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[
+            ProjectEntry(name="pay", local_path="/tmp/pay", deploy={"env": "prod", "region": "west"})]))
+        refused = runner.invoke(main, ["project", "edit", "pay", "--team", "payments", "--deploy", "prod"])
+        assert refused.exit_code != 0 and "KEY=VALUE" in refused.output
+        assert load_project_catalog().projects[0].team == "", "nothing of a refused command is saved"
+        assert runner.invoke(main, ["project", "edit", "pay", "--deploy", "region="]).exit_code == 0
+        assert load_project_catalog().projects[0].deploy == {"env": "prod"}
+
+    def test_project_edit_cleans_what_it_is_given(self, temp_coworker_dir):
+        """Spaces around a name or a value, an empty item, and one channel written with and without its #."""
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[ProjectEntry(
+            name="pay", local_path="/tmp/pay", deploy={"region": "west"}, refs={"slack": [{"channel": "#pay"}]})]))
+        result = runner.invoke(main, [
+            "project", "edit", "pay", "--deploy", " env = prod ", "--deploy", "region= ", "--deploy", "note=two\nlines",
+            "--add-owner", "", "--add-owner", " ann ", "--add-slack", "", "--add-slack", "pay", "--add-slack", " #pay-alerts "])
+        assert result.exit_code == 0, result.output
+        (entry,) = load_project_catalog().projects
+        assert entry.deploy == {"env": "prod", "note": "two lines"}, "an empty value takes the fact away"
+        assert entry.owners == ["ann"]
+        assert [s.channel for s in entry.refs.slack] == ["#pay", "#pay-alerts"]
+
+    def test_project_edit_takes_a_person_a_channel_and_the_on_call_away(self, temp_coworker_dir):
+        """Who is on call changes; a name that only ever grows goes stale."""
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[ProjectEntry(
+            name="pay", local_path="/tmp/pay", team="payments", owners=["ann", "bob"], oncall="pay-oncall",
+            refs={"slack": [{"channel": "#pay"}, {"channel": "#old"}]})]))
+        result = runner.invoke(main, ["project", "edit", "pay", "--remove-owner", "bob", "--remove-slack", "old",
+                                      "--oncall", "", "--team", ""])
+        assert result.exit_code == 0, result.output
+        (entry,) = load_project_catalog().projects
+        assert (entry.owners, entry.oncall, entry.team) == (["ann"], "", "")
+        assert [s.channel for s in entry.refs.slack] == ["#pay"]
+        runner.invoke(main, ["project", "edit", "pay", "--repo", "git@example.test:pay.git"])
+        assert load_project_catalog().projects[0].owners == ["ann"], "an edit of something else leaves these alone"
+
+    def test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret(self, temp_coworker_dir):
+        """The catalog is a plain text file, and its deploy facts are given to every session of a feature."""
+        from coworker.config import load_project_catalog, save_project_catalog
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        save_project_catalog(ProjectCatalog(projects=[ProjectEntry(name="pay", local_path="/tmp/pay")]))
+        for fact in ("api_key=abcd1234efgh5678", "url=https://deployer:hunter2secret@pay.example.test/"):
+            refused = runner.invoke(main, ["project", "edit", "pay", "--team", "payments", "--deploy", fact])
+            assert refused.exit_code != 0 and "secret" in refused.output, fact
+            assert "abcd1234" not in refused.output and "hunter2" not in refused.output, "and it is not printed back"
+        entry = load_project_catalog().projects[0]
+        assert (entry.deploy, entry.team) == ({}, "")
+
+    def test_a_catalog_written_by_hand_still_loads(self, temp_coworker_dir):
+        """One odd value under the new keys made every `coworker project` command fail."""
+        from coworker import config
+        from coworker.config import load_project_catalog
+
+        config.PROJECT_CATALOG_PATH.parent.mkdir(parents=True, exist_ok=True)
+        config.PROJECT_CATALOG_PATH.write_text(
+            "projects:\n"
+            "- {name: a, local_path: /tmp/a, owners: ann, oncall: [ann, bob], deploy: {port: 8080, canary: true, note: null}}\n"
+            "- {name: b, local_path: /tmp/b, owners: null, oncall: null, deploy: null}\n"
+            "- {name: c, local_path: /tmp/c, owners: [{name: cy, email: cy@example.test}, dee, 7]}\n")
+        a, b, c = load_project_catalog().projects
+        assert (a.owners, a.oncall, a.deploy) == (["ann"], "ann, bob", {"port": "8080", "canary": "true"})
+        assert (b.owners, b.oncall, b.deploy) == ([], "", {})
+        assert c.owners == ["cy", "dee", "7"]
+        assert runner.invoke(main, ["project", "list"]).exit_code == 0
+
+    def test_owners_on_call_and_deploy_facts_are_not_written_by_project_sync(self):
+        """`project sync` writes the catalog into each project's CLAUDE.local.md; these go to a feature's sessions only."""
+        from coworker.adapters.claude import _build_static_block
+        from coworker.models import ProjectCatalog, ProjectEntry
+
+        block = _build_static_block(ProjectCatalog(projects=[ProjectEntry(
+            name="pay", local_path="/tmp/pay", owners=["ann-the-owner"], oncall="pay-oncall",
+            deploy={"env": "prod-west"})]))
+        assert "pay" in block
+        assert "ann-the-owner" not in block and "pay-oncall" not in block and "prod-west" not in block
+
     def test_project_edit_add_upstream_downstream(self, temp_coworker_dir):
         """Add upstream and downstream references."""
         from coworker.config import save_project_catalog
@@ -1298,17 +1402,12 @@ class TestFeatureStartEdgeCases:
     def test_start_resolves_project_name_from_catalog(
         self, temp_features_dir, temp_coworker_dir, temp_project_dir, monkeypatch,
     ):
-        """Lines 687-688: _project_name finds catalog entry by local_path.
-
-        NOTE: _project_name uses ``.entries`` on the catalog, but the
-        ProjectCatalog model uses ``.projects``.  We monkeypatch
-        load_project_catalog to return a mock whose ``.entries`` iterates
-        real ProjectEntry objects so lines 687-688 are exercised.
-        """
+        """A folder the catalog lists is added to the feature under its catalog name, so the catalog's facts are found."""
         from coworker.config import load_feature
         from coworker.models import ProjectEntry, ProjectCatalog
 
-        # Build a real catalog, then wrap it in a mock that exposes .entries
+        # The catalog as it is: an earlier form of this test gave it a field it does not have, and so hid that
+        # the command read that field and never found a name.
         real_catalog = ProjectCatalog(
             projects=[
                 ProjectEntry(
@@ -1317,11 +1416,7 @@ class TestFeatureStartEdgeCases:
                 )
             ]
         )
-        class _CatalogWithEntries:
-            def __init__(self, catalog):
-                self.entries = catalog.projects
-        mock_catalog = _CatalogWithEntries(real_catalog)
-        monkeypatch.setattr("coworker.cli.load_project_catalog", lambda: mock_catalog)
+        monkeypatch.setattr("coworker.cli.load_project_catalog", lambda: real_catalog)
 
         monkeypatch.chdir(temp_project_dir)
         self._mock_feature_inject_remove(monkeypatch)

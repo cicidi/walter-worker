@@ -21,7 +21,7 @@ The feature is not done while any blocking open question is open: QUES-B, QUES-O
 
 ## Execution order
 
-IMPL-A and IMPL-B first, because every other command reads the configuration and writes through backups. IMPL-C and IMPL-D depend on both of them, IMPL-E and IMPL-F depend only on IMPL-A, and IMPL-G and IMPL-H depend only on IMPL-B; these six can proceed in parallel once their dependencies are done. IMPL-I depends on nothing and can run at any time.
+IMPL-A and IMPL-B first, because every other command reads the configuration and writes through backups. IMPL-C and IMPL-D depend on both of them, IMPL-E and IMPL-F depend only on IMPL-A, and IMPL-G and IMPL-H depend only on IMPL-B; these six can proceed in parallel once their dependencies are done. IMPL-I depends on nothing and can run at any time. IMPL-J depends on IMPL-E.
 
 ## IMPL-A — Configuration model and merge
 
@@ -49,7 +49,7 @@ Verify: `tests/python/test_adapter_sync_safety.py` `test_permissions_user_entrie
 
 ## IMPL-E — `status` and `project`
 
-The read-only summary and the catalog commands (DSGN-D, DSGN-E). Depends on: IMPL-A. Blocks: nothing.
+The read-only summary and the catalog commands (DSGN-D, DSGN-E). Depends on: IMPL-A. Blocks: IMPL-J.
 
 Verify: `tests/python/test_cli.py` `TestStatus::test_status`, `test_project_add_duplicate`, and `test_project_sync` pass.
 
@@ -77,6 +77,16 @@ The managed-project gate and the daily state file (DSGN-I). Depends on: nothing.
 
 Verify: `tests/python/test_state_update.py` `test_state_update_noop_outside_coworker` and `test_two_stops_one_file` pass, and `tests/python/test_cli.py` `test_writes_to_the_root_not_the_cwd` passes.
 
+## IMPL-J — Who owns a project and where it runs
+
+Status: done 2026-12-25 (commits `0033511`, `c4e6f85`)
+
+The owners, on-call and deploy fields of a catalog entry, and the `project edit` options that set them and take them away (DSGN-E).
+
+Depends on: IMPL-E. Blocks: nothing.
+
+Verify: TST-S and TST-T pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -85,3 +95,4 @@ Verify: `tests/python/test_state_update.py` `test_state_update_noop_outside_cowo
 | 0.2 | 2026-11-24 | Rewritten as a record of shipped work with Verify lines; added Acceptance Criteria (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: execution order matches each task's dependencies; all blocking open questions listed; IMPL-F verifies approve and reject instead of the staging limit (ARD-F) |
 | 0.5 | 2026-11-24 | Commit `634adf1`; IMPL-G names the three-way merge and its test; QUES-X added to the done bar; Depends on and Blocks labels |
+| 0.6 | 2026-12-25 | IMPL-J: owners, on-call and deploy facts (PRD-L) |

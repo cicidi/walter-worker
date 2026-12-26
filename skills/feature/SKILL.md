@@ -76,6 +76,13 @@ When the user runs `create`, don't just pass through to CLI. Instead:
    with the branch checked out there (`feat/<name>` in the worktree), or with
    none outside git
 5. Move the session into that worktree (see below)
+6. Before the first research step, load the context of the projects in scope: run
+   `coworker feature facts <name> -p <worktree>` and read each `Context of <project>` line (team, owners,
+   on-call, Slack channels, upstream, downstream, deploy facts, and the stack found in the project's folder,
+   which is a guess from its files). A new session of the feature gets the same lines at its start. A project
+   named under `Not in the project catalog` needs `coworker project add` first. For a project in scope with
+   no line, or with no team or channels in it, offer once to record them with `coworker project edit` (see
+   /project)
 
 ### Move the session into the feature's worktree
 

@@ -104,9 +104,17 @@ The main issue comes from the record's `tracker_issue`, else from the `feature:<
 
 ### DSGN-I — The fixed facts
 
-The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N.
+The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints them and the SessionStart hook passes them on before the handoff. This implements PRD-N and PRD-Q.
 
 People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
+
+For each project in scope the facts have one line, `Context of <project>`, so that a feature's first session need not ask who owns a project. It holds what the project catalog says: team, owners, on-call, Slack channels, upstream, downstream and deploy facts (core CLI DSGN-E). It ends with the stack found in the project's folder: language, frameworks, test command and lint command, by the scan of `coworker init`. The stack is a guess from the files, so the line says `stack by scan`. A part that is not known is left out, and a project of which nothing is known has no line. Upstream and downstream are read from both sides: when `api` names `web` downstream, `web` has `api` upstream.
+
+The lines stand before people, documents and decisions and share the 3000 characters with them. So one line ends at 260 characters and all of them at 900; a project that does not fit is named, with the command `coworker project show`.
+
+A project in scope that the catalog does not hold is named in one line with the command that records it, `coworker project add`. A catalog that cannot be read is said in one line; the other facts are still given.
+
+`feature create` makes a feature that has no project yet, so it has nothing to load. The lines come at the first session start after a project is in scope, and the feature skill reads them before the first research step.
 
 A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
@@ -194,3 +202,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.1 | 2026-12-25 | DSGN-F: readers know the marker `WW-FEATURE` (ARD-I) |
 | 1.2 | 2026-12-25 | DSGN-F names PRD-O; DSGN-G and DSGN-J point to the settings file; QUES-L added |
 | 1.3 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-P) |
+| 1.4 | 2026-12-25 | DSGN-I: the context of each project in scope (PRD-Q) |
