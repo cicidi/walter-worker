@@ -4,7 +4,7 @@ type: decision-history
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Analytics Dashboard — Decision History, part 06 (session search)
@@ -17,12 +17,21 @@ This is a part of the [decision history](analytics-dashboard-decision-history.md
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DP | 2026-12-25 | The Session history gets a search bar that uses the search of `ww search`. This replaces ARD-DJ. |
 | ARD-DN | 2026-12-25 | The note a session gets at its start names `ww search`, after CLAUDE.local.md and the tracker. The search stays as built: no index, all terms of a query in one message, and redaction by the fixed patterns. |
 | ARD-DK | 2026-12-25 | The search command is `ww search`. `ww` is added as a second name of the `coworker` program, and both names work. Giving up the name `coworker` everywhere is left for a later change of its own. |
-| ARD-DJ | 2026-12-25 | The search is a command of the terminal. No page of the dashboard gets a search box. |
+| ARD-DJ | 2026-12-25 | Replaced by ARD-DP the same day. The search is a command of the terminal. No page of the dashboard gets a search box. |
 | ARD-DI | 2026-12-25 | The text of recorded sessions can be searched, and each session found is given with the command that resumes it. The specification is written before the code. |
 
 ## Evidence Appendix
+
+### ARD-DP
+
+Later on 2026-12-25 the owner asked for a search bar on the Session history, with walter-worker's own search behind it, and named the columns (tracker ticket cicidi/agent-job-tracker#98). That is the new decision ARD-DJ said a page would need.
+
+Two points were open in the ticket. On 2026-12-26 the AI proposed an answer to both and the owner said "go" (session `fc763524`). The columns stand in the last order the owner gave. A session is described by its outcome summary, and by the text that was found when it has none.
+
+Rejected: a model that writes a description for each session found. It would send text to a provider and make the owner wait. Rejected: a full-text search of its own for the page, because two searches would find different things for the same words.
 
 ### ARD-DN
 
@@ -66,3 +75,4 @@ Rejected: improving the memory search instead. The owner does not yet know wheth
 | 0.2 | 2026-12-25 | ARD-DK, the name of the command |
 | 0.3 | 2026-12-25 | After the review: which questions are open; how the name `ww` is installed |
 | 0.4 | 2026-12-25 | ARD-DN: the note names `ww search`; QUES-CO to QUES-CR are answered |
+| 0.5 | 2026-12-26 | ARD-DP replaces ARD-DJ |

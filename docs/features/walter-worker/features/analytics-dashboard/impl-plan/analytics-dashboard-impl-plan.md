@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 This plan was written after the code shipped. Each task records a unit of work that exists at commit `a0f4ce0`, what it depends on, what it blocks, and the test that proves it. Behavior is defined in the [design](../design/analytics-dashboard-design.md).
 
-IMPL-CA to IMPL-DD are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md). IMPL-DE to IMPL-DK are in the part [live cards](analytics-dashboard-impl-plan-04-live-cards.md). IMPL-DL to IMPL-DR are in the part [live answers](analytics-dashboard-impl-plan-05-live-answers.md). IMPL-DS to IMPL-DU and IMPL-DZ are in the part [session search](analytics-dashboard-impl-plan-06-session-search.md). IMPL-DV is in the part [API cleanup](analytics-dashboard-impl-plan-07-api-cleanup.md). IMPL-DW to IMPL-DY are in the part [graphs and periods](analytics-dashboard-impl-plan-08-graphs-and-periods.md).
+IMPL-CA to IMPL-DD are in the part [live sessions](analytics-dashboard-impl-plan-03-live-sessions.md). IMPL-DE to IMPL-DK are in the part [live cards](analytics-dashboard-impl-plan-04-live-cards.md). IMPL-DL to IMPL-DR are in the part [live answers](analytics-dashboard-impl-plan-05-live-answers.md). IMPL-DS to IMPL-DU, IMPL-DZ, and IMPL-EA are in the part [session search](analytics-dashboard-impl-plan-06-session-search.md). IMPL-DV is in the part [API cleanup](analytics-dashboard-impl-plan-07-api-cleanup.md). IMPL-DW to IMPL-DY are in the part [graphs and periods](analytics-dashboard-impl-plan-08-graphs-and-periods.md). IMPL-EB to IMPL-ED are in the part [terminal](analytics-dashboard-impl-plan-09-terminal.md).
 
 ## Global Constraints
 
@@ -169,3 +169,4 @@ Status: done 2026-12-14 (0ca8d73)
 | 0.18 | 2026-12-25 | Part 07 on the API cleanup is linked |
 | 0.19 | 2026-12-25 | Part 08 on usage by period and two graphs is linked |
 | 0.20 | 2026-12-25 | IMPL-DZ is in part 06 |
+| 0.21 | 2026-12-26 | Part 09 on the terminal is linked; IMPL-EA is in part 06 |

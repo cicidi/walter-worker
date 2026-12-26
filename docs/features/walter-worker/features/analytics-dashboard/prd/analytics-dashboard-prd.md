@@ -15,7 +15,7 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DM, is in the part [live answers](analytics-dashboard-prd-live-answers.md). Searching the text of sessions, PRD-DN to PRD-DU and PRD-DY, is in the part [session search](analytics-dashboard-prd-session-search.md). Usage by period and two graphs, PRD-DV to PRD-DX, are in the part [graphs and periods](analytics-dashboard-prd-graphs-and-periods.md).
+The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DM, is in the part [live answers](analytics-dashboard-prd-live-answers.md). Searching the text of sessions, PRD-DN to PRD-DU and PRD-DY to PRD-EA, is in the part [session search](analytics-dashboard-prd-session-search.md). The dashboard in the terminal, PRD-EB to PRD-EH, is in the part [terminal](analytics-dashboard-prd-terminal.md). Usage by period and two graphs, PRD-DV to PRD-DX, are in the part [graphs and periods](analytics-dashboard-prd-graphs-and-periods.md).
 
 ## Goals and Success Metrics
 
@@ -80,3 +80,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.12 | 2026-12-25 | PRD-D: the circuit breaker has no reset (ARD-DL) |
 | 0.13 | 2026-12-25 | The part on usage by period and two graphs is linked |
 | 0.14 | 2026-12-25 | PRD-DY is in the session search part |
+| 0.15 | 2026-12-26 | The part on the terminal is linked; PRD-DZ and PRD-EA are in the session search part |

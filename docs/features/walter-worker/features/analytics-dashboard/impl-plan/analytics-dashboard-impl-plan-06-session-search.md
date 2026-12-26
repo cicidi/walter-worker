@@ -4,7 +4,7 @@ type: impl-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Analytics Dashboard — Implementation Plan, part 06 (session search)
@@ -45,7 +45,7 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 
 **依赖：** 无
 
-**挡住：** IMPL-DU
+**挡住：** IMPL-DU, IMPL-EA
 
 **完成标准：** TST-FJ, TST-FK, TST-FL, and TST-FO pass.
 
@@ -73,6 +73,18 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 
 **完成标准：** TST-FW passes.
 
+## IMPL-EA — The search bar
+
+**状态：** 已完成 2026-12-26（分支 `feat/98-session-history-search`，尚未推送）
+
+The route and the page of DSGN-DX, and the division of the line of DSGN-DY. The search of IMPL-DT gets one more limit, the filters of the page. Tracker ticket cicidi/agent-job-tracker#98.
+
+**依赖：** IMPL-DT
+
+**挡住：** IMPL-EC
+
+**完成标准：** TST-FX to TST-GA pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -81,3 +93,4 @@ One function takes the terms and the limits of DSGN-DP and gives the sessions fo
 | 0.2 | 2026-12-25 | IMPL-DU installs the name `ww` and builds `ww search` (ARD-DK) |
 | 0.3 | 2026-12-25 | After the review: no index; IMPL-DS is now the name `ww` with its links |
 | 0.4 | 2026-12-25 | IMPL-DZ, the note at the start of a session |
+| 0.5 | 2026-12-26 | IMPL-EA, the search bar |

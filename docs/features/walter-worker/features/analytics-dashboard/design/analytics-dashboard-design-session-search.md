@@ -4,7 +4,7 @@ type: design
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Analytics Dashboard — Design: search the text of recorded sessions
@@ -108,6 +108,27 @@ At the start of a session the hook `on-session-start.sh` gives the model a note.
 
 The note says nothing of the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
 
+## DSGN-DX — The search bar of the Session history
+
+The bar stands above the table of the [Session history](analytics-dashboard-design.md#design). Enter searches, and "Clear search" brings the full list back. The words stand in the address of the page (`#/sessions?q=…`), so a reload, the back button, and a change of a filter keep them.
+
+The page calls `GET /api/v2/sessions/search?q=…` with the filters of the page. The route uses the search of DSGN-DN and DSGN-DP, the redaction of DSGN-DO, and the resume command of DSGN-I. It has no search of its own. The answer holds `terms`, `most`, and `rows`. At most 100 sessions are listed, the limit of the command. When that many are found, the page says to add a word.
+
+| Column | What it shows |
+|---|---|
+| Time | When the newest message found was written, to the second, in local time. The list is in this order |
+| Name | The name of the session, or a dash |
+| Description | The session's outcome summary when it has one, and below it the piece of text that was found (DSGN-DQ). Most sessions have no summary; for these the piece of text is the description |
+| First prompt | The start of the first prompt a person wrote |
+| Directory | The folder the session ran in |
+| Copy | A button that copies the resume command. When there is none, "cannot be resumed" with the reason. A session that runs now shows its state and no button |
+
+A row opens the session, as in the Session history. A list without finds says which words were searched. When the database does not answer, the route gives 503 and the page shows the reason. This implements PRD-DZ and PRD-EA.
+
+## DSGN-DY — How the words of the bar are divided
+
+In a terminal the shell divides the line into terms (DSGN-DP). A page has no shell, so the server does it: spaces divide the line, and what stands between two quote signs is one term with its spaces. A quote sign without a partner is a character to search for. No other sign has a meaning, so a line such as `it's --resume` is two terms. This implements PRD-DZ.
+
 ## Sub-problem ownership (子问题归属)
 
 | 子问题 | 归属 | 依据 |
@@ -115,7 +136,8 @@ The note says nothing of the search until the build has the name `ww`. A `ww` on
 | Is reading every message fast enough? | AI 查 | DSGN-DM |
 | Does the first version need an index? | AI 查完人决定 | QUES-CO, ARD-DN |
 | Are Chinese words of one or two characters found? | AI 查 | DSGN-DM, DSGN-DP |
-| Is the search a command or a page? | 人决定 | ARD-DJ |
+| Is the search a command or a page? | 人决定 | Both: ARD-DI, ARD-DP |
+| What describes a session that has no summary? | AI 查完人决定 | DSGN-DX, ARD-DP |
 | What is the command called? | 人决定 | ARD-DK |
 | Must all terms stand in one message? | AI 查完人决定 | QUES-CQ, ARD-DN |
 | Should Claude be told to use this search at the start of a session? | 人决定 | ARD-DN, DSGN-DV |
@@ -126,6 +148,7 @@ The note says nothing of the search until the build has the name `ww`. A `ww` on
 
 The entry design carries the required sections; these are the points this part adds to its Drawbacks and its Risks and Mitigations.
 
+- The time of a find is that of a message, not of the session's start, so the two lists of the Session history can stand in a different order.
 - The order is by time only. The first version has no score for how well a message fits the words.
 - All terms must stand in one message, so two words said in different messages of one session do not find it.
 - A search by words does not find a session that said the same thing in other words, or in the other language.
@@ -134,7 +157,7 @@ The entry design carries the required sections; these are the points this part a
 
 ## Reversibility of this part
 
-Removing the command removes the search. Nothing was stored for it, so nothing is left behind and nothing is lost.
+Removing the command and the bar removes the search. Nothing was stored for it, so nothing is left behind and nothing is lost.
 
 ## Change Log
 
@@ -145,3 +168,4 @@ Removing the command removes the search. Nothing was stored for it, so nothing i
 | 0.3 | 2026-12-25 | After the review: no index in the first version (DSGN-DN), secrets are replaced (DSGN-DO), each argument is one term, time zone, invalid values |
 | 0.4 | 2026-12-25 | As built: opened for reading only and the time it takes (DSGN-DN), names and control characters (DSGN-DO), the line for no finds (DSGN-DR) |
 | 0.5 | 2026-12-25 | DSGN-DV, the note at the start of a session; the owner's answers in the ownership table (ARD-DN) |
+| 0.6 | 2026-12-26 | DSGN-DX and DSGN-DY, the search bar (ARD-DP) |

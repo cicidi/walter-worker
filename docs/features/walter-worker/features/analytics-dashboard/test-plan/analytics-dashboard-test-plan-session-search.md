@@ -4,7 +4,7 @@ type: test-plan
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Analytics Dashboard — Test Plan: session search
@@ -24,8 +24,12 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-FN** | PRD-DP, PRD-DT | Each session listed has its date, project, tool, number of messages found, and a piece of text of at most 160 characters that holds the term in square brackets and no new line; a Claude Code session with a transcript shows the command DSGN-I gives for it, one without shows DSGN-I's reason; an OpenCode session that OpenCode still holds and whose folder is gone shows its command and the note; a message that holds an API key is listed with the key replaced, as text and as JSON, and so is a key in the session's name; control characters are printed as spaces; no process is started | `tests/python/test_session_search.py`, new | pass 2026-12-25 |
 | **TST-FO** | PRD-DQ | `--project` keeps only that project's sessions; `--since` keeps only messages of that day and later, counted in local time; `--limit` cuts the list; the session with the newest found message comes first; a limit of 0 or 101 and a date that is not a date are refused with exit code 2 | `tests/python/test_session_search.py`, new | pass 2026-12-25 |
 | **TST-FP** | PRD-DS, PRD-DQ | A search for words no message holds prints one line with the words and no session, with exit code 0, and with `--json` an object whose `sessions` is empty; with `--json` the output of a search with finds parses and has the fields of DSGN-DR; no words, or one empty argument, give exit code 2; a database that does not exist gives exit code 1 and is not created; typed as `ww search "two words"`, the command finds the phrase and not a message that holds the two words apart | `tests/python/test_session_search.py`, new | pass 2026-12-25 |
-| **TST-FQ** | PRD-DN to PRD-DU | On the owner's database, on a build of the branch: a phrase from the first prompt of a known session finds that session in under one second; the command printed with it resumes the session in a terminal; a search for a made-up word lists nothing. The search stores nothing (TST-FL), so the database is only read | By hand: run the three searches, time the first with `time`, paste the command | not run: the three searches pass on 2026-12-25 (0.15 seconds; the folder and the transcript of the printed command exist); pasting the command into a terminal is left to the owner |
+| **TST-FQ** | PRD-DN to PRD-DU | On the owner's database, on a build of the branch: a phrase from the first prompt of a known session finds that session in under one second; the command printed with it resumes the session in a terminal; a search for a made-up word lists nothing. The search stores nothing (TST-FL), so the database is only read | By hand: run the three searches, time the first with `time`, paste the command | not run: the three searches pass on 2026-12-25 (0.15 seconds; the folder and the transcript of the printed command exist); on 2026-12-26 a command of this kind, copied from the list of a search, was run on a session made for the test and resumed it. Pasting the command of an older session is left to the owner |
 | **TST-FW** | PRD-DY | In a project of the catalog whose build has `ww`, the note for the model names `ww search`, says to use it when CLAUDE.local.md and the tracker do not answer, and says the resume command is for the user; when the `ww` on the `PATH` is another program, or none is there, the note gives the built one by its full path; with no `ww` built, and outside the catalog, nothing is said of the search | `tests/hooks/on-session-start.bats` | pass 2026-12-25 |
+| **TST-FX** | PRD-DZ, PRD-EA | The line of the bar is divided as DSGN-DY says; the route gives the finds of `ww search` with the summary, the first prompt, and the resume command of each session; the filters and the switch for scripts narrow it; a key in the text found is replaced; a database that does not answer gives 503 with the reason | `tests/python/test_session_search.py` | pass 2026-12-26 |
+| **TST-FY** | PRD-DZ | In a browser the columns stand in the order of DSGN-DX, the newest find first, and the button puts the resume command on the clipboard | `tests/browser/test_pages.py` | pass 2026-12-26 |
+| **TST-FZ** | PRD-DZ, PRD-EA | The words stay on a reload and on a change of a filter; a phrase in quotes, words no message holds, and signs of a search language each give what DSGN-DX says; "Clear search" brings the list back | `tests/browser/test_pages.py` | pass 2026-12-26 |
+| **TST-GA** | PRD-EA | Sessions of a script are found only when asked for, and a session that runs now has no button | `tests/browser/test_pages.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -48,6 +52,8 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DT | TST-FL, TST-FN, TST-FQ |
 | PRD-DU | TST-FM, TST-FQ |
 | PRD-DY | TST-FW |
+| PRD-DZ | TST-FX, TST-FY, TST-FZ |
+| PRD-EA | TST-FX, TST-FZ, TST-GA |
 
 ## Change Log
 
@@ -57,3 +63,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.2 | 2026-12-25 | After the review: no index, so TST-FL tests the reading and TST-FM the name `ww`; secrets, time zone, invalid values, and arguments are tested |
 | 0.3 | 2026-12-25 | Results of the first run; TST-FL names the import that replaces; TST-FM as it is run |
 | 0.4 | 2026-12-25 | TST-FW, the note at the start of a session |
+| 0.5 | 2026-12-26 | TST-FX to TST-GA, the search bar; a copied command was run (TST-FQ) |
