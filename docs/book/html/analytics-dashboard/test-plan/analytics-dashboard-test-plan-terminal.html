@@ -133,6 +133,55 @@
 <td>By hand</td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-GO"><a id="tst-go"></a><a class="id-ref" href="#TST-GO">TST-GO</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>When the running sessions cannot be read, the table keeps the last states, no command is copied, and the program goes on; a machine that needs longer than a poll still gets the states</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GP"><a id="tst-gp"></a><a class="id-ref" href="#TST-GP">TST-GP</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A state that changes leaves the table where it was scrolled to, and a session the table does not hold changes nothing in it</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GQ"><a id="tst-gq"></a><a class="id-ref" href="#TST-GQ">TST-GQ</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
+<td>A suggestion that comes while someone types leaves the text and the cursor as they are; a paste of several lines stays whole; a clock that ticks while cards are made does nothing; a name with a raised digit has its place in the order</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GR"><a id="tst-gr"></a><a class="id-ref" href="#TST-GR">TST-GR</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
+<td>The minute&#x27;s refresh does not stop an Overview that is loading; words typed after <code>/</code> before the page is there come into the search line, also in one burst and while the page arrives, and Enter sends them</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GS"><a id="tst-gs"></a><a class="id-ref" href="#TST-GS">TST-GS</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
+<td>A switch that was saved does not take the keys back from another control; an action that ends after another row was opened makes its own screen anew, not the one on top</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GT"><a id="tst-gt"></a><a class="id-ref" href="#TST-GT">TST-GT</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a>, <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
+<td>A folder that may not be read does not hide the specs of the others; only the Overview keeps what was answered</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-GU"><a id="tst-gu"></a><a class="id-ref" href="#TST-GU">TST-GU</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a></td>
+<td>Halves are rounded up as the web page rounds them, and 4.0 is written 4</td>
+<td><a href="../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><code>python -m pytest tests/tui</code> runs with the rest. It needs no browser. <a class="id-ref" href="#TST-GN">TST-GN</a> runs last.</p>
@@ -145,11 +194,11 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a></td>
-<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GN">TST-GN</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GN">TST-GN</a>, <a class="id-ref" href="#TST-GT">TST-GT</a>, <a class="id-ref" href="#TST-GU">TST-GU</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a></td>
-<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GC">TST-GC</a>, <a class="id-ref" href="#TST-GG">TST-GG</a>, <a class="id-ref" href="#TST-GJ">TST-GJ</a>, <a class="id-ref" href="#TST-GN">TST-GN</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GC">TST-GC</a>, <a class="id-ref" href="#TST-GG">TST-GG</a>, <a class="id-ref" href="#TST-GJ">TST-GJ</a>, <a class="id-ref" href="#TST-GN">TST-GN</a>, <a class="id-ref" href="#TST-GR">TST-GR</a>, <a class="id-ref" href="#TST-GT">TST-GT</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-ED">PRD-ED</a></td>
@@ -157,15 +206,15 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a></td>
-<td><a class="id-ref" href="#TST-GD">TST-GD</a>, <a class="id-ref" href="#TST-GE">TST-GE</a>, <a class="id-ref" href="#TST-GF">TST-GF</a>, <a class="id-ref" href="#TST-GH">TST-GH</a>, <a class="id-ref" href="#TST-GI">TST-GI</a>, <a class="id-ref" href="#TST-GL">TST-GL</a></td>
+<td><a class="id-ref" href="#TST-GD">TST-GD</a>, <a class="id-ref" href="#TST-GE">TST-GE</a>, <a class="id-ref" href="#TST-GF">TST-GF</a>, <a class="id-ref" href="#TST-GH">TST-GH</a>, <a class="id-ref" href="#TST-GI">TST-GI</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GP">TST-GP</a>, <a class="id-ref" href="#TST-GS">TST-GS</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a></td>
-<td><a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a></td>
+<td><a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, <a class="id-ref" href="#TST-GO">TST-GO</a>, <a class="id-ref" href="#TST-GQ">TST-GQ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EG">PRD-EG</a></td>
-<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GD">TST-GD</a></td>
+<td><a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GD">TST-GD</a>, <a class="id-ref" href="#TST-GR">TST-GR</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EH">PRD-EH</a></td>
@@ -187,6 +236,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>After an independent review of the code: more cases in <a class="id-ref" href="#TST-GB">TST-GB</a>, <a class="id-ref" href="#TST-GE">TST-GE</a>, <a class="id-ref" href="#TST-GK">TST-GK</a>, <a class="id-ref" href="#TST-GL">TST-GL</a>, and <a class="id-ref" href="#TST-GM">TST-GM</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-GO">TST-GO</a> to <a class="id-ref" href="#TST-GU">TST-GU</a>, after a second review of the code</td>
 </tr>
 </tbody></table></div>
       </div>

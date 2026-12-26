@@ -36,7 +36,7 @@
 <p><strong>Identifiers go on from the last one of the whole dashboard,</strong> DSGN-DY.</p>
 <h3 id="DSGN-EA"><a id="dsgn-ea"></a><a class="id-ref" href="#DSGN-EA">DSGN-EA</a> — One program, no server</h3>
 <pre><code>ww dashboard [PAGE] [--search WORDS] [--project NAME]</code></pre>
-<p>The program calls the functions behind the web page&#x27;s routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a>.</p>
+<p>The program calls the functions behind the web page&#x27;s routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. It is also written the same way: <code>fmt.py</code> rounds halves up, as JavaScript does and Python does not. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EB">PRD-EB</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EC">PRD-EC</a>.</p>
 <p><code>PAGE</code> is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with <code>coworker analytics dashboard</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Layer</th>
@@ -114,12 +114,14 @@
 <td>Loads the page again; lists the keys; quits</td>
 </tr>
 </tbody></table></div>
+<p>Words typed right after <code>/</code>, while the Session history still loads, go into a line of their own and from there into the search bar. Without it they would run as keys, and <code>q</code> quits.</p>
 <p>An opened row covers the page, and what opens from it stands on top. The line above names the way back. In a table, unknown values stand last in both orders. When the screen is too narrow, a table of sessions leaves out columns in a fixed order: failures, model, agent, prompts, and so on. Any other table can be moved sideways.</p>
-<p>A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux&#x27;s buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says &quot;Copied&quot; when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>.</p>
+<p>A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux&#x27;s buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says &quot;Copied&quot; when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. When they cannot be read, the last states stay, and no command is copied. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EE">PRD-EE</a>.</p>
 <p>The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.</p>
 <h3 id="DSGN-EC"><a id="dsgn-ec"></a><a class="id-ref" href="#DSGN-EC">DSGN-EC</a> — The Live page</h3>
 <p>The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web&#x27;s card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec&#x27;s progress and the whole status line. <code>d</code> opens the documents of its feature and checkout, and <code>o</code> its prompts and timeline.</p>
 <p>A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of <a href="../features/live-sessions/design/live-sessions-design-answers.html">live answers</a>, DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.</p>
+<p>A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.</p>
 <p>A question can change while someone types. The text then does not go into the line of the new question, where Enter would send it. A window says that the session has moved on, shows the text, and takes the keys, so that the letters typed next do not run as commands. In the next line of that session the up arrow takes the text back. The title of the terminal window says how many sessions wait. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EF">PRD-EF</a>.</p>
 <h3 id="DSGN-ED"><a id="dsgn-ed"></a><a class="id-ref" href="#DSGN-ED">DSGN-ED</a> — Text from a session cannot steer the terminal</h3>
 <p>A terminal obeys certain characters inside the text it shows: they can move the cursor, change the clipboard, or change the window&#x27;s title. Recorded prompts and replies hold whatever was typed or printed. So control characters other than the new line are turned into spaces, twice: in <code>source.py</code>, when a page gets its data, and in <code>blocks.py</code>, when a text becomes something to draw. The second also covers error messages, file names, and characters that JSON had spelled in letters. Square brackets, which Textual can read as markup, are always shown as written. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-terminal.html#PRD-EH">PRD-EH</a>.</p>
@@ -203,6 +205,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>After an independent review of the code: text and keys when a question changes, what the copy message says, the second cleaning</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>After a second review of the code: rounding, the line that takes early words, states that cannot be read, pasted lines</td>
 </tr>
 </tbody></table></div>
       </div>

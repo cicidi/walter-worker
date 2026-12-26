@@ -32,7 +32,7 @@
       
       <div class="doc-body">
         <h2 id="analytics-dashboard--decision-history-part-02-the-dashboard-in-the-terminal">Analytics Dashboard — Decision History, part 02 (the dashboard in the terminal)</h2>
-<p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decision of 2026-12-26 about a dashboard in the terminal. The behavior is in the <a href="../design/analytics-dashboard-design-terminal.html">design part</a>.</p>
+<p>This is a part of the <a href="analytics-dashboard-decision-history.html">decision history</a>. It holds the owner&#x27;s decisions of 2026-12-26 about a dashboard in the terminal. The behavior is in the <a href="../design/analytics-dashboard-design-terminal.html">design part</a>.</p>
 <p><strong>Identifiers go on from the last one of the whole dashboard,</strong> ARD-DP.</p>
 <h3 id="decision-log">Decision Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -41,15 +41,21 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-DR">ARD-DR</a></td>
+<td>2026-12-26</td>
+<td>The terminal version is drawn with the library Textual, and its command is <code>ww dashboard</code>.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-DQ">ARD-DQ</a></td>
 <td>2026-12-26</td>
 <td>The dashboard gets a version for the terminal, whose look and functions come as close as they can to the web page.</td>
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DR"><a id="ard-dr"></a><a class="id-ref" href="#ARD-DR">ARD-DR</a></h4>
+<p>The AI had chosen both on 2026-12-26 and asked the owner about them as <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CU">QUES-CU</a> and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CV">QUES-CV</a>. The owner answered &quot;1 ok2 ok&quot; the same day (session <code>fc763524</code>). The reasons are with the two questions in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
 <h4 id="ARD-DQ"><a id="ard-dq"></a><a class="id-ref" href="#ARD-DQ">ARD-DQ</a></h4>
 <p>The owner wrote: &quot;另外 dashboard 還要做一個terminal 版本的 樣子,或者功能儘量接近網頁版&quot; (session <code>fc763524</code>, 2026-12-26), and left the rest to the AI for the night. It fits what the owner said in ARD-DJ: the terminal and tmux are the place the owner looks.</p>
-<p>The AI made two choices the owner has not confirmed. They stand as <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CU">QUES-CU</a>, the library, and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CV">QUES-CV</a>, the command&#x27;s name, in the <a href="../design/analytics-dashboard-design.html#open-questions">entry design</a>.</p>
 <p>Rejected: a program that asks the running web server for its data. It would need the server, and its password where one is set, to show what lies in a file beside it. Rejected: a text browser on the web page, because the page is built by scripts that such browsers do not run.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -61,6 +67,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Created with <a class="id-ref" href="#ARD-DQ">ARD-DQ</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-DR">ARD-DR</a> answers <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CU">QUES-CU</a> and <a class="id-ref" href="../design/analytics-dashboard-design.html#QUES-CV">QUES-CV</a></td>
 </tr>
 </tbody></table></div>
       </div>
