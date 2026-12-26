@@ -103,7 +103,7 @@ With `--if-due` and mem0 unavailable, the curator prints a short note and exits 
 
 ### DSGN-F — Skill staging limit
 
-Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pending`, replacing an earlier file of the same name. A circuit breaker, a counter in `~/.coworker/safety/circuit_state.json`, allows three stagings per fixed 24-hour window. The window is fixed, not sliding: it starts when the counter is created or reset, and the first check more than 24 hours later sets the count back to zero and starts a new window. When the breaker trips, staging fails and the caller logs it. A damaged counter file counts as allowed. Capture runs once per session, so a session stages each candidate once (ARD-H). Only the dashboard can reset the counter. Promotion happens only through `coworker skill approve`. This implements PRD-F.
+Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pending`, replacing an earlier file of the same name. A circuit breaker, a counter in `~/.coworker/safety/circuit_state.json`, allows three stagings per fixed 24-hour window. The window is fixed, not sliding: it starts when the counter is created or reset, and the first check more than 24 hours later sets the count back to zero and starts a new window. When the breaker trips, staging fails and the caller logs it. A damaged counter file counts as allowed. Capture runs once per session, so a session stages each candidate once (ARD-H). No command or endpoint resets the counter early: the dashboard's endpoint for it was removed on 2026-12-25 (analytics-dashboard ARD-DL). Promotion happens only through `coworker skill approve`. This implements PRD-F.
 
 ### DSGN-G — Knowledge commands
 
@@ -234,3 +234,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.9 | 2026-12-14 | DSGN-C: facts and code get their own starting points; DSGN-D and DSGN-I: the weekly scan; QUES-R answered by ARD-I |
 | 0.10 | 2026-12-14 | DSGN-C: a search in a project without notes says so |
 | 0.11 | 2026-12-25 | DSGN-H and QUES-D: keys are read from the environment only; no reader of `~/.coworker/.env` is added |
+| 0.12 | 2026-12-25 | Staging: nothing resets the counter early (analytics-dashboard ARD-DL) |

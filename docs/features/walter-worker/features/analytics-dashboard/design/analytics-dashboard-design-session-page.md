@@ -175,7 +175,7 @@ The model also writes a statement that says what the method does and when to use
 
 ## Differences from the entry design
 
-The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry lists `/api/sessions` as the session list; the page's list now also has `/api/v2/sessions`. This part does not correct the entry. Whether to refresh it is QUES-P.
+The entry design was read from the code at `a0f4ce0`. Three of its statements no longer match `a9ea197`, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when `COWORKER_DASHBOARD_PASSWORD` is set (`BasicAuthMiddleware` in `dashboard/app.py`), and the command refuses to listen beyond the loopback address without a password (`cli_analytics.py`). The entry cites `dashboard.js`; the front end now lives in `dashboard/static/app/`. The entry listed an older endpoint as the session list; the page's list is `/api/v2/sessions`, and the older one is removed (ARD-DL). This part does not correct the entry. Whether to refresh it is QUES-P.
 
 ## Terms
 
@@ -201,3 +201,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
 | 0.6 | 2026-12-14 | DSGN-F to DSGN-H, DSGN-K, and DSGN-L follow the owner's answers (ARD-CN, ARD-CP) |
 | 0.7 | 2026-12-14 | DSGN-I: the command of an OpenCode session |
+| 0.8 | 2026-12-25 | The older session-list endpoint is removed (ARD-DL) |
