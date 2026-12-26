@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
+# Read before any test names another home folder.
+_REAL_SETTINGS_FILE = (Path.home() / ".coworker" / "walter-worker.json").resolve()
 _SRC = _REPO_ROOT / "src"
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):
@@ -120,8 +122,22 @@ def _isolate_options(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_real_settings_file(tmp_path, monkeypatch):
-    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py)."""
+    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py).
+
+    A test that names another home folder still runs in this checkout, which is
+    below the real home folder. The search for a project's file goes up from
+    there, and it would take the developer's own file for a project's.
+    """
+    from coworker import settings
+
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
+    search = settings.project_file
+
+    def not_the_developers_own(cwd=None):
+        found = search(cwd)
+        return None if found and found.resolve() == _REAL_SETTINGS_FILE else found
+
+    monkeypatch.setattr(settings, "project_file", not_the_developers_own)
 
 
 @pytest.fixture
