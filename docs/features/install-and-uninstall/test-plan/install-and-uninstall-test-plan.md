@@ -18,7 +18,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | ID | Covers | Given | Expect | How it runs | 结果 |
 |---|---|---|---|---|---|
 | TST-A | PRD-A, PRD-D, PRD-M | a clean Linux machine with Claude Code | `claude plugin marketplace add cicidi/walter-worker`, then `claude plugin install walter-worker@walter-worker` is the only command; after the first session start `~/.coworker/bin/coworker` and the `~/.local/bin/coworker` link exist, the-super-lab skills are listed as `the-super-lab:`, wayfinder and implement as `mattpocock-skills:` (ARD-W), no personal skill is listed | CI job in a container, plus by hand once | 部分通过：2026-12-16 临时 HOME 演练（真实 `claude plugin` 安装 + uv 构建，Linux）34/34；容器 CI 和真实会话未跑。2026-12-25 改成四个 plugin 后在临时 HOME 重跑安装和卸载：`the-super-lab` 13 个 skill，`mattpocock-skills` 4 个，`--prune` 一并删除。2026-12-25 合并后从 GitHub 的 master 在空的临时 HOME 安装：两个依赖 13 和 4 个 skill，个人包另装后 9 个 |
-| TST-B | PRD-A, PRD-O | the same on macOS, Apple Silicon and Intel, with only the built-in Python | install succeeds and every hook exits 0 during one scripted session | CI macOS jobs | 部分通过：2026-12-25 CI 的 macOS 任务（pytest 和 bats，Apple Silicon 和 Intel）在 PR #134 的提交 `45ad64b` 上通过；真实的 plugin 安装和一次会话没有在 Mac 上跑 |
+| TST-B | PRD-A, PRD-O | the same on macOS, Apple Silicon and Intel, with only the built-in Python | install succeeds and every hook exits 0 during one scripted session | on a Mac: `pytest tests/` and `bats tests/setup/ tests/hooks/`; until 2026-12-26 CI macOS jobs | 部分通过：2026-12-25 CI 的 macOS 任务（pytest 和 bats，Apple Silicon 和 Intel）在 PR #134 的提交 `45ad64b` 上通过；真实的 plugin 安装和一次会话没有在 Mac 上跑 |
 | TST-C | PRD-J | four orders: plugin only, script only, plugin then script, script then plugin | `~/.coworker/bin/coworker` is the only `coworker` that hooks, skills and the script call; no second copy is installed | automated shell test per order | 部分通过：pytest `tests/python/test_installer.py`；四种顺序的 shell 测试未写 |
 | TST-D | PRD-J | an installed build; then a session of an older plugin version starts; then the build key changes | the older session does not rebuild; a fresh session of the installed version rebuilds once; resume, clear and compact never rebuild; an editable install is never rebuilt | pytest on the installer | 通过：pytest `tests/python/test_installer.py`（2026-12-16） |
 | TST-E | PRD-C, PRD-H | `cloud_llm` is `off`, `DEEPSEEK_API_KEY` and `GEMINI_API_KEY` are set, `claude -p` is made to fail | no request goes to DeepSeek or Gemini from memory, mem0, summary, handoff or dashboard; the job is queued | pytest with the HTTP client and `claude` mocked | 通过：pytest `tests/python/test_cloud_switch.py`（2026-12-16） |
@@ -49,7 +49,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 
 ## Expected Pass Threshold
 
-Every case must pass on Linux. TST-A, TST-B, TST-C, TST-R and TST-U must also pass on macOS, Apple Silicon and Intel. A privacy case (TST-E, TST-H, TST-I, TST-J, TST-Q) that fails blocks the release, with no exceptions.
+Every case must pass on the system the work is done on, Linux or macOS (walter-worker ARD-N). TST-B and TST-R are about macOS and are run when somebody works on a Mac. A privacy case (TST-E, TST-H, TST-I, TST-J, TST-Q) that fails blocks the release, with no exceptions.
 
 ## Traceability
 

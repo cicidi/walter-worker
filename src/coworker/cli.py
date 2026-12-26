@@ -742,12 +742,6 @@ def upgrade(dry_run, auto_confirm):
     from .templates import global_claude_md
 
     _migrate_legacy_markers(dry_run, auto_confirm)
-    if not dry_run:
-        from . import cli_lead
-
-        folder, done = cli_lead.ensure_folder()
-        for line in done:
-            console.print(f"tech-lead folder {folder}: {line}", soft_wrap=True)
     console.print(
         "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
         f"to copy from by hand is {Path(global_claude_md.__file__)}",
@@ -1554,17 +1548,48 @@ def restore(backup, yes):
 
 @main.group()
 def handoff():
-    """The feature's handoff in the tracker. The hooks call these."""
+    """The feature's handoff, in the checkout's diary and in the tracker."""
+
+
+@handoff.command("write")
+@click.argument("feature_name")
+@click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
+@click.option("--file", "-f", "text", type=click.File(encoding="utf-8"), default="-", help="The text (default: stdin)")
+@click.option("--session", envvar="CLAUDE_CODE_SESSION_ID", default="", help="The session that writes it")
+def handoff_write(feature_name, proj_dir, text, session):
+    """Add a handoff to the checkout's diary and to the feature's issue on the tracker.
+
+    The text starts with: ## Handoff — <date> — <branch> @ <checkout>, and with — IMPL-<x> at the end of
+    that line when it is about one task.
+    """
+    from .handoff import excluded_text, write
+    try:
+        done = write(feature_name, str(Path(proj_dir).resolve()), text.read(), session)
+    except ValueError as exc:
+        raise click.ClickException(str(exc))
+    click.echo(f"In the diary: {done.diary}" if done.diary else
+               "Not in a diary: the folder is in no git checkout, or the diary could not be written.")
+    if done.excluded:
+        click.echo(excluded_text(done.excluded))
+    if done.tracker:
+        click.echo(f"On the tracker: {done.tracker}" + (f"\nBut {done.why}" if done.why else ""))
+    else:
+        later = "" if not done.diary else (" The next `coworker handoff write` sends it." if done.retry else
+                                           " A later write sends it once that is settled.")
+        click.echo(f"NOT on the tracker: {done.why}.{later}")
+    if not done.diary and not done.tracker:
+        raise click.ClickException("The handoff is kept nowhere.")
 
 
 @handoff.command("show")
 @click.argument("feature_name")
 @click.option("--project", "-p", "proj_dir", default=".", help="The checkout (default: current)")
 @click.option("--session", default="", help="The session it is shown to")
-def handoff_show(feature_name, proj_dir, session):
+@click.option("--task", default="", help="A task of the plan, such as IMPL-K: its last handoff is given in full too")
+def handoff_show(feature_name, proj_dir, session, task):
     """Print the handoff a new session should read."""
     from .handoff import show
-    click.echo(show(feature_name, str(Path(proj_dir).resolve()), session))
+    click.echo(show(feature_name, str(Path(proj_dir).resolve()), session, task=task))
 
 
 @handoff.command("auto")

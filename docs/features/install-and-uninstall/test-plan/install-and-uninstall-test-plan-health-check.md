@@ -41,7 +41,7 @@ Any order. The test files share no state.
 
 ## Expected Pass Threshold
 
-Every automated case must pass on Linux, and also in the macOS jobs of the CI. TST-AU, TST-AV and TST-AW fail today and wait for the owner's answer to their questions.
+Every automated case must pass on the system the work is done on, Linux or macOS (walter-worker ARD-N). TST-AU, TST-AV and TST-AW fail today and wait for the owner's answer to their questions.
 
 ## Traceability
 

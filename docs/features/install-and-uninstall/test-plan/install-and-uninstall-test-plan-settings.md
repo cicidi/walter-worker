@@ -29,7 +29,7 @@ Any order; the three cases do not depend on each other.
 
 ## Expected Pass Threshold
 
-Every case must pass on Linux, and also in the macOS jobs of the CI.
+Every case must pass on the system the work is done on, Linux or macOS (walter-worker ARD-N).
 
 ## Traceability
 

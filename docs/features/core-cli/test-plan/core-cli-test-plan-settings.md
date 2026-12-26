@@ -29,7 +29,7 @@ TST-W to TST-Z first, because every other test of a setting builds on them, then
 
 ## Expected Pass Threshold
 
-Every case must pass on Linux, and every automated case also in the macOS jobs of the CI. A privacy case (TST-Y, TST-Z) that fails blocks the release, with no exceptions.
+Every case must pass on the system the work is done on, Linux or macOS (walter-worker ARD-N). A privacy case (TST-Y, TST-Z) that fails blocks the release, with no exceptions.
 
 ## Traceability
 

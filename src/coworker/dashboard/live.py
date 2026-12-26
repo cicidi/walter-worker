@@ -10,6 +10,10 @@ against Claude Code's own list of running sessions (`claude agents --json`).
 A session the list no longer holds is closed, and the list's state replaces
 the one the events led to.
 
+The list leaves out the teammates of an agent team that run in panes of their
+own. They are found by their command line, which names the member and its team,
+and by the transcript that was begun under these names since (`_teammates`).
+
 Two things the list does not say are added. A session whose reply ended with a
 question is waiting for the user, though Claude Code calls it idle; so is one
 that put a choice before the user, and both give the question. A session whose
@@ -24,16 +28,20 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import re
 import shutil
 import subprocess
 import time
 from collections import Counter
+from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote
 
+from .. import config
 from ..analytics import roster, status_line
 from ..analytics.normalize import project_from_cwd
 from ..analytics.scripted import by_script
+from ..lead import CONTAINER, led_project
 from . import answers, queries_v2, spec_progress
 
 RECENT_S = 48 * 3600  # a session with no event for this long is no longer listed, running or not
@@ -50,6 +58,12 @@ WINDOWS = {"claude-opus-5": 1_000_000, "claude-fable-5": 1_000_000}
 OPEN = ("working", "waiting", "idle")  # the states a hook records
 STATUS = {"busy": "working", "waiting": "waiting", "idle": "idle"}  # the list's word, and ours
 
+# How Claude Code starts a teammate in a pane. Its program and that argument come first: elsewhere the same words are
+# somebody's text. An end that ps cut off names a team that does not exist, and so nobody.
+MEMBER = re.compile(r"(?:\S*/)?claude(?:/versions/[^\s/]+)? --agent-id ([^\s@]+)@(\S+)(?: |$)")
+HEAD_LINES = 200  # of a transcript, read from its start to find the team it was begun in
+
+_begun: dict[str, tuple | None] = {}  # session → its team, its name there and when it began; None for one in no team
 _sizes: dict[Path, tuple] = {}  # transcript → (its size when read, what was found)
 checkouts: dict[str, Path] = {}  # the checkouts the board has named: their name in /checkouts/<name>/, and where they are
 _list = {"at": 0.0, "before": 0.0, "sessions": None}
@@ -96,8 +110,8 @@ def _run(*command: str) -> str:
         return ""
 
 
-def _panes() -> dict[int, tuple[str, str]]:
-    """Where each tmux pane is and its id, by the id of the process tmux started in it.
+def _panes() -> dict[int, tuple[str, str, str]]:
+    """Where each tmux pane is, its id and its terminal, by the id of the process tmux started in it.
 
     The place is the tmux session's name. When the session has several panes
     the window and pane follow, as tmux itself writes a target: `name:0.1`.
@@ -105,21 +119,22 @@ def _panes() -> dict[int, tuple[str, str]]:
     """
     rows = [line.split("\t") for line in _run(
         "tmux", "list-panes", "-a", "-F",
-        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}").splitlines()]
-    rows = [row for row in rows if len(row) == 4 and row[0].isdigit()]
-    panes = Counter(name for _, name, _, _ in rows)
-    return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane) for pid, name, at, pane in rows}
+        "#{pane_pid}\t#{session_name}\t#{window_index}.#{pane_index}\t#{pane_id}\t#{pane_tty}").splitlines()]
+    rows = [row for row in rows if len(row) == 5 and row[0].isdigit()]
+    panes = Counter(row[1] for row in rows)
+    return {int(pid): (name if panes[name] == 1 else f"{name}:{at}", pane, terminal.removeprefix("/dev/"))
+            for pid, name, at, pane, terminal in rows}
 
 
-def _place(pid, panes: dict[int, tuple[str, str]], parents: dict[int, int]) -> tuple[str | None, str | None]:
-    """The tmux pane a process runs in, and its id: the one tmux started it in, or started a process above it in."""
+def _place(pid, panes: dict[int, tuple[str, str, str]], parents: dict[int, int]) -> tuple[str | None, str | None, str | None]:
+    """The tmux pane a process runs in, its id and its terminal: the one tmux started it in, or started a process above it in."""
     for _ in range(20):  # a shell or two lie between the pane and the session
         if pid in panes:
             return panes[pid]
         pid = parents.get(pid)
         if not pid:
             break
-    return None, None
+    return None, None, None
 
 
 def _only_a_program_runs(entry: dict) -> bool:
@@ -133,6 +148,79 @@ def _only_a_program_runs(entry: dict) -> bool:
     except (OSError, ValueError):
         return False
     return isinstance(own, dict) and own.get("status") == "shell" and own.get("sessionId") == entry["sessionId"]
+
+
+def _member(sid: str) -> tuple[str, str, float] | None:
+    """The team a session was begun in, its name there and when, from its transcript. None when it names none."""
+    if sid in _begun:
+        return _begun[sid]
+    path = next((Path.home() / ".claude" / "projects").glob(f"*/{sid}.jsonl"), None)
+    if not path:
+        return None
+    count = 0
+    try:
+        with path.open(encoding="utf-8", errors="replace") as file:
+            for count, line in zip(range(1, HEAD_LINES + 1), file):
+                if '"teamName"' not in line:
+                    continue
+                try:
+                    entry = json.loads(line)
+                    at = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00")).timestamp()
+                    _begun[sid] = (entry["teamName"], entry["agentName"], at)
+                    return _begun[sid]
+                except (ValueError, LookupError, TypeError, AttributeError):
+                    continue  # half written, or the words stand in somebody's text
+    except OSError:
+        return None
+    if count == HEAD_LINES:  # else it may still come
+        _begun[sid] = None
+    return None
+
+
+def _elapsed(text: str) -> int | None:
+    """Seconds in what ps gives as the time since a process started: [[days-]hours:]minutes:seconds."""
+    match = re.fullmatch(r"(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)", text)
+    if not match:
+        return None
+    days, hours, minutes, seconds = (int(part or 0) for part in match.groups())
+    return ((days * 24 + hours) * 60 + minutes) * 60 + seconds
+
+
+def _teammates(processes: list[list[str]], known: dict[str, dict]) -> dict[str, dict]:
+    """The teammates that run in processes of their own, by session. Claude Code's list leaves them out.
+
+    The command line has the member and its team, but not its session: that is the one begun under
+    these names since the process started. The transcript is asked and not the roster, which has a
+    teammate only after its first turn. When two sessions or two processes fit, or ps says nothing,
+    each session that may run is `unsure`: it gets no pane, and is not taken for ended.
+    """
+    found = [((match[1], match[2]), int(row[0]), time.time() - since) for row in processes if len(row) == 5
+             and (match := MEMBER.match(row[4])) and (since := _elapsed(row[3])) is not None]
+    if processes and not found:
+        return {}  # the usual case: no transcript is read
+    oldest, begun = min((started for _, _, started in found), default=time.time() - RECENT_S) - NEW_S, {}
+    try:
+        for path in live_dir().iterdir():
+            if not path.name.startswith(".") and path.name not in known and path.stat().st_mtime >= oldest \
+                    and (member := _member(path.name)):
+                begun[path.name] = member
+    except OSError:
+        pass  # a record was replaced while it was looked at: the next reading has it
+    names = Counter(member for member, _, _ in found)
+    mates = {}
+    for sid, (team, name, at) in begun.items():
+        fits = [(pid, started) for member, pid, started in found if member == (name, team) and at >= started - NEW_S]
+        if fits or not processes:
+            mates[sid] = {"sessionId": sid, "name": name, "team": team, "unsure": True}
+        if len(fits) == 1 and names[(name, team)] == 1:
+            mates[sid].update(pid=fits[0][0], startedAt=fits[0][1] * 1000)
+    held = Counter(mate.get("pid") for mate in mates.values())
+    for mate in mates.values():
+        if mate.get("pid") and held[mate["pid"]] == 1:
+            mate["unsure"] = False
+        else:
+            mate.pop("pid", None)
+    return mates
 
 
 def _ask_claude() -> dict[str, dict] | None:
@@ -151,12 +239,16 @@ def _ask_claude() -> dict[str, dict] | None:
              if isinstance(e, dict) and e.get("sessionId") and e.get("pid")}
     for entry in alive.values():
         entry["background"] = entry.get("status") == "busy" and _only_a_program_runs(entry)
+    processes = [line.split(None, 4) for line in _run("ps", "-ww", "-eo", "pid=,ppid=,tty=,etime=,args=").splitlines()]
+    processes = [p for p in processes if len(p) > 2 and p[0].isdigit() and p[1].isdigit()]
+    alive.update(_teammates(processes, alive))
     panes = _panes() if alive else {}
     if panes:
-        pairs = [line.split() for line in _run("ps", "-eo", "pid=,ppid=").splitlines()]
-        parents = {int(p[0]): int(p[1]) for p in pairs if len(p) == 2 and p[0].isdigit() and p[1].isdigit()}
+        parents, terminals = {int(p[0]): int(p[1]) for p in processes}, {int(p[0]): p[2] for p in processes}
         for entry in alive.values():
-            entry["tmux"], entry["pane"] = _place(entry["pid"], panes, parents)
+            entry["tmux"], pane, terminal = _place(entry.get("pid"), panes, parents)
+            # A `claude -p` that another session started is below that session's pane, but its keys are not its own.
+            entry["pane"] = pane if terminal and terminals.get(entry.get("pid")) == terminal else None
     return alive
 
 
@@ -392,11 +484,12 @@ def _tasks(team: str) -> dict[str, str]:
     return doing
 
 
-def _teams(sids: list[str]) -> dict[str, dict]:
+def _teams(sids: list[str], seen: dict[str, tuple] | None = None) -> dict[str, dict]:
     """Each session's team, its name there, its lead's session and its task, and whether it leads a team (walter-worker-swarm DSGN-L).
 
     The database has the first three for a teammate. A session leads a team when the team its id names
-    has a member there. A lead whose row is not stored yet is looked for among the sessions given.
+    has a member there. A lead whose row is not stored yet is looked for among the sessions given. `seen`
+    has the team and the name of the teammates that run, which stand in for a row not stored yet.
     """
     if not sids:
         return {}
@@ -409,9 +502,11 @@ def _teams(sids: list[str]) -> dict[str, dict]:
             f"SELECT DISTINCT team FROM sessions WHERE team IN ({marks})", [roster.PREFIX + sid[:8] for sid in sids])}
     finally:
         conn.close()
+    seen = {sid: member for sid, member in (seen or {}).items() if not stored.get(sid, (None,))[0]}
+    led |= {team for team, _ in seen.values()}
     found, doing = {}, {}
     for sid in sids:
-        team, name, lead = stored.get(sid, (None, None, None))
+        team, name, lead = (*seen[sid], None) if sid in seen else stored.get(sid, (None, None, None))
         prefix = roster.lead_prefix(team)
         if prefix and not lead:
             lead = next((other for other in sids if other != sid and other.startswith(prefix)), None)
@@ -420,6 +515,18 @@ def _teams(sids: list[str]) -> dict[str, dict]:
         found[sid] = {"team": team, "agent_name": name, "lead": roster.PREFIX + sid[:8] in led, "lead_session": lead,
                       "task": doing[team].get(name) if team and name else None}
     return found
+
+
+def _led(folders: set[str]) -> dict[str, str]:
+    """The project each of these folders holds the checkouts of (walter-worker-swarm DSGN-L); the others are left out."""
+    folders = {f for f in folders if f.rstrip("/").endswith(CONTAINER)}
+    if not folders:
+        return {}  # the usual case: the catalog is not read
+    try:
+        catalog = [{"name": p.name, "local_path": p.local_path} for p in config.load_project_catalog().projects]
+    except Exception:  # noqa: BLE001 - a catalog that cannot be read costs the mark, not the page
+        return {}
+    return {f: name for f in folders if (name := led_project(f, catalog))}
 
 
 def live_sessions(now: float | None = None) -> dict:
@@ -458,20 +565,24 @@ def live_sessions(now: float | None = None) -> dict:
     totals = queries_v2.session_totals(list(records))
     # The record has the spec written to since the hooks that keep it were installed; the database, the one before.
     edited = queries_v2.edited_specs([sid for sid, r in records.items() if not r.get("spec")])
-    teams = _teams(list(records))
+    teams = _teams(list(records), {sid: (e["team"], e["name"]) for sid, e in (alive or {}).items() if e.get("team")})
+    folders = {sid: r.get("cwd") or (alive or {}).get(sid, {}).get("cwd") or "" for sid, r in records.items()}
+    led = _led(set(folders.values()))
     sessions = []
     for sid, record in records.items():
         state, last = record["state"], _int(record.get("last"))
         since = _int(record.get("since")) or last or None
         entry = (alive or {}).get(sid, {})
         background = bool(entry.get("background"))
-        if entry:
+        if entry and not entry.get("unsure"):
             says = "idle" if background else STATUS.get(entry.get("status"), state)
+            if says == "ended" and now - last > NEW_S:
+                says = "unknown"  # it runs, and its record was closed while it was not seen
             if says != state:
                 state, since = says, last or None
         elif state not in OPEN or now - last <= NEW_S:
             pass
-        elif alive is None:
+        elif alive is None or entry:
             if state != "idle" and now - last > STALE_S:
                 # No event fires when a process is killed, so a silent record is not trusted.
                 state, since = "unknown", last
@@ -500,7 +611,7 @@ def live_sessions(now: float | None = None) -> dict:
         if state == "working" and turn and not background:
             active = (active or 0) + (now - turn) / 60
         status, context = _shown(sid, _context(sid) if state != "ended" else None)
-        cwd = record.get("cwd") or entry.get("cwd") or None
+        cwd = folders[sid] or None
         sessions.append({
             "id": sid,
             "state": state,
@@ -525,12 +636,13 @@ def live_sessions(now: float | None = None) -> dict:
             "tool": record.get("tool") or None,
             "detail": record.get("detail") or None,
             "background": background,  # the turn has ended, and a program it started still runs
-            "project": db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
+            "project": led.get(folders[sid]) or db.get("project") or project_from_cwd(record.get("cwd") or "") or None,
             # The folder it runs in, and the branch there: what the status line shows.
             "cwd": cwd,
             "branch": _branch(cwd),
             # The top of the repository that folder is in: the page groups a project's sessions by it.
             "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
+            "tech_lead": folders[sid] in led,  # it runs in its project's folder of checkouts
             **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,
@@ -558,7 +670,9 @@ def answer(sid: str, seen: str, key: str | None, text: str | None) -> tuple[int,
         return 409, "The session is no longer in its tmux pane."
     if not ask:
         return 409, "The session no longer waits on a question it can be answered on from here."
-    if ask["mark"] != seen:
+    # The other sessions were read since: the pane is looked at once more, as the last thing before the key.
+    now_asked = ask["mark"] == seen and answers.read(pane, session["question"] if session["state"] == "waiting" else None)
+    if not now_asked or now_asked["mark"] != seen:
         return 409, "The session has moved on to another question."
     stopped = answers.send(pane, ask, key, text)
     return (409 if stopped else 200), stopped

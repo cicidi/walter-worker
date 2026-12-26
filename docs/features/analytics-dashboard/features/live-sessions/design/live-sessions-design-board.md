@@ -19,7 +19,7 @@ Which clause is built, and since when, is in the [implementation plan](../impl-p
 |---|---|
 | Hook | A script Claude Code runs when a named event happens in a session, such as the end of a turn |
 | State record | One small file per session in `~/.coworker/analytics/live/`, replaced by the hooks at every event. The dashboard writes to it once, to mark a session it finds closed |
-| Running list | What `claude agents --json` prints: the sessions whose process is alive, with Claude Code's own state for each |
+| Running list | What `claude agents --json` prints: the sessions whose process is alive, with Claude Code's own state for each. It leaves out the teammates of an agent team that run in panes of their own; the server adds them from the process list (design of walter-worker-swarm, DSGN-K) |
 | Board | The part of the Live page that shows the running sessions |
 | Status line | The text Claude Code prints below its prompt, with model, cost, and context use |
 | Subagent | A second agent that a session starts for a piece of work and that reports back to it |
@@ -325,3 +325,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.39 | 2026-12-25 | DSGN-CA: where the links of `/specs/` are kept, also from an installed package (walter-worker PR #144) |
 | 0.40 | 2026-12-25 | DSGN-CU, DSGN-CV, DSGN-CW: links to deleted documents replaced by what they said |
 | 0.41 | 2026-12-26 | Moved from the part on live sessions of the analytics-dashboard design (ARD-DO); DSGN-CA, DSGN-CN, DSGN-CP and DSGN-CS went to its entry, DSGN-CO and DSGN-CT to DSGN-CW to usage-graphs, and DSGN-CY to session-history |
+| 0.42 | 2026-12-26 | Terms: the running list leaves out teammates in panes, and the server adds them (0da6bd21, 9e246e2e, walter-worker-swarm) |
