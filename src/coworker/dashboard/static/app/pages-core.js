@@ -597,6 +597,14 @@ function watchCards(board) {
   };
   document.addEventListener("pointerdown", seen, true);
   document.addEventListener("click", away, true);
+  const left = (li) => later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+  // Chrome sends no pointerout when the text under the pointer was replaced a moment before; what the pointer reaches next says where it was.
+  const reached = (e) => {
+    if (!board.isConnected) return void document.removeEventListener("pointerover", reached, true);
+    const li = e.relatedTarget?.closest?.(".live-item:not(.is-leaving)");
+    if (e.pointerType !== "touch" && li && board.contains(li) && !li.contains(e.target)) left(li);
+  };
+  document.addEventListener("pointerover", reached, true);
   board.addEventListener("pointerover", (e) => {
     const li = card(e);
     if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
@@ -605,7 +613,7 @@ function watchCards(board) {
   board.addEventListener("pointerout", (e) => {
     const li = card(e);
     if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
-    later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+    left(li);
   });
   board.addEventListener("click", (e) => {
     const li = card(e), touch = pointer === "touch";
