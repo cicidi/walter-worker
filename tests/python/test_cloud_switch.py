@@ -14,6 +14,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tempfile
 import types
 from pathlib import Path
 from types import SimpleNamespace
@@ -69,7 +70,6 @@ def machine(tmp_path, monkeypatch):
     for name, value in ROUTING.items():
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("COWORKER_QDRANT_URL", raising=False)
-    monkeypatch.setattr("coworker.analytics.scripted.TEMPORARY", {"/trials"})
     monkeypatch.setattr(llm.time, "sleep", lambda s: None)
 
     # The fake `claude`: records whether a routing variable reached it, then answers.
@@ -242,6 +242,32 @@ def test_tst_e_without_claude_model_features_are_off(machine, session, monkeypat
         llm.LLMClient().chat([{"role": "user", "content": "hi"}])
     assert caught.value.retry_later is False
     assert machine.queued() == {} and machine.cloud_requests == [] and machine.asked_claude() == []
+
+
+def test_walter_workers_own_calls_of_claude_are_no_sessions(machine, session, tmp_path):
+    """PRD-Z: sessions of scripts are captured, so its own must stay out, or each would be summarised by the next.
+
+    The stand-in for Claude Code runs the SessionEnd hook and keeps a transcript unless the call turns both off.
+    """
+    kept, hooked = tmp_path / "own.jsonl", tmp_path / "session-end"
+    (machine.bin / "claude").write_text(f"""#!/bin/sh
+cat > /dev/null
+case " $* " in *" --safe-mode "*) ;; *) touch "{hooked}" ;; esac
+case " $* " in *" --no-session-persistence "*) ;; *) touch "{kept}" ;; esac
+echo called >> "{machine.calls}"
+cat "{machine.claude_reply}"
+""")
+    machine.claude({**SUMMARY, "lessons": []})
+    payload = json.dumps({"session_id": "s1", "transcript_path": str(session)})
+    assert CliRunner().invoke(main, ["memory", "capture"], input=payload).exit_code == 0
+    assert outcome.after_end("s1", session) == ["s1: summarised by haiku"]
+    assert len(machine.asked_claude()) == 2 and not hooked.exists() and not kept.exists()
+
+    # And if a hook ran all the same: without a transcript no model is asked.
+    own = json.dumps({"session_id": "own", "transcript_path": str(kept), "cwd": tempfile.gettempdir()})
+    assert CliRunner().invoke(main, ["memory", "capture"], input=own).exit_code == 1
+    assert outcome.after_end("own", kept) == ["own: nothing to summarise"]
+    assert len(machine.asked_claude()) == 2
 
 
 def app_():

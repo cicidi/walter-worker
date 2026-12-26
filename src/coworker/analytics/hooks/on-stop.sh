@@ -31,7 +31,8 @@ fi
 # sit before the dedupe exit below, which skips every turn after the first.
 # Deliberately not backgrounded: a child can be reaped when the hook exits,
 # which would make this silently never run — the failure it exists to fix.
-# The real run happens at most once per 7 days.
+# The real run happens at most once per 7 days, and not before the model that
+# finds notes by meaning is there: the SessionStart hook has it downloaded.
 "$CW" memory curate --if-due >/dev/null 2>&1 || true
 
 # Record the chat in analytics.db after every reply, so the database follows

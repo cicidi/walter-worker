@@ -52,7 +52,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 markers = [
-    "real: tests that require real API keys (DEEPSEEK_API_KEY) and external services",
+    "real: asks a real model and needs its API key; runs only with -m real (tests/conftest.py)",
     "integration: exercises real external services such as mem0; skipped when unavailable",
     "real_notes_refresh: the test calls the real refresh_in_background (conftest replaces it otherwise)",
 ]

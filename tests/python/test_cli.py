@@ -2027,8 +2027,9 @@ class TestMemoryCaptureCommand:
         assert "transcript" in result.output.lower()
 
 
-    def test_a_trial_teaches_nothing(self, monkeypatch, tmp_path):
-        """19 of the 30 lessons stored since 2026-12-13 came from tests in a temporary folder."""
+    @pytest.mark.parametrize("line", [{"cwd": "/tmp/smoke", "entrypoint": "cli"}, {"cwd": "/p/shop", "entrypoint": "sdk-cli"}])
+    def test_a_session_of_a_script_or_in_a_temporary_folder_teaches_too(self, monkeypatch, tmp_path, line):
+        """PRD-Z, the owner on 2026-12-26: it adds to the memory like any other."""
         import json
 
         from coworker.memory.capture import SessionEndResult
@@ -2037,11 +2038,7 @@ class TestMemoryCaptureCommand:
         seen = self._patch(monkeypatch, SessionEndResult(reconciled=1, lessons=[{}]))
         payload = json.dumps({"session_id": "s1", "transcript_path": str(transcript)})
 
-        transcript.write_text(json.dumps({"cwd": "/tmp/smoke"}) + "\n")
-        result = runner.invoke(main, ["memory", "capture"], input=payload)
-        assert result.exit_code == 0 and "Not captured" in result.output and not seen
-
-        transcript.write_text(json.dumps({"cwd": "/p/shop"}) + "\n")
+        transcript.write_text(json.dumps(line, separators=(",", ":")) + "\n")
         assert runner.invoke(main, ["memory", "capture"], input=payload).exit_code == 0 and seen["session_id"] == "s1"
 
 
