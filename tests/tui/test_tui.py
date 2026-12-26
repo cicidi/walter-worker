@@ -1259,8 +1259,8 @@ def test_a_permission_prompt_that_follows_a_question_takes_no_answer_at_once(boa
     drive_live(steps)
 
 
-def test_a_tech_lead_stands_first_in_its_project():
+def test_a_session_above_the_checkouts_stands_first_in_its_project():
     def one(sid, checkout, led=False):
-        return {"id": sid, "state": "idle", "since": 0, "by_script": False, "project": "shop", "checkout": checkout, "tech_lead": led, "lead": False, "lead_session": None, "team": None, "name": sid}
+        return {"id": sid, "state": "idle", "since": 0, "by_script": False, "project": "shop", "checkout": checkout, "above_checkouts": led, "lead": False, "lead_session": None, "team": None, "name": sid}
     shown, _ = boards.groups([one("a", "/x/alpha"), one("b", "/x", True)], 0, False, False)
     assert [cards[0]["id"] for *_, cards in shown] == ["b", "a"]

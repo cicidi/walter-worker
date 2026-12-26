@@ -9,7 +9,7 @@ last_verified: 2026-12-25
 
 # walter-worker Swarm — Decision History
 
-Decisions about the tech lead and the worktree team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
+Decisions about the lead of a feature and its team. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. "The owner" is the person who owns this repository; the dates are the days the owner said it in the working session.
 
 On 2026-12-25 the owner went through the whole spec again in an interview, one question at a time; the answers are kept on the feature's map in the tracker, cicidi/agent-job-tracker#102, one issue per question. The tracker is the private GitHub repository where the owner's tickets and progress notes are kept. Midway the owner said: "answer yourself what you are sure of, do not ask me". A decision that says **answered for the owner** was made that way by the interviewing session. The owner was shown each of them on that day and may overturn any (design QUES-J). The owner speaks Chinese; words given in quotation marks are translations.
 
@@ -17,6 +17,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AF | 2026-12-26 | One lead manages one feature and reads only that feature's `CLAUDE.local.md` and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces ARD-M and ARD-N. |
 | ARD-AE | 2026-12-25 | This feature is a sub-feature of walter-worker, in one set of documents. A document that grows too long is split into parts; the feature is not split further. |
 | ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
 | ARD-AC | 2026-12-25 | Before the window answers permission prompts, the code that reads a prompt from the screen is made stronger, for the Live page and the window alike: the command of the prompt is shown, and the mark covers it. The owner. |
@@ -34,8 +35,8 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-Q | 2026-12-25 | A lead takes its tasks from the implementation plan only, never from its own judgment. One task gets one new teammate, and the lead shuts that teammate down when its task is done. |
 | ARD-P | 2026-12-25 | A question that a session waits on is shown by the terminal, not passed through the tech lead's conversation. A small pop-up window lists the waiting sessions, one tab each, and types the owner's answer straight into the session's pane, for questions and for permission prompts, as the Live page does. |
 | ARD-O | 2026-12-25 | A tech lead may be replaced at any time. Each feature keeps a handoff diary in its checkout and the same handoff on the tracker; a reader takes both and uses the newer one. A priority among features is a decision like any other and goes through the decision history. |
-| ARD-N | 2026-12-25 | A tech lead knows where things stand, passes messages on, and prints the command that starts a worktree lead. It starts no session itself. |
-| ARD-M | 2026-12-25 | There is one tech lead per project, not one for all projects. It is a session started in the project's folder of checkouts, and there is no tech-lead folder. It replaces ARD-H. |
+| ~~ARD-N~~ | 2026-12-25 | ~~A tech lead knows where things stand, passes messages on, and prints the command that starts a worktree lead. It starts no session itself.~~ Replaced by [ARD-AF](#ard-af--one-lead-per-feature). |
+| ~~ARD-M~~ | 2026-12-25 | ~~There is one tech lead per project, not one for all projects. It is a session started in the project's folder of checkouts, and there is no tech-lead folder. It replaces ARD-H.~~ Replaced by [ARD-AF](#ard-af--one-lead-per-feature). |
 | ARD-L | 2026-12-25 | The owner authorized rewriting the five documents of this feature in one go, in edits larger than the usual limit. |
 | ~~ARD-K~~ | 2026-12-25 | ~~Proposed by the author, not yet confirmed by the owner (design QUES-I): the first version builds the tasks IMPL-A to IMPL-I of the implementation plan. Reopening sessions from the page waits; whether a terminal version is built is design QUES-H.~~ Replaced by [ARD-T](#ard-t--what-this-round-builds). |
 | ARD-J | 2026-12-25 | Recent sessions come first and are listed newest first. The brief shows a window of the last days; a search looks at that window and widens only when it finds nothing. The length of the window and the steps of widening are design QUES-B; 10 days is used until it is answered. |
@@ -50,6 +51,24 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-A | 2026-12-16 | Whatever Claude Code does itself is used as it is. walter-worker adds only a thin layer on top. |
 
 ## Evidence Appendix
+
+### ARD-AF — One lead per feature
+
+**Status.** The owner, 2026-12-26. The five details below are answered for the owner and marked so.
+
+**Reason.** The owner: "before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work", and "it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project". The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (ARD-G, ARD-AA). So the upper layer, the tech lead of a project, is taken out, and what it could do for a project the lead does for its feature. This replaces ARD-M and ARD-N. Of ARD-H nothing is left but the messages between sessions. ARD-O holds for a lead of a feature as it did for a tech lead.
+
+Answered for the owner:
+
+1. The skill `tech-lead` is removed, and the skill `worktree-lead` with the command `coworker lead start` keep their names. **Rejected:** a third name for the same session (every record of the last days uses this one).
+2. "Only the local MD and the tracker" is where the lead starts reading. It still reads what the two point to: the feature's spec, its handoffs and `docs/state/todo.md`. Without the implementation plan it would have no task to hand out (ARD-Q).
+3. `coworker lead brief` covers the checkout it is run in. Its option `--project` is taken out.
+4. A session in a folder of checkouts is told that the folder holds checkouts, as any folder of that kind. A feature named in that folder's own `CLAUDE.local.md` is still not taken for the session's (point 1 of ARD-AB, whose first half falls away).
+5. The terminal window, the count in the status bar and the Live page stay as wide as they were. They are for the owner and no session leads by them. **Rejected:** a window per feature (the owner would have to open one in each checkout to see who waits).
+
+The owner said on the same day to do all of it in one go, the spec, the code and the merge, so the documents were changed in edits larger than the usual limit.
+
+**Rejected:** keeping the tech lead beside the leads of the features (the owner does not want a session that manages several features).
 
 ### ARD-AE
 
@@ -196,9 +215,13 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 
 ### ARD-N — What a tech lead does
 
+**Status.** Replaced by ARD-AF on 2026-12-26.
+
 **Reason.** The owner, 2026-12-25 (tracker issue 113), chose the middle of three options. Asked to start work on a feature, a tech lead that only knows and passes on can say no more than "run the start command yourself in that checkout". Printing the command, with the tmux step of ARD-S, lets the owner copy and run it. **Rejected:** a tech lead that starts the lead itself (the lead's permission prompts would appear in a pane nobody is looking at, and the owner opens terminals by hand, ARD-C).
 
 ### ARD-M — One tech lead per project, no folder
+
+**Status.** Replaced by ARD-AF on 2026-12-26.
 
 **Reason.** The owner, 2026-12-25 (tracker issue 113): there is one tech lead for each project; it manages the project's folder of checkouts, `<project>-worktrees`, and through it the features of that project; and no tech-lead folder is wanted, that one kind of folder is enough. What still holds of ARD-H: there are two layers; the tech lead is a plain session with a skill; it reaches other sessions with Claude Code's messages between sessions, because a team cannot cross folders (ARD-G); below it each checkout has its own team. No session sees all projects any more: the Live page does. Answered for the owner (tracker issue 124): the hook that runs at the start of a session recognizes a session started in a folder of checkouts and tells it that it is the tech lead, and no instruction file is placed there, because Claude Code loads the instruction files of parent folders into every session below them. The folder `~/project/tech-lead` was moved to the trash on 2026-12-25 at the owner's word. **Rejected:** one tech lead for all projects (ARD-H); an instruction file in the folder of checkouts.
 
@@ -267,3 +290,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.5 | 2026-12-25 | After a review of ARD-AC and ARD-AD: what the hook checks and cannot see (ARD-AD, point 5); when a permission prompt is not answered from here, the moment's wait on the page, and no mark for another machine (ARD-AC, points 3 to 5) |
 | 0.6 | 2026-12-25 | ARD-AE: the feature moves under walter-worker; ARD-U struck |
 | 0.7 | 2026-12-26 | ARD-AE: the place changed again, by walter-worker ARD-M |
+| 0.8 | 2026-12-26 | ARD-AF: one lead per feature; ARD-M and ARD-N struck |

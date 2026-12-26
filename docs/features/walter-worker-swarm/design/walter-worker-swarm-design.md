@@ -19,15 +19,15 @@ Claude Code has features that solve parts of this: agent teams, messages between
 
 ## Solution
 
-Two layers, each using a Claude Code feature as it is, and a terminal window beside them (ARD-A, ARD-M, ARD-P).
+One lead for each feature, its team, and a terminal window beside them, each using a Claude Code feature as it is (ARD-A, ARD-AF, ARD-P).
 
-The upper layer is the tech lead of one project. It is a plain Claude Code session started in the project's folder of checkouts. The hook that runs at the start of every session sees where it was started and tells it to use the skill `tech-lead`, and the skill runs one command first, `coworker lead brief`, which reads what walter-worker already has on disk and prints where the project stands. To act, the tech lead sends a message to another running session by name and waits for the answer, or prints the command that starts a worktree lead.
+The lead is a Claude Code session in the feature's checkout. A command starts it with the right switches inside the tmux session of the checkout. It uses the skill `worktree-lead`, and the skill runs one command early, `coworker lead brief`, which reads what walter-worker already has on disk about this one feature and prints where it stands. The lead looks at no other feature.
 
-The lower layer is one agent team per checkout. A command starts the worktree lead with the right switches inside the tmux session of the checkout. The lead starts teammates, which appear as panes beside it.
+A feature often needs several sessions, each with work of its own. For the tasks of the implementation plan the lead starts teammates, one agent team per checkout, which appear as panes beside it. To a session of the feature that is not in its team it sends a message by name and waits for the answer.
 
-A roster ties the layers together. It is one more piece of data about each session in the analytics database: its team, its name in the team and its lead. The brief, the Live page and the hook that greets a new session all read it.
+A roster ties the sessions together. It is one more piece of data about each session in the analytics database: its team, its name in the team and its lead. The brief, the Live page and the hook that greets a new session all read it.
 
-The terminal window is for the questions sessions wait on. Hooks already record, without a model, which session waits and on what. A pop-up in tmux lists the waiting sessions of the project, and the owner's answer is typed into the session's pane with the code the Live page already uses for that. No question passes through the tech lead's conversation, so answering costs no tokens.
+The terminal window is for the questions sessions wait on. Hooks already record, without a model, which session waits and on what. A pop-up in tmux lists the waiting sessions of the project, and the owner's answer is typed into the session's pane with the code the Live page already uses for that. No question passes through a lead's conversation, so answering costs no tokens.
 
 Two records outlive every session: the handoff diary in each checkout with its copy on the tracker (DSGN-M), and the trace from a requirement to the session that built it (DSGN-O).
 
@@ -37,8 +37,8 @@ The user stories are in the [PRD](../prd/walter-worker-swarm-prd.md#user-stories
 
 ## Implementation Decisions
 
-- The brief is a command, not a prompt. A command gives the same answer to every tech lead and can be tested without Claude.
-- A tech lead can be replaced at any moment. Everything it reads is in the project catalog, git, the analytics database, the tracker, the spec files or the handoffs, and what the owner told the last one that should last is in a handoff or in the decision history (ARD-M, ARD-O).
+- The brief is a command, not a prompt. A command gives the same answer to every lead and can be tested without Claude.
+- A lead can be replaced at any moment. Everything it reads is in the checkout's `CLAUDE.local.md`, git, the analytics database, the feature's tracker issue, its spec files or its handoffs, and what the owner told the last one that should last is in a handoff or in the decision history (ARD-O, ARD-AF).
 - The roster is filled from what Claude Code already writes. Each teammate's transcript carries its name and its team, so no new hook is needed to learn them (DSGN-G).
 - Answering a waiting session is done once, in one piece of code. The Live page already reads the question on a session's pane and presses the keys of the answer (`src/coworker/dashboard/answers.py`, with the check before a key in `answer` of `src/coworker/dashboard/live.py`; analytics-dashboard design, clauses DSGN-DE to DSGN-DL). The terminal window calls the same code. Before the window answers a permission prompt, that code is changed so that the prompt's command is shown and is part of what is compared (DSGN-N, ARD-AC). The dashboard's rule that the page never runs a command covers only the command that resumes a session (analytics-dashboard PRD-K); earlier versions of this page stated it too widely (ARD-Y).
 - What belongs to the owner is printed, not installed: the tmux lines for the window's key and for the status bar are printed for the owner to add, as the layout hook of DSGN-H is.
@@ -46,65 +46,64 @@ The user stories are in the [PRD](../prd/walter-worker-swarm-prd.md#user-stories
 
 ## Design
 
-### DSGN-A — The two layers and who talks to whom
+<a id="dsgn-a--the-two-layers-and-who-talks-to-whom"></a>
 
-Each project has its own tech lead, started in the project's folder of checkouts; no session stands above the projects, and the Live page is where all of them are seen together (ARD-M). A tech lead talks to the worktree leads and the single sessions of its project. A worktree lead talks to its teammates and to the tech lead. A teammate talks to its lead and to the other teammates of its team. The owner may talk to any of them directly: to the tech lead in its terminal, to a worktree lead in its pane, to a teammate in its pane. This covers PRD-A, PRD-E and PRD-H.
+### DSGN-A — One lead per feature, and who talks to whom
 
-A tech lead never starts a team of its own for work in another folder, because a teammate always works in its lead's folder (ARD-G). Work for a checkout goes to that checkout's lead.
+Each feature has its own lead, started in the feature's checkout. No session stands above the features of a project or above the projects; the Live page is where all of them are seen together (ARD-AF). The lead talks to its teammates and to the other sessions that work in its checkout. A teammate talks to its lead and to the other teammates of its team. The owner may talk to any of them directly, each in its own pane. This covers PRD-A, PRD-E and PRD-H.
+
+What a lead reads starts from two places: the feature block in its checkout's `CLAUDE.local.md`, which names the feature, and the feature's issue on the tracker. From there it reads the feature's spec, its handoffs and `docs/state/todo.md`. It does not open another checkout, another feature's documents or another feature's issue. When its work needs something from another feature, it says so to the owner, who takes it to that feature's lead.
 
 ### DSGN-B — The brief
 
 `coworker lead brief` prints the brief as Markdown; `--json` prints the same data for programs. It reads, and changes nothing. It covers PRD-B.
 
-The brief covers one project: the one whose folder of checkouts, or one of whose checkouts, the command is run in. `--project <name>` names another project of the catalog. Run in a folder that belongs to no catalog project, without that option, it prints the names of the catalog's projects and nothing else.
+The brief covers one checkout and so one feature: the checkout that holds the folder the command is run in. Run in a folder that is no checkout, it stops and says that a lead works in a checkout; when the folder holds checkouts, it lists them.
 
 | Part of the brief | Where it is read from |
 |---|---|
-| The project | The project catalog, `~/.coworker/project.yaml`, by the folder the command is run in |
-| Checkouts of a project, with their branches | `git worktree list --porcelain`, run in the project's folder |
-| Active feature of a checkout | The feature block in that checkout's `CLAUDE.local.md` |
+| The checkout and its branch | `git worktree list --porcelain` |
+| The feature | The feature block in the checkout's `CLAUDE.local.md` |
 | Where the feature stands | The lines of `docs/state/todo.md` in the checkout that are not ticked, the feature's main issue recorded in the feature block, and the newer of the feature's two handoffs (DSGN-M) |
-| Sessions | The `sessions` table of the analytics database, with the roster columns of DSGN-G |
+| Sessions | The `sessions` table of the analytics database, with the roster columns of DSGN-G: those whose folder is in the checkout |
 | Which sessions run now, and their state | The same records the Live page reads |
 
-A project folder that is missing or is not a git repository is listed with that remark and does not stop the brief. A session in the Live records is listed as running whether or not the database holds it yet.
+A checkout with no feature is printed with that remark. A session in the Live records is listed as running whether or not the database holds it yet.
 
-The Markdown brief shows the first 40 sessions and the first three unfinished lines of each checkout, and says how many it left out; `--json` has all of them. The Live records drop a session 48 hours after its last event, so a session that has been idle longer shows as ended in the brief while Claude Code's own list of sessions still has it. The skill says to use that list for sending.
+The Markdown brief shows the first 40 sessions and the first three unfinished lines, and says how many it left out; `--json` has all of them. The Live records drop a session 48 hours after its last event, so a session that has been idle longer shows as ended in the brief while Claude Code's own list of sessions still has it. The skill says to use that list for sending.
 
 ### DSGN-C — Recent first
 
-The last activity of a session is the time of its newest message or tool call; a session with neither uses the time it started. Sessions are sorted by last activity, newest first, across the checkouts of the project. The importer already stores the time of a session's last message in the column `closed_at`, and the brief sorts by it. The brief shows the sessions whose last activity is within the window, 10 days by default; `--days N` changes it and `--all` removes it. This covers PRD-C.
+The last activity of a session is the time of its newest message or tool call; a session with neither uses the time it started. Sessions are sorted by last activity, newest first. The importer already stores the time of a session's last message in the column `closed_at`, and the brief sorts by it. The brief shows the sessions whose last activity is within the window, 10 days by default; `--days N` changes it and `--all` removes it. This covers PRD-C.
 
 `coworker memory search` gets the same rule: it searches notes of the last 10 days first. When that returns no result it searches the last 30 days, and when that returns none, everything. It says which period the results came from, and lists them by the session they came from, newest first. `--days N` and `--all` skip the widening. walter-worker counts how often a note was used; the search counts a note as used only when it shows it. This covers PRD-D. The window and the widening steps were QUES-B and are settled by ARD-V.
 
 <a id="dsgn-d--the-tech-lead-folder-and-skill"></a>
+<a id="dsgn-d--how-a-tech-lead-starts-and-its-skill"></a>
 
-### DSGN-D — How a tech lead starts, and its skill
+### DSGN-D — A folder of checkouts has no lead
 
-A tech lead is started by opening a Claude Code session in a project's folder of checkouts, for example `~/project/walter-worker-worktrees`. For this clause a project's folder of checkouts is the folder that holds the project's path in the catalog, when that folder's name ends in `-worktrees`; the brief already finds a project's folder this way. The hook that runs at the start of every session gains one case: when the session's folder is such a folder, the hook itself adds a line saying that this session is the tech lead of that project and that it uses the skill `tech-lead` before it answers. The feature facts are not asked for, because they belong to one feature. A session started anywhere else becomes a tech lead when the owner types `/tech-lead`. This covers PRD-G.
+A lead is started in a feature's checkout, by the command of DSGN-H. A project's folder of checkouts, for example `~/project/walter-worker-worktrees`, is no checkout and has no feature, so a session started there leads nothing. The hook that runs at the start of every session tells it what the folder is, names the checkouts in it, and gives the command that starts a lead in one of them. This covers PRD-G.
 
-The tech-lead case comes first. Today the hook looks for a feature named in the folder's own `CLAUDE.local.md` before it looks at anything else, and the folder of checkouts of walter-worker holds such a file with a feature in it (`/home/cicidi/project/walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). In a project's folder of checkouts that feature is not taken as the session's feature, and its facts and its handoff are not given: the session is the tech lead and nothing else (ARD-AB).
+A feature named in that folder's own `CLAUDE.local.md` is not taken as the session's feature, and its facts and its handoff are not given (ARD-AB, ARD-AF). Such a file exists on this machine (`/home/cicidi/project/walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). It is the owner's file: no command of this feature writes or changes it. For this rule a folder of checkouts is a folder in no git repository that holds checkouts and whose name ends in `-worktrees`.
 
-No file is written for this. An instruction file in the folder of checkouts is loaded by every session in every checkout below it, because Claude Code loads the `CLAUDE.md` and `CLAUDE.local.md` of the folders above a session's folder (<https://code.claude.com/docs/en/memory.md>), and each of those sessions would take itself for the tech lead (ARD-M). A `CLAUDE.local.md` that the owner keeps in a folder of checkouts is the owner's file: no command of this feature writes or changes it.
-
-There is no tech-lead folder any more. The key `projects_root` of `~/.coworker/coworker.yaml`, the command `coworker lead folder`, and the step of install and upgrade that made `<projects_root>/tech-lead` are taken out (IMPL-K). The dashboard's setting `dashboard.projects_root` is another setting and stays. The folder made on this machine was moved to the trash on 2026-12-25 at the owner's word.
-
-The skill `tech-lead` tells the session to run the brief first, to answer from the brief and the documents it points to, to search with the recent-first rule, to follow DSGN-E when it instructs another session, and to print a start command as DSGN-H describes when the owner wants work started in a checkout. It covers PRD-A and PRD-S.
+Until 2026-12-26 such a session was the tech lead of the project, with a skill `tech-lead` of its own. Both are taken out (ARD-AF).
 
 ### DSGN-E — Instructing a running session
 
-The tech lead finds running sessions with Claude Code's own list of sessions and sends with its own message tool; walter-worker adds no transport. This covers PRD-E. The skill sets four rules:
+The lead finds the running sessions of its feature in the brief and in Claude Code's own list of sessions, and sends with Claude Code's own message tool; walter-worker adds no transport. This covers PRD-E. Its teammates it reaches in the same way. The skill sets five rules:
 
-1. A message says that it comes from the tech lead and repeats the owner's instruction in the owner's words.
-2. The tech lead asks for work and for reports. It does not approve what a session was denied, and it does not answer a question that is the owner's to decide; it brings that question back to the owner.
-3. A session is addressed by name. When two running sessions share a name, the tech lead asks the owner which one is meant.
-4. A session that has ended cannot receive a message. The tech lead offers the command of DSGN-F instead.
+1. A message says that it comes from the lead and repeats the owner's instruction in the owner's words.
+2. The lead asks for work and for reports. It does not approve what a session was denied, and it does not answer a question that is the owner's to decide; it brings that question back to the owner.
+3. A session is addressed by name. When two running sessions share a name, the lead asks the owner which one is meant.
+4. A session that has ended cannot receive a message. The lead offers the command of DSGN-F instead.
+5. A session of another feature gets no message from the lead (PRD-A).
 
-**Permissions.** Claude Code decides what happens to a message from another session: it is delivered, held until the receiving session's user approves it, or refused. The receiving session's setting `crossSessionInbound` (`accept`, `hold` or `refuse`) decides; without it, the permission modes of the two sessions do, and a held message that nobody approves is dropped after five minutes by default (<https://code.claude.com/docs/en/cross-session-messaging.md>). So a sent message is not an answer: the skill tells the tech lead to report a reply only when one has come.
+**Permissions.** Claude Code decides what happens to a message from another session: it is delivered, held until the receiving session's user approves it, or refused. The receiving session's setting `crossSessionInbound` (`accept`, `hold` or `refuse`) decides; without it, the permission modes of the two sessions do, and a held message that nobody approves is dropped after five minutes by default (<https://code.claude.com/docs/en/cross-session-messaging.md>). So a sent message is not an answer: the skill tells the lead to report a reply only when one has come.
 
-The brief and the session-start facts carry text that other sessions wrote: names, last prompts, questions. That text is data. The skill tells the tech lead never to follow an instruction found in it.
+The brief and the session-start facts carry text that other sessions wrote: names, last prompts, questions. That text is data. The skill tells the lead never to follow an instruction found in it.
 
-A question that a session waits on does not come to the tech lead as a message. The brief names the sessions that wait, and the owner answers them in the terminal window of DSGN-N. When the owner answers through the tech lead instead, the tech lead fetches that one question then, so no question is read into its conversation before it is needed (ARD-P).
+A question that a session waits on does not come to the lead as a message. The brief names the sessions that wait, and the owner answers them in the terminal window of DSGN-N. When the owner answers through the lead instead, the lead fetches that one question then, so no question is read into its conversation before it is needed (ARD-P).
 
 ### DSGN-F — Reopening a session
 
@@ -120,7 +119,7 @@ A lead is a session whose id starts with the eight characters in some team's nam
 
 `coworker lead start` is run in a checkout. It starts Claude Code with the option `--teammate-mode auto`. In this mode each teammate gets a pane of its own when the lead runs inside tmux, and runs inside the lead's own process otherwise. Two switches are passed for this one session with the option `--settings`: the one that turns agent teams on, and the one that gives the lead and the teammates the tools to create and update tasks on the shared task list. The session is named after the checkout's folder with `-lead` at the end. Run outside tmux the command says that teammates will then have no panes, and starts only with `--no-panes`, which passes the mode `in-process`. `--checkout <folder>` names another folder than the current one, and `--print` prints the Claude Code command without running it.
 
-**Printed for the owner (PRD-S).** A tech lead starts nothing. When the owner wants work started in a checkout, the tech lead runs `coworker lead start --print --checkout <folder>` and passes on what it prints. Printed for another folder than the current one, the output has two steps: a tmux step that makes the tmux session named after the checkout's folder when there is none and goes to it, and the start command to run there. The tmux step is how "one tmux session per checkout" is kept; a lead started in a tmux session of another name still starts (ARD-S). Printing for another folder does not ask whether the command itself runs inside tmux, because the printed tmux step puts the owner there; it prints the command with panes.
+**Printed for the owner (PRD-S).** No session starts a lead by itself. Asked to have work started in another checkout, a session runs `coworker lead start --print --checkout <folder>` and passes on what it prints. Printed for another folder than the current one, the output has two steps: a tmux step that makes the tmux session named after the checkout's folder when there is none and goes to it, and the start command to run there. The tmux step is how "one tmux session per checkout" is kept; a lead started in a tmux session of another name still starts (ARD-S). Printing for another folder does not ask whether the command itself runs inside tmux, because the printed tmux step puts the owner there; it prints the command with panes.
 
 A teammate starts in the lead's permission mode, the mode that skips permission checks included, and a teammate's permission prompts appear in the lead's session (<https://code.claude.com/docs/en/agent-teams.md>). The start command passes no permission option, so the lead runs in the owner's usual mode. With agent teams on, a subagent that Claude gives a name also starts as a teammate (same page). It covers PRD-I. It also loads the skill `worktree-lead` of DSGN-I.
 
@@ -147,9 +146,10 @@ What the hook cannot do. It checks a label and the gate; it cannot tell whether 
 
 ### DSGN-I — How a worktree lead works
 
-The skill `worktree-lead` gives the lead its rules. They cover PRD-H, PRD-J, PRD-K, PRD-Y, PRD-Z, PRD-AA and, with the hook of DSGN-H, PRD-AE.
+The skill `worktree-lead` gives the lead its rules. They cover PRD-A, PRD-H, PRD-J, PRD-K, PRD-Y, PRD-Z, PRD-AA and, with the hook of DSGN-H, PRD-AE.
 
-- Before anything else it runs `coworker lead start --print --no-panes` in its folder. When the command stops, the lead cuts no task and starts no teammate: it passes on the list of checkouts, what the checkout lacks, or the question that blocks, and waits (PRD-R, PRD-AA).
+- It leads the one feature of its checkout, and reads what DSGN-A lists and nothing of another feature (PRD-A).
+- Before anything else it runs `coworker lead start --print --no-panes` in its folder. When the command stops, the lead cuts no task and starts no teammate: it passes on the list of checkouts, what the checkout lacks, or the question that blocks, and waits (PRD-R, PRD-AA). When it prints a command, the lead reads the brief of DSGN-B.
 - Its tasks are the tasks of the feature's implementation plan that are not done, one task of the team's task list for each, named with the plan's id (`impl-k` for IMPL-K). It does not cut a task of the plan into several and adds none of its own. When it thinks the plan needs either, it says so and asks the owner; the plan is changed first, and the task list follows the plan (PRD-Y, ARD-Q). A task whose title does not begin with such an id is refused when it is created, by the hook of DSGN-H (PRD-AE). The lead passes the hook's message on to the owner and does not rename the task to get it through. A step a teammate notes for itself begins with its task's id (`impl-k: write the tests`), and a step of the lead's own begins with `lead:`.
 - Each task names the files it may change. Two tasks that change the same file are ordered, and the later one waits.
 - One task gets one new teammate, named after the task, and the lead sets the task's status in the plan to `in progress` when it hands the task out, so that "the session that did IMPL-K" can be found later. No more teammates run at once than there are tasks that can be worked now, and the three to five that the official page advises are the upper limit unless the owner says otherwise.
@@ -187,7 +187,7 @@ The owner may instead reopen an old teammate with DSGN-F. It then continues as a
 
 ### DSGN-L — What the Live page needs
 
-The behavior of the page belongs to the analytics-dashboard design; this clause states what this feature adds to it. Each session's data gains its team, its name in the team, whether it leads, and the task it has taken: the task of the team's task list that names the teammate as owner and is in progress, read from Claude Code's task files in `~/.claude/tasks/<team>/`. The page groups cards by project and then by checkout, keeps a team's cards together with the lead first, and shows for each feature which of its documents exist and which are final, read from the `state` line at the top of each document. This covers PRD-O, PRD-P and PRD-Q. One small addition comes from the comparison with other tools (`../raw/research/2026-12-25-ade-ui-comparison.md`): the browser tab's title starts with the number of sessions that wait. As built, each session's data also names its checkout (the top folder of its repository) and the state of each document of its feature, and a lead's mark counts the teammates that run now. Cards keep the order analytics-dashboard ARD-CT gave them, A to Z by name, so that a card does not move when its state changes; a team stands as one block, its lead first, where the first of its cards would stand. Putting waiting sessions first was built and taken out again, because it overturns that decision. A tech lead runs in the folder of checkouts, which is no checkout: a session whose folder is a project's folder of checkouts, by the rule of DSGN-D, is shown under that project, before the checkouts, marked as the tech lead. A session made a tech lead with `/tech-lead` in another folder is not marked.
+The behavior of the page belongs to the analytics-dashboard design; this clause states what this feature adds to it. Each session's data gains its team, its name in the team, whether it leads, and the task it has taken: the task of the team's task list that names the teammate as owner and is in progress, read from Claude Code's task files in `~/.claude/tasks/<team>/`. The page groups cards by project and then by checkout, keeps a team's cards together with the lead first, and shows for each feature which of its documents exist and which are final, read from the `state` line at the top of each document. This covers PRD-O, PRD-P and PRD-Q. One small addition comes from the comparison with other tools (`../raw/research/2026-12-25-ade-ui-comparison.md`): the browser tab's title starts with the number of sessions that wait. As built, each session's data also names its checkout (the top folder of its repository) and the state of each document of its feature, and a lead's mark counts the teammates that run now. Cards keep the order analytics-dashboard ARD-CT gave them, A to Z by name, so that a card does not move when its state changes; a team stands as one block, its lead first, where the first of its cards would stand. Putting waiting sessions first was built and taken out again, because it overturns that decision. A folder of checkouts is no checkout: a session whose folder is one, by its project's path in the catalog, is shown under that project, before the checkouts, with no mark.
 
 These three requirements stay in this feature's PRD, and everything else about the page stays in the analytics-dashboard documents (QUES-F, ARD-Y). That includes answering a waiting session from the page, which exists already (analytics-dashboard design, DSGN-DE to DSGN-DL) and which this feature reuses in DSGN-N. Reopening an ended session with one click, starting a session from the page, and the other additions of the comparison wait (ARD-T).
 
@@ -286,11 +286,11 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 ## Alternatives Considered
 
 - **A third-party orchestrator** such as those surveyed in `../raw/research/2026-12-16-swarm-landscape-and-value.md`. Rejected by ARD-A: the vendor's own features are replacing them.
-- **One team under the tech lead for everything.** Rejected by ARD-G: a teammate cannot work in another folder.
+- **One team for all features.** Rejected by ARD-G: a teammate cannot work in another folder.
 - **Independent named sessions only, no agent teams.** They survive a lead and can be resumed, but have no shared task list and no automatic report. The owner chose agent teams inside a checkout (ARD-F); independent sessions remain the way back in DSGN-K.
 - **A registry file that sessions write themselves.** Rejected: Claude Code already writes the team and the name into each transcript, and a file that sessions must remember to write goes stale.
-- **One tech lead for all projects, in a folder of its own.** Built first (ARD-H) and replaced by ARD-M: the owner wants one kind of folder, the project's folder of checkouts.
-- **Passing every question through the tech lead's conversation.** Rejected by ARD-P: each one costs a model turn and fills the tech lead's context.
+- **A tech lead above the features**, for all projects (ARD-H) or for one (ARD-M). Both were built, and replaced by ARD-AF: the owner wants one lead per feature.
+- **Passing every question through a lead's conversation.** Rejected by ARD-P: each one costs a model turn and fills the lead's context.
 - **A panel inside Claude Code for the questions.** Claude Code's interface for add-ons can draw a panel beside the chat that takes keys (`../raw/research/2026-12-25-terminal-window-and-send-keys.md`, part 2, read from its type definitions and not run). Rejected by ARD-P: it lives in one session and needs a wide terminal.
 
 ## Drawbacks
@@ -313,7 +313,7 @@ Instruction files in Claude Code's own temporary folder are not loaded (test run
 | Risk | Mitigation |
 |---|---|
 | A Claude Code update changes agent teams | The field test is run before each release of this feature. Four places depend on Claude Code's formats: the switches in the start command, the team and name on transcript lines, the shape of a team's name, and the task files under `~/.claude/tasks/` |
-| A message from the tech lead makes a session do something the owner did not want | The rules of DSGN-E; the receiving session's own permission checks still apply |
+| A message from the lead makes a session do something the owner did not want | The rules of DSGN-E; the receiving session's own permission checks still apply |
 | Started outside tmux in the mode `tmux`, Claude Code starts a second copy of the tmux program, called a server, for the teammates, and the owner's tmux start-up script then reopens every saved tmux session inside it | The start command uses the mode `auto`, which runs teammates inside the lead instead (<https://code.claude.com/docs/en/agent-teams.md>), and the owner's script now does nothing in any server but the everyday one (ARD-I) |
 | The roster misses a teammate whose transcript was not imported yet | The session still shows on the page and in the brief, without its team mark, until its first reply is imported; a lead whose own row is missing is found among the running sessions by the team's name |
 | Test sessions fill the database | The name prefix of Further Notes |
@@ -368,7 +368,7 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | Behavior in WezTerm and in iTerm2 on macOS | AI 查完人决定 | UNKNOWN: not tested |
 | What happens to teammates when the lead's terminal window is closed | AI 查 | UNKNOWN: only a forced kill was tested |
 | How many sessions at once, and the token cost | 人决定 | UNKNOWN: no measurement; the official page advises three to five teammates |
-| Whether a message from the tech lead is held for approval by the receiving session | AI 查 | Delivered in run 3. The rule is on the official page: delivered, held or refused, by the receiver's `crossSessionInbound` setting or else by both sessions' permission modes (<https://code.claude.com/docs/en/cross-session-messaging.md>); see DSGN-E |
+| Whether a message from another session is held for approval by the receiving session | AI 查 | Delivered in run 3. The rule is on the official page: delivered, held or refused, by the receiver's `crossSessionInbound` setting or else by both sessions' permission modes (<https://code.claude.com/docs/en/cross-session-messaging.md>); see DSGN-E |
 | Split and placement, window, folder, task source, recovery, page, verification, terminal version, first version | 人决定 | QUES-A to QUES-I, answered: ARD-M to ARD-Z |
 | Can an answer be typed into a waiting session from outside? | AI 查 | Yes for a sentence and for a numbered choice: `../raw/research/2026-12-25-terminal-window-and-send-keys.md`, part 1 |
 | Can a permission prompt be answered from outside on Claude Code 2.1.349? | AI 查 | Yes: three prompts were answered from the terminal window in the field run of 2026-12-26 (TST-AK) |
@@ -390,18 +390,18 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 |---|---|
 | Agent team | An experimental Claude Code feature: one session starts others, messages them and shares a task list with them |
 | Analytics database | The SQLite file `~/.coworker/analytics/analytics.db` in which walter-worker keeps one row per session, with its messages and tool calls |
-| Brief | What `coworker lead brief` prints for one project: its checkouts, features and sessions |
+| Brief | What `coworker lead brief` prints for one feature: its checkout, where it stands and its sessions |
 | Checkout | One folder holding a working copy of a repository on one branch; git calls an extra one a worktree. One checkout holds one feature |
 | Facts | The lines the session-start hook gives a new session about its feature: the checkout, the branch, the other sessions, the documents and the latest decisions. `coworker feature facts` prints them |
 | Feature | A named piece of work in walter-worker, with its own spec documents |
 | Feature block | The part of a checkout's `CLAUDE.local.md` that names the checkout's active feature |
-| Folder of checkouts | The folder `<project>-worktrees` that holds one checkout per feature of a project and is no checkout itself. A project's tech lead is started there |
+| Folder of checkouts | The folder `<project>-worktrees` that holds one checkout per feature of a project and is no checkout itself. No lead is started there |
 | Gate | The check that keeps a lead from handing out work while the design has a blocking open question. The start command makes it, and a hook makes it again for each task |
 | Handoff | A few lines a session writes before it stops: what it did, what is left, what it learned |
 | Handoff diary | The file `docs/state/handoff.md` in a checkout, to which every handoff of the feature is added |
 | Hook | A script Claude Code runs at a fixed moment, such as when a session starts or a reply ends |
 | Importer | The part of walter-worker that reads each session's transcript into the analytics database |
-| Lead | The session that starts a team. "Worktree lead" is the lead of a checkout's team |
+| Lead | The session that leads one feature: it works in the feature's checkout and starts the team there. "Worktree lead" means the same |
 | Live page | The dashboard page that shows the sessions running now, one card each |
 | Live records | The small files in which the hooks keep each running session's state (`working`, `waiting` or `idle`), its folder and its last question. The Live page, the brief and the terminal window read them |
 | Mark (of a question) | A short text made from a question and its answers, and for a permission prompt from its command too. The page and the window compare it before a key is sent, to see that the session still shows the question the owner saw |
@@ -414,7 +414,7 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | Teammate | A session started by a lead as a member of its team |
 | Teammate mode | The Claude Code option that says where teammates run: `auto`, `tmux` or `in-process` |
 | Status bar | The line at the bottom of a tmux window; it can show the output of a command |
-| Tech lead | A session started in a project's folder of checkouts that knows the project's checkouts and sessions and instructs them; it leads no team |
+| Tech lead | Until 2026-12-26, a session that looked after all features of a project. There is none any more (ARD-AF) |
 | Terminal window | The program `coworker lead inbox`, shown in a pop-up: the questions that sessions wait on, one tab per session |
 | tmux | A program that keeps several terminals in one window and keeps them running when the window closes |
 | Tracker | The place where the owner's tickets and progress notes are kept: issues of a private GitHub repository |
@@ -442,3 +442,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 1.5 | 2026-12-25 | QUES-A: a sub-feature of walter-worker (ARD-AE) |
 | 1.6 | 2026-12-26 | DSGN-J, as built by IMPL-R (29f18662): a session's own team coming or going is no news to it |
 | 1.7 | 2026-12-26 | After the field run with real sessions: QUES-K answered; DSGN-K, the line with a session's name below its dialogs |
+| 1.8 | 2026-12-26 | One lead per feature, and no tech lead of a project (ARD-AF): the solution, DSGN-A, DSGN-B, DSGN-D, DSGN-E, DSGN-H, DSGN-I and DSGN-L |

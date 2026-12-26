@@ -642,7 +642,7 @@ def live_sessions(now: float | None = None) -> dict:
             "branch": _branch(cwd),
             # The top of the repository that folder is in: the page groups a project's sessions by it.
             "checkout": str(spec_progress.checkout_of(Path(cwd))) if cwd else None,
-            "tech_lead": folders[sid] in led,  # it runs in its project's folder of checkouts
+            "above_checkouts": folders[sid] in led,  # it runs in its project's folder of checkouts
             **teams[sid],  # team, agent_name, lead, lead_session and task
             "prompts": (db.get("prompts") or 0) + _int(record.get("prompts")) if counted else None,
             "tool_count": (db.get("tool_count") or 0) + _int(record.get("tools")) if counted else None,

@@ -82,7 +82,7 @@ The states come from the function the web page asks, every three seconds; the cl
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../features/live-sessions/design/live-sessions-design-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
 
-A permission prompt shows its whole command, as the web's card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The tech lead's card stands first in its project.
+A permission prompt shows its whole command, as the web's card does. One whose command cannot be read with certainty has no answers here, and the card says to answer it in its terminal (DSGN-N of walter-worker-swarm). A permission prompt that follows another question takes no answer for 1.5 seconds, so a key meant for the question before does not allow a command. The card of a session that runs in the project's folder of checkouts stands first in its project.
 
 A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
@@ -133,3 +133,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 | 0.3 | 2026-12-26 | After a second review of the code: rounding, the line that takes early words, states that cannot be read, pasted lines |
 | 0.4 | 2026-12-26 | DSGN-EB: the rest of a typed text, the tree of specs with drawn diagrams, and the arrow keys (ARD-DS to ARD-DU) |
 | 0.5 | 2026-12-26 | DSGN-EC: permission prompts and the tech lead, as on the web page since walter-worker-swarm IMPL-S |
+| 0.6 | 2026-12-26 | DSGN-EC: no tech lead any more (walter-worker-swarm ARD-AF) |

@@ -30,8 +30,8 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
-# A session started in the folder of checkouts of a catalog project is told that it
-# is the tech lead of that project, and nothing of a feature (walter-worker-swarm DSGN-D).
+# A session started in a folder of checkouts is told what the folder holds and how a lead
+# is started in one of them, and nothing of a feature (walter-worker-swarm DSGN-D).
 #
 # With a feature, it gives the latest handoff and the command that writes one, and tells the user when
 # the tracker_repo option was refused (coworker tracker resolve). In the background it
@@ -124,17 +124,6 @@ if os.path.isfile(local_md):
          or re.search(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->", local_text))
     name = m.group(1) if m else None
 sid = os.environ["SID"]
-# The tech lead comes before any feature: a feature named in a folder of checkouts is not its own.
-# The name only saves the call elsewhere; the rule is in coworker/lead.py. A call that fails says nothing.
-tech_lead = ""
-if os.path.basename(cwd.rstrip("/")).endswith("-worktrees"):
-    try:
-        run = subprocess.run([cw, "lead", "greet", cwd], capture_output=True, text=True, timeout=8)
-        tech_lead = run.stdout.strip() if run.returncode == 0 else ""
-    except (OSError, subprocess.TimeoutExpired):
-        pass
-    if tech_lead:
-        name = None
 parent, base = os.path.split(project.rstrip("/"))
 if os.path.basename(parent) == base + "-worktrees":
     wt_at = f"{parent}/{base}-<name>"
@@ -152,9 +141,11 @@ if not in_repo:
         entries = []
     held = [e.path for e in entries
             if e.is_dir() and os.path.exists(os.path.join(e.path, ".git"))]
-if tech_lead:
-    msg = f"Session {sid}. {tech_lead}"
-elif name:
+# A lead has one feature, and a folder of checkouts has none: a feature named there is not of the session.
+of_checkouts = bool(held) and os.path.basename(cwd.rstrip("/")).endswith("-worktrees")
+if of_checkouts:
+    name = None
+if name:
     msg = (f"Session {sid}. Feature: {name} (from {local_md}). A feature named in a CLAUDE.md or "
            "CLAUDE.local.md of a parent folder belongs to other work.")
 elif held:
@@ -166,6 +157,10 @@ elif held:
         "read them before working in it. Editing a file in a checkout of a "
         "catalog project that has no feature is refused, and the refusal says what to do."
     )
+    if of_checkouts:
+        msg += (" This session leads no feature. A lead manages one feature and is started in its checkout: "
+                "coworker lead start --checkout <folder>. A feature named in a CLAUDE.local.md of this folder "
+                "does not belong to this session.")
 else:
     msg = (
         f"Session {sid}. The project folder {project} has no feature: "
@@ -198,7 +193,7 @@ if above:
 try:
     sys.path.insert(0, os.environ["HOOKS"])
     from feature_gate import catalogued, listed
-    opted = bool(tech_lead) or catalogued(project) or any(catalogued(h) for h in held)
+    opted = catalogued(project) or any(catalogued(h) for h in held)
     own_file = os.path.join(project, ".coworker", "walter-worker.json") if in_repo and listed(project) else ""
 except Exception:  # an error tells the model nothing, as outside the catalog
     opted, own_file = False, ""
@@ -286,7 +281,7 @@ items = [l.strip()[5:].strip()[:160] for l in read(todo).splitlines() if l.strip
 if items:
     notes.append("Unfinished in {} ({}): {}.".format(todo, len(items), "; ".join(items[:10])))
 
-if notes and not tech_lead:
+if notes and not of_checkouts:
     msg += (" Where the last session stopped: " + " ".join(notes) +
             " Start by telling the user where things stand and what you would do next.")
 if in_repo:

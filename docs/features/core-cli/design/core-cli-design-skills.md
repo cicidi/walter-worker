@@ -21,7 +21,7 @@ The checks read the files in `skills/` of the repository, not the copies on a ma
 
 ### DSGN-L — The skills in `skills/`
 
-This implements PRD-R. The folder holds the schema file and ten skill folders, each with one file, `SKILL.md`.
+This implements PRD-R. The folder holds the schema file and nine skill folders, each with one file, `SKILL.md`.
 
 | Skill | Version | What it is for | What it uses is specified in |
 |---|---|---|---|
@@ -32,9 +32,8 @@ This implements PRD-R. The folder holds the schema file and ten skill folders, e
 | `memory` | 0.2.0 | Search stored memories and the knowledge graph | [memory-platform](../../memory-platform/design/memory-platform-design.md) |
 | `project` | 0.1.0 | Keep the project catalog | DSGN-E |
 | `status` | 0.2.0 | Run `coworker status` and explain its sections | DSGN-D |
-| `tech-lead` | 0.1.0 | Know every checkout and session of a project, and pass instructions on | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-D |
 | `walter-worker-fix` | 0.2.0 | Fix walter-worker's own code: find the cause, change, test, open a pull request, distribute | this row |
-| `worktree-lead` | 0.1.0 | Lead several sessions that work on the plan of one checkout | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
+| `worktree-lead` | 0.3.0 | Lead one feature, and the sessions that work on its plan | [walter-worker-swarm](../../walter-worker-swarm/design/walter-worker-swarm-design.md) DSGN-I |
 
 Claude Code gets the folder as the skills of the `walter-worker` plugin ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-A). The skill `walter-worker-upgrade` was taken out on 2026-12-16 (commit `b40eaa4`), because a plugin is updated by Claude Code itself.
 

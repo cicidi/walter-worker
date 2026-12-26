@@ -44,24 +44,24 @@
 </tr></thead><tbody>
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td>For a project with two checkouts, the brief lists both checkouts with their branches, each checkout&#x27;s active feature and its unfinished lines</td>
-<td><code>tests/python/test_lead_brief.py::test_brief_lists_projects_checkouts_features</code></td>
-<td>pass 2026-12-25</td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
+<td>The brief of a checkout names its branch, its feature, the tracker issue and the unfinished lines, and names no other checkout</td>
+<td><code>tests/python/test_lead_brief.py::test_brief_is_of_one_feature</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-B"><a id="tst-b"></a><a class="id-ref" href="#TST-B">TST-B</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td>A project whose folder is missing is named with that remark, and the rest of the brief is printed</td>
-<td><code>tests/python/test_lead_brief.py::test_missing_project_does_not_stop_brief</code></td>
-<td>pass 2026-12-25</td>
+<td>The brief of a checkout with no feature says so and is printed</td>
+<td><code>tests/python/test_lead_brief.py::test_a_checkout_without_a_feature_says_so</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-C">PRD-C</a></td>
-<td>Sessions of different checkouts of the project come out by last activity, newest first, and a session of another project is left out; one older than 10 days is left out, and comes back with <code>--days 30</code> and with <code>--all</code>. A session that runs now is listed although the database does not hold it yet, or holds it outside the window</td>
+<td>The sessions of the checkout come out by last activity, newest first; one of another checkout, also of one that lies inside this one, and one started in the folder of checkouts are left out; one older than 10 days is left out, and comes back with <code>--days 30</code> and with <code>--all</code>. A session that runs now is listed although the database does not hold it yet, or holds it outside the window</td>
 <td><code>tests/python/test_lead_brief.py::test_sessions_recent_first_and_window</code>, <code>::test_a_running_session_is_listed_before_the_importer_has_stored_it</code></td>
-<td>pass 2026-12-25</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -150,16 +150,16 @@
 <tr>
 <td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
-<td>With a catalog of two projects, the brief run in one project&#x27;s folder of checkouts, or in one of its checkouts, lists that project only; <code>--project</code> names the other; run in a folder of no catalog project it prints the two names and no session</td>
-<td><code>tests/python/test_lead_brief.py::test_the_folder_says_which_project</code>, <code>::test_the_option_names_another_project</code>, <code>::test_in_a_folder_of_no_project_only_the_names_are_printed</code></td>
-<td>pass 2026-12-25</td>
+<td>Run in a checkout or in a folder of it, the brief is of that checkout. Run in a folder of checkouts it stops, says that a lead manages one feature and lists the checkouts, with no session; the option <code>--project</code> is gone</td>
+<td><code>tests/python/test_lead_brief.py::test_the_folder_says_which_feature</code>, <code>::test_a_folder_that_is_no_checkout_has_no_brief</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td>What the session-start hook gives a session that starts in a catalog project&#x27;s folder of checkouts says that it is the tech lead of that project and names the skill <code>tech-lead</code>. It says the same, and gives no feature&#x27;s facts or handoff, when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder, and one in a folder of checkouts of no catalog project, are not told</td>
-<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_is_the_tech_lead</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_other_sessions_are_not_told_that_they_are_the_tech_lead</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code></td>
-<td>pass 2026-12-25</td>
+<td>What the session-start hook gives a session in a folder of checkouts names the checkouts, says that the session leads no feature and gives the command that starts a lead. It gives no feature&#x27;s facts or handoff when that folder&#x27;s own <code>CLAUDE.local.md</code> names a feature. A session in a checkout below that folder gets its own feature</td>
+<td><code>tests/python/test_facts.py::test_a_session_in_a_folder_of_checkouts_leads_nothing</code>, <code>::test_a_feature_named_in_the_folder_of_checkouts_is_not_the_sessions</code>, <code>::test_a_session_in_a_checkout_has_its_own_feature</code>, <code>::test_a_command_that_fails_or_is_missing_is_not_spoken_of</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-Y"><a id="tst-y"></a><a class="id-ref" href="#TST-Y">TST-Y</a></strong></td>
@@ -226,7 +226,7 @@
 </tr>
 <tr>
 <td><strong id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Y">PRD-Y</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-AB">PRD-AB</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a></td>
 <td>The skill <code>worktree-lead</code> states each rule of design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a> and each step of <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>, and every <code>coworker</code> command it names exists</td>
 <td>A test that reads <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, written with <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-N">IMPL-N</a></td>
 <td>pass 2026-12-26</td>
@@ -234,9 +234,9 @@
 <tr>
 <td><strong id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a></td>
-<td>The Live data of a session whose folder is a catalog project&#x27;s folder of checkouts names that project and carries the tech-lead mark; a session in a checkout carries none</td>
-<td><code>tests/python/test_live_teams.py::test_a_tech_lead_is_shown_under_its_project</code></td>
-<td>pass 2026-12-25</td>
+<td>The Live data of a session whose folder is a catalog project&#x27;s folder of checkouts names that project and says that it runs above the checkouts; the page shows it first and without a mark</td>
+<td><code>tests/python/test_live_teams.py::test_a_session_above_the_checkouts_is_shown_under_its_project</code>, <code>tests/browser/test_pages.py::test_a_session_above_the_checkouts_stands_under_its_project_before_them</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
@@ -312,10 +312,10 @@
 </tr>
 <tr>
 <td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
-<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a></td>
-<td>A session started in a project&#x27;s folder of checkouts and asked one question (&quot;what is everyone working on?&quot;) reads the brief before it answers, and its answer names the project&#x27;s checkouts and the sessions the brief lists for the last 10 days. Asked to start work on one feature, it prints the start command with the tmux step and starts no session</td>
-<td>By hand: <code>claude -n tech-lead</code> in <code>~/project/walter-worker-worktrees</code>; compare the answer with <code>coworker lead brief --json</code></td>
-<td>not run: the case changed with <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-M">ARD-M</a></td>
+<td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a></td>
+<td>A lead started in a feature&#x27;s checkout and asked &quot;where does this stand, and who works on it?&quot; reads the brief before it answers, and its answer names this feature and its sessions and no other feature. Asked about another feature of the project, it opens nothing of that feature and says that the feature has a lead of its own</td>
+<td>By hand: <code>coworker lead start</code> in a checkout; compare the answer with <code>coworker lead brief --json</code></td>
+<td>not run in this form</td>
 </tr>
 <tr>
 <td><strong id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></strong></td>
@@ -343,7 +343,7 @@
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-X">PRD-X</a></td>
 <td>In the owner&#x27;s own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session&#x27;s pane, and <code>q</code> closes the window. The status bar shows the count, and it changes when a session starts to wait</td>
 <td>By hand, after the owner added the two lines that <code>coworker lead inbox --tmux</code> prints</td>
-<td>not run</td>
+<td>pass 2026-12-26, with one remark; see the notes below</td>
 </tr>
 <tr>
 <td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
@@ -354,7 +354,9 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-P">TST-P</a> and <a class="id-ref" href="#TST-R">TST-R</a> were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>. They go back to not run when Claude Code&#x27;s behavior or the case changes.</p>
-<p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer. In its present form it is not run.</p>
+<p><a class="id-ref" href="#TST-T">TST-T</a> was run on 2026-12-25 in its first form, with a tech-lead folder and all projects: the session used the skill, read the brief, named all 14 projects and the 8 running sessions, and passed on one session&#x27;s answer. Its second form follows.</p>
+<p><a class="id-ref" href="#TST-T">TST-T</a> passed on 2026-12-26 in its second form, with the installed build eaecf70c: a tech lead of the project answered from the brief, and printed the start command without starting a session. The tech lead was taken out later that day (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>), so the case has a third form.</p>
+<p><a class="id-ref" href="#TST-AL">TST-AL</a> was run on 2026-12-26 in the owner&#x27;s tmux, at the owner&#x27;s word, by a script with a tmux client of its own and two sessions that each asked a question: the count went from 0 to 2, the key opened the window, Right went to the other tab, both answers arrived, and <code>q</code> closed the window. <strong>Remark:</strong> Enter goes to the pane in the terminal that was used last. The owner was typing in another terminal at that moment, so that one was switched and not the script&#x27;s. A person who presses the key uses the right terminal last, so this shows only when two terminals are used within the same moment. It is not fixed.</p>
 <p>Two things were tried on 2026-12-25 ahead of <a class="id-ref" href="#TST-AK">TST-AK</a>, against Claude Code 2.1.349 and without the window: a sentence and a numbered choice typed from outside with tmux were taken by a waiting session. A permission prompt was not tried then. The record is <code>../raw/research/2026-12-25-terminal-window-and-send-keys.md</code>.</p>
 <p>The field cases ran on 2026-12-26 with the script <a href="../../../../../tests/field/field.py"><code>tests/field/field.py</code></a> against Claude Code 2.1.349: 17 starts of a session, with Sonnet 5.5 for the leads and Haiku 5.5 for the others. The code was 88e1ea3e, and from the middle of the run the window ran 5488b7b5. The script&#x27;s checks were corrected after the run, and the kept evidence was judged again with d5ad5496. The reports are <code>../raw/research/2026-12-26-field-run-all.md</code> and <code>../raw/research/2026-12-26-field-run-tst-o.md</code>. Like all of <code>raw/</code> they are kept on this machine only. The notes on <a class="id-ref" href="#TST-Q">TST-Q</a>, <a class="id-ref" href="#TST-AI">TST-AI</a> and <a class="id-ref" href="#TST-AK">TST-AK</a> in this list are about this first run; the second run is described after it.</p>
 <ul>
@@ -389,7 +391,7 @@
 </tr></thead><tbody>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a></td>
-<td><a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-AH">TST-AH</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a></td>
@@ -405,7 +407,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a></td>
-<td><a class="id-ref" href="#TST-N">TST-N</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a></td>
@@ -413,7 +415,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a></td>
-<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+<td><a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-Y">TST-Y</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-H">PRD-H</a></td>
@@ -461,7 +463,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-S">PRD-S</a></td>
-<td><a class="id-ref" href="#TST-Z">TST-Z</a>, <a class="id-ref" href="#TST-T">TST-T</a></td>
+<td><a class="id-ref" href="#TST-Z">TST-Z</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-T">PRD-T</a></td>
@@ -582,6 +584,11 @@
 <td>1.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-Q">TST-Q</a> passes in its fourth run with skill 0.2.6; all field cases pass</td>
+</tr>
+<tr>
+<td>1.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AL">TST-AL</a> passes with a remark. One lead per feature (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>): <a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-C">TST-C</a>, <a class="id-ref" href="#TST-W">TST-W</a>, <a class="id-ref" href="#TST-X">TST-X</a>, <a class="id-ref" href="#TST-AN">TST-AN</a> and <a class="id-ref" href="#TST-T">TST-T</a> have a new form</td>
 </tr>
 </tbody></table></div>
       </div>

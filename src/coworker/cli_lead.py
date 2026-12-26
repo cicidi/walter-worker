@@ -1,4 +1,4 @@
-"""`coworker lead` — the tech lead's brief and the commands that open sessions (walter-worker-swarm design)."""
+"""`coworker lead` — the brief of a feature's lead and the commands that open sessions (walter-worker-swarm design)."""
 
 from __future__ import annotations
 
@@ -37,32 +37,24 @@ def _choose(inside: list[Path]) -> Path:
 def register_lead(main_group: click.Group) -> None:
     @main_group.group("lead")
     def lead_group():
-        """The tech lead's brief, and the commands that start a worktree lead or reopen a session."""
+        """The brief of one feature, and the commands that start its lead or reopen a session."""
 
     @lead_group.command("brief")
     @click.option("--json", "as_json", is_flag=True, help="The same data as JSON")
     @click.option("--days", type=click.IntRange(min=1), default=None, help="Sessions of the last N days (default 10)")
     @click.option("--all", "everything", is_flag=True, help="Sessions of all time")
-    @click.option("--project", "name", default=None, help="A project of the catalog (default: the one of this folder)")
-    def brief_cmd(as_json, days, everything, name):
-        """One project: its checkouts and features, and its recent sessions, the newest first. Reads only.
-
-        In a folder of no catalog project it prints the names of the catalog's projects.
-        """
+    def brief_cmd(as_json, days, everything):
+        """The feature of this checkout: where it stands, and its recent sessions, the newest first. Reads only."""
         from . import lead
         from .analytics.db import get_db
 
-        catalog = _catalog()
-        names = [entry["name"] for entry in catalog]
-        if name and name not in names:
-            raise click.ClickException(f"No project of the catalog is named {name!r}. It has: {', '.join(names) or 'none'}")
-        name = name or lead.project_at(Path.cwd(), catalog)
-        if not name:
-            click.echo(json.dumps({"projects": names}, ensure_ascii=False, indent=1) if as_json else "\n".join(
-                ["This folder belongs to no project of the catalog. Name one with --project:", *(f"- {n}" for n in names)]))
-            return
+        root = Path(lead._checkout(Path.cwd()))
+        if not (root / ".git").exists():
+            inside = [f"  {at}  [{lead.feature_of(at)['feature'] or 'no feature'}]" for at in lead.held(root)]
+            raise click.ClickException(f"{root} is no checkout. A lead manages one feature: run this in the feature's checkout."
+                                       + ("".join("\n" + line for line in ["This folder holds:", *inside]) if inside else ""))
         conn = get_db()
-        data = lead.brief(conn, catalog, _live(), name, None if everything else (days or lead.DAYS))
+        data = lead.brief(conn, _live(), root, None if everything else (days or lead.DAYS))
         conn.close()
         click.echo(json.dumps(data, ensure_ascii=False, indent=1) if as_json else lead.render(data), nl=as_json)
 
@@ -158,12 +150,3 @@ def register_lead(main_group: click.Group) -> None:
         os.execvp(argv[0], argv)
 
     lead_group.add_command(inbox_cmd)
-
-    @lead_group.command("greet", hidden=True)
-    @click.argument("folder")
-    def greet_cmd(folder):
-        """What the session-start hook tells a session started in FOLDER, when that makes it a tech lead; else nothing."""
-        from .facts import tech_lead
-
-        if line := tech_lead(folder):
-            click.echo(line)
