@@ -56,7 +56,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | Requirement | Cases |
 |---|---|
 | PRD-EB | TST-GB, TST-GN, TST-GT, TST-GU |
-| PRD-EC | TST-GB, TST-GC, TST-GG, TST-GJ, TST-GN, TST-GR, TST-GT |
+| PRD-EC | TST-GB, TST-GC, TST-GG, TST-GJ, TST-GN, TST-GR, TST-GT; web-dashboard TST-HH, TST-HI |
 | PRD-ED | TST-GN |
 | PRD-EE | TST-GD, TST-GE, TST-GF, TST-GH, TST-GI, TST-GL, TST-GO, TST-GP, TST-GS |
 | PRD-EF | TST-GK, TST-GL, TST-GO, TST-GQ, TST-GY, TST-GZ |
@@ -76,3 +76,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.4 | 2026-12-26 | Moved here from the web dashboard's documents (web-dashboard ARD-DV) |
 | 0.5 | 2026-12-26 | TST-GV to TST-GX |
 | 0.6 | 2026-12-26 | TST-GY, from a failure on macOS in the CI run of master; TST-GZ |
+| 0.7 | 2026-12-26 | PRD-EC: the cases of the web dashboard that also run in the terminal |

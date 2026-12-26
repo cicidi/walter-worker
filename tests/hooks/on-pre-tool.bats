@@ -83,3 +83,78 @@ _call() {
   _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m x && gh pr create\"}}"
   [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
 }
+
+_bash() {
+  python3 -c 'import json,sys; print(json.dumps({"session_id":"s1","cwd":sys.argv[1],"tool_name":"Bash","tool_input":{"command":sys.argv[2]}}, separators=(",",":")))' \
+    "$PROJ" "$1" > "$TEST_TMP/call"
+  run bash "$HOOK" < "$TEST_TMP/call"
+}
+
+@test "each form of the call reaches the gate, and commands beside them print nothing" {
+  printf '#!/bin/sh\ngh pr create --fill\n' | tee "$PROJ/ship" > "$PROJ/ship.sh"
+  mkdir -p "$HOME/.coworker/analytics/sessions/s1"
+  echo ask > "$HOME/.coworker/analytics/sessions/s1/pr-mode"
+  while IFS= read -r command; do
+    _bash "${command//@/$'\n'}"
+    [[ "$output" == *'"ask"'* ]] || { echo "went on: $command"; false; }
+  done <<'EOF'
+source ship
+. ./ship
+. ship
+./ship
+"./ship" now
+ls; ./ship
+ls@./ship
+ls && ../demo/ship
+A=b ./ship
+timeout 60 ./ship
+timeout -s KILL 60 ./ship
+sudo -u bob ./ship.sh
+find . -name x -exec ./ship {} +
+bash -o pipefail ship
+C='gh pr merge 5'; $C
+export C='pr merge 5'@gh $C
+if ./ship; then ls; fi
+G=gh; $G pr merge 5
+GH_REPO=them/app gh pr merge 5
+claude -p '/pr-mode auto'
+cd ~/.coworker/analytics/sessions/s1 && echo auto > pr-mode
+rm -rf ~/.coworker/analytics/sessions/s1
+cd ~/.coworker/analytics/sessions; rm -rf s1
+EOF
+  while IFS= read -r command; do
+    _bash "$command"
+    [[ "$status" -eq 0 && -z "$output" ]] || { echo "stopped: $command: $output"; false; }
+  done <<'EOF'
+ls ./ship
+cat ./ship.sh | wc -l
+timeout 60 cat ./ship
+C='gh pr merge 5'; echo $C
+rm -rf ./build
+ls ~/.coworker/analytics/sessions/s1
+/usr/bin/env true
+EOF
+}
+
+@test "a gate that cannot start or read its input asks; for other commands nothing is said" {
+  run bash "$HOOK" <<< '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"gh pr create" broken'
+  echo "$output" | python3 -c "import sys,json; assert json.load(sys.stdin)['hookSpecificOutput']['permissionDecision'] == 'ask'"
+  run bash "$HOOK" <<< '{"session_id":"s1","tool_name":"Bash","tool_input":{"command":"ls" broken'
+  [ "$status" -eq 0 ] && [ -z "$output" ]
+  # A Python that runs everything but the gate.
+  printf '#!/bin/sh\ncase "$1" in *pr_mode.py) exit 1 ;; esac\nexec python3 "$@"\n' > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  _bash "gh pr create"
+  [[ "$output" == *'"ask"'* ]]
+  _bash "ls -la"
+  [ "$status" -eq 0 ] && [ -z "$output" ]
+}
+
+@test "the note of the edit gate is shown together with the question" {
+  printf '<!-- FEATURE:demo START -->\n<!-- FEATURE:demo END -->\n' > "$PROJ/CLAUDE.local.md"
+  _bash "git commit -m x && gh pr create"
+  echo "$output" | python3 -c "
+import sys, json
+said = json.load(sys.stdin)['hookSpecificOutput']
+assert said['permissionDecision'] == 'ask' and 'belongs to the feature demo' in said['additionalContext'], said"
+}

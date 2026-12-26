@@ -41,6 +41,7 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | TST-U | PRD-A | a clean Linux and a clean macOS machine | `coworker service install` starts the dashboard and schedules `coworker check`; `remove` stops and removes both | automated shell test on each system | 部分通过：pytest `tests/python/test_service.py`（模拟）；2026-12-25 业主机器（Linux systemd）`coworker service install` 后 dashboard 和 check 定时器都是 active；`remove` 和 launchd 未跑 |
 | TST-BG | PRD-AX | opencode support off, then on | its sessions are imported only when it is on | `test_auto_import.py` `test_run_once_imports_opencode_only_when_enabled` | pass 2026-12-26 |
 | TST-BI | PRD-AZ | the marketplace file | every plugin of the-super-lab names `master` | by hand: read `.claude-plugin/marketplace.json` | pass 2026-12-26 |
+| TST-FO | PRD-K | an opencode `config.json` that is a link to a file with permissions 640 | `install` leaves the old text in `~/.coworker/backups/`, replaces the file the link names in one step, and keeps the link and the permissions | `tests/python/test_opencode_cursor_script.py` `test_opencode_config_is_copied_first_and_replaced_in_one_step` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -67,7 +68,7 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | PRD-H | TST-E, TST-F, TST-G, TST-H |
 | PRD-I | TST-I, TST-J |
 | PRD-J | TST-C, TST-D, TST-T |
-| PRD-K | TST-P |
+| PRD-K | TST-P, TST-FO |
 | PRD-L | TST-N, TST-V |
 | PRD-M | TST-A |
 | PRD-N | TST-O |
@@ -92,3 +93,4 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | 0.3 | 2026-12-16 | TST-V added (non-interference with an existing Claude Code, DSGN-L) |
 | 0.2 | 2026-12-15 | After the spec review: TST-S, TST-T, TST-U added; TST-A, D, E, H, I, J, K, L, M, N, O, P, Q, R rewritten |
 | 0.1 | 2026-12-15 | First draft: TST-A to TST-R |
+| 0.11 | 2026-12-26 | TST-FO added |

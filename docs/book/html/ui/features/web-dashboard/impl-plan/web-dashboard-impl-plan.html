@@ -133,13 +133,13 @@
 <p>Depends on: nothing. Blocks: nothing.</p>
 <p>Files: <code>src/coworker/dashboard/queries*.py</code>, <code>app.py</code>, the pages in <code>static/app/</code>, <code>src/coworker/tui/</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HH">TST-HH</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HI">TST-HI</a> pass.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #199)</p>
 <a id="impl-ei--reason-and-retry-and-one-page-for-all-switches"></a><h3 id="IMPL-EI"><a id="impl-ei"></a><a class="id-ref" href="#IMPL-EI">IMPL-EI</a> — Reason and retry, and one page for all switches</h3>
 <p>The Live page and the search say why they failed and offer a button (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a>). The page Flags holds all switches (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-EE">DSGN-EE</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
-<p>Files: <code>static/app/pages-core.js</code>, the page Flags, <a href="../../../../../../../src/coworker/flags.py"><code>src/coworker/flags.py</code></a>, <code>settings.py</code>, <code>app.py</code></p>
+<p>Files: <code>static/app/pages-core.js</code>, <code>pages-flags.js</code>, <code>main.js</code>, <code>ui.js</code>, <a href="../../../../../../../src/coworker/switches.py"><code>src/coworker/switches.py</code></a>, <code>settings.py</code>, <code>app.py</code>, <code>tui/pages.py</code>; for the new settings <code>facts.py</code>, <code>handoff.py</code>, <code>llm_queue.py</code>, <code>memory/cli_memory.py</code>, <code>on-session-start.sh</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HJ">TST-HJ</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HK">TST-HK</a> pass.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #195)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -275,6 +275,16 @@
 <td>0.26</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-EG">IMPL-EG</a> is done</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-EH">IMPL-EH</a> is done</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-EI">IMPL-EI</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

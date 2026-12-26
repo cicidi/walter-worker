@@ -7,7 +7,8 @@ A mode is set for one session or for one repo and all its worktrees. The session
 over the repo. With neither, it is ask in a project of the coworker catalog, and nothing
 is checked elsewhere (install-and-uninstall DSGN-L). A call whose repo cannot be told asks.
 
-    pr_mode.py gate           PreToolUse payload on stdin: the JSON that asks, or nothing
+    pr_mode.py gate [REPLY]   PreToolUse payload on stdin: the JSON that asks, or nothing. REPLY is what the
+                              edit gate said; its note is given together with the question
     pr_mode.py prompt         UserPromptSubmit payload on stdin: carries out /pr-mode
     pr_mode.py show SID DIR   "ask repo", for a status line; nothing where nothing is checked
 
@@ -17,6 +18,10 @@ a call that is hidden, such as one made by a Python program.
 
 Only the standard library, like every hook.
 """
+import contextlib
+import fcntl
+import fnmatch
+import glob
 import json
 import os
 import re
@@ -35,7 +40,16 @@ SHELLS = ("sh", "bash", "zsh", "dash")
 # Programs that run the command they are given as arguments, and those that take it as one text.
 WRAPPERS = ("sudo", "doas", "env", "command", "nohup", "exec", "time", "timeout", "xargs", "nice", "ionice", "stdbuf",
             "setsid", "unbuffer", "caffeinate", "coproc", "find", "fd", "watch", "parallel", "script", "su", "ssh", "flock")
+# Which of their options take a value, and how many words stand before the program they start: timeout -k 5 60 ./ship.sh
+STARTS = {"sudo": ("CDghpRrTtUu", 0), "doas": ("Cu", 0), "env": ("CSu", 0), "command": ("", 0), "nohup": ("", 0),
+          "exec": ("a", 0), "time": ("fo", 0), "timeout": ("ks", 1), "xargs": ("adEILnPs", 0), "nice": ("n", 0),
+          "ionice": ("cnPpu", 0), "stdbuf": ("eio", 0), "setsid": ("", 0), "unbuffer": ("", 0), "caffeinate": ("tw", 0),
+          "watch": ("nq", 0), "flock": ("Ew", 1)}
+LONG_VALUES = ("--signal", "--kill-after", "--user", "--group", "--adjustment", "--unset", "--chdir", "--interval",
+               "--max-args", "--max-procs", "--delimiter", "--timeout")
+EXECS = {"find": ("-exec", "-execdir", "-ok", "-okdir"), "fd": ("-x", "-X", "--exec", "--exec-batch")}
 TEXT_WRAPPERS = ("watch", "parallel", "script", "su", "ssh", "flock")
+DECLARES = ("export", "declare", "typeset", "local", "readonly")
 KEYWORDS = ("then", "do", "else", "elif", "if", "while", "until", "!", "{", "time")
 # What follows these words is no argument: the target of a redirection, the text of a here-document or here-string.
 ASIDE = (">", "<<<")
@@ -51,10 +65,18 @@ MCP = re.compile(r"mcp__.*(?:create_pull_request|merge_pull_request|enable_pull_
 # What a shell command that changes the mode holds: its files, this script, or the command typed into a terminal.
 SWITCHES = re.compile(r"\bpr-mode\.json\b|sessions/[^/\s]+/pr-mode\b|pr_mode(?:\.py)?[\"']?\s+prompt|"
                       r"send-keys.*/(?:walter-worker:)?pr-mode\b", re.S)
+HANDS_ON = re.compile(r"pr_mode(?:\.py)?[\"']?\s+prompt")
 # Programs that change no file but the one their output is sent to, and git and gh, whose texts may name the files.
 READERS = ("cat", "grep", "egrep", "rg", "ls", "stat", "head", "tail", "wc", "jq", "less", "file", "test", "[", "[[", "diff",
            "echo", "printf", "cd", "git", "gh")
+REMOVERS = ("rm", "mv", "unlink", "trash")
 LATER = re.compile(r"\s*/(?:walter-worker:)?pr-mode\b")  # a prompt that a tool sends as if the user typed it
+
+
+# How Reader marks a $ that stood in double quotes, and one that is no variable: in single quotes, or $( ).
+QUOTED, PLAIN = "\0", "\1"
+VARIABLE = re.compile(r"([\0\1]?)\$(?:(\w+)|\{(\w+)\})")
+ASSIGNMENT = re.compile(r"(\w+)\+?=(.*)", re.S)
 
 
 # ── the mode ────────────────────────────────────────────────────────────────
@@ -83,7 +105,7 @@ def session_mode(session):
     try:
         with open(session_file(session), encoding="utf-8") as f:
             said = f.read().strip()
-    except OSError:
+    except (OSError, ValueError):  # ValueError: it is no UTF-8 text
         return ""
     return said if said in MODES else ""
 
@@ -115,6 +137,15 @@ def save(path, text):
     os.replace(mid, path)
 
 
+@contextlib.contextmanager
+def only_one():
+    """One session at a time reads the repos' modes, changes them and writes them back."""
+    os.makedirs(os.path.dirname(repo_file()), exist_ok=True)
+    with open(os.path.join(os.path.dirname(repo_file()), ".pr-mode.lock"), "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
 # ── /pr-mode ────────────────────────────────────────────────────────────────
 
 
@@ -129,21 +160,19 @@ def switch(words, session, folder):
         return f"Nothing changed: {folder} is not in a git checkout, so there is no repo to set."
     if not whole and not path:
         return "Nothing changed: Claude Code did not say which session this is."
-    if whole:
+    with only_one() if whole else contextlib.nullcontext():
         modes = repo_modes()
-        now = modes.get(repo) or (mode_at("", folder) or ("auto",))[0]
-    else:
-        now = (mode_at(session, folder) or ("auto",))[0]
-    new = words[0] if words else "auto" if now == "ask" else "ask"
-    if whole:
-        modes.pop(repo, None)
-        if new != "reset":
-            modes[repo] = new
-        save(repo_file(), json.dumps(modes, indent=2, sort_keys=True) + "\n")
-    elif new != "reset":
-        save(path, new + "\n")
-    elif os.path.exists(path):
-        os.remove(path)
+        now = whole and modes.get(repo) or (mode_at("" if whole else session, folder) or ("auto",))[0]
+        new = words[0] if words else "auto" if now == "ask" else "ask"
+        if whole:
+            modes.pop(repo, None)
+            if new != "reset":
+                modes[repo] = new
+            save(repo_file(), json.dumps(modes, indent=2, sort_keys=True) + "\n")
+        elif new != "reset":
+            save(path, new + "\n")
+        elif os.path.exists(path):
+            os.remove(path)
     found = mode_at(session, folder)
     if not found:
         return "PR mode: not checked in this repo."
@@ -160,10 +189,11 @@ def switch(words, session, folder):
 class Reader:
     """The simple commands of a shell text, each a list of words, with those inside $( ) and ` `.
     Quoted text stays one word, so a message that mentions a command is not one. A redirection
-    leaves the word > before its target; a here-document or here-string is one word after <<<."""
+    leaves the word > before its target; a here-document or here-string is one word after <<<.
+    A subshell, also that of $( ), stands between the commands ["("] and [")"]."""
 
     def __init__(self, text):
-        self.text, self.at, self.commands = text, 0, []
+        self.text, self.at, self.commands = re.sub(f"[{QUOTED}{PLAIN}]", "", text), 0, []
 
     def read(self, closer=""):
         text, words, word, line = self.text, [], None, len(self.commands)
@@ -189,20 +219,20 @@ class Reader:
                 break
             if c == "\\":
                 if text[self.at + 1:self.at + 2] != "\n":
-                    word = (word or "") + text[self.at + 1:self.at + 2]
+                    word = (word or "") + text[self.at + 1:self.at + 2].replace("$", PLAIN + "$")
                 self.at += 2
             elif c == "'":
                 end = text.find("'", self.at + 1)
                 end = len(text) if end < 0 else end
-                word = (word or "") + text[self.at + 1:end]
+                word = (word or "") + text[self.at + 1:end].replace("$", PLAIN + "$")
                 self.at = end + 1
             elif c == '"':
                 self.at += 1
                 word = (word or "") + self.quoted()
             elif text.startswith("$(", self.at) or (c == "`" and closer != "`"):
                 self.at += 2 if c == "$" else 1
-                self.read(")" if c == "$" else "`")
-                word = (word or "") + "$"
+                self.inside(")" if c == "$" else "`")
+                word = (word or "") + PLAIN + "$"
             elif c == "#" and word is None:
                 end = text.find("\n", self.at)
                 self.at = len(text) if end < 0 else end
@@ -224,6 +254,8 @@ class Reader:
                 waiting, line = [], len(self.commands)
             elif c in ";&|()":
                 end_command()
+                if c in "()":
+                    self.commands.append([c])
                 self.at += 1
             elif c == ">":
                 end_word()
@@ -238,20 +270,25 @@ class Reader:
         end_command()
         return self.commands
 
+    def inside(self, closer):
+        self.commands.append(["("])
+        self.read(closer)
+        self.commands.append([")"])
+
     def quoted(self):
         """The text up to the closing double quote; commands inside it are read."""
         text, said = self.text, ""
         while self.at < len(text) and text[self.at] != '"':
             if text[self.at] == "\\":
-                said += text[self.at + 1:self.at + 2]
+                said += text[self.at + 1:self.at + 2].replace("$", PLAIN + "$")
                 self.at += 2
             elif text.startswith("$(", self.at) or text[self.at] == "`":
                 closer = ")" if text[self.at] == "$" else "`"
                 self.at += 2 if closer == ")" else 1
-                self.read(closer)
-                said += "$"
+                self.inside(closer)
+                said += PLAIN + "$"
             else:
-                said += text[self.at]
+                said += text[self.at].replace("$", QUOTED + "$")
                 self.at += 1
         self.at += 1
         return said
@@ -261,16 +298,58 @@ class Reader:
         body = self.text[self.at:found.start() if found else len(self.text)]
         self.at = found.end() if found else len(self.text)
         for words in commands:  # which of them reads it is not told apart
-            words += ["<<<", body]
+            if words[0] not in ("(", ")"):
+                words += ["<<<", body]
+
+
+def expand(line, known):
+    """The words with the variables whose value the same text gave. Without quotes, the value is words of its own."""
+    found = []
+    for before, word in zip(["", *line], line):
+        whole = VARIABLE.fullmatch(word)
+        if whole and not whole[1] and before not in ASIDE and (whole[2] or whole[3]) in known:
+            found += known[whole[2] or whole[3]].split()
+        else:
+            found.append(swap(word, known))
+    return found
+
+
+def swap(word, known):
+    said = VARIABLE.sub(lambda m: m[0] if m[1] == PLAIN else known.get(m[2] or m[3], m[0]), word)
+    return re.sub(f"[{QUOTED}{PLAIN}]", "", said)
+
+
+def started(words):
+    """What sudo, timeout 60 and the like start, or []."""
+    name, i = os.path.basename(words[0]), 1
+    if name in EXECS:
+        return next((words[n + 1:] for n, w in enumerate(words) if w in EXECS[name]), [])
+    if name not in STARTS or (name == "command" and words[1:2] and words[1] in ("-v", "-V")):
+        return []
+    valued, before = STARTS[name]
+    while i < len(words):
+        word = words[i]
+        if word.startswith("--"):
+            i += 2 if word in LONG_VALUES else 1
+        elif word.startswith("-") and len(word) > 1:
+            at = next((n for n, c in enumerate(word) if n and c in valued), 0)
+            i += 2 if at and at == len(word) - 1 else 1
+        elif ASSIGNMENT.fullmatch(word) or before:
+            before -= not ASSIGNMENT.fullmatch(word)
+            i += 1
+        else:
+            return words[i:]
+    return []
 
 
 def programs(words):
     """The commands that `words` runs, without what stands before the program: keywords, assignments, sudo, timeout 60."""
-    while words and (words[0] in KEYWORDS or re.match(r"\w+\+?=", words[0])):
+    while words and (words[0] in KEYWORDS or ASSIGNMENT.fullmatch(words[0])):
         words = words[1:]
     found = [words] if words else []
     if words and os.path.basename(words[0]) in WRAPPERS:
         found += [words[i:] for i, word in enumerate(words) if i and os.path.basename(word) in ("gh", "eval", *SHELLS)]
+        found += [one for one in programs(started(words)) if one not in found]
     return found
 
 
@@ -325,69 +404,135 @@ def pull_request(words):
     return method == ("PUT" if path[2] else "POST"), "" if "{" in path[1] or "$" in path[1] else path[1]
 
 
-def script(words, folder, known, written):
-    """The text of the shell script a command runs, or "". `written` holds the files the same text wrote before."""
-    if os.path.basename(words[0]) in SHELLS:
-        words = [w for w in words[1:] if not w.startswith("-")]
-    elif not ("/" in words[0] and (words[0] in written or words[0].endswith(".sh"))):
-        return ""
-    if not words or words[0] in ASIDE:
-        return ""
-    if words[0] in written:
-        return written[words[0]]
-    path = re.sub(r"\$(?:(\w+)|\{(\w+)\})", lambda m: known.get(m[1] or m[2], m[0]), words[0])
-    try:
-        with open(os.path.join(folder, os.path.expanduser(os.path.expandvars(path))), encoding="utf-8", errors="replace") as f:
-            return f.read(200_000)
-    except (OSError, ValueError):
-        return ""
+def script(words, folder, written):
+    """(its path, its text) of the shell script a command runs, or ("", ""). `written` holds the files the same text wrote before."""
+    name, plain = os.path.basename(words[0]), words[1:]
+    by_path = name not in (*SHELLS, "source", ".")
+    if name in SHELLS:
+        while plain and plain[0][:1] in "-+" and plain[0] not in ("", *ASIDE):
+            if re.fullmatch(r"-\w*c", plain[0]):
+                return "", ""
+            plain = plain[2 if re.fullmatch(r"[-+]\w*[oO]|--rcfile|--init-file", plain[0]) else 1:]
+    elif by_path:
+        plain = words[:1] if "/" in words[0] else []
+    if not plain or plain[0] in ASIDE:
+        return "", ""
+    path = place(folder, plain[0])
+    text = written.get(path)
+    if text is None:
+        try:
+            if not os.path.isfile(path):
+                return "", ""
+            with open(path, "rb") as f:
+                text = f.read(200_000).decode("utf-8", "replace")
+        except (OSError, ValueError):
+            return "", ""
+    if by_path and not path.endswith(".sh"):  # any program can be started by its path; only a shell script is read
+        first = text.partition("\n")[0]
+        if not re.search(rf"\b(?:{'|'.join(SHELLS)})\b", first) if first.startswith("#!") else "\0" in text:
+            return "", ""
+    return path, text
 
 
-def calls(text, folder, depth=0):
-    """(folder, owner/repo or "") of every pull request the shell text opens or merges."""
-    found, spoken = [], []  # spoken: what the command before said, which `| bash` runs
-    known, written = {}, {}
+def place(folder, word):
+    """The path a word of a command names."""
+    return os.path.normpath(os.path.join(folder, os.path.expanduser(os.path.expandvars(word))))
+
+
+class Where:
+    """The folder the commands run in, followed through cd, cd -, pushd, popd and subshells."""
+
+    def __init__(self, folder):
+        self.now, self.before, self.left, self.outer = folder, folder, [], []
+
+    def enter(self):
+        self.outer.append((self.now, self.before, self.left[:]))
+
+    def leave(self):
+        if self.outer:
+            self.now, self.before, self.left = self.outer.pop()
+
+    def step(self, words):
+        name = os.path.basename(words[0])
+        end = next((i for i, w in enumerate(words) if w in ASIDE), len(words))
+        to = [w for w in words[1:end] if w == "-" or not w.startswith("-")]
+        if name == "popd" or (name == "pushd" and not to):
+            if self.left:
+                last = self.left.pop()
+                self.left += [self.now] if name == "pushd" else []
+                self.now, self.before = last, self.now
+            return
+        there = self.before if to[:1] == ["-"] else place(self.now, to[0] if to else "~")
+        if os.path.isdir(there):
+            self.left += [self.now] if name == "pushd" else []
+            self.now, self.before = there, self.now
+
+
+class Run:
+    """One program that a shell text starts: its words, the whole command they stand in, the folder, the
+    variables, what the command before it said, which `| bash` runs, and whether a script on the disk starts it."""
+
+    def __init__(self, words, line, folder, known, spoken, filed):
+        self.words, self.line, self.folder, self.known, self.spoken, self.filed = words, line, folder, known, spoken, filed
+        self.name = os.path.basename(words[0])
+
+
+def runs(text, folder, known=None, depth=0, read=None, filed=False):
+    """Every program the shell text starts, also through another shell or a script."""
+    where, known, written, spoken = Where(folder), dict(known or {}), {}, []
+    around, read = [], set() if read is None else read  # read: the scripts already read, each in its folder
     for line in Reader(text).read():
-        known.update(m.groups() for m in (re.fullmatch(r"(\w+)=(.*)", w, re.S) for w in line) if m)
-        for words in programs(line):
-            name, texts = os.path.basename(words[0]), []
-            if name in ("cd", "pushd") and len(words) > 1:
-                step = os.path.join(folder, os.path.expanduser(os.path.expandvars(words[-1])))
-                folder = step if os.path.isdir(step) else folder
-            elif name == "gh":
-                hit, repo = pull_request(words[1:])
-                if hit:
-                    found.append((folder, repo))
-            elif name == "eval":
+        if line == ["("]:
+            where.enter()
+            around.append(dict(known))
+            continue
+        if line == [")"]:
+            where.leave()
+            known = around.pop() if around else known
+            continue
+        line = expand(line, known)
+        if not line:
+            continue
+        found = programs(line)
+        if not found or found[0][0] in DECLARES:
+            known.update(m.groups() for m in map(ASSIGNMENT.fullmatch, line) if m)
+        for words in found:
+            ahead = line[:len(line) - len(words)]  # GH_REPO=a/b gh pr merge 5: for this command only
+            here = {**known, **dict(m.groups() for m in map(ASSIGNMENT.fullmatch, ahead) if m)}
+            one = Run(words, line, where.now, here, spoken, filed)
+            yield one
+            if one.name in ("cd", "pushd", "popd"):
+                where.step(words)
+            path, said = script(words, where.now, written)
+            texts = [] if not path or (path, where.now) in read else [said]
+            read.add((path, where.now))
+            if one.name == "eval":
                 texts = [" ".join(words[1:])]
-            elif name in SHELLS:
-                texts = [b for a, b in zip(words, words[1:]) if a == "<<<" or re.fullmatch(r"-\w*c", a)] + spoken
-                texts.append(script(words, folder, known, written))
-            elif name in TEXT_WRAPPERS:
-                texts = [w for w in words[1:] if " " in w]
-            else:
-                texts = [script(words, folder, known, written)]
-            for one in texts if depth < 5 else []:
-                found += calls(one, folder, depth + 1)
+            elif one.name in SHELLS:
+                texts += [b for a, b in zip(words, words[1:]) if a == "<<<" or re.fullmatch(r"-\w*c", a)] + spoken
+            elif one.name in TEXT_WRAPPERS:
+                texts += [b for a, b in zip(words, words[1:]) if " " in b or re.fullmatch(r"-\w*c", a)]
+            for more in texts if depth < 5 else []:
+                yield from runs(more, where.now, here, depth + 1, read, filed or more is said)
         first, body = os.path.basename(line[0]), [b for a, b in zip(line, line[1:]) if a == "<<<"]
         spoken = line[1:] if first in ("echo", "printf") else body if first == "cat" else []
         if ">" in line[:-1]:
-            written[line[line.index(">") + 1]] = "\n".join(spoken)
+            written[place(where.now, line[line.index(">") + 1])] = "\n".join(spoken)
             spoken = []
-    return found
 
 
 # ── the gate ────────────────────────────────────────────────────────────────
 
 
 def is_repo(folder, name):
-    """Whether the checkout at `folder` has owner/repo `name` as its origin."""
+    """Whether the checkout at `folder` has owner/repo `name` as its origin. In a fork, upstream is another repo."""
     try:
         with open(os.path.join(repo_at(folder), ".git", "config"), encoding="utf-8", errors="replace") as f:
-            urls = re.findall(r"(?m)^\s*url\s*=\s*(.+?)(?:\.git)?/?\s*$", f.read())
+            origin = re.search(r'(?m)^\s*\[remote "origin"\]([^\[]*)', f.read())
     except OSError:
         return False
-    return any(re.split(r"[:/]", u)[-2:] == name.lower().split("/")[-2:] for u in map(str.lower, urls))
+    urls = re.findall(r"(?m)^\s*url\s*=\s*(.+?)(?:\.git)?/?\s*$", origin[1].lower()) if origin else []
+    return any(re.split(r"[:/]", url)[-2:] == name.lower().split("/")[-2:] for url in urls)
 
 
 def asks_at(session, folder, name):
@@ -396,44 +541,82 @@ def asks_at(session, folder, name):
     return (mode_at(session, folder) or ("auto",))[0] == "ask"
 
 
-def switches(command):
-    """Whether a shell command could change the mode. Reading its files, or writing about them, does not."""
-    if not SWITCHES.search(command) and "pr-mode" not in command:
-        return False
-    for line in Reader(command).read():
-        if any(a == ">" and SWITCHES.search(b) for a, b in zip(line, line[1:])):
-            return True
-        if any(os.path.basename(words[0]) not in READERS for words in programs(line)[:1]) and SWITCHES.search(" ".join(line)):
-            return True
+def sessions():
+    return os.path.join(feature_gate.HOME, ".coworker", "analytics", "sessions")
+
+
+def holds_mode(path):
+    """Whether a mode is kept in the file `path`."""
+    path = os.path.realpath(path)
+    return path == os.path.realpath(repo_file()) or (
+        os.path.basename(path) == "pr-mode" and feature_gate.inside(path, os.path.realpath(sessions())))
+
+
+def takes_mode(path):
+    """Whether deleting or moving `path`, which can hold *, takes away a file in which a mode is kept."""
+    for kept in [repo_file(), *glob.glob(os.path.join(glob.escape(sessions()), "*", "pr-mode"))]:
+        while os.path.exists(kept) and len(kept) > 1:
+            if kept.count("/") == path.count("/") and fnmatch.fnmatchcase(kept, path):
+                return True
+            kept = os.path.dirname(kept)
     return False
 
 
+def switches(run, typed):
+    """Whether a program that a shell command starts could change the mode. Reading its files, or writing about them, does not."""
+    def named(words):
+        return any("pr-mode" in w[-20:] and holds_mode(place(run.folder, w)) for w in words)
+
+    sent = [b for a, b in zip(run.line, run.line[1:]) if a == ">"]
+    if any(map(SWITCHES.search, sent)) or named(sent):
+        return True
+    if run.name == "claude" and any(LATER.match(w) for w in run.words[1:] + run.spoken):
+        return True
+    if run.name in REMOVERS and any(takes_mode(place(run.folder, w)) for w in run.words[1:]):
+        return True
+    if run.name in READERS:
+        return False
+    text = " ".join(run.line)
+    if run.filed and "pr-mode" not in typed:  # on-user-prompt.sh hands on what it is given: here, no switch
+        text = HANDS_ON.sub("", text)
+    return SWITCHES.search(text) is not None or named(run.words[1:])
+
+
 def changes_mode(tool, args):
-    if tool in RUNNERS:
-        return switches(str(args.get("command") or ""))
+    """Whether another tool than a shell would change the mode."""
     if tool in EDITORS:
-        path = os.path.realpath(os.path.expanduser(str(args.get("file_path") or "")))
-        sessions = os.path.join(feature_gate.HOME, ".coworker", "analytics", "sessions")
-        return path == repo_file() or (feature_gate.inside(path, sessions) and os.path.basename(path) == "pr-mode")
+        return holds_mode(os.path.expanduser(str(args.get("file_path") or "")))
     return any(isinstance(v, str) and LATER.match(v) for v in args.values())
 
 
 def gate(payload):
     tool, args = str(payload.get("tool_name") or ""), payload.get("tool_input") or {}
     session, folder = str(payload.get("session_id") or ""), payload.get("cwd") or os.getcwd()
-    if changes_mode(tool, args):
+    typed = str(args.get("command") or "") if tool in RUNNERS else ""
+    started_here = list(runs(typed, folder))
+    if any(switches(run, typed) for run in started_here) if tool in RUNNERS else changes_mode(tool, args):
         return "This would switch the PR mode, which only the user does (they type /pr-mode)."
-    if tool in RUNNERS:
-        found = calls(str(args.get("command") or ""), folder)
-    elif MCP.fullmatch(tool):
+    found = []  # the folder and the owner/repo, or "", of each pull request that is opened or merged
+    for run in started_here:
+        hit, repo = pull_request(run.words[1:]) if run.name == "gh" else (False, "")
+        if hit:
+            found.append((run.folder, repo or run.known.get("GH_REPO") or os.environ.get("GH_REPO") or ""))
+    if MCP.fullmatch(tool):
         found = [(folder, f"{args['owner']}/{args['repo']}" if args.get("owner") and args.get("repo") else "")]
-    else:
-        return ""
     if not any(asks_at(session, *one) for one in found):
         return ""
     return ("PR mode is ask: opening or merging a pull request needs the user's yes. "
             "If nobody can answer here, stop and report it; do not try another way. "
             "The user switches the mode with /pr-mode.")
+
+
+def note(reply=""):
+    """The note in the reply of the edit gate. One reply is printed for a call, so it goes along with the question."""
+    try:
+        said = json.loads(reply)["hookSpecificOutput"].get("additionalContext")
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return {}
+    return {"additionalContext": said} if said else {}
 
 
 def main(args):
@@ -453,7 +636,7 @@ def main(args):
         reason = f"The PR mode could not be checked ({type(error).__name__}), so this call needs the user's yes."
     if reason:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask",
-                                                 "permissionDecisionReason": reason}}))
+                                                 "permissionDecisionReason": reason, **note(*args[1:])}}))
 
 
 if __name__ == "__main__":

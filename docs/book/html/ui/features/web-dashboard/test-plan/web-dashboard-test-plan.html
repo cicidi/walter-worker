@@ -227,16 +227,16 @@
 <tr>
 <td><strong id="TST-HH"><a id="tst-hh"></a><a class="id-ref" href="#TST-HH">TST-HH</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a></td>
-<td>A script&#x27;s session is in every figure and in the search; &quot;Only mine&quot; leaves it out on each page and stays in the address</td>
-<td><code>tests/python</code> and <code>tests/browser</code>, new</td>
-<td>not run</td>
+<td>A script&#x27;s session is in every figure and in the search; &quot;Only mine&quot; leaves it out on each page, says how many it leaves out, and stays in the address; without it no transcript is read. The terminal does the same</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>TestWhatAScriptRan</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_every_page_counts_what_a_script_ran_and_only_mine_leaves_it_out</code>; <a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a>, same name</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-HI"><a id="tst-hi"></a><a class="id-ref" href="#TST-HI">TST-HI</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a></td>
 <td>Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all</td>
-<td><code>tests/browser</code>, new</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> and <a href="../../../../../../../tests/tui/test_tui.py"><code>tests/tui/test_tui.py</code></a> <code>test_a_total_that_only_some_sessions_have_says_so</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-HJ"><a id="tst-hj"></a><a class="id-ref" href="#TST-HJ">TST-HJ</a></strong></td>
@@ -320,7 +320,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a></td>
-<td><a class="id-ref" href="web-dashboard-test-plan-live-sessions.html#TST-DU">TST-DU</a></td>
+<td><a class="id-ref" href="web-dashboard-test-plan-live-sessions.html#TST-DU">TST-DU</a>, <a class="id-ref" href="#TST-HH">TST-HH</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FR">PRD-FR</a></td>
@@ -527,6 +527,16 @@
 <td>0.31</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-HF">TST-HF</a> and <a class="id-ref" href="#TST-HG">TST-HG</a> are automated and pass</td>
+</tr>
+<tr>
+<td>0.32</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-HH">TST-HH</a> and <a class="id-ref" href="#TST-HI">TST-HI</a> name their tests and passed; <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a>: <a class="id-ref" href="#TST-HH">TST-HH</a></td>
+</tr>
+<tr>
+<td>0.33</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-HJ">TST-HJ</a> and <a class="id-ref" href="#TST-HK">TST-HK</a> name their tests and are run</td>
 </tr>
 </tbody></table></div>
       </div>

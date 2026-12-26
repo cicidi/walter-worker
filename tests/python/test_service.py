@@ -101,6 +101,13 @@ def test_only_listed_variables_reach_the_files(env):
     assert "Environment=PATH=/p" in text
 
 
+def test_the_services_look_in_the_claude_folder_of_the_shell_that_installed_them(env):
+    environ = {"PATH": "/p", "CLAUDE_CONFIG_DIR": "/home/u/cfg"}
+    assert "Environment=CLAUDE_CONFIG_DIR=/home/u/cfg\n" in service.systemd_units(env.home, environ)["walter-worker-check.service"]
+    plist = plistlib.loads(service.launchd_plists(env.home, environ)["com.walter-worker.check.plist"])
+    assert plist["EnvironmentVariables"]["CLAUDE_CONFIG_DIR"] == "/home/u/cfg"
+
+
 def test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path(env):
     # A Claude Code session puts <its config folder>/rm-guard/<hash> first on PATH.
     environ = {"PATH": "/home/u/.claude/rm-guard/3b60f0:/usr/local/bin:/cfg/rm-guard/8f1d:/opt/rm-guard-tools/bin:/bin"}

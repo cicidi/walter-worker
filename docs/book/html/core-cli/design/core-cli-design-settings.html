@@ -93,7 +93,7 @@
 </tr>
 <tr>
 <td><code>memory</code></td>
-<td><code>qdrant_url</code>, <code>telemetry</code>, <strong><code>skill_threshold</code></strong>, <strong><code>feature_notes</code></strong></td>
+<td><code>qdrant_url</code>, <code>telemetry</code>, <strong><code>skill_threshold</code></strong>, <strong><code>feature_notes</code></strong>, <code>capture</code></td>
 </tr>
 <tr>
 <td><code>skills</code></td>
@@ -101,7 +101,7 @@
 </tr>
 <tr>
 <td><code>hooks</code></td>
-<td><code>sdd_scope</code>, <strong><code>feature_gate</code></strong>, <code>feature_gate_skip</code>, <code>notify</code>, <code>rules_file</code></td>
+<td><code>sdd_scope</code>, <strong><code>feature_gate</code></strong>, <code>feature_gate_skip</code>, <code>notify</code>, <code>auto_handoff</code>, <code>peers</code>, <code>rules_file</code></td>
 </tr>
 <tr>
 <td><code>dashboard</code></td>
@@ -125,8 +125,16 @@
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a> <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a></td>
 </tr>
 <tr>
-<td><code>hooks.sdd_scope</code>, <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code>, <code>skills.auto_apply</code>, <code>skills.rules_file</code></td>
+<td><code>hooks.sdd_scope</code>, <code>hooks.feature_gate</code>, <code>hooks.feature_gate_skip</code>, <code>hooks.auto_handoff</code>, <code>skills.auto_apply</code>, <code>skills.rules_file</code></td>
 <td><a href="../../feature-system/design/feature-system-design.html">feature-system design</a> <a class="id-ref" href="#DSGN-K">DSGN-K</a></td>
+</tr>
+<tr>
+<td><code>memory.capture</code></td>
+<td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform design</a> <a class="id-ref" href="core-cli-design.html#DSGN-A">DSGN-A</a></td>
+</tr>
+<tr>
+<td><code>hooks.peers</code></td>
+<td><a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm design</a> <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a></td>
 </tr>
 <tr>
 <td><code>hooks.rules_file</code></td>
@@ -154,6 +162,11 @@
 <td>0.2</td>
 <td>2026-12-25</td>
 <td><code>hooks.rules_file</code> added to the settings and their readers</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>The settings <code>memory.capture</code>, <code>hooks.auto_handoff</code> and <code>hooks.peers</code></td>
 </tr>
 </tbody></table></div>
       </div>

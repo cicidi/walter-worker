@@ -13,26 +13,28 @@ from textual.binding import Binding
 from textual.containers import Horizontal, VerticalScroll
 from textual.content import Content
 from textual.screen import Screen
-from textual.widgets import Button, Footer, HelpPanel, Input, OptionList, Select, Static
+from textual.widgets import Button, Checkbox, Footer, HelpPanel, Input, OptionList, Select, Static
 from textual.widgets.option_list import Option
 
 from . import blocks as b
-from . import pages
+from . import fmt, pages
 from .fmt import harmless
 from .gone import while_shown
 from .hints import Known, SearchHints
 from .source import Source
 from .view import SEARCH_HINT, Line, widgets, words
 
-# In the order of the web's left column: path, label, what makes it, whether the filters apply, its group.
+# In the order of the web's left column: path, label, what makes it, whether the filters apply ("mine": only "Only mine"), its group.
 PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.running, False, "Session"), ("sessions", "Session history", pages.sessions, True, "Session"),
-         ("memory", "Memory", pages.memory, False, "Analysis"), ("tools", "Tools and skills", pages.tools, True, "Analysis"),
+         ("memory", "Memory", pages.memory, "mine", "Analysis"), ("tools", "Tools and skills", pages.tools, True, "Analysis"),
          ("files", "Files", pages.files, True, "Analysis"), ("projects", "Projects", pages.projects, True, "Analysis"), ("rules", "Rules", pages.rules, False, "Analysis"),
-         ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, False, "Analysis"),
-         ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, False, "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
+         ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, "mine", "Analysis"),
+         ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, "mine", "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
 NAMES = [p[0] or "overview" for p in PAGES]
 RANGES = [("All time", 0), ("7 days", 7), ("30 days", 30), ("90 days", 90)]
 REFRESH_S = 60
+ALWAYS = {False: "This page always shows everything; the filters apply to the other pages.",
+          "mine": "Every agent, model and project over all time: no other filter applies here."}
 
 
 def to_clipboard(text: str) -> bool:
@@ -156,8 +158,10 @@ class Dashboard(App):
                         for key, label in (("ide", "Agent"), ("model", "Model"), ("project", "Project")):
                             yield Select([], prompt=f"{label}: all", name=key, id="filter-" + key, compact=True)
                         yield Select(RANGES, value=0, allow_blank=False, name="days", id="filter-days", compact=True)
+                        yield Checkbox("Only mine", id="only-mine", compact=True)
                         yield Button("Clear", id="clear", compact=True)
-                    yield Static(words("This page always shows everything; the filters apply to the other pages.", b.INK3), id="unfiltered")
+                    yield Static(id="left-out", classes="aside")
+                    yield Static(id="unfiltered", classes="aside")
                     yield Line(placeholder=SEARCH_HINT, id="early", suggester=SearchHints(self.known))
                     yield Page(id="main")
         yield Footer(show_command_palette=False)
@@ -197,15 +201,34 @@ class Dashboard(App):
         nav = base.query_one("#nav", OptionList)
         with nav.prevent(OptionList.OptionSelected):
             nav.highlighted = nav.get_option_index("page-" + path)
-        base.query_one("#filters").display = filtered
-        base.query_one("#unfiltered").display = not filtered
-        base.query_one("#clear").display = any(self.source.filters.values())
+        base.query_one("#filters").display = bool(filtered)
+        for pick in base.query("#filters Select"):
+            pick.display = filtered is True
+        base.query_one("#clear").display = filtered is True and any(self.source.filters.values())
+        base.query_one("#unfiltered").display = filtered is not True
+        base.query_one("#unfiltered", Static).update(words(ALWAYS.get(filtered, ""), b.INK3))
+        self.leave_out(filtered)
         main = base.query_one("#main", Page)
         extra, self.overview_sign = dict(self.extra), ""
         if path == "":
             self._overview(main, focus=focus)
         else:
             main.fill(lambda: make(self.source, extra), focus=focus)
+
+    @work(exclusive=True, group="left-out")
+    async def leave_out(self, filtered: bool | str) -> None:
+        """How many sessions "Only mine" leaves out of the page."""
+        line = self.screen_stack[0].query_one("#left-out", Static)
+        line.update("")
+        line.display = bool(filtered) and self.source.filters["mine"]
+        if not line.display:
+            return
+        over = {} if filtered is True else {"ide": "", "model": "", "project": "", "days": 0}
+        try:
+            count = (await asyncio.to_thread(lambda: self.source.ask("v2_filters", self.source.scope(**over))))["left_out"]
+        except Exception:
+            return
+        line.update(words(f"Leaves out {fmt.many(count, 'session')} run by a script or in a temporary folder.", b.INK3))
 
     def _overview(self, page: Page, only_new: bool = False, **how) -> None:
         """Fills the page with the Overview; `only_new`: not when it is the one shown already."""
@@ -283,10 +306,10 @@ class Dashboard(App):
         except Exception:
             return  # the lines work without hints
 
-    def search_for(self, words: str, **kept) -> None:
+    def search_for(self, words: str) -> None:
         if words and words not in self.known.searches:
             self.known.searches.insert(0, words)
-        self.go("sessions", q=words, **kept)
+        self.go("sessions", q=words)
 
     @work(exclusive=True, group="options")
     async def options(self) -> None:
@@ -319,13 +342,23 @@ class Dashboard(App):
             self.source.filters[event.select.name] = value
             self.show(focus=False)
 
+    @on(Checkbox.Changed, "#only-mine")
+    def _only_mine(self, event: Checkbox.Changed) -> None:
+        self.source.filters["mine"] = event.value
+        self.options()
+        self.show(focus=False)
+
     def filter_to(self, **filters) -> None:
-        self.source.filters.update({"ide": "", "model": "", "project": "", "days": 0, **filters})
+        narrowed = self.source.filters["mine"]
+        self.source.filters.update({"ide": "", "model": "", "project": "", "days": 0, "mine": False, **filters})
         base = self.screen_stack[0]
-        with self.prevent(Select.Changed):
+        with self.prevent(Select.Changed, Checkbox.Changed):
+            base.query_one("#only-mine", Checkbox).value = False
             for key in ("ide", "model", "project"):
                 self._pick(key)
             base.query_one("#filter-days", Select).value = self.source.filters["days"]
+        if narrowed:
+            self.options()  # the choices count every session again
         self.go("" if filters else self.path, **({} if filters else self.extra))
 
     @on(Button.Pressed, "#clear")
@@ -395,7 +428,8 @@ class Dashboard(App):
     def action_filters(self) -> None:
         if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:
             self.screen.query_one("#main", Page).take = False
-            self.screen.query_one("#filter-ide").focus()
+            whole = next(p[3] for p in PAGES if p[0] == self.path) is True
+            self.screen.query_one("#filter-ide" if whole else "#only-mine").focus()
 
     def action_pages(self) -> None:
         if len(self.screen_stack) == 1:

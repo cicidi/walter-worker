@@ -43,8 +43,8 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py` `test_the_list_of_specs_is_made_when_it_is_opened` | pass 2026-12-26 |
 | **TST-HF** | PRD-FG | A resumed session with a new id holds the old lines: calls, prompts, tokens and cost count once, whichever file is read first; `repair` corrects a database with copies | `tests/python/test_forked_session.py`; `tests/python/test_status_line.py` `test_the_first_figure_of_a_session_is_kept`; `tests/python/test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
 | **TST-HG** | PRD-GC | A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session | `tests/python/test_session_relations.py` | pass 2026-12-26 |
-| **TST-HH** | PRD-GA, PRD-EA | A script's session is in every figure and in the search; "Only mine" leaves it out on each page and stays in the address | `tests/python` and `tests/browser`, new | not run |
-| **TST-HI** | PRD-FN | Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all | `tests/browser`, new | not run |
+| **TST-HH** | PRD-GA, PRD-EA | A script's session is in every figure and in the search; "Only mine" leaves it out on each page, says how many it leaves out, and stays in the address; without it no transcript is read. The terminal does the same | `tests/python/test_dashboard_v2.py` `TestWhatAScriptRan`; `tests/browser/test_pages.py` `test_every_page_counts_what_a_script_ran_and_only_mine_leaves_it_out`; `tests/tui/test_tui.py`, same name | pass 2026-12-26 |
+| **TST-HI** | PRD-FN | Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all | `tests/browser/test_pages.py` and `tests/tui/test_tui.py` `test_a_total_that_only_some_sessions_have_says_so` | pass 2026-12-26 |
 | **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; it comes back and one press loads them | `tests/browser`, new | not run |
 | **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none | `tests/python` and `tests/browser`, new | not run |
 | **TST-HL** | PRD-GD | No password, a wrong one, ten wrong ones, the right one meanwhile and later | `tests/python/test_dashboard_auth.py` | pass 2026-12-26 |
@@ -75,7 +75,7 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-CR | TST-CR, TST-CT, TST-DR |
 | PRD-CT | TST-CT to TST-DJ |
 | PRD-FN | TST-E, TST-HI |
-| PRD-FQ | TST-DU |
+| PRD-FQ | TST-DU, TST-HH |
 | PRD-FR | TST-CA, TST-CV |
 | PRD-FS | TST-ET |
 | PRD-FT | TST-N |
@@ -123,3 +123,5 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.29 | 2026-12-26 | TST-ES names its test and its result |
 | 0.30 | 2026-12-26 | TST-HL added (PRD-GD) |
 | 0.31 | 2026-12-26 | TST-HF and TST-HG are automated and pass |
+| 0.32 | 2026-12-26 | TST-HH and TST-HI name their tests and passed; PRD-FQ: TST-HH |
+| 0.33 | 2026-12-26 | TST-HJ and TST-HK name their tests and are run |

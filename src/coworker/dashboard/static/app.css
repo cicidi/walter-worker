@@ -201,6 +201,8 @@ tr.is-working > td { background: rgba(140, 192, 238, 0.08); }
 @keyframes live-bounce { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-3px) scale(1.08); } 50% { transform: translateY(0) scale(0.96); } }
 /* The running sessions, one group per project, drawn with a hairline like the rest of the page. */
 .live-board { position: relative; display: grid; grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); gap: 1rem 2.5rem; margin: 0 0 1.4rem; }
+.live-old:not([hidden]) { margin: 0 0 1rem; padding: 0.6rem 0.9rem; border: 1px solid var(--crayon); border-radius: 6px; }
+.live-old p { margin: 0; flex: 1 1 20rem; }
 .live-views { display: flex; width: max-content; margin: 0 0 1rem; }
 /* One column per state, whatever the project: the row then says which project it is of. */
 .live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem; }
@@ -557,7 +559,10 @@ td:has(.live-working, .live-waiting, .live-idle, .live-ready) > .copy { display:
 .rule { display: grid; grid-template-columns: 3.4rem minmax(0, 1fr); gap: 0.4rem 1rem; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
 .rule-text { margin: 0; max-width: var(--measure); color: var(--ink); }
 .rule .note { margin: 0.25rem 0 0; }
-.switch-cell { display: grid; justify-items: start; gap: 0.3rem; padding-top: 0.1rem; }
+.sec .note.tone-warn { color: var(--crayon); }
+.override code, .modes code { overflow-wrap: anywhere; }
+.modes { margin: 0.4rem 0 0; padding-left: 1.2rem; }
+.switch-cell { display: grid; justify-items: start; align-content: start; gap: 0.3rem; padding-top: 0.1rem; }
 .switch {
   position: relative; width: 2.7rem; height: 1.45rem; padding: 0; border-radius: 1rem; cursor: pointer;
   background: var(--ocean-600); border: 1px solid var(--line-strong); transition: background 0.12s ease, border-color 0.12s ease;

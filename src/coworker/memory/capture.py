@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
+import signal
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
@@ -40,6 +42,38 @@ def resolve_project(cwd: str = "") -> str:
     from ..facts import memory_project
 
     return memory_project(cwd) if cwd else "walter-worker"
+
+
+RUN_LIMIT_SECONDS = 600
+
+
+class _TimeUp(BaseException):
+    """The run hit its limit. No Exception, because the retries of the model client catch every one of those."""
+
+
+@contextmanager
+def _time_limit():
+    def stop(*_):
+        raise _TimeUp
+
+    before = signal.signal(signal.SIGALRM, stop)
+    signal.alarm(RUN_LIMIT_SECONDS)
+    try:
+        yield
+    finally:
+        signal.alarm(0)
+        signal.signal(signal.SIGALRM, before)
+
+
+def failure_kind(exc: BaseException) -> str:
+    """What went wrong, for the audit log. Never the message: it can quote the session."""
+    if isinstance(exc, _TimeUp):
+        return "the run took longer than its limit"
+    if isinstance(exc, ModelUnavailable):
+        return f"no model answered ({type(exc.__cause__).__name__})" if exc.__cause__ else "no model answered"
+    if isinstance(exc, json.JSONDecodeError):
+        return "the answer is no JSON"
+    return type(exc).__name__
 
 
 def _get_skill_threshold() -> int:
@@ -264,13 +298,49 @@ def process_turn(
         logger.error("process_turn failed: %s", exc)
         if audit_path:
             write_audit_record(audit_path, "posttooluse", session_id, tool_name, 0, ms, "error",
-                               reason=f"{type(exc).__name__}: {exc}")
+                               reason=failure_kind(exc))
         return TurnResult(lessons_extracted=0, error=str(exc))
 
 
 # ---------------------------------------------------------------------------
 # Session-end capture
 # ---------------------------------------------------------------------------
+
+
+def capture_session(session_id: str, transcript_path: str, cwd: str = "",
+                    audit_dir: str = "~/.coworker/memory/") -> SessionEndResult:
+    """One run of session-end capture, at most RUN_LIMIT_SECONDS long. A run that fails leaves one audit line.
+
+    Raises SearchModelMissing when the search model is still to be fetched: nothing was tried then.
+    """
+    from .audit import write_audit_record
+    from .llm import LLMClient
+    from .mem0_client import Mem0Client, SearchModelMissing
+
+    start = time.time()
+
+    def failed(reason: str, message: str) -> SessionEndResult:
+        write_audit_record(str(Path(audit_dir) / "audit.log"), "stop", session_id, "session-end", 0,
+                           int((time.time() - start) * 1000), "error", reason=reason)
+        return SessionEndResult(error=message)
+
+    try:
+        with _time_limit():
+            try:
+                mem0 = Mem0Client.from_config()
+            except SearchModelMissing:
+                raise
+            except Exception as exc:
+                message = f"mem0 unavailable: {exc}"
+                if isinstance(exc, ModuleNotFoundError) and exc.name == "mem0":
+                    return SessionEndResult(error=message)  # the memory extra is not installed: a choice, no failure
+                held = "already accessed by another instance" in str(exc)
+                return failed("the store is held open by another process" if held
+                              else f"the store does not open ({failure_kind(exc.__cause__ or exc)})", message)
+            return process_session_end(mem0_client=mem0, llm_client=LLMClient(), session_id=session_id,
+                                       transcript_path=transcript_path, audit_dir=audit_dir, cwd=cwd)
+    except _TimeUp as exc:
+        return failed(failure_kind(exc), f"stopped after {RUN_LIMIT_SECONDS} seconds")
 
 
 def process_session_end(
@@ -300,6 +370,9 @@ def process_session_end(
         transcript_text = Path(transcript_path).read_text()
     except Exception as exc:
         logger.error("Failed to read transcript: %s", exc)
+        if audit_path:
+            write_audit_record(audit_path, "stop", session_id, "session-end", 0, 0, "error",
+                               reason=f"the transcript cannot be read ({failure_kind(exc)})")
         return SessionEndResult(error=str(exc))
 
     # Truncate if too long (model context limit)
@@ -398,15 +471,15 @@ def process_session_end(
             graph_edges=graph_edges_count,
         )
 
-    except ModelUnavailable as exc:
-        return SessionEndResult(error=str(exc), unavailable=exc)
     except Exception as exc:
         ms = int((time.time() - start) * 1000)
-        logger.error("process_session_end failed: %s", exc)
-        if audit_path:
+        unavailable = exc if isinstance(exc, ModelUnavailable) else None
+        if audit_path and not (unavailable and unavailable.__cause__ is None):  # else no model could be asked
             write_audit_record(audit_path, "stop", session_id, "session-end", 0, ms, "error",
-                               reason=f"{type(exc).__name__}: {exc}")
-        return SessionEndResult(error=str(exc))
+                               reason=failure_kind(exc))
+        if unavailable is None:
+            logger.error("process_session_end failed: %s", exc)
+        return SessionEndResult(error=str(exc), unavailable=unavailable)
 
 
 # ---------------------------------------------------------------------------

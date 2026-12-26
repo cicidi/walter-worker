@@ -21,13 +21,23 @@ if [[ "$tool" =~ ^(Edit|Write|MultiEdit|NotebookEdit)$ || ( "$tool" == Bash && "
 fi
 
 # A call that opens or merges a pull request waits for the user while the PR mode is ask
-# (see pr_mode.py). One reply is printed for a call: a refusal, else the question.
-if [[ "$raw" == *pr-mode* || "$raw" == *pr_mode* || "$tool" == mcp__*pull_request* \
-      || ( "$tool" =~ ^(Bash|Monitor)$ && ( "$raw" == *gh*pr* || "$raw" == *gh*api* || "$raw" == *"sh "* || "$raw" == *.sh* ) ) ]]; then
-  if [[ "$said" != *'"deny"'* ]]; then
-    asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate 2>/dev/null) || true
-    [[ -n "$asks" ]] && said=$asks
-  fi
+# (see pr_mode.py). One reply is printed for a call: a refusal, else the question, which takes
+# the edit gate's note along. These words only save starting a program for most calls: a form
+# that pr_mode.py finds has to pass here too (tests/hooks/on-pre-tool.bats lists them).
+# `runs` is a program named by its path, or source, where a command can begin; in JSON a new line is \n.
+runs='("command": ?"|[;&|({`!]|\\n|(^|[^[:alnum:]_])(if|elif|while|until|then|do|else|sudo|doas|env|nohup|exec|time|timeout|xargs|nice|ionice|stdbuf|setsid|command|caffeinate|watch|flock|-exec|-execdir|-x) ([^;&|]* )?)[[:space:]]*([A-Za-z_][A-Za-z_0-9]*=[^[:space:]]* +)*(source |\. |(\\")?[^[:space:]="]*/)'
+looks=
+call=${raw#*\"tool_input\"}
+if [[ "$call" == *pr-mode* || "$call" == *pr_mode* || "$tool" == mcp__*pull_request* ]]; then
+  looks=1
+elif [[ "$tool" =~ ^(Bash|Monitor)?$ ]]; then  # no name: the call could not be read
+  if [[ "$call" == *gh*pr* || "$call" == *"gh "* || "$call" == *gh*api* || "$call" == *"sh "* || "$call" == *.sh* || "$call" == *.coworker* \
+        || "$call" == *sessions* || "$call" =~ $runs ]]; then looks=1; fi
+fi
+if [[ -n "$looks" && "$said" != *'"deny"'* ]]; then
+  asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate "$said" 2>/dev/null) ||
+    asks='{"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "ask", "permissionDecisionReason": "The PR mode could not be checked, so this call needs the user'"'"'s yes. If nobody can answer here, stop and report it."}}'
+  [[ -n "$asks" ]] && said=$asks
 fi
 [[ -n "$said" ]] && printf '%s\n' "$said"
 

@@ -39,8 +39,7 @@ class Filters:
     model: str = ""
     project: str = ""
     days: int = 0  # 0 = all time
-    ran: tuple[str, ...] = ()  # the sessions a script ran (ran_by_script)
-    scripted: bool = False  # whether those count too
+    ran: tuple[str, ...] = ()  # with "Only mine": the sessions a script ran (ran_by_script), which are left out
 
     def where(self) -> tuple[str, list]:
         """SQL predicate over `sessions s`, and its parameters."""
@@ -57,7 +56,7 @@ class Filters:
         if self.days and self.days > 0:
             sql.append("s.created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?)")
             params.append(f"-{int(self.days)} days")
-        if self.ran and not self.scripted:
+        if self.ran:
             sql.append("s.id NOT IN (SELECT value FROM json_each(?))")
             params.append(json.dumps(self.ran))
         return " AND ".join(sql), params
@@ -90,8 +89,9 @@ def ran_by_script() -> tuple[str, ...]:
 
 
 def filter_options(f: Filters = Filters()) -> dict:
-    """The values each filter can take. Only the sessions a script ran are left out; the other filters do not narrow them."""
-    w, p = Filters(ran=f.ran, scripted=f.scripted).where()
+    """The values each filter can take, which only "Only mine" narrows, and how many sessions it leaves out under the others."""
+    w, p = Filters(ran=f.ran).where()
+    every, args = replace(f, ran=()).where()
     conn = get_db()
     try:
         return {
@@ -101,6 +101,8 @@ def filter_options(f: Filters = Filters()) -> dict:
                                   f"WHERE {w} GROUP BY 1 ORDER BY 2 DESC", p),
             "projects": _rows(conn, "SELECT s.project AS value, COUNT(*) AS count FROM sessions s "
                                     f"WHERE COALESCE(s.project, '') != '' AND {w} GROUP BY 1 ORDER BY 2 DESC", p),
+            "left_out": conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {every} AND s.id IN (SELECT value FROM json_each(?))",
+                                     [*args, json.dumps(f.ran)]).fetchone()[0],
         }
     finally:
         conn.close()
@@ -158,9 +160,7 @@ def pulse(f: Filters) -> dict:
                    CAST(strftime('%H', m.ts, 'localtime') AS INTEGER) AS hour, COUNT(*) AS c
             FROM messages m JOIN sessions s ON s.id = m.session_id
             WHERE {PROMPT_SQL} AND {w} AND m.ts != '' GROUP BY 1, 2""", p)
-        latest = sessions(f, limit=8)
-        return {"kpis": k, "daily": daily, "by_ide": by_ide, "heatmap": heat,
-                "recent": latest["rows"], "by_script": latest["by_script"]}
+        return {"kpis": k, "daily": daily, "by_ide": by_ide, "heatmap": heat, "recent": sessions(f, limit=8)["rows"]}
     finally:
         conn.close()
 
@@ -443,12 +443,13 @@ def cost(f: Filters) -> dict:
                 WHERE session_id NOT IN (SELECT session_id FROM replies))
             SELECT COALESCE(NULLIF(NULLIF(ss.model, ''), '<synthetic>'), {MODEL_SQL}) AS model, COUNT(DISTINCT s.id) AS sessions,
                    NULLIF(COUNT(DISTINCT CASE WHEN ss.tokens_input > 0 OR ss.tokens_output > 0 THEN s.id END), 0) AS sessions_with_tokens,
+                   NULLIF(COUNT(DISTINCT CASE WHEN ss.cost > 0 THEN s.id END), 0) AS sessions_with_cost,
                    {_sum("tokens_input", "input")}, {_sum("tokens_output", "output")},
                    {_sum("tokens_cache_read", "cache_read")}, {_sum("cost")}
             FROM sessions s LEFT JOIN used ss ON ss.session_id = s.id WHERE {w}
             GROUP BY 1 ORDER BY COALESCE(SUM(ss.tokens_input), 0) + COALESCE(SUM(ss.tokens_output), 0) DESC""", p)
-        without = conn.execute(f"""SELECT COUNT(*) FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id
-            WHERE {w} AND NOT COALESCE(ss.tokens_input > 0 OR ss.tokens_output > 0, 0)""", p).fetchone()[0]
+        total, having = conn.execute(f"""SELECT COUNT(*), COALESCE(SUM(ss.tokens_input > 0 OR ss.tokens_output > 0), 0)
+            FROM sessions s LEFT JOIN session_stats ss ON ss.session_id = s.id WHERE {w}""", p).fetchone()
         for m in models:
             read, inp = m["cache_read"] or 0, m["input"] or 0
             m["cache_share"] = round(read / (read + inp), 4) if read + inp else None
@@ -457,7 +458,7 @@ def cost(f: Filters) -> dict:
                    {_sum("tokens_output", "output")}, {_sum("cost")}
             FROM sessions s JOIN session_stats ss ON ss.session_id = s.id
             WHERE {w} AND s.created_at != '' GROUP BY 1 ORDER BY 1 DESC LIMIT 60""", p)
-        return {"models": models, "without_tokens": without, "daily": daily[::-1]}
+        return {"models": models, "sessions": total, "sessions_with_tokens": having, "daily": daily[::-1]}
     finally:
         conn.close()
 
@@ -472,13 +473,10 @@ MOST_SESSIONS = 10_000  # one answer holds no more; the Session history asks for
 
 
 def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent") -> dict:
-    """One page of the sessions. `by_script` says how many of the matching ones a script ran, listed or not."""
+    """One page of the sessions."""
     w, p = f.where()
     conn = get_db()
     try:
-        every, args = replace(f, scripted=True).where()
-        ran = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {every} AND s.id IN (SELECT value FROM json_each(?))",
-                           [*args, json.dumps(f.ran)]).fetchone()[0]
         total = conn.execute(f"SELECT COUNT(*) FROM sessions s WHERE {w}", p).fetchone()[0]
         rows = _rows(conn, f"""
             SELECT s.id, s.name, s.ide, s.project, s.cwd, {MODEL_SQL} AS model, s.feature, s.branch, s.created_at, s.closed_at,
@@ -497,8 +495,7 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
     for r in rows:
         r["resume"] = resume.get(r["id"])
         r["first_prompt"] = without_paste_marks(r["first_prompt"])
-        r["by_script"] = r["id"] in f.ran
-    return {"total": total, "by_script": ran, "rows": rows}
+    return {"total": total, "rows": rows}
 
 
 def search_sessions(q: str, f: Filters) -> dict:
@@ -509,9 +506,9 @@ def search_sessions(q: str, f: Filters) -> dict:
     first prompt. `most` is the number of sessions one search lists at most.
     """
     terms = terms_of(q)
-    rows = search(terms, limit=MOST, within=f.where())
-    conn = get_db()
+    conn = get_db()  # makes the database of a new install, which `search` does not
     try:
+        rows = search(terms, limit=MOST, within=f.where())
         about = {r["id"]: r for r in _rows(conn, f"""
             SELECT s.id, s.branch,
                    (SELECT SUBSTR({PROMPT_TEXT}, 1, 240) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}

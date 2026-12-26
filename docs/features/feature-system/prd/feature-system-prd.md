@@ -72,7 +72,7 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-AT** | `activate` can create a feature that does not exist yet, when the user asks for that with an option. |
 | **PRD-AU** | A decision is kept in four parts: the date, the decision, the reason, and who decided. |
 | **PRD-AV** | The worktree of a feature is made in the folder `<project>-worktrees`, beside the original checkout when that is there too. |
-| **PRD-AW** | The user can switch the behaviors that have a flag, and each skill in `~/.claude/skills`, on or off, also on the dashboard. Claude is refused a skill that is off. |
+| **PRD-AW** | The user can switch the behaviors that have a flag, and each skill in `~/.claude/skills`, on or off, also on the dashboard. Claude is refused a skill that is off. A behavior gets a switch when it costs money, sends content out or interrupts the user; the notes taken from a session, the handoff written at its end and being told of the other sessions have one, on by default. |
 | **PRD-AX** | Writing the standing rules loses nothing: comments and other keys in the rules file stay, after a backup; a `CLAUDE.local.md` whose block has no end marker is left as it is and named; a rule is written as its text stands. |
 | **PRD-AY** | In a git checkout, `start` gives the feature a worktree on the branch `feat/<name>`, or takes the one it has, and activates it there. The original stays as it is. |
 | **PRD-AZ** | When no branch is given, `start` records the branch that is checked out where the feature is activated, and none outside git. |
@@ -107,4 +107,5 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.14 | 2026-12-26 | PRD-AK to PRD-AW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.15 | 2026-12-26 | PRD-AX added |
 | 0.16 | 2026-12-26 | PRD-AY and PRD-AZ added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
-| 0.17 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
+| 0.17 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |
+| 0.18 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |

@@ -79,44 +79,48 @@
 </tr></thead><tbody>
 <tr>
 <td>not given, or <code>yesterday</code></td>
-<td>Created on or after yesterday&#x27;s date, so today&#x27;s sessions are included</td>
+<td>Created yesterday, and only then</td>
 </tr>
 <tr>
 <td><code>today</code></td>
-<td>Created on or after today&#x27;s date</td>
+<td>Created today</td>
 </tr>
 <tr>
 <td><code>N days ago</code></td>
-<td>Created on or after the date N days back</td>
+<td>Created since the start of the day N days back</td>
 </tr>
 <tr>
-<td>An ISO date such as <code>2026-07-01</code>, with or without a time</td>
-<td>Created on or after that date; the time of day is ignored</td>
+<td>An ISO date such as <code>2026-07-01</code></td>
+<td>Created since the start of that day</td>
 </tr>
 <tr>
-<td><code>all</code>, or the flag <code>--all</code></td>
-<td>Every session; <code>--all</code> wins when both are given</td>
+<td>An ISO date with a time, such as <code>2026-07-01T14:00:00</code></td>
+<td>Created since that moment</td>
+</tr>
+<tr>
+<td><code>all</code>, or the flag <code>--all</code> without <code>--since</code></td>
+<td>Every session</td>
 </tr>
 <tr>
 <td>Anything else</td>
 <td>None: the command names the value and the accepted forms, and exits 1</td>
 </tr>
 </tbody></table></div>
-<p>The bound is a date from the machine&#x27;s local clock, compared as text with creation times that the importers store in UTC (<code>utc_iso</code> in <a href="../../../../../src/coworker/analytics/normalize.py"><code>src/coworker/analytics/normalize.py</code></a>). In a time zone ahead of UTC, <code>--since today</code> misses a session from the first hours of the local day (tried with a clock eight hours ahead; <a class="id-ref" href="memory-platform-design.html#QUES-Y">QUES-Y</a>).</p>
+<p>A day is a day of the machine&#x27;s own clock. The command turns its start into UTC, the form in which the importers store creation times (<code>utc_iso</code> in <a href="../../../../../src/coworker/analytics/normalize.py"><code>src/coworker/analytics/normalize.py</code></a>), and compares the two.</p>
 <p>An empty window prints <code>No sessions found since &lt;value&gt;.</code> and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints <code>summarized &lt;done&gt;/&lt;found&gt; sessions (&lt;n&gt; cards)</code>, and one <code>skipped &lt;id&gt;: &lt;reason&gt;</code> line for each failure on the error stream. It exits 1 only when no session was summarized.</p>
-<p>The command does not check whether a session has notes already. Each run sends every session in the window again (<a class="id-ref" href="memory-platform-design.html#QUES-Z">QUES-Z</a>).</p>
+<p>A session that has notes already is skipped, and the command prints how many there were. <code>--all</code> asks for these too: alone it takes every session on record, and with <code>--since</code> every session of that window. A row that holds only the outcome summary has no notes.</p>
 <a id="dsgn-n--what-is-stored"></a><h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — What is stored</h4>
-<p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a>, except for <a class="id-ref" href="memory-platform-design.html#QUES-T">QUES-T</a>, <a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a> and <a class="id-ref" href="memory-platform-design.html#QUES-V">QUES-V</a>. Everything goes into the analytics database; the prompt and the model&#x27;s raw answer are not kept.</p>
+<p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a>. Everything goes into the analytics database; the prompt and the model&#x27;s raw answer are not kept.</p>
 <p><strong>The notes.</strong> The table <code>session_summaries</code> has one row per session, which the notes share with the outcome summary. The commands write only their own columns: <code>context_to_remember</code>, <code>efficiency_tip</code>, <code>memory_keywords</code> and <code>efficiency_score</code> from the answer, <code>last_guide_attempt</code>, which the prompt never asks for, and <code>generated_at</code>. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. The values are not checked: a list where text is expected makes the write fail, and the session is reported as failed (tried).</p>
-<p>Nine more columns are written by no command: <code>sop_workflows</code>, <code>effective_operations</code>, <code>pitfalls_and_fixes</code>, <code>wasted_actions</code>, <code>bottlenecks</code>, <code>think_action_ratio</code>, <code>edit_redundancy</code>, <code>loop_count</code> and <code>user_wait_minutes</code>. The first five are fields that <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> asks for, so three of its eight fields are met (<a class="id-ref" href="memory-platform-design.html#QUES-T">QUES-T</a>).</p>
+<p>Nine more columns are written by no command: <code>sop_workflows</code>, <code>effective_operations</code>, <code>pitfalls_and_fixes</code>, <code>wasted_actions</code>, <code>bottlenecks</code>, <code>think_action_ratio</code>, <code>edit_redundancy</code>, <code>loop_count</code> and <code>user_wait_minutes</code>. The first five are fields that <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a> asked for until 2026-12-26. The columns stay, because old rows may hold something in them. <code>efficiency_score</code> is a number that the model picks; it has no fixed scale (<a class="id-ref" href="memory-platform-design.html#QUES-T">QUES-T</a>).</p>
 <p><strong>The cards.</strong> Each entry of a list named <code>cards</code> in the answer that has a title and a type is a candidate. The prompt does not ask for cards (<a class="id-ref" href="memory-platform-design.html#QUES-G">QUES-G</a>). A candidate is compared only with the stored cards of the same session, in three stages:</p>
 <ol>
 <li>A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.</li>
 <li>The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.</li>
 <li>Otherwise the model is asked whether the two are the same insight (<a class="id-ref" href="#DSGN-O">DSGN-O</a>). &quot;Yes&quot; makes it a duplicate, and any failure counts as &quot;no&quot;.</li>
 </ol>
-<p>A candidate that is not a duplicate is stored in the table <code>knowledge</code>. The printed number of cards counts the candidates, including the duplicates that were skipped (<a class="id-ref" href="memory-platform-design.html#QUES-AB">QUES-AB</a>). Nothing compares sessions with each other (<a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a>), and nothing writes the table <code>knowledge_sessions</code>, which should link a card to its sessions (<a class="id-ref" href="memory-platform-design.html#QUES-V">QUES-V</a>).</p>
-<p><strong>Who reads it.</strong> <code>coworker status</code> counts a feature&#x27;s rows in <code>session_summaries</code>, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through <code>knowledge_sessions</code>, so it finds none of those stored here. The dashboard&#x27;s Memory page counts the notes apart from the outcome summaries. <a href="../../../../../scripts/bridge_to_obsidian.py"><code>scripts/bridge_to_obsidian.py</code></a> exports both tables.</p>
+<p>A candidate that is not a duplicate is stored in the table <code>knowledge</code>, and one row in the table <code>knowledge_sessions</code> links it to its session. The printed number counts only the cards that were stored. A card comes from one session: nothing compares sessions with each other (<a class="id-ref" href="memory-platform-design.html#QUES-U">QUES-U</a>). Cards stored before 2026-12-26 have no link row.</p>
+<p><strong>Who reads it.</strong> <code>coworker status</code> counts a feature&#x27;s rows in <code>session_summaries</code>, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through <code>knowledge_sessions</code>. The dashboard&#x27;s Memory page counts the notes apart from the outcome summaries. <a href="../../../../../scripts/bridge_to_obsidian.py"><code>scripts/bridge_to_obsidian.py</code></a> exports both tables.</p>
 <p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a>.</p>
 <a id="dsgn-o--what-is-sent-to-the-model"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — What is sent to the model</h4>
 <p>The header, the instruction and the field names always go whole. The conversation and the tool calls share the room that is left, and what does not fit is cut from their ends. An answer that is empty or no JSON changes nothing and is reported as a failure (<a class="id-ref" href="#DSGN-L">DSGN-L</a>). This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
@@ -174,7 +178,7 @@
 </tr>
 <tr>
 <td>A batch sends sessions again that have notes already</td>
-<td>Only the choice of the window limits it (<a class="id-ref" href="memory-platform-design.html#QUES-Z">QUES-Z</a>)</td>
+<td>They are skipped unless <code>--all</code> asks for them (<a class="id-ref" href="#DSGN-M">DSGN-M</a>)</td>
 </tr>
 <tr>
 <td>One bad session stops a long batch</td>
@@ -208,6 +212,11 @@
 <td>0.4</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-L">DSGN-L</a> and <a class="id-ref" href="#DSGN-O">DSGN-O</a> as built (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan.html#IMPL-X">IMPL-X</a>). The tool calls do not always go whole: in 202 of the 753 sessions in the owner&#x27;s database that day they alone are longer than the whole prompt may be, so they get at most half of the room when the conversation needs the rest</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-M">DSGN-M</a>: real times, <code>yesterday</code> is that day only, sessions with notes are skipped unless <code>--all</code> is given. <a class="id-ref" href="#DSGN-N">DSGN-N</a>: cards are linked, and only stored cards are counted (<a class="id-ref" href="../impl-plan/memory-platform-impl-plan-02-session-knowledge.html#IMPL-Y">IMPL-Y</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

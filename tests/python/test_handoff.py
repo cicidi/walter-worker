@@ -148,6 +148,20 @@ def test_auto_writes_one_handoff_with_no_secret_in_it_or_in_the_question(box):
     assert "hunter2" not in body and GONE in body
 
 
+def test_switched_off_no_handoff_is_written_and_none_is_promised(box):
+    """TST-HK. Switched on again, the sessions that ended meanwhile cost nothing."""
+    from coworker import settings
+
+    talk = box.edited()
+    os.utime(talk, (T0, T0))
+    assert [s for s, _ in handoff.owed()] == ["s1"]
+    settings.set_user("hooks.auto_handoff", False)
+    assert handoff.owed() == [] and "being written" not in handoff.show("pay", str(box.root))
+    assert handoff.auto("s1", str(talk), box.llm) == [] and box.posted == [] and box.asked == []
+    settings.set_user("hooks.auto_handoff", True)
+    assert handoff.owed() == []
+
+
 def test_auto_is_silent_when_the_session_wrote_one_after_its_last_change(box):
     talk = box.edited(ts=T0 + 0.7)
     box.comments = [comment(T0, session="s1")]

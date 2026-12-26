@@ -1,6 +1,6 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
 import { api, href, post, state } from "./main.js";
-import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
+import { h, fmt, section, finding, strong, note, empty, failed, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
 const agentTone = (ide) => AGENT_TONE[ide] || "muted";
@@ -11,8 +11,13 @@ function scopeText() {
   if (f.model) parts.push(f.model);
   if (f.project) parts.push("project " + f.project);
   parts.push(f.days ? `last ${f.days} days` : "all time");
+  if (f.mine) parts.push("only your own sessions");
   return parts.join(", ");
 }
+
+// A total of tokens or cost that only some of the sessions have says so; it is not what all of them used.
+export const some = (having, all) => (having && having < all ? `${fmt.n(having)} of ${fmt.n(all)} sessions` : null);
+export const partly = (r, having, text) => (some(having, r.sessions) ? [text, h("div", { class: "part" }, some(having, r.sessions))] : text);
 
 export function pageHead(title, ...lead) {
   return h("header", { class: "page-head" }, h("h1", null, title), lead.length ? h("p", { class: "lead" }, lead) : null);
@@ -167,7 +172,7 @@ const NOT_LOADED = "This part could not load. The rest of the page is complete."
 
 // The Overview follows the work while it is open: it is drawn again when its figures have changed.
 export async function overview() {
-  const memory = api("v2/memory-roi"); // takes about a second, so it is asked once and kept
+  const memory = api("v2/memory-roi", {}, { filtered: "mine" }); // takes about a second, so it is asked once and kept
   memory.catch(() => {});
   const ask = (part) => api("v2/" + part, {}, { filtered: true });
   const load = (usage) => Promise.all([ask("pulse"), ask("friction"), ask("adoption"), usage]);
@@ -215,8 +220,7 @@ function usageSection(us) {
 
 function overviewParts(p, fr, ad, us, memory) {
   const k = p.kpis;
-  // A total that only some of the sessions have is not what all of them used.
-  const from = (having) => (having && having < k.sessions ? `from ${fmt.n(having)} of ${fmt.n(k.sessions)} sessions` : null);
+  const from = (having) => (some(having, k.sessions) ? "from " + some(having, k.sessions) : null);
   // The time range picks sessions by when they began; a long session can be at work today and not be among them.
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."),
     us && us.periods.some((r) => r.sessions || r.skill_uses) ? usageSection(us) : null);
@@ -268,9 +272,7 @@ function overviewParts(p, fr, ad, us, memory) {
         ]),
         rows: p.recent, expand: sessionDetail,
       }),
-      h("p", null, link("All sessions", href("sessions")))),
-    p.by_script ? note(`${fmt.n(p.by_script)} more run by a script or in a temporary folder are not counted, here and on every page with these filters. `,
-      link("Show them", href("sessions", { scripts: "show" }))) : null);
+      h("p", null, link("All sessions", href("sessions")))));
 }
 
 // ── Sessions ─────────────────────────────────────────────────────────────────
@@ -720,11 +722,11 @@ function inOrder(sessions, called) {
 }
 
 function watchLive(root) {
-  let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false;
+  let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false, why = "";
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
-  const aside = root.querySelector(".live-scripts");
+  const aside = root.querySelector(".live-scripts"), old = root.querySelector(".live-old");
   let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; checkout or state → (session id → its row)
   const subs = new WeakMap(); // a project's group → (checkout → its group there)
@@ -932,7 +934,8 @@ function watchLive(root) {
     }
     if (!quiet) glide(board, seen, laid);
     else for (const el of board.querySelectorAll(".live-item")) laid.set(el.dataset.sid, el.offsetLeft + "," + el.offsetTop);
-    none.hidden = shown > 0;
+    none.dataset.shown = shown;
+    none.hidden = shown > 0 || !loaded || !!why; // missing data is not "no session"
     aside.hidden = !ran;
     aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
     aside.lastChild.textContent = scripts ? "Hide" : "Show";
@@ -941,9 +944,18 @@ function watchLive(root) {
     drawn = loaded;
   };
 
+  // Says why the board could not be loaded and since when it is old. Written only when that changes, so a reader hears it once.
+  const drawOld = () => {
+    const since = loaded ? fmt.second(new Date((data.now + ahead) * 1000).toISOString()).slice(-8) : "";
+    const [head, rest] = !why ? ["", ""] : !loaded ? ["The running sessions could not be loaded.", ` ${why}`]
+      : [`Not updated since ${since}.`, ` ${why} ${none.dataset.shown > 0 ? "The sessions are shown as they were then." : "No session was running then."}`];
+    old.hidden = !why;
+    if (old.firstChild.textContent !== head + rest) old.firstChild.replaceChildren(strong(head), rest);
+  };
+
   const draw = () => {
-    const now = Date.now() / 1000 - ahead;
-    if (board) drawBoard(now); // the Session history page has the table only
+    const now = why ? data.now : Date.now() / 1000 - ahead; // old states do not grow older
+    if (board) { drawBoard(now); drawOld(); } // the Session history page has the table only
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {
       const s = byId.get(el.dataset.sid);
@@ -972,9 +984,15 @@ function watchLive(root) {
       data = await api("v2/sessions/live");
       ahead = Date.now() / 1000 - data.now; // this clock against the server's
       loaded = true;
-    } catch { /* keep the last states; the next try may get through */ }
+      why = "";
+    } catch (e) { why = e.message; } // the last states stay; the next try may get through
     draw();
   };
+  old?.lastChild.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    await load();
+    e.target.disabled = false;
+  });
 
   const timer = setInterval(() => {
     if (!root.isConnected) return clearInterval(timer); // the user left the page
@@ -989,6 +1007,7 @@ export async function livePage() {
     pageHead("Live", "The sessions running now, with the feature each one works on."),
     h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
       h("button", { type: "button", value: key }, label))),
+    h("div", { class: "live-old actions", hidden: true }, h("p", { role: "status" }), h("button", { type: "button" }, "Try again")),
     h("div", { class: "live-board", "aria-label": "Sessions running now" }),
     h("p", { class: "note live-none", hidden: true }, "No session is running."),
     h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" })));
@@ -997,11 +1016,10 @@ export async function livePage() {
 }
 
 // The search bar of the Session history. The words stand in the page's address, so a reload and a filter keep them.
-function searchBar(q, scripts) {
-  const kept = scripts ? { scripts: "show" } : {};
+function searchBar(q) {
   const input = h("input", { type: "search", name: "q", value: q, "aria-label": "Search the sessions",
     placeholder: "Words said in a session; put a phrase in \"quotes\"" });
-  const go = (words) => { location.hash = href("sessions", { ...kept, q: words.trim() }).slice(1); };
+  const go = (words) => { location.hash = href("sessions", { q: words.trim() }).slice(1); };
   return h("form", { class: "filters inline session-search", role: "search", onsubmit: (e) => { e.preventDefault(); go(input.value); } },
     h("label", { class: "filter grow" }, h("span", null, "Search what was said"), input),
     h("button", { type: "submit", class: "copy" }, "Search"),
@@ -1009,16 +1027,21 @@ function searchBar(q, scripts) {
 }
 
 // The sessions found, in the owner's order of columns (DSGN-DX). A session without a summary is described by what was found in it.
-async function searchPage(q, scripts) {
-  const head = (lead) => [pageHead("Session history", lead), searchBar(q, scripts)];
+async function searchPage(q) {
+  const head = (lead) => [pageHead("Session history", lead), searchBar(q)];
   let d;
-  try { d = await api("v2/sessions/search", { q, scripted: String(scripts) }, { filtered: true }); }
-  catch (e) { return h("div", { class: "history-page" }, head(null), empty("The search did not work.", e.message)); }
+  try { d = await api("v2/sessions/search", { q }, { filtered: true }); }
+  catch (e) {
+    const page = h("div", { class: "history-page" }, head(null), failed("The search did not work.", e.message, async (press) => {
+      press.target.disabled = true;
+      page.replaceWith(await searchPage(q)); // does nothing when the user has moved on
+    }));
+    return page;
+  }
   const words = d.terms.map((t) => `“${t}”`).join(" and "), n = d.rows.length;
   const root = h("div", { class: "history-page" },
     head(!n ? `No recorded message holds ${words}.` : n < d.most ? `${fmt.n(n)} ${n === 1 ? "session holds" : "sessions hold"} ${words} in one message, the newest first.`
       : `The ${fmt.n(n)} newest sessions that hold ${words} in one message. Add a word to find fewer.`),
-    scripts ? null : note("Sessions run by a script or in a temporary folder are not searched. ", link("Search them too", href("sessions", { q, scripts: "show" }))),
     table({
       resize: "search", emptyText: "Nothing was found. All words must stand in one message, and the filters above apply.",
       cols: [
@@ -1041,18 +1064,14 @@ async function searchPage(q, scripts) {
 }
 
 export async function sessionsPage(extra) {
-  if ((extra.q || "").trim()) return searchPage(extra.q.trim(), extra.scripts === "show");
+  if ((extra.q || "").trim()) return searchPage(extra.q.trim());
   const sort = extra.sort || "recent";
-  const scripts = extra.scripts === "show"; // a script's sessions are left out unless asked for
-  const data = await api("v2/sessions", { limit: 10000, sort, scripted: String(scripts) }, { filtered: true });
-  const to = (key, on) => href("sessions", { sort: key, ...(on ? { scripts: "show" } : {}) });
+  const data = await api("v2/sessions", { limit: 10000, sort }, { filtered: true });
   const root = h("div", { class: "history-page" },
     pageHead("Session history", `${fmt.n(data.total)} sessions match.`),
-    searchBar("", scripts),
+    searchBar(""),
     h("div", { class: "seg", role: "group", "aria-label": "Sort" }, SORTS.map(([key, label]) =>
-      h("a", { href: to(key, scripts), "aria-pressed": String(sort === key), role: "button" }, label))),
-    data.by_script ? note(`${fmt.n(data.by_script)} run by a script or in a temporary folder${scripts ? "" : " are not listed"}. `,
-      link(scripts ? "Leave them out" : "Show them", to(sort, !scripts))) : null,
+      h("a", { href: href("sessions", { sort: key }), "aria-pressed": String(sort === key), role: "button" }, label))),
     table({
       limit: 50,
       resize: "sessions",
@@ -1242,9 +1261,6 @@ export async function filesPage() {
 
 // ── Projects ─────────────────────────────────────────────────────────────────
 
-// A total that only some of a project's sessions have says so; it is not the project's whole.
-const partly = (r, having, text) => (having && having < r.sessions ? [text, h("div", { class: "part" }, `${fmt.n(having)} of ${fmt.n(r.sessions)} sessions`)] : text);
-
 export async function projectsPage() {
   const [rows, asked] = await Promise.all([api("v2/projects", {}, { filtered: true }), orNothing(api("v2/projects/graph"))]);
   const graph = asked || { left_out: [], nodes: [], edges: [] };
@@ -1288,11 +1304,11 @@ export async function projectsPage() {
 // ── Data health ──────────────────────────────────────────────────────────────
 
 export async function healthPage() {
-  const d = await api("v2/health");
+  const d = await api("v2/health", {}, { filtered: "mine" });
   const weak = d.checks.filter((c) => c.recent_share != null && c.recent_share < 0.6);
   const share = (part, all, of) => (of == null ? null : meter(of, 1, `${fmt.pct(of, 0)} (${fmt.n(part)} of ${fmt.n(all)})`, of < 0.6 ? "red" : "green"));
   return h("div", null,
-    pageHead("Data health", "How much of each field is actually recorded, over your own sessions. A low share in the last 30 days is a gap that is still open; one over all time only is old."),
+    pageHead("Data health", "How much of each field is actually recorded. A low share in the last 30 days is a gap that is still open; one over all time only is old."),
     weak.length ? finding("warn", `In the last 30 days ${weak.length} of ${d.checks.length} fields were recorded for less than 60%: ${weak.map((c) => c.name).join(", ")}.`)
       : finding("good", "In the last 30 days every field was recorded for at least 60%."),
     table({

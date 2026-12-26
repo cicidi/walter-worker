@@ -40,9 +40,9 @@
 <li>No command of walter-worker switches the mode; only the user does (<a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>).</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>Both tasks are done, and every case of the <a href="../test-plan/feature-system-test-plan-pr-mode.html">test plan part</a> passes. The open questions <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a> are not blocking.</p>
+<p>All three tasks are done, and every case of the <a href="../test-plan/feature-system-test-plan-pr-mode.html">test plan part</a> passes. <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a> are answered and built.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> came first. <a class="id-ref" href="#IMPL-R">IMPL-R</a> widened what its gate finds.</p>
+<p><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> came first. <a class="id-ref" href="#IMPL-R">IMPL-R</a> widened what its gate finds, and <a class="id-ref" href="#IMPL-T">IMPL-T</a> closed the gaps known after that.</p>
 <a id="impl-q-the-pr-mode"></a><h3 id="IMPL-Q"><a id="impl-q"></a><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> The PR mode</h3>
 <p>Status: done 2026-12-26 (walter-worker PR #177, commit <code>6a54d076</code>)</p>
 <p><code>pr_mode.py</code> keeps the modes, carries out <code>/pr-mode</code> and judges the calls. The two hooks call it, the status line shows the mode, and the skill <code>pr-mode</code> makes the command known (<a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a> to <a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>). The skill <code>walter-worker-fix</code> follows the mode.</p>
@@ -56,7 +56,7 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-T">IMPL-T</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a>, <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AP">TST-AP</a>, <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AQ">TST-AQ</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AU">TST-AU</a> pass.</p>
 <a id="impl-t-the-known-gaps-of-the-pr-mode"></a><h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> The known gaps of the PR mode</h3>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #198)</p>
 <p>What the answers of <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a> in the <a href="../design/feature-system-design.html#open-questions">design</a> say (cicidi/agent-job-tracker#135 to #142).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-R">IMPL-R</a>.</p>
 <p>Blocks: none.</p>
@@ -76,6 +76,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-T">IMPL-T</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-T">IMPL-T</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

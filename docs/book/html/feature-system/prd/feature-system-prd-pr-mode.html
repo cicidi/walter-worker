@@ -83,7 +83,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
-<td>Claude does not switch the mode by itself. A tool call that would change it waits for the user&#x27;s yes, in both modes. Not met for every way of doing it (design <a class="id-ref" href="../design/feature-system-design.html#QUES-Y">QUES-Y</a>).</td>
+<td>Claude does not switch the mode by itself. A tool call that would change it waits for the user&#x27;s yes, in both modes. A program that hides it is not found (Out of Scope).</td>
 </tr>
 <tr>
 <td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
@@ -91,11 +91,11 @@
 </tr>
 <tr>
 <td><strong id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></strong></td>
-<td>The calls are found in the forms Claude uses: the GitHub command line program <code>gh</code>, its <code>api</code> command, the GitHub tools of an MCP server, and shell scripts and other shells that run <code>gh</code>. Some forms are not found yet (design <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a>). A command that only mentions such a call goes on.</td>
+<td>The calls are found in the forms Claude uses: the GitHub command line program <code>gh</code>, its <code>api</code> command, the GitHub tools of an MCP server, and shell scripts and other shells that run <code>gh</code>. What another program sends by itself, such as <code>curl</code> or a Python program, is not found (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>). A command that only mentions such a call goes on.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
-<td>The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting. Not met for a session&#x27;s file that is not UTF-8 text (design <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a>).</td>
+<td>The settings stay on the machine and are never part of a repository. A settings file that cannot be read counts as no setting.</td>
 </tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -123,6 +123,11 @@
 <td>0.1</td>
 <td>2026-12-26</td>
 <td>Written from the code at <code>f723df5a</code>, after walter-worker PRs #177 and #180</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-AG">PRD-AG</a>, <a class="id-ref" href="#PRD-AI">PRD-AI</a> and <a class="id-ref" href="#PRD-AJ">PRD-AJ</a> are met: the sentences about the gaps are gone (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
