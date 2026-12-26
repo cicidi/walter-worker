@@ -51,49 +51,49 @@
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-A">IMPL-A</a> comes first because the brief, the page, the hook and the reopen command all read the roster. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-E">IMPL-E</a> depend on nothing and can be done beside it. <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> follow <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can be done in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> follows <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-I">IMPL-I</a> is last, because it tests the start command of <a class="id-ref" href="#IMPL-E">IMPL-E</a> with real sessions.</p>
 <h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Roster columns and importer</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p>Add the columns <code>team</code>, <code>agent_name</code> and <code>lead_session</code> to the <code>sessions</code> table, with a migration that leaves existing rows empty, and have the transcript importer fill them from the name and team recorded in each transcript (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-G">DSGN-G</a>). Add the queries &quot;members of a team&quot; and &quot;sessions of a checkout&quot;.</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-E">TST-E</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-F">TST-F</a> pass.</p>
 <h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — The brief</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p><code>coworker lead brief</code>, with <code>--json</code>, <code>--days</code> and <code>--all</code>: projects from the catalog, checkouts from git, the active feature and its unfinished lines from each checkout, and sessions sorted by last activity (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-A">TST-A</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-B">TST-B</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-C">TST-C</a> pass.</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Recent first in memory search</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p><code>coworker memory search</code> looks at the last 10 days, then 30, then everything, says which period it used, and lists results by session from newest to oldest; <code>--days</code> and <code>--all</code> skip the widening (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-C">DSGN-C</a>).</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-D">TST-D</a> passes.</p>
 <h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Tech-lead folder, setting and skill</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p>The setting <code>projects_root</code>, the creation of <code>&lt;projects_root&gt;/tech-lead</code> with its <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> during install and upgrade and by <code>coworker lead folder</code>, and the skill <code>tech-lead</code> with the rules for instructing a session (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a></p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-G">TST-G</a> passes; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-N">TST-N</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a> have been run by hand.</p>
 <h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Start command and worktree-lead skill</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p><code>coworker lead start</code>, which starts Claude Code in a checkout with teammate mode <code>auto</code>, agent teams and the task tools switched on, and refuses outside tmux unless <code>--no-panes</code> is given; and the skill <code>worktree-lead</code> with the working rules and the handling of a lead that ended (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>).</p>
 <p>Depends on: none</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-H">TST-H</a> passes.</p>
 <h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Peers at session start</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p>The session-start hook tells a new session which other sessions run in its checkout (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-J">DSGN-J</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-I">TST-I</a> passes.</p>
 <h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — Reopen command</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p><code>coworker lead reopen &lt;session&gt;</code> prints the command that resumes the session in a new pane of its checkout&#x27;s tmux session, and runs nothing (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-F">DSGN-F</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-J">TST-J</a> passes.</p>
 <h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Live page</h3>
-<p>Status: in progress</p>
+<p>Status: done 2026-12-25 (PR #149)</p>
 <p>The Live data of each session gains its team, its name in the team, whether it leads and its task; the page groups by project and checkout, keeps a team together, and shows which documents of each feature exist and which are final (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-L">DSGN-L</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
 <p>Blocks: none</p>

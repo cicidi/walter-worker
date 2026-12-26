@@ -32,7 +32,7 @@ IMPL-A comes first because the brief, the page, the hook and the reopen command 
 
 ## IMPL-A — Roster columns and importer
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 Add the columns `team`, `agent_name` and `lead_session` to the `sessions` table, with a migration that leaves existing rows empty, and have the transcript importer fill them from the name and team recorded in each transcript (DSGN-G). Add the queries "members of a team" and "sessions of a checkout".
 
@@ -44,7 +44,7 @@ Verify: TST-E and TST-F pass.
 
 ## IMPL-B — The brief
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 `coworker lead brief`, with `--json`, `--days` and `--all`: projects from the catalog, checkouts from git, the active feature and its unfinished lines from each checkout, and sessions sorted by last activity (DSGN-B, DSGN-C).
 
@@ -56,7 +56,7 @@ Verify: TST-A, TST-B and TST-C pass.
 
 ## IMPL-C — Recent first in memory search
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 `coworker memory search` looks at the last 10 days, then 30, then everything, says which period it used, and lists results by session from newest to oldest; `--days` and `--all` skip the widening (DSGN-C).
 
@@ -68,7 +68,7 @@ Verify: TST-D passes.
 
 ## IMPL-D — Tech-lead folder, setting and skill
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 The setting `projects_root`, the creation of `<projects_root>/tech-lead` with its `CLAUDE.md` during install and upgrade and by `coworker lead folder`, and the skill `tech-lead` with the rules for instructing a session (DSGN-D, DSGN-E).
 
@@ -80,7 +80,7 @@ Verify: TST-G passes; TST-N and TST-T have been run by hand.
 
 ## IMPL-E — Start command and worktree-lead skill
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 `coworker lead start`, which starts Claude Code in a checkout with teammate mode `auto`, agent teams and the task tools switched on, and refuses outside tmux unless `--no-panes` is given; and the skill `worktree-lead` with the working rules and the handling of a lead that ended (DSGN-H, DSGN-I, DSGN-K).
 
@@ -92,7 +92,7 @@ Verify: TST-H passes.
 
 ## IMPL-F — Peers at session start
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 The session-start hook tells a new session which other sessions run in its checkout (DSGN-J).
 
@@ -104,7 +104,7 @@ Verify: TST-I passes.
 
 ## IMPL-G — Reopen command
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 `coworker lead reopen <session>` prints the command that resumes the session in a new pane of its checkout's tmux session, and runs nothing (DSGN-F).
 
@@ -116,7 +116,7 @@ Verify: TST-J passes.
 
 ## IMPL-H — Live page
 
-Status: in progress
+Status: done 2026-12-25 (PR #149)
 
 The Live data of each session gains its team, its name in the team, whether it leads and its task; the page groups by project and checkout, keeps a team together, and shows which documents of each feature exist and which are final (DSGN-L).
 
