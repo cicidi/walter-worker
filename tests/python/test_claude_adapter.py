@@ -1311,6 +1311,30 @@ def test_sync_installs_the_repo_version_of_its_own_skill(tmp_path, monkeypatch):
     assert not any("refreshed" in a for a in again), "nothing left to refresh"
 
 
+def test_sync_copies_an_edited_skill_before_it_replaces_it(tmp_path, monkeypatch):
+    """core-cli QUES-AJ: the copy in ~/.coworker/skills/ can hold the user's own changes."""
+    snapshot = claude.backup.snapshot
+    _, bundled = _global_sync_home(tmp_path, monkeypatch)
+    monkeypatch.setattr(claude.backup, "snapshot", snapshot)
+    (bundled / "own").mkdir()
+    (bundled / "own" / "SKILL.md").write_text("# current")
+    (bundled / "own" / "same.md").write_text("same")
+    central = tmp_path / ".coworker" / "skills" / "own"
+    central.mkdir(parents=True)
+    (central / "SKILL.md").write_text("# edited by the user")
+    (central / "same.md").write_text("same")
+    config = CoworkerConfig(skills=[Skill(name="own", path="skills/own")])
+
+    claude.sync(config)
+
+    copies = [p for d in claude.backup.BACKUP_ROOT.glob("*-skill-sync") for p in d.rglob("*") if p.is_file()]
+    assert [p.read_text() for p in copies] == ["# edited by the user"]
+    assert (central / "SKILL.md").read_text() == "# current"
+
+    claude.sync(config)
+    assert len(list(claude.backup.BACKUP_ROOT.glob("*-skill-sync"))) == 1, "nothing replaced, nothing copied"
+
+
 def test_sync_installs_a_skill_the_repo_does_not_ship_as_it_is(tmp_path, monkeypatch):
     """A skill kept only in ~/.coworker/skills/ is installed from there, untouched."""
     skills_dir, bundled = _global_sync_home(tmp_path, monkeypatch)

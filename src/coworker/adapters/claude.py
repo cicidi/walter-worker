@@ -250,19 +250,20 @@ def _refresh_bundled_copy(name: str, central: Path) -> bool:
 
     ~/.coworker/skills/ holds a copy of each of these skills that was made once
     and never updated, and sync installs from that copy. The repo is where the
-    skills are edited, so its files replace the copy's. Returns True when a
-    file changed.
+    skills are edited, so its files replace the copy's. The files it replaces are
+    copied to ~/.coworker/backups/ first: the user can have edited them. Returns
+    True when a file changed.
     """
     source = BUNDLED_SKILLS / name
     if not (source / "SKILL.md").is_file() or not central.is_dir():
         return False
-    changed = False
-    for f in source.iterdir():
-        target = central / f.name
-        if f.is_file() and not (target.is_file() and target.read_bytes() == f.read_bytes()):
-            shutil.copy2(f, target)
-            changed = True
-    return changed
+    differ = [(f, central / f.name) for f in source.iterdir() if f.is_file() and not (
+        (central / f.name).is_file() and (central / f.name).read_bytes() == f.read_bytes())]
+    if replaced := [target for _, target in differ if target.exists()]:
+        backup.snapshot(replaced, "skill-sync")
+    for f, target in differ:
+        shutil.copy2(f, target)
+    return bool(differ)
 
 
 def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
