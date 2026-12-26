@@ -37,7 +37,7 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>The checks read the files in <code>skills/</code> of the repository, not the copies on a machine. They prove what ships, and nothing about what is installed.</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The skills in <code>skills/</code></h4>
+<a id="dsgn-l--the-skills-in-skills"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The skills in <code>skills/</code></h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and ten skill folders, each with one file, <code>SKILL.md</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Skill</th>
@@ -107,7 +107,7 @@
 </tr>
 </tbody></table></div>
 <p>Claude Code gets the folder as the skills of the <code>walter-worker</code> plugin (<a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="core-cli-design.html#DSGN-A">DSGN-A</a>). The skill <code>walter-worker-upgrade</code> was taken out on 2026-12-16 (commit <code>b40eaa4</code>), because a plugin is updated by Claude Code itself.</p>
-<h4 id="DSGN-M"><a id="dsgn-m"></a><a class="id-ref" href="#DSGN-M">DSGN-M</a> — The frontmatter schema</h4>
+<a id="dsgn-m--the-frontmatter-schema"></a><h4 id="DSGN-M"><a id="dsgn-m"></a><a class="id-ref" href="#DSGN-M">DSGN-M</a> — The frontmatter schema</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a> and <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a>, except for <a class="id-ref" href="core-cli-design.html#QUES-Z">QUES-Z</a>, <a class="id-ref" href="core-cli-design.html#QUES-AA">QUES-AA</a> and <a class="id-ref" href="core-cli-design.html#QUES-AB">QUES-AB</a>. <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a> holds the rules. <a href="../../../../../tests/python/test_skill_frontmatter.py"><code>tests/python/test_skill_frontmatter.py</code></a> checks some of them for every shipped skill.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Field</th>
@@ -172,7 +172,7 @@
 </tbody></table></div>
 <p>walter-worker&#x27;s own code reads three of the fields: <code>init --project</code> reads <code>name</code> and <code>description</code> (<a href="../../../../../src/coworker/config.py"><code>src/coworker/config.py</code></a>), and the dashboard reads <code>description</code> and <code>when-to-use</code> (<a href="../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a>). Which fields each AI tool reads is UNKNOWN from this repository.</p>
 <p>The skills of the-super-lab follow a smaller contract (<a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a>), checked by <a href="../../../../../tests/python/test_skill_factory_integration.py"><code>tests/python/test_skill_factory_integration.py</code></a>. Each folder in its <code>skills/</code> with a file at the top level needs a <code>SKILL.md</code>; the folder <code>spec-html-standard</code>, which holds reference documents, is the one exception. Each <code>SKILL.md</code> in <code>skills/</code>, <code>import-skills/</code> and <code>personal-skills/</code> needs a <code>name</code> and a <code>description</code>. Without a checkout these tests are skipped (<a class="id-ref" href="core-cli-design.html#QUES-AG">QUES-AG</a>).</p>
-<h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — Checks on the text of a skill</h4>
+<a id="dsgn-n--checks-on-the-text-of-a-skill"></a><h4 id="DSGN-N"><a id="dsgn-n"></a><a class="id-ref" href="#DSGN-N">DSGN-N</a> — Checks on the text of a skill</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>What must hold</th>
 <th>Test</th>
@@ -200,11 +200,11 @@
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a> is not enforced. The commit hook <code>.githooks/pre-commit</code> refuses a commit that changes a skill&#x27;s text and not its version (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-J">ARD-J</a>), but nothing installs it and no test compares versions (<a class="id-ref" href="core-cli-design.html#QUES-AC">QUES-AC</a>). How the hook works and what is wrong with it is on the page about <a href="../../walter-worker/design/walter-worker-design-dev-tooling.html">developer tools</a>.</p>
-<h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — The file <code>skill new</code> writes</h4>
+<a id="dsgn-o--the-file-skill-new-writes"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — The file <code>skill new</code> writes</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a> for a NAME that is already in lower case with dashes (<a class="id-ref" href="core-cli-design.html#QUES-AE">QUES-AE</a>). Where the file goes is in <a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>.</p>
 <p>The frontmatter has the five required fields: <code>name</code> is NAME as typed, <code>version</code> is <code>0.1.0</code>, and the other three hold text to replace. The body has the sections &quot;When to use&quot; and &quot;Steps&quot;.</p>
 <p>The command does not register the skill. For a global skill it prints the lines to add under <code>skills:</code> in <code>coworker.yaml</code>; until they are there, <code>coworker skill list</code> does not show the skill. With <code>--project</code> it prints that nothing looks into a project&#x27;s <code>.coworker/skills/</code> (<a class="id-ref" href="core-cli-design.html#QUES-AH">QUES-AH</a>). It exits with 0 in both cases, and also when the file already exists.</p>
-<h4 id="DSGN-P"><a id="dsgn-p"></a><a class="id-ref" href="#DSGN-P">DSGN-P</a> — The record of a proposed skill, and of an approved one</h4>
+<a id="dsgn-p--the-record-of-a-proposed-skill-and-of-an-approved-one"></a><h4 id="DSGN-P"><a id="dsgn-p"></a><a class="id-ref" href="#DSGN-P">DSGN-P</a> — The record of a proposed skill, and of an approved one</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-X">PRD-X</a>. The code is <a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>. Who proposes a skill and the limit of three a day are in <a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a> <a class="id-ref" href="core-cli-design.html#DSGN-F">DSGN-F</a>. The limit does not bind an offer that the user keeps from a session&#x27;s page (<a href="../../ui/features/web-dashboard/design/web-dashboard-design-session-page.html">analytics-dashboard</a> <a class="id-ref" href="#DSGN-L">DSGN-L</a>).</p>
 <p>A proposed skill is one file, <code>~/.coworker/pending/skills/&lt;id&gt;.json</code>. The id is the name in lower case with spaces turned into dashes.</p>
 <div class="table-wrap"><table><thead><tr>

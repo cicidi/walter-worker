@@ -1,6 +1,6 @@
 ---
 name: memory
-version: 0.2.0
+version: 0.2.1
 description: |
   Use when searching past session memories, knowledge cards, or the code
   knowledge graph. Use when the user asks to search memory, recall past work,
@@ -67,7 +67,7 @@ coworker memory query "<user's question>" --mode both --top-k 30
 - `--top-k 20` — fewer results, faster
 - `--top-k 50` — more results, for thorough searches
 - `--min-score 0.5` — stricter relevance filter
-- `--budget 4000` — more context per result
+- `--budget 4000` — room for more results; each is cut at 120 characters
 
 ### Step 3: Interpret results
 
@@ -77,7 +77,9 @@ The command outputs two tables:
 - 🧠 Session Memory — memory cards from past sessions with content,
   type, and relevance score
 
-Synthesize what was found and present it clearly to the user.
+Synthesize what was found and present it clearly to the user. A line that
+says a search failed means the question is still open, not that nothing is
+known.
 
 ### stats — Memory graph overview
 
