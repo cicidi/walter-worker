@@ -43,6 +43,7 @@ What the `coworker skill` commands must do is PRD-H and PRD-M of the entry file.
 | **PRD-W** | `coworker skill new` writes a `SKILL.md` whose frontmatter meets the schema. |
 | **PRD-X** | Each proposed skill is one record with its name, its description, the session it came from, when it was proposed, and its status. An approved skill keeps a record of where it came from. |
 | **PRD-Y** | Each skill in the-super-lab has a `SKILL.md` whose frontmatter has at least a `name` and a `description`. walter-worker's tests check this where a checkout of the-super-lab is present. |
+| **PRD-AF** | An approved skill is a file that loads without error, and its text says what the method is. |
 
 ## Out of Scope
 
@@ -62,3 +63,4 @@ What the `coworker skill` commands must do is PRD-H and PRD-M of the entry file.
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388` |
+| 0.2 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

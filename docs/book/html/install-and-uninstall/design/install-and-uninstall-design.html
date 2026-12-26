@@ -78,6 +78,7 @@
 </tbody></table></div>
 <p>The <code>walter-worker</code> plugin also holds the hooks, the option schema and the session-start program (<a class="id-ref" href="#DSGN-B">DSGN-B</a>). No plugin declares a <code>version</code>, so each commit on <code>master</code> is a new plugin version (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-I">ARD-I</a>). Skills are called with the plugin name as a prefix, for example <code>/the-super-lab:spec-write</code>. Claude Code copies only the plugin&#x27;s own folder into its cache, so a skill that today points to another file of the repository by a relative path must point to it through <code>${CLAUDE_PLUGIN_ROOT}</code> instead (review finding R1).</p>
 <p>A plugin rooted at a repository root always loads that repository&#x27;s <code>skills/</code> folder, whatever its <code>skills</code> list says. The imported and the personal skills are therefore each rooted at their own folder (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-W">ARD-W</a>). An imported skill carries the name of the repository it came from, for example <code>/mattpocock-skills:wayfinder</code>. The naming rule is the-super-lab&#x27;s: skill-factory design, DSGN-BE. A skill cannot point at a file of another plugin by path, because each plugin is copied on its own; it names the other skill instead.</p>
+<p>Each plugin is taken from the branch <code>master</code> of its repository (<a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a>).</p>
 <a id="dsgn-b-one-coworker-per-machine"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> One coworker per machine</h4>
 <p><strong>Layout.</strong> Everything walter-worker installs lives under <code>~/.coworker/</code>, so that purge can remove all of it:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -299,6 +300,7 @@
 <p><strong>Purge</strong> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-M">ARD-M</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a>): <code>coworker purge</code> refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of <code>~/.coworker/</code> (including the tool, the local tracker, backups, <code>.env</code> with any API keys, and the Qdrant data), the <code>~/.local/bin/coworker</code> link, the services, and the walter-worker blocks in the <code>CLAUDE.local.md</code> of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted <code>.env</code> unasked is why <code>.env</code> is never touched outside a confirmed purge (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-P">ARD-P</a>).</p>
 <p>As built (<a href="../../../../../src/coworker/purge.py"><code>src/coworker/purge.py</code></a>, <a href="../../../../../src/coworker/cli_purge.py"><code>src/coworker/cli_purge.py</code></a>): the user confirms by typing <code>yes</code> at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. <code>coworker purge --dry-run</code> only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (<code>FEATURE</code>, the older <code>WW-FEATURE</code> and <code>INITIATIVE</code>, <code>COWORKER:STATIC</code>, <code>COWORKER:RULES</code>, <code>MEMORY</code>, <code>WRONG-HISTORY</code>), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. <code>~/.local/bin/coworker</code> is deleted only when it is a link to <code>~/.coworker/bin/coworker</code>, and <code>~/.local/bin/ww</code> under the same rule. With <code>walter-worker</code> installed only its uninstall command is named, because <code>--prune</code> also removes <code>the-super-lab</code>. Purge refuses, deleting nothing, when the catalog cannot be read or <code>~/.coworker</code> is a link to the home folder or above it. It deletes in this order: services, blocks, link, <code>~/.coworker/</code> last, and it imports nothing after that, since it usually runs from <code>~/.coworker/bin/coworker</code>. The closing note also names a hand-made <code>coworker-qdrant.service</code> when one is present.</p>
 <p><strong>Versions</strong> (PRD goals): <code>coworker status --versions</code> prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.</p>
+<p>This clause covers <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AW">PRD-AW</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a>.</p>
 <a id="dsgn-h-moving-from-the-old-install"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> Moving from the old install</h4>
 <p>At session start the <code>walter-worker</code> plugin treats a machine as having the old install when <code>~/.coworker/install-manifest.json</code> exists, or when <code>~/.claude/settings.json</code> still has a hook whose command contains <code>/.coworker/analytics/hooks/</code> or starts with <code>coworker </code> (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-L">ARD-L</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-N">PRD-N</a>). While that is true, the plugin&#x27;s hooks do nothing except show one message that gives:</p>
 <ul>
@@ -504,6 +506,18 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a> the schedule</td>
 <td><a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a></td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AW">PRD-AW</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a></td>
+<td><a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a></td>
+</tr>
 </tbody></table></div>
 <a id="dsgn-l-non-interference"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> Non-interference</h4>
 <p>Other people who install walter-worker already have Claude Code, often with many skills, hooks and rules of their own. Installing walter-worker must not change how their Claude Code behaves (<a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-V">ARD-V</a>). The plugin serves four purposes: it records sessions (monitoring), brings the owner&#x27;s skills, helps users follow SDD, and organizes memory. A user who installs the plugin and does nothing else gets the first, second and fourth. SDD steering, meaning anything that refuses a tool call, or puts instructions or text in front of the model, applies only to projects the user opted in.</p>
@@ -548,6 +562,7 @@
 <li><strong>The opencode/cursor script</strong> links skills only where nothing is, removes only its own links, and changes <code>config.json</code> only by its own entry; a file that already has the entry is not rewritten.</li>
 </ul>
 <p>Commands that still write under <code>~/.claude/</code> run only when the user runs them, never from a hook: <code>coworker sync</code> (settings permissions, <code>~/.claude/skills/</code>, <code>~/.claude.json</code> MCP servers; <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> <code>sync</code>), approving a pending skill (<code>~/.claude/commands/&lt;id&gt;.md</code>, a new file only; <a href="../../../../../src/coworker/memory/pending.py"><code>src/coworker/memory/pending.py</code></a>), and <code>coworker restore</code>. <code>coworker memory refresh</code>, the dashboard&#x27;s refresh button and <code>autoworker</code> write <code>~/CLAUDE.local.md</code>. The old <code>setup/install.sh</code> merges hooks into <code>~/.claude/settings.json</code> and copies skills and commands; it is deleted in <a class="id-ref" href="../impl-plan/install-and-uninstall-impl-plan.html#IMPL-K">IMPL-K</a>.</p>
+<p>This clause covers <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a>.</p>
 <a id="dsgn-m-the-settings-file-moved"></a><h4 id="DSGN-M"><a id="dsgn-m"></a><a class="id-ref" href="#DSGN-M">DSGN-M</a> The settings file (moved)</h4>
 <p>The settings file moved to the <a href="../../core-cli/design/core-cli-design-settings.html">core CLI design</a> on 2026-12-25, where it is <a class="id-ref" href="#DSGN-K">DSGN-K</a>. Two points of it belong to the sections above:</p>
 <ul>
@@ -703,6 +718,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.25</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a> to <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+</tr>
 <tr>
 <td>0.24</td>
 <td>2026-12-26</td>

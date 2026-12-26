@@ -122,6 +122,13 @@
 <td><a href="../../../../../tests/python/test_llm_redaction.py"><code>tests/python/test_llm_redaction.py</code></a>: <code>test_the_client_takes_secrets_out_of_what_it_sends</code>, <code>test_the_callers_messages_are_not_changed</code>, <code>test_session_end_capture_sends_no_secret</code></td>
 <td>通过 2026-12-25</td>
 </tr>
+<tr>
+<td><strong id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a></td>
+<td>A job is tried three times, then dropped</td>
+<td><code>test_cloud_switch.py</code> <code>test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_line</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
 <p>Not covered today: a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
@@ -185,6 +192,38 @@
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a> to <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-S">PRD-S</a></td>
 <td><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a>, in the <a href="memory-platform-test-plan-session-knowledge.html#traceability">part</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-V">PRD-V</a></td>
+<td><a class="id-ref" href="#TST-B">TST-B</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-W">PRD-W</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-X">PRD-X</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a>, <a class="id-ref" href="#TST-C">TST-C</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Y">PRD-Y</a></td>
+<td><a class="id-ref" href="#TST-C">TST-C</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a></td>
+<td><a class="id-ref" href="#TST-A">TST-A</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a></td>
+<td><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AD">TST-AD</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AB">PRD-AB</a></td>
+<td><a class="id-ref" href="#TST-AM">TST-AM</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AC">PRD-AC</a></td>
+<td><a class="id-ref" href="#TST-X">TST-X</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -255,6 +294,11 @@
 </tr>
 <tr>
 <td>0.13</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-V">PRD-V</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AC">PRD-AC</a>; <a class="id-ref" href="#TST-AM">TST-AM</a> added</td>
+</tr>
+<tr>
+<td>0.14</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-C">TST-C</a>: failures, a damaged graph and brackets</td>
 </tr>

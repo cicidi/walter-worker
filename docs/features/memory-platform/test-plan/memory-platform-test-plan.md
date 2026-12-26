@@ -28,6 +28,7 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-X** | PRD-F | The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese one (ARD-T) | `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`; `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese`; `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` | pass 2026-12-25 |
 | **TST-Y** | PRD-K, install-and-uninstall PRD-H | Given `llm.provider` is `off`; then `off` with a cloud model in `llm.fallback` whose key is set; then `llm.fallback`, `llm.base_url` and `llm.auth` name a cloud model; then the polish loop runs with a settings file: with `off` the model client asks Haiku and never the cloud model, also where there is no `claude` command; the cloud model, its address and its key come from the file; `scripts/polish-loop-driver.sh` asks the settings file before the `cloud_llm` option | `tests/python/test_settings.py`: `test_llm_provider_off_still_asks_claude`, `test_llm_provider_off_stops_the_fallback_model_too`, `test_the_fallback_model_its_address_and_its_key_come_from_the_file`; `tests/python/test_cloud_switch.py` `test_the_polish_loop_asks_walter_worker_json_first` | 通过 2026-12-25 |
 | **TST-Z** | PRD-L, install-and-uninstall PRD-C | Given messages that hold a key, sent through the model client; then a whole session-end memory capture: the text that reaches the model holds no key; the caller's own messages are not changed; the capture sends no secret | `tests/python/test_llm_redaction.py`: `test_the_client_takes_secrets_out_of_what_it_sends`, `test_the_callers_messages_are_not_changed`, `test_session_end_capture_sends_no_secret` | 通过 2026-12-25 |
+| **TST-AM** | PRD-AB | A job is tried three times, then dropped | `test_cloud_switch.py` `test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_line` | pass 2026-12-26 |
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
@@ -58,6 +59,14 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | PRD-K | TST-Y |
 | PRD-L | TST-Z |
 | PRD-M to PRD-S | TST-AA to TST-AL, in the [part](memory-platform-test-plan-session-knowledge.md#traceability) |
+| PRD-V | TST-B |
+| PRD-W | TST-C |
+| PRD-X | TST-A, TST-C |
+| PRD-Y | TST-C |
+| PRD-Z | TST-A |
+| PRD-AA | TST-AD |
+| PRD-AB | TST-AM |
+| PRD-AC | TST-X |
 
 ## Change Log
 
@@ -75,4 +84,5 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.10 | 2026-12-25 | TST-X added: skill drafts are described in Chinese; a Result column |
 | 0.11 | 2026-12-25 | TST-Y and TST-Z moved here from install-and-uninstall (TST-AA, TST-AB) |
 | 0.12 | 2026-12-25 | The part on the knowledge commands added, TST-AA to TST-AL |
-| 0.13 | 2026-12-26 | TST-C: failures, a damaged graph and brackets |
+| 0.13 | 2026-12-26 | Traceability of PRD-V to PRD-AC; TST-AM added |
+| 0.14 | 2026-12-26 | TST-C: failures, a damaged graph and brackets |

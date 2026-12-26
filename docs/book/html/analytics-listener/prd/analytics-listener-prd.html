@@ -94,6 +94,42 @@
 <td><strong id="PRD-H"><a id="prd-h"></a><a class="id-ref" href="#PRD-H">PRD-H</a></strong></td>
 <td>Raw session directories are removed once they are imported and old; the database itself is kept until the user deletes it.</td>
 </tr>
+<tr>
+<td><strong id="PRD-I"><a id="prd-i"></a><a class="id-ref" href="#PRD-I">PRD-I</a></strong></td>
+<td>The present state of each running session is kept on the machine and follows each event. It holds no text of a command.</td>
+</tr>
+<tr>
+<td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
+<td>A session under a <code>project</code> folder belongs to its repository; checkouts in <code>&lt;repo&gt;</code> and <code>&lt;repo&gt;-worktrees</code> are one project. Elsewhere its folder name counts.</td>
+</tr>
+<tr>
+<td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
+<td>A turn the user interrupted, and the last work of a stored session whose terminal was closed, are recorded later, at the latest when any session ends.</td>
+</tr>
+<tr>
+<td><strong id="PRD-L"><a id="prd-l"></a><a class="id-ref" href="#PRD-L">PRD-L</a></strong></td>
+<td>A session in which nothing happened is not stored.</td>
+</tr>
+<tr>
+<td><strong id="PRD-M"><a id="prd-m"></a><a class="id-ref" href="#PRD-M">PRD-M</a></strong></td>
+<td><code>coworker analytics repair</code> backs up the database, removes invented and duplicate sessions, and imports again what is still there; OpenCode only while its support is on.</td>
+</tr>
+<tr>
+<td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
+<td>A tool call is recorded with the time from the call to its result, when the source has both.</td>
+</tr>
+<tr>
+<td><strong id="PRD-O"><a id="prd-o"></a><a class="id-ref" href="#PRD-O">PRD-O</a></strong></td>
+<td>The tool calls and tokens of a sub-agent count in the session that started it. Its tokens are kept under its own model.</td>
+</tr>
+<tr>
+<td><strong id="PRD-P"><a id="prd-p"></a><a class="id-ref" href="#PRD-P">PRD-P</a></strong></td>
+<td>The cost the status line last reported for a session is stored in the database for the history and overview pages. The Live page reads the status line directly.</td>
+</tr>
+<tr>
+<td><strong id="PRD-Q"><a id="prd-q"></a><a class="id-ref" href="#PRD-Q">PRD-Q</a></strong></td>
+<td>Each call of a skill is recorded with the skill&#x27;s name and counted once, however it was recorded.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The web dashboard is the <a href="../../analytics-dashboard/prd/analytics-dashboard-prd.html">analytics dashboard</a> feature. Session summaries, knowledge cards (<code>coworker knowledge</code>), the memory curator, and the <code>SessionEnd</code> hook that runs <code>coworker memory capture</code> and <code>coworker memory close</code> belong to the <a href="../../memory-platform/prd/memory-platform-prd.html">memory platform</a> feature. Registering the hooks is specified in <a href="../../install-and-uninstall/prd/install-and-uninstall-prd.html">install-and-uninstall</a>. Gemini CLI sessions are not recorded.</p>
@@ -129,6 +165,11 @@
 <td>0.5</td>
 <td>2026-12-25</td>
 <td>Out of Scope names install-and-uninstall in place of setup-deploy, which is deleted</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-I">PRD-I</a> to <a class="id-ref" href="#PRD-Q">PRD-Q</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

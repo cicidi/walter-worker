@@ -95,6 +95,22 @@
 <td><a href="../../walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.html">walter-worker-swarm test plan</a></td>
 </tr>
 </tbody></table></div>
+<p>This case belongs to no area:</p>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Where</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td><code>ww</code> and <code>coworker</code> start the same program</td>
+<td>by hand: <code>ww --help</code> and <code>coworker --help</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+</tbody></table></div>
 <p><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, about the repository&#x27;s own checks, tests and scripts, are in the part <a href="walter-worker-test-plan-dev-tooling.html">developer tooling</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>bats tests/setup/</code> first, because the installer sets up the files the other areas use. Then <code>python3 -m pytest tests/</code>, which covers every Python area. The order inside pytest does not matter.</p>
@@ -145,6 +161,10 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a> to <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
 <td><a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-J">TST-J</a> to <a class="id-ref" href="walter-worker-test-plan-dev-tooling.html#TST-U">TST-U</a>, in the <a href="walter-worker-test-plan-dev-tooling.html#traceability">part</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+<td><a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -176,6 +196,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td>The areas are features at the top level (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-M">ARD-M</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>; <a class="id-ref" href="#TST-V">TST-V</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

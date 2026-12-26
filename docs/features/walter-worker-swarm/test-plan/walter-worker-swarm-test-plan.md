@@ -65,6 +65,7 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-AK** | PRD-W, PRD-AD | A real session waits on a question with numbered answers: the window shows it, a number typed there is taken, and the session goes on with that answer. A real session waits on a permission prompt: the window shows the tool, what it is for and the command, and the key the owner presses there is taken. Two permission prompts in a row for the same tool with different commands: a key meant for the first is not taken by the second. A teammate of a real team asks for a permission: the case writes down which session the Live records show as waiting and on which pane the prompt stands (design QUES-K), and the window answers it there. A key typed in a tab whose question has meanwhile been answered in the pane is refused | Field-test script; the owner presses the keys | pass 2026-12-26 (6bcd297d, second run); the QUES-K facts are in the notes below |
 | **TST-AL** | PRD-V, PRD-X | In the owner's own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session's pane, and `q` closes the window. The status bar shows the count, and it changes when a session starts to wait | By hand, after the owner added the two lines that `coworker lead inbox --tmux` prints | pass 2026-12-26, with one remark; see the notes below |
 | **TST-AM** | PRD-AB | After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement's id, the design clause that covers it and the task that builds that clause are found. The task's entry in the task files carries the plan's id, the roster holds a session with that name, `coworker lead reopen <id>` finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task's id and names the session | Field-test script, then reading the records | pass 2026-12-26 (5488b7b5), judged after the run. See the notes below |
+| **TST-AR** | PRD-AF | The diary stays out of git; a tracked one gives a warning | `test_handoff.py` `test_a_diary_that_git_tracks_gives_a_warning_each_time` | pass 2026-12-26 |
 
 TST-N, TST-P and TST-R were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is `../raw/research/2026-12-25-agent-teams-field-test.md`. They go back to not run when Claude Code's behavior or the case changes.
 
@@ -141,6 +142,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-AA | TST-AA |
 | PRD-AB | TST-AH, TST-AM |
 | PRD-AC | TST-AG |
+| PRD-AF | TST-AR |
 
 ## Change Log
 
@@ -162,3 +164,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.4 | 2026-12-26 | TST-AL passes with a remark. One lead per feature (ARD-AF): TST-A, TST-B, TST-C, TST-W, TST-X, TST-AN and TST-T have a new form |
 | 1.5 | 2026-12-26 | TST-T passes in its new form |
 | 1.6 | 2026-12-26 | The remark on TST-AL is fixed |
+| 1.7 | 2026-12-26 | Traceability of PRD-AF; TST-AR added |

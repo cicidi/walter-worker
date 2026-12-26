@@ -33,11 +33,13 @@ The default bind is `127.0.0.1` because the data includes full prompts (ARD-F). 
 
 `coworker analytics dashboard [--port 8099] [--host 127.0.0.1] [--db PATH]` starts uvicorn. `--db` sets the environment variable `COWORKER_ANALYTICS_DB`, which names the database file, for the run and restores the old value afterwards. Without `--db` the server uses that variable if it is set, else `~/.coworker/analytics/analytics.db`. Any host other than the literal `127.0.0.1` or `::1` prints a warning. A host other than `127.0.0.1`, `::1`, and `localhost` is refused unless the environment variable `COWORKER_DASHBOARD_PASSWORD` is set. With a password set, every request needs HTTP Basic Auth, on the loopback address too, and an address that sends too many wrong passwords is locked out for a time (ARD-N). Without a password a request addressed to a name other than `localhost`, `127.0.0.1`, or `[::1]` gets 403. This implements PRD-A.
 
+This clause covers PRD-FT.
+
 <a id="dsgn-b"></a>
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions says so without a button, and the Live page keeps its last states and says nothing. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -46,6 +48,12 @@ A list of sessions shows over the opening prompt the name the session has on the
 The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column's head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.
 
 Clicking a row of the Session history opens that session's figures, prompts, and timeline (DSGN-C). This implements PRD-G.
+
+In a table of sessions a long model name is cut, and the pointer shows it whole (PRD-EX).
+
+The edge of a column of the session table can be dragged, and the browser keeps the width (PRD-EY).
+
+This clause covers PRD-FB, PRD-FC, PRD-FD, PRD-FW.
 
 <a id="dsgn-c"></a>
 
@@ -101,7 +109,9 @@ The endpoints below are older. The page reads all of them but `/api/sessions/{id
 
 Every WebSocket connection is refused. There was one at `/ws` until 2026-12-14, which no page used and any website could read (QUES-H).
 
-The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` takes it for 1 and gives at most 200 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
+The database is created with its schema on first access, so an empty or new database gives empty results, not errors, and an unknown session id returns an empty record with status 200. An unknown skill on `/api/evolution/skills/{name}` returns 404. A malformed number in a query parameter gets the framework's automatic 422 response. A limit below 1 gets 422, because in SQLite `LIMIT -1` means no limit; `/api/v2/sessions` takes it for 1 and gives at most 10,000 rows. These rules implement PRD-C. The two session endpoints, `/api/sessions/{id}` and `/api/sessions/{id}/timeline`, implement PRD-G.
+
+This clause covers PRD-FA, PRD-FY.
 
 ### DSGN-D — Write interface
 
@@ -116,6 +126,8 @@ The database is created with its schema on first access, so an empty or new data
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
 
+This clause covers PRD-FX.
+
 ### DSGN-E — Figures without data
 
 Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had token counts and 121 had a cost, all of them from OpenCode: Claude Code's transcripts carry no price. Since then the cost of a Claude Code session comes from its status line (DSGN-CX); it is known only for the whole session, so it is not in the table of models on Insights. The columns in the database default to 0, so a 0 there can mean "not recorded". Data health gives the share of sessions that have each figure (`/api/v2/health`), for the last 30 days and for all time: an old gap stays for good, and a new one hides behind the old records. From 2026-11-01 to 2026-12-14 no tool call of Claude Code had a duration, and the page showed that field in green at 67%. Insights counts tokens and cost under the model that gave each reply. Until 2026-12-14 they stood under the model a session used last, and 2.4 of the 13.0 million tokens that Claude Code wrote were under the wrong one, because 17 sessions had changed their model. A session whose replies are not stored still counts with its totals under its own model. Tools and skills gives the median time of a tool, from the call to its result. The wait for the user's approval is in it, and one call that waited a night would carry an average. The pages keep missing apart from zero as the table says; this implements PRD-E.
@@ -129,9 +141,17 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 The average number of tool calls per model is over the sessions that made one. The `cost` column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.
 
+This clause covers PRD-FM, PRD-FN.
+
+A made-up model name is replaced at the import (analytics-listener DSGN-C).
+
 ### DSGN-CA — One site
 
 The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. The links to the projects' pages are kept in `web/` of the checkout, or in `~/.coworker/web` when the server runs from an installed package; the setting `dashboard.web_dir` names another folder (`tests/python/test_web_site.py` `test_the_website_folder_of_an_installed_package`). An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+
+This clause covers PRD-FR, PRD-FS.
+
+The home page of the specs is made at each opening, so a link to a project that is gone is not there.
 
 <a id="dsgn-cn"></a>
 
@@ -171,7 +191,7 @@ No test touches the developer's own files. `tests/conftest.py` gives each test i
 
 ### DSGN-CS — What a script ran stands apart
 
-Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of QUES-CI, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters and count everything.
+Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of QUES-CI, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters. Memory and Data health leave out what a script ran; Evolution counts every session.
 
 | A session is | When |
 |---|---|
@@ -183,6 +203,8 @@ The limit of one prompt is there because another program can pass on what the us
 
 Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
 
+This clause covers PRD-FQ.
+
 <a id="dsgn-dw"></a>
 
 ### DSGN-DW — The sub-features
@@ -191,10 +213,10 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 | Sub-feature | Requirements | Clauses | Decisions |
 |---|---|---|---|
-| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EK | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ to ARD-DU |
-| [live-sessions](../features/live-sessions/design/live-sessions-design.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
-| [session-history](../features/session-history/design/session-history-design.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
-| [usage-graphs](../features/usage-graphs/design/usage-graphs-design.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
+| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EK, PRD-FN, PRD-FQ to PRD-FY | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ to ARD-DU |
+| [live-sessions](../features/live-sessions/design/live-sessions-design.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
+| [session-history](../features/session-history/design/session-history-design.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
+| [usage-graphs](../features/usage-graphs/design/usage-graphs-design.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FM, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
 
 DSGN-EA to DSGN-ED, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-design-terminal.md).
 
@@ -323,3 +345,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.35 | 2026-12-26 | The part on the terminal is linked; QUES-CU and QUES-CV |
 | 0.36 | 2026-12-26 | QUES-CU and QUES-CV are answered (ARD-DR) |
 | 0.37 | 2026-12-26 | DSGN-DW: PRD-EI to PRD-EK, ARD-DS to ARD-DU |
+| 0.38 | 2026-12-26 | The clauses name the new requirements PRD-EX to PRD-FY; DSGN-B, DSGN-CS and the limit of the list say what is built |

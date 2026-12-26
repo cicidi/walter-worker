@@ -73,6 +73,8 @@ A candidate that is not a duplicate is stored in the table `knowledge`. The prin
 
 **Who reads it.** `coworker status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`, so it finds none of those stored here. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
 
+This clause covers PRD-AA.
+
 ### DSGN-O — What is sent to the model
 
 This implements PRD-Q, except for QUES-X. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the [privacy table](memory-platform-design.md#dsgn-h--privacy-and-keys) and [DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction) say how.
@@ -117,3 +119,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge design (DSGN-A to DSGN-E there), checked against the code at `07fe388`. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary |
+| 0.2 | 2026-12-26 | The clauses name the new requirements PRD-AA |

@@ -29,8 +29,8 @@ This is a part of the [test plan](live-sessions-test-plan.md). It holds the case
 | **TST-EP** | PRD-CY to PRD-DC | On port 8099 with Playwright every rule of DSGN-DC and DSGN-DD is tried and shot, the two delays feel right, the console has no error, and the glide and the order still work, also while a card is open | By hand, screenshots kept with the pull request | not run |
 | **TST-EQ** | PRD-DA | A resumed run whose times start again from zero keeps the times of the run before, and avg_api and the start stay right | `tests/python/test_status_line.py`, `test_the_times_of_earlier_runs_are_kept` | pass 2026-12-15 |
 | **TST-ER** | PRD-DC, PRD-CY | A card open by hover or focus is not moved when it is renamed or changes state; once left, it glides to its new place | `tests/browser/test_pages.py`, `test_an_open_card_holds_its_place` | pass 2026-12-15 |
-| **TST-EU** | PRD-DA | The tmux session's name is a label; the cards of one tmux session share its color and another session has another | `tests/browser/test_pages.py`, `test_the_tmux_place_is_said_in_words` | not run |
-| **TST-EV** | PRD-CV | A tile opens its file in a panel over the right half; Escape, its button, or a click beside it closes it and the focus goes back; a click with Ctrl opens a window | `tests/browser/test_pages.py`, `test_each_tile_opens_the_file_on_the_disk` | not run |
+| **TST-EU** | PRD-DA | The tmux session's name is a label; the cards of one tmux session share its color and another session has another | `tests/browser/test_pages.py`, `test_the_tmux_place_is_said_in_words` | pass 2026-12-26 |
+| **TST-EV** | PRD-CV | A tile opens its file in a panel over the right half; Escape, its button, or a click beside it closes it and the focus goes back; a click with Ctrl opens a window | `tests/browser/test_pages.py`, `test_each_tile_opens_the_file_on_the_disk` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -59,3 +59,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.2 | 2026-12-15 | TST-ES and TST-ET for the way back on spec pages (ARD-CY) |
 | 0.3 | 2026-12-15 | TST-EU, the tmux label, and TST-EV, the file panel |
 | 0.4 | 2026-12-26 | Moved from a part of the analytics-dashboard test plan (ARD-DO); TST-ES and TST-ET, the way back on spec pages, are in the plan of the site |
+| 0.5 | 2026-12-26 | TST-EU and TST-EV run |

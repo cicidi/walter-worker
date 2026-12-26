@@ -49,6 +49,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DJ | TST-FA, TST-FB, TST-FE |
 | PRD-DK | TST-FF, TST-FG |
 | PRD-DL | TST-FH |
+| PRD-EW | TST-GZ; on the page `test_pages.py` `test_a_permission_prompt_shows_its_command_and_a_new_one_takes_no_click_at_once` |
 
 ## Change Log
 
@@ -61,3 +62,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.5 | 2026-12-25 | TST-EW notes that ARD-DM changes it; the new cases are TST-AP of walter-worker-swarm until its IMPL-S is built |
 | 0.6 | 2026-12-26 | Moved from a part of the analytics-dashboard test plan (ARD-DO); TST-FI, the wave of a skill's use, is in usage-graphs |
 | 0.7 | 2026-12-26 | TST-EW reads the command of a permission prompt and the flag, built by IMPL-S of walter-worker-swarm |
+| 0.8 | 2026-12-26 | Traceability of PRD-EW |

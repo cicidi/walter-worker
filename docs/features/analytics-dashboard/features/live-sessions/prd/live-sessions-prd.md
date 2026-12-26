@@ -69,6 +69,17 @@ As a developer, I want to see how long the `CLAUDE.local.md` of a session's fold
 | **PRD-DA** | Each card shows what its status line shows, signs and colors too, but not the user, the uncommitted change, or the last commit. Nothing runs past its edge (ARD-CU). |
 | **PRD-DB** | What the user and Claude said last each stand in a small sunken box, so both are easy to read (ARD-CV). |
 | **PRD-DC** | A card is folded to what tells where to go next. Hover, keyboard focus, or a tap opens it with a movement; it folds when left (ARD-CV). |
+| **PRD-EL** | By project, a session that has just closed turns grey, is marked closed, and leaves the board after ten minutes; by state it leaves at once. |
+| **PRD-EM** | When a tmux session has several panes, the card says which pane the session is in, and names the window when it is not the first. |
+| **PRD-EN** | The name of a tmux session is a colored label. The same tmux session always has the same color. |
+| **PRD-EO** | A task or a test that carries no mark is shown as unmarked. It is not counted as not done. |
+| **PRD-EP** | The progress of the tasks and of the tests is drawn as a bar with one stretch for each state. |
+| **PRD-EQ** | A file opened from a card shows in a panel over the board. Esc or a click beside the panel closes it. |
+| **PRD-ER** | When a turn has ended but a program it started still runs, the session waits or is ready if its reply says so, else it is working, and the card says that a program runs. |
+| **PRD-ES** | The spec a session edited last names its feature, then its last change of a file; the folder it runs in decides only when neither does. |
+| **PRD-ET** | What Claude said is shown without the Markdown signs for headings, bold text and code, and a Markdown link shows only its text. |
+| **PRD-EU** | Right after the context was compacted, when there is no new percentage yet, the card says that it was just compacted. |
+| **PRD-EV** | While the Live page is open, the title of the browser tab shows how many of the sessions on it wait for the user. |
 
 ## Out of Scope
 
@@ -99,3 +110,4 @@ Typing a prompt into a session that is working is excluded by PRD-CH. Three idea
 | 0.11 | 2026-12-16 | PRD-CH: an answer from this machine is allowed (ARD-DB) |
 | 0.12 | 2026-12-16 | PRD-CH: also a prompt at an empty prompt line (ARD-DE) |
 | 0.13 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO): PRD-H and PRD-L came from its entry; PRD-CA, PRD-CQ, PRD-CR and PRD-CT went to it, and PRD-CS, PRD-CW and PRD-CX to usage-graphs |
+| 0.14 | 2026-12-26 | PRD-EL to PRD-EV added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

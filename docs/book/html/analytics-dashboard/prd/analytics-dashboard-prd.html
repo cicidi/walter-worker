@@ -120,6 +120,46 @@
 <td><strong id="PRD-CT"><a id="prd-ct"></a><a class="id-ref" href="#PRD-CT">PRD-CT</a></strong></td>
 <td>Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery.</td>
 </tr>
+<tr>
+<td><strong id="PRD-FN"><a id="prd-fn"></a><a class="id-ref" href="#PRD-FN">PRD-FN</a></strong></td>
+<td>On the Overview and the Projects page, a total of tokens or cost that comes from only some of the sessions says from how many of how many.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FQ"><a id="prd-fq"></a><a class="id-ref" href="#PRD-FQ">PRD-FQ</a></strong></td>
+<td>Sessions that a script started are left out of the lists and of the figures under the filters. The page says how many there are and can list them.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FR"><a id="prd-fr"></a><a class="id-ref" href="#PRD-FR">PRD-FR</a></strong></td>
+<td>An address from before a change of the site&#x27;s paths leads to the new address.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FS"><a id="prd-fs"></a><a class="id-ref" href="#PRD-FS">PRD-FS</a></strong></td>
+<td>The home page of the specs is made anew from the projects on the disk at each opening. A project that is gone has no link there.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FT"><a id="prd-ft"></a><a class="id-ref" href="#PRD-FT">PRD-FT</a></strong></td>
+<td>Without a password, the server answers only requests made to the machine&#x27;s own names, so no other website can read the data.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FU"><a id="prd-fu"></a><a class="id-ref" href="#PRD-FU">PRD-FU</a></strong></td>
+<td>Spec pages and the files in them are kept apart from the dashboard: a script in them cannot read its data with the user&#x27;s login.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FV"><a id="prd-fv"></a><a class="id-ref" href="#PRD-FV">PRD-FV</a></strong></td>
+<td>On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are apart (<a class="id-ref" href="#PRD-FU">PRD-FU</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-FW"><a id="prd-fw"></a><a class="id-ref" href="#PRD-FW">PRD-FW</a></strong></td>
+<td>When the data of a page fails to load, the page says why and offers a button to try again; the search has no button. The Live page keeps its last states and says nothing.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FX"><a id="prd-fx"></a><a class="id-ref" href="#PRD-FX">PRD-FX</a></strong></td>
+<td>When a proposed skill is approved but fails the safety check, the page shows the reason.</td>
+</tr>
+<tr>
+<td><strong id="PRD-FY"><a id="prd-fy"></a><a class="id-ref" href="#PRD-FY">PRD-FY</a></strong></td>
+<td>The Data health page counts only the user&#x27;s own sessions and shows the last 30 days beside all time.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>Recording and importing sessions is the <a href="../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>. The memory graph itself and the skill proposal loop belong to the <a href="../../memory-platform/prd/memory-platform-prd.html">memory platform</a>. A login with several users is not provided; there is one password (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-N">ARD-N</a>).</p>
@@ -210,6 +250,11 @@
 <td>0.16</td>
 <td>2026-12-26</td>
 <td>The part on the terminal is linked</td>
+</tr>
+<tr>
+<td>0.17</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-FN">PRD-FN</a>, <a class="id-ref" href="#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="#PRD-FY">PRD-FY</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

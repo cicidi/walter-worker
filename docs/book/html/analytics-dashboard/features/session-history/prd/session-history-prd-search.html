@@ -118,9 +118,13 @@
 <td><strong id="PRD-EA"><a id="prd-ea"></a><a class="id-ref" href="#PRD-EA">PRD-EA</a></strong></td>
 <td>The search bar obeys the filters above the page. Sessions run by a script are left out until asked for. A session that runs now is not offered to be resumed a second time.</td>
 </tr>
+<tr>
+<td><strong id="PRD-FF"><a id="prd-ff"></a><a class="id-ref" href="#PRD-FF">PRD-FF</a></strong></td>
+<td>The note at the start of a session does not tell Claude to look for earlier sessions with the memory search.</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>A search box on any page other than the Session history is not asked for (<a class="id-ref" href="../decision-history/session-history-decision-history-02-search.html#ARD-DP">ARD-DP</a>). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names <code>ww search</code> (<a class="id-ref" href="#PRD-DY">PRD-DY</a>). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.</p>
+<p>A search box on any page other than the Session history is not asked for (<a class="id-ref" href="../decision-history/session-history-decision-history-02-search.html#ARD-DP">ARD-DP</a>). The memory search is not changed, and whether it stays is not decided here. Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> not apply; SQLite is already used, and no module of it is added (design part, <a class="id-ref" href="../design/session-history-design-search.html#DSGN-DN">DSGN-DN</a>).</li>
@@ -159,6 +163,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-DZ">PRD-DZ</a> and <a class="id-ref" href="#PRD-EA">PRD-EA</a>, the search bar of the Session history (<a class="id-ref" href="../decision-history/session-history-decision-history-02-search.html#ARD-DP">ARD-DP</a>)</td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-FF">PRD-FF</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); the sentence on the note left Out of Scope</td>
 </tr>
 </tbody></table></div>
       </div>

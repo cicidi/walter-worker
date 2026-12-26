@@ -85,7 +85,7 @@ The last activity of a session is the time of its newest message or tool call; a
 
 A lead is started in a feature's checkout, by the command of DSGN-H. A project's folder of checkouts, for example `~/project/walter-worker-worktrees`, is no checkout and has no feature, so a session started there leads nothing. The hook that runs at the start of every session tells it what the folder is, names the checkouts in it, and gives the command that starts a lead in one of them. This covers PRD-G.
 
-A feature named in that folder's own `CLAUDE.local.md` is not taken as the session's feature, and its facts and its handoff are not given (ARD-AB, ARD-AF). Such a file exists on this machine (`/home/cicidi/project/walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). It is the owner's file: no command of this feature writes or changes it. For this rule a folder of checkouts is a folder in no git repository that holds checkouts and whose name ends in `-worktrees`.
+A feature named in that folder's own `CLAUDE.local.md` is not taken as the session's feature, and its facts and its handoff are not given (ARD-AB, ARD-AF). Such a file exists on this machine (`walter-worker-worktrees/CLAUDE.local.md`, seen 2026-12-25). It is the owner's file: no command of this feature writes or changes it. For this rule a folder of checkouts is a folder in no git repository that holds checkouts and whose name ends in `-worktrees`.
 
 Until 2026-12-26 such a session was the tech lead of the project, with a skill `tech-lead` of its own. Both are taken out (ARD-AF).
 
@@ -206,6 +206,10 @@ A handoff is written in two places with the same text (PRD-T, ARD-O). The tracke
 No program watches for a merged pull request: writing a handoff after a merge is a rule of the skills, like writing one before stopping.
 
 What does not belong in a handoff: a decision. A decision, a priority among features included, goes into the decision history, and the plan changes from there (ARD-O).
+
+This clause covers PRD-AF.
+
+When git tracks the diary already, the command warns the writer and names `git rm --cached`.
 
 ### DSGN-N — The terminal window
 
@@ -444,3 +448,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 1.7 | 2026-12-26 | After the field run with real sessions: QUES-K answered; DSGN-K, the line with a session's name below its dialogs |
 | 1.8 | 2026-12-26 | One lead per feature, and no tech lead of a project (ARD-AF): the solution, DSGN-A, DSGN-B, DSGN-D, DSGN-E, DSGN-H, DSGN-I and DSGN-L |
 | 1.9 | 2026-12-26 | DSGN-N: the key passes the terminal it was pressed in |
+| 1.10 | 2026-12-26 | The clauses name the new requirements PRD-AF |

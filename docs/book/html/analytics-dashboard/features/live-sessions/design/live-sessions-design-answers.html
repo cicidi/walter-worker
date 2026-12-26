@@ -87,6 +87,8 @@
 </ul>
 <p>On another machine the box shows the same question and answers as text, without buttons or the line and without the command of a permission prompt, and says &quot;answer on this machine&quot;. A flagged prompt says &quot;answer in the terminal&quot;. A new permission prompt under an open box takes no click for a moment and says that it is new (<a class="id-ref" href="../decision-history/live-sessions-decision-history-03-answers.html#ARD-DM">ARD-DM</a>). A question that takes several answers at once, a dialog without numbers, and a session outside tmux show the question and &quot;answer in the terminal&quot;.</p>
 <p>After a click the buttons are disabled and the box says &quot;sent&quot;. When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.</p>
+<p>This clause covers <a class="id-ref" href="../prd/live-sessions-prd-answers.html#PRD-EW">PRD-EW</a>.</p>
+<p>The terminal dashboard does the same (walter-worker-swarm DSGN-N).</p>
 <a id="dsgn-dh--how-an-answer-is-sent"></a><h3 id="DSGN-DH"><a id="dsgn-dh"></a><a class="id-ref" href="#DSGN-DH">DSGN-DH</a> — How an answer is sent</h3>
 <p>The page posts to <code>/api/v2/sessions/{id}/answer</code> the mark of what it saw, and either the numbers of the answers or a line of text. The server then:</p>
 <ol>
@@ -194,6 +196,11 @@
 <td>0.7</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-DH">DSGN-DH</a>: the pane is read once more right before the key (8147ba4f, found by IMPL-P of walter-worker-swarm)</td>
+</tr>
+<tr>
+<td>0.8</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/live-sessions-prd-answers.html#PRD-EW">PRD-EW</a></td>
 </tr>
 </tbody></table></div>
       </div>

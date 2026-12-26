@@ -48,6 +48,15 @@ The older dashboard is not on the machine this part was written on, so how its p
 | **PRD-DV** | The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began. |
 | **PRD-DW** | The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so. |
 | **PRD-DX** | The page Tools and skills draws the skill-order file: an arrow from each skill that has to run first to the skill that needs it. When no file is set, or the file or one of its rules cannot be used, the page says so. It also says which skills wait for each other or for themselves. |
+| **PRD-FG** | A use of a skill that was copied into the record of a resumed session is counted once. |
+| **PRD-FH** | The Tools and skills page names the skills that are installed and were never used. |
+| **PRD-FI** | The time of a tool is worked out only from calls with a recorded time, and the median is shown. |
+| **PRD-FJ** | The Evolution page works out reuse and score from real uses of the skills the agent wrote. |
+| **PRD-FK** | The number of proposed skills that wait counts only those not decided yet. Expired ones are folded away. |
+| **PRD-FL** | A click on a point of the knowledge graph lists the sessions it is known to come from, and each can be opened. |
+| **PRD-FM** | On Insights, tokens, and the cost where each reply has one, stand under the model that gave the reply. A made-up name set by a launcher is replaced by the real one. |
+| **PRD-FO** | The Memory page reports a failed capture as a problem only when every attempt failed. A failure that later succeeded is not one. |
+| **PRD-FP** | The Memory page says how many notes each active feature gives to a new session, or why it gives none. |
 
 ## Out of Scope
 
@@ -70,3 +79,4 @@ The older dashboard is not on the machine this part was written on, so how its p
 | 0.1 | 2026-12-25 | Created with PRD-DV to PRD-DX |
 | 0.2 | 2026-12-25 | After review: what the page says about a file or a rule that cannot be used, and about circles |
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO); PRD-CS, PRD-CW, PRD-CX and PRD-DM came from the parts on live sessions and live answers |
+| 0.4 | 2026-12-26 | PRD-FG to PRD-FM, PRD-FO, PRD-FP added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
