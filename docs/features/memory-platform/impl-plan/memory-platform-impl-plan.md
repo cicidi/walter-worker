@@ -156,5 +156,7 @@ Status: done 2026-12-26 (PR #201)
 | 0.11 | 2026-12-26 | IMPL-X added |
 | 0.12 | 2026-12-26 | IMPL-Z added |
 | 0.13 | 2026-12-26 | IMPL-X done; QUES-X left the done bar |
-| 0.14 | 2026-12-26 | IMPL-AA added and done |
-| 0.15 | 2026-12-26 | IMPL-Z done |
+| 0.14 | 2026-12-26 | IMPL-Z done |
+| 0.15 | 2026-12-26 | IMPL-AA added and done |
+| 0.16 | 2026-12-26 | IMPL-AA added and done |
+| 0.17 | 2026-12-26 | IMPL-Z done |

@@ -107,5 +107,7 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.14 | 2026-12-26 | PRD-AK to PRD-AW added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.15 | 2026-12-26 | PRD-AX added |
 | 0.16 | 2026-12-26 | PRD-AY and PRD-AZ added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30) |
-| 0.17 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
-| 0.18 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |
+| 0.17 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |
+| 0.18 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
+| 0.19 | 2026-12-26 | PRD-H: worktrees (QUES-AA) |
+| 0.20 | 2026-12-26 | PRD-AW: which behaviors get a switch (cicidi/agent-job-tracker#154) |

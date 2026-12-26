@@ -105,8 +105,11 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.15 | 2026-12-26 | TST-AN to TST-AP added; TST-A without the case PRD-Z turned around |
 | 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
 | 0.17 | 2026-12-26 | TST-AN to TST-AP pass (IMPL-X) |
-| 0.18 | 2026-12-26 | TST-AS to TST-AV added (PRD-AF to PRD-AI) |
-| 0.19 | 2026-12-26 | TST-AW added (QUES-AC) |
-| 0.20 | 2026-12-26 | TST-AQ and TST-AR pass (IMPL-Y, IMPL-Z) |
+| 0.18 | 2026-12-26 | TST-AQ and TST-AR pass (IMPL-Y, IMPL-Z) |
+| 0.19 | 2026-12-26 | TST-AS to TST-AV added (PRD-AF to PRD-AI) |
+| 0.20 | 2026-12-26 | TST-AW added (QUES-AC) |
 | 0.21 | 2026-12-26 | TST-AS to TST-AV added (PRD-AF to PRD-AI) |
-| 0.22 | 2026-12-26 | TST-Y without the polish loop, which is gone (walter-worker IMPL-I) |
+| 0.22 | 2026-12-26 | TST-AW added (QUES-AC) |
+| 0.23 | 2026-12-26 | TST-AQ and TST-AR pass (IMPL-Y, IMPL-Z) |
+| 0.24 | 2026-12-26 | TST-AS to TST-AV added (PRD-AF to PRD-AI) |
+| 0.25 | 2026-12-26 | TST-Y without the polish loop, which is gone (walter-worker IMPL-I) |

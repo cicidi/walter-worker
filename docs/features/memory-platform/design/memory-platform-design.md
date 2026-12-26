@@ -320,9 +320,13 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.19 | 2026-12-26 | DSGN-A: sessions of scripts, and the model fetched in the background (PRD-Z, PRD-AD); QUES-X and QUES-W answered (PRD-AE) |
 | 0.20 | 2026-12-26 | Answered: QUES-K, QUES-L, QUES-O, QUES-T, QUES-U, QUES-V, QUES-Y, QUES-Z, QUES-AA, QUES-AB |
 | 0.21 | 2026-12-26 | DSGN-A: how the model is fetched, as built; its size is 66 MB, not 129; the curator stays due and does not go into the queue; why walter-worker's own calls are not captured. DSGN-D, DSGN-J, QUES-W and QUES-X follow (IMPL-X) |
-| 0.22 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
-| 0.23 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
-| 0.24 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
-| 0.25 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
-| 0.26 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
-| 0.27 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |
+| 0.22 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
+| 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
+| 0.24 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
+| 0.25 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
+| 0.26 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
+| 0.27 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
+| 0.28 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
+| 0.29 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
+| 0.30 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
+| 0.31 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |
