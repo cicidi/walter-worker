@@ -23,7 +23,7 @@ RULES = {
     "labels of steps": ["`impl-k: ", "`lead: ", "never give"],
     "each task names its files": ["files it may change"],
     "files by their whole path": ["its files", "checkout's root"],
-    "same file, one after the other": ["same file", "order", "waits", "`TaskUpdate`", "`addBlockedBy`"],
+    "same file, one after the other": ["same file", "order", "waits", "`TaskUpdate`", "`addBlockedBy`", "completed before"],
     "one new teammate per task": ["one new teammate", "named after"],
     "status when handed out": ["status", "`in progress`", "hand"],
     "how many at once": ["three to five", "unless the owner"],
@@ -40,7 +40,7 @@ RULES = {
     "acceptance at the end": ["every task", "full tests"],
     "failed work is the same task": ["`impl-k-2`", "`in progress`", "failure", "id of the session", "without asking"],
     "questions": ["blocks", "at once", "at the end"],
-    "open questions in the last report": ["report", "questions", "Open Questions table", "owner"],
+    "open questions in the last report": ["Before you write that report", "read its Open Questions table", "never say from memory", "owner"],
     "before it exits": ["exit", "handoff", "shut", "your own"],
     # DSGN-K
     "reads the old team": ["lead brief --json", "still run", "pane"],
