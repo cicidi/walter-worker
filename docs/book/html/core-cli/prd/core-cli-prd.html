@@ -69,7 +69,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-B"><a id="prd-b"></a><a class="id-ref" href="#PRD-B">PRD-B</a></strong></td>
-<td><code>init --project</code> detects the project&#x27;s language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, <code>CLAUDE.local.md</code>, and <code>.gitignore</code> entries. It writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. A file that already exists is backed up before it is overwritten, and the user&#x27;s text in <code>CLAUDE.local.md</code> survives.</td>
+<td><code>init --project</code> detects the project&#x27;s language, frameworks, and AI tools, asks for confirmation, and writes the project configuration, <code>CLAUDE.local.md</code>, and <code>.gitignore</code> entries. It writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. What already exists stays: a configuration file is kept as it is; in <code>CLAUDE.local.md</code> only the facts on the project are renewed, after a backup; <code>.gitignore</code> only gets missing lines.</td>
 </tr>
 <tr>
 <td><strong id="PRD-C"><a id="prd-c"></a><a class="id-ref" href="#PRD-C">PRD-C</a></strong></td>
@@ -118,6 +118,30 @@
 <tr>
 <td><strong id="PRD-N"><a id="prd-n"></a><a class="id-ref" href="#PRD-N">PRD-N</a></strong></td>
 <td>walter-worker ships a status line, the text Claude Code shows under the prompt. It looks the same on Linux and on a Mac. The user switches it on and off, and a status line of the user&#x27;s own is not replaced unless the user says so. It is off until the user switches it on, and the README says how. It names the version of walter-worker that is installed (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-O">ARD-O</a>).</td>
+</tr>
+<tr>
+<td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
+<td>A deploy fact that looks like a key or a password is refused and not written into the catalog.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AA"><a id="prd-aa"></a><a class="id-ref" href="#PRD-AA">PRD-AA</a></strong></td>
+<td>Owners, on-call names or deploy facts written by hand in another form do not stop the rest of the catalog from being read.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
+<td><code>project add</code> and <code>project edit</code> store the full path of a project, also when the user types <code>.</code> or <code>~</code>.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
+<td>A new backup never replaces an older one, also when two are made in the same second.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
+<td><code>restore</code> by label takes only a label that is exactly the same, and the newest backup with it.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
+<td>With an active feature, <code>status</code> counts the stored sessions of that feature in the repository and in its worktrees under <code>&lt;repo&gt;-worktrees</code>.</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-prd-settings.html#PRD-O">PRD-O</a> to <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>, the settings file, are in the part <a href="core-cli-prd-settings.html">the settings file</a>. <a class="id-ref" href="core-cli-prd-skills.html#PRD-R">PRD-R</a> to <a class="id-ref" href="core-cli-prd-skills.html#PRD-Y">PRD-Y</a>, the skills this repository ships and the records of proposed skills, are in the part <a href="core-cli-prd-skills.html">the shipped skills</a>.</p>
@@ -175,6 +199,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-N">PRD-N</a>: off by default, and the installed version</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-Z">PRD-Z</a> to <a class="id-ref" href="#PRD-AE">PRD-AE</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); <a class="id-ref" href="#PRD-B">PRD-B</a>: what exists is kept (design <a class="id-ref" href="../design/core-cli-design.html#QUES-B">QUES-B</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

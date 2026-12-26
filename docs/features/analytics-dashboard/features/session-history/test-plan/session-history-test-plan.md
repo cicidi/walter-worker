@@ -28,6 +28,9 @@ It holds the cases for the [PRD](../prd/session-history-prd.md). The cases for t
 | **TST-R** | PRD-G | With more than 200 sessions the history lists them all, sorts them all by a column, and keeps an opened session open when more are shown | `tests/browser/test_pages.py` `test_the_history_reaches_the_oldest_of_many_sessions` | pass 2026-12-14 |
 | **TST-DE** | PRD-G | The history lists, sorts, and opens sessions, and a column keeps the width it is dragged to | `tests/browser/test_pages.py` `test_the_history_lists_sorts_and_opens_sessions`, `test_a_column_keeps_the_width_it_is_dragged_to` | pass 2026-12-13 |
 | **TST-ED** | PRD-I | A session that ends is summarised once, and again when it went on; not one a script ran, nor an empty one; a missing key only leaves a line; the chosen model is asked; a killed session gets its summary, but not one that runs, one whose process is not known, or an old one | `tests/python/test_outcome.py` `test_a_session_that_ends_gets_its_summary_once`, `test_no_summary_for_what_a_script_ran_or_nobody_wrote_in`, `test_without_a_key_the_end_of_a_session_only_says_so`, `test_the_chosen_model_is_asked`, `test_a_killed_session_gets_its_summary_when_another_ends`; `tests/hooks/on-session-end.bats` | pass 2026-12-14 |
+| **TST-HB** | PRD-EX | A long model name does not widen the tables | `test_dashboard_v2.py` `test_a_long_model_id_cannot_widen_the_session_tables` | pass 2026-12-26 |
+| **TST-HC** | PRD-FE | The timeline marks calls of a sub-agent | `tests/browser/test_pages.py` `test_the_history_lists_sorts_and_opens_sessions` | pass 2026-12-26 |
+| **TST-HD** | PRD-FZ | What is the first sentence of a reply | `test_outcome.py` `test_the_first_sentence_of_a_reply`, `test_the_model_reads_every_prompt_whole_and_one_sentence_of_each_reply` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -46,9 +49,19 @@ Every case must pass; the threshold is 100%.
 | PRD-J | TST-L |
 | PRD-K | TST-H, TST-I |
 | PRD-M | TST-M |
+| PRD-EX | TST-HB |
+| PRD-EY | TST-DE |
+| PRD-EZ | TST-H, TST-I |
+| PRD-FA | TST-P, TST-K |
+| PRD-FB | TST-Q |
+| PRD-FC | TST-R |
+| PRD-FD | TST-R |
+| PRD-FE | TST-HC |
+| PRD-FZ | TST-HD |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with the cases for PRD-G, PRD-I, PRD-J, PRD-K and PRD-M, moved from the analytics-dashboard test plan (ARD-DO) |
+| 0.2 | 2026-12-26 | Traceability of PRD-EX to PRD-FZ; TST-HB, TST-HC, TST-HD added |

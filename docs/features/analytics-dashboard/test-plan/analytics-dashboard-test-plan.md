@@ -42,7 +42,7 @@ TST-GB to TST-GZ, the dashboard in the terminal, are in the part [terminal](anal
 | **TST-DJ** | PRD-CT | On a copy of the real database every page opens, and the totals at its head equal a plain count | `tests/browser/test_pages.py` `test_the_pages_hold_on_a_copy_of_the_real_data` | pass 2026-12-13 |
 | **TST-DR** | PRD-CR | In the left column a group is larger than its pages and has a band; its pages start further right and hang on a line that ends at the last one; a narrow window has no lines | `tests/browser/test_pages.py` `test_the_left_column_is_drawn_as_a_tree` | pass 2026-12-14 |
 | **TST-ES** | PRD-CA | A project's spec page, a checkout's page, and a file page each have the bar at the top with Home, All specs, and Dashboard | `tests/python/test_web_site.py`, a new test | not run |
-| **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py`, a new test | not run |
+| **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py` `test_the_list_of_specs_is_made_when_it_is_opened` | pass 2026-12-26 |
 
 The open questions are in the [design](../design/analytics-dashboard-design.md#open-questions).
 
@@ -69,6 +69,16 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-CQ | TST-CQ, TST-DD |
 | PRD-CR | TST-CR, TST-CT, TST-DR |
 | PRD-CT | TST-CT to TST-DJ |
+| PRD-FN | TST-E |
+| PRD-FQ | TST-DU |
+| PRD-FR | TST-CA, TST-CV |
+| PRD-FS | TST-ET |
+| PRD-FT | TST-N |
+| PRD-FU | TST-DC, TST-DV |
+| PRD-FV | TST-DZ, TST-DQ, TST-Q |
+| PRD-FW | TST-CU |
+| PRD-FX | TST-O |
+| PRD-FY | TST-DH; `test_dashboard_v2.py` `test_health_tells_an_open_gap_from_an_old_one` |
 
 ## Change Log
 
@@ -99,3 +109,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.23 | 2026-12-25 | TST-K: the model is Claude Haiku, or a cloud model the user allowed (memory-platform ARD-J) |
 | 0.24 | 2026-12-26 | Three sub-features (ARD-DO): their cases moved there; the cases of the site and its look came from the parts on live sessions and live cards |
 | 0.25 | 2026-12-26 | The part on the terminal is linked |
+| 0.26 | 2026-12-26 | Traceability of PRD-FN, PRD-FQ to PRD-FY; TST-ET run |

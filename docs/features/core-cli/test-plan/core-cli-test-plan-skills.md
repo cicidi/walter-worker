@@ -50,9 +50,11 @@ Every case with a test must pass. TST-AD, TST-AH and TST-AJ fail today; each bel
 | PRD-W | TST-AI, TST-AJ |
 | PRD-X | TST-AK, TST-AM, TST-J |
 | PRD-Y | TST-AL |
+| PRD-AF | TST-J |
 
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | TST-AB to TST-AM |
+| 0.2 | 2026-12-26 | Traceability of PRD-AF |

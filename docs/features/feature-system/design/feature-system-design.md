@@ -37,6 +37,8 @@ A feature name must match lowercase letters and digits joined by single hyphens,
 
 A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the name, a description, a goal, an approach, a testing note, recommended skills, a status (`active` until archived), the creation date, the projects in scope (each with a name, a role, and branches), links (each with a title, a URL, and an optional description that the block shows), decisions (date, decision, rationale, decided by), reference documents, artifacts, and remaining work. A project's role is free text that defaults to `peer`. By convention it is `upstream`, `downstream`, or `peer`, but no command checks it, and any other text is stored and shown as given (QUES-H). The goal, approach, testing note, recommended skills, link descriptions, artifacts, and remaining work have no command-line setter; they are edited in the YAML file. This implements PRD-B.
 
+This clause covers PRD-AU.
+
 ### DSGN-C — Commands
 
 | Command | Behavior |
@@ -50,6 +52,8 @@ A feature is stored at `~/.coworker/features/<name>.yaml`. Its fields are the na
 | `remove NAME [-p DIR] [--force]` | See DSGN-E. |
 
 A missing feature in `edit`, `show`, `activate`, or `remove` is an error with exit status 1.
+
+This clause covers PRD-AT.
 
 ### DSGN-D — Activation
 
@@ -92,6 +96,12 @@ Each call let through adds a line to `~/.coworker/analytics/sessions/<id>/edits.
 
 The settings file can turn the gate off for the machine, for one catalog project, or for named folders (DSGN-K).
 
+A worktree made for a feature stands in the folder `<project>-worktrees` (PRD-AV).
+
+This clause covers PRD-AS.
+
+A worktree that takes a feature also gets a copy of the original's `CLAUDE.local.md` when it has none.
+
 ### DSGN-H — The handoff
 
 The rules are PIPE-H-L in the same part. `coworker handoff show` prints what a new session reads, `auto` writes the handoff a closed session owes, and `sweep` does so for killed sessions. This implements PRD-L.
@@ -101,6 +111,8 @@ The session start hook saves the process id and start time of Claude in the sess
 The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
 `redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
+
+This clause covers PRD-AL, PRD-AM, PRD-AO.
 
 ### DSGN-I — The fixed facts
 
@@ -120,11 +132,21 @@ A session's notes are stored under the folder name of the repository's original 
 
 Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-P.
 
+When these facts or the handoff cannot be loaded, the session is told so, with the command that reads them (PRD-AN).
+
+When the tracker is a local folder, the note gives the number of tickets of the feature that are not done (PRD-AP).
+
+This clause covers PRD-AQ, PRD-AR.
+
+`--tracker-issue` of `edit` sets the main issue. A state note with nothing in it is left out.
+
 ### DSGN-J — Feature flags
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
+
+This clause covers PRD-AW.
 
 ### DSGN-K — Switches of the gate, skills kept on, and skill order
 
@@ -133,6 +155,8 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 **The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
+
+This clause covers PRD-AK.
 
 ### DSGN-L to DSGN-P — The standing rules
 
@@ -241,3 +265,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.9 | 2026-12-25 | DSGN-L to DSGN-P: the standing rules, in a part of their own; QUES-M to QUES-S added (ARD-L to ARD-P) |
 | 1.10 | 2026-12-26 | DSGN-A, DSGN-C: a bad name is one line and exit status 2; `edit` splits a decision into its four parts and saves all options or none; QUES-A and QUES-D answered |
 | 1.11 | 2026-12-26 | DSGN-Q to DSGN-U: the PR mode, in a part of its own; QUES-T to QUES-Z added (ARD-Q to ARD-U) |
+| 1.12 | 2026-12-26 | The clauses name the new requirements PRD-AK to PRD-AW |

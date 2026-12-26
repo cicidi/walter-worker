@@ -160,6 +160,7 @@
 </tr>
 </tbody></table></div>
 <p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../../core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is no guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
+<p>No test guards <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a>, the rule on personal data. It is checked by hand (<a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-W">TST-W</a>).</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The commit hook for skill versions</h4>
 <p><code>.githooks/pre-commit</code> serves <a href="../../core-cli/prd/core-cli-prd-skills.html">core-cli</a> PRD-V. Git runs it only where the setting <code>core.hooksPath</code> is <code>.githooks</code>, and nothing in the repository sets that (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>). Whether to install it is core-cli QUES-AC.</p>
 <p>For each staged <code>skills/*/SKILL.md</code> that the last commit has, the hook compares the <code>version:</code> line of that commit with the one in the working folder. When they are equal it names the file, says how to bypass the hook, and exits 1, which makes Git refuse the commit. A new skill passes. Tried in a throwaway repository on 2026-12-25, it has three defects (<a class="id-ref" href="walter-worker-design.html#QUES-C">QUES-C</a>):</p>
@@ -315,6 +316,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: no job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>The clauses name the new requirements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
 </tr>
 </tbody></table></div>
       </div>

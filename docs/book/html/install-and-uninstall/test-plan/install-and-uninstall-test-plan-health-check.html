@@ -163,6 +163,14 @@
 <td>service: <code>test_the_test_run_units_start_check_tests_twice_a_day</code>, <code>test_linux_install_schedules_the_test_run_when_a_checkout_is_named</code>, <code>test_linux_remove_takes_the_test_run_too</code>, <code>test_macos_install_schedules_and_removes_the_test_run</code>, <code>test_a_named_checkout_without_tests_fails_install_and_writes_nothing</code>. The half-hourly schedule is <code>test_systemd_units_run_the_absolute_coworker</code> and <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-U">TST-U</a></td>
 <td>pass 2026-12-25</td>
 </tr>
+<tr>
+<td id="TST-BH"><a id="tst-bh"></a><a class="id-ref" href="#TST-BH">TST-BH</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a></td>
+<td>a <code>PATH</code> with the stand-in for <code>rm</code></td>
+<td>the services do not get it</td>
+<td><code>test_service.py</code> <code>test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), a test result older than 36 hours, a skipped check shown as passed (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a>), <code>git</code> or ruff failing (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-K">QUES-K</a>), an error that a check does not expect (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-L">QUES-L</a>), another configuration folder (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -222,6 +230,10 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AM">PRD-AM</a></td>
 <td><a class="id-ref" href="#TST-AX">TST-AX</a>, <a class="id-ref" href="install-and-uninstall-test-plan.html#TST-U">TST-U</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a></td>
+<td><a class="id-ref" href="#TST-BH">TST-BH</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -233,6 +245,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First version: <a class="id-ref" href="#TST-AJ">TST-AJ</a> to <a class="id-ref" href="#TST-AX">TST-AX</a>, from the draft in walter-worker PR #141, run again at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a>; <a class="id-ref" href="#TST-BH">TST-BH</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

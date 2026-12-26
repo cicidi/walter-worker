@@ -148,6 +148,58 @@
 <td><strong id="PRD-T"><a id="prd-t"></a><a class="id-ref" href="#PRD-T">PRD-T</a></strong></td>
 <td>The user can write rules that say which skills must have run in a session before another skill may run. A call of a skill by the model that breaks a rule is refused and told why. A skill the user types is never refused.</td>
 </tr>
+<tr>
+<td><strong id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></strong></td>
+<td>The edit gate and the note at session start act only in projects of the catalog; one setting makes both act in every git checkout. The user&#x27;s list of skills is named everywhere.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AL"><a id="prd-al"></a><a class="id-ref" href="#PRD-AL">PRD-AL</a></strong></td>
+<td>The handoff of a session that was killed after it changed files is written when the next session starts. A session that is only idle has not ended.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AM"><a id="prd-am"></a><a class="id-ref" href="#PRD-AM">PRD-AM</a></strong></td>
+<td>When a feature has no main issue on the tracker, the first automatic handoff opens one.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AN"><a id="prd-an"></a><a class="id-ref" href="#PRD-AN">PRD-AN</a></strong></td>
+<td>When the handoff or the facts of the feature could not be loaded, the new session is told so, with the command that reads them.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AO"><a id="prd-ao"></a><a class="id-ref" href="#PRD-AO">PRD-AO</a></strong></td>
+<td>When the model twice gives no usable handoff, one is written from the git history alone.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AP"><a id="prd-ap"></a><a class="id-ref" href="#PRD-AP">PRD-AP</a></strong></td>
+<td>When the tracker is a local folder, a new session is told how many tickets of its feature are not done.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AQ"><a id="prd-aq"></a><a class="id-ref" href="#PRD-AQ">PRD-AQ</a></strong></td>
+<td><code>edit</code> also records the people involved, what the feature depends on, and its main issue on the tracker.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AR"><a id="prd-ar"></a><a class="id-ref" href="#PRD-AR">PRD-AR</a></strong></td>
+<td>A new session is told the repository&#x27;s other checkouts, or only those of its feature when there are many. State notes with nothing in them are left out.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AS"><a id="prd-as"></a><a class="id-ref" href="#PRD-AS">PRD-AS</a></strong></td>
+<td>A worktree with no feature takes, at its first edit, the feature this session last used in the repository, and a copy of the original&#x27;s <code>CLAUDE.local.md</code> if it has none.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AT"><a id="prd-at"></a><a class="id-ref" href="#PRD-AT">PRD-AT</a></strong></td>
+<td><code>activate</code> can create a feature that does not exist yet, when the user asks for that with an option.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AU"><a id="prd-au"></a><a class="id-ref" href="#PRD-AU">PRD-AU</a></strong></td>
+<td>A decision is kept in four parts: the date, the decision, the reason, and who decided.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AV"><a id="prd-av"></a><a class="id-ref" href="#PRD-AV">PRD-AV</a></strong></td>
+<td>The worktree of a feature is made in the folder <code>&lt;project&gt;-worktrees</code>, beside the original checkout when that is there too.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AW"><a id="prd-aw"></a><a class="id-ref" href="#PRD-AW">PRD-AW</a></strong></td>
+<td>The user can switch the behaviors that have a flag, and each skill in <code>~/.claude/skills</code>, on or off, also on the dashboard. Claude is refused a skill that is off.</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="feature-system-prd-standing-rules.html#PRD-U">PRD-U</a> to <a class="id-ref" href="feature-system-prd-standing-rules.html#PRD-AB">PRD-AB</a>, the user&#x27;s standing rules in <code>CLAUDE.local.md</code>, are in the part <a href="feature-system-prd-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a> to <a class="id-ref" href="feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a>, the question before a pull request, are in the part <a href="feature-system-prd-pr-mode.html">the PR mode</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -224,6 +276,11 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a> to <a class="id-ref" href="feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a>: the PR mode, in a part of its own (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-Q">ARD-Q</a> to <a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-U">ARD-U</a>)</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-AK">PRD-AK</a> to <a class="id-ref" href="#PRD-AW">PRD-AW</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

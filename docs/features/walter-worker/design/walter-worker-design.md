@@ -65,6 +65,8 @@ The specifications have two levels, and a feature has at most three sub-features
 
 Three rules span the areas. First, a component that runs inside an AI tool's session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements PRD-G. Second, a command that overwrites a user-visible file copies it first under `~/.coworker/backups/<timestamp>-<label>/`, restorable with `coworker restore <label>`. Third, every place session content is sent to an outside service is listed in the area's design; today that is the memory platform's language-model calls, the review loop's `claude` sessions, and three scripts of the repository ([DSGN-J](walter-worker-design-dev-tooling.md)), which implements PRD-H.
 
+The package installs one program under two names, `ww` and `coworker` (PRD-X). Whether `coworker` is given up is not decided.
+
 ### DSGN-C — Shared home layout
 
 | Path | Owner |
@@ -215,3 +217,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
 | 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |
 | 0.12 | 2026-12-26 | DSGN-K: two levels and the order of the specifications (ARD-M) |
+| 0.13 | 2026-12-26 | The clauses name the new requirements PRD-X |

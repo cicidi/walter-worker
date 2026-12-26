@@ -50,6 +50,10 @@ On another machine the box shows the same question and answers as text, without 
 
 After a click the buttons are disabled and the box says "sent". When the session moves on, the box goes with the next draw. When the answer is refused, the box says why: the session has moved on, it is no longer in its pane, or the request did not come from this machine.
 
+This clause covers PRD-EW.
+
+The terminal dashboard does the same (walter-worker-swarm DSGN-N).
+
 ## DSGN-DH — How an answer is sent
 
 The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and either the numbers of the answers or a line of text. The server then:
@@ -109,3 +113,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.5 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
 | 0.6 | 2026-12-26 | IMPL-S of walter-worker-swarm is built (7f66fcb5, 578b8a43). Another machine gets the answer "Yes, and don't ask again" without its end, which names the command. DSGN-DI says for whom the check can be wrong |
 | 0.7 | 2026-12-26 | DSGN-DH: the pane is read once more right before the key (8147ba4f, found by IMPL-P of walter-worker-swarm) |
+| 0.8 | 2026-12-26 | The clauses name the new requirements PRD-EW |

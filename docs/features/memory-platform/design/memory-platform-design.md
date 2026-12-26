@@ -43,7 +43,7 @@ Capture reads the hook payload from standard input. It needs a session id and a 
 
 Capture leaves out a session that a script ran, or that ran in a temporary folder: it makes no model call and writes no audit line. The rule is the one that sets such sessions apart on the dashboard ([DSGN-CS](../../analytics-dashboard/design/analytics-dashboard-design.md#dsgn-cs)), read from the transcript alone (`ran_by_script` in `analytics/scripted.py`). On 2026-12-14, 19 of the 30 lessons stored since 2026-12-13 came from tests in a temporary folder. A `claude -p` run with one prompt in a real project is left out too; its transcript stays. This narrows PRD-A and waits for the owner's word (QUES-CI of the dashboard). Lessons stored earlier from such sessions are still in the store.
 
-Capture reads the last 50,000 characters of the transcript. It makes one language-model call that asks for lessons, candidate skills, and graph facts as JSON. Each lesson is stored in the vector store, tagged with the project, which is the name of the transcript's working folder. Each candidate skill reported with at least ten tool calls is staged for approval, subject to DSGN-F; `COWORKER_SKILL_THRESHOLD` changes the number. The graph facts are written atomically to `~/.coworker/memory/pending/<session id>.json`. One line goes to `~/.coworker/memory/audit.log`. A failed lesson write, skill staging, or dump write goes to standard error, which the detached run discards, and capture continues.
+Capture reads the last 50,000 characters of the transcript. It makes one language-model call that asks for lessons, candidate skills, and graph facts as JSON. Each lesson is stored in the vector store, tagged with the project, which is the name of the repository, the same for each of its checkouts. Each candidate skill reported with at least ten tool calls is staged for approval, subject to DSGN-F; `COWORKER_SKILL_THRESHOLD` changes the number. The graph facts are written atomically to `~/.coworker/memory/pending/<session id>.json`. One line goes to `~/.coworker/memory/audit.log`. A failed lesson write, skill staging, or dump write goes to standard error, which the detached run discards, and capture continues.
 
 Capture runs once per SessionEnd event (ARD-H). Whether a resumed session fires SessionEnd again, and so sends its transcript again, is UNKNOWN. Each run stores its lessons and stages its skill candidates once. Every staging counts against the limit of three per day (DSGN-F). `close` then merges the session's pending dump once (DSGN-B). This answers QUES-I.
 
@@ -52,6 +52,8 @@ Three more failures make capture exit with status 1. They are an unreadable tran
 The model client gives each request a 30-second limit. It tries each provider up to three times and waits 1 and then 2 seconds between tries. If every try times out, one provider takes 93 seconds. When a cloud model is allowed and also times out, the call takes 186 seconds. The OpenAI library that sends the requests to a cloud model adds its own retries to each try (two by default in the installed version 2.48.0), so the real worst case is longer. Each stored lesson adds a mem0 write with up to three tries; it asks no model. Nothing outside capture limits its run time, so a slow provider now delays only the summary (QUES-L).
 
 These rules implement PRD-A, except for the silent setup failures (QUES-K) and the runs that end in an error (QUES-O).
+
+This clause covers PRD-Z.
 
 ### DSGN-B — Merging into the graph
 
@@ -71,11 +73,15 @@ A dump that is not valid JSON, or holds a node type, relation, or confidence val
 
 No fact of a session is linked to the code: the model is asked to name a file in `related_file`, and nothing connects that name to the node Graphify made for the file. On 2026-12-14, 0 of 1,345 captured edges reached a Graphify node. This is intended (ARD-I).
 
+This clause covers PRD-V.
+
 ### DSGN-C — Edge decay and queries
 
 An edge's effective weight is its starting weight for the first 20 days after its traversal time, and then it shrinks by 1% per day. Weights of 0.5 and above are normal, 0.3 to 0.5 are stale, and below 0.3 are suppressed. The weight is computed when read and never stored. A merge sets an edge's traversal time to the moment of the merge, and queries never update it. So for an edge added by capture, decay counts from when the edge was merged. Edges imported from Graphify have no traversal time, so they never decay.
 
 `memory query QUESTION [--top-k 50] [--budget 2000] [--min-score 0.3] [--mode graph|vector|both]` first picks up to five starting nodes among the facts of sessions, and up to five among the code and documents (ARD-I). Until 2026-12-14 both shared one list of five, and the code, which has more nodes, took most of it: with the 96 questions asked so far, 65 answers held a fact, and 92 do now. It uses Graphify's scorer when Graphify is installed, and otherwise matches label substrings. It then walks outgoing edges up to six steps, skipping suppressed ones. It ranks results by depth first and then by path weight, the product of the effective weights of the edges on the path. It also searches the vector store. Each side is cut to the budget at about three characters per token, and both are printed as tables. `memory search QUERY [--project] [--limit 10]` searches the vector store only and is an error with exit status 1 when mem0 is unavailable. A project given as the folder of its checkouts, `app-worktrees`, is searched as `app`. When the project has no notes at all, the command says that, and names the projects that have some; "No matching memories found." used to be the answer to that too. Until 2026-12-14 the SessionStart hook gave the name of the folder, and all seven searches of that month under such a name came back empty. Searching updates each hit's use count. These rules implement PRD-C.
+
+This clause covers PRD-W, PRD-X, PRD-Y.
 
 ### DSGN-D — Curator
 
@@ -104,6 +110,8 @@ With `--if-due` and mem0 unavailable, the curator prints a short note and exits 
 ### DSGN-F — Skill staging limit
 
 Staging a skill writes `~/.coworker/pending/skills/<name>.json` with status `pending`, replacing an earlier file of the same name. A circuit breaker, a counter in `~/.coworker/safety/circuit_state.json`, allows three stagings per fixed 24-hour window. The window is fixed, not sliding: it starts when the counter is created or reset, and the first check more than 24 hours later sets the count back to zero and starts a new window. When the breaker trips, staging fails and the caller logs it. A damaged counter file counts as allowed. Capture runs once per session, so a session stages each candidate once (ARD-H). No command or endpoint resets the counter early: the dashboard's endpoint for it was removed on 2026-12-25 (analytics-dashboard ARD-DL). Promotion happens only through `coworker skill approve`. A staged candidate, which the dashboard's Evolution page calls a draft, has a name and a one-sentence description. Two model prompts write them: capture at session end, and the offer in the session summary ([analytics-dashboard DSGN-L](../../analytics-dashboard/features/session-history/design/session-history-design-page.md)). Both ask for the description in Simplified Chinese whatever the language of the session, because the owner reads it to approve; the capture prompt also asks for a short English name (ARD-T). The training run stages a fixed Chinese sentence. The model is asked, and the answer is not checked. This implements PRD-F.
+
+This clause covers PRD-AC.
 
 ### DSGN-G — Knowledge commands
 
@@ -144,6 +152,8 @@ Embeddings, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CL
 This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings file (core-cli DSGN-K); which cloud model may stand in for Haiku is install-and-uninstall DSGN-D.
 
 `llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+
+What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D.
 
 ### DSGN-K to DSGN-O — The knowledge commands
 
@@ -265,3 +275,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.14 | 2026-12-25 | DSGN-J, the model switch and the redaction, and QUES-S moved here from install-and-uninstall |
 | 0.15 | 2026-12-25 | The knowledge commands are in a part of their own, DSGN-K to DSGN-O, and DSGN-G points to it; QUES-T to QUES-AB added. DSGN-H, DSGN-A and the risks say which model gets session content today: Claude Haiku, a cloud model only when named (ARD-J), known secrets taken out |
 | 0.16 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
+| 0.17 | 2026-12-26 | The clauses name the new requirements PRD-V to PRD-AC; the tag of a lesson is the name of the repository |

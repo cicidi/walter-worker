@@ -65,6 +65,8 @@ Skills removed from the configuration are never deleted from the tool. A skill f
 
 `status` prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the [feature system](../../feature-system/design/feature-system-design.md)), it also prints the feature's details, the files under `docs/features/<name>/`, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database (sessions of the repo and all its worktrees), recent topics, and the remaining work. Because the project-file search reaches the home folder (DSGN-B), the project row says "found" in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder `~/.coworker/features/`. This implements PRD-F.
 
+This clause covers PRD-AE.
+
 ### DSGN-E — `project`
 
 The catalog is `~/.coworker/project.yaml`; a missing file counts as empty. Each entry has a name, a local path, a repository, a team, owners, an on-call name (who answers when the project breaks), deploy facts, an environment, upstream and downstream project names, knowledge pools, and references to GitHub, Slack, and Reddit. `add NAME` defaults the path to the current folder and fails on a duplicate name; `edit NAME` changes the path or repository and adds upstream, downstream, or knowledge-pool entries; `edit` also sets the team and the on-call name and adds owners and Slack channels (PRD-L). `list`, `show`, and `remove` work by name. `edit --deploy KEY=VALUE` records a fact about where the project runs, such as `env=prod`, and `KEY=` takes it away. `--remove-owner` and `--remove-slack` take one away, and an empty `--team` or `--oncall` clears it. An unknown name in `show`, `edit`, or `remove` is an error with exit status 1. `add`, `edit`, and `remove` rewrite `~/.coworker/project.yaml` from the parsed catalog with no backup, and the rewrite drops comments and any key the catalog format does not define (QUES-T).
@@ -72,6 +74,10 @@ The catalog is `~/.coworker/project.yaml`; a missing file counts as empty. Each 
 A `--deploy` value without a name is refused and nothing is saved. A deploy fact is never a secret: the file is plain text. A fact that looks like one, such as a name with `token` or `password` in it or an address with a password, is refused. The file is also written by hand: one owner given as text, a list under on-call, or a number under deploy is read as text.
 
 `project sync` writes the catalog, knowledge pools, references, and documentation layout into the current project's `CLAUDE.local.md` (`CLAUDE.md` before commit `80e4465`) between `<!-- COWORKER:STATIC START -->` and `<!-- COWORKER:STATIC END -->`, replacing an earlier block or appending one, with no backup (QUES-K). When the file holds the START marker but not the END marker, everything from START to the end of the file is replaced by the new block, so any text the user wrote after START is deleted (QUES-S). The block holds no owner, on-call name or deploy fact: these go only to a feature's sessions (feature system DSGN-I). It does hold the Slack channels. This implements PRD-G and PRD-L, except for QUES-S and QUES-T.
+
+The path of a project is stored in full, also when the user types `.` or `~` (PRD-AB).
+
+This clause covers PRD-Z, PRD-AA.
 
 ### DSGN-F — `skill`
 
@@ -98,6 +104,8 @@ The skills are copied to `~/.claude/skills/coworker/`. Claude Code loads a folde
 
 `imported.json` in that folder records where each skill came from and a checksum of it, which is how an edit is noticed. `--dry-run` only says what would happen. A skill deleted in FOLDER stays here. Each skill is copied beside its place first and then moved there whole, so an import that is cut short can be run again. The folders `node_modules` and `__pycache__` are not copied and not counted as an edit.
 
+This clause covers PRD-AF.
+
 ### DSGN-G — `upgrade`
 
 `upgrade [--dry-run] [-y]` rewrites old `INITIATIVE` markers as `FEATURE` in the `CLAUDE.local.md` of the home folder and of every checkout of every catalog project, with a backup under the label `initiative-markers` (feature-system DSGN-F). It lists the files. With `--dry-run`, or without a terminal and without `-y`, it stops there; in a terminal without `-y` it asks before writing. Last, it prints that `~/.claude/CLAUDE.md` is the user's and is not changed, and the path of the rules template to copy from by hand. This implements PRD-I.
@@ -107,6 +115,8 @@ Until commit `80e4465` (2026-12-16) the command also merged the template into `~
 ### DSGN-H — `restore`
 
 Backups are folders named `<YYYYMMDD-HHMMSS>-<label>` under `~/.coworker/backups/`, each holding copies at their original absolute paths. At most twenty folders are kept per label; the `pristine` folder, the snapshot the installer takes before its first change and `uninstall --restore-pristine` restores, is never pruned. `restore BACKUP` accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under `~/.coworker/backups/` counts before a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless `-y` is given, and copies every file back. The files it overwrites are copied first, under the label `pre-restore`; it does not delete files absent from the backup. Backups of one label taken in the same second share a folder, so the files of one run come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under `~/.coworker/backups/`, `restore` accepts any existing directory given as a path, and copies each file in it to the absolute path that mirrors its place in that directory (QUES-V). This implements PRD-J.
+
+This clause covers PRD-AC, PRD-AD.
 
 ### DSGN-I — `state-update`
 
@@ -193,7 +203,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
 | **QUES-A** | `upgrade` crashed, before PR #20, when one section is a conflict and another is an overwrite or an addition, and `--force` was not given; the backup is taken and nothing is written. Fix the merge to keep conflicts? | Fixed in PR #20 (`8e3b48c`); see `test_upgrade_conflict_beside_overwrite_does_not_crash`. | cicidi | no |
-| QUES-B | `init --project` overwrites an existing `.coworker/coworker.yaml` with no backup. Back it up, or refuse? | Neither: the file is kept, as `init --global` does. Built 2026-12-26, for the owner to confirm. Found in the code at `a0f4ce0`. Run in the home folder, it overwrote the global `~/.coworker/coworker.yaml` the same way (`../raw/review/2026-11-24-spec-review-core-cli-gaps.md`). | cicidi | no |
+| QUES-B | `init --project` overwrites an existing `.coworker/coworker.yaml` with no backup. Back it up, or refuse? | Neither: the file is kept, as `init --global` does. Built 2026-12-26 and confirmed by the owner the same day. Found in the code at `a0f4ce0`. Run in the home folder, it overwrote the global `~/.coworker/coworker.yaml` the same way (`../raw/review/2026-11-24-spec-review-core-cli-gaps.md`). | cicidi | no |
 | **QUES-C** | An invalid `coworker.yaml` ends any command with a traceback. Print a one-line error naming the file? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-D** | `skill approve` reports a failed safety check as "Not found" and exits 0. Report the real reason? | Found in the code at `a0f4ce0`. | cicidi | no |
 | **QUES-E** | The OpenCode adapter writes its file in place, twice, with no backup. Make it atomic and backed up like the others? | Found in the code at `a0f4ce0`. | cicidi | no |
@@ -261,3 +271,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.14 | 2026-12-26 | DSGN-H: a backup never replaces an older copy of the same second, a label matches exactly, and `restore` copies what it overwrites first; QUES-I answered |
 | 0.15 | 2026-12-26 | DSGN-J: the signs and colors, the installed version (ARD-O), the project's path, and the session's name and ID apart |
 | 0.16 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |
+| 0.17 | 2026-12-26 | The clauses name the new requirements PRD-Z to PRD-AF; QUES-B is confirmed |

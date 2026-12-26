@@ -52,6 +52,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DY | TST-FW |
 | PRD-DZ | TST-FX, TST-FY, TST-FZ |
 | PRD-EA | TST-FX, TST-FZ, TST-GA |
+| PRD-FF | TST-FW |
 
 ## Change Log
 
@@ -63,3 +64,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.4 | 2026-12-25 | TST-FW, the note at the start of a session |
 | 0.5 | 2026-12-26 | Moved from a part of the analytics-dashboard test plan (ARD-DO) |
 | 0.6 | 2026-12-26 | TST-FX to TST-GA, the search bar; a copied command was run (TST-FQ) |
+| 0.7 | 2026-12-26 | Traceability of PRD-FF |

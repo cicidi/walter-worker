@@ -219,6 +219,22 @@
 <td>automated shell test on each system</td>
 <td>部分通过：pytest <a href="../../../../../tests/python/test_service.py"><code>tests/python/test_service.py</code></a>（模拟）；2026-12-25 业主机器（Linux systemd）<code>coworker service install</code> 后 dashboard 和 check 定时器都是 active；<code>remove</code> 和 launchd 未跑</td>
 </tr>
+<tr>
+<td id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a></td>
+<td>opencode support off, then on</td>
+<td>its sessions are imported only when it is on</td>
+<td><code>test_auto_import.py</code> <code>test_run_once_imports_opencode_only_when_enabled</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-BI"><a id="tst-bi"></a><a class="id-ref" href="#TST-BI">TST-BI</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+<td>the marketplace file</td>
+<td>every plugin of the-super-lab names <code>master</code></td>
+<td>by hand: read <code>.claude-plugin/marketplace.json</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <ol>
@@ -298,6 +314,22 @@
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-P">PRD-P</a></td>
 <td><a class="id-ref" href="#TST-S">TST-S</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a></td>
+<td><a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-V">TST-V</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AW">PRD-AW</a></td>
+<td><a class="id-ref" href="#TST-U">TST-U</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AX">PRD-AX</a></td>
+<td><a class="id-ref" href="#TST-BG">TST-BG</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a></td>
+<td><a class="id-ref" href="#TST-BI">TST-BI</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -305,6 +337,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td>Traceability of <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AV">PRD-AV</a> to <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-AZ">PRD-AZ</a>; <a class="id-ref" href="#TST-BG">TST-BG</a>, <a class="id-ref" href="#TST-BI">TST-BI</a> added</td>
+</tr>
 <tr>
 <td>0.8</td>
 <td>2026-12-25</td>

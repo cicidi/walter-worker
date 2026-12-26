@@ -51,6 +51,7 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | PRD-AK | A result that is too old is never shown as a pass or a failure. When the check had time to run and did not, the session start says that it may have stopped; a machine that was off or asleep is no such case. A result that cannot be read is reported, and the rest of the session-start message stays. |
 | PRD-AL | The quick checks work in the bare environment of a scheduler, where the command search path is only `/usr/bin:/bin` and the user's session services cannot be reached. |
 | PRD-AM | On a machine where the services are installed, the quick checks run every half hour. The test run is added, twice a day, only where the user names a source checkout. |
+| PRD-AY | A service started from a Claude session uses the system's own `rm`, not the stand-in that guards Claude's commands. |
 
 ## Out of Scope
 
@@ -72,3 +73,4 @@ It is not the dashboard's Data health page, which shows how completely each fiel
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | First version: PRD-AB to PRD-AM, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
+| 0.2 | 2026-12-26 | PRD-AY added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

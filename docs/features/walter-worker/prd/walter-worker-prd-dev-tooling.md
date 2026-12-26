@@ -42,6 +42,7 @@ Developer tooling is everything in the repository that checks or supports the co
 | **PRD-N** | A mistake that once shipped without any error gets a test that fails when it is made again. |
 | **PRD-O** | Each file in `scripts/` has a stated purpose, stated inputs and outputs, and a stated caller. A script that nothing calls, or that no longer fits the repository, is named as such. |
 | **PRD-P** | A script that sends data to another machine is documented with what it sends and where. A script that deletes or overwrites the user's data does so only when the user asked for exactly that. |
+| **PRD-W** | The public repository holds no path of a personal folder and no other personal data of the user. |
 
 PRD-L is the rule at the top of `tests/conftest.py`, PRD-M is from the repository's `CLAUDE.md` and the comment on the lint job, and PRD-P applies PRD-H and the backup rule in DSGN-B of the parent to scripts.
 
@@ -62,3 +63,4 @@ GitHub Actions; Python 3.11 with pytest; ruff 0.15.21; `bats` and `shellcheck` f
 |---|---|---|
 | 0.1 | 2026-12-25 | PRD-J to PRD-P, checked against the repository at `07fe388` |
 | 0.2 | 2026-12-26 | PRD-J: tests run on the system the work is done on (ARD-N) |
+| 0.3 | 2026-12-26 | PRD-W added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

@@ -106,6 +106,10 @@ At the start of a session the hook `on-session-start.sh` gives the model a note.
 
 The note says nothing of the search until the build has the name `ww`. A `ww` on the `PATH` that is not the built one is another program; the note then gives the built one by its full path, `~/.coworker/bin/ww`. It does the same when no `ww` is on the `PATH`. Outside the catalog the model is told nothing (install-and-uninstall DSGN-L). This implements PRD-DY.
 
+This clause covers PRD-FF.
+
+The note does not name the memory search.
+
 ## DSGN-DX — The search bar of the Session history
 
 The bar stands above the table of the [Session history](../../../design/analytics-dashboard-design.md#dsgn-b). Enter searches, and "Clear search" brings the full list back. The words stand in the address of the page (`#/sessions?q=…`), so a reload, the back button, and a change of a filter keep them.
@@ -168,3 +172,4 @@ Removing the command and the bar removes the search. Nothing was stored for it, 
 | 0.5 | 2026-12-25 | DSGN-DV, the note at the start of a session; the owner's answers in the ownership table (ARD-DN) |
 | 0.6 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
 | 0.7 | 2026-12-26 | DSGN-DX and DSGN-DY, the search bar (ARD-DP) |
+| 0.8 | 2026-12-26 | The clauses name the new requirements PRD-FF |
