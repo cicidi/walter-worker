@@ -221,4 +221,5 @@ def test_the_hooks_call_coworker_and_only_when_it_is_there(server):
     program.chmod(0o755)
     result = server.run("run-shell", f"{save}; {restore}")
     assert (result.returncode, result.stdout) == (0, "")
-    assert (server.home / "called").read_text() == "tmux note\ntmux resume\n"
+    called = server.home / "called"
+    wait_for(lambda: called.read_text() == "tmux note\ntmux resume\n", what="both calls")

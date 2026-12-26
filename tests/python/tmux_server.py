@@ -78,7 +78,7 @@ class TmuxServer:
     def run(self, *args: str) -> subprocess.CompletedProcess:
         """A tmux command, with its status, stdout and stderr."""
         return subprocess.run(
-            self.command(*args), env=self.env, cwd=self.home,
+            self.command(*args), check=False, env=self.env, cwd=self.home,
             capture_output=True, text=True, timeout=30,
         )
 

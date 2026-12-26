@@ -171,3 +171,18 @@ def test_without_a_save_nothing_happens(server):
     time.sleep(RESTORED)
     assert restores(server) == 0
     assert server.tmux("list-sessions", "-F", "#{session_name}") == "main"
+
+
+def test_the_restore_does_not_wait_for_resume(server):
+    write_save(server, "20260101T000000", [("alpha", 0, 0, server.home)])
+    (server.home / ".coworker" / "bin" / "coworker").write_text(
+        '#!/bin/sh\n[ "$2" = resume ] || exit 0\necho x >> ~/restores\nsleep 5\necho x > ~/resumed\n'
+    )
+    (server.home / ".tmux.conf").write_text("")
+    server.start()
+    server.tmux("set", "-g", "@restored-on-start", "1")  # only the restore below
+    server.tmux("source-file", str(server.home / ".coworker/tmux/tmux.conf"))
+    server.tmux("run-shell", server.tmux("show", "-gv", "@resurrect-restore-script-path"))
+    wait_for_restore(server)
+    assert not (server.home / "resumed").exists()
+    wait_for(lambda: (server.home / "resumed").exists(), what="the end of resume")
