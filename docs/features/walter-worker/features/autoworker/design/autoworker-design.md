@@ -82,7 +82,7 @@ The supervisor's agent start is tested with the subprocess replaced; `find-issue
 
 ## Out of Scope
 
-The wrong-history commands are specified in the [memory-platform design](../../memory-platform/design/memory-platform-design.md). The self-evolving-agent feature's documents are specified in that feature.
+The wrong-history commands are specified in the [memory-platform design](../../memory-platform/design/memory-platform-design.md).
 
 ## Further Notes
 
@@ -139,3 +139,4 @@ Stopping the process ends a loop. An interrupt such as Ctrl-C skips the final su
 | 0.1 | 2026-11-04 | Draft (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0` with the 13 required sections; gaps recorded as QUES-A to QUES-F (ARD-A, ARD-D) |
 | 0.3 | 2026-11-24 | Review fixes: the `openai` crash, the injection rule and its limits, the `prd` phase rule, the UTC-midnight split, later-round prompts, empty `--phases`, Ctrl-C, headless permissions; QUES-G to QUES-J added, QUES-C and QUES-E widened (ARD-D, ARD-E) |
+| 0.4 | 2026-12-25 | Out of Scope no longer names the self-evolving-agent documents, which are deleted |

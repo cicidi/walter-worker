@@ -51,7 +51,7 @@ Rejected: moving the 14 older endpoints that stay under one prefix now. That is 
 
 Evidence: the owner's message of 2026-12-25 in session `dcaf382f`, which says that endpoints without use can be deleted. The counts were taken from the routes of `src/coworker/dashboard/app.py` at `f4fde25` and from the calls in `src/coworker/dashboard/static/`: 49 older endpoints, 12 called by the page, 2 by tests only, 35 by nothing but their own tests; 26 under `/api/v2/`, all called.
 
-The older documents `walter-worker/spec/ai-coworker-spec.md` and the dashboard documents under `self-evolving-agent/` still list some of these endpoints. They are design history and are not edited here. DSGN-C of this feature's design is the authority for the interface.
+The older documents `walter-worker/spec/ai-coworker-spec.md` and the dashboard documents under `self-evolving-agent/` still listed some of these endpoints. They were design history and were deleted on 2026-12-25; their last version is at `07fe388`. DSGN-C of this feature's design is the authority for the interface.
 
 ## Change Log
 
@@ -59,3 +59,4 @@ The older documents `walter-worker/spec/ai-coworker-spec.md` and the dashboard d
 |---|---|---|
 | 0.1 | 2026-12-25 | Created with ARD-DL |
 | 0.2 | 2026-12-25 | After the review: the 14 are 12 and 2; the reset function stays; older documents are named |
+| 0.3 | 2026-12-25 | The older documents named here are deleted |

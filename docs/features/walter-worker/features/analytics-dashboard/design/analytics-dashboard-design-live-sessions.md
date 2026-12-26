@@ -327,7 +327,7 @@ The page answers whether the skills that agents wrote are of use. Until 2026-12-
 
 | Figure | Was | Is |
 |---|---|---|
-| Sessions that reused one | Sessions that loaded any skill: 29% | Sessions that used a skill an agent wrote, as `skill_reuse_rate` is defined in the [self-evolving-agent PRD](../../../../self-evolving-agent/prd/self-evolving-agent-prd.md): 0.8% |
+| Sessions that reused one | Sessions that loaded any skill: 29% | Sessions that used a skill an agent wrote (`skill_reuse_rate`): 0.8% |
 | Evolution score | 5 points for each active skill, used or not: 76 | 5 points for each active skill that a session used, and up to 40 for the reuse rate: 5 |
 | Uses, last used | Written once in `usage.json` when the skill was made | Read from the recorded sessions: loads through the Skill tool and typed commands |
 | Drafts awaiting review | Every draft on the disk: 202 | Those without a decision: 135. The 67 that expired after 30 days are folded below them |
@@ -343,7 +343,7 @@ The bars of every page take the color of their tone again: green, red, and yello
 | Part | Rule |
 |---|---|
 | Points | All of them, in space. Dragging turns the picture, the wheel zooms. Points of one group start side by side, linked ones pull together, and after 180 steps the picture rests; from then on it is drawn only when the user moves it |
-| Color | By kind: code, document, session, decision, concept, as the [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §7.2 asks. The legend counts each kind, and says of which day, repository and commit the code is, or that the date is unknown and how to read it again |
+| Color | By kind: code, document, session, decision, concept. The legend counts each kind, and says of which day, repository and commit the code is, or that the date is unknown and how to read it again |
 | Names | The points with the most links are named. A name that would lie on another is left out; zooming in shows more |
 | A click | Dims the rest, and lists the links of the point, the strongest first. Each of them can be clicked in turn. Under the graph stand the sessions the point comes from, each to be opened. Points stored before 2026-12-14 do not name theirs ([memory platform](../../memory-platform/design/memory-platform-design.md), DSGN-B) |
 | Weak links | Links whose weight fell below 0.3 are hidden until a box is ticked (§7.2); the box appears when there are any |
@@ -352,7 +352,7 @@ Names come from documents and sessions, which anyone can have written. They reac
 
 ## DSGN-CW — Whether asking memory helps
 
-The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older [graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §9 let the model that writes the lessons report this into the table `graph_queries`; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.
+The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`, since deleted) §9 let the model that writes the lessons report this into the table `graph_queries`; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.
 
 | Figure | Rule |
 |---|---|
@@ -464,3 +464,4 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.37 | 2026-12-25 | DSGN-CC: a program in the background does not hide that a session waits |
 | 0.38 | 2026-12-25 | DSGN-CG: the size is found however much was written after it |
 | 0.39 | 2026-12-25 | DSGN-CA: where the links of `/specs/` are kept, also from an installed package (walter-worker PR #144) |
+| 0.40 | 2026-12-25 | DSGN-CU, DSGN-CV, DSGN-CW: links to deleted documents replaced by what they said |
