@@ -109,6 +109,49 @@ class TestPulse:
         assert sum(d["sessions"] for d in daily) == 2
 
 
+class TestUsageByPeriod:
+    """Today, the last 7 and 30 days, and all time, side by side (PRD 2026-12-23 P2-4)."""
+
+    @pytest.fixture
+    def today(self, db):
+        conn = db()
+        conn.execute("INSERT INTO messages (session_id, seq, type, content, ts) VALUES ('a', 6, 'user', 'one more today', ?)", (_ago(0),))
+        conn.executemany(
+            "INSERT INTO tool_calls (session_id, call_id, tool, tool_type, args, result, duration_ms, seq_before, ts, is_error) "
+            "VALUES ('a', ?, ?, 'builtin', ?, '', 5, ?, ?, 0)",
+            [("9", "Skill", '{"skill": "plan"}', 9, _ago(0)), ("10", "mcp__github__get_issue", "{}", 10, _ago(0))])
+        conn.commit()
+        conn.close()
+
+    def test_each_period_counts_what_happened_in_it(self, today):
+        rows = {r["key"]: r for r in v2.usage(Filters())["periods"]}
+        assert list(rows) == ["today", "7d", "30d", "all"]
+        figures = ("sessions", "prompts", "tool_calls", "skill_uses", "mcp_calls")
+        assert [rows["today"][k] for k in figures] == [1, 1, 2, 1, 1], "a session begun two days ago still counts today"
+        assert [rows["7d"][k] for k in figures] == [2, 3, 8, 1, 1], "c had a tool call and no prompt: it was active"
+        assert [rows["30d"][k] for k in figures] == [2, 3, 8, 1, 1], "b is 40 days old"
+        assert [rows["all"][k] for k in figures] == [3, 6, 10, 1, 1]
+
+    def test_all_time_agrees_with_the_overview(self, today):
+        everything, k = v2.usage(Filters())["periods"][-1], v2.pulse(Filters())["kpis"]
+        assert (everything["prompts"], everything["tool_calls"]) == (k["prompts"], k["tool_calls"])
+
+    def test_the_other_filters_narrow_it_and_the_time_range_does_not(self, today):
+        beta = {r["key"]: r for r in v2.usage(Filters(project="beta"))["periods"]}
+        assert (beta["today"]["prompts"], beta["30d"]["tool_calls"]) == (0, 0)
+        assert (beta["all"]["sessions"], beta["all"]["prompts"], beta["all"]["tool_calls"]) == (1, 3, 2)
+        assert v2.usage(Filters(days=7)) == v2.usage(Filters())
+
+    def test_the_page_can_ask_for_it(self, today, monkeypatch):
+        from coworker.dashboard import app as dashboard
+
+        monkeypatch.setattr(dashboard.queries_v2, "ran_by_script", lambda: ())
+        found = TestClient(dashboard.app).get("/api/v2/usage", params={"project": "alpha"})
+        assert found.status_code == 200
+        assert found.json()["periods"][0] == {"key": "today", "label": "Today", "sessions": 1, "prompts": 1,
+                                              "tool_calls": 2, "skill_uses": 1, "mcp_calls": 1}
+
+
 class TestFriction:
     def test_rates_and_immediate_retries(self, db):
         fr = v2.friction(Filters())

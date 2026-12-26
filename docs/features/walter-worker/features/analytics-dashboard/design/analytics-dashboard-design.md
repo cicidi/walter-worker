@@ -61,6 +61,9 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
 | `/api/v2/tools/sessions?tool=` (filters) | Tools and skills | The latest sessions that used one tool |
+| `/api/v2/usage` (filters, without the time range) | Overview | What happened today, in 7 days, in 30 days and in all time (DSGN-DS) |
+| `/api/v2/projects/graph` | Projects | Which project of the catalog is upstream of which (DSGN-DT) |
+| `/api/v2/skills/order` | Tools and skills | Which skill has to run before which, from the skill-order file (DSGN-DT) |
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
@@ -126,7 +129,7 @@ The average number of tool calls per model is over the sessions that made one. T
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md).
+DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md). DSGN-DM to DSGN-DR, searching the text of sessions, are in the part [session search](analytics-dashboard-design-session-search.md). DSGN-DS to DSGN-DU, usage by period and two graphs, are in the part [graphs and periods](analytics-dashboard-design-graphs-and-periods.md).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -212,6 +215,8 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-CP | Should a session's opening note send Claude to the session search, beside or instead of the memory search? | The owner removed the memory search from the note on 2026-12-25. Whether it names `ww search` once that is built is open. | cicidi | no |
 | QUES-CQ | Must all terms of a query stand in one message, or may they be spread over a session (DSGN-DP)? | One message, by the AI's choice. | cicidi | no |
 | QUES-CR | Is redaction by fixed patterns enough for text of other sessions that Claude reads through `ww search` (DSGN-DO)? | Yes for the first version, by the AI's choice: it is what the handoff and the outcome summary use. | cicidi | no |
+| QUES-CS | Do the usage table and the two graphs show what the owner used in the older skill-factory dashboard (DSGN-DS, DSGN-DT)? | UNKNOWN: that dashboard is not on this machine. A first version stands, built from the words of the owner's list. | cicidi | no |
+| QUES-CT | Should a session that runs over several days count as active on each day it did something (DSGN-DS)? | Yes, by the AI's choice: otherwise today's work in a session begun yesterday would not show. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 
 ## Reversibility
@@ -270,3 +275,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.29 | 2026-12-25 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |
 | 0.30 | 2026-12-25 | The session search part is linked; QUES-CN to QUES-CR and two terms added |
 | 0.31 | 2026-12-25 | The 35 older endpoints no page calls are removed (ARD-DL) |
+| 0.32 | 2026-12-25 | The part on usage by period and two graphs is linked; three routes in DSGN-C; QUES-CS and QUES-CT |
