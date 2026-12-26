@@ -104,18 +104,23 @@ _context() {
   mkdir -p "$PROJ/docs/state/wayfinder-demo"
   printf 'phase: Converge\nfeature: demo-feature\nlast_action: 2026-12-01 - round 3 done\n\n## Destination\n' \
     > "$PROJ/docs/state/wayfinder-demo/map.md"
-  issues="$PROJ/docs/features/demo-feature/raw/state/spec-ticket/issues"
+  issues="$HOME/.coworker/tracker/demo-feature/issues"
   mkdir -p "$issues"
   printf '# [demo-feature] IMPL-A — parse input\n\nParent: _feature\nBlocked by: none\nStatus: done\n' > "$issues/IMPL-A-parse-input.md"
   printf '# [demo-feature] IMPL-B — write output\n\nParent: _feature\nBlocked by: none\n' > "$issues/IMPL-B-write-output.md"
+  printf '# [demo-feature] fix the typo\n\nStatus: open\nParent: _feature\n' > "$issues/TICKET-01-fix-the-typo.md"
+  printf '# [demo-feature] feature\n' > "$issues/_feature.md"
+  mkdir -p "$HOME/.coworker/tracker/other-feature/issues"
+  printf '# [other-feature] IMPL-A — not ours\n' > "$HOME/.coworker/tracker/other-feature/issues/IMPL-A-not-ours.md"
   printf '# Open work\n\n- [x] rename the flag\n- [ ] update the README\n' > "$PROJ/docs/state/todo.md"
 
   _run_hook "$PROJ"
   ctx="$(_context)"
   [[ "$ctx" == *"Where the last session stopped"* ]]
   [[ "$ctx" == *"feature demo-feature, phase Converge; last action: 2026-12-01 - round 3 done."* ]]
-  [[ "$ctx" == *"Tickets: 1 of 2 not done. Next: [demo-feature] IMPL-B — write output."* ]]
+  [[ "$ctx" == *"Tickets: 2 of 3 not done. Next: [demo-feature] IMPL-B — write output; [demo-feature] fix the typo."* ]]
   [[ "$ctx" != *"IMPL-A"* ]]
+  [[ "$ctx" != *"not ours"* ]]
   [[ "$ctx" == *"update the README"* ]]
   [[ "$ctx" != *"rename the flag"* ]]
 }
