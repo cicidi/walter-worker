@@ -7,7 +7,7 @@ In a file that has both, walter-worker's own block is the one that counts.
 import importlib.util
 from pathlib import Path
 
-from coworker import purge
+from coworker import lead, purge
 from coworker.adapters import claude
 from coworker.dashboard import spec_progress
 from coworker.features import manager
@@ -72,3 +72,9 @@ def test_a_merge_keeps_a_section_with_an_own_block():
     section = [x for x in classify_sections(current, future) if x.heading.startswith("## Active Feature")]
     assert section and section[0].category == KEEP
     assert "the user's real active context" in section[0].current_content
+
+
+def test_the_tech_lead_brief_reads_the_own_marker(tmp_path):
+    assert lead.feature_of(checkout(tmp_path, OWN))["feature"] == "mine"
+    assert lead.feature_of(checkout(tmp_path, SHARED + OWN))["feature"] == "mine"
+    assert lead.feature_of(checkout(tmp_path, SHARED))["feature"] == "theirs"
