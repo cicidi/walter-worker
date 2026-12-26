@@ -32,6 +32,8 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-AN** | PRD-Z | The transcript of a script's session is captured and summarised | `tests/python`, new | not run |
 | **TST-AO** | PRD-AD | Without the model: start and stop hooks return at once, one download runs, and the work put off is done later | `tests/python`, new | not run |
 | **TST-AP** | PRD-AE | Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction | `tests/python`, new | not run |
+| **TST-AQ** | PRD-N, PRD-O, PRD-P | Eight hours ahead of UTC a session of 01:00 is in the window of `today` and not in that of `yesterday`; a session with notes is skipped unless `--all` is given; the same card twice counts one and has one link row | `tests/python`, new | not run |
+| **TST-AR** | PRD-A | A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit | `tests/python`, new | not run |
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
@@ -92,3 +94,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.13 | 2026-12-26 | Traceability of PRD-V to PRD-AC; TST-AM added |
 | 0.14 | 2026-12-26 | TST-C: failures, a damaged graph and brackets |
 | 0.15 | 2026-12-26 | TST-AN to TST-AP added; TST-A without the case PRD-Z turned around |
+| 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |

@@ -357,7 +357,7 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>The commit hook <code>.githooks/pre-commit</code> refuses a deleted <code>SKILL.md</code>, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed?</td>
-<td>All three were seen in a throwaway repository on 2026-12-25 (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a>). Whether to install the hook is core-cli QUES-AC.</td>
+<td>All three were seen in a throwaway repository on 2026-12-25 (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a>). Whether to install the hook is core-cli QUES-AC. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, and CI makes the same check, so nobody has to install the hook.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -371,35 +371,35 @@
 <tr>
 <td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
 <td>Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted?</td>
-<td>Listed in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>. <code>migrate_frontmatter.py</code> has done its work and would now remove a key from three skills; <code>bridge_to_obsidian.py</code> deletes notes without a copy.</td>
+<td>Listed in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>. <code>migrate_frontmatter.py</code> has done its work and would now remove a key from three skills; <code>bridge_to_obsidian.py</code> deletes notes without a copy. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> the three that no longer fit the repository go; the others stay.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
 <td>Some tests still read the developer&#x27;s real home folder or write into it. Give every test a temporary home folder?</td>
-<td>The tests are named in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>. Since commit <code>67434cf</code> no test reaches the real project catalog, which is the case core-cli QUES-X names.</td>
+<td>The tests are named in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>. Since commit <code>67434cf</code> no test reaches the real project catalog, which is the case core-cli QUES-X names. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></td>
 <td><a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> says that code must pass a format check before commit, and there is none. Add one, or change the sentence?</td>
-<td><code>ruff format</code> would change 209 of 227 files at <code>07fe388</code>.</td>
+<td><code>ruff format</code> would change 209 of 227 files at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> change the sentence: only the lint check is asked for.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
 <td>The shellcheck action comes from its <code>master</code> branch, while ruff&#x27;s version is fixed so that a new release cannot fail the repository. Fix the action&#x27;s version too?</td>
-<td>A newer shellcheck raised a finding that commit <code>99ffc81</code> had to fix.</td>
+<td>A newer shellcheck raised a finding that commit <code>99ffc81</code> had to fix. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>In CI the tests that need a key, mem0, Qdrant or the-super-lab always skip, and nothing reports which requirements go unchecked. Is that accepted?</td>
-<td>The tests of the pages were such a case until they got a job of their own (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>).</td>
+<td>The tests of the pages were such a case until they got a job of their own (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> accepted; the lead runs them by hand before a release.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -656,6 +656,11 @@
 <td>0.15</td>
 <td>2026-12-26</td>
 <td>DSGN: <code>coworker</code> goes (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); <a class="id-ref" href="#QUES-D">QUES-D</a> and <a class="id-ref" href="#QUES-J">QUES-J</a> answered</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-F">QUES-F</a>, <a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>, <a class="id-ref" href="#QUES-I">QUES-I</a></td>
 </tr>
 </tbody></table></div>
       </div>

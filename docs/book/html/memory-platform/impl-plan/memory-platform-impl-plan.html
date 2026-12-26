@@ -80,9 +80,15 @@
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Y">TST-Y</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Z">TST-Z</a> pass, and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-E">TST-E</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-H">TST-H</a> of install-and-uninstall still pass.</p>
 <a id="impl-x--sessions-of-scripts-the-model-in-the-background-and-notes-that-stay"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> — Sessions of scripts, the model in the background, and notes that stay</h3>
 <p><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a> and <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
-<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>.</p>
 <p>Files: <code>src/coworker/memory/</code>, <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <code>outcome.py</code>, <code>hooks/on-stop.sh</code>, <code>on-session-start.sh</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AN">TST-AN</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AP">TST-AP</a> pass.</p>
+<p>Status: todo</p>
+<a id="impl-z--a-failed-capture-says-why"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — A failed capture says why</h3>
+<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-O">QUES-O</a>: the audit log names the kind of failure without any session text, and a run ends after ten minutes.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/memory/cli_memory.py"><code>src/coworker/memory/cli_memory.py</code></a>, <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AR">TST-AR</a> passes.</p>
 <p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -144,6 +150,11 @@
 <td>0.11</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-X">IMPL-X</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

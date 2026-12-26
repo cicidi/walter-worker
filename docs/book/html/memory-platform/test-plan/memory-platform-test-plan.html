@@ -150,6 +150,20 @@
 <td><code>tests/python</code>, new</td>
 <td>not run</td>
 </tr>
+<tr>
+<td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
+<td>Eight hours ahead of UTC a session of 01:00 is in the window of <code>today</code> and not in that of <code>yesterday</code>; a session with notes is skipped unless <code>--all</code> is given; the same card twice counts one and has one link row</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
+<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
 <p>Not covered today: a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
@@ -335,6 +349,11 @@
 <td>0.15</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AN">TST-AN</a> to <a class="id-ref" href="#TST-AP">TST-AP</a> added; <a class="id-ref" href="#TST-A">TST-A</a> without the case <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a> turned around</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>New cases for the faults of the review of 2026-12-25</td>
 </tr>
 </tbody></table></div>
       </div>

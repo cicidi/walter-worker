@@ -64,7 +64,7 @@ The prompt and the reply each get a box with its own ground and an inner shadow 
 
 ## IMPL-DH — The folded card and the open card
 
-**状态：** 进行中：PR #125 已合并并部署到 8099；2026-12-15 在 11 张真实卡片上试过 TST-EP 的规则、顺序、边缘和控制台，都对；只剩主人判断 TST-EG 和两个延时的手感
+**状态：** 已完成 2026-12-26（PR #125；主人看过滑动和延时，认可）
 
 The status block takes the order of DSGN-DB, with the tool calls on its first line, and the tmux place moves to the name line. The card folds and opens as DSGN-DD says: the name becomes a disclosure button, a resting pointer opens it after 200 milliseconds and leaving folds it after 300, a tap opens and folds it on a touch screen, Escape folds it, and an open card is not moved by a redraw.
 
@@ -78,7 +78,7 @@ The folded card hides the files of a card, so these existing browser tests open 
 
 ## IMPL-DJ — The tmux label
 
-**状态：** 进行中（tracker #75）
+**状态：** 已完成 2026-12-26（PR #144）
 
 The card shows the tmux session's name as a label whose ground color is worked out from the name (DSGN-DB, ARD-CZ); the window and screen follow as plain text. The tests that read "tmux main" read the label instead.
 
@@ -90,7 +90,7 @@ The card shows the tmux session's name as a label whose ground color is worked o
 
 ## IMPL-DK — The file panel
 
-**状态：** 进行中（tracker #75）
+**状态：** 已完成 2026-12-26（PR #144）
 
 A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame that may run nothing; the server leaves the bar of DSGN-CA out of a file page asked for the panel. The tests that waited for a new window look in the panel.
 
@@ -110,3 +110,4 @@ A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame 
 | 0.4 | 2026-12-25 | IMPL-DI: the list is made by `src/coworker/dashboard/link_specs.py`, moved in walter-worker PR #144 |
 | 0.5 | 2026-12-26 | Moved from part 04 of the analytics-dashboard implementation plan (ARD-DO); IMPL-DI is in the plan of the site |
 | 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.7 | 2026-12-26 | IMPL-DH, IMPL-DJ and IMPL-DK are done |

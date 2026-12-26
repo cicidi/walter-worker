@@ -351,14 +351,14 @@
 <tr>
 <td><strong id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></strong></td>
 <td>Every mem0 setup failure, not only a missing key, makes capture exit 0 with nothing saved and no audit line. That includes a Qdrant store held open by another process. Report real failures, or retry?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Found in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> report a real failure in the audit log; only a missing key stays quiet.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></strong></td>
 <td>Capture runs detached with no time limit, and one model call can take 93 seconds per provider. Set a time limit, or shorten the client&#x27;s retries?</td>
-<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) Claude Code no longer stops capture; a slow run only delays the summary.</td>
+<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) Claude Code no longer stops capture; a slow run only delays the summary. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> one limit of ten minutes for the whole run.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -379,7 +379,7 @@
 <tr>
 <td><strong id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></strong></td>
 <td>Capture exits 1 when the transcript cannot be read, the provider fails, or the reply is not JSON. These failures show only in the audit log, with no cause, and an unreadable transcript writes no line. Log each failure&#x27;s cause?</td>
-<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged.</td>
+<td>Found in the code at <code>a0f4ce0</code>. Since PR #22 (<code>a91ebbd</code>) the hook exits 0, so the parent rule that hooks ignore their own failures holds. The owner reported on 2026-11-24 that about 40% of runs log an error, cause UNKNOWN; logging the exception text is in progress, not merged. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, with the kind of failure and no session text.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -407,21 +407,21 @@
 <tr>
 <td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
 <td>The knowledge commands ask for and store four fields, while <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, the <code>knowledge</code> skill and the table expect more: five required text fields and four measurements are never written, and <code>efficiency_score</code> has no stated scale. Extend the prompt, or reduce the skill and the table?</td>
-<td>Found in the code at <code>07fe388</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>). No dashboard page shows any of these columns.</td>
+<td>Found in the code at <code>07fe388</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-N">DSGN-N</a>). No dashboard page shows any of these columns. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> reduce the promise to the four fields that are written.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a> and the <code>knowledge</code> skill say that a card stands for a pattern seen in two or more sessions. Nothing compares sessions. Build that step, or change the promise?</td>
-<td>Found in the code at <code>07fe388</code>. That the prompt does not ask for cards at all is <a class="id-ref" href="#QUES-G">QUES-G</a>.</td>
+<td>Found in the code at <code>07fe388</code>. That the prompt does not ask for cards at all is <a class="id-ref" href="#QUES-G">QUES-G</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> change the promise: a card comes from one session.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
 <td>Nothing writes the table <code>knowledge_sessions</code>, so <code>coworker status</code> counts no cards for a feature. Write a link row when a card is stored?</td>
-<td>Tried 2026-12-25: one card stored, no link row. A comment in <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> says the table is filled outside this code; no such writer was found.</td>
+<td>Tried 2026-12-25: one card stored, no link row. A comment in <a href="../../../../../src/coworker/analytics/db.py"><code>src/coworker/analytics/db.py</code></a> says the table is filled outside this code; no such writer was found. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -442,28 +442,28 @@
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td>The <code>--since</code> bound is a local date compared as text with creation times in UTC, and <code>yesterday</code> selects today&#x27;s sessions too. Compare real times, and decide what &quot;yesterday&quot; means?</td>
-<td>Tried 2026-12-25 with a clock eight hours ahead of UTC: a session of 01:00 is not in the window of <code>today</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>).</td>
+<td>Tried 2026-12-25 with a clock eight hours ahead of UTC: a session of 01:00 is not in the window of <code>today</code> (<a class="id-ref" href="memory-platform-design-session-knowledge.html#DSGN-M">DSGN-M</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> compare real times; <code>yesterday</code> is that day only.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td><code>knowledge analyze</code> sends every session in the window again, also those that have notes. Skip them unless a flag asks for them?</td>
-<td>Found in the code at <code>07fe388</code>.</td>
+<td>Found in the code at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, skip them; <code>--all</code> asks for them.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
 <td><a href="../../../../../skills/knowledge/SKILL.md"><code>skills/knowledge/SKILL.md</code></a> describes a branch that writes Obsidian cards with a local Ollama model and never asks a remote one, a table named <code>message</code>, a skill <code>/bug heal</code>, and fields that are not written. Rewrite the skill to match the commands?</td>
-<td>No code implements the Ollama branch, the table is <code>messages</code>, and this repository has no <code>bug</code> skill (<code>07fe388</code>). The skill&#x27;s sentence on which model is asked is right since 2026-12-16.</td>
+<td>No code implements the Ollama branch, the table is <code>messages</code>, and this repository has no <code>bug</code> skill (<code>07fe388</code>). The skill&#x27;s sentence on which model is asked is right since 2026-12-16. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AB"><a id="ques-ab"></a><a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 <td>The card count that the knowledge commands print includes cards skipped as duplicates. Count only stored cards?</td>
-<td>Tried 2026-12-25: the same card twice printed 1 each time, and one was stored.</td>
+<td>Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -613,6 +613,11 @@
 <td>0.19</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>: sessions of scripts, and the model fetched in the background (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a>); <a class="id-ref" href="#QUES-X">QUES-X</a> and <a class="id-ref" href="#QUES-W">QUES-W</a> answered (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>)</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-L">QUES-L</a>, <a class="id-ref" href="#QUES-O">QUES-O</a>, <a class="id-ref" href="#QUES-T">QUES-T</a>, <a class="id-ref" href="#QUES-U">QUES-U</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-Y">QUES-Y</a>, <a class="id-ref" href="#QUES-Z">QUES-Z</a>, <a class="id-ref" href="#QUES-AA">QUES-AA</a>, <a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -53,8 +53,21 @@ Depends on: nothing. Blocks: nothing.
 
 Verify: TST-J and TST-AK pass.
 
+## IMPL-S — The faults left in skills, sync and restore
+
+The answers of QUES-Q, QUES-U, QUES-V, QUES-Y to QUES-AD and QUES-AF to QUES-AI.
+
+Depends on: IMPL-R. Blocks: nothing.
+
+Files: `src/coworker/cli.py`, `src/coworker/backup.py`, `skills/SCHEMA.md`, `tests/python/`
+
+Verify: TST-AR passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-O to IMPL-Q, a record of shipped work |
+| 0.2 | 2026-12-26 | IMPL-S added |

@@ -663,49 +663,49 @@
 <tr>
 <td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
 <td>A skipped check is in neither the output nor the result, and a machine where every check was skipped is shown <code>all passed</code>. Record skipped checks?</td>
-<td>The review of 2026-12-05 (section 4) asked for it. Tried on 2026-12-25 in an empty home folder: the result is <code>ok</code> with no checks</td>
+<td>The review of 2026-12-05 (section 4) asked for it. Tried on 2026-12-25 in an empty home folder: the result is <code>ok</code> with no checks <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; a run in which nothing was checked is not called passed.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>When only the test run failed, the sentence at session start has the time of the quick checks. Give each result its own time?</td>
-<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AU">TST-AU</a>)</td>
+<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AU">TST-AU</a>) <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 <td>When one result file cannot be read, a failure in the other file is not told. Report both?</td>
-<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AV">TST-AV</a>)</td>
+<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AV">TST-AV</a>) <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, both.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-K"><a id="ques-k"></a><a class="id-ref" href="#QUES-K">QUES-K</a></td>
 <td>The test run says <code>ruff reports findings</code> whenever ruff does not exit with status 0, also when ruff ran out of time or could not start, and <code>commit</code> holds the error text of <code>git</code> when <code>git</code> fails. Say what happened?</td>
-<td>Read from <code>src/coworker/cli_check.py:278-300</code> at <code>07fe388</code>; the <code>git</code> part reproduced on 2026-12-25</td>
+<td>Read from <code>src/coworker/cli_check.py:278-300</code> at <code>07fe388</code>; the <code>git</code> part reproduced on 2026-12-25 <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-L"><a id="ques-l"></a><a class="id-ref" href="#QUES-L">QUES-L</a></td>
 <td>An error that a check does not expect ends <code>coworker check</code> with a Python error and no result. The user hears hours later that the check &quot;has not run&quot;, without the cause. Record it as a failed check?</td>
-<td>Reproduced on 2026-12-25 with a <code>settings.json</code> that may not be read</td>
+<td>Reproduced on 2026-12-25 with a <code>settings.json</code> that may not be read <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, as a failed check with the kind of error.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>Outside a catalog project, a check that stopped and a result that cannot be read are told to nobody, because only the model&#x27;s text names them and it is dropped there (<a class="id-ref" href="#DSGN-L">DSGN-L</a>, <a class="id-ref" href="install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>). Tell the user through <code>systemMessage</code>, as a failure is?</td>
-<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AW">TST-AW</a>)</td>
+<td>Reproduced on 2026-12-25 (<a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AW">TST-AW</a>) <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>With <code>CLAUDE_CONFIG_DIR</code> set, <code>coworker check</code> still reads <code>settings.json</code> and the transcripts under <code>~/.claude</code>; only the plugin is looked up in the other folder, and the services do not pass the variable on. Should the check follow it?</td>
-<td>Read from <code>src/coworker/cli_check.py:112-168</code>, <code>src/coworker/migrate.py:163</code> and <code>src/coworker/service.py:41</code> at <code>07fe388</code>; not reproduced</td>
+<td>Read from <code>src/coworker/cli_check.py:112-168</code>, <code>src/coworker/migrate.py:163</code> and <code>src/coworker/service.py:41</code> at <code>07fe388</code>; not reproduced <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, one function names the folder for all.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -852,6 +852,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>Risks: CI is on Linux only (walter-worker <a class="id-ref" href="../decision-history/install-and-uninstall-decision-history.html#ARD-N">ARD-N</a>)</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-I">QUES-I</a>, <a class="id-ref" href="#QUES-J">QUES-J</a>, <a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-L">QUES-L</a>, <a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a>, <a class="id-ref" href="#QUES-H">QUES-H</a></td>
 </tr>
 </tbody></table></div>
       </div>

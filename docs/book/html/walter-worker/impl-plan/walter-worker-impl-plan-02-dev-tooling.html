@@ -69,9 +69,15 @@
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a>, <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-R">TST-R</a> and <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-S">TST-S</a> pass; <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a> does not today (<a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a>).</p>
 <a id="impl-h--tests-and-a-script-that-cannot-do-harm"></a><h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Tests and a script that cannot do harm</h3>
 <p><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> refuses the default database. A plain test run holds no key and sends nothing.</p>
-<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Files: <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>pyproject.toml</code></p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-X">TST-X</a> passes.</p>
+<p>Status: todo</p>
+<a id="impl-i--the-tools-of-the-repository"></a><h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — The tools of the repository</h3>
+<p><a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a> and <a class="id-ref" href="../design/walter-worker-design.html#QUES-E">QUES-E</a> to <a class="id-ref" href="../design/walter-worker-design.html#QUES-H">QUES-H</a>: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> asks only for the check that exists.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>. Blocks: nothing.</p>
+<p>Files: <code>.githooks/pre-commit</code>, <code>.github/workflows/</code>, <a href="../../../../../tests/python/conftest.py"><code>tests/python/conftest.py</code></a>, <code>scripts/</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-Y">TST-Y</a> passes.</p>
 <p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -88,6 +94,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-I">IMPL-I</a> added</td>
 </tr>
 </tbody></table></div>
       </div>
