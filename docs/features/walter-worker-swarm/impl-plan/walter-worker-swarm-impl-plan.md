@@ -163,7 +163,7 @@ Verify: TST-V passes.
 
 ## IMPL-K — One tech lead per project
 
-Status: in progress
+Status: done 2026-12-25 (8284084, ec6c12a, 25b3c6e)
 
 The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder of no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `coworker lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
 
@@ -171,13 +171,13 @@ Depends on: none
 
 Blocks: IMPL-L, IMPL-Q and IMPL-S
 
-Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/cli.py` and `src/coworker/cli_self_install.py` (the folder step of install and upgrade), `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py` and `src/coworker/dashboard/static/app/pages-core.js` (the tech lead's card), `skills/tech-lead/SKILL.md`, and the tests `tests/python/test_lead_brief.py`, `tests/python/test_facts.py`, `tests/python/test_tech_lead_folder.py` and `tests/python/test_live_teams.py`.
+Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/cli.py` and `src/coworker/cli_self_install.py` (the folder step of install and upgrade), `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py` and `src/coworker/dashboard/static/app/pages-core.js` (the tech lead's card), `skills/tech-lead/SKILL.md`, and the tests `tests/python/test_lead_brief.py`, `tests/python/test_facts.py`, `tests/python/test_tech_lead_folder.py` and `tests/python/test_live_teams.py`. Also changed, because they served the old folder or show the card: `tests/python/conftest.py`, `pyproject.toml` and `tests/browser/test_pages.py`.
 
 Verify: TST-W, TST-X, TST-Y and TST-AN pass; TST-A, TST-B and TST-C pass again; TST-T has been run by hand.
 
 ## IMPL-L — The printed start command
 
-Status: todo
+Status: in progress
 
 `coworker lead start --print --checkout <folder>`, run from another folder, prints the tmux step that makes or enters the tmux session named after the checkout's folder, and then the start command with panes, without asking whether the command itself runs inside tmux (design DSGN-H). The skill `tech-lead` tells the tech lead to print it when the owner wants work started, and never to start a session itself.
 
@@ -247,7 +247,7 @@ Verify: TST-AD, TST-AE and TST-AF pass; TST-AK is run with the script of IMPL-I;
 
 ## IMPL-Q — Peers told again
 
-Status: in progress
+Status: done 2026-12-25 (e50d05b)
 
 The hook that runs when the owner types a message to a session compares the sessions that run now in the checkout with the set this session was last told, adds the peers with who came and who left when the two differ, and stores the new set; it adds nothing when they are the same (design DSGN-J).
 
@@ -275,7 +275,7 @@ Verify: TST-AO passes, and TST-J passes again.
 
 ## IMPL-S — The stronger reader of a permission prompt
 
-Status: todo
+Status: in progress
 
 The page's reader takes the text in the box of a permission prompt with the prompt and makes the mark from it too, so that a prompt with another command has another mark. It reads the pane's lines above the visible screen as well, and flags a prompt as not safe to answer in the three cases of design DSGN-N; no answer is taken for a flagged prompt, nor for a permission prompt that came without its command. The Live page's card shows the command to a browser on this machine; another machine gets neither the command nor the mark of a permission prompt. A new permission prompt under an open box takes no click for a moment. The command is kept nowhere (design DSGN-N; analytics-dashboard design DSGN-DF, DSGN-DG and DSGN-DI, changed by that feature's ARD-DM). The rules follow the screens that IMPL-U captured. The case TST-EW of the analytics-dashboard test plan, which says today that the command is left out, is changed in the same pull request.
 
