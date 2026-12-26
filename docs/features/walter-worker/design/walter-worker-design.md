@@ -105,8 +105,13 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 |---|---|
 | Skill | An instruction file (`SKILL.md`, plus files beside it) an AI coding tool loads when a task matches its description |
 | Command | A Claude Code slash command: one markdown file under `.claude/commands/` |
-| Hook | A command Claude Code runs on an event, registered in `~/.claude/settings.json` |
+| Hook | A command Claude Code runs on an event, registered in `~/.claude/settings.json` or shipped in a plugin's `hooks/hooks.json` |
 | MCP | Model Context Protocol, the way AI tools connect to external tool servers |
+| Harness | The `coworker` tool together with the hooks that call it |
+| Plugin | A package Claude Code installs, updates and removes by itself: skills, hooks and files |
+| Marketplace | A catalog file, `.claude-plugin/marketplace.json`, that lists the plugins a repository offers |
+| uv | A Python package and tool installer; it can also download the Python version a tool needs |
+| LaunchAgent | A macOS per-user background service, the counterpart of a systemd user unit on Linux |
 | Feature | A named piece of work that may span projects, recorded under `~/.coworker/features/` |
 | `CLAUDE.local.md` | A personal, uncommitted instruction file Claude Code reads at the start of every session |
 | Manifest | `~/.coworker/install-manifest.json`, the installer's record of what it wrote |
@@ -126,6 +131,14 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | fastembed | A library that computes embeddings on the local machine without calling an outside service |
 | Graphify | A separate tool that maps a codebase and its documents into a graph file, by default `graphify-out/graph.json` |
 | Language-model provider | An outside service that runs a language model, such as DeepSeek or Gemini, reached over the network with an API key |
+| Card | The box on the dashboard's Live page that stands for one running session |
+| Folded card | A card that shows only what tells where to go next; it opens to show the rest |
+| Status block | The bottom of a card, which shows what the session's status line shows in the terminal |
+| Stage color | One of green, yellow, orange, and red, which a value on a card takes by its size |
+| Glide | The slow movement of a card from the place it stood to its new place |
+| Reduced motion | A setting of the operating system by which a user asks web pages for fewer movements |
+| Disclosure button | A button that shows or hides a part of a page and tells screen readers which it is (`aria-expanded`) |
+| tmux place | The tmux session, window, and pane a session runs in |
 
 ## Change Log
 
@@ -137,3 +150,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.4 | 2026-11-24 | QUES-B regenerated from every sub-feature's blocking questions |
 | 0.5 | 2026-11-24 | QUES-B updated after walter-worker PRs #16 to #21 |
 | 0.6 | 2026-11-24 | QUES-B updated after PRs #22 and #23 (16 to 14), then core-cli QUES-X and analytics-listener QUES-P added (16); glossary adds SessionEnd hook |
+| 0.7 | 2026-12-15 | Glossary adds the terms of the live card |

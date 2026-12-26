@@ -1,0 +1,286 @@
+"""`coworker purge`: delete all walter-worker data on this machine (DSGN-G, ARD-M, PRD-G).
+
+Uninstalling removes only the software; purge is the second level and runs only
+when the user asks. It refuses while a walter-worker plugin or the opencode/cursor
+script is installed, because the next session start would rebuild what it deleted.
+
+What it deletes, in this order:
+    the services (coworker.service.remove)
+    the walter-worker blocks in each catalogued project's CLAUDE.local.md
+        (the file and everything outside the blocks stay, byte for byte)
+    ~/.local/bin/coworker, only when it is a link to ~/.coworker/bin/coworker
+    ~/.coworker/, last
+
+`coworker purge` itself usually runs from ~/.coworker/bin/coworker, so every module
+it needs is imported here, before ~/.coworker is deleted; nothing after the delete
+may import anything.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sys
+from dataclasses import dataclass, field
+from pathlib import Path
+
+import yaml
+
+from . import service
+from .features.worktree import checkouts
+from .models import ProjectCatalog
+
+PLUGINS = ("walter-worker", "the-super-lab", "mattpocock-skills", "the-super-lab-personal")
+#: walter-worker and what `claude plugin uninstall walter-worker --prune` removes with it.
+DEPENDENCIES = ("walter-worker", "the-super-lab", "mattpocock-skills")
+SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
+QDRANT_UNIT = "coworker-qdrant.service"
+
+#: Every marked block coworker writes into a CLAUDE.local.md: the feature block
+#: (FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
+#: the wrong-history snapshot. A block counts only with its own END marker; the
+#: blank lines after END go with it.
+_BLOCK = re.compile(
+    r"<!-- ((?:FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
+    r" START -->.*?<!-- \1 END -->\n*",
+    re.DOTALL,
+)
+
+
+class PurgeError(Exception):
+    pass
+
+
+# ── what is installed ───────────────────────────────────────────────────────
+
+def installed_plugins(home: Path) -> list[str]:
+    """Keys (name@marketplace) of walter-worker plugins in installed_plugins.json."""
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    try:
+        data = json.loads((config / "plugins" / "installed_plugins.json").read_text())
+        keys = list(data.get("plugins", {}))
+    except (OSError, ValueError, AttributeError):
+        return []
+    return sorted(k for k in keys if k.split("@")[0] in PLUGINS)
+
+
+def script_installed(home: Path) -> bool:
+    """The opencode/cursor script is installed: its clone, or a skill link into ~/.coworker/src/."""
+    src = home / ".coworker" / "src"
+    if (src / "walter-worker" / ".git").exists():
+        return True
+    for folder in (home / ".config" / "opencode" / "skills", home / ".cursor" / "skills"):
+        if not folder.is_dir():
+            continue
+        for entry in folder.iterdir():
+            if entry.is_symlink():
+                target = os.path.normpath(os.path.join(folder, os.readlink(entry)))
+                if target.startswith(str(src) + os.sep):
+                    return True
+    return False
+
+
+def blockers(home: Path) -> list[str]:
+    """The uninstall commands for what is still installed; empty when purge may run."""
+    names = {k: k.split("@")[0] for k in installed_plugins(home)}
+    cmds = []
+    if "walter-worker" in names.values():
+        # --prune also removes the-super-lab and mattpocock-skills, installed as its
+        # dependencies; were one installed on its own, the next purge names it.
+        cmds.append("claude plugin uninstall walter-worker@walter-worker --prune -y")
+        names = {k: n for k, n in names.items() if n not in DEPENDENCIES}
+    cmds += [f"claude plugin uninstall {k}" for k in names]
+    if script_installed(home):
+        cmds.append(f"sh {SCRIPT} uninstall")
+    return cmds
+
+
+# ── what purge deletes ──────────────────────────────────────────────────────
+
+def strip_blocks(text: str) -> tuple[str, list[str]]:
+    """The text without coworker's blocks, and the names of the blocks taken out."""
+    names = [m.group(1) for m in _BLOCK.finditer(text)]
+    return _BLOCK.sub("", text), names
+
+
+def local_link(home: Path) -> Path | None:
+    """~/.local/bin/coworker when it is our link; a real file or another link is not ours."""
+    link = home / ".local" / "bin" / "coworker"
+    target = home / ".coworker" / "bin" / "coworker"
+    if not link.is_symlink():
+        return None
+    pointed = os.path.normpath(os.path.join(link.parent, os.readlink(link)))
+    return link if pointed == str(target) else None
+
+
+def _catalog(home: Path) -> ProjectCatalog:
+    path = home / ".coworker" / "project.yaml"
+    if not path.exists():
+        return ProjectCatalog()
+    try:
+        return ProjectCatalog(**(yaml.safe_load(path.read_text()) or {}))
+    except Exception as exc:  # any parse or validation error: refuse, never guess
+        raise PurgeError(f"Cannot read the project catalog {path}: {exc}. Fix it and run "
+                         "purge again; nothing was deleted.") from exc
+
+
+def local_md_blocks(home: Path) -> list[tuple[Path, list[str]]]:
+    """Each CLAUDE.local.md of a catalogued project (and its worktrees) that holds blocks."""
+    found: list[tuple[Path, list[str]]] = []
+    seen: set[Path] = set()
+    for project in _catalog(home).projects:
+        for folder in checkouts(Path(project.local_path).expanduser()):
+            f = folder / "CLAUDE.local.md"
+            if f in seen or not f.is_file():
+                continue
+            seen.add(f)
+            try:
+                names = strip_blocks(f.read_bytes().decode("utf-8"))[1]
+            except (OSError, UnicodeDecodeError):
+                continue
+            if names:
+                found.append((f, names))
+    return found
+
+
+def size_of(path: Path) -> int:
+    """Bytes under path, links not followed, each file counted once."""
+    if path.is_symlink() or not path.is_dir():
+        return path.lstat().st_size
+    total, seen = 0, set()
+    for dirpath, dirnames, filenames in os.walk(path):
+        for name in dirnames + filenames:
+            try:
+                st = os.lstat(os.path.join(dirpath, name))
+            except OSError:
+                continue
+            if (st.st_dev, st.st_ino) not in seen:
+                seen.add((st.st_dev, st.st_ino))
+                total += st.st_size
+    return total
+
+
+def human(n: int) -> str:
+    if n < 1024:
+        return f"{n} B"
+    size = float(n)
+    for unit in ("KB", "MB", "GB", "TB"):
+        size /= 1024
+        if size < 1024 or unit == "TB":
+            break
+    return f"{size:.1f} {unit}"
+
+
+def _services(home: Path, platform: str | None) -> list[Path]:
+    try:
+        return service.installed_units(home, platform)
+    except service.ServiceError:
+        return []
+
+
+@dataclass
+class Plan:
+    data: Path | None                       # ~/.coworker, None when absent
+    data_real: Path | None                  # where it really is when it is a link
+    parts: list[tuple[Path, int]] = field(default_factory=list)
+    link: Path | None = None
+    services: list[Path] = field(default_factory=list)
+    blocks: list[tuple[Path, list[str]]] = field(default_factory=list)
+
+    def empty(self) -> bool:
+        return not (self.data or self.link or self.services or self.blocks)
+
+
+def plan(home: Path, platform: str | None = None) -> Plan:
+    """Everything purge would delete. Reads the catalog, so call it before deleting ~/.coworker."""
+    data = home / ".coworker"
+    p = Plan(data=None, data_real=None, link=local_link(home),
+             services=_services(home, platform), blocks=local_md_blocks(home))
+    if data.is_symlink() or data.exists():
+        p.data = data
+        p.data_real = Path(os.path.realpath(data)) if data.is_symlink() else data
+        if p.data_real != data and p.data_real in (Path(os.path.realpath(home)),
+                                                   *Path(os.path.realpath(home)).parents):
+            raise PurgeError(f"{data} is a link to {p.data_real}, which holds your home folder; "
+                             "purge will not delete it. Nothing was deleted.")
+        if p.data_real.is_dir():
+            p.parts = [(c, size_of(c)) for c in sorted(p.data_real.iterdir())]
+    return p
+
+
+def describe(p: Plan) -> list[str]:
+    out = ["coworker purge deletes these, and they cannot be restored:", ""]
+    if p.data:
+        where = f" (a link to {p.data_real})" if p.data_real != p.data else ""
+        out.append(f"  {p.data}/{where}   {human(sum(s for _, s in p.parts))} in all")
+        out.append("    This includes the coworker tool, the local tracker, the backups, the .env "
+                   "file with any API keys, and the Qdrant data.")
+        out += [f"    {c.name}{'/' if c.is_dir() and not c.is_symlink() else ''}   {human(s)}"
+                for c, s in p.parts]
+    if p.link:
+        out.append(f"  {p.link}   {human(size_of(p.link))}   (the link to ~/.coworker/bin/coworker)")
+    for f in p.services:
+        out.append(f"  {f}   {human(size_of(f))}   (service; it is stopped first)")
+    for f, names in p.blocks:
+        out.append(f"  walter-worker blocks in {f}: {', '.join(names)}   (the rest of the file stays)")
+    return out
+
+
+# ── deleting ────────────────────────────────────────────────────────────────
+
+def execute(p: Plan, home: Path, platform: str | None = None) -> list[str]:
+    """Delete what the plan lists. Returns problems; an empty list means all went."""
+    problems: list[str] = []
+    if p.services:
+        try:
+            service.remove(home, platform)
+        except service.ServiceError as exc:
+            problems.append(f"stopping the services: {exc}; their files are deleted anyway")
+        for f in p.services:
+            if f.exists():
+                try:
+                    f.unlink()
+                except OSError as exc:
+                    problems.append(f"{f}: {exc}")
+    for f, _ in p.blocks:
+        try:
+            raw = f.read_bytes()
+            stripped, names = strip_blocks(raw.decode("utf-8"))
+            if names:
+                f.write_bytes(stripped.encode("utf-8"))
+        except (OSError, UnicodeDecodeError) as exc:
+            problems.append(f"{f}: {exc}")
+    if p.link and local_link(home) == p.link:
+        try:
+            p.link.unlink()
+        except OSError as exc:
+            problems.append(f"{p.link}: {exc}")
+    if p.data:
+        _rmtree(p.data_real, problems)
+        if p.data_real != p.data:
+            try:
+                p.data.unlink()
+            except OSError as exc:
+                problems.append(f"{p.data}: {exc}")
+    return problems
+
+
+def _rmtree(path: Path, problems: list[str]) -> None:
+    """rmtree that records each failure instead of stopping (onerror is deprecated from 3.12)."""
+    if sys.version_info >= (3, 12):
+        shutil.rmtree(path, onexc=lambda _f, p, exc: problems.append(f"{p}: {exc}"))
+    else:
+        shutil.rmtree(path, onerror=lambda _f, p, info: problems.append(f"{p}: {info[1]}"))
+
+
+def closing_notes(home: Path, platform: str | None = None) -> list[str]:
+    out = ["Issues already posted to GitHub are not deleted; close or delete them on GitHub "
+           "if you want them gone.",
+           "If you installed the Qdrant program by hand (for example ~/.local/bin/qdrant, or the "
+           "Docker container coworker-qdrant), remove it yourself; purge does not."]
+    unit = service.systemd_dir(home) / QDRANT_UNIT
+    if unit.is_file():
+        out.append(f"The hand-made Qdrant service {unit} is still there. Remove it with: "
+                   f"systemctl --user disable --now coworker-qdrant && rm {unit}")
+    return out

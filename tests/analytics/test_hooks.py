@@ -6,6 +6,7 @@ quoting mistake silently corrupts telemetry rather than failing loudly.
 import json
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -15,9 +16,21 @@ REPO = Path(__file__).resolve().parents[2]
 HOOKS = REPO / "src" / "coworker" / "analytics" / "hooks"
 
 
+def _home_env(home: Path) -> dict:
+    """The environment of a hook run in `home`, whose ~/.coworker/bin/coworker is this checkout's.
+
+    The hooks call only that coworker (install-and-uninstall DSGN-B, IMPL-K), never one on the PATH.
+    """
+    link = home / ".coworker" / "bin" / "coworker"
+    if not link.exists():
+        link.parent.mkdir(parents=True, exist_ok=True)
+        link.symlink_to(Path(sys.executable).with_name("coworker"))
+    return {**os.environ, "HOME": str(home)}
+
+
 def _run_hook(hook: str, payload: dict, home: Path, cwd: Path) -> Path:
     """Run a hook with `payload` on stdin, a temp HOME, and a chosen cwd."""
-    env = {**os.environ, "HOME": str(home)}
+    env = {**_home_env(home)}
     proc = subprocess.run(
         ["bash", str(HOOKS / hook)],
         input=json.dumps(payload), text=True, env=env, cwd=str(cwd),
@@ -259,7 +272,7 @@ def test_parallel_tool_calls_get_valid_unique_seqs(tmp_path):
     wrote "seq":, — a line no importer can parse, so the record vanished."""
     home = tmp_path / "home"
     home.mkdir()
-    env = {**os.environ, "HOME": str(home)}
+    env = {**_home_env(home)}
     procs = []
     for i in range(24):
         hook = "on-pre-tool.sh" if i % 2 else "on-post-tool.sh"
@@ -303,7 +316,7 @@ def _live(home: Path, sid: str = "s1") -> dict:
 
 def _event(event: str, home: Path, sid: str = "s1", tmux: str = "") -> dict:
     """Record one event the way a hook does, without the rest of the hook."""
-    env = {**os.environ, "HOME": str(home), "SESSION_ID": sid}
+    env = {**_home_env(home), "SESSION_ID": sid}
     env.pop("TMUX", None)
     if tmux:
         env.update(TMUX=tmux, TMUX_PANE="%999")
@@ -366,7 +379,7 @@ def test_the_hooks_record_the_live_state(tmp_path):
     # Alerts are switched off here; the state is recorded all the same.
     proc = subprocess.run(
         ["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
-        env={**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
+        env={**_home_env(home), "COWORKER_NOTIFY": "0"}, cwd=str(tmp_path),
         capture_output=True, timeout=60,
     )
     assert proc.returncode == 0 and proc.stdout == ""
@@ -418,6 +431,16 @@ def _ending(reply) -> list[str]:
 
 def _question(reply) -> str:
     return _ending(reply)[0]
+
+
+def test_a_reply_that_asks_to_pick_is_a_question():
+    """TST-EY (PRD-DI): it asks the owner to pick among the answers it lists, without a question mark."""
+    for picks in ("Which way? A. Keep the cache B. Drop it. Reply with A or B.", "Two ways are open.\n\nA. Keep\nB. Drop\n\nPick one.",
+                  "两个方案都写好了，回复 A 或 B。", "你选 1 还是 2"):
+        assert _question("Done half.\n\n" + picks), picks
+    assert _question("Two ways are open.\n\nA. Keep\nB. Drop\n\nPick one.") == "Pick one. — A. Keep / B. Drop"
+    for says in ("I fixed it. Tests pass.", "Answer with care: the reply is done.", "I chose option B."):
+        assert _question("Done half.\n\n" + says) == "", says
 
 
 def test_a_reply_that_ends_with_a_question_gives_the_question():
@@ -539,7 +562,7 @@ def test_the_question_is_recorded_at_stop_and_dropped_when_the_user_answers(tmp_
     assert (state["state"], state["question"]) == ("idle", "Shall I restart the service = now?")
 
     # A reminder at the prompt leaves it; the answer removes it.
-    env = {**os.environ, "HOME": str(home), "COWORKER_NOTIFY": "0"}
+    env = {**_home_env(home), "COWORKER_NOTIFY": "0"}
     subprocess.run(["bash", str(HOOKS / "on-notification.sh")], input=json.dumps(payload), text=True,
                    env=env, cwd=str(tmp_path), capture_output=True, timeout=60)
     assert _live(home)["question"] == "Shall I restart the service = now?"

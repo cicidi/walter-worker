@@ -7,7 +7,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from coworker import handoff
+from coworker import handoff, tracker
 from coworker.redact import GONE, redact
 
 T0 = 1_780_000_000  # 2026-05-28T20:26:40Z
@@ -31,7 +31,7 @@ def box(tmp_path, monkeypatch):
     b = SimpleNamespace(root=root, home=tmp_path, comments=[], prs={}, posted=[], offline=False, visibility="PRIVATE",
                         issues=[{"number": 7, "title": "[map] pay", "labels": [{"name": "wayfinder:map"}]}], asked=[])
 
-    def gh(*args, timeout=20, stdin=None):
+    def gh(*args, timeout=20, stdin=None, cwd=None):
         if b.offline:
             raise RuntimeError("no network")
         if args[:2] == ("issue", "list"):
@@ -52,8 +52,9 @@ def box(tmp_path, monkeypatch):
         return "posted"
 
     monkeypatch.setattr(handoff, "_gh", gh)
+    monkeypatch.setattr(tracker, "_gh", gh)
     monkeypatch.setattr(handoff, "load_feature", lambda name: None)
-    monkeypatch.setattr(handoff, "_unfinished", lambda root: "无")
+    monkeypatch.setattr(handoff, "_unfinished", lambda root, github=True: "无")
 
     def edited(session="s1", feature="pay", ts=T0, said="please add the refund"):
         folder = tmp_path / ".coworker/analytics/sessions" / session
@@ -115,10 +116,10 @@ def test_the_recorded_issue_wins_and_two_candidates_are_none(box, monkeypatch):
     assert handoff.main_issue("pay", str(box.root)) == ("me/tracker", "9")
 
 
-@pytest.mark.parametrize("line", ["tracker: github", "tracker: local", "tracker: jira"])
-def test_only_a_named_github_repo_is_a_tracker(box, line):
+@pytest.mark.parametrize("line", ["tracker: local", "tracker: jira"])
+def test_a_tracker_line_that_is_not_github_opens_no_issue(box, line):
     (box.root / "CLAUDE.local.md").write_text(line + "\n")
-    assert handoff.tracker_repo(str(box.root)) == ""
+    assert handoff.main_issue("pay", str(box.root)) is None
 
 
 def test_auto_writes_one_handoff_with_no_secret_in_it_or_in_the_question(box):
@@ -258,3 +259,38 @@ def test_unfinished_reads_git(tmp_path):
     text = handoff._unfinished(str(tmp_path))
     assert "1 个文件没提交" in text and "feat/x 没有推送过" in text
     assert handoff._unfinished(str(tmp_path / "gone")) == "工作目录已经不在"
+
+
+def broken_then(box, *answers):
+    """A model whose answers are taken in turn: text that may not be JSON."""
+    queue = list(answers)
+
+    def chat(messages, **_):
+        box.asked.append(messages[0]["content"])
+        return SimpleNamespace(content=queue.pop(0))
+    return SimpleNamespace(chat=chat)
+
+
+def test_auto_asks_again_once_when_the_answer_is_not_json(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    talk = box.edited()
+    llm = broken_then(box, '{"done": ["加了退', json.dumps({"done": ["加了退款"]}))
+    assert handoff.auto("s1", str(talk), llm=llm) == ["pay: posted"]
+    assert len(box.asked) == 2 and "- 本次做了: 加了退款" in box.posted[0][2]
+
+
+def test_auto_posts_what_git_knows_when_the_model_fails_twice(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    talk = box.edited()
+    assert handoff.auto("s1", str(talk), llm=broken_then(box, "{", "[1]")) == ["pay: posted"]
+    body = box.posted[0][2]
+    assert f"- 本次做了: 不知道：LLM 两次都没给出能读的回答，看会话记录 {talk}" in body
+    assert "a.py" in body and body.endswith("<!-- session:s1 -->")
+
+
+def test_with_the_flag_off_a_twice_broken_answer_is_a_failure_as_before(box, monkeypatch, tmp_path):
+    monkeypatch.setenv("COWORKER_FLAGS_FILE", str(tmp_path / "flags.json"))
+    (tmp_path / "flags.json").write_text('{"handoff-skeleton": false}')
+    talk = box.edited()
+    (line,) = handoff.auto("s1", str(talk), llm=broken_then(box, "{", "{"))
+    assert line.startswith("pay: failed: ") and box.posted == []

@@ -7,13 +7,18 @@ editing tools and for shell commands that commit.
 What counts is the checkout of the file, not the folder the session started in:
 sessions start in folders that hold many checkouts, and move between worktrees.
 
+Only projects the user put in the coworker catalog (~/.coworker/project.yaml) are
+checked, and the worktrees of their repos (install-and-uninstall DSGN-L). In any
+other folder the hook does nothing: installing walter-worker must not change how
+Claude Code works in a project the user never gave it.
+
 Each call let through is logged in the session's edits.jsonl. The log says which
 features the session worked on and when it last changed something; the automatic
 handoff (coworker/handoff.py) and the choice of a feature for a new worktree
 read it.
 
-Only the standard library: the installed copy runs under whatever python3 is on
-the PATH. Any error lets the call through, because a broken script must not stop
+Only the standard library: until the old install is gone, a copy of it runs under
+whatever python3 is on the PATH. Any error lets the call through, because a broken script must not stop
 all work.
 """
 import json
@@ -27,6 +32,8 @@ import time
 
 HOME = os.path.realpath(os.path.expanduser("~"))
 SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
+# The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
+COWORKER = os.environ.get("CW") or "coworker"
 EDITORS = ("Edit", "Write", "MultiEdit", "NotebookEdit")
 MARK = re.compile(r"<!--\s*(?:FEATURE|INITIATIVE):(\S+)\s+START\s*-->")
 # git, its options, then commit. An option such as -C or -c takes a value.
@@ -78,6 +85,27 @@ def registered(path):
         return ""
     tops = [os.path.realpath(os.path.expanduser(p.strip("\"'"))) for p in paths]
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
+
+
+def everywhere():
+    """Whether `sdd_scope: all` in ~/.coworker/coworker.yaml asks for SDD steering in every git checkout."""
+    try:
+        with open(os.path.join(HOME, ".coworker", "coworker.yaml"), encoding="utf-8") as f:
+            return bool(re.search(r"(?m)^sdd_scope:\s*[\"']?all[\"']?\s*(?:#.*)?$", f.read()))
+    except OSError:
+        return False
+
+
+def catalogued(path):
+    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one.
+
+    With `sdd_scope: all` every git checkout counts, as before DSGN-L.
+    """
+    path = os.path.realpath(path)
+    root = checkout_of(path)
+    if root and everywhere():
+        return True
+    return bool(registered(path) or (root and registered(repo_of(root))))
 
 
 def exempt(path):
@@ -166,7 +194,7 @@ def main():
     if not target or exempt(target):
         return
     root = checkout_of(target) or registered(target)
-    if not root:
+    if not root or not catalogued(target):
         return
     sid = payload.get("session_id") or ""
     folder = os.path.join(SESSIONS, sid) if sid else ""
@@ -178,7 +206,7 @@ def main():
     if not feature and repo != root:
         known = [r["feature"] for r in rows if r.get("repo") == repo]
         if known:
-            subprocess.run(["coworker", "feature", "activate", known[-1], "-p", root],
+            subprocess.run([COWORKER, "feature", "activate", known[-1], "-p", root],
                            capture_output=True, timeout=20)
             feature = feature_of(root)
             filled = bool(feature)
@@ -207,7 +235,7 @@ def main():
         shown = os.path.join(folder, "handoff-shown") if folder else ""
         seen = open(shown, encoding="utf-8").read().split() if shown and os.path.isfile(shown) else []
         if feature not in seen:
-            r = subprocess.run(["coworker", "handoff", "show", feature, "-p", root, "--session", sid],
+            r = subprocess.run([COWORKER, "handoff", "show", feature, "-p", root, "--session", sid],
                                capture_output=True, text=True, timeout=8)
             note += "\n" + r.stdout.strip() if r.returncode == 0 and r.stdout.strip() else ""
     reply(additionalContext=note[:9000])

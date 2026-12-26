@@ -510,11 +510,22 @@ def test_a_skill_counts_when_it_is_typed_and_once_when_resumed(db, monkeypatch):
     conn.commit()
     conn.close()
     skills = {s.pop("skill"): s for s in v2.tools(Filters())["skills"]}
+    assert len(skills["commit"].pop("trend")) == v2.TREND_WEEKS  # the weeks are counted by test_the_trend_of_a_skill_goes_by_week
     assert skills["commit"] == {"calls": 3, "loaded": 2, "typed": 1, "sessions": 2, "last_used": "2026-12-03T00:00:00Z"}
     assert skills["feature"]["typed"] == 1 and skills["plug:in"]["typed"] == 1
     assert set(skills) == {"commit", "feature", "plug:in"}
     # The filters narrow what is counted, not what is known to be a skill.
     assert [s["skill"] for s in v2.tools(Filters(ide="opencode"))["skills"]] == ["commit"]
+
+
+def test_the_trend_of_a_skill_goes_by_week():
+    """The wave after "Last used": uses in each 7 days over the last 13 weeks, the last 7 days last."""
+    from datetime import datetime, timezone
+    now = datetime(2026, 12, 16, 12, tzinfo=timezone.utc)
+    assert v2._week("2026-12-16T01:00:00Z", now) == 12 and v2._week("2026-12-09T00:00:00Z", now) == 11
+    assert v2._week("2026-09-17T00:00:00Z", now) == 0  # 13 weeks back, less a day
+    assert v2._week("2026-09-15T00:00:00Z", now) is None and v2._week("2027-01-01T00:00:00Z", now) is None
+    assert v2._week("", now) is None and v2._week("2026-12-16T01:00:00", now) == 12  # no zone: taken as UTC
 
 
 def test_a_call_of_another_agent_is_no_retry(db):
@@ -557,7 +568,7 @@ class TestPageFiles:
             groups.setdefault(group, []).append(label)
         assert list(groups.items()) == [
             ("", ["Overview"]), ("Session", ["Live", "Session history"]),
-            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Data health"]),
+            ("Analysis", ["Memory", "Tools and skills", "Files", "Projects", "Rules", "Flags", "Data health"]),
             ("Insight", ["Insights", "Evolution"])]
         paths = {label: path for path, label, _ in rows}
         assert paths["Live"] == "live" and paths["Session history"] == "sessions"  # an old address still opens
@@ -907,8 +918,8 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     answers = {
         "claude": json.dumps([{"sessionId": "solo", "pid": 300}, {"sessionId": "paired", "pid": 410},
                               {"sessionId": "bare", "pid": 500}]),
-        # One tmux session with one pane, one with two, as `pane_pid name window.pane`.
-        "tmux": "100\tmain\t0.0\n200\twork\t0.0\n400\twork\t0.1\n",
+        # One tmux session with one pane, one with two, as `pane_pid name window.pane pane_id`.
+        "tmux": "100\tmain\t0.0\t%1\n200\twork\t0.0\t%2\n400\twork\t0.1\t%3\n",
         # claude 300 runs in a shell that the shell of pane 100 started; 500 is in no pane.
         "ps": "  100     1\n  250   100\n  300   250\n  400     1\n  410   400\n  500     1\n",
     }
@@ -916,6 +927,7 @@ def test_a_running_session_says_which_tmux_pane_it_is_in(db, tmp_path, monkeypat
     monkeypatch.setattr(live, "_run", lambda *command: answers[command[0]])
     alive = live._ask_claude()
     assert {sid: e["tmux"] for sid, e in alive.items()} == {"solo": "main", "paired": "work:0.1", "bare": None}
+    assert {sid: e["pane"] for sid, e in alive.items()} == {"solo": "%1", "paired": "%3", "bare": None}  # where keys go
 
     _, folder = _live_folder(tmp_path, monkeypatch, alive=alive)
     # The last event recorded another name: the tmux session was renamed since.
@@ -986,7 +998,7 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'api("v2/sessions/live")' in page
     assert 'liveSlot("tmux", r.id)' in page  # each row of the table says where its session runs
     # A row of the board: the user's last prompt, the question it waits on, and the turn it is on.
-    assert 'liveSlot("prompt", id)' in page and '"turn ", liveSlot("prompts", id)' in page
+    assert 'liveSlot("prompt", id)' in page and '["🔄", "turns", "prompts"]' in page
     # What each side said last, each in its own color, with the one who spoke last below.
     assert 'liveSlot("reply", id)' in page and '"claude: " + plain(s.reply)' in page and '"you: " + s.prompt' in page
     assert ".live-you { -webkit-line-clamp: 2; color: var(--you); }" in css and "--you: #ffffff;" in css
@@ -996,13 +1008,15 @@ def test_the_sessions_page_watches_the_live_states():
     assert 'const COLUMNS = ["idle", "working", "waiting", "ready"];' in page and "localStorage.setItem(VIEW_KEY, key)" in page
     assert ".live-board.by-state { grid-template-columns: repeat(4, minmax(0, 1fr))" in css
     assert '"data-live": "spec"' in page  # the feature, its spec's counts, and the rule files' lengths
-    assert 'liveSlot("context", id)' in page and 'liveSlot("project", id)' in page
+    # The status line's items, each a slot of its own: the context and the project among them.
+    assert 'liveSlot(field, id)' in page and '["💭", "ctx", "context"]' in page and '["📁", "project", "project"]' in page
     for state, color in (("working", "sky"), ("waiting", "crayon"), ("idle", "ink-3"), ("ready", "forest")):
         assert f".live-{state} {{ color: var(--{color}); }}" in css
-    # The page shows a question and its answers; it sends nothing to a session.
-    assert "post(" not in page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
+    # The page sends nothing to a session but an answer (PRD-CH, ARD-DB): one call, to the answer route.
+    part = page[page.index("// ── Live states"):page.index("// ── Tools and skills")]
+    assert part.count("post(") == 1 and "post(`v2/sessions/${encodeURIComponent(s.id)}/answer`" in part
     assert "if (!root.isConnected) return clearInterval(timer);" in page  # stops when the user leaves
-    assert "animation: live-blink 1s" in css and "@keyframes live-blink" in css
+    assert ".live-working .live-figure { animation: live-type " in css and "@keyframes live-type " in css
     # Every movement has its keyframes, and none plays for a user who asked for less motion.
     moves = {"is-new": "live-enter", "is-changed": "live-flash", "is-fresh": "live-fresh",
              "is-bumped": "live-bump", "is-leaving": "live-leave"}
@@ -1010,3 +1024,25 @@ def test_the_sessions_page_watches_the_live_states():
     for cls, frames in moves.items():
         assert f'"{cls}"' in page and f"animation: {frames} " in css and f"@keyframes {frames} " in css
         assert f".{cls}" in still
+
+
+def test_the_branch_is_read_from_the_checkout(tmp_path):
+    """TST-EJ: a plain checkout, a worktree, a checkout on no branch, and a folder outside git."""
+    from coworker.dashboard.live import _branch
+
+    plain = tmp_path / "repo"
+    (plain / ".git").mkdir(parents=True)
+    (plain / ".git/HEAD").write_text("ref: refs/heads/feat/74-card\n")
+    (plain / "src/deep").mkdir(parents=True)
+    assert _branch(str(plain / "src/deep")) == "feat/74-card"  # read from the folder above
+    other = plain / ".git/worktrees/other"
+    other.mkdir(parents=True)
+    (other / "HEAD").write_text("ref: refs/heads/fix/path\n")
+    tree = tmp_path / "other"
+    tree.mkdir()
+    (tree / ".git").write_text(f"gitdir: {other}\n")
+    assert _branch(str(tree)) == "fix/path"
+    (other / "HEAD").write_text("0123456789abcdef0123456789abcdef01234567\n")
+    assert _branch(str(tree)) == "01234567"  # no branch: the start of the commit
+    assert _branch(str(tmp_path / "nowhere")) is None
+    assert _branch(None) is None

@@ -1,18 +1,20 @@
 """What a session was for, what it did, what it finished, and what is left (dashboard DSGN-G, DSGN-H, DSGN-L, DSGN-CY).
 
-The model reads every prompt and the first sentence of every reply. Only DeepSeek
-is asked: the owner approved that service, so there is no fallback to another one.
+The model reads every prompt and the first sentence of every reply. Claude Haiku is
+asked through the `claude` command; the only backup is the cloud model the `cloud_llm`
+option allows (install-and-uninstall DSGN-D). When Haiku fails and none is allowed, the
+summary of a session that ended waits in ~/.coworker/llm-queue/.
 """
 from __future__ import annotations
 
 import fcntl
 import json
-import os
 import re
 import threading
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from ..memory.llm import ModelUnavailable
 from ..redact import redact
 from .db import get_db
 from .knowledge import _parse_summary
@@ -33,7 +35,6 @@ the same language that says what the method is and asks whether to keep it. meth
 use it, as a statement. Most sessions have none, and an empty list \
 is a right answer. Never invent one."""
 
-MODEL = "deepseek-flash"  # the owner's choice of 2026-12-14; the name DeepSeek gives its newest Flash model
 SWEEP = 3  # killed sessions summarised after the end of another one
 FORGET = timedelta(hours=48)  # an older session is summarised only on request
 
@@ -46,7 +47,7 @@ class Unknown(Exception):
 
 
 class NoKey(Exception):
-    """The server has no key for DeepSeek."""
+    """No model may be asked: no `claude` command, and no cloud model allowed with its key set."""
 
 
 class Busy(Exception):
@@ -58,7 +59,7 @@ class Taken(Exception):
 
 
 class Failed(Exception):
-    """DeepSeek did not answer, or its answer cannot be read."""
+    """The model did not answer, or its answer cannot be read."""
 
 
 def first_sentence(text: str) -> str:
@@ -185,6 +186,13 @@ def _one(session_id: str, transcript: Path, llm) -> str:
         return f"{session_id}: summarised by {generate(session_id, llm)['model']}"
     except (Unknown, NoKey, Busy, Failed) as e:
         return f"{session_id}: no summary, {type(e).__name__} {e}".rstrip()
+    except ModelUnavailable as e:
+        if not e.retry_later:
+            return f"{session_id}: no summary, the model is not available"
+        from ..llm_queue import put
+
+        put("summary", session_id, {"session_id": session_id, "transcript": str(transcript)})
+        return f"{session_id}: no summary yet, Haiku did not answer; queued"
 
 
 def generate(session_id: str, llm=None) -> dict:
@@ -211,14 +219,17 @@ def _generate(session_id: str, llm) -> dict:
     if not text:
         raise Unknown
     if llm is None:
-        if not os.environ.get("DEEPSEEK_API_KEY"):
-            raise NoKey
-        from ..memory.llm import LLMClient
+        from ..memory.llm import LLMClient, model_available
 
-        llm = LLMClient(model=MODEL, timeout=120, max_retries=1, fallback=False)
+        if not model_available():
+            raise NoKey
+
+        llm = LLMClient(timeout=120, max_retries=1)
     try:
         answer = llm.chat([{"role": "system", "content": TASK}, {"role": "user", "content": text}],
                           max_tokens=4000, response_format={"type": "json_object"})
+    except ModelUnavailable:
+        raise
     except Exception as e:  # noqa: BLE001 - the provider's library raises many kinds; each is one failed request
         raise Failed(type(e).__name__) from e
     result = _parse_summary(answer.content)

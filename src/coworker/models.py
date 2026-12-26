@@ -34,6 +34,9 @@ class GeminiOverrides(BaseModel):
 
 
 class OpenCodeOverrides(BaseModel):
+    # Off by default: walter-worker writes nothing for OpenCode and does not
+    # import its sessions until a machine turns this on.
+    enabled: bool = False
     extra: dict[str, Any] = Field(default_factory=dict)
 
 

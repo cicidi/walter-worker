@@ -1,7 +1,8 @@
 """Batch training pipeline — spec §12.4.
 
-Reads all past sessions from analytics.db, extracts lessons via
-DeepSeek Flash, aggregates across sessions, deduplicates, and
+Reads all past sessions from analytics.db, extracts lessons via the
+LLM client (Claude Haiku; a cloud model only when cloud_llm names one,
+memory-platform ARD-J), aggregates across sessions, deduplicates, and
 identifies the top 10 skills and experiences.
 """
 

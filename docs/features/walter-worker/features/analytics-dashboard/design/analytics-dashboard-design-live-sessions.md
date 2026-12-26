@@ -35,7 +35,7 @@ Which clause is built, and since when, is in the [implementation plan part](../i
 
 ## DSGN-CA — One site
 
-The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds three links to each page as it sends it: Home, Specs, and Dashboard, in the lower right corner of the window. An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
+The server offers three places: the home page at `/`, the dashboard at `/dashboard/`, and the specs at `/specs/`. The home page has one entry for the specs and one for the dashboard; the specs entry is inactive while no project has spec pages. The dashboard's left column has "← Home" at its top. A project's spec pages are files its own builder wrote, which know nothing of the site, so the server adds a thin bar at the top of each page as it sends it: Home, All specs, the project, and Dashboard (ARD-CY). The file pages of DSGN-CR get the same bar. "All specs" is `/specs/`, a list of every project with spec pages, made anew each time it opens. An address from before the home page, such as `/#/sessions`, leads on to the dashboard. This implements PRD-CA.
 
 ## DSGN-CB — Where the live data comes from
 
@@ -92,21 +92,21 @@ The rules were set against 110 real replies on 2026-12-13, and the reading by se
 
 ## DSGN-CE — The board
 
-The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the sessions of a group are ordered by name, with closed ones last. A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
+The board has two views, chosen with two buttons above it and remembered in the browser. "By project" has one group per project, in the order of the alphabet, and the cards of a group are ordered as [DSGN-CZ](analytics-dashboard-design-live-cards.md#dsgn-cz--the-order-of-the-cards) says (ARD-CT). A project is a repository, not a folder: the checkouts of a repository stand side by side in `<repo>-worktrees`, as `coworker feature start` makes them, and a session in any of them, or in that folder itself, belongs to the project `<repo>`. The same name is used on every page and in the filter. Sessions recorded before 2026-12-14 under the name of such a folder are renamed when the database is opened (`project_from_cwd` in `analytics/normalize.py`, `_migrate_worktree_projects` in `analytics/db.py`).
 
-"By state" has four columns: idle, working, waiting, ready. In a column the session that came to the state last is at the top, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
+"By state" has four columns: idle, working, waiting, ready. A column is ordered by DSGN-CZ too, and each row names its project. A session whose state is unknown stands in the idle column, and a closed one is in no column. On a narrow window the four columns become two, then one.
 
 | Part of a row | Color |
 |---|---|
 | State label | grey, blue, yellow, or green (PRD-CD) |
 | Session name | the page's text color, bold |
 | tmux place | brown; tmux writes it as `name:window.pane` and counts from 0, so `lab:0.1` is the second pane of the first window. The row counts from 1 and says "lab · screen 2"; it names the window only when it is not the first. The exact place shows on hover |
-| Feature, files, and progress | DSGN-CQ |
+| Feature, files, and progress | DSGN-CQ; hidden while the card is folded (DSGN-DD, ARD-CV) |
 | What Claude said last | clay |
 | What the user said last | white |
-| Context, turn, and tool calls | dimmed |
+| Context, turn, tool calls, and the rest of the status line | [DSGN-DB](analytics-dashboard-design-live-cards.md#dsgn-db--the-status-block) |
 
-A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, and a session that closes fades. None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
+A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, a session that closes fades, and a card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
 
 ## DSGN-CF — What was said last
 
@@ -114,13 +114,13 @@ The row shows the last words of each side, and the side that spoke last stands b
 
 Claude Code also sends messages of its own through the prompt event, for example when a background task ends. They start with a tag in angle brackets. Such a message starts a new stretch of work but does not replace the user's last words. The command a tool runs and the text given to a subagent are not shown on the board, because either can hold a secret; of a web address the part after the question mark is left out for the same reason. The timeline of a session, the failures on Insights, and the lookups on Memory do show what a tool was given, as the database holds it.
 
-The page offers no way to answer (PRD-CH, ARD-CB). This implements PRD-CG.
+A waiting card offers the answers to click, as [DSGN-DG](analytics-dashboard-design-live-answers.md#dsgn-dg--what-the-card-shows) says (ARD-DB). This implements PRD-CG.
 
 ## DSGN-CG — How full the context is
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
 
-The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "context just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
+The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
 
@@ -231,7 +231,7 @@ The colors are Benjamin Blue, the owner's own theme: a deep ocean blue ground, c
 |---|---|
 | (none) | Overview |
 | Session | Live, Session history |
-| Analysis | Memory, Tools and skills, Files, Projects, Rules, Data health |
+| Analysis | Memory, Tools and skills, Files, Projects, Rules, Flags, Data health |
 | Insight | Insights, Evolution |
 | at the bottom | Spec |
 
@@ -244,6 +244,8 @@ Live has the address `#/live`. Session history keeps `#/sessions`, so that links
 The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.
 
 A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as `/spec-write`, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in `~/.claude/skills`, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as `/clear`, are left out.
+
+After Last used, a small wave shows each skill's uses in each 7 days of the last 13 weeks, the latest at the right, and sorts by the last 4 (PRD-DM, ARD-DG).
 
 Under the table the page names the installed skills that no session on record ever used, whatever the filters say. They are the ones to remove, or to remember. On 2026-12-14 there were 18 of them.
 
@@ -286,7 +288,9 @@ Each bar has one stretch for each state, as long as its share: green for done or
 
 ## DSGN-CR — The tiles open the files on the disk
 
-A tile opens the Markdown file itself in a new tab, as it is on the disk at that moment: `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (ARD-DA): `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
+
+The panel drifts in from the right edge, has a half see-through ground, takes the height of the window and half its width (nearly all of a narrow one), and scrolls the file inside it. Escape, its close button, or a click beside it closes it, and the focus goes back to the tile. A click with a key held, or a middle click, still opens the file in a window of its own; there the page has the bar of DSGN-CA, and in the panel it has none.
 
 A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
 
@@ -379,7 +383,7 @@ The script is the owner's and not part of walter-worker, so the installer does n
 
 | Figure | Where it comes from | Where it is shown |
 |---|---|---|
-| Model and effort | The JSON document | The Live page, beside the tmux place |
+| Model and effort | The JSON document | The Live page, in the status block of DSGN-DB |
 | Cost | The script, which prices models other than Claude's with their own rates; else the JSON document | The Live page; the Session history and the Overview |
 | Context window | The script; else the JSON document | The share of DSGN-CG is worked out with it, for every model |
 | Lines added and removed | The JSON document | The Live page |
@@ -399,7 +403,7 @@ A run is told by the process that the `SessionStart` hook records. A run that be
 
 The tokens in the context still come from the transcript, which also tells of a compaction; only where the transcript has none yet do the status line's stand in.
 
-Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. This implements PRD-H.
+Where the database has another cost, the status line's is shown, because the database is brought up to date only after a reply (ARD-CN). The import puts the status line's cost into the database, so the totals and the sort by cost have it too. Sessions from before this was installed have no cost; a transcript carries no price, and nothing is estimated. The branch, the last commit, and the changes not yet committed are in the status line too and are not stored: they belong to the folder and not to the session. The Live page reads the branch from the folder itself (DSGN-DB). This implements PRD-H.
 
 ## DSGN-CY — The summary is written when a session ends
 
@@ -449,7 +453,13 @@ What is sent is that of DSGN-G, the prompts and the first sentence of each reply
 | 0.26 | 2026-12-14 | DSGN-CX and DSGN-CY added; DSGN-CG, CI, CM, CQ, and CR follow the owner's answers (ARD-CN, ARD-CP, ARD-CQ) |
 | 0.27 | 2026-12-14 | DSGN-CX: a resumed session keeps the cost of its earlier runs |
 | 0.28 | 2026-12-14 | DSGN-CP: no test touches the developer's live records |
-| 0.29 | 2026-12-14 | DSGN-CU: what an approved draft says |
-| 0.30 | 2026-12-14 | DSGN-CL: the spec standard has the two marks |
-| 0.31 | 2026-12-14 | DSGN-CC: a program in the background does not hide that a session waits |
-| 0.32 | 2026-12-14 | DSGN-CG: the size is found however much was written after it |
+| 0.29 | 2026-12-15 | DSGN-CE, CG, and CX point to the live cards part, which holds the order and the status block (ARD-CT, ARD-CU) |
+| 0.30 | 2026-12-15 | DSGN-CA: the bar on top of spec and file pages, and the list of every project (ARD-CY) |
+| 0.31 | 2026-12-15 | DSGN-CR: a tile opens its file in a side panel (ARD-DA) |
+| 0.32 | 2026-12-16 | A waiting card can be answered (ARD-DB) |
+| 0.33 | 2026-12-16 | DSGN-CO: the wave of a skill's last 3 months (ARD-DG) |
+| 0.34 | 2026-12-16 | Flags joins the Analysis group (SDD ARD-DF) |
+| 0.35 | 2026-12-25 | DSGN-CU: what an approved draft says |
+| 0.36 | 2026-12-25 | DSGN-CL: the spec standard has the two marks |
+| 0.37 | 2026-12-25 | DSGN-CC: a program in the background does not hide that a session waits |
+| 0.38 | 2026-12-25 | DSGN-CG: the size is found however much was written after it |

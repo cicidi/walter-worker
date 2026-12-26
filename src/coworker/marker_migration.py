@@ -1,13 +1,14 @@
 """One-time migration: pre-rename INITIATIVE markers -> FEATURE markers.
 
-CLAUDE.md / CLAUDE.local.md files written before the initiative->feature
-rename carry `<!-- INITIATIVE:x START -->`, `<!-- INITIATIVE:x END -->`, an
+CLAUDE.local.md files written before the initiative->feature rename carry
+`<!-- INITIATIVE:x START -->`, `<!-- INITIATIVE:x END -->`, an
 `## Active Initiative: x` heading and `<!-- INITIATIVE_PLACEHOLDER -->`. This
 rewrites them to the exact form the code writes today (see
 adapters/claude.py `_build_feature_block` and templates/local_claude_md.py).
 
 Run by `coworker upgrade`. A file without old markers is never written, and a
-second run changes nothing. Changed files are backed up first.
+second run changes nothing. Changed files are backed up first. CLAUDE.md is
+never rewritten: walter-worker writes no CLAUDE.md (DSGN-F).
 
 Deprecated, remove after 0.2.0: once the read-side shims for INITIATIVE go
 (MARKER_DIALECT and friends), this migration goes with them.
@@ -42,10 +43,10 @@ def migrate_text(text: str) -> str:
 
 
 def known_files() -> list[Path]:
-    """The CLAUDE.md / CLAUDE.local.md files walter-worker writes feature blocks into.
+    """The CLAUDE.local.md files walter-worker writes feature blocks into.
 
-    The home folder's pair, and the pair in every checkout (the original and
-    each worktree, so feature worktrees too) of every catalog project.
+    The home folder's, and the one in every checkout (the original and each
+    worktree, so feature worktrees too) of every catalog project.
     """
     from .config import load_project_catalog
     from .features.worktree import checkouts
@@ -57,12 +58,11 @@ def known_files() -> list[Path]:
     seen: set[Path] = set()
     files: list[Path] = []
     for folder in folders:
-        for name in ("CLAUDE.md", "CLAUDE.local.md"):
-            path = folder / name
-            key = path.resolve()
-            if key not in seen and path.is_file():
-                seen.add(key)
-                files.append(path)
+        path = folder / "CLAUDE.local.md"
+        key = path.resolve()
+        if key not in seen and path.is_file():
+            seen.add(key)
+            files.append(path)
     return files
 
 

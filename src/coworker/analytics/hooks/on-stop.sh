@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
 source "${0%/*}/common.sh"
+[[ -n "$CW" ]] || exit 0
 raw=$(cat)
 ensure_session "$raw"
 # A reply that ends with a question leaves the session waiting for the user,
 # though Claude Code calls it idle. The Sessions page shows the question, or
 # for any other reply the paragraph it ends with, and whether the work is ready.
 asked="" said="" ready=""
-{ IFS= read -r asked; IFS= read -r said; IFS= read -r ready; } < <(printf '%s' "$raw" | python3 "${0%/*}/question.py" 2>/dev/null) || true
+{ IFS= read -r asked; IFS= read -r said; IFS= read -r ready; } < <(printf '%s' "$raw" | "$PY" "${0%/*}/question.py" 2>/dev/null) || true
 record_state stop "$asked" "$said" "$ready"
 
 # Idempotently write the closed: line (replace if present, don't append per turn).
@@ -31,7 +32,7 @@ fi
 # Deliberately not backgrounded: a child can be reaped when the hook exits,
 # which would make this silently never run — the failure it exists to fix.
 # The real run happens at most once per 7 days.
-coworker memory curate --if-due >/dev/null 2>&1 || true
+"$CW" memory curate --if-due >/dev/null 2>&1 || true
 
 # Record the chat in analytics.db after every reply, so the database follows
 # the session as it happens. Nothing else imported it: the daemon was never
@@ -39,7 +40,7 @@ coworker memory curate --if-due >/dev/null 2>&1 || true
 # only new lines, and a 30 MB transcript takes about 0.4 s, so this runs
 # inline. It sits before the dedupe exit below, which skips every turn after
 # the first. Never fails or prints: a hook must not get in the way.
-printf '%s' "$raw" | coworker analytics import-session >/dev/null 2>&1 || true
+printf '%s' "$raw" | "$CW" analytics import-session >/dev/null 2>&1 || true
 
 # Dedupe index entry — skip if this session is already indexed
 INDEX="$BASE/index.jsonl"

@@ -91,6 +91,7 @@ def test_repair_removes_seed_and_duplicates_and_keeps_orphans(monkeypatch, tmp_p
     oc.commit()
     oc.close()
     monkeypatch.setattr(auto_import, "OPCODE_DB", tmp_path / "opencode.db")
+    monkeypatch.setattr("coworker.config.opencode_enabled", lambda: True)
     monkeypatch.setattr(auto_import, "CLAUDE_PROJECTS", tmp_path / "none")
     monkeypatch.setattr(auto_import, "SESSIONS", tmp_path / "none")
 

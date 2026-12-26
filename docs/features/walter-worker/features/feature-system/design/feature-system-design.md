@@ -96,7 +96,7 @@ The session start hook saves the process id and start time of Claude in the sess
 
 The main issue comes from the record's `tracker_issue`, else from the `feature:<name>` label. With two or more matches nothing is written. With none, `auto` opens `[<name>] feature` and stores its number in the record.
 
-`redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`.
+`redact.py` holds the patterns for keys and passwords. It runs on the conversation before the model sees it and on the text before it is posted (PRD-M). Output goes to `~/.coworker/logs/handoff.log`. A reply that is not JSON is asked once more; after a second one the handoff is built from git alone and says what is missing (flag `handoff-skeleton`).
 
 ### DSGN-I — The fixed facts
 
@@ -105,6 +105,12 @@ The rules are PIPE-H-M in the-super-lab. `coworker feature facts NAME` prints th
 People and dependencies are lists of a name and a note in the record, set with `edit --add-person` and `--add-dependency`. The same name again replaces the note. The rest is read when asked, the repository's other checkouts included: the work can be on their branch.
 
 A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
+
+### DSGN-J — Feature flags
+
+The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
+
+Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. Hooks and tools read the file with the standard library.
 
 ### Sub-problem ownership (子问题归属)
 
@@ -177,3 +183,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.7 | 2026-12-14 | DSGN-H: the first handoff opens the main issue; DSGN-I: other checkouts (ARD-H) |
 | 0.8 | 2026-12-14 | DSGN-I: the folder of the worktrees and a removed worktree keep the name of the repository |
 | 0.9 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |
+| 1.0 | 2026-12-16 | DSGN-H: a broken reply gets a skeleton handoff; DSGN-J: feature flags |

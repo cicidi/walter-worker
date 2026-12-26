@@ -102,7 +102,8 @@ def test_dry_run_writes_nothing(home, tmp_path):
     assert not (tmp_path / "backups").exists()
 
 
-def test_known_files_are_home_and_every_catalog_checkout(home, tmp_path):
+def test_known_files_are_the_local_md_of_home_and_every_catalog_checkout(home, tmp_path):
+    """CLAUDE.md is never among them: walter-worker writes no CLAUDE.md (DSGN-F)."""
     repo = tmp_path / "repo"
     repo.mkdir()
     git = ["git", "-C", str(repo), "-c", "user.email=t@t", "-c", "user.name=t"]
@@ -117,9 +118,9 @@ def test_known_files_are_home_and_every_catalog_checkout(home, tmp_path):
 
     found = {p.resolve() for p in known_files()}
     assert found == {
-        (home / "CLAUDE.md").resolve(), (home / "CLAUDE.local.md").resolve(),
+        (home / "CLAUDE.local.md").resolve(),
         (repo / "CLAUDE.local.md").resolve(),
-        (tree / "CLAUDE.local.md").resolve(), (tree / "CLAUDE.md").resolve(),
+        (tree / "CLAUDE.local.md").resolve(),
     }
 
 

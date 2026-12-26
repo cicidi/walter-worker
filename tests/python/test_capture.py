@@ -360,6 +360,10 @@ class TestLessonsAreStoredAsWritten:
         client._memory = memory
         assert client.add(memory="x", infer=False) == "m1"
         assert memory.add.call_args.kwargs["infer"] is False
+        # cloud_llm off: mem0 never runs its own model step (DSGN-D).
+        client.add(memory="x")
+        assert memory.add.call_args.kwargs["infer"] is False
+        client._infer_allowed = True  # cloud_llm names a cloud model
         client.add(memory="x")
         assert "infer" not in memory.add.call_args.kwargs
 

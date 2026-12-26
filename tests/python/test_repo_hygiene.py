@@ -156,9 +156,9 @@ def test_no_bash_substitution_inside_python3_c_blocks():
 
 
 def test_the_two_scripts_agree_on_which_hooks_are_ours():
-    """install.sh and uninstall.sh each carry the list of hooks we own.
+    """uninstall.sh carries the list of hooks the old install.sh owned.
 
-    install.sh claims them for the manifest; uninstall.sh removes them, and has
+    install.sh (deleted in IMPL-K) claimed them for the manifest; uninstall.sh removes them, and has
     to know them independently because the manifest goes stale — `coworker
     sync` in earlier releases added state-update without rewriting it. Two copies of one fact is how
     the manifest and the removal drifted apart in the first place, so this
@@ -172,10 +172,10 @@ def test_the_two_scripts_agree_on_which_hooks_are_ours():
         assert m, f"no hook list matching {pattern!r}"
         return set(re.findall(r"'([^']+)'", m.group(1)))
 
-    install = (ROOT / "setup" / "install.sh").read_text(encoding="utf-8")
     uninstall = (ROOT / "setup" / "uninstall.sh").read_text(encoding="utf-8")
 
-    install_cmds = ours(install, r"OUR_HOOK_CMDS = \(([^)]*)\)")
+    # setup/install.sh's OUR_HOOK_CMDS, frozen when IMPL-K deleted it.
+    install_cmds = {"coworker memory capture", "coworker memory close", "coworker state-update"}
     uninstall_cmds = ours(uninstall, r"OUR_CMDS = \{([^}]*)\}")
 
     assert install_cmds == uninstall_cmds, (
@@ -185,7 +185,7 @@ def test_the_two_scripts_agree_on_which_hooks_are_ours():
     )
 
     # And the path they consider ours.
-    for name, text in (("install.sh", install), ("uninstall.sh", uninstall)):
+    for name, text in (("uninstall.sh", uninstall),):
         assert "/.coworker/analytics/hooks/" in text, (
             f"{name} no longer recognises our hook directory"
         )

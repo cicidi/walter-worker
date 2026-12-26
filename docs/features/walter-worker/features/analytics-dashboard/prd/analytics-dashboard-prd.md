@@ -15,7 +15,7 @@ The analytics dashboard is a local web page, started with `coworker analytics da
 
 This document states what the dashboard must do. The [design](../design/analytics-dashboard-design.md) states how it behaves today, including where the code does not yet meet a requirement. Facts were checked against the code at commit `a0f4ce0`.
 
-The running sessions and their spec progress, PRD-CA to PRD-CW, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md).
+The running sessions, their spec progress, and the live card, PRD-CA to PRD-DC, are in the part [live sessions](analytics-dashboard-prd-live-sessions.md). Answering a waiting session, PRD-DD to PRD-DM, is in the part [live answers](analytics-dashboard-prd-live-answers.md).
 
 ## Goals and Success Metrics
 
@@ -73,4 +73,6 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.5 | 2026-12-13 | Linked the part on live sessions |
 | 0.6 | 2026-12-13 | PRD-B names the pages of today; the login is in scope (ARD-N) |
 | 0.7 | 2026-12-14 | PRD-D, PRD-H, PRD-I, and PRD-M follow the owner's answers (ARD-CN to ARD-CR) |
-| 0.8 | 2026-12-14 | PRD-K: OpenCode sessions too |
+| 0.8 | 2026-12-15 | The live sessions part holds PRD-CY to PRD-DC |
+| 0.9 | 2026-12-16 | The live answers part is linked |
+| 0.10 | 2026-12-25 | PRD-K: OpenCode sessions too |

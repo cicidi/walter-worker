@@ -16,7 +16,8 @@ from coworker.dashboard import live
 
 HOOK = Path(auto_import.__file__).parent / "hooks" / "status_line.py"
 GIVEN = {"session_id": "s1", "model": {"display_name": "Opus 5.5"}, "effort": {"level": "high"},
-         "cost": {"total_cost_usd": 99.0, "total_lines_added": 12, "total_lines_removed": 3},
+         "cost": {"total_cost_usd": 99.0, "total_lines_added": 12, "total_lines_removed": 3,
+                  "total_duration_ms": 2_700_000, "total_api_duration_ms": 20_000},
          "context_window": {"total_input_tokens": 50_000, "context_window_size": 200_000}}
 
 
@@ -38,6 +39,7 @@ def test_the_figures_of_the_script_come_before_those_of_claude_code(show):
     kept = show(GIVEN, "cost=2.5", "window=1000000")
     assert kept["at"] > 0
     assert {key: kept[key] for key in ("model", "effort", "cost", "tokens", "window", "added", "removed")} == {"model": "Opus 5.5", "effort": "high", "cost": 2.5, "tokens": 50_000, "window": 1_000_000, "added": 12, "removed": 3}
+    assert (kept["elapsed"], kept["api"]) == (2_700_000, 20_000)  # how long it ran, and how long it waited on the model
 
 
 def test_without_the_figures_of_the_script_those_of_claude_code_stand(show):
@@ -94,6 +96,21 @@ def test_a_resumed_session_keeps_what_its_earlier_runs_cost(draw):
     assert draw(2, 2.0, 5) == (62.0, 105)
     assert draw(3, 0.0, 0) == (62.0, 105)
     assert draw(3, 1.0, 1) == (63.0, 106)
+
+
+def test_the_times_of_earlier_runs_are_kept(show, tmp_path):
+    """TST-EQ: a resumed run whose times start again from zero keeps those of the run before; the cost that went on is not added twice."""
+    process = tmp_path / ".coworker/analytics/sessions/s1/process"
+    process.parent.mkdir(parents=True)
+
+    def once(run, cost, elapsed, api):
+        process.write_text(f"{run} Mon Dec 14 10:00:00 2026\n")
+        kept = show({"session_id": "s1", "cost": {"total_cost_usd": cost, "total_duration_ms": elapsed, "total_api_duration_ms": api}})
+        return kept["cost"], kept["elapsed"], kept["api"]
+
+    assert once(1, 5.0, 600_000, 60_000) == (5.0, 600_000, 60_000)
+    assert once(2, 5.5, 1_000, 500) == (5.5, 601_000, 60_500)  # the cost went on, the times started again
+    assert once(2, 6.0, 2_000, 900) == (6.0, 602_000, 60_900)
 
 
 def test_a_counter_that_goes_on_after_a_resume_is_not_added_twice(draw):

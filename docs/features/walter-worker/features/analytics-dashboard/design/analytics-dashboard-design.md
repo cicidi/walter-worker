@@ -64,6 +64,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
+| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
 | `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
@@ -112,7 +113,9 @@ The database is created with its schema on first access, so an empty or new data
 | `POST /api/evolution/skills/{name}/status?status=active\|pending\|inactive` | Rewrites that skill's usage record; 400 for a bad status, 404 for an unknown skill, 500 when the record cannot be read or written |
 | `POST /api/memory/refresh-snapshot` | Rewrites the memory snapshot in `~/CLAUDE.local.md`; 500 on failure |
 | `POST /api/memory/reset-circuit` | Resets the memory circuit breaker |
+| `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
+| `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the snapshot and resetting the circuit breaker have no control on the page, as the owner decided (ARD-CR). This implements PRD-D.
 
@@ -133,7 +136,7 @@ The average number of tool calls per model is over the sessions that made one. T
 
 DSGN-F to DSGN-L implement PRD-H to PRD-M. They are in the part [Session page](analytics-dashboard-design-session-page.md).
 
-DSGN-CA to DSGN-CR are in the part [live sessions](analytics-dashboard-design-live-sessions.md).
+DSGN-CA to DSGN-CY are in the part [live sessions](analytics-dashboard-design-live-sessions.md). DSGN-CZ to DSGN-DD, the look of a live card, are in the part [live cards](analytics-dashboard-design-live-cards.md). DSGN-DE to DSGN-DL, answering a waiting session, are in the part [live answers](analytics-dashboard-design-live-answers.md).
 
 ### Sub-problem ownership (子问题归属)
 
@@ -211,6 +214,9 @@ The interface has more than forty endpoints, several overlapping. The page reads
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
+| QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
+| QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
+| QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
 | QUES-CG | Should the import read the transcripts of subagents, so that their tool calls and skills count? | Answered by the owner on 2026-12-14: yes (ARD-CS; analytics listener, DSGN-C). On the data of that day it raises the tool calls from 56,036 to 80,725 and the tokens written from 18.7 to 38.3 million. The tokens of a sub-agent stand under the model that wrote them. | cicidi | no |
 
 ## Reversibility
@@ -259,6 +265,9 @@ Stopping the server ends all access. The write actions change skill status, pend
 | 0.21 | 2026-12-14 | Tokens and cost stand under the model that gave the reply |
 | 0.22 | 2026-12-14 | QUES-CG carries a proposal |
 | 0.23 | 2026-12-14 | The owner's answers to QUES-F, K, L, N, Q, S, CG, and CH; the endpoint for an accepted offer |
-| 0.24 | 2026-12-14 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |
-| 0.25 | 2026-12-14 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
-| 0.26 | 2026-12-14 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |
+| 0.24 | 2026-12-15 | The live cards part is linked; QUES-CK added |
+| 0.25 | 2026-12-16 | The live answers part is linked; QUES-CM added |
+| 0.26 | 2026-12-16 | The Flags page and its two endpoints (SDD ARD-DF) |
+| 0.27 | 2026-12-25 | QUES-CG: the tokens of a sub-agent stand under its own model; QUES-CE closed |
+| 0.28 | 2026-12-25 | Open Questions: six settled ones are marked closed; five wait for the owner's word |
+| 0.29 | 2026-12-25 | DSGN-E: the Overview too says how many sessions its tokens and cost come from |

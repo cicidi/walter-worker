@@ -196,6 +196,17 @@ def _no_background_notes_refresh(monkeypatch, request):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_claude(monkeypatch, request):
+    """Unit tests never reach the real `claude` command, which would send test text to Claude Haiku.
+
+    LLMClient's default provider is `claude -p`; with it hidden, a test sees the
+    machine as one without Claude. Tests marked `real` keep it.
+    """
+    if "real" not in request.keywords:
+        monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)
+
+
+@pytest.fixture(autouse=True)
 def _isolate_analytics_db(tmp_path, monkeypatch):
     """Point the analytics database at a temp file for every test.
 

@@ -4,6 +4,7 @@ import { sign, overview, livePage, sessionsPage, toolsPage, filesPage, projectsP
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
 import { rulesPage } from "./pages-rules.js";
+import { flagsPage } from "./pages-flags.js";
 
 // In the order of the left column. Pages of one group stand under its name.
 const PAGES = [
@@ -15,6 +16,7 @@ const PAGES = [
   { path: "files", label: "Files", render: filesPage, filtered: true, group: "Analysis" },
   { path: "projects", label: "Projects", render: projectsPage, filtered: true, group: "Analysis" },
   { path: "rules", label: "Rules", render: rulesPage, filtered: false, group: "Analysis" },
+  { path: "flags", label: "Flags", render: flagsPage, filtered: false, group: "Analysis" },
   { path: "health", label: "Data health", render: healthPage, filtered: false, group: "Analysis" },
   { path: "insights", label: "Insights", render: insightsPage, filtered: true, group: "Insight" },
   { path: "evolution", label: "Evolution", render: evolutionPage, filtered: false, group: "Insight" },
@@ -56,8 +58,10 @@ export function api(path, params = {}, { filtered = false } = {}) {
 }
 
 // State-changing calls carry the header the server requires on every POST.
-export function post(path, params = {}) {
-  return fetch(API + path + query(params), { method: "POST", headers: { "X-Coworker-Dashboard": "1" } }).then(read);
+// A `body` goes as JSON.
+export function post(path, params = {}, body = undefined) {
+  const headers = { "X-Coworker-Dashboard": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) };
+  return fetch(API + path + query(params), { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) }).then(read);
 }
 
 // ── Routing ──────────────────────────────────────────────────────────────────

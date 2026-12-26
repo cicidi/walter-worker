@@ -13,11 +13,15 @@ sleep \${MOCK_SLEEP:-0}
 echo "\$* \$(cat)" >> "$TEST_TMP/calls"
 MOCK
   chmod +x "$TEST_TMP/bin/coworker"
+  mkdir -p "$HOME/.coworker/bin" && ln -sf "$TEST_TMP/bin/coworker" "$HOME/.coworker/bin/coworker"  # the only coworker the hooks call
   export PATH="$TEST_TMP/bin:$PATH"
   HOOK="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src/coworker/analytics/hooks/on-session-end.sh"
 }
 
 teardown() {
+  # The hook works in the background and can still be writing under $HOME when a
+  # test ends; rm -rf then fails with "Directory not empty" (macOS CI, 2026-12-25).
+  for _ in 1 2 3 4 5; do rm -rf "$TEST_TMP" 2>/dev/null && return 0; sleep 0.5; done
   rm -rf "$TEST_TMP"
 }
 
@@ -66,4 +70,41 @@ _wait_calls() {
   run cat "$TEST_TMP/calls"
   [ "${lines[3]}" = 'analytics summarize-session {"session_id":"s1"}' ]
   [ "${lines[4]}" = 'handoff auto {"session_id":"s1"}' ]
+}
+
+# macOS has no setsid command (DSGN-I, QUES-A): with coworker's python present
+# the work starts through coworker.detach, in a session of its own.
+@test "starts the work through coworker's python, in a session of its own, without the setsid command" {
+  src="$(cd "$(dirname "$BATS_TEST_DIRNAME")/.." && pwd)/src"
+  mkdir -p "$HOME/.coworker/bin"
+  printf '#!/bin/sh\nPYTHONPATH="%s" exec python3 "$@"\n' "$src" > "$HOME/.coworker/bin/python"
+  chmod +x "$HOME/.coworker/bin/python"
+  printf '#!/bin/sh\ntouch "%s/setsid-used"\nexit 1\n' "$TEST_TMP" > "$TEST_TMP/bin/setsid"
+  chmod +x "$TEST_TMP/bin/setsid"
+  cat > "$TEST_TMP/bin/coworker" <<MOCK
+#!/usr/bin/env bash
+cat >/dev/null
+echo "\$1 \$(python3 -c 'import os; print(os.getsid(0))')" >> "$TEST_TMP/calls"
+MOCK
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  [ "$status" -eq 0 ]
+  _wait_calls 5
+  [ ! -e "$TEST_TMP/setsid-used" ]
+  own=$(python3 -c 'import os; print(os.getsid(0))')  # not ps: its session field differs on BSD
+  run cut -d' ' -f2 "$TEST_TMP/calls"
+  [ -n "${lines[0]}" ]
+  [ "${lines[0]}" != "$own" ]
+}
+
+# Model jobs that wait because Haiku failed and cloud_llm is off (install-and-uninstall DSGN-D):
+# redone first, so a job this session queues waits for a later session event.
+@test "retries the waiting model jobs before this session's own, and only when some wait" {
+  mkdir -p "$HOME/.coworker/llm-queue"
+  echo '{}' > "$HOME/.coworker/llm-queue/summary-s0.json"
+  run bash -c "echo '{\"session_id\":\"s1\"}' | bash '$HOOK'"
+  [ "$status" -eq 0 ]
+  _wait_calls 4
+  run cat "$TEST_TMP/calls"
+  [[ "${lines[0]}" == "llm-queue retry"* ]]
+  [ "${lines[1]}" = 'analytics import-session {"session_id":"s1"}' ]
 }

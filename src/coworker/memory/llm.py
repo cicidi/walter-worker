@@ -1,13 +1,22 @@
-"""LLM client with DeepSeek Flash primary + automatic provider fallback chain.
+"""LLM client: Claude Haiku first, then at most the one cloud model the user allowed (DSGN-D).
 
-Fallback order: DeepSeek Flash → Gemini Flash → Claude Haiku → raise.
-All providers are accessed via OpenAI-compatible API for uniformity.
+Claude Haiku is reached through the `claude` command (`claude -p`), so it runs on
+the user's Claude login and needs no API key. When it fails, the only other model
+is the one named by the `cloud_llm` option in ~/.coworker/coworker.yaml
+(deepseek or gemini), reached through the OpenAI-compatible API and only when its
+key is set. With `off` (the default) no cloud model is ever asked, whatever keys
+are set; a key alone turns nothing on.
 """
 
 from __future__ import annotations
 
 import logging
+import json
 import os
+import re
+import shutil
+import subprocess
+import tempfile
 import time
 from dataclasses import dataclass, field
 
@@ -15,7 +24,47 @@ from openai import OpenAI
 
 logger = logging.getLogger(__name__)
 
+CLAUDE_CLI: dict[str, str] = {"provider": "claude", "model": "haiku"}
+
+# Variables that route `claude` to another endpoint or bill an API key. A hook
+# started from `claude-proxy deepseek` inherits them; dropped, the call runs on
+# the user's own Claude login, which is the point of asking Claude.
+_CLAUDE_ROUTING_ENV = ("ANTHROPIC_BASE_URL", "ANTHROPIC_MODEL", "ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN")
+
+
+def claude_env(extra: dict[str, str] | None = None) -> dict[str, str]:
+    """The environment for running `claude`, without the variables that route it elsewhere."""
+    env = {k: v for k, v in os.environ.items() if k not in _CLAUDE_ROUTING_ENV}
+    env.update(extra or {})
+    return env
+
+
+def claude_cli() -> str | None:
+    """Path of the `claude` command, or None when it is not installed."""
+    return shutil.which("claude")
+
+
+class ModelUnavailable(RuntimeError):
+    """No model this machine allows gave an answer.
+
+    `retry_later` is true when Haiku was asked and failed and no cloud model was
+    allowed to stand in: the job can wait in ~/.coworker/llm-queue/. It is false
+    when there is no model to ask at all (no `claude` command and no cloud model
+    allowed): model features are then off, and nothing is queued.
+    """
+
+    def __init__(self, message: str, retry_later: bool = False):
+        super().__init__(message)
+        self.retry_later = retry_later
+
+
 FALLBACK_CHAIN: list[dict[str, str]] = [
+    {
+        "provider": "deepseek",
+        "model": "deepseek-v4-flash",
+        "base_url": "https://api.deepseek.com",
+        "api_key_env": "DEEPSEEK_API_KEY",
+    },
     {
         # The alias, not a pinned version. This entry was "gemini-2.5-flash",
         # which the API still lists but now answers 404 for — "no longer
@@ -31,6 +80,24 @@ FALLBACK_CHAIN: list[dict[str, str]] = [
 ]
 
 
+def cloud_provider() -> dict[str, str] | None:
+    """The cloud model the `cloud_llm` option allows, or None.
+
+    None for `off` and for `zai`: Z.ai is used only by the polish-loop script,
+    through opencode, never by this client.
+    """
+    from ..options import read_options
+
+    name = read_options().cloud_llm
+    return next((c for c in FALLBACK_CHAIN if c["provider"] == name), None)
+
+
+def model_available() -> bool:
+    """Whether any allowed model can be asked: Haiku, or the allowed cloud model with its key set."""
+    cloud = cloud_provider()
+    return bool(claude_cli() or (cloud and os.environ.get(cloud["api_key_env"])))
+
+
 @dataclass
 class LLMResponse:
     """Result from an LLM chat completion call."""
@@ -42,10 +109,13 @@ class LLMResponse:
 
 
 class LLMClient:
-    """Thin wrapper around OpenAI-compatible chat completions with fallback.
+    """Thin wrapper around chat completions with one allowed fallback.
 
-    Primary provider is DeepSeek Flash. On failure, falls back through
-    Gemini Flash → Claude Haiku. Raises RuntimeError if all are exhausted.
+    Primary provider is Claude Haiku through the `claude` command. On failure,
+    the cloud model named by `cloud_llm` is asked, when its key is set; no
+    other. Passing provider or base_url makes that OpenAI-compatible service the
+    primary instead, and it too is asked only when `cloud_llm` names it.
+    Raises ModelUnavailable when no allowed model answered.
     """
 
     def __init__(
@@ -56,17 +126,23 @@ class LLMClient:
         api_key: str | None = None,
         timeout: int = 30,
         max_retries: int = 3,
-        fallback: bool = True,
+        fallback: bool | tuple[str, ...] = True,
     ):
-        self._primary = {
-            "provider": provider or "deepseek",
-            "model": model or "deepseek-v4-flash",
-            "base_url": base_url or "https://api.deepseek.com",
-            "api_key": api_key or os.environ.get("DEEPSEEK_API_KEY", ""),
-        }
+        if provider is None and base_url is None:
+            self._primary = {**CLAUDE_CLI, "model": model or CLAUDE_CLI["model"]}
+        else:
+            self._primary = {
+                "provider": provider or "deepseek",
+                "model": model or "deepseek-v4-flash",
+                "base_url": base_url or "https://api.deepseek.com",
+                "api_key": api_key or os.environ.get("DEEPSEEK_API_KEY", ""),
+            }
         self._timeout = timeout
         self._max_retries = max_retries
-        self._fallback = FALLBACK_CHAIN if fallback else []  # off: the text may go to the primary provider only
+        # True: the cloud model `cloud_llm` allows may stand in for the primary.
+        # False: the text may go to the primary only. A tuple of provider names
+        # narrows it further: the allowed cloud model is used only if named.
+        self._fallback = fallback
 
     # ------------------------------------------------------------------
     # Public API
@@ -106,7 +182,8 @@ class LLMClient:
                 last_error = exc
                 continue
 
-        raise RuntimeError(f"All LLM providers exhausted. Last error: {last_error}")
+        raise ModelUnavailable(f"All LLM providers exhausted. Last error: {last_error}",
+                               retry_later=all(p["provider"] == "claude" for p in providers))
 
     # ------------------------------------------------------------------
     # Internal helpers
@@ -115,8 +192,11 @@ class LLMClient:
     def _build_provider_list(self) -> list[dict[str, str]]:
         """Return the ordered list of provider configs to try.
 
+        Haiku when the `claude` command exists, then the cloud model `cloud_llm`
+        allows when its key is set. Nothing else, whatever keys are set.
+
         Supports COWORKER_LLM_MODELS env var override:
-        e.g. COWORKER_LLM_MODELS="deepseek-v4-flash,gemini-flash-latest"
+        e.g. COWORKER_LLM_MODELS="sonnet" (replaces the primary's model)
         """
         providers: list[dict[str, str]] = []
 
@@ -124,28 +204,33 @@ class LLMClient:
         override = os.environ.get("COWORKER_LLM_MODELS", "")
         model_overrides = [m.strip() for m in override.split(",") if m.strip()] if override else []
 
-        if self._primary.get("api_key"):
+        cloud = cloud_provider()
+        allowed = cloud["provider"] if cloud else None
+        if (claude_cli() if self._primary["provider"] == "claude"
+                else self._primary["provider"] == allowed and self._primary.get("api_key")):
             primary = dict(self._primary)
             if model_overrides:
                 primary["model"] = model_overrides[0]
             providers.append(primary)
 
-        for cfg in self._fallback:
-            api_key = cfg.get("api_key") or os.environ.get(str(cfg["api_key_env"]), "")
+        fallback = self._fallback
+        if cloud and allowed != self._primary["provider"] and (fallback is True or (fallback and allowed in fallback)):
+            api_key = os.environ.get(str(cloud["api_key_env"]), "")
             if api_key:
-                providers.append({**cfg, "api_key": api_key})
+                providers.append({**cloud, "api_key": api_key})
         if not providers:
-            # Named providers only. This advertised ANTHROPIC_API_KEY, which
-            # no code path reads — FALLBACK_CHAIN holds gemini and nothing
-            # else — so a user who set it got the same error again. The message
-            # is built from the chain instead of listing keys by hand, so it
-            # cannot drift from what actually works.
-            keys = ["DEEPSEEK_API_KEY"] + [
-                str(c["api_key_env"]) for c in FALLBACK_CHAIN
-            ]
-            raise RuntimeError(
-                "No LLM provider configured. Set "
-                + ", ".join(keys[:-1]) + " or " + keys[-1] + " in the environment."
+            if cloud:
+                reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
+            else:
+                from ..options import read_options
+
+                reason = f"cloud_llm is {read_options().cloud_llm}, so no cloud model may stand in"
+            head = ("the `claude` command is not installed" if self._primary["provider"] == "claude"
+                    else f"{self._primary['provider']} is not the model cloud_llm allows")
+            raise ModelUnavailable(
+                f"No model may be used: {head} and {reason}. "
+                "Install the `claude` command and log in, or turn cloud_llm on with "
+                "/plugin configure walter-worker@walter-worker and set its key."
             )
         return providers
 
@@ -158,6 +243,8 @@ class LLMClient:
         response_format: dict | None,
     ) -> LLMResponse:
         """Call a single provider with retry logic."""
+        if cfg["provider"] == "claude":
+            return self._call_claude_cli(cfg, messages, response_format)
         api_key = str(cfg["api_key"])
         client = OpenAI(base_url=str(cfg["base_url"]), api_key=api_key, timeout=self._timeout)
 
@@ -192,6 +279,68 @@ class LLMClient:
                         "prompt_tokens": resp.usage.prompt_tokens if resp.usage else 0,
                         "completion_tokens": resp.usage.completion_tokens if resp.usage else 0,
                         "total_tokens": resp.usage.total_tokens if resp.usage else 0,
+                    },
+                )
+            except Exception as exc:
+                last_error = exc
+                if attempt < self._max_retries - 1:
+                    time.sleep(2**attempt)
+                continue
+
+        raise last_error  # type: ignore[misc]
+
+
+    def _call_claude_cli(
+        self,
+        cfg: dict[str, str],
+        messages: list[dict],
+        response_format: dict | None,
+    ) -> LLMResponse:
+        """Ask Claude through `claude -p`, with retry logic.
+
+        --safe-mode leaves out CLAUDE.md, hooks, skills and MCP servers, so the
+        model reads only these messages and the call cannot start a SessionEnd
+        hook that asks for another summary. --no-session-persistence keeps the
+        call out of the session list. The command has no temperature or token
+        limit; those arguments apply to the API providers only.
+        """
+        system = "\n\n".join(m["content"] for m in messages if m["role"] == "system")
+        turns = [m for m in messages if m["role"] != "system"]
+        if len(turns) == 1:
+            prompt = turns[0]["content"]
+        else:
+            prompt = "\n\n".join(f"{m['role'].capitalize()}: {m['content']}" for m in turns)
+        if response_format and response_format.get("type") == "json_object":
+            system = (system + "\n\nReply with one JSON object only, no other text.").strip()
+        cmd = ["claude", "-p", "--safe-mode", "--model", str(cfg["model"]), "--output-format", "json",
+               "--no-session-persistence", "--tools", ""]
+        if system:
+            cmd += ["--system-prompt", system]
+        env = claude_env()
+
+        last_error: Exception | None = None
+        for attempt in range(self._max_retries):
+            try:
+                proc = subprocess.run(cmd, input=prompt, capture_output=True, text=True, env=env,
+                                      cwd=tempfile.gettempdir(), timeout=self._timeout)
+                out = json.loads(proc.stdout or "{}")
+                if proc.returncode != 0 or out.get("is_error") or "result" not in out:
+                    raise RuntimeError(f"claude exited {proc.returncode}: {(out.get('result') or proc.stderr)[:300]}")
+                content = out["result"]
+                if response_format:  # Claude may still fence the JSON
+                    content = re.sub(r"^```(?:json)?\s*|\s*```$", "", content.strip())
+                usage = out.get("usage") or {}
+                prompt_tokens = sum(usage.get(k, 0) for k in
+                                    ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens"))
+                completion_tokens = usage.get("output_tokens", 0)
+                return LLMResponse(
+                    content=content,
+                    model=next(iter(out.get("modelUsage") or {}), str(cfg["model"])),
+                    provider="claude",
+                    usage={
+                        "prompt_tokens": prompt_tokens,
+                        "completion_tokens": completion_tokens,
+                        "total_tokens": prompt_tokens + completion_tokens,
                     },
                 )
             except Exception as exc:

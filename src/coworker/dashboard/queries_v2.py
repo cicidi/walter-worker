@@ -562,6 +562,21 @@ def _installed_skills() -> set[str]:
         return set()
 
 
+TREND_WEEKS = 13  # about three months, a week to a point: the trend of a skill's use
+
+
+def _week(ts: str | None, now: datetime | None = None) -> int | None:
+    """Which of the last TREND_WEEKS weeks a time falls in, the oldest 0 and this week the last; None outside them."""
+    try:
+        when = datetime.fromisoformat((ts or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    ago = ((now or datetime.now(timezone.utc)) - when).days // 7
+    return TREND_WEEKS - 1 - ago if 0 <= ago < TREND_WEEKS else None
+
+
 def _skills(conn, where: str, params: list) -> list[dict]:
     """How often each skill was used: loaded by the agent through the Skill tool, or typed by the user as /name.
 
@@ -598,8 +613,12 @@ def _skills(conn, where: str, params: list) -> list[dict]:
             s[kind] += 1
             s["in"].add(use["session_id"])
             s["last_used"] = max(s["last_used"], use["ts"] or "")
+            week = _week(use["ts"])
+            if week is not None:
+                s.setdefault("trend", [0] * TREND_WEEKS)[week] += 1
     rows = [{"skill": s["skill"], "calls": s["loaded"] + s["typed"], "loaded": s["loaded"], "typed": s["typed"],
-             "sessions": len(s["in"]), "last_used": s["last_used"] or None} for s in skills.values()]
+             "sessions": len(s["in"]), "last_used": s["last_used"] or None,
+             "trend": s.get("trend") or [0] * TREND_WEEKS} for s in skills.values()]
     return sorted(rows, key=lambda r: (-r["calls"], r["skill"]))
 
 

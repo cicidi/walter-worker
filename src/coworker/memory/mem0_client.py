@@ -22,12 +22,34 @@ logger = logging.getLogger(__name__)
 os.environ.setdefault("MEM0_TELEMETRY", "false")
 
 
+def models_dir() -> Path:
+    """Where the fastembed embedding model is kept: ~/.coworker/models/.
+
+    fastembed's own default is /tmp/fastembed_cache, which a reboot clears, so
+    the model was downloaded again after every restart. mem0 gives no way to
+    pass a cache folder, so the folder goes in through fastembed's
+    FASTEMBED_CACHE_PATH variable; a value the user set is kept.
+    """
+    from .. import config
+
+    return config.GLOBAL_DIR / "models"
+
+
+def _set_model_cache() -> None:
+    os.environ.setdefault("FASTEMBED_CACHE_PATH", str(models_dir()))
+
+
 class ConfigError(Exception):
     """Raised when mem0 configuration is invalid (missing keys, bad paths, etc.)."""
 
 
 class Mem0Error(Exception):
     """Raised when a mem0 operation fails after all retries."""
+
+
+# mem0's model setting when no cloud model is allowed: an address on this
+# machine (the discard port), so even a stray call cannot leave it (DSGN-D).
+NO_MODEL_URL = "http://127.0.0.1:9/v1"
 
 
 class Mem0Client:
@@ -37,8 +59,13 @@ class Mem0Client:
     retry logic on transient failures.
     """
 
-    def __init__(self, memory: "Memory") -> None:  # noqa: F821
+    # Whether mem0 may run its own model step (an add with infer=True). Only
+    # when `cloud_llm` names a cloud model; otherwise every add is stored as written.
+    _infer_allowed = False
+
+    def __init__(self, memory: "Memory", infer_allowed: bool = False) -> None:  # noqa: F821
         self._memory = memory
+        self._infer_allowed = infer_allowed
 
     # ------------------------------------------------------------------
     # Factory
@@ -48,8 +75,8 @@ class Mem0Client:
     def from_config(
         cls,
         llm_provider: str = "openai",
-        llm_model: str = "deepseek-v4-flash",
-        llm_base_url: str = "https://api.deepseek.com",
+        llm_model: str | None = None,
+        llm_base_url: str | None = None,
         embedder_provider: str = "fastembed",
         embedder_model: str = "BAAI/bge-small-en-v1.5",
         vector_store_path: str | None = None,
@@ -58,8 +85,13 @@ class Mem0Client:
 
         Args:
             llm_provider: mem0 provider key for the extraction LLM.
-            llm_model: Model name (DeepSeek Flash).
-            llm_base_url: Base URL for the OpenAI-compatible API.
+            llm_model: Model name. mem0 calls it only for an add with
+                infer=True; walter-worker stores finished lessons with
+                infer=False, so the key is optional. Defaults to the model
+                of the cloud provider `cloud_llm` allows.
+            llm_base_url: Base URL for the OpenAI-compatible API, likewise.
+                Both are used only when `cloud_llm` allows a cloud model;
+                otherwise mem0 runs without its model step (DSGN-D).
             embedder_provider: mem0 provider key for embeddings (fastembed = local ONNX).
             embedder_model: Model ID for fastembed (BGE-small, 384-dim).
             vector_store_path: Filesystem path for the embedded Qdrant store.
@@ -72,13 +104,21 @@ class Mem0Client:
             Configured Mem0Client ready for use.
 
         Raises:
-            ConfigError: DEEPSEEK_API_KEY is missing or mem0 init fails.
+            ConfigError: mem0 init fails.
         """
+        _set_model_cache()
         from mem0 import Memory
 
-        api_key = os.environ.get("DEEPSEEK_API_KEY", "")
-        if not api_key:
-            raise ConfigError("DEEPSEEK_API_KEY environment variable is required")
+        from .llm import cloud_provider
+
+        cloud = cloud_provider()
+        if cloud:
+            llm_model = llm_model or cloud["model"]
+            llm_base_url = llm_base_url or cloud["base_url"]
+            # Without a key the client still builds; only an infer=True add fails.
+            api_key = os.environ.get(cloud["api_key_env"], "") or "unset"
+        else:
+            llm_model, llm_base_url, api_key = "none", NO_MODEL_URL, "unset"
 
         url = os.environ.get("COWORKER_QDRANT_URL", "") if vector_store_path is None else ""
         vector_store: dict = {"embedding_model_dims": 384}  # BGE-small embedding dimension
@@ -110,7 +150,7 @@ class Mem0Client:
         except Exception as exc:
             raise ConfigError(f"Failed to initialize mem0: {exc}") from exc
 
-        return cls(memory)
+        return cls(memory, infer_allowed=cloud is not None)
 
     # ------------------------------------------------------------------
     # CRUD
@@ -133,14 +173,15 @@ class Mem0Client:
         so the result is phrased as something the user said or prefers: a plain
         lesson such as "save the page with curl, then grep -n" came back as
         "User prefers to save pages with curl". Pass infer=False to store text
-        that is already a finished lesson exactly as written.
+        that is already a finished lesson exactly as written. When `cloud_llm`
+        allows no cloud model, infer is always off.
 
         Returns:
             The mem0 entry ID string.
         """
         messages = [{"role": "user", "content": memory}]
         kwargs: dict = {"messages": messages, "user_id": user_id}
-        if not infer:
+        if not (infer and self._infer_allowed):
             kwargs["infer"] = False
         if agent_id:
             kwargs["agent_id"] = agent_id

@@ -21,20 +21,23 @@ from .models import (
 from .adapters import ADAPTERS
 from .constants import STATE_DIR
 from .features.manager import FeatureManager
-from .templates.project_claude_md import generate_project_claude_md
 from .templates.local_claude_md import (
     generate_local_claude_md,
     update_project_info,
 )
-from .templates.project_claude_md import PROJECT_CLAUDE_MD_SENTINEL
 from . import backup
-from .semantic_merge import classify_sections, apply_merge, verify_protected, next_base
-from .templates.global_claude_md import generate_global_claude_md
 from .memory.cli_memory import register_memory_commands
 from .cli_analytics import register_analytics
 from .analytics.cli_knowledge import register_knowledge_commands
 from .cli_autoworker import register_autoworker
 from .cli_check import register_check
+from .cli_options import register_options
+from .cli_self_install import register_self_install
+from .cli_tracker import register_tracker
+from .cli_service import register_service
+from .cli_llm_queue import register_llm_queue
+from .cli_purge import register_purge
+from .cli_migrate import register_migrate
 
 console = Console()
 
@@ -204,13 +207,6 @@ def _scan_project() -> dict:
     return info
 
 
-def _build_project_claude_md(info: dict) -> str:
-    """Generate project CLAUDE.md (pure meta-controller, no project info)."""
-    return generate_project_claude_md(
-        project_name=info.get("project_name", ""),
-    )
-
-
 @main.command()
 @click.option("--global", "is_global", is_flag=True, default=False, help="Init global config")
 @click.option("--project", "is_project", is_flag=True, default=False, help="Init project config in cwd")
@@ -264,21 +260,6 @@ def init(is_global, is_project):
             )
 
         console.print(f"[green]Created:[/green] {project_config}")
-
-        claude_md = Path.cwd() / "CLAUDE.md"
-        new_content = _build_project_claude_md(info)
-        if claude_md.exists():
-            content = claude_md.read_text()
-            if PROJECT_CLAUDE_MD_SENTINEL in content:
-                console.print("[yellow]CLAUDE.md already has project context, skipping generation.[/yellow]")
-            else:
-                backup.snapshot([claude_md], "init")
-                claude_md.write_text(new_content)
-                console.print("[green]Created:[/green] CLAUDE.md (with new template)")
-                console.print("[dim]Backup of original CLAUDE.md taken.[/dim]")
-        else:
-            claude_md.write_text(new_content)
-            console.print("[green]Created:[/green] CLAUDE.md")
 
         docs_dir = Path.cwd() / "docs"
         docs_dir.mkdir(parents=True, exist_ok=True)
@@ -390,6 +371,9 @@ def sync(tool, is_project, is_global):
     """Sync config to Claude Code, Gemini, and/or OpenCode."""
     config = merged_config()
     tools = list(ADAPTERS.keys()) if tool == "all" else [tool]
+    if "opencode" in tools and not config.opencode.enabled:
+        tools.remove("opencode")
+        console.print("\n[dim]opencode: off (set opencode.enabled: true in coworker.yaml to sync it)[/dim]")
 
     project_dir = Path.cwd() if is_project else None
 
@@ -717,7 +701,7 @@ def status():
 def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
     """Rewrite pre-rename INITIATIVE markers to FEATURE in the known files.
 
-    Same rule as the merge: --dry-run or no terminal only lists the files,
+    --dry-run or no terminal only lists the files,
     --yes writes, and an interactive run asks first.
 
     Deprecated, remove after 0.2.0 together with the INITIATIVE read shims.
@@ -741,127 +725,23 @@ def _migrate_legacy_markers(dry_run: bool, auto_confirm: bool) -> None:
 
 
 @main.command()
-@click.option("--dry-run", is_flag=True, help="Print the merge plan without writing")
+@click.option("--dry-run", is_flag=True, help="List the files to rewrite without writing")
 @click.option("--yes", "-y", "auto_confirm", is_flag=True, help="Skip confirmation prompts")
-@click.option(
-    "--force",
-    is_flag=True,
-    help="Take the template's version of sections you have edited, discarding your lines",
-)
-def upgrade(dry_run, auto_confirm, force):
-    """Merge template updates into ~/.claude/CLAUDE.md.
+def upgrade(dry_run, auto_confirm):
+    """Rewrite pre-rename INITIATIVE markers as FEATURE in CLAUDE.local.md files.
 
-    First rewrites pre-rename INITIATIVE markers as FEATURE in the known
-    CLAUDE.md / CLAUDE.local.md files (backup taken).
+    walter-worker writes no CLAUDE.md (DSGN-F), so this no longer merges the
+    global rules template into ~/.claude/CLAUDE.md. The template stays in the
+    repository as a reference to copy by hand.
     """
+    from .templates import global_claude_md
+
     _migrate_legacy_markers(dry_run, auto_confirm)
-    global_md = Path.home() / ".claude" / "CLAUDE.md"
-    if not global_md.exists():
-        console.print("[yellow]No global CLAUDE.md found — run install.sh first.[/yellow]")
-        return
-
-    current = global_md.read_text(encoding="utf-8")
-    future = generate_global_claude_md()
-    # The template as last written. With it the merge is three-way and a
-    # section the user edited is never overwritten silently (QUES-M).
-    base_path = Path.home() / ".coworker" / "claude-md-base.md"
-    base = base_path.read_text(encoding="utf-8") if base_path.exists() else None
-
-    cls = classify_sections(current, future, base)
-    if force:
-        # CONFLICT means "taking the template's would drop your lines". --force
-        # is the user saying they know, so the decision flips here rather than
-        # in the classifier, which has no way to be told.
-        for c in cls:
-            if c.category == "CONFLICT":
-                c.category = "OVERWRITE"
-                c.at_risk = []
-    table = Table(title="Merge Plan")
-    table.add_column("Section", style="cyan")
-    table.add_column("Action")
-    table.add_column("Detail")
-    for c in cls:
-        detail = ""
-        if c.category == "OVERWRITE":
-            detail = f"replaces {len(c.at_risk)} line(s)" if c.at_risk else "template updated"
-        elif c.category == "MERGE_ADD":
-            detail = "new section"
-        elif c.category == "OUTDATED":
-            detail = "report-only (not auto-deleted)"
-        elif c.category == "CONFLICT":
-            # "content differs" was all this used to say, and it was a lie of
-            # omission: the section was about to be replaced by the template's,
-            # taking the user's lines with it.
-            detail = f"yours kept — would drop {len(c.at_risk)} line(s)"
-        table.add_row(c.heading, c.category, detail)
-    console.print(table)
-
-    conflicts = [c for c in cls if c.category == "CONFLICT"]
-    if conflicts and not force:
-        console.print()
-        console.print(
-            f"[yellow]{len(conflicts)} section(s) you have edited were left as "
-            f"yours.[/yellow] Taking the template's version would delete:"
-        )
-        for c in conflicts:
-            console.print(f"  [dim]{c.heading}[/dim]")
-            for line in c.at_risk[:5]:
-                console.print(f"    [red]-[/red] {line[:100]}")
-            if len(c.at_risk) > 5:
-                console.print(f"    [dim]… and {len(c.at_risk) - 5} more[/dim]")
-        console.print(
-            "  [dim]Re-run with --force to take the template's version anyway, "
-            "or wrap your text in <!-- PROTECTED --> to keep it quietly.[/dim]"
-        )
-
-    replaced = [c for c in cls if c.category == "OVERWRITE" and c.at_risk]
-    if replaced:
-        console.print()
-        console.print(
-            "[yellow]No merge base for these sections yet, so the lines below "
-            "may be yours or older template text.[/yellow] Taking the template's "
-            "version replaces:"
-        )
-        for c in replaced:
-            console.print(f"  [dim]{c.heading}[/dim]")
-            for line in c.at_risk[:5]:
-                console.print(f"    [red]-[/red] {line[:100]}")
-            if len(c.at_risk) > 5:
-                console.print(f"    [dim]… and {len(c.at_risk) - 5} more[/dim]")
-
-    if dry_run:
-        console.print("[dim](--dry-run — no changes written)[/dim]")
-        return
-
-    if not auto_confirm and not sys.stdout.isatty():
-        console.print("[red]stdout is not a TTY; pass --yes to auto-accept the merge plan.[/red]")
-        return
-
-    applied = sum(1 for c in cls if c.category in ("OVERWRITE", "MERGE_ADD"))
-    if applied == 0:
-        base_path.parent.mkdir(parents=True, exist_ok=True)
-        base_path.write_text(next_base(cls, future, base), encoding="utf-8")
-        console.print("[green]Already up to date.[/green]")
-        return
-
-    if not auto_confirm:
-        if not click.confirm("Apply this merge plan?", default=True):
-            return
-
-    backup.snapshot([global_md], "upgrade")
-    merged = apply_merge(cls, current, future)
-
-    violations = verify_protected(current, merged)
-    if violations:
-        console.print("[red]PROTECTED block violation — rolling back.[/red]")
-        for v in violations:
-            console.print(f"  [red]•[/red] {v}")
-        sys.exit(1)
-
-    global_md.write_text(merged, encoding="utf-8")
-    base_path.parent.mkdir(parents=True, exist_ok=True)
-    base_path.write_text(next_base(cls, future, base), encoding="utf-8")
-    console.print("[green]CLAUDE.md upgraded.[/green]")
+    console.print(
+        "~/.claude/CLAUDE.md is yours and is not changed. The rules template "
+        f"to copy from by hand is {Path(global_claude_md.__file__)}",
+        soft_wrap=True,
+    )
 
 
 @main.group()
@@ -1630,6 +1510,53 @@ def handoff_sweep():
         click.echo(f"{time.strftime('%Y-%m-%d %H:%M')} sweep {line}")
 
 
+@main.group()
+def flag():
+    """Feature flags: new behaviours and skills, switched on or off (dashboard Flags page)."""
+
+
+@flag.command("list")
+def flag_list():
+    """Every flag, whether it is on, and what it switches."""
+    from .flags import listing
+    for row in listing():
+        mark = "on " if row["on"] else "off"
+        click.echo(f"{mark}  {row['name']}" + (f"  — {row['what']}" if row["what"] else ""))
+
+
+@flag.command("is")
+@click.argument("name")
+def flag_is(name):
+    """Print on or off; exit 0 when on, 1 when off (for scripts)."""
+    from .flags import is_on
+    on = is_on(name)
+    click.echo("on" if on else "off")
+    sys.exit(0 if on else 1)
+
+
+def _flag_set(name: str, on: bool) -> None:
+    from .flags import set_flag
+    try:
+        set_flag(name, on)
+    except KeyError:
+        raise click.ClickException(f"No flag named {name}; see `coworker flag list`")
+    click.echo(f"{name}: {'on' if on else 'off'}")
+
+
+@flag.command("on")
+@click.argument("name")
+def flag_on(name):
+    """Switch a flag on."""
+    _flag_set(name, True)
+
+
+@flag.command("off")
+@click.argument("name")
+def flag_off(name):
+    """Switch a flag off."""
+    _flag_set(name, False)
+
+
 @main.group("initiative", hidden=True)
 def initiative_alias():
     """Deprecated alias for `feature`."""
@@ -1662,3 +1589,10 @@ register_knowledge_commands(main)
 # --max-hours (default 12), so the first run is worth watching.
 register_autoworker(main)
 register_check(main)
+register_options(main)
+register_self_install(main)
+register_tracker(main)
+register_service(main)
+register_llm_queue(main)
+register_purge(main)
+register_migrate(main)

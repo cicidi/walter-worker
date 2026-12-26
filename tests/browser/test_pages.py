@@ -238,7 +238,9 @@ def test_a_figure_that_was_not_recorded_is_not_shown_as_zero(page, board):
     assert (line[heads.index("Output tokens")], line[heads.index("Cost")]) == ("–", "–")
 
     go(page, board, "live", "Live")
-    expect(page.locator(".live-item").filter(has_text="new").locator(".live-nums")).to_have_text("turn – · tool calls –")
+    new = page.locator(".live-item").filter(has_text="new")
+    expect(new.locator("[data-live=tool_count]")).to_have_text("–")
+    expect(new.locator("[data-live=prompts]")).to_have_text("–")
 
 
 def test_a_total_that_only_some_sessions_have_says_so(page, board):
@@ -273,13 +275,21 @@ def item(page, name):
     return page.locator(".live-item").filter(has=page.locator("[data-live=name]", has_text=name))
 
 
+def opened(page, name):
+    """The card, opened as a mouse opens it: the pointer rests on it (DSGN-DD)."""
+    card = item(page, name)
+    card.locator(".live-toggle").hover()
+    expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+    return card
+
+
 def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.",
                    tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live", "Live")
     live = item(page, "build search")
     expect(live.locator("[data-live=state]")).to_contain_text("working")
-    expect(live).to_contain_text("tmux main")
+    expect(live.locator(".tmux-tag")).to_have_text("main")
     expect(live).to_contain_text("you: add the index")
     expect(live).to_contain_text("claude: I am adding it.")
     expect(live.locator("[data-live=doing]")).to_contain_text("Edit index.py")
@@ -289,12 +299,11 @@ def test_a_running_session_shows_its_figures_and_its_feature(page, board):
     for text in ("search", "building", "1 decisions", "1 not confirmed", "1 blocking", "tasks 1/3 1 done 1 in progress 1 to do",
                  "tests 1/2 1 passed 1 failed"):
         expect(spec).to_contain_text(text)
-    spec.get_by_role("link", name="search", exact=True).click()
+    opened(page, "build search").locator(".live-spec").get_by_role("link", name="search", exact=True).click()
     expect(page.locator("h1")).to_have_text(re.compile("^search "))
     page.go_back()
-    with page.expect_popup() as opened:
-        item(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
-    expect(opened.value.locator("h1")).to_have_text("Tests")
+    opened(page, "build search").get_by_role("link", name="tests 8", exact=True).click()
+    expect(page.frame_locator(".file-panel iframe").locator("h1")).to_have_text("Tests")
 
 
 def test_what_has_no_mark_is_not_shown_as_undone(page, board):
@@ -342,17 +351,44 @@ def test_each_tile_opens_the_file_on_the_disk(page, board):
     shutil.rmtree(board.repo / "docs/book")
     board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
     go(page, board, "live")
-    tiles = item(page, "first").locator("a.tile")
+    tiles = opened(page, "first").locator("a.tile")
     expect(tiles).to_have_count(6)
+    box, shown = page.locator(".file-panel"), page.frame_locator(".file-panel iframe")
     for tile in tiles.all():
         path = tile.get_attribute("title").split("\n")[0]
-        with page.expect_popup() as opened:
-            tile.click()
-        expect(opened.value.locator("header code")).to_have_text(path)
+        tile.click()
+        expect(box).to_have_class(re.compile("is-open"))
+        expect(shown.locator("header code")).to_have_text(path)
         first = next(line for line in Path(path).read_text().splitlines() if line.startswith("#"))
-        expect(opened.value.locator("h1")).to_have_text(first.lstrip("# "))
-        assert opened.value.evaluate("document.documentElement.scrollWidth <= innerWidth")
-        opened.value.close()
+        expect(shown.locator("h1")).to_have_text(first.lstrip("# "))
+        expect(shown.locator("nav[aria-label=Site]")).to_have_count(0)  # no way home inside the panel
+        frame = box.locator("iframe").element_handle().content_frame()
+        assert frame.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        # The panel's dark glass shows through: a page whose color scheme differs from the frame's gets an
+        # opaque light canvas, under which the file's light text could not be read.
+        assert frame.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+        assert frame.evaluate("getComputedStyle(document.body).backgroundColor") == "rgba(0, 0, 0, 0)"
+        page.keyboard.press("Escape")
+        expect(box).to_be_hidden()
+        expect(tile).to_be_focused()  # back where the user was
+
+    # TST-EV: it drifts in over the right half, a click beside it or its button closes it, and a key held opens a window.
+    tile = tiles.first
+    tile.click()
+    expect(box).to_have_class(re.compile("is-open"))
+    page.wait_for_timeout(600)
+    at = box.bounding_box()
+    assert at["x"] >= 1600 / 2 - 20 and at["x"] + at["width"] <= 1600 and at["height"] > 900
+    page.mouse.click(200, 500)
+    expect(box).to_be_hidden()
+    tile.click()
+    box.get_by_role("button", name="Close").click()
+    expect(box).to_be_hidden()
+    with page.context.expect_page() as popup:
+        tile.click(modifiers=["Control"])
+    expect(popup.value.locator("header code")).to_have_text(tile.get_attribute("title").split("\n")[0])
+    expect(popup.value.locator("nav[aria-label=Site]")).to_have_count(1)  # a window of its own leads home
+    popup.value.close()
 
 
 def test_the_bar_has_a_stretch_for_each_state(page, board):
@@ -366,11 +402,15 @@ def test_the_bar_has_a_stretch_for_each_state(page, board):
 
 
 def test_the_tmux_place_is_said_in_words(page, board):
-    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0")):
+    for sid, at in (("a", "lab"), ("b", "lab:0.1"), ("c", "lab:2.0"), ("d", "shop:0.0")):
         board.live.put(sid, name=f"in {sid}", tmux=at)
     go(page, board, "live")
-    for sid, text in (("a", "tmux lab"), ("b", "tmux lab · screen 2"), ("c", "tmux lab · window 3 screen 1")):
+    for sid, text in (("a", "lab"), ("b", "lab · screen 2"), ("c", "lab · window 3 screen 1"), ("d", "shop · screen 1")):
         expect(item(page, f"in {sid}").locator("[data-live=tmux]")).to_have_text(text)
+    # TST-EU: the name of the tmux session is a label of its own color, the same on every card of that session.
+    color = {sid: item(page, f"in {sid}").locator(".tmux-tag").evaluate("(el) => getComputedStyle(el).backgroundColor")
+             for sid in "abcd"}
+    assert color["a"] == color["b"] == color["c"] != color["d"]
 
 
 def test_a_row_says_when_the_context_was_just_compacted(page, board):
@@ -381,7 +421,7 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     board.live.put("alpha-1", name="first")
     page.goto(f"{board.url}/dashboard/#/live")
     context = page.locator(".live-board [data-live=context]").first
-    expect(context).to_contain_text("context just compacted")
+    expect(context).to_have_text("just compacted")
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
 
 
@@ -627,18 +667,19 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
 
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: None)  # a machine without Claude
     go(page, board, "sessions", "Session history")
     line = page.locator("#main tbody > tr").filter(has_text="alpha").last
     line.click()
     box = page.locator(".outcome")
     expect(box).to_contain_text("No summary yet.")
     box.get_by_role("button", name="Write a summary").click()
-    expect(box).to_contain_text("no DEEPSEEK_API_KEY")  # the reason, and the button works again
+    expect(box).to_contain_text("model is not available")  # the reason, and the button works again
     expect(box.get_by_role("button", name="Write a summary")).to_be_enabled()
     page.errors.clear()  # the 503 was asked for
 
     answer = {"outcome": "Fixed the retry.", "offers": [{"name": "Retry", "question": "Keep it?"}]}
-    monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
+    monkeypatch.setattr("coworker.memory.llm.claude_cli", lambda: "/bin/claude")
     monkeypatch.setattr("coworker.memory.llm.LLMClient", lambda **_: SimpleNamespace(
         chat=lambda *_a, **_k: SimpleNamespace(content=json.dumps(answer), model="deepseek-test")))
     box.get_by_role("button", name="Write a summary").click()
@@ -663,24 +704,190 @@ def test_a_row_shows_what_the_status_line_shows(page, board):
 
     def status(cost):
         (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "model": "Opus 5.5", "effort": "high", "cost": cost,
-                                                         "tokens": 50_000, "window": 200_000, "added": 12, "removed": 3}))
+                                                         "tokens": 50_000, "window": 200_000, "added": 12, "removed": 3,
+                                                         "elapsed": 2_700_000, "api": 20_000}))
 
     status(2.5)
+    (board.repo / ".git/HEAD").write_text("ref: refs/heads/main\n")
     board.live.put("alpha-1", name="first", tool="Edit", detail="index.py")
     board.live.put("alpha-2", name="second")  # its status line hands nothing over
     go(page, board, "live")
-    expect(item(page, "first").locator(".live-nums")).to_contain_text("context 25% · $2.50 · +12 −3 lines · turn")
-    expect(item(page, "first").locator("[data-live=model]")).to_have_text("Opus 5.5 · high")
-    expect(item(page, "second").locator(".live-nums")).to_have_text(re.compile("^turn"))
+    shown = item(page, "first").locator(".live-status")
+    # The status line's items with its signs; the user, the uncommitted change and the last commit are left out.
+    expect(item(page, "first").locator(".live-head [data-live=tmux]")).to_have_text("main")  # beside the name
+    for text in ("🎯 feature: none", "🔧 tool calls: 37", "🤖 model: Opus 5.5", "🧠 effort: high", "💭 ctx: 25%", "💰 cost: $2.50",
+                 "🔄 turns: 4", "⏱️ elapsed: 45m", "⚡ avg_api: 5.0s", "🌿 branch: main", "✏️ claude_change: +12/−3",
+                 f"📂 {board.repo}", "🪪 session: first#alpha-1"):
+        expect(shown).to_contain_text(text)
+    for at, stage in (("effort", "full"), ("elapsed", "mid"), ("avg_api", "mid"), ("cost", "mid"), ("feature", "full")):
+        expect(shown.locator(f"[data-live={at}] [data-stage]")).to_have_attribute("data-stage", stage)
+    expect(item(page, "second").locator(".live-status [data-live=model]")).to_be_hidden()  # nothing handed over: not shown
     status(2.75)  # it moves with the status line, without a reload
-    expect(item(page, "first").locator(".live-nums")).to_contain_text("$2.75", timeout=10_000)
+    expect(shown).to_contain_text("$2.75", timeout=10_000)
     for view in ("By project", "By state"):
         page.get_by_role("button", name=view).click()
-        nums, doing, group = (item(page, "first").locator(at).bounding_box() for at in (".live-nums", "[data-live=doing]", ":scope"))
+        nums, doing, group = (item(page, "first").locator(at).bounding_box() for at in (".live-status", "[data-live=doing]", ":scope"))
         assert nums["x"] + nums["width"] < group["x"] + group["width"]
         assert doing["width"] > 50  # the figures do not push out what the session is on
     go(page, board, "sessions", "Session history")
     expect(row(page.locator("#main"), "Fix the login bug").locator("[data-live=cost]")).to_have_text("$2.75")
+
+
+def test_cards_go_by_name_and_glide_to_a_new_place(page, board):
+    """A to Z in every group; a card whose place changes flies there with a trail; context and cost take the status line's colors."""
+    folder = board.home / ".coworker/analytics/status"
+    folder.mkdir(parents=True)
+    (folder / "alpha-1.json").write_text(json.dumps({"at": int(time.time()), "cost": 4.2, "tokens": 180_000, "window": 200_000}))
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live", "Live")
+    names = page.locator(".live-item [data-live=name]")
+    expect(names).to_have_text(["Beta", "zeta"])
+    expect(item(page, "zeta").locator("[data-live=context] [data-stage]")).to_have_attribute("data-stage", "full")  # 90%: red
+    expect(item(page, "zeta").locator(".ctx-rest")).to_have_attribute("style", "width: 10%")
+    expect(item(page, "zeta").locator("[data-live=cost] [data-stage]")).to_have_attribute("data-stage", "full")  # above $3
+    board.live.put("alpha-1", name="alpha")  # renamed: it now goes first
+    expect(names).to_have_text(["alpha", "Beta"], timeout=10_000)
+    expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
+    expect(page.locator(".live-ghost")).not_to_have_count(0)
+    expect(page.locator(".live-ghost")).to_have_count(0, timeout=5_000)  # the trail fades and is taken away
+
+
+def test_long_values_stay_inside_the_card(page, board):
+    """TST-EK: a long folder path, branch and name wrap in a narrow window instead of running past the card."""
+    deep = board.repo / ("a-rather-long-folder-name/" * 6).strip("/")
+    deep.mkdir(parents=True)
+    (board.repo / ".git/HEAD").write_text("ref: refs/heads/feat/74-a-branch-name-that-goes-on-and-on-without-end\n")
+    board.live.put("alpha-1", name="a-session-name-that-is-much-too-long-for-one-line-of-a-card", cwd=str(deep))
+    page.set_viewport_size({"width": 420, "height": 900})
+    go(page, board, "live")
+    card = opened(page, "a-session-name")
+    expect(card.locator("[data-live=folder]")).to_contain_text("a-rather-long-folder-name")
+    page.wait_for_timeout(600)  # the opening has finished
+    out = card.evaluate("""(li) => { const edge = li.getBoundingClientRect().right + 0.5;
+      return [...li.querySelectorAll('*')].filter((el) => el.getClientRects().length && el.getBoundingClientRect().right > edge)
+        .map((el) => el.dataset.live || el.className || el.tagName); }""")
+    assert out == []
+
+
+def test_each_side_of_the_talk_is_a_sunken_box(page, board):
+    """TST-EL: a ground darker than the card and a shadow inside the edge; a side with nothing said has no box."""
+    board.live.put("alpha-1", name="first", prompt="add the index", reply="I am adding it.")
+    board.live.put("alpha-2", name="second", prompt="only asked")
+    go(page, board, "live")
+    looks = item(page, "first").evaluate("""(li) => [li, ...li.querySelectorAll('.live-talk > div')].map((el) => {
+      const s = getComputedStyle(el), [r, g, b] = s.backgroundColor.match(/\\d+/g).map(Number);
+      return { light: r + g + b, shadow: s.boxShadow }; })""")
+    card, *boxes = looks
+    assert len(boxes) == 2
+    for box in boxes:
+        assert box["light"] < card["light"] and "inset" in box["shadow"]
+    expect(item(page, "second").locator(".live-claude")).to_be_hidden()
+    expect(item(page, "second").locator(".live-you")).to_be_visible()
+
+
+def test_a_folded_card_shows_where_to_go_next(page, board):
+    """TST-EM: folded, the card keeps the state, the name, the tmux place, the talk, what it does and status line 1."""
+    board.live.put("alpha-1", name="build search", prompt="add the index", reply="I am adding it.",
+                   tool="Edit", detail="index.py", spec=f"{board.repo}/docs/features/search")
+    go(page, board, "live")
+    card = item(page, "build search")
+    for at in ("[data-live=state]", "[data-live=name]", ".live-head [data-live=tmux]", ".live-you", ".live-claude",
+               "[data-live=doing]", "[data-live=prompts]", "[data-live=tool_count]"):
+        expect(card.locator(at).first).to_be_in_viewport()
+    first = card.locator(".live-status > .sl-line")  # model, effort, context, cost, turns, tool calls: never folded
+    expect(first.locator("[data-live]")).to_have_count(6)
+    assert [x.get_attribute("data-live") for x in first.locator("[data-live]").all()] == [
+        "model", "effort", "context", "cost", "prompts", "tool_count"]
+    expect(card.locator("[data-live=state]")).to_contain_text(re.compile(r"\d+[smh]"))  # how long in the state
+    for at in (".live-spec", "[data-live=folder]", "[data-live=branch]", "[data-live=start]"):
+        assert card.locator(at).evaluate("(el) => el.closest('.live-more').getBoundingClientRect().height") == 0
+    expect(card.locator(".live-head [data-live=project]")).to_be_hidden()  # the group already says it
+    page.get_by_role("button", name="By state").click()
+    expect(item(page, "build search").locator(".live-head [data-live=project]")).to_be_visible()
+
+
+def test_a_card_opens_by_pointer_keyboard_and_touch(page, board, chromium):
+    """TST-EN: rest and leave, a pointer that passes, the disclosure button with Enter, Space and Escape, and taps."""
+    board.live.put("alpha-1", name="first", spec=f"{board.repo}/docs/features/search")
+    board.live.put("alpha-2", name="second")
+    go(page, board, "live")
+    card, toggle = item(page, "first"), item(page, "first").locator(".live-toggle")
+    box = toggle.bounding_box()
+    page.mouse.move(box["x"] + 5, box["y"] + 5)
+    page.mouse.move(1590, 990)  # passes within the rest
+    page.wait_for_timeout(500)
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    toggle.hover()
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    expect(card.locator("a.tile").first).to_be_visible()
+    page.mouse.move(1590, 990)
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+    toggle.focus()
+    page.keyboard.press("Tab")  # the files of a folded card are not reached
+    assert not page.evaluate("document.activeElement.closest('.live-more')")
+    toggle.focus()
+    page.keyboard.press("Enter")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Tab")
+    assert page.evaluate("!!document.activeElement.closest('.live-more')")
+    page.keyboard.press("Escape")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+    expect(toggle).to_be_focused()
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-expanded", "true")
+    page.keyboard.press("Space")
+    expect(toggle).to_have_attribute("aria-expanded", "false")
+
+    context = chromium.new_context(viewport={"width": 800, "height": 1000}, has_touch=True, is_mobile=True)
+    phone = context.new_page()
+    try:
+        go(phone, board, "live")
+        card = item(phone, "first")
+        card.locator("[data-live=doing]").tap()
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+        card.locator("[data-live=doing]").tap()  # a second tap folds it
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "false")
+        card.locator("[data-live=doing]").tap()
+        phone.locator("#main h1").tap()  # a tap elsewhere folds it
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "false")
+        card.locator("[data-live=doing]").tap()
+        card.locator("a.tile").first.tap()  # a link of an open card is followed, into the side panel
+        expect(phone.locator(".file-panel")).to_have_class(re.compile("is-open"))
+        expect(card.locator(".live-toggle")).to_have_attribute("aria-expanded", "true")
+    finally:
+        context.close()
+
+
+def test_with_reduced_motion_a_card_opens_at_once(page, board):
+    """TST-EO: no growing and no glide when the system asks for fewer movements."""
+    page.emulate_media(reduced_motion="reduce")
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live")
+    card = opened(page, "zeta")
+    assert card.locator(".live-more").first.evaluate("(el) => getComputedStyle(el).transitionDuration") == "0s"
+    page.mouse.move(1590, 990)
+    board.live.put("alpha-1", name="alpha")
+    expect(page.locator(".live-item [data-live=name]")).to_have_text(["alpha", "Beta"], timeout=10_000)
+    expect(page.locator(".live-item.is-moving, .live-ghost")).to_have_count(0)
+
+
+def test_an_open_card_holds_its_place(page, board):
+    """TST-ER: renamed while open, the card stays where it is; once left, it glides to its new place."""
+    board.live.put("alpha-1", name="zeta")
+    board.live.put("alpha-2", name="Beta")
+    go(page, board, "live")
+    opened(page, "zeta")
+    board.live.put("alpha-1", name="alpha")
+    names = page.locator(".live-item [data-live=name]")
+    expect(names).to_have_text(["Beta", "alpha"], timeout=10_000)  # the new name, in the old place
+    page.wait_for_timeout(4_000)  # a whole round of the page: still held
+    expect(names).to_have_text(["Beta", "alpha"])
+    page.mouse.move(1590, 990)
+    expect(names).to_have_text(["alpha", "Beta"], timeout=5_000)
+    expect(page.locator(".live-item.is-moving")).not_to_have_count(0)
 
 
 def test_what_a_script_ran_stands_apart(page, board):
@@ -775,7 +982,7 @@ def test_a_figure_and_the_next_column_never_read_as_one(page, board):
       const box = (td) => { const r = document.createRange(); r.selectNodeContents(td); return r.getBoundingClientRect(); };
       return box(tr.cells[5]).left - box(tr.cells[4]).right;
     }""")
-    expect(row(section(page, "skills"), "brainstorming").locator("td").last).to_have_text("5 mo ago")
+    expect(row(section(page, "skills"), "brainstorming").locator("td").nth(5)).to_have_text("5 mo ago")  # the wave follows it
     assert gap >= 12
 
 
@@ -1090,3 +1297,144 @@ def test_the_pages_hold_on_a_copy_of_the_real_data(page, server, monkeypatch):
                 assert head.endswith(f", {count('SELECT COUNT(*) FROM tool_calls')} tool calls"), head
             if path == "sessions":
                 expect(page.locator(".lead")).to_contain_text(count("SELECT COUNT(*) FROM sessions") + " sessions match")
+
+
+ANSWER_SCREENS = Path(__file__).parent.parent / "python" / "fixtures" / "live_answers"
+
+
+class StandInTmux:
+    """Shows a screen captured from Claude Code and keeps the keys the page sends."""
+
+    def __init__(self, name):
+        self.name, self.sent, self.text = name, [], None  # text: a screen of the test's own
+
+    def __call__(self, *args, data=None):
+        import subprocess
+        if args[0] == "capture-pane":
+            shown = self.text.encode() if self.text else (ANSWER_SCREENS / f"{self.name}.txt").read_bytes()
+            return subprocess.CompletedProcess(args, 0, shown, b"")
+        self.sent.append(args)
+        return subprocess.CompletedProcess(args, 0, b"", b"")
+
+
+@pytest.fixture
+def asking(board, monkeypatch):
+    """A session that waits on the choice dialog, in pane %9."""
+    from coworker.dashboard import answers
+    tmux = StandInTmux("choice1")
+    monkeypatch.setattr(answers, "_tmux", tmux)
+    board.live.put("ask-1", "waiting", name="asks")
+    board.live.alive["ask-1"]["pane"] = "%9"
+    return tmux
+
+
+def test_a_waiting_card_offers_its_answers_and_sends_one(page, board, asking):
+    """TST-FC: the recommended answer is marked; a click sends its key and says so; a refusal says why."""
+    go(page, board, "live")
+    card = page.locator(".live-item", has_text="asks")
+    box = card.locator(".live-ask")
+    expect(box).to_contain_text("Which database should the demo use?")
+    expect(box.locator(".live-answer.is-recommended")).to_have_text("★ 1. SQLite (Recommended)")
+    expect(box.locator("button.live-answer")).to_have_count(3)
+    box.get_by_role("button", name="2. PostgreSQL").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert asking.sent == [("send-keys", "-t", "%9", "-l", "2")]
+    expect(box.locator("button.live-answer").first).to_be_disabled()
+    # Typed text goes through "Type something else"; a question that moved on is refused, and the box says why.
+    asking.name = "choice2"
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box).to_contain_text("Which language?", timeout=10_000)
+    page.route("**/answer", lambda r: r.fulfill(status=409, json={"detail": "The session has moved on to another question."}))
+    box.get_by_role("button", name="★ 1. Python (Recommended)").click()
+    expect(box.locator(".live-ask-note")).to_have_text("The session has moved on to another question.")
+    expect(box.locator("button.live-answer").first).to_be_enabled()
+    page.errors.clear()  # the refusal was the point
+
+
+def test_another_machine_sees_the_question_without_buttons(page, board, asking):
+    """TST-FC: where an answer would be refused, the answers are text and the box says where to answer."""
+    def far(route):
+        body = route.fetch().json()
+        route.fulfill(json={**body, "can_send": False})
+    page.route("**/api/v2/sessions/live", far)
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="asks").locator(".live-ask")
+    expect(box).to_contain_text("answer on this machine")
+    expect(box.locator("span.live-answer")).to_have_count(3)
+    expect(box.locator("button, input")).to_have_count(0)
+
+
+def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, asking):
+    """TST-FD: the box is no part of what a folded card hides; it goes once the session no longer waits."""
+    asking.name = "perm"
+    go(page, board, "live")
+    card = page.locator(".live-item", has_text="asks")
+    expect(card).not_to_have_class(re.compile("is-open"))
+    box = card.locator(".live-ask")
+    expect(box).to_be_visible()
+    expect(box).to_contain_text("permission")
+    expect(box).not_to_contain_text("SECRET_TOKEN")
+    expect(box.locator(".live-free")).to_have_attribute("placeholder", "No, and tell Claude what to do instead")
+    asking.name = "textq"  # a reply that asks, at an empty prompt: no header of its own, and no stray words
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box.locator(".live-ask-q")).to_have_count(0, timeout=10_000)
+    expect(box).not_to_contain_text("null")
+    asking.name = "perm"
+    page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
+    expect(box).to_contain_text("permission", timeout=10_000)
+    box.locator(".live-free").fill("Use a temp folder instead")
+    box.get_by_role("button", name="Send").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert [a[0] for a in asking.sent] == ["send-keys", "load-buffer", "paste-buffer", "send-keys"]
+    board.live.put("ask-1", "busy", name="asks")
+    expect(box).to_be_hidden(timeout=10_000)
+
+
+def test_an_idle_card_offers_the_suggested_prompt(page, board, monkeypatch):
+    """TST-FG: a session at its empty prompt shows the prompt Claude Code suggests; a click puts it in the box to send."""
+    from coworker.dashboard import answers
+    lines = (ANSWER_SCREENS / "textq.txt").read_text().splitlines()
+    at = max(i for i, line in enumerate(lines) if line.strip() == "❯")
+    tmux = StandInTmux("textq")
+    tmux.text = "\n".join(lines[:at] + ["\x1b[39m❯\xa0\x1b[2mrun the tests\x1b[0m"] + lines[at + 1:])
+    monkeypatch.setattr(answers, "_tmux", tmux)
+    board.live.put("idle-1", "idle", name="rests")
+    board.live.alive["idle-1"]["pane"] = "%9"
+    go(page, board, "live")
+    box = page.locator(".live-item", has_text="rests").locator(".live-ask")
+    expect(box.locator(".live-suggestion")).to_have_text("💡 run the tests")
+    # The state's little figure: a farmer at work for idle, and it moves (TST-FH).
+    figure = page.locator(".live-item", has_text="rests").locator(".live-figure")
+    expect(figure).to_have_text("🧑‍🌾")
+    assert figure.evaluate("e => getComputedStyle(e).animationName") == "live-hoe"
+    board.live.put("ask-2", "waiting", name="asks too")
+    expect(page.locator(".live-item", has_text="asks too").locator(".live-figure")).to_have_text("🙋")
+    board.live.put("work-3", "working", name="types")  # working has its figure too, typing (ARD-DH)
+    typing = page.locator(".live-item", has_text="types").locator(".live-figure")
+    expect(typing).to_have_text("🧑‍💻")
+    assert typing.evaluate("e => getComputedStyle(e).animationName") == "live-type"
+    expect(box.locator(".live-ask-q")).to_have_count(0)
+    free = box.locator(".live-free")
+    expect(free).to_have_attribute("placeholder", "Send a prompt")
+    free.click()
+    free.press("ArrowRight")  # as → takes it in the terminal
+    expect(free).to_have_value("run the tests")
+    free.fill("")
+    box.locator(".live-suggestion").click()
+    expect(free).to_have_value("run the tests")
+    assert tmux.sent == []  # nothing goes until Send
+    free.fill("run the tests, then stop")
+    box.get_by_role("button", name="Send").click()
+    expect(box.locator(".live-ask-note")).to_have_text("sent")
+    assert [a[0] for a in tmux.sent] == ["load-buffer", "paste-buffer", "send-keys"]
+
+
+def test_each_skill_has_its_wave_of_the_last_three_months(page, board):
+    """The trend after "Last used": a line of the uses in each week of the last 13 weeks."""
+    go(page, board, "tools", "Tools and skills")
+    skills = page.locator("section", has_text="Loaded by the agent through the Skill tool").first
+    expect(skills.locator("th", has_text="Last 3 months")).to_be_visible()
+    rows = skills.locator("tbody tr")
+    expect(rows.first.locator(".skill-trend svg.spark polyline")).to_have_count(1)
+    assert rows.first.locator(".skill-trend").get_attribute("title").endswith("uses a week")
+    assert len(rows.first.locator(".skill-trend").get_attribute("title").split(" · ")) == 13

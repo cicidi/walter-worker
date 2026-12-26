@@ -27,13 +27,26 @@
 # When notes were picked for the feature (coworker memory feature-notes
 # --write), it gives up to five of them to the session.
 #
-# With a feature, it gives the latest handoff from the tracker. In the background it
-# writes the handoffs of sessions that were killed before they could.
+# With a feature, it gives the latest handoff from the tracker, and tells the user when
+# the tracker_repo option was refused (coworker tracker resolve). In the background it
+# writes the handoffs of sessions that were killed before they could, and redoes
+# the model jobs waiting in ~/.coworker/llm-queue/ (coworker llm-queue retry).
 #
 # It also reports the scheduled harness check (coworker check, run from cron).
 # A pass is one line for the user and costs the model nothing. A failure or a
 # check that stopped running is told to the model too, with the reminder that
 # it concerns this machine, not the project the session is in.
+#
+# First of all it copies the plugin options (tracker_repo, cloud_llm) into
+# ~/.coworker/coworker.yaml with coworker options sync, which also gives the
+# first-session message once per machine. Messages for the user go in
+# systemMessage, one per line; additionalContext goes to the model.
+#
+# Everything for the model, and the tracker and handoff lookups, are only for
+# projects in the coworker catalog and their worktrees, or a folder that holds a
+# checkout of one (feature_gate.catalogued, install-and-uninstall DSGN-L). In any
+# other folder the session is recorded and the user messages are shown, and the
+# model is told nothing: walter-worker must not change how Claude works there.
 source "${0%/*}/common.sh"
 raw=$(cat)
 ensure_session "$raw"
@@ -61,15 +74,32 @@ record_process() {
 }
 [[ "$SESSION_ID" == "_unattributed" ]] || record_process
 
-if command -v coworker >/dev/null 2>&1; then
+if [[ -n "$CW" ]]; then
   mkdir -p "$HOME/.coworker/logs"
-  nohup coworker handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+  nohup "$CW" handoff sweep </dev/null >> "$HOME/.coworker/logs/handoff.log" 2>&1 &
+  # Model jobs that wait because Haiku failed and cloud_llm is off (DSGN-D).
+  if ls "$HOME"/.coworker/llm-queue/*.json >/dev/null 2>&1; then
+    nohup "$CW" llm-queue retry </dev/null >> "$HOME/.coworker/logs/llm-queue.log" 2>&1 &
+  fi
 fi
 
 # One interpreter reads the payload and builds the reply (see test_hooks.py).
 # The script is a single-quoted shell string: no single quote may appear in it.
-RAW="$raw" SID="$SESSION_ID" python3 -c '
-import glob, json, os, re, subprocess, time
+RAW="$raw" SID="$SESSION_ID" HOOKS="${0%/*}" "$PY" -c '
+import glob, json, os, re, subprocess, sys, time
+cw = os.environ.get("CW") or "coworker"
+out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
+# systemMessage is shown to the user, not to the model; each message is one line of it.
+def tell_user(text):
+    if text:
+        out["systemMessage"] = out["systemMessage"] + "\n" + text if out.get("systemMessage") else text
+# Copy the plugin options into ~/.coworker/coworker.yaml, and on the first
+# plugin session of this machine say what they are (DSGN-C).
+try:
+    synced = subprocess.run([cw, "options", "sync"], capture_output=True, text=True, timeout=8)
+    tell_user(json.loads(synced.stdout or "{}").get("systemMessage"))
+except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+    pass
 try:
     cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
 except ValueError:
@@ -117,8 +147,8 @@ elif held:
         f"Session {sid}. {cwd} is not a project: it is a folder that holds "
         f"the checkouts {shown}. Do not ask to create a feature for it. "
         "Each checkout has its own CLAUDE.md, CLAUDE.local.md and feature: "
-        "read them before working in it. Editing a file in a checkout that "
-        "has no feature is refused, and the refusal says what to do."
+        "read them before working in it. Editing a file in a checkout of a "
+        "catalog project that has no feature is refused, and the refusal says what to do."
     )
 else:
     msg = (
@@ -137,19 +167,39 @@ else:
         "--create as well. Until the folder has a feature, editing its files is "
         "refused. The session does not need a restart: read the file once it is written."
     )
+try:
+    sys.path.insert(0, os.environ["HOOKS"])
+    from feature_gate import catalogued
+    opted = catalogued(project) or any(catalogued(h) for h in held)
+except Exception:  # an error tells the model nothing, as outside the catalog
+    opted = False
 
 # The fixed facts of the feature: places, people, documents, decisions (SDD
 # PIPE-H-M). Then the handoff in the tracker (PIPE-H-L), which waits five
 # seconds for the network at most, and falls back to the copy saved last time.
-if name:
+if name and opted:
+    # Where tracker items go (DSGN-E). A refused tracker_repo (public, or gh logged out) is told to the user.
+    try:
+        where = subprocess.run([cw, "tracker", "resolve", "--project", project],
+                               capture_output=True, text=True, timeout=8)
+        tell_user(json.loads(where.stdout or "{}").get("message"))
+    except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+        pass
     for command, limit in ((["feature", "facts", name, "-p", project], 3100),
                            (["handoff", "show", name, "-p", project, "--session", sid], 5500)):
+        again = "coworker " + " ".join(command)
         try:
-            shown = subprocess.run(["coworker", *command], capture_output=True, text=True, timeout=8).stdout.strip()
+            run = subprocess.run([cw, *command], capture_output=True, text=True, timeout=8)
+            shown, failed = run.stdout.strip(), run.returncode != 0
         except (OSError, subprocess.TimeoutExpired):
-            shown = ""
-        if shown:
-            msg += f"\n{shown[:limit]}\n"
+            shown, failed = "", True
+        if failed and not shown:
+            # Silence here reads as "there is nothing", which is wrong (PIPE-H-L).
+            msg += f"\nNOT LOADED: `{again}` failed or took too long. Run it yourself before relying on memory.\n"
+        elif len(shown) > limit:
+            msg += f"\n{shown[:limit]}\n[cut at {limit} characters; the rest: `{again}`]\n"
+        elif shown:
+            msg += f"\n{shown}\n"
     msg += (f" When you write a handoff, end it with <!-- session:{sid} -->; a session that changed "
             "files and wrote none gets an automatic one when it closes.")
 
@@ -214,13 +264,18 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
 # machine was off: then cron gets as long after the start to run it.
-out = {"hookSpecificOutput": {"hookEventName": "SessionStart"}}
 status = os.path.expanduser("~/.coworker/status")
 try:
     with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
         uptime = float(f.read().split()[0])
 except (OSError, ValueError, IndexError):
-    uptime = float("inf")  # no such file on this system
+    # macOS has no /proc: the boot time is "{ sec = 1765870000, usec = 0 } ..."
+    try:
+        boot = subprocess.run(["sysctl", "-n", "kern.boottime"],
+                              capture_output=True, text=True, timeout=2).stdout
+        uptime = time.time() - int(re.search(r"sec = (\d+)", boot).group(1))
+    except (OSError, AttributeError, ValueError, subprocess.TimeoutExpired):
+        uptime = float("inf")  # neither on this system
 try:
     failed, stale, when = [], "", ""
     for fname, max_hours in (("harness-check.json", 2), ("harness-tests.json", 36)):
@@ -239,15 +294,16 @@ try:
         elif not res["ok"]:
             failed.append("tests")
     if failed:
-        out["systemMessage"] = "Harness check {} failed: {}.".format(when, ", ".join(failed))
-        msg += (" " + out["systemMessage"] + " This concerns the walter-worker installation "
+        failure = "Harness check {} failed: {}.".format(when, ", ".join(failed))
+        tell_user(failure)
+        msg += (" " + failure + " This concerns the walter-worker installation "
                 "on this machine, not this project. Tell the user in one line. Do not "
                 "investigate or fix it unless the user asks.")
     if stale:
         msg += (f" The scheduled harness check has not run since {stale}. Tell the user in "
                 "one line that it may have stopped.")
     if when and not failed and not stale:
-        out["systemMessage"] = f"Harness check {when}: all passed."
+        tell_user(f"Harness check {when}: all passed.")
 except (OSError, ValueError, KeyError, TypeError):
     msg += (f" The harness check result in {status} could not be read. Tell the user in "
             "one line.")
@@ -269,6 +325,7 @@ if name and re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", name) and not os.path.exists
             "sessions and possibly outdated, so check a note before relying on it):\n{}".format(
                 name, saved, "\n".join(picked))
         )
-out["hookSpecificOutput"]["additionalContext"] = msg
+if opted:
+    out["hookSpecificOutput"]["additionalContext"] = msg
 print(json.dumps(out))
 '

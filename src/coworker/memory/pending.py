@@ -119,8 +119,11 @@ def _install_to_ide_dirs(skill_id: str, skill_md_path: Path) -> None:
     only, so promoting a skill (the dashboard's approve button, `memory train`)
     left the two out of step until the next `coworker sync`.
     """
+    from coworker.config import opencode_enabled
+
     content = skill_md_path.read_text()
-    for target in (Path(p).expanduser() for p in DEFAULT_IDE_COMMAND_DIRS):
+    dirs = DEFAULT_IDE_COMMAND_DIRS if opencode_enabled() else DEFAULT_IDE_COMMAND_DIRS[:1]
+    for target in (Path(p).expanduser() for p in dirs):
         try:
             target.mkdir(parents=True, exist_ok=True)
             dst = target / f"{skill_id}.md"

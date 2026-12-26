@@ -11,7 +11,7 @@ last_verified: 2026-11-24
 
 Decisions about the dashboard. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
-ARD-CA to ARD-CL are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md).
+ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-history-03-live-sessions.md). ARD-CT to ARD-DA are in the part [live cards](analytics-dashboard-decision-history-04-live-cards.md). ARD-DB to ARD-DH are in the part [live answers](analytics-dashboard-decision-history-05-live-answers.md).
 
 ## Decision Log
 
@@ -124,4 +124,7 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.4 | 2026-12-13 | Linked the part on live sessions |
 | 0.5 | 2026-12-13 | Added ARD-N, a decision of 2026-11-26 that had no record |
 | 0.6 | 2026-12-14 | ARD-M points to ARD-CP |
-| 0.7 | 2026-12-14 | ARD-I: OpenCode sessions have a command too |
+| 0.7 | 2026-12-15 | Part 04 on live cards is linked |
+| 0.8 | 2026-12-15 | ARD-CY to ARD-DA join part 04: the way back on spec pages, the tmux label, the side panel |
+| 0.9 | 2026-12-16 | Part 05 on live answers is linked |
+| 0.10 | 2026-12-25 | ARD-I: OpenCode sessions have a command too |

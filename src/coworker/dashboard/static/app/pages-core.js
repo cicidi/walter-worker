@@ -71,13 +71,13 @@ function offer(at, o) {
 }
 
 // What the session did. It is written when the session ends; the button writes it at once.
-// Either way the prompts and the first sentence of each reply go to DeepSeek.
+// Either way the prompts and the first sentence of each reply go to Claude Haiku (with the cloud model cloud_llm allows as backup).
 function summaryBlock(at, summary) {
   const box = h("div", { class: "outcome" });
   const draw = (s) => {
     const msg = h("span", { class: "note", role: "status" });
     const label = s ? "Regenerate" : "Write a summary";
-    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to DeepSeek", onclick: async () => {
+    const button = h("button", { type: "button", title: "Sends your prompts and the first sentence of each reply to Claude Haiku (and to the cloud model cloud_llm allows, if any)", onclick: async () => {
       button.disabled = true;
       button.textContent = "Writing…";
       msg.textContent = "";
@@ -264,6 +264,8 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 
 const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
+// The owner's choice of 2026-12-16: a farmer at work for idle, a raised hand for waiting, OK for ready.
+const LIVE_FIGURE = { working: "🧑‍💻", idle: "🧑‍🌾", waiting: "🙋", ready: "🙆" };
 const READY_FOR = { merge: " to merge", pr: " for a PR", commit: " to commit", review: " for review", done: "" };
 const COLUMNS = ["idle", "working", "waiting", "ready"]; // from left to right: the nearer to its end, the further right
 const VIEWS = [["project", "By project"], ["state", "By state"]];
@@ -271,6 +273,7 @@ const VIEW_KEY = "coworker.sessions.view";
 const POLL_S = 3;
 const LINGER_S = 600; // a closed session stays in its group this long
 const ENTER_MS = 3000, LEAVE_MS = 400; // the lengths of the two movements in app.css
+const MOVE_MS = 1400, TRAIL = 3; // a card that changes place glides there on an arc, a few fading outlines behind it
 
 function age(seconds) {
   const s = Math.max(0, Math.round(seconds));
@@ -341,6 +344,51 @@ export function sign(path) {
 }
 
 // A file and its length. One that does not exist keeps its place, empty.
+// A file of a tile opens in a panel that slides in over the right half of the window, not in a new window
+// (DSGN-CR). The tile stays a link: a middle click, or a click with a key held, still opens a window of its own.
+let panel = null;
+function filePanel() {
+  if (panel?.isConnected) return panel;
+  const close = h("button", { type: "button", class: "file-panel-close", "aria-label": "Close" }, "✕");
+  const away = h("a", { class: "file-panel-away", target: "_blank", rel: "noopener" }, "open in a window ↗");
+  panel = h("aside", { class: "file-panel", role: "dialog", "aria-label": "File", hidden: "" },
+    h("header", null, h("strong", { class: "file-panel-title" }), away, close),
+    h("iframe", { title: "File", sandbox: "allow-popups allow-popups-to-escape-sandbox" }));
+  close.addEventListener("click", () => shutPanel());
+  document.body.append(panel);
+  return panel;
+}
+
+function openPanel(link) {
+  const box = filePanel(), url = new URL(link.href, location.href);
+  box.querySelector(".file-panel-title").textContent = link.title.split("\n")[0] || url.pathname;
+  box.querySelector(".file-panel-away").href = url.href;
+  url.searchParams.set("panel", "1"); // the page leaves out its own way home: the dashboard is behind it
+  box.querySelector("iframe").src = url.href;
+  box.opener = link;
+  box.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => box.classList.add("is-open")));
+  box.querySelector(".file-panel-close").focus({ preventScroll: true });
+}
+
+function shutPanel() {
+  if (!panel || panel.hidden) return;
+  panel.classList.remove("is-open");
+  const box = panel, still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  setTimeout(() => { if (!box.classList.contains("is-open")) box.hidden = true; }, still ? 0 : 450);
+  box.opener?.focus?.({ preventScroll: true });
+}
+
+document.addEventListener("click", (e) => {
+  const link = e.target.closest?.("a.tile[href]");
+  if (link && e.button === 0 && !(e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) {
+    e.preventDefault();
+    return void openPanel(link);
+  }
+  if (panel && !panel.hidden && !panel.contains(e.target)) shutPanel(); // a click beside the panel closes it
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) shutPanel(); });
+
 function tile(kind, count, { url, path: at, stale } = {}) {
   const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
   const missing = count == null, name = label || own;
@@ -392,22 +440,211 @@ function specParts(s) {
 // window is named only when it is not the first.
 function tmuxPlace(at) {
   const [, name, window, pane] = /^(.*):(\d+)\.(\d+)$/.exec(at) || [null, at];
-  if (pane === undefined) return { text: "tmux " + name, title: `The tmux session "${name}"` };
-  return { text: `tmux ${name} · ${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
+  if (pane === undefined) return { name, where: "", title: `The tmux session "${name}"` };
+  return { name, where: `${window === "0" ? "" : `window ${Number(window) + 1} `}screen ${Number(pane) + 1}`,
     title: `The tmux session "${name}", window ${Number(window) + 1}, screen ${Number(pane) + 1}. tmux itself counts from 0 and writes ${at}.` };
+}
+
+// The tmux session's name as a small label of its own color: the cards of one tmux session share it, and
+// another session gets another. The color comes from the name, so it stays the same on every load.
+function tmuxTag(name) {
+  let hue = 0;
+  for (const c of name) hue = (hue * 31 + c.codePointAt(0)) % 360;
+  return h("span", { class: "tmux-tag", style: `--tag-hue: ${hue}` }, name);
 }
 
 // Claude writes Markdown. The row shows its words as plain text, so the marks would only stand in the way.
 const plain = (text) => text.replace(/(^|\s)#{1,6}\s+/g, "$1").replace(/\[([^\]]+)\]\([^)\s]+\)/g, "$1").replace(/\*\*|`/g, "");
 
-const liveItem = (id) => h("li", { class: "live-item" },
-  h("div", null, liveSlot("state", id), " ", h("strong", null, liveSlot("name", id)), " ", liveSlot("project", id), " ", liveSlot("tmux", id), " ", liveSlot("model", id)),
+// The card ends with what the session's status line shows, in its three lines, with its signs and its colors.
+// The user, the uncommitted change and the last commit are left out. An item with nothing to show is hidden.
+// The first line is what a folded card keeps (analytics-dashboard DSGN-DB, DSGN-DD).
+const STATUS_LINES = [
+  [["🤖", "model", "model"], ["🧠", "effort", "effort"], ["💭", "ctx", "context"], ["💰", "cost", "cost"],
+    ["🔄", "turns", "prompts"], ["🔧", "tool calls", "tool_count"]],
+  [["📁", "project", "project"], ["🎯", "feature", "feature"], ["🕐", "start", "start"], ["⏱️", "elapsed", "elapsed"], ["⚡", "avg_api", "avg_api"]],
+  [["🌿", "branch", "branch"], ["✏️", "claude_change", "changed"], ["📂", "", "folder"], ["🪪", "session", "session"]],
+];
+
+const statusLine = (id, line) => h("div", { class: "sl-line" }, line.map(([sign, label, field]) =>
+  h("span", { class: "sl-item" }, h("span", { class: "sl-label" }, sign + (label ? " " + label + ":" : "")), " ", liveSlot(field, id))));
+
+// A part a folded card hides. While folded it is inert: Tab does not reach it and a screen reader does not read it.
+const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-more-${id}-${n}`, inert: "" }, h("div", null, ...parts));
+
+// The name is the button that opens and folds the card (the W3C disclosure pattern, DSGN-DD).
+const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
+  h("div", { class: "live-head" }, liveSlot("state", id), " ",
+    h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("tmux", id), " ", liveSlot("project", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
-  h("div", { class: "live-spec", "data-live": "spec", "data-sid": id }),
-  h("div", { class: "live-sub" }, liveSlot("doing", id),
-    h("span", { class: "live-nums" }, liveSlot("context", id), liveSlot("cost", id), liveSlot("changed", id), "turn ", liveSlot("prompts", id), " · tool calls ", liveSlot("tool_count", id))));
+  h("div", { class: "live-ask", "data-live": "ask", "data-sid": id }),
+  folding(id, 1, h("div", { class: "live-spec", "data-live": "spec", "data-sid": id })),
+  h("div", { class: "live-sub" }, liveSlot("doing", id)),
+  h("div", { class: "live-status" }, statusLine(id, STATUS_LINES[0]), folding(id, 2, ...STATUS_LINES.slice(1).map((line) => statusLine(id, line)))));
+
+// What a waiting session asks, with its answers: buttons on this machine, text elsewhere (DSGN-DG).
+const ASK_KIND = { choice: "choice", permission: "permission", text: "question" };
+function askParts(s, canSend) {
+  const { ask } = s;
+  const prompt = ask.kind === "prompt"; // a session at its empty prompt: it takes a new prompt (DSGN-DK)
+  if (prompt && !canSend && !ask.suggestion) return [];
+  const said = h("span", { class: "live-ask-note", role: "status" },
+    canSend || prompt ? "" : ask.answers.length || ask.free !== null ? "answer on this machine" : "");
+  const controls = [];
+  const send = async (answer) => {
+    for (const el of controls) el.disabled = true;
+    said.textContent = "sending…";
+    try {
+      await post(`v2/sessions/${encodeURIComponent(s.id)}/answer`, {}, { mark: ask.mark, ...answer });
+      said.textContent = "sent";
+    } catch (err) {
+      said.textContent = String(err.message || err).replace(/^\d+ /, "");
+      for (const el of controls) el.disabled = false;
+    }
+  };
+  const answers = ask.answers.map((a) => {
+    const text = `${a.recommended ? "★ " : ""}${a.key}. ${plain(a.label)}`;
+    const attrs = { class: "live-answer" + (a.recommended ? " is-recommended" : ""), title: a.hint || "" };
+    if (!canSend) return h("span", attrs, text);
+    const button = h("button", { ...attrs, type: "button", onclick: () => send({ key: a.key }) }, text);
+    controls.push(button);
+    return button;
+  });
+  let line = null, input = null;
+  if (canSend && ask.free !== null) {
+    input = h("input", { type: "text", class: "live-free", maxlength: "2000", "aria-label": prompt ? "A prompt for the session" : "Your answer",
+      placeholder: ask.kind === "permission" ? "No, and tell Claude what to do instead" : prompt ? "Send a prompt" : "Type an answer" });
+    const button = h("button", { type: "submit" }, "Send");
+    controls.push(input, button);
+    line = h("form", { class: "live-free-line", onsubmit: (e) => { e.preventDefault(); if (input.value.trim()) send({ text: input.value }); } },
+      input, button);
+  }
+  // The prompt Claude Code suggests: a click, or → in the empty box, puts it in the box to send or change, as → does in the terminal.
+  let offered = null;
+  if (ask.suggestion) {
+    const take = () => { input.value = ask.suggestion; input.focus(); };
+    offered = input
+      ? h("button", { type: "button", class: "live-suggestion", title: "Put it in the box", onclick: take }, "💡 " + ask.suggestion)
+      : h("span", { class: "live-suggestion" }, "💡 " + ask.suggestion);
+    input?.addEventListener("keydown", (e) => { if (e.key === "ArrowRight" && !input.value) { e.preventDefault(); take(); } });
+    if (input) controls.push(offered);
+  }
+  const asked = ask.kind === "text" || prompt ? null : h("div", { class: "live-ask-q" },
+    h("span", { class: "live-ask-kind" }, ASK_KIND[ask.kind] || ask.kind), " ", plain(ask.question));
+  return [asked, answers.length ? h("div", { class: "live-answers" }, answers) : null, offered, line, said].filter(Boolean);
+}
+
+// Opens or folds a card. An open card stays where it is until it folds (DSGN-DA).
+function unfold(li, open) {
+  if (!li || li.classList.contains("is-open") === open) return;
+  li.classList.toggle("is-open", open);
+  li.querySelector(".live-toggle").setAttribute("aria-expanded", String(open));
+  for (const part of li.querySelectorAll(".live-more")) part.inert = !open;
+}
+
+// A resting pointer opens a card and leaving folds it, each after a moment, so a pointer that passes opens nothing.
+// On a touch screen, where a tapped element stays hovered, taps decide instead. Keyboard: the name button, and Escape.
+const REST_MS = 200, GRACE_MS = 300;
+function watchCards(board) {
+  const timers = new WeakMap();
+  let pointer = "mouse";
+  const later = (li, ms, fn) => { clearTimeout(timers.get(li)); timers.set(li, setTimeout(fn, ms)); };
+  const card = (e) => e.target.closest?.(".live-item:not(.is-leaving)");
+  // The page is left without notice, so the listeners on the document take themselves away once the board is gone.
+  const seen = (e) => { if (!board.isConnected) return void document.removeEventListener("pointerdown", seen, true); pointer = e.pointerType; };
+  const away = (e) => {
+    if (!board.isConnected) return void document.removeEventListener("click", away, true);
+    if (pointer === "touch" && !board.contains(e.target)) for (const li of board.querySelectorAll(".live-item.is-open")) unfold(li, false);
+  };
+  document.addEventListener("pointerdown", seen, true);
+  document.addEventListener("click", away, true);
+  board.addEventListener("pointerover", (e) => {
+    const li = card(e);
+    if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
+    later(li, REST_MS, () => unfold(li, true));
+  });
+  board.addEventListener("pointerout", (e) => {
+    const li = card(e);
+    if (e.pointerType === "touch" || !li || li.contains(e.relatedTarget)) return;
+    later(li, GRACE_MS, () => { if (!li.contains(document.activeElement)) unfold(li, false); });
+  });
+  board.addEventListener("click", (e) => {
+    const li = card(e), touch = pointer === "touch";
+    if (touch) for (const other of board.querySelectorAll(".live-item.is-open")) if (other !== li) unfold(other, false);
+    if (!li) return;
+    if (e.target.closest(".live-toggle")) return void unfold(li, !li.classList.contains("is-open"));
+    if (touch && !(li.classList.contains("is-open") && e.target.closest("a"))) unfold(li, !li.classList.contains("is-open"));
+  });
+  board.addEventListener("keydown", (e) => {
+    const li = card(e);
+    if (e.key !== "Escape" || !li?.classList.contains("is-open")) return;
+    unfold(li, false);
+    li.querySelector(".live-toggle").focus();
+  });
+  board.addEventListener("focusout", (e) => {
+    const li = card(e);
+    if (li && !li.contains(e.relatedTarget) && !li.matches(":hover")) unfold(li, false);
+  });
+}
+
+// A value in one of the status line's colors: low green, mid yellow, high orange, full red.
+const staged = (text, stage) => h("span", { class: "sl-stage", "data-stage": stage }, text);
+
+// How full the context is, as a bar that runs from green through yellow and orange to red.
+// The bar shows as much of that run as is used.
+function contextBar(percent) {
+  const p = Math.max(0, Math.min(100, percent));
+  return [h("span", { class: "ctx-bar", "aria-hidden": "true" }, h("span", { class: "ctx-rest", style: `width: ${100 - p}%` })),
+    " ", staged(p + "%", p < 50 ? "low" : p < 70 ? "mid" : p < 85 ? "high" : "full")];
+}
+
+// 3725 seconds as the status line writes it: 1h2m, 12m or 40s.
+const span = (s) => s >= 3600 ? `${Math.floor(s / 3600)}h${Math.floor((s % 3600) / 60)}m` : s >= 60 ? `${Math.floor(s / 60)}m` : `${Math.floor(s)}s`;
+
+// Every card that stands somewhere else after a redraw glides from where it was to where it is now, on a
+// slow arc, and a few fading outlines follow it so the way it went stays visible a moment (FLIP).
+// `seen` holds where each card was before the redraw, as the eye saw it; `laid` where the layout put it last.
+function glide(board, seen, laid) {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const el of board.querySelectorAll(".live-item:not(.is-leaving)")) {
+    const sid = el.dataset.sid, at = el.offsetLeft + "," + el.offsetTop;
+    const moved = laid.has(sid) && laid.get(sid) !== at;
+    laid.set(sid, at);
+    const from = seen.get(sid);
+    if (!from || (!moved && !el.classList.contains("is-new")) || still) continue;
+    // It came from another group: the old card goes at once and this one flies in from where that one stood.
+    for (const old of board.querySelectorAll(`.live-item.is-leaving[data-sid="${CSS.escape(sid)}"]`)) old.remove();
+    el.classList.remove("is-new");
+    for (const a of el.getAnimations()) if (a.id === "glide") a.cancel();
+    const to = el.getBoundingClientRect();
+    const dx = from.left - to.left, dy = from.top - to.top;
+    if (Math.abs(dx) + Math.abs(dy) < 2) continue;
+    const lift = Math.min(90, 20 + Math.hypot(dx, dy) * 0.2); // the arc bows upward, more for a longer way
+    const frames = [];
+    for (let i = 0; i <= 16; i++) {
+      const t = i / 16, u = 1 - t; // a quadratic curve from (dx, dy) to (0, 0) through a raised middle
+      const x = u * u * dx + 2 * u * t * (dx / 2), y = u * u * dy + 2 * u * t * (dy / 2 - lift);
+      const up = Math.sin(Math.PI * t);
+      frames.push({ offset: t, transform: `translate(${x}px, ${y}px) scale(${1 + 0.04 * up}) rotate(${(dx > 0 ? -1 : 1) * 1.5 * up}deg)`,
+        boxShadow: `0 ${4 + 14 * up}px ${8 + 24 * up}px rgba(0, 0, 0, ${0.15 + 0.3 * up})` });
+    }
+    const timing = { duration: MOVE_MS, easing: "cubic-bezier(0.45, 0, 0.25, 1)" };
+    el.classList.add("is-moving");
+    const anim = el.animate(frames, timing);
+    anim.id = "glide";
+    anim.onfinish = anim.oncancel = () => el.classList.remove("is-moving");
+    for (let n = 1; n <= TRAIL; n++) {
+      const ghost = h("div", { class: "live-ghost", style: `left: ${el.offsetLeft}px; top: ${el.offsetTop}px; width: ${el.offsetWidth}px; height: ${el.offsetHeight}px` });
+      board.append(ghost);
+      const fade = 0.5 - n * 0.12;
+      ghost.animate(frames.map((f) => ({ offset: f.offset, transform: f.transform, opacity: f.offset < 0.9 ? fade : 0 })),
+        { ...timing, delay: n * 110, fill: "backwards" }).onfinish = () => ghost.remove();
+    }
+  }
+}
 
 const liveGroup = (key) => h("section", { class: "live-project" },
   h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
@@ -420,6 +657,9 @@ function watchLive(root) {
   const aside = root.querySelector(".live-scripts");
   let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
+  const laid = new Map(); // session id → where the layout last put its card
+  const placed = new Map(), order = new Map(); // session id → its group; group → its cards in the order last drawn
+  if (board) watchCards(board);
   let view = "project";
   try { if (localStorage.getItem(VIEW_KEY) === "state") view = "state"; } catch { /* storage is off: by project */ }
 
@@ -434,7 +674,10 @@ function watchLive(root) {
         el.dataset.state = s.state;
         el.dataset.label = label;
         el.className = "live live-" + s.state;
-        el.replaceChildren(h("span", { class: "live-label" }, h("span", { class: "live-dot", "aria-hidden": "true" }), label), " ", h("span", { class: "live-age" }));
+        // Idle, waiting and ready have a little figure that moves; the other states keep their dot.
+        const sign = LIVE_FIGURE[s.state] ? h("span", { class: "live-figure", "aria-hidden": "true" }, LIVE_FIGURE[s.state])
+          : h("span", { class: "live-dot", "aria-hidden": "true" });
+        el.replaceChildren(h("span", { class: "live-label" }, sign, label), " ", h("span", { class: "live-age" }));
         host?.classList.toggle("is-working", s.state === "working");
         host?.classList.toggle("is-closed", s.state === "ended");
       }
@@ -447,24 +690,52 @@ function watchLive(root) {
     } else if (field === "context") {
       const c = s.context;
       if (c && c.tokens == null) { // shortened, and no reply since: its size is not known yet
-        el.textContent = "context just compacted · ";
+        el.textContent = "just compacted";
         el.title = (c.compacted ? `It held ${fmt.n(c.compacted)} tokens. ` : "") + "The next reply gives its new size.";
         return;
       }
-      el.textContent = !c ? "" : (c.percent == null ? fmt.n(Math.round(c.tokens / 1000)) + "k tokens" : "context " + c.percent + "%") + " · ";
+      if (!c || c.percent == null) el.textContent = !c ? "" : fmt.n(Math.round(c.tokens / 1000)) + "k tokens";
+      else el.replaceChildren(...contextBar(c.percent));
       el.title = c ? fmt.n(c.tokens) + " tokens in the context" : "";
     } else if (field === "cost") {
       // The status line's figure: it is newer than the one in the database, which stays where there is none.
       if (s.status?.cost == null) return;
-      el.textContent = fmt.money(s.status.cost) + (board ? " · " : "");
+      // Colored as the status line colors it: up to $1 green, up to $3 yellow, above that red.
+      el.replaceChildren(staged(fmt.money(s.status.cost), s.status.cost > 3 ? "full" : s.status.cost > 1 ? "mid" : "low"));
       el.title = "As the status line showed it " + fmt.ago(new Date(s.status.at * 1000).toISOString());
     } else if (field === "changed") {
-      const { added, removed } = s.status || {};
-      el.textContent = added || removed ? `+${fmt.n(added || 0)} −${fmt.n(removed || 0)} lines · ` : "";
+      if (!s.status) return void (el.textContent = "");
+      const { added, removed } = s.status;
+      el.replaceChildren(...(added || removed ? [staged("+" + fmt.n(added || 0), "low"), "/", staged("−" + fmt.n(removed || 0), "full")] : ["clean"]));
       el.title = "Lines Claude added and removed";
     } else if (field === "model") {
-      el.textContent = [s.status?.model, s.status?.effort].filter(Boolean).join(" · ");
-      el.title = "The model and its effort";
+      el.textContent = s.status?.model || "";
+    } else if (field === "effort") {
+      const effort = s.status?.effort || "";
+      el.replaceChildren(effort ? staged(effort, { low: "low", medium: "mid", high: "full", max: "max" }[effort] || "high") : "");
+    } else if (field === "feature") {
+      const feature = s.spec?.feature;
+      el.replaceChildren(feature ? h("span", { class: "sl-feature" }, feature) : staged("none", "full"));
+    } else if (field === "start" || field === "elapsed" || field === "avg_api") {
+      // Claude Code counts the run in milliseconds; the start is that much before the status line last drew.
+      const { at, elapsed, api } = s.status || {};
+      const turns = s.prompts || 0;
+      if (field === "start") el.textContent = at && elapsed != null
+        ? new Date((at - elapsed / 1000) * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hourCycle: "h23" }) : "";
+      else if (field === "elapsed") el.replaceChildren(elapsed == null ? "" : staged(span(elapsed / 1000), elapsed > 3_600_000 ? "full" : elapsed > 1_800_000 ? "mid" : "low"));
+      else if (api == null || !turns) el.textContent = "";
+      else {
+        const each = api / turns;
+        el.replaceChildren(staged(each >= 1000 ? (each / 1000).toFixed(1) + "s" : Math.round(each) + "ms", each > 8000 ? "full" : each > 3000 ? "mid" : "low"));
+        el.title = "The time each turn waited on the model, on average";
+      }
+    } else if (field === "branch") {
+      el.textContent = s.branch || "";
+    } else if (field === "folder") {
+      el.textContent = (s.cwd || "").replace(/^\/home\/[^/]+|^\/Users\/[^/]+/, "~");
+      el.title = s.cwd || "";
+    } else if (field === "session") {
+      el.textContent = `${names.get(s.id) || s.name || "?"}#${s.id.slice(0, 8)}`;
     } else if (field === "spec") {
       // Rebuilt only when something in it changes, so a link is not pulled away under the pointer.
       const sign = JSON.stringify([s.spec, s.rules]);
@@ -472,9 +743,11 @@ function watchLive(root) {
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
     } else if (field === "tmux") {
-      const place = s.tmux ? tmuxPlace(s.tmux) : { text: "", title: "" };
-      el.textContent = place.text;
-      el.title = place.title;
+      const place = s.tmux ? tmuxPlace(s.tmux) : null;
+      if (el.dataset.sign === (s.tmux || "")) return;
+      el.dataset.sign = s.tmux || "";
+      el.replaceChildren(...(place ? [tmuxTag(place.name), place.where ? " · " + place.where : ""] : []));
+      el.title = place ? place.title : "";
     } else if (field === "prompt") {
       el.textContent = s.prompt ? "you: " + s.prompt : "";
       el.title = s.prompt || ""; // the whole of what is kept shows on hover
@@ -485,6 +758,15 @@ function watchLive(root) {
       el.parentNode.classList.toggle("is-question", !!s.question);
       // Who spoke last stands last: the user while Claude works, else Claude.
       el.parentNode.parentNode.classList.toggle("is-answered", s.state === "working");
+    } else if (field === "ask") {
+      // Rebuilt only when the question or the right to answer changes, so a line being typed is not lost.
+      const sign = s.ask ? `${s.ask.mark}\n${data.can_send}\n${s.ask.suggestion || ""}` : "";
+      if (el.dataset.sign === sign) return;
+      el.dataset.sign = sign;
+      const typed = el.querySelector(".live-free")?.value; // what is being typed outlives a new suggestion
+      el.replaceChildren(...(s.ask ? askParts(s, data.can_send) : []));
+      const box = el.querySelector(".live-free");
+      if (typed && box) box.value = typed;
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
       const open = s.state === "working" || s.state === "waiting" || s.background;
@@ -505,6 +787,7 @@ function watchLive(root) {
       if (el.dataset.n !== undefined && value > Number(el.dataset.n)) replay(el, "is-bumped");
       el.dataset.n = value;
       el.textContent = fmt.n(value);
+      if (field === "prompts") el.dataset.stage = value > 100 ? "mid" : "low"; // the status line's turns turn yellow past 100
     }
   };
 
@@ -513,30 +796,44 @@ function watchLive(root) {
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
     let shown = 0, ran = 0;
+    // An open card is held: it keeps its group and its place in it until it folds (DSGN-DD).
+    const held = new Set([...board.querySelectorAll(".live-item.is-open:not(.is-leaving)")].map((li) => li.dataset.sid));
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
       if (s.by_script && ++ran && !scripts) continue;
-      const key = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      const due = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      const key = held.has(s.id) && placed.has(s.id) ? placed.get(s.id) : due;
+      placed.set(s.id, key);
       grouped.set(key, [...(grouped.get(key) || []), s]);
       shown++;
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
+    const seen = new Map([...board.querySelectorAll(".live-item")].map((el) => [el.dataset.sid, el.getBoundingClientRect()]));
     sync(board, groups, byState ? COLUMNS : [...grouped.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
     for (const [key, sessions] of grouped) {
-      // Closed sessions go last; the rest go by name, so a row does not jump when its state changes.
-      const called = (s) => s.name || names.get(s.id) || "";
-      // In a column the session that came to the state last stands first.
-      if (byState) sessions.sort((a, b) => (b.since || 0) - (a.since || 0) || a.id.localeCompare(b.id));
-      else sessions.sort((a, b) => (a.state === "ended") - (b.state === "ended") || called(a).localeCompare(called(b)) || a.id.localeCompare(b.id));
+      // In every group the sessions go by the name the card shows, A to Z, so a card is found where the alphabet puts it.
+      const called = (s) => s.name || names.get(s.id) || "session " + s.id.slice(0, 8);
+      const ids = sessions.filter((s) => !held.has(s.id))
+        .sort((a, b) => called(a).localeCompare(called(b), undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id))
+        .map((s) => s.id);
+      const before = order.get(key) || [];
+      for (const id of sessions.filter((s) => held.has(s.id)).map((s) => s.id)
+        .sort((a, b) => before.indexOf(a) - before.indexOf(b))) {
+        const at = before.indexOf(id);
+        ids.splice(at < 0 ? ids.length : Math.min(at, ids.length), 0, id);
+      }
+      order.set(key, ids);
       if (!items.has(key)) items.set(key, new Map());
       const group = groups.get(key);
-      sync(group.lastChild, items.get(key), sessions.map((s) => s.id), liveItem, quiet);
+      sync(group.lastChild, items.get(key), ids, liveItem, quiet);
       if (byState) group.dataset.column = key;
       group.querySelector(".live-count").textContent = byState ? String(sessions.length) : Object.keys(LIVE_SHORT)
         .map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
         .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
     }
+    if (!quiet) glide(board, seen, laid);
+    else for (const el of board.querySelectorAll(".live-item")) laid.set(el.dataset.sid, el.offsetLeft + "," + el.offsetTop);
     none.hidden = shown > 0;
     aside.hidden = !ran;
     aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
@@ -680,6 +977,10 @@ export async function toolsPage() {
           { key: "loaded", label: "Loaded by the agent", num: true, render: (s) => fmt.n(s.loaded) },
           { key: "sessions", label: "Sessions", num: true, render: (s) => fmt.n(s.sessions) },
           { key: "last_used", label: "Last used", render: (s) => h("span", { title: fmt.date(s.last_used) }, fmt.ago(s.last_used)) },
+          // Uses a week over the last 13 weeks, oldest on the left: whether a skill is used more or less.
+          { key: "trend", label: "Last 3 months", title: "Uses each week over the last 13 weeks, this week on the right",
+            sort: (s) => (s.trend || []).slice(-4).reduce((a, b) => a + b, 0),
+            render: (s) => h("span", { class: "skill-trend", title: (s.trend || []).join(" · ") + " uses a week" }, spark(s.trend || [])) },
         ],
         rows: d.skills,
       }),
