@@ -43,6 +43,29 @@ def register_config(main_group: click.Group) -> None:
         for problem in problems:
             click.echo(f"Not used: {short(problem)}")
 
+    @config.command("set")
+    @click.argument("key")
+    @click.argument("value")
+    def set_(key: str, value: str):
+        """Write one setting into ~/.coworker/walter-worker.json. VALUE is JSON, or plain text.
+
+        \b
+        coworker config set profile personal
+        coworker config set skills.auto_apply '["guardrail", "english-coach"]'
+        coworker config set llm.auth '{"env": "COMPANY_LLM_KEY"}'
+        """
+        if key not in settings.BY_NAME:
+            raise click.ClickException(f"{key} is not a setting; coworker config show lists them")
+        try:
+            given = json.loads(value)
+        except ValueError:
+            given = value
+        try:
+            kept = settings.set_user(key, given)
+        except settings.Refused as exc:
+            raise click.ClickException(f"{key}: {exc}") from exc
+        click.echo(f"{key} = {json.dumps(kept)} in {settings.user_file()}")
+
     @config.command("get")
     @click.argument("key")
     def get(key: str):

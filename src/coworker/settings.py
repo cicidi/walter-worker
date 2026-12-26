@@ -28,6 +28,7 @@ import os
 import shlex
 import subprocess
 import sys
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -350,6 +351,42 @@ def secret(name: str) -> str:
     except (OSError, ValueError, subprocess.TimeoutExpired):
         return ""
     return done.stdout.strip() if done.returncode == 0 else ""
+
+
+def set_user(name: str, raw: Any) -> Any:
+    """Write one setting into the user's file and keep the rest of it. Returns the value as it was kept.
+
+    Raises Refused for a value the key cannot take, and for a file that is not a JSON object:
+    a file the user can still repair is never replaced.
+    """
+    value = _checked(BY_NAME[name], raw)
+    file = user_file()
+    try:
+        data = json.loads(file.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        data = {}
+    except (OSError, ValueError) as exc:
+        raise Refused(f"{file} is not changed: {exc}") from exc
+    if not isinstance(data, dict):
+        raise Refused(f"{file} is not changed: it does not hold a JSON object")
+    at = data
+    *sections, last = name.split(".")
+    for section in sections:
+        at = at.setdefault(section, {})
+        if not isinstance(at, dict):
+            raise Refused(f"{file} is not changed: {section} is not a section in it")
+    at[last] = value
+    file.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=file.parent, prefix=file.name + ".", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.replace(tmp, file)
+    except BaseException:
+        os.unlink(tmp)
+        raise
+    return value
 
 
 def shown(value: Value) -> Any:

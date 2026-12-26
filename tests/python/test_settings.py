@@ -195,6 +195,37 @@ def test_config_get_prints_one_value_and_refuses_an_unknown_key(home):
     assert CliRunner().invoke(main, ["config", "get", "nothing.here"]).exit_code != 0
 
 
+def test_config_set_writes_one_value_and_keeps_the_rest(home):
+    file = write(home / ".coworker" / "walter-worker.json", {"hooks": {"notify": False}, "mine": 1})
+    out = CliRunner().invoke(main, ["config", "set", "profile", "personal"])
+    assert out.exit_code == 0, out.output
+    assert "profile" in out.output and "walter-worker.json" in out.output
+    CliRunner().invoke(main, ["config", "set", "skills.auto_apply", '["guardrail"]'])
+    CliRunner().invoke(main, ["config", "set", "hooks.feature_gate", "false"])
+    assert json.loads(file.read_text()) == {
+        "hooks": {"notify": False, "feature_gate": False}, "mine": 1,
+        "profile": "personal", "skills": {"auto_apply": ["guardrail"]}}
+    assert settings.get("profile") == "personal"
+
+
+def test_config_set_refuses_what_the_key_cannot_take(home):
+    file = home / ".coworker" / "walter-worker.json"
+    for args in (["nothing.here", "1"], ["profile", "holiday"], ["llm.auth", "sk-plain-text-key"]):
+        out = CliRunner().invoke(main, ["config", "set", *args])
+        assert out.exit_code != 0, args
+    assert "sk-plain-text-key" not in out.output  # a refused secret is not printed back
+    assert not file.exists()
+
+
+def test_config_set_leaves_a_file_it_cannot_read_alone(home):
+    file = home / ".coworker" / "walter-worker.json"
+    file.write_text('{"profile": "personal",', encoding="utf-8")
+    out = CliRunner().invoke(main, ["config", "set", "profile", "work"])
+    assert out.exit_code != 0 and "is not changed" in out.output
+    assert file.read_text(encoding="utf-8") == '{"profile": "personal",'
+    assert [p.name for p in file.parent.iterdir()] == ["walter-worker.json"]  # no half-written file
+
+
 def test_a_hook_can_ask_without_the_command_line(home):
     import sys
 
