@@ -140,16 +140,17 @@ def _cut_by_budget(items: list[dict], budget_tokens: int) -> list[dict]:
     """Cut items to fit within budget_tokens (~3 chars per token).
 
     Each item costs len(label_or_memory) + 50 chars for metadata overhead.
-    Items beyond the budget are dropped.
+    An item that does not fit is left out, and a shorter one after it may still fit.
     """
     char_budget = budget_tokens * 3
     used = 0
     out: list[dict] = []
     for item in items:
         text = str(item.get("label") or item.get("memory", ""))
-        used += len(text) + 50
-        if used > char_budget:
-            break
+        cost = len(text) + 50
+        if used + cost > char_budget:
+            continue
+        used += cost
         out.append(item)
     return out
 

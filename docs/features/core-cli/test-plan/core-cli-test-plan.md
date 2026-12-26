@@ -46,6 +46,7 @@ The cases below also have a result.
 | **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
 | **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python/test_catalog.py`, all tests | pass 2026-12-26 |
 | **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill; no ID leads out of the queue; `init` and `sync` install nothing outside the skills folder | `tests/python/test_skill_names.py`, all tests; `test_outcome.py` `test_an_offer_named_in_another_script_can_be_kept` | pass 2026-12-26 |
+| **TST-AR** | PRD-H, PRD-S, PRD-V | A rejected skill is not approved; `restore` refuses a folder outside the backups; a skill of the global list is found from a project; every shipped skill meets the schema, and a subcommand that does not exist is found in a skill | `tests/python`, new | not run |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
@@ -106,4 +107,5 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.13 | 2026-12-26 | TST-V: the installed version |
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
 | 0.15 | 2026-12-26 | TST-AP and TST-AQ added |
-| 0.16 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |
+| 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
+| 0.17 | 2026-12-26 | TST-AP and TST-AQ have tests and pass |

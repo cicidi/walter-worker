@@ -43,7 +43,7 @@
 <p><a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-A">ARD-A</a> and <a class="id-ref" href="../decision-history/ui-decision-history.html#ARD-B">ARD-B</a> in the <a href="../decision-history/ui-decision-history.html">decision history</a>.</p>
 <h3 id="design">Design</h3>
 <a id="dsgn-a"></a>
-<h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The three places</h4>
+<a id="dsgn-a--the-three-places"></a><h4 id="DSGN-A"><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The three places</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Order</th>
 <th>Sub-feature</th>
@@ -71,10 +71,10 @@
 </tbody></table></div>
 <p>The order is the owner&#x27;s (<a class="id-ref" href="../prd/ui-prd.html#PRD-A">PRD-A</a>).</p>
 <a id="dsgn-b"></a>
-<h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — One source for a figure</h4>
+<a id="dsgn-b--one-source-for-a-figure"></a><h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — One source for a figure</h4>
 <p>The status bar receives a session&#x27;s figures from Claude Code and works out the cost and the size of the context. It keeps them in <code>~/.coworker/analytics/status/&lt;session&gt;.json</code>, and the web dashboard reads them there. The terminal dashboard calls the functions behind the web pages&#x27; addresses and works out nothing itself. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-B">PRD-B</a>.</p>
 <a id="dsgn-c"></a>
-<h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Colors</h4>
+<a id="dsgn-c--colors"></a><h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Colors</h4>
 <p>The hex values stand in <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>. A place that has only 256 colors uses the nearest one; the table for the status bar is <code>COLORS</code> in <code>draw_status.py</code>. The status bar and tmux&#x27;s bar take their colors from the same palette, so the two lines at the foot of the terminal belong together. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-C">PRD-C</a>.</p>
 <p>None of the three opens a connection to another machine: the status bar runs <code>git</code> and <code>tmux</code>, the web dashboard listens on this machine only, and the terminal dashboard has no server. This meets <a class="id-ref" href="../prd/ui-prd.html#PRD-D">PRD-D</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>

@@ -65,6 +65,10 @@ class Mem0Client:
     # when `cloud_llm` names a cloud model; otherwise every add is stored as written.
     _infer_allowed = False
 
+    # Why the last search failed, or None. A failed search returns an empty
+    # list, which alone reads as "nothing is known about this".
+    search_error: str | None = None
+
     def __init__(self, memory: "Memory", infer_allowed: bool = False) -> None:  # noqa: F821
         self._memory = memory
         self._infer_allowed = infer_allowed
@@ -251,6 +255,7 @@ class Mem0Client:
             effective_filters["user_id"] = user_id
 
         kwargs: dict = {"query": query, "top_k": top_k, "filters": effective_filters}
+        self.search_error = None
         try:
             result = self._memory.search(**kwargs)
             # mem0 v2 returns {"results": [...]}
@@ -268,6 +273,7 @@ class Mem0Client:
                 self.mark_used(results_list)
             return results_list
         except Exception as exc:
+            self.search_error = str(exc) or type(exc).__name__
             logger.error("mem0 search failed: %s", exc)
             return []
 
