@@ -163,7 +163,7 @@ Verify: TST-V passes.
 
 ## IMPL-K — One tech lead per project
 
-Status: todo
+Status: in progress
 
 The brief covers one project: the one of the folder it is run in, or the one `--project` names; in a folder of no catalog project it prints the projects' names only (design DSGN-B). The session-start hook tells a session started in a catalog project's folder of checkouts that it is that project's tech lead and uses the skill `tech-lead`, before it looks for a feature named in that folder; a session in a checkout is not told (DSGN-D). The key `projects_root` of `~/.coworker/coworker.yaml`, the command `coworker lead folder` and the step of install and upgrade that made the tech-lead folder are taken out; `dashboard.projects_root` stays. The skill `tech-lead` and its description speak of one project. The Live page puts a tech lead's card under its project, before the checkouts (DSGN-L).
 
@@ -303,7 +303,7 @@ Verify: TST-AQ passes; TST-Q is run with the script of IMPL-I.
 
 ## IMPL-U — Two trials with a real session
 
-Status: todo
+Status: in progress
 
 Two things this plan rests on were never tried, and both are tried here before any code for them is written. For the hook (design QUES-N): one session started with the start command's settings and a trial hook that refuses every task shows whether a hook given that way runs, whether it runs when a teammate creates a task, what Claude Code passes to it, and whether the lead's tasks go through it. For the reader (design QUES-O): the screens of real permission prompts are captured from a pane with `tmux capture-pane`, for a command of several lines, one taller than the pane, a change to a file, a tool whose prompt has no box, and a command that holds border-like lines; with them, how far up the pane's earlier lines can be read. The answers are written into the design's Open Questions and the clauses that depend on them are corrected; when the hook cannot refuse a task, the owner is asked before IMPL-T goes on. The session that runs the trials does not answer a permission prompt for the owner: the owner presses the keys.
 
