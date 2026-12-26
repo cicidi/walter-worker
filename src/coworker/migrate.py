@@ -206,6 +206,15 @@ def old_skill_copies(home: Path, names: set[str]) -> list[Path]:
             if ((root / name).is_dir() or (root / name).is_symlink()) and not new_link(root / name)]
 
 
+def old_command_files(home: Path, names: set[str], environ=os.environ) -> list[Path]:
+    """Files the old install copied a plugin skill to: commands/<name>.md in the Claude Code folder.
+
+    One named after a built-in command hides it: init.md hides /init.
+    """
+    folder = claude_dir(home, environ) / "commands"
+    return [folder / f"{name}.md" for name in sorted(names) if (folder / f"{name}.md").is_file()]
+
+
 def local_bin_file(home: Path) -> Path | None:
     """~/.local/bin/coworker when it is a real file (an old install), not a link."""
     path = home / ".local" / "bin" / "coworker"
@@ -264,10 +273,13 @@ def by_hand(home: Path, finding: Finding, root: Path | None, environ=os.environ)
     if status:
         steps.append(f"Your status line calls ~/{OLD_STATUS_LINE} ({status}); "
                      "change that to `coworker statusline`.")
-    copies = old_skill_copies(home, plugin_skill_names(home, root, environ))
+    names = plugin_skill_names(home, root, environ)
+    commands = old_command_files(home, names, environ)
+    copies = old_skill_copies(home, names) + commands
     claimed = [c for c in copies if any(f.startswith(str(c) + os.sep) or f == str(c)
                                         for f in finding.manifest_files)]
-    left = [c for c in copies if c not in claimed]
+    left = [c for c in copies if c not in claimed and c not in commands]
+    left_commands = [c for c in commands if c not in claimed]
     if claimed:
         steps.append(f"uninstall.sh removes {len(claimed)} skill copies of the old install that "
                      "the plugins now provide.")
@@ -275,14 +287,18 @@ def by_hand(home: Path, finding: Finding, root: Path | None, environ=os.environ)
         steps.append("These skill folders have the names of skills the plugins now provide, so "
                      "each would be listed twice; if they are copies from the old install, delete "
                      "them by hand: " + ", ".join(_tilde(c, home) for c in left))
+    if left_commands:
+        steps.append("These command files have the names of skills the plugins now provide, and one "
+                     "named after a built-in command hides it (init.md hides /init); if they are "
+                     "copies from the old install, delete them by hand: "
+                     + ", ".join(_tilde(c, home) for c in left_commands))
     return steps
 
 
 def message(home: Path, finding: Finding, root: Path | None, environ=os.environ) -> str:
     """The systemMessage shown at each fresh session start while the old install is here."""
     script = f"{root}/setup/uninstall.sh" if root else "${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh"
-    steps = [f"Remove it: bash {script} -- do not add its --restore-pristine option: it puts back "
-             "the settings.json from before the old install, which does not have the plugin."]
+    steps = [f"Remove it: bash {script}"]
     steps += by_hand(home, finding, root, environ)
     steps.append(SDD_SCOPE)
     lines = ["walter-worker: the old install (setup/install.sh) is still on this machine, so the "
