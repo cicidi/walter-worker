@@ -94,4 +94,4 @@ def test_tst_n_no_step_changes_a_claude_md(machine):
 
     local = (project / "CLAUDE.local.md").read_text(encoding="utf-8")
     assert "<!-- COWORKER:STATIC START -->" in local
-    assert "<!-- FEATURE:demo-feature START -->" in local
+    assert "<!-- WW-FEATURE:demo-feature START -->" in local
