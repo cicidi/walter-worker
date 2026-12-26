@@ -11,6 +11,8 @@ import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 _SRC = _REPO_ROOT / "src"
+#: The developer's own settings file, noted before any test moves HOME.
+_REAL_SETTINGS_FILE = (Path.home() / ".coworker" / "walter-worker.json").resolve()
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):
     if _p not in sys.path:
@@ -120,8 +122,24 @@ def _isolate_options(tmp_path, monkeypatch):
 
 @pytest.fixture(autouse=True)
 def _no_real_settings_file(tmp_path, monkeypatch):
-    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py)."""
+    """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py).
+
+    Not as the user's file: COWORKER_CONFIG names another. And not as a project's
+    file: that one is looked for from the working folder upwards, the checkout is
+    below the developer's home, and with the user's file named elsewhere, or HOME
+    moved, the developer's own file was met on the way up. Seven tests failed on a
+    machine that has the file.
+    """
+    from coworker import settings
+
     monkeypatch.setenv("COWORKER_CONFIG", str(tmp_path / "options" / "walter-worker.json"))
+    looked_up = settings.project_file
+
+    def project_file(cwd=None):
+        found = looked_up(cwd)
+        return None if found is not None and found.resolve() == _REAL_SETTINGS_FILE else found
+
+    monkeypatch.setattr(settings, "project_file", project_file)
 
 
 @pytest.fixture
