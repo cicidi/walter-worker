@@ -196,6 +196,17 @@ def _no_background_notes_refresh(monkeypatch, request):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_tech_lead_folder(monkeypatch, request):
+    """`upgrade` and `self-install` make the tech-lead folder and add it to the project catalog.
+
+    Most tests of those commands leave the catalog where it is, the developer's
+    own. Tests of the folder itself ask for it back with the `real_tech_lead_folder` marker.
+    """
+    if "real_tech_lead_folder" not in request.keywords:
+        monkeypatch.setattr("coworker.cli_lead.ensure_folder", lambda: (Path("tech-lead"), []))
+
+
+@pytest.fixture(autouse=True)
 def _no_real_claude(monkeypatch, request):
     """Unit tests never reach the real `claude` command, which would send test text to Claude Haiku.
 
