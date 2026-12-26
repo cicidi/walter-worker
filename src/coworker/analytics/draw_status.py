@@ -262,10 +262,13 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     commit = git(folder, "log", "-1", "--date=format:%m-%d %H:%M", "--format=%ad%x09%s").partition("\t") if top else ("", "", "")
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
-    shown = "~" + folder[len(str(home)):] if folder == str(home) or folder.startswith(f"{home}{os.sep}") else folder
+
+    def short(path: str) -> str:
+        return "~" + path[len(str(home)):] if path == str(home) or path.startswith(f"{home}{os.sep}") else path
+    named = item("🪪 session name", paint(at(data, "session_name", default="-"), "silver"), "blue")
     pane, installed = tmux(), version(home)
     rows = [
-        [item("📁 project", paint(os.path.basename(top or folder), "teal", True), "green"),
+        [item("📁 project path", paint(short(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
          item("🖥️ tmux", paint(pane, "lavender"), "blue") if pane else "",
          item("👤 user", paint(os.environ.get("USER", "?"), "silver", True) + paint("@", "yellow") + paint(socket.gethostname().split(".")[0], "sky"), "blue"),
@@ -282,8 +285,8 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
          item("✏️ claude_change", change(int(number(at(data, "cost", "total_lines_added"))), int(number(at(data, "cost", "total_lines_removed")))), "yellow"),
          item("📝 local_change", change(*changed), "orange"),
          item("💬 last_commit", f"{paint(commit[2][:40] or '-', 'coral')} {paint(commit[0], 'gray')}", "blue")],
-        [f"📂 {paint(shown, 'orange')}",
-         item("🪪 session", paint(f"{at(data, 'session_name', default='')}#{session}", "silver"), "blue"),
+        [named + " " * 6 + item("session ID", paint(session, "silver"), "blue"),
+         item("📂 folder", paint(short(folder), "orange"), "orange") if top and os.path.realpath(folder) != os.path.realpath(top) else "",
          item("🧰 walter-worker", installed, "green") if installed else ""],
     ]
     return "\n".join(line for row in rows for line in fold(row, columns()))

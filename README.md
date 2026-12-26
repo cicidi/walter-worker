@@ -152,7 +152,7 @@ login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.
 runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
 
 **The status line is not switched on by the installation.** It is the text under the prompt of Claude
-Code: project, feature, model, context, cost, branch, and the installed version of walter-worker.
+Code: project path, feature, model, context, cost, branch, and the installed version of walter-worker.
 
 ```
 coworker statusline on             # Show it. A status line of your own is kept, and the command says so
