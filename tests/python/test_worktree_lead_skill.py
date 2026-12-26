@@ -40,6 +40,7 @@ RULES = {
     "acceptance at the end": ["every task", "full tests"],
     "failed work is the same task": ["`impl-k-2`", "`in progress`", "failure", "id of the session", "without asking"],
     "questions": ["blocks", "at once", "at the end"],
+    "open questions in the last report": ["report", "questions", "Open Questions table", "owner"],
     "before it exits": ["exit", "handoff", "shut", "your own"],
     # DSGN-K
     "reads the old team": ["lead brief --json", "still run", "pane"],

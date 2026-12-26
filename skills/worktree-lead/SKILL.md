@@ -1,6 +1,6 @@
 ---
 name: worktree-lead
-version: 0.2.3
+version: 0.2.4
 description: Use when one checkout's implementation plan should be worked by several Claude sessions at once, as a Claude Code agent team that shares the checkout's folder and branch and ends in one pull request. Started by `coworker lead start`.
 triggers:
   - worktree lead
@@ -152,7 +152,9 @@ new teammate with the next number, `impl-k-2`, with the failure text and the id 
 session that did it before.
 
 Only when all of it passes do you report the work as done and open the one pull
-request, when the owner asked for one.
+request, when the owner asked for one. That report ends with the questions kept
+for the end: yours, your teammates', and every row of the design's Open
+Questions table that still waits for the owner.
 
 ### 7. Before you exit
 
