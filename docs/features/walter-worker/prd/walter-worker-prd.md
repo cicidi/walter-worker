@@ -45,13 +45,15 @@ As a maintainer, I want one specification per area, so that a change to one area
 | **PRD-H** | Session content leaves the machine only where a sub-feature documents it. |
 | **PRD-I** | One tech lead session per project shows what runs, and a team of sessions can work in one checkout; see [walter-worker-swarm](../features/walter-worker-swarm/prd/walter-worker-swarm-prd.md). |
 
+PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-prd-dev-tooling.md).
+
 ## Out of Scope
 
 Tmux and status-line presentation are the [computer-config](../../computer-config/) feature. The self-evolving-agent feature has its own tree under [self-evolving-agent](../../self-evolving-agent/). Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
 
 ## Resources Needed
 
-Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
+Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for memory, FastAPI and uvicorn for the dashboard, the `claude` command for the review loop. API keys for a language-model provider where a sub-feature says so.
 
 ## Change Log
 
@@ -60,3 +62,4 @@ Python 3.10 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.1 | 2026-11-04 | Draft by another agent (never committed) |
 | 0.2 | 2026-11-24 | Written as the parent entry: links every sub-feature and every legacy PRD part; requirements span sub-features only (ARD-A) |
 | 0.3 | 2026-12-25 | PRD-A names install-and-uninstall; PRD-I added for walter-worker-swarm; four features moved under this one (ARD-C) |
+| 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |

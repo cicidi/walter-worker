@@ -61,6 +61,8 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-S** | The user can list skills that are on in every session. Each new session is told to load them. |
 | **PRD-T** | The user can write rules that say which skills must have run in a session before another skill may run. A call of a skill by the model that breaks a rule is refused and told why. A skill the user types is never refused. |
 
+PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md).
+
 ## Out of Scope
 
 The project catalog (`coworker project`) and `coworker status` belong to the [core CLI](../../core-cli/prd/core-cli-prd.md); this feature only supplies the active feature's name and record to them. The daily state file written by `coworker state-update` is not feature-aware and is also covered there. Writing a feature's specification documents is the job of the spec skills, not of this command group.
@@ -84,3 +86,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.9 | 2026-12-25 | PRD-Q: a session is told the context of each project in scope |
 | 0.10 | 2026-12-25 | PRD-R to PRD-T, the switches of the edit gate and the skill settings, moved here from install-and-uninstall (PRD-W to PRD-Y) |
 | 0.11 | 2026-12-25 | PRD-O: the word is `FEATURE` again (ARD-K) |
+| 0.12 | 2026-12-25 | PRD-U to PRD-AB: the standing rules, in a part of their own (ARD-L to ARD-P) |

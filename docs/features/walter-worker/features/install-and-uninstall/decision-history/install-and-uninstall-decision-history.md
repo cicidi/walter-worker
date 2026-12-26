@@ -9,12 +9,13 @@ last_verified: 2026-12-15
 
 # Install and Uninstall — Decision History
 
-Decisions about how walter-worker is installed, updated and uninstalled. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. All were made on 2026-12-15 and 2026-12-16 in session `ecbbe90a`, while working through the planning map `cicidi/agent-job-tracker#62` (a GitHub issue in the owner's private tracker) and then the spec review whose report is `raw/review/2026-12-15-spec-review-install-and-uninstall.md`. The owner decided the data questions. For install mechanics the owner said "按照 best practice 做" (do it by best practice); decisions taken under that instruction say "decided by the agent".
+Decisions about how walter-worker is installed, updated and uninstalled. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected. ARD-A to ARD-V were made on 2026-12-15 and 2026-12-16 in session `ecbbe90a`, while working through the planning map `cicidi/agent-job-tracker#62` (a GitHub issue in the owner's private tracker) and then the spec review whose report is `raw/review/2026-12-15-spec-review-install-and-uninstall.md`. The owner decided the data questions. For install mechanics the owner said "按照 best practice 做" (do it by best practice); decisions taken under that instruction say "decided by the agent". ARD-Z to ARD-AH are about `coworker check`; most of them are older than this feature.
 
 ## Decision Log
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-AH | 2026-12-25 | A scheduled check counts as stopped only when the machine was awake for longer than the check may be late since the last result; time off or asleep does not count. |
 | ARD-Y | 2026-12-25 | The twice-a-day run of the lint and the tests is scheduled only on a machine whose setting `check.tests_checkout` names a walter-worker source checkout; other machines get no test run. |
 | ARD-X | 2026-12-25 | Every setting can be written in one file, `~/.coworker/walter-worker.json`, with a catalog project's own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file's `profile` decides whether personal skills are linked. |
 | ARD-W | 2026-12-25 | The imported skills are a plugin of their own, `mattpocock-skills`, named after the repository they came from and rooted at `import-skills/`; `walter-worker` depends on it too. |
@@ -40,8 +41,20 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-C | 2026-12-15 | opencode and cursor get a standalone script that can install everything on a machine without Claude Code, and reuses an existing `coworker`. |
 | ARD-B | 2026-12-15 | Install, update and uninstall are each one step per tool. A machine that uses both Claude Code and opencode takes one step for each. |
 | ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
+| ARD-AG | 2026-12-14 | The session-data check fails when a finished reply is missing from the database for more than two hours; it no longer compares the times of the transcript files. |
+| ARD-AF | 2026-12-05 | The result of the test run holds the commit, the counts and a verdict, never the output of pytest or ruff. |
+| ARD-AE | 2026-12-05 | At session start a passed check is one line for the user and no words for the model. A failure or a stopped check is told to the model too; a failure comes with the reminder that it concerns this machine and not the session's project. A result is recent for 2 hours, and for 36 hours when it is of the test run. |
+| ARD-AD | 2026-12-05 | The quick checks and the test run write two result files, and the code is one module that is not named "health". |
+| ARD-AC | 2026-12-05 | The quick checks also look at two marks of lost configuration: a `~/.claude.json` that holds only MCP servers, and an installed machine that lists no walter-worker hook. |
+| ARD-AB | 2026-12-05 | The session-data check compares Claude Code's transcripts with the stored messages and does not ask for a message from the last 24 hours. |
+| ARD-AA | 2026-12-05 | `coworker check` works in cron's environment: the dashboard is asked over HTTP on the port in its service file, `systemctl --user` is never called, and ruff and pytest are started as Python modules. |
+| ARD-Z | 2026-12-05 | One command in the package, `coworker check`, replaces the two check scripts outside the repository. The quick checks run every half hour, the test suite twice a day, and the next session start shows the last result. |
 
 ## Evidence Appendix
+
+### ARD-AH
+
+The hook compared the age of the result with the time since the machine's start. That time counts sleep, and no timer runs during sleep, so a laptop that had slept for eight days was told that its check may have stopped. `coworker check` now writes the time awake into each result (design DSGN-G). Rejected: the time since the start alone, which PR #117 had introduced for a machine that was off. Evidence: walter-worker PR #143, commit `b4df329`.
 
 ### ARD-Y
 
@@ -161,10 +174,49 @@ The owner asked for each action to be one step. A plugin cannot install files fo
 
 The owner first chose an installer script, then switched to plugins so that maintenance stays simple. Claude Code's plugin system registers hooks and skills, updates them and removes them, which is most of what the 1,532 lines in `setup/*.sh` do today (`wc -l`, `44112ad`). Rejected: a prompt that tells Claude to install walter-worker (not repeatable, unreliable to uninstall) and the bash installer (its manifest and hook-merging code caused the data-loss bugs recorded in `setup/uninstall.sh`).
 
+### ARD-AG
+
+Opening a session changes the transcript file without ending a reply, so every break of more than two hours could fail: 45 of 45 failures in December 2026 were false. The check now reads when each reply ended. A reply that is still running, and a session that a script started, are left out. Rejected: comparing the time of the newest transcript file with the newest stored message, the first form of [ARD-AB](#ard-ab). Evidence: walter-worker PR #117, commit `cadf3da`; `tests/python/test_cli_check.py` `test_session_data_passes_when_nothing_was_finished_since`.
+
+### ARD-AF
+
+The old script kept the first 2000 characters of the test output. That lost the cause of a failure, and a session start would have put anything a test printed into the model's context. Rejected: keeping raw output in the result. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), sections 2 and 3; walter-worker PR #52.
+
+### ARD-AE
+
+The model reads `additionalContext`, so a pass told there costs context in every session; `systemMessage` is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that `systemMessage` is displayed at session start (design QUES-G). Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 3; walter-worker PR #52.
+
+### ARD-AD
+
+With one file, each quick run would have to read the last test result and write it back. The dashboard already has a Data health page and a `/api/v2/health` request that mean something else. Rejected: one result file, and a second module `healthcheck.py`. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 5; the [research](../../../research/2026-12-05-harness-loop-batch7.md), "Outcome".
+
+### ARD-AC
+
+`coworker sync` left a `~/.claude.json` with only `mcpServers` from July to December 2026. "Every listed hook exists" is true for an empty list, which is what a wiped `settings.json` looks like. Rejected: a check that the number of MCP servers has not dropped to zero, which the review proposed (why the code tests for other keys is UNKNOWN), and checks of hidden skills and of memory recall. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 4; the [research](../../../research/2026-12-05-harness-loop-batch7.md), "Outcome".
+
+### ARD-AB
+
+The owner's database had 14 gaps of more than 24 hours in 90 days, the longest 375 hours, so the first session after a day off would have opened with a false failure. Rejected: the 24-hour rule. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 4.
+
+Later change: [ARD-AG](#ard-ag) replaced the time of the transcript file with the time a reply ended.
+
+### ARD-AA
+
+In cron's environment `systemctl --user` failed with "Failed to connect to bus", which would have brought back the false "dashboard down", and `ruff` was not on the search path while `python3 -m ruff` worked. The dashboard's service had an override file that replaced its start command, so the port is read from there too. Rejected: `systemctl --user is-active`, `systemctl show`, and starting `ruff` by its name. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 1.
+
+Later change: the services of [ARD-S](#ard-s) took the place of cron, and `uv` starts the test tools where the installed Python has none ([ARD-Y](#ard-y)).
+
+### ARD-Z
+
+Two scripts ran from cron every 30 minutes. Both asked the dashboard on port 8080 while it ran on 8099, which gave 3124 false "dashboard down" lines, and nobody read their output. Asked with options on 2026-12-05, the owner chose to merge them, fix the port, drop the checks that no longer meant anything, run the suite twice a day and show the last result at every session start. Dropped on purpose: a search for secrets and an import check, which CI does on every pull request, and `ruff --fix` on a schedule. The other options that the owner was offered are UNKNOWN. Evidence: the [research](../../../research/2026-12-05-harness-loop-batch7.md), "The owner's decision", "What exists" and "Dropped on purpose"; walter-worker PR #52.
+
+Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that names a source checkout.
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
+| 0.8 | 2026-12-25 | ARD-Z to ARD-AH added (the health check, from the draft in walter-worker PR #141) |
 | 0.7 | 2026-12-25 | ARD-Y added (the test run is scheduled only where a source checkout is named) |
 | 0.6 | 2026-12-25 | ARD-X added (one settings file); ARD-E gets a later-change note |
 | 0.5 | 2026-12-25 | ARD-W added (imported skills are the `mattpocock-skills` plugin); ARD-H gets a later-change note |

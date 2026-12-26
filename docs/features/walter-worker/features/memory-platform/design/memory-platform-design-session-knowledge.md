@@ -1,0 +1,119 @@
+---
+feature: memory-platform
+type: design
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Memory Platform — Design: the knowledge commands
+
+This is a part of the [memory platform design](memory-platform-design.md). It meets the [PRD part on the knowledge commands](../prd/memory-platform-prd-session-knowledge.md). Clauses go on from the entry file, which ends at DSGN-J. The behavior was read from the code at `07fe388`, and the points marked "tried" were run on 2026-12-25 with a temporary home folder, a temporary database and a stand-in for the model. The code is `src/coworker/analytics/knowledge.py` and `src/coworker/analytics/cli_knowledge.py`.
+
+## Design
+
+### DSGN-K — What is called a session summary
+
+This implements PRD-R. Three pieces of work are called a summary of a session:
+
+| | What starts it | What it writes | Specified in |
+|---|---|---|---|
+| Memory capture | The end of a session | Lessons, skill drafts and graph facts | [DSGN-A](memory-platform-design.md) |
+| The outcome summary | The end of a session, or the button on the session's page | The outcome columns of the table `session_summaries` | [analytics-dashboard DSGN-G](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md) and [DSGN-CY](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md) |
+| The knowledge commands | A person, or an agent that follows the `knowledge` skill | The notes columns of the same table, and the table `knowledge` | This part |
+
+No hook, setup script or service runs a `coworker knowledge` command. A session that nobody summarized by hand therefore has an outcome and lessons, but no notes.
+
+### DSGN-L — `knowledge summarize`
+
+This implements PRD-M and the single-session half of PRD-S. The command takes four steps:
+
+1. It reads the session's row, its messages in order, and its tool calls from the analytics database. An id with no row ends the command with `No session with id '<id>'` and exit status 1.
+2. It builds one prompt (DSGN-O).
+3. It asks the model and reads the answer as a JSON object. If the answer is not valid JSON, the text from the first `{` to the last `}` is tried. If that fails too, the answer counts as an empty object.
+4. It writes the notes and the cards (DSGN-N), prints `summarized <id> (<n> cards)`, and exits 0.
+
+When no model may be asked, or none answers, the command says so and exits 1. Nothing is written, and the job does not wait in the queue that capture uses. Because of step 3, an answer that cannot be read is not a failure: it is stored as empty notes and reported as a success (QUES-W).
+
+### DSGN-M — `knowledge analyze`
+
+This implements PRD-N and the batch half of PRD-S. `coworker knowledge analyze [--since VALUE] [--all]` runs the steps of DSGN-L for each session in a window, oldest first.
+
+| `--since` value | Sessions selected |
+|---|---|
+| not given, or `yesterday` | Created on or after yesterday's date, so today's sessions are included |
+| `today` | Created on or after today's date |
+| `N days ago` | Created on or after the date N days back |
+| An ISO date such as `2026-07-01`, with or without a time | Created on or after that date; the time of day is ignored |
+| `all`, or the flag `--all` | Every session; `--all` wins when both are given |
+| Anything else | None: the command names the value and the accepted forms, and exits 1 |
+
+The bound is a date from the machine's local clock, compared as text with creation times that the importers store in UTC (`utc_iso` in `src/coworker/analytics/normalize.py`). In a time zone ahead of UTC, `--since today` misses a session from the first hours of the local day (tried with a clock eight hours ahead; QUES-Y).
+
+An empty window prints `No sessions found since <value>.` and exits 0. When no model may be asked, the command says so and exits 1 before it starts the batch. Otherwise a session that fails is noted and the batch goes on. At the end the command prints `summarized <done>/<found> sessions (<n> cards)`, and one `skipped <id>: <reason>` line for each failure on the error stream. It exits 1 only when no session was summarized.
+
+The command does not check whether a session has notes already. Each run sends every session in the window again (QUES-Z).
+
+### DSGN-N — What is stored
+
+This implements PRD-O and PRD-P, except for QUES-T, QUES-U and QUES-V. Everything goes into the analytics database; the prompt and the model's raw answer are not kept.
+
+**The notes.** The table `session_summaries` has one row per session, which the notes share with the outcome summary. The commands write only their own columns: `context_to_remember`, `efficiency_tip`, `memory_keywords` and `efficiency_score` from the answer, `last_guide_attempt`, which the prompt never asks for, and `generated_at`. A second run replaces these and leaves the outcome as it is. A field that the answer lacks becomes empty text, or 0.0 for the score. The values are not checked: a list where text is expected makes the write fail, and the session is reported as failed (tried).
+
+Nine more columns are written by no command: `sop_workflows`, `effective_operations`, `pitfalls_and_fixes`, `wasted_actions`, `bottlenecks`, `think_action_ratio`, `edit_redundancy`, `loop_count` and `user_wait_minutes`. The first five are fields that PRD-O asks for, so three of its eight fields are met (QUES-T).
+
+**The cards.** Each entry of a list named `cards` in the answer that has a title and a type is a candidate. The prompt does not ask for cards (QUES-G). A candidate is compared only with the stored cards of the same session, in three stages:
+
+1. A key is made from up to twenty different words longer than three letters in the title, summary and type. Only stored cards with the same key are looked at further.
+2. The same title makes the candidate a duplicate. So does the same type with a title at most three single-character edits away.
+3. Otherwise the model is asked whether the two are the same insight (DSGN-O). "Yes" makes it a duplicate, and any failure counts as "no".
+
+A candidate that is not a duplicate is stored in the table `knowledge`. The printed number of cards counts the candidates, including the duplicates that were skipped (QUES-AB). Nothing compares sessions with each other (QUES-U), and nothing writes the table `knowledge_sessions`, which should link a card to its sessions (QUES-V).
+
+**Who reads it.** `coworker status` counts a feature's rows in `session_summaries`, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through `knowledge_sessions`, so it finds none of those stored here. The dashboard's Memory page counts the notes apart from the outcome summaries. `scripts/bridge_to_obsidian.py` exports both tables.
+
+### DSGN-O — What is sent to the model
+
+This implements PRD-Q, except for QUES-X. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the [privacy table](memory-platform-design.md#dsgn-h--privacy-and-keys) and [DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction) say how.
+
+**The summary request** is one message per session, built in this order:
+
+| Part | Content | Bound |
+|---|---|---|
+| Header | The project's name, or the working folder when there is none; the feature; the number of messages and of tool calls | none |
+| Messages | Each stored message that has text, with its type | 1,500 characters each |
+| Tool calls | After all messages: each tool's name, its duration and its arguments. Results are not sent | 400 characters of arguments each |
+| Task | The instruction to summarize and answer with JSON only, with the four field names | none |
+| Whole prompt | Everything above | 12,000 characters |
+
+The whole prompt is bounded by cutting its end, and the task is at the end. **A long session is therefore sent without its instruction** (QUES-X). Tried on 2026-12-25: with seven messages of 5,000 characters the prompt had 10,798 characters and was complete. With eight it had 12,000, and the task, the field names and the tool calls were all gone; the text ended in `…[truncated]`. `knowledge summarize` sends that prompt and stores whatever comes back.
+
+**The duplicate question** is asked only in stage 3 of DSGN-N. It holds the title, type and summary of up to five stored cards and of the candidate, with no bound on their length.
+
+## Open Questions
+
+The feature has one table of open questions, in the [entry file](memory-platform-design.md#open-questions). QUES-T to QUES-AB there are about the knowledge commands, and so is QUES-G. QUES-X is blocking.
+
+## Alternatives Considered
+
+The options that were rejected are in the [decision history](../decision-history/memory-platform-decision-history.md): analysis during a session (ARD-U), and answering a `--since` value that is not understood with yesterday's sessions (ARD-W).
+
+## Risks and Mitigations
+
+| Risk | Mitigation |
+|---|---|
+| A long session is sent without its instruction, and the notes that come back are of no use | Not mitigated (QUES-X) |
+| An answer that cannot be read replaces good notes with empty ones | Not mitigated; the command reports success (QUES-W) |
+| A batch sends sessions again that have notes already | Only the choice of the window limits it (QUES-Z) |
+| One bad session stops a long batch | Each failure is caught and listed (DSGN-M) |
+
+## Reversibility
+
+Summarizing a session again replaces its notes; the earlier ones are not kept. No command deletes notes or cards. A request that was sent cannot be recalled.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | Created from the backfilled session-knowledge design (DSGN-A to DSGN-E there), checked against the code at `07fe388`. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary |

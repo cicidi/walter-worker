@@ -1,0 +1,67 @@
+---
+feature: install-and-uninstall
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Install and Uninstall — Test Plan: the health check
+
+This is a part of the [test plan](install-and-uninstall-test-plan.md). It tests the [PRD part on the health check](../prd/install-and-uninstall-prd-health-check.md) and the [design part](../design/install-and-uninstall-design-health-check.md). Identifiers go on from the part [settings and switches](install-and-uninstall-test-plan-settings.md); the last one used was TST-AI.
+
+Three test files hold most automated cases: `tests/python/test_cli_check.py` (called "check" below), `tests/python/test_service.py` ("service") and `tests/hooks/on-session-start.bats` ("bats"). A pass on 2026-12-25 means that the named tests, or the steps by hand, passed that day on Linux at `07fe388`. The runs by hand used a temporary home folder.
+
+## Test Cases
+
+| ID | Covers | Given | Expect | How it runs | Result |
+|---|---|---|---|---|---|
+| TST-AJ | PRD-AB, PRD-AH | one failing check; then nothing to check | `FAILED` and the check's name are printed, the result holds only the checks that ran, the exit status is 1; then it is 0 | check: `test_check_writes_the_result_and_exits_1_on_a_failure`, `test_check_exits_0_when_nothing_applies_or_all_pass` | pass 2026-12-25 |
+| TST-AK | PRD-AC | no service file; a port in an override file; a dashboard that answers 401; one that does not answer; the service files of `coworker service install` | skipped; that port is asked; up; down; port 8099 is found on Linux and macOS | check: `test_dashboard_is_skipped_without_a_unit`, `test_dashboard_port_comes_from_the_drop_in`, `test_dashboard_that_asks_for_a_password_is_up`, `test_dashboard_that_does_not_answer_is_down`; service: `test_check_reads_the_port_of_the_new_services` | pass 2026-12-25 |
+| TST-AL | PRD-AD | every listed file exists; one is gone; an installed machine lists none; a machine that never installed; the plugin's hooks, then with one script gone | pass; fail; fail; skipped; pass, then fail with the script's name | check: `test_hooks_pass_when_every_listed_file_exists`, `test_hooks_fail_when_a_listed_file_is_gone`, `test_hooks_fail_when_an_installed_machine_lists_none`, `test_hooks_are_skipped_on_a_machine_that_never_installed`; `tests/python/test_migrate.py` `test_check_finds_the_plugin_hooks` | pass 2026-12-25 |
+| TST-AM | PRD-AE | no transcripts; a week without a session; a session only opened, a reply still running, a script's session, a reply that ended a minute ago; a finished reply missing for five hours; no database | skipped; pass; pass for all four; fail; fail | check: `test_session_data_is_skipped_without_transcripts`, `test_session_data_passes_after_days_without_a_session`, `test_session_data_passes_when_nothing_was_finished_since`, `test_session_data_fails_when_a_finished_reply_is_not_stored`, `test_session_data_fails_without_a_database` | pass 2026-12-25 |
+| TST-AN | PRD-AF | only MCP servers left; a file that does not parse; Claude Code's own keys; no file | fail; fail; pass; skipped | check: `test_claude_state_fails_when_only_mcp_servers_are_left`, `test_claude_state_fails_on_a_file_that_does_not_parse`, `test_claude_state_passes_with_claude_codes_own_keys`, `test_claude_state_is_skipped_without_the_file` | pass 2026-12-25 |
+| TST-AO | PRD-AG | a test run whose output holds a secret; output of `uv` after the summary; a run that takes too long; an installed package with and without a named checkout; a Python without the test tools, with and without `uv` | the result has the counts and no secret; the counts are found; failure; the named checkout is tested, or the message says how to name one; `uv` starts the tools with ruff as the CI pins it, or the failure says that `uv` is missing | check: `test_test_run_records_counts_and_never_the_output`, `test_test_run_finds_the_summary_before_what_uv_prints_after_it`, `test_test_run_that_times_out_is_a_failure`, `test_an_installed_package_tests_the_checkout_the_setting_names`, `test_an_installed_package_without_the_setting_says_how_to_name_a_checkout`, `test_a_named_folder_without_tests_is_no_checkout`, `test_without_pytest_uv_starts_the_tools_with_ruff_as_ci_pins_it`, `test_without_pytest_and_without_uv_the_test_run_is_a_failure_that_says_why` | pass 2026-12-25 |
+| TST-AP | PRD-AG | `coworker check --tests` with the real tools on a clean checkout | `git status --short` there is still empty | by hand | not run |
+| TST-AQ | PRD-AH, PRD-AL | only `HOME` and `PATH=/usr/bin:/bin` set, besides what starts the Python of the test; a `harness-tests.json` already there | `coworker check` works, writes its own file and leaves the other as it was | by hand; only the Claude state check applied in that home folder | pass 2026-12-25 |
+| TST-AR | PRD-AI | no result; two recent passes | nothing; one line for the user, no words for the model | bats: "says nothing about the harness check when it never ran", "a passing harness check is one line for the user and no words for the model" | pass 2026-12-25 |
+| TST-AS | PRD-AJ | a failed quick check and a failed test run; a failure in a session that also gets notes | both are named, a passed check is not, and the reminder is there; the notes come last | bats: "a failing harness check names the checks and says it is not about this project", "the picked notes come last, so a failing harness check is not glued onto a note" | pass 2026-12-25 |
+| TST-AT | PRD-AK | an old quick result, on a machine that was awake, off or asleep, on Linux and with a Mac's boot time; a file that does not parse | "has not run since" only when the machine was awake for longer than the limit; the unreadable file is reported and the rest of the message stays | bats: "a harness check that stopped running is reported as stopped, not as passed", "a machine that was off is no harness check that stopped, and an old result is not news", "a machine that slept is no harness check that stopped", "a harness check that stopped is reported on a machine that slept too", "a result from before the last start counts the time awake since that start", "a result without the awake clock counts the time awake since the start", "without /proc/uptime a Mac that was off is no harness check that stopped", "without /proc/uptime a harness check that stopped is still reported", "an unreadable harness result does not lose the rest of the message" | pass 2026-12-25 |
+| TST-AU | PRD-AJ | only the test run failed, and both results are recent | the sentence has the test run's time | by hand | fail 2026-12-25: it has the time of the quick checks (QUES-I) |
+| TST-AV | PRD-AK, PRD-AJ | the quick result cannot be read, and the test run failed | both are told | by hand | fail 2026-12-25: only the unreadable result is told (QUES-J) |
+| TST-AW | PRD-AK | a stopped check, then an unreadable result, in a folder outside the catalog | the user is told | by hand | fail 2026-12-25: nobody is told (QUES-M) |
+| TST-AX | PRD-AM | a named checkout; the setting cleared; a named folder without tests; `coworker service remove` | the test run is scheduled at 06:15 and 18:15; it and its last result are removed; the install fails and writes nothing; every service is removed | service: `test_the_test_run_units_start_check_tests_twice_a_day`, `test_linux_install_schedules_the_test_run_when_a_checkout_is_named`, `test_linux_remove_takes_the_test_run_too`, `test_macos_install_schedules_and_removes_the_test_run`, `test_a_named_checkout_without_tests_fails_install_and_writes_nothing`. The half-hourly schedule is `test_systemd_units_run_the_absolute_coworker` and TST-U | pass 2026-12-25 |
+
+Not covered: a write that is interrupted (PRD-AH, by reading only), a test result older than 36 hours, a skipped check shown as passed (QUES-H), `git` or ruff failing (QUES-K), an error that a check does not expect (QUES-L), another configuration folder (QUES-N), and whether Claude Code displays the line for the user (QUES-G).
+
+## Test Execution Order
+
+Any order. The test files share no state.
+
+## Expected Pass Threshold
+
+Every automated case must pass on Linux, and also in the macOS jobs of the CI. TST-AU, TST-AV and TST-AW fail today and wait for the owner's answer to their questions.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-AB | TST-AJ |
+| PRD-AC | TST-AK |
+| PRD-AD | TST-AL |
+| PRD-AE | TST-AM |
+| PRD-AF | TST-AN |
+| PRD-AG | TST-AO, TST-AP |
+| PRD-AH | TST-AJ, TST-AQ |
+| PRD-AI | TST-AR |
+| PRD-AJ | TST-AS, TST-AU, TST-AV |
+| PRD-AK | TST-AT, TST-AV, TST-AW |
+| PRD-AL | TST-AQ |
+| PRD-AM | TST-AX, TST-U |
+
+## Change Log
+
+| Version | Date | Change |
+|---|---|---|
+| 0.1 | 2026-12-25 | First version: TST-AJ to TST-AX, from the draft in walter-worker PR #141, run again at `07fe388` |

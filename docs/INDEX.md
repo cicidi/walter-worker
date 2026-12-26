@@ -9,17 +9,25 @@ walter-worker is one feature with sub-features. Which one a change belongs to is
 - [walter-worker Implementation Plan](features/walter-worker/impl-plan/walter-worker-impl-plan.md)
 - [walter-worker — Test Plan](features/walter-worker/test-plan/walter-worker-test-plan.md)
 - [walter-worker — Decision History](features/walter-worker/decision-history/walter-worker-decision-history.md)
+- [walter-worker — Design: developer tooling](features/walter-worker/design/walter-worker-design-dev-tooling.md)
+- [walter-worker — Implementation Plan, part 02 (developer tooling)](features/walter-worker/impl-plan/walter-worker-impl-plan-02-dev-tooling.md)
+- [walter-worker — PRD: developer tooling](features/walter-worker/prd/walter-worker-prd-dev-tooling.md)
+- [walter-worker — Test Plan: developer tooling](features/walter-worker/test-plan/walter-worker-test-plan-dev-tooling.md)
 
 ### Install: install-and-uninstall
 
 Covers install, update, uninstall, services, health check.
 
 - [Install and Uninstall — PRD](features/walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd.md)
+- [Install and Uninstall — PRD: the health check](features/walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd-health-check.md)
 - [Install and Uninstall — PRD: settings and switches](features/walter-worker/features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md)
 - [Install and Uninstall — Design](features/walter-worker/features/install-and-uninstall/design/install-and-uninstall-design.md)
+- [Install and Uninstall — Design: the health check](features/walter-worker/features/install-and-uninstall/design/install-and-uninstall-design-health-check.md)
 - [Install and Uninstall — Implementation Plan](features/walter-worker/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.md)
 - [Install and Uninstall — Implementation Plan, part 02 (settings and switches)](features/walter-worker/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings.md)
+- [Install and Uninstall — Implementation Plan, part 03 (the health check)](features/walter-worker/features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-03-health-check.md)
 - [Install and Uninstall — Test Plan](features/walter-worker/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.md)
+- [Install and Uninstall — Test Plan: the health check](features/walter-worker/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check.md)
 - [Install and Uninstall — Test Plan: settings and switches](features/walter-worker/features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.md)
 - [Install and Uninstall — Decision History](features/walter-worker/features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.md)
 
@@ -29,12 +37,16 @@ Covers configuration commands, settings file, project catalog, skill import, sta
 
 - [Core CLI — PRD](features/walter-worker/features/core-cli/prd/core-cli-prd.md)
 - [Core CLI — PRD: the settings file](features/walter-worker/features/core-cli/prd/core-cli-prd-settings.md)
+- [Core CLI — PRD: the shipped skills](features/walter-worker/features/core-cli/prd/core-cli-prd-skills.md)
 - [Core CLI — Design](features/walter-worker/features/core-cli/design/core-cli-design.md)
 - [Core CLI — Design: the settings file](features/walter-worker/features/core-cli/design/core-cli-design-settings.md)
+- [Core CLI — Design: the shipped skills](features/walter-worker/features/core-cli/design/core-cli-design-skills.md)
 - [Core CLI — Implementation Plan](features/walter-worker/features/core-cli/impl-plan/core-cli-impl-plan.md)
 - [Core CLI — Implementation Plan, part 02 (the settings file)](features/walter-worker/features/core-cli/impl-plan/core-cli-impl-plan-02-settings.md)
+- [Core CLI — Implementation Plan, part 03 (the shipped skills)](features/walter-worker/features/core-cli/impl-plan/core-cli-impl-plan-03-skills.md)
 - [Core CLI — Test Plan](features/walter-worker/features/core-cli/test-plan/core-cli-test-plan.md)
 - [Core CLI — Test Plan: the settings file](features/walter-worker/features/core-cli/test-plan/core-cli-test-plan-settings.md)
+- [Core CLI — Test Plan: the shipped skills](features/walter-worker/features/core-cli/test-plan/core-cli-test-plan-skills.md)
 - [Core CLI — Decision History](features/walter-worker/features/core-cli/decision-history/core-cli-decision-history.md)
 
 ### Work: feature-system
@@ -42,9 +54,13 @@ Covers configuration commands, settings file, project catalog, skill import, sta
 Covers features, edit gate, handoff, what a session is told.
 
 - [Feature System — PRD](features/walter-worker/features/feature-system/prd/feature-system-prd.md)
+- [Feature System — PRD: the standing rules](features/walter-worker/features/feature-system/prd/feature-system-prd-standing-rules.md)
 - [Feature System — Design](features/walter-worker/features/feature-system/design/feature-system-design.md)
+- [Feature System — Design: the standing rules](features/walter-worker/features/feature-system/design/feature-system-design-standing-rules.md)
 - [Feature System — Implementation Plan](features/walter-worker/features/feature-system/impl-plan/feature-system-impl-plan.md)
+- [Feature System — Implementation Plan, part 02 (the standing rules)](features/walter-worker/features/feature-system/impl-plan/feature-system-impl-plan-02-standing-rules.md)
 - [Feature System — Test Plan](features/walter-worker/features/feature-system/test-plan/feature-system-test-plan.md)
+- [Feature System — Test Plan: the standing rules](features/walter-worker/features/feature-system/test-plan/feature-system-test-plan-standing-rules.md)
 - [Feature System — Decision History](features/walter-worker/features/feature-system/decision-history/feature-system-decision-history.md)
 
 ### Work: walter-worker-swarm
@@ -108,9 +124,13 @@ Covers the web pages, session search.
 Covers lessons, knowledge graph, model calls.
 
 - [Memory Platform — PRD](features/walter-worker/features/memory-platform/prd/memory-platform-prd.md)
+- [Memory Platform — PRD: the knowledge commands](features/walter-worker/features/memory-platform/prd/memory-platform-prd-session-knowledge.md)
 - [Memory Platform — Design](features/walter-worker/features/memory-platform/design/memory-platform-design.md)
+- [Memory Platform — Design: the knowledge commands](features/walter-worker/features/memory-platform/design/memory-platform-design-session-knowledge.md)
 - [Memory Platform — Implementation Plan](features/walter-worker/features/memory-platform/impl-plan/memory-platform-impl-plan.md)
+- [Memory Platform — Implementation Plan, part 02 (the knowledge commands)](features/walter-worker/features/memory-platform/impl-plan/memory-platform-impl-plan-02-session-knowledge.md)
 - [Memory Platform — Test Plan](features/walter-worker/features/memory-platform/test-plan/memory-platform-test-plan.md)
+- [Memory Platform — Test Plan: the knowledge commands](features/walter-worker/features/memory-platform/test-plan/memory-platform-test-plan-session-knowledge.md)
 - [Memory Platform — Decision History](features/walter-worker/features/memory-platform/decision-history/memory-platform-decision-history.md)
 - [Advocate report: memory written into CLAUDE.local.md on feature activation](features/walter-worker/features/memory-platform/research/2026-12-05-memory-on-feature-advocate.md)
 - [Research: memory written into the project's CLAUDE.local.md when a feature is activated](features/walter-worker/features/memory-platform/research/2026-12-05-memory-on-feature.md)

@@ -17,7 +17,7 @@ Every file access goes through the name check in DSGN-A. Activation writes only 
 
 ## Acceptance Criteria
 
-The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. Only QUES-L is blocking, and it blocks IMPL-I alone.
+The feature is done when the tasks below are done, the pytest suites listed in each Verify line pass, and the open questions in the design are each fixed or explicitly accepted by the owner. QUES-M and QUES-N are blocking; both are about the standing rules (part 02).
 
 ## Execution order
 
@@ -31,7 +31,7 @@ Verify: `tests/python/test_features_manager.py::test_create_invalid_name` and `t
 
 ## IMPL-B — Block injection
 
-Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of `CLAUDE.local.md` (DSGN-D). Depends on IMPL-A. Blocks IMPL-C, IMPL-D, IMPL-E, and IMPL-F.
+Build the delimited block, remove every existing feature block, and place the new one at the placeholder or the end of `CLAUDE.local.md` (DSGN-D). Depends on IMPL-A. Blocks IMPL-C, IMPL-D, IMPL-E, IMPL-F, and IMPL-O.
 
 Verify: `tests/python/test_local_claude_md.py` `test_inject_feature_replaces_previous` and `test_remove_feature_only_removes_specified` pass.
 
@@ -155,6 +155,8 @@ Blocks: none.
 
 Verify: TST-S and TST-T pass.
 
+IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md).
+
 ## Change Log
 
 | Version | Date | Description |
@@ -170,3 +172,4 @@ Verify: TST-S and TST-T pass.
 | 0.9 | 2026-12-25 | IMPL-I done (ARD-J) |
 | 0.10 | 2026-12-25 | IMPL-K to IMPL-M moved here from install-and-uninstall (IMPL-S to IMPL-U) |
 | 0.11 | 2026-12-25 | IMPL-N: `FEATURE` written again (ARD-K) |
+| 0.12 | 2026-12-25 | IMPL-O and IMPL-P (done): the standing rules, in part 02; the blocking questions named anew |

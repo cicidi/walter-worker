@@ -57,6 +57,7 @@ The sections, with the settings a project's file may also set in bold:
 |---|---|
 | `llm` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) DSGN-J |
 | `hooks.sdd_scope`, `hooks.feature_gate`, `hooks.feature_gate_skip`, `skills.auto_apply`, `skills.rules_file` | [feature-system design](../../feature-system/design/feature-system-design.md) DSGN-K |
+| `hooks.rules_file` | [feature-system design](../../feature-system/design/feature-system-design-standing-rules.md) DSGN-L |
 | `profile`, `check.tests_checkout`, the plugin options, the tracker's places | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G, DSGN-C, DSGN-E |
 
 ## Open Questions
@@ -68,3 +69,4 @@ The feature has one table of open questions, in the [entry file](core-cli-design
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-M of install-and-uninstall moved here as DSGN-K (parent ARD-C) |
+| 0.2 | 2026-12-25 | `hooks.rules_file` added to the settings and their readers |

@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker — Design: developer tooling · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/walter-worker-prd.html"><span class="tree-ord">1</span>walter-worker — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/2026-06-11-core-prd.html">Core CLI &amp; Initiative System PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/2026-06-11-dashboard-prd.html">Dashboard PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/2026-06-11-knowledge-skill-prd.html">Knowledge Skill PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/ai-coworker-prd.html">walter-worker PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-prd-dev-tooling.html">walter-worker — PRD: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../decision-history/walter-worker-decision-history.html"><span class="tree-ord">2</span>walter-worker — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.html">Decision Record — 2025-04-10</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.html">Decision Record — 2026-03-30</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.html">Decision Record — 2026-05-01</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.html">Decision Record — 2026-05-06</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.html">Decision Record — 2026-06-11</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-12-feat-add-opencode-context-injection-initiativema-decision.html">Decision Record — 2026-06-12</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.html">Decision Record — 2026-06-16</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-23-chore-remove-self-strain-decision.html">Decision Record — 2026-06-23</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.html">Decision Record — 2026-06-24</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.html">Decision Record — 2026-06-30</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.html">Decision Record — 2026-07-02</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.html">Decision Record — 2026-07-07</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.html">Decision Record — 2026-07-08</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.html">Decision Record — 2026-07-10</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.html">Decision Record — 2026-07-13</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.html">Decision Record — 2026-07-17</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.html">Decision Record — 2026-07-24</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/2026-07-25-fixdashboard-restore-original-css-420442-line-decision.html">Decision Record — 2026-07-25</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/unknown-remove-budget-related-features-from-prd-budget-fl-decision.html">Decision Record — unknown</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="walter-worker-design.html"><span class="tree-ord">3</span>walter-worker — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="ai-coworker-design.html">walter-worker Design</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-design-dev-tooling.html" aria-current="page">walter-worker — Design: developer tooling</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-06-11-analytics-dashboard-superpowers.html">Analytics Listener + Dashboard — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-06-11-analytics-listener-design.html">Analytics Listener — Design Document</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-06-11-core-architecture-design.html">Core Architecture Design</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-06-11-feature-tracker.html">Feature Tracker</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-06-11-planning-hub.html">Planning Hub</a></li><li class="tree-leaf"><a class="tree-link" href="../plan/2026-09-25-deletion-list.html">Deletion List — 2026-09-25</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch2-advocate.html">Advocate report: harness loop, batch 2</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch2.html">Research: harness loop, batch 2 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch3-advocate.html">Advocate report: harness loop, batch 3</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch3.html">Research: harness loop, batch 3 (three small fixes)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch4-advocate.html">Advocate report: harness loop, batch 4</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch4.html">Research: harness loop, batch 4 (config writes that can lose data)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch5-advocate.html">Advocate report: harness loop, batch 5 (memory pointer in the SessionStart hook)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch5.html">Research: harness loop, batch 5 (memory is written every session and never read)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch6-advocate.html">Advocate report: harness loop, batch 6</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch6.html">Research: harness loop, batch 6 (uninstall leaves MCP servers; the record is written in place; lint on tests)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch7-advocate.html">Advocate report: harness loop, batch 7</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-harness-loop-batch7.html">Research: harness loop, batch 7 (one scheduled check that tells the truth and is seen)</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-sync-wipes-claude-json-advocate.html">Advocate report: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-05-sync-wipes-claude-json.html">Research: `coworker sync` wipes `~/.claude.json`</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-07-community-practices-gap-advocate.html">Advocate report: community-practices gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../research/2026-12-07-community-practices-gap.html">Community Claude Code practices vs walter-worker — gap research</a></li><li class="tree-leaf"><a class="tree-link" href="../spec/2026-06-12-initiative-project-level-design.html">Initiative — Global to Project-Level Design</a></li><li class="tree-leaf"><a class="tree-link" href="../spec/ai-coworker-spec.html">walter-worker Technical Specification</a></li><li class="tree-leaf"><a class="tree-link" href="../state/2026-07-26-decision-timeline.html">Decision Timeline — walter-worker</a></li><li class="tree-leaf"><a class="tree-link" href="../work-review/2026-06-11-analytics-dashboard/acceptance.html">Analytics Dashboard — Acceptance Review</a></li><li class="tree-leaf"><a class="tree-link" href="../work-review/2026-06-11-analytics-dashboard/report.html">Acceptance Report — Analytics Dashboard</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/walter-worker-impl-plan.html"><span class="tree-ord">4</span>walter-worker Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html">walter-worker — Implementation Plan, part 02 (developer tooling)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/walter-worker-test-plan.html"><span class="tree-ord">5</span>walter-worker — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/ai-coworker-test-plan.html">walter-worker Test Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-test-plan-dev-tooling.html">walter-worker — Test Plan: developer tooling</a></li></ul></details></li><li class="tree-branch"><details open><summary><span class="tree-link"><span class="tree-ord">10</span>sub-feature</span></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design.html">analytics-dashboard</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/prd/analytics-dashboard-prd-graphs-and-periods.html"><span class="tree-ord">1</span>Analytics Dashboard — PRD: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/prd/analytics-dashboard-prd-live-answers.html">Analytics Dashboard — PRD: answer a waiting session from the page</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/prd/analytics-dashboard-prd-live-sessions.html">Analytics Dashboard — PRD: live sessions and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/prd/analytics-dashboard-prd-session-search.html">Analytics Dashboard — PRD: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/prd/analytics-dashboard-prd.html">Analytics Dashboard — PRD</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-03-live-sessions.html"><span class="tree-ord">2</span>Analytics Dashboard — Decision History, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-04-live-cards.html">Analytics Dashboard — Decision History, part 04 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-05-live-answers.html">Analytics Dashboard — Decision History, part 05 (live answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-06-session-search.html">Analytics Dashboard — Decision History, part 06 (session search)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history-07-api-cleanup.html">Analytics Dashboard — Decision History, part 07 (API cleanup)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/decision-history/analytics-dashboard-decision-history.html">Analytics Dashboard — Decision History</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-graphs-and-periods.html"><span class="tree-ord">3</span>Analytics Dashboard — Design: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-live-answers.html">Analytics Dashboard — Design: answer a waiting session from the page</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-live-cards.html">Analytics Dashboard — Design: the live session card</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.html">Analytics Dashboard — Design: live sessions and spec progress</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-session-page.html">Analytics Dashboard — Design: Session Page</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design-session-search.html">Analytics Dashboard — Design: search the text of recorded sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/design/analytics-dashboard-design.html">Analytics Dashboard — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-03-live-sessions.html"><span class="tree-ord">4</span>Analytics Dashboard — Implementation Plan, part 03 (live sessions)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-04-live-cards.html">Analytics Dashboard — Implementation Plan, part 04 (live cards)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-05-live-answers.html">Analytics Dashboard — Implementation Plan, part 05 (live answers)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-06-session-search.html">Analytics Dashboard — Implementation Plan, part 06 (session search)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-07-api-cleanup.html">Analytics Dashboard — Implementation Plan, part 07 (API cleanup)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan-08-graphs-and-periods.html">Analytics Dashboard — Implementation Plan, part 08 (usage by period, and two graphs)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/impl-plan/analytics-dashboard-impl-plan.html">Analytics Dashboard — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-graphs-and-periods.html"><span class="tree-ord">5</span>Analytics Dashboard — Test Plan: usage by period, and two graphs</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-answers.html">Analytics Dashboard — Test Plan: live answers</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-cards.html">Analytics Dashboard — Test Plan: live cards</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-live-sessions.html">Analytics Dashboard — Test Plan: live sessions</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan-session-search.html">Analytics Dashboard — Test Plan: session search</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-dashboard/test-plan/analytics-dashboard-test-plan.html">Analytics Dashboard — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/analytics-listener/design/analytics-listener-design.html">analytics-listener</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/analytics-listener/prd/analytics-listener-prd.html"><span class="tree-ord">1</span>Analytics Listener — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-listener/decision-history/analytics-listener-decision-history.html"><span class="tree-ord">2</span>Analytics Listener — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-listener/design/analytics-listener-design.html"><span class="tree-ord">3</span>Analytics Listener — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-listener/impl-plan/analytics-listener-impl-plan.html"><span class="tree-ord">4</span>Analytics Listener — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/analytics-listener/test-plan/analytics-listener-test-plan.html"><span class="tree-ord">5</span>Analytics Listener — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/autoworker/design/autoworker-design.html">autoworker</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/autoworker/prd/autoworker-prd.html"><span class="tree-ord">1</span>Auto-worker — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/autoworker/decision-history/autoworker-decision-history.html"><span class="tree-ord">2</span>Auto-worker — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../features/autoworker/design/autoworker-design.html"><span class="tree-ord">3</span>Auto-worker — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../features/autoworker/impl-plan/autoworker-impl-plan.html"><span class="tree-ord">4</span>Auto-worker — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/autoworker/test-plan/autoworker-test-plan.html"><span class="tree-ord">5</span>Auto-worker — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/core-cli/design/core-cli-design.html">core-cli</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/core-cli/prd/core-cli-prd-settings.html"><span class="tree-ord">1</span>Core CLI — PRD: the settings file</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/prd/core-cli-prd.html">Core CLI — PRD</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/core-cli/design/core-cli-design-settings.html"><span class="tree-ord">3</span>Core CLI — Design: the settings file</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/design/core-cli-design.html">Core CLI — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/core-cli/impl-plan/core-cli-impl-plan-02-settings.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan, part 02 (the settings file)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/impl-plan/core-cli-impl-plan.html">Core CLI — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/core-cli/test-plan/core-cli-test-plan-settings.html"><span class="tree-ord">5</span>Core CLI — Test Plan: the settings file</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li><li class="tree-leaf"><a class="tree-link" href="../features/core-cli/test-plan/core-cli-test-plan.html">Core CLI — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/feature-system/design/feature-system-design.html">feature-system</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/feature-system/prd/feature-system-prd-standing-rules.html"><span class="tree-ord">1</span>Feature System — PRD: the standing rules</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/feature-system/prd/feature-system-prd.html">Feature System — PRD</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/feature-system/decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/feature-system/design/feature-system-design-standing-rules.html"><span class="tree-ord">3</span>Feature System — Design: the standing rules</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/feature-system/design/feature-system-design.html">Feature System — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/feature-system/impl-plan/feature-system-impl-plan-02-standing-rules.html"><span class="tree-ord">4</span>Feature System — Implementation Plan, part 02 (the standing rules)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/feature-system/impl-plan/feature-system-impl-plan.html">Feature System — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/feature-system/test-plan/feature-system-test-plan-standing-rules.html"><span class="tree-ord">5</span>Feature System — Test Plan: the standing rules</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/feature-system/test-plan/feature-system-test-plan.html">Feature System — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/install-and-uninstall/prd/install-and-uninstall-prd-health-check.html"><span class="tree-ord">1</span>Install and Uninstall — PRD: the health check</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/prd/install-and-uninstall-prd-settings.html">Install and Uninstall — PRD: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/prd/install-and-uninstall-prd.html">Install and Uninstall — PRD</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/decision-history/install-and-uninstall-decision-history.html"><span class="tree-ord">2</span>Install and Uninstall — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/install-and-uninstall/design/install-and-uninstall-design-health-check.html"><span class="tree-ord">3</span>Install and Uninstall — Design: the health check</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/design/install-and-uninstall-design.html">Install and Uninstall — Design</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-02-settings.html"><span class="tree-ord">4</span>Install and Uninstall — Implementation Plan, part 02 (settings and switches)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan-03-health-check.html">Install and Uninstall — Implementation Plan, part 03 (the health check)</a></li><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/impl-plan/install-and-uninstall-impl-plan.html">Install and Uninstall — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-health-check.html"><span class="tree-ord">5</span>Install and Uninstall — Test Plan: the health check</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/test-plan/install-and-uninstall-test-plan-settings.html">Install and Uninstall — Test Plan: settings and switches</a></li><li class="tree-leaf"><a class="tree-link" href="../features/install-and-uninstall/test-plan/install-and-uninstall-test-plan.html">Install and Uninstall — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/memory-platform/design/memory-platform-design.html">memory-platform</a></summary><ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/memory-platform/prd/memory-platform-prd-session-knowledge.html"><span class="tree-ord">1</span>Memory Platform — PRD: the knowledge commands</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/prd/memory-platform-prd.html">Memory Platform — PRD</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/decision-history/memory-platform-decision-history.html"><span class="tree-ord">2</span>Memory Platform — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/memory-platform/design/memory-platform-design-session-knowledge.html"><span class="tree-ord">3</span>Memory Platform — Design: the knowledge commands</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/design/memory-platform-design.html">Memory Platform — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/research/2026-12-05-memory-on-feature-advocate.html">Advocate report: memory written into CLAUDE.local.md on feature activation</a></li><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/research/2026-12-05-memory-on-feature.html">Research: memory written into the project&#x27;s CLAUDE.local.md when a feature is activated</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/memory-platform/impl-plan/memory-platform-impl-plan-02-session-knowledge.html"><span class="tree-ord">4</span>Memory Platform — Implementation Plan, part 02 (the knowledge commands)</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/impl-plan/memory-platform-impl-plan.html">Memory Platform — Implementation Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/memory-platform/test-plan/memory-platform-test-plan-session-knowledge.html"><span class="tree-ord">5</span>Memory Platform — Test Plan: the knowledge commands</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/memory-platform/test-plan/memory-platform-test-plan.html">Memory Platform — Test Plan</a></li></ul></details></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/setup-deploy/design/setup-deploy-design.html">setup-deploy</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/setup-deploy/prd/setup-deploy-prd.html"><span class="tree-ord">1</span>Setup and Deploy — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/setup-deploy/decision-history/setup-deploy-decision-history.html"><span class="tree-ord">2</span>Setup and Deploy — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../features/setup-deploy/design/setup-deploy-design.html"><span class="tree-ord">3</span>Setup and Deploy — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../features/setup-deploy/impl-plan/setup-deploy-impl-plan.html"><span class="tree-ord">4</span>Setup and Deploy — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/setup-deploy/test-plan/setup-deploy-test-plan.html"><span class="tree-ord">5</span>Setup and Deploy — Test Plan</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../features/walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../features/walter-worker-swarm/prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../features/walter-worker-swarm/decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../features/walter-worker-swarm/design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../features/walter-worker-swarm/test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul></details></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker</span> / <span>design</span> / <span>walter-worker — Design: developer tooling</span></nav>
+    <article class="doc" data-doc="walter-worker/design/walter-worker-design-dev-tooling">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker</p>
+        <h1>walter-worker — Design: developer tooling</h1>
+        <p class="source">Canonical: docs/features/walter-worker/design/walter-worker-design-dev-tooling.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker--design-developer-tooling">walter-worker — Design: developer tooling</h2>
+<p>This is a part of the <a href="walter-worker-design.html">parent design</a>, whose clauses end at <a class="id-ref" href="walter-worker-design.html#DSGN-D">DSGN-D</a>. It meets the <a href="../prd/walter-worker-prd-dev-tooling.html">PRD part on developer tooling</a> and describes the repository at <code>07fe388</code>. Where the repository does not meet a requirement, the text names the open question.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>walter-worker is developed mostly by AI agents on the author&#x27;s machine, where every optional package is installed, keys are set, and the home folder holds real data. Three kinds of mistake follow. A change passes there and fails everywhere else: until commit <code>f2086ae</code> the suite could not even be loaded on a clean machine. A test damages the developer&#x27;s own setup: on 2026-11-24 one replaced the real project catalog (PR #25). And a wrong path or command name inside a text ships without any error: the installer once called a command that never existed (commit <code>d64f86e</code>).</p>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — The checks GitHub runs</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-J">PRD-J</a>. <code>.github/workflows/ci.yml</code> starts on every pull request and on every push to <code>master</code>. Its six jobs run independently, each with Python 3.11 where it needs Python.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Job</th>
+<th>What it runs</th>
+<th>What it catches</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test</code></td>
+<td><code>pip install -e &quot;.[test]&quot;</code> and <code>python -m pytest tests/ -q</code>, on Linux, macOS on Apple Silicon, and macOS on Intel</td>
+<td>A failing test; a test that cannot be loaded without optional packages; a command that works on Linux only</td>
+</tr>
+<tr>
+<td><code>browser</code></td>
+<td><code>python -m pytest tests/browser -q</code> with Chromium, on Linux</td>
+<td>A dashboard page that breaks (<a href="../features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.html">analytics-dashboard</a> DSGN-CP). <code>COWORKER_BROWSER_TESTS=required</code> turns a missing browser into a failure; in the job <code>test</code> these tests skip</td>
+</tr>
+<tr>
+<td><code>lint</code></td>
+<td><code>ruff check src tests</code> with ruff 0.15.21</td>
+<td>Unused imports, unused results, and ruff&#x27;s other default findings</td>
+</tr>
+<tr>
+<td><code>wheel-smoke</code></td>
+<td>Builds the package file, installs it into an empty environment, runs <code>coworker --help</code>, <code>ww --help</code>, <code>coworker analytics create-db</code> and <code>coworker status</code>, and imports the dashboard</td>
+<td>Code that works in the source folder and breaks once packaged</td>
+</tr>
+<tr>
+<td><code>shellcheck</code></td>
+<td>The shell lint tool at severity <code>warning</code> over the repository&#x27;s shell scripts</td>
+<td>Shell mistakes in the hooks, the installer, and the commit hook</td>
+</tr>
+<tr>
+<td><code>bats</code></td>
+<td><code>bats tests/setup/ tests/hooks/</code> on the three systems of <code>test</code>, with <code>bun</code> installed</td>
+<td>A failing test of the old uninstall script, a session hook, or the OpenCode plugin</td>
+</tr>
+</tbody></table></div>
+<p>Ruff&#x27;s version is fixed exactly. The shellcheck action comes from the <code>master</code> branch of its repository, so its version is not fixed (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). The workflow file has no test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
+<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>, <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a> and <a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Folder</th>
+<th>Tests</th>
+</tr></thead><tbody>
+<tr>
+<td><code>tests/python/</code></td>
+<td>Commands, configuration, memory, the dashboard&#x27;s server, and the guard tests</td>
+</tr>
+<tr>
+<td><code>tests/analytics/</code>, <code>tests/memory/</code></td>
+<td>The database and two hooks; the knowledge graph and memory search</td>
+</tr>
+<tr>
+<td><code>tests/browser/</code></td>
+<td>The dashboard&#x27;s pages</td>
+</tr>
+<tr>
+<td><code>tests/setup/</code>, <code>tests/hooks/</code></td>
+<td><code>bats</code> files, which pytest does not collect</td>
+</tr>
+</tbody></table></div>
+<p><strong>Markers.</strong> A marker is a label by which pytest selects tests. <code>pyproject.toml</code> registers four. <code>real</code> means that the test asks a real model and needs <code>DEEPSEEK_API_KEY</code>. <code>integration</code> means that the test uses a real service or store. <code>real_notes_refresh</code> and <code>real_tech_lead_folder</code> give a test the real function that a fixture otherwise replaces.</p>
+<p><strong>Skips.</strong> A test that needs mem0, a key, a checkout of the-super-lab, <code>bun</code>, <code>tmux</code> or a browser checks for it and skips. The <code>test</code> extra holds <code>openai</code> and <code>networkx</code>, because modules that the suite loads import them. Not every such test has a marker: <code>TestExtractAndStore</code> in <a href="../../../../../tests/python/test_engine.py"><code>tests/python/test_engine.py</code></a> needs a key and has none.</p>
+<p><strong>What a plain run sends.</strong> No setting leaves the marker <code>real</code> out, so <code>python -m pytest tests/</code> runs every test whose key is present. With <code>DEEPSEEK_API_KEY</code> exported, <code>test_simple_chat_returns_response</code> in <a href="../../../../../tests/python/test_llm.py"><code>tests/python/test_llm.py</code></a> switches DeepSeek on for itself and sends a real request to it. The other tests of that class ask Claude Haiku through the <code>claude</code> command. With the <code>anthropic</code> package and <code>ANTHROPIC_API_KEY</code>, <code>TestSDKSubagent</code> in <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a> asks Claude over the network, and one of its tests can send results from the developer&#x27;s memory store. <code>GEMINI_API_KEY</code> alone starts no request that was found. A run that sends nothing to a model is <code>env -u DEEPSEEK_API_KEY -u GEMINI_API_KEY -u ANTHROPIC_API_KEY python -m pytest tests/ -m &quot;not real&quot;</code>. The scheduled test run uses the plain command too, but its service is given only <code>PATH</code> and <code>COWORKER_QDRANT_URL</code> (<code>src/coworker/service.py:41</code>), so it gets no key from walter-worker (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>).</p>
+<p><strong>Kept away from real data.</strong> Fixtures, pieces of setup that pytest runs around a test, replace single paths; the home folder as a whole stays.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Where</th>
+<th>What every test there gets</th>
+</tr></thead><tbody>
+<tr>
+<td><a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, all tests</td>
+<td>Its own knowledge graph (except tests marked <code>integration</code>), backup folder, limit counter for automatic skills, live session records, project catalog, options, and settings file; no dashboard password from the shell</td>
+</tr>
+<tr>
+<td><a href="../../../../../tests/python/conftest.py"><code>tests/python/conftest.py</code></a>, that folder only</td>
+<td>Also its own analytics database, rules file, and record of managed MCP servers; no background refresh of notes, no tech-lead folder, and no <code>claude</code> command unless the test is marked <code>real</code></td>
+</tr>
+<tr>
+<td><a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>, <code>tests/browser/</code>, the <code>bats</code> files</td>
+<td>A temporary home folder</td>
+</tr>
+</tbody></table></div>
+<p>A run with an empty temporary home folder on 2026-12-25 showed what still gets through. <code>test_cli.py</code>, <code>test_cli_import_health.py</code> and <code>test_repo_hygiene.py</code> create <code>~/.coworker/features/</code>. <code>test_cli.py</code> and <a href="../../../../../tests/memory/test_graph_core.py"><code>tests/memory/test_graph_core.py</code></a> create empty folders under <code>~/.coworker/memory/</code>. <code>test_dashboard.py</code> and <code>test_local_files.py</code> leave a <code>~/.claude.json</code>, and <code>test_handoff.py</code> leaves a file of the <code>gh</code> command, so these tests probably start the real programs. Reading the code shows two more: <code>test_run_once_returns_expected_keys</code> in <code>test_coverage_sweep.py</code> imports the developer&#x27;s real transcripts into its temporary database, and the tests marked <code>integration</code> search the real memory store and graph on purpose (<a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>).</p>
+<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Lint, and running the checks by hand</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-M">PRD-M</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-G">QUES-G</a>. The repository has no ruff configuration, so ruff&#x27;s default rules apply. Nothing checks the format: <code>ruff format --check src tests</code> would change 209 of 227 files. Nothing runs at commit time.</p>
+<p>On a developer&#x27;s machine the checks are <code>ruff check src tests</code>, <code>python -m pytest tests/</code>, and <code>bats tests/setup/ tests/hooks/</code>. Ruff and <code>bats</code> are not part of the <code>test</code> extra. No single command runs all six jobs; <code>coworker check --tests</code> runs the first two (<a href="../features/install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="#DSGN-G">DSGN-G</a>).</p>
+<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Guard tests</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-N">PRD-N</a>. A guard test reads the repository itself and fails when a known silent mistake is back.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Test</th>
+<th>Fails when</th>
+</tr></thead><tbody>
+<tr>
+<td><code>test_repo_hygiene.py</code> <code>test_no_tracked_file_lives_under_a_raw_directory</code>, <code>test_raw_scratch_is_gitignored</code></td>
+<td>A scratch file under <code>raw/</code> is tracked, or the ignore rule is gone; 166 files, 4.2 MB, had been published</td>
+</tr>
+<tr>
+<td><code>test_no_source_file_points_at_the_pre_migration_docs_layout</code>, <code>test_the_self_evolving_docs_path_is_defined_once</code>, <code>test_wrong_history_default_dir_holds_the_real_entries</code></td>
+<td>Code names a documentation folder that moved</td>
+</tr>
+<tr>
+<td><code>test_no_bash_substitution_inside_python3_c_blocks</code></td>
+<td>Python text inside a script in <code>setup/</code> has a character that the shell acts on; one such pair stopped the installer from writing any hook while it reported success</td>
+</tr>
+<tr>
+<td><code>test_the_two_scripts_agree_on_which_hooks_are_ours</code></td>
+<td><a href="../../../../../setup/uninstall.sh"><code>setup/uninstall.sh</code></a> no longer knows a hook that the old installer wrote. That installer is gone, so its list is a copy in the test</td>
+</tr>
+<tr>
+<td><code>test_the_feature_name_rule_has_one_definition</code></td>
+<td>The two places that check a feature&#x27;s name disagree on a set of bad names</td>
+</tr>
+<tr>
+<td><code>test_every_file_a_hook_writes_is_one_an_importer_reads</code></td>
+<td>A hook writes a file that no importer reads</td>
+</tr>
+<tr>
+<td><code>test_reference_integrity.py</code> <code>test_all_script_skill_refs_resolve_in_cli</code></td>
+<td>A script in <code>setup/</code> runs a <code>coworker</code> command whose first word is not real</td>
+</tr>
+</tbody></table></div>
+<p>All but the last are in <code>test_repo_hygiene.py</code>. The guards on the text of skills are in <a href="../features/core-cli/design/core-cli-design-skills.html">core-cli</a> DSGN-N. <code>test_coverage_sweep.py</code> is no guard: its three tests only prove that one import pass and the insertion of a feature&#x27;s block run without an error.</p>
+<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — The commit hook for skill versions</h4>
+<p><code>.githooks/pre-commit</code> serves <a href="../features/core-cli/prd/core-cli-prd-skills.html">core-cli</a> PRD-V. Git runs it only where the setting <code>core.hooksPath</code> is <code>.githooks</code>, and nothing in the repository sets that (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>). Whether to install it is core-cli QUES-AC.</p>
+<p>For each staged <code>skills/*/SKILL.md</code> that the last commit has, the hook compares the <code>version:</code> line of that commit with the one in the working folder. When they are equal it names the file, says how to bypass the hook, and exits 1, which makes Git refuse the commit. A new skill passes. Tried in a throwaway repository on 2026-12-25, it has three defects (<a class="id-ref" href="walter-worker-design.html#QUES-C">QUES-C</a>):</p>
+<ul>
+<li>A deleted <code>SKILL.md</code>, or one without a <code>version:</code> line, is refused with no message at all.</li>
+<li>A changed text passes when the new version is in the working folder but not staged, so the commit holds the old version.</li>
+<li>The check that should skip an unchanged text never skips, so a change of the file&#x27;s mode alone is refused.</li>
+</ul>
+<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a>, and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a> except for <a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>. The ten files in <code>scripts/</code> are not part of the installed package.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Script</th>
+<th>What it does</th>
+<th>Writes, deletes or sends</th>
+<th>Caller</th>
+</tr></thead><tbody>
+<tr>
+<td><code>migrate_mem0_to_qdrant_server.py</code></td>
+<td>Copies the memory store in <code>~/.coworker/memory/vector</code> to a Qdrant server; exits 1 when a count is too low</td>
+<td>Writes to the server at <code>--url</code>, by default on this machine</td>
+<td>The steps that <code>coworker memory qdrant-steps</code> prints, and <a href="../../../../../setup/qdrant/README.md"><code>setup/qdrant/README.md</code></a></td>
+</tr>
+<tr>
+<td><code>migrate_features.py</code></td>
+<td>Moves <code>~/.coworker/initiatives/</code> to <code>~/.coworker/features/</code>; only lists without <code>--apply</code>, and refuses when the target exists</td>
+<td>Moves the folder</td>
+<td>None; a comment in <a href="../../../../../src/coworker/config.py"><code>src/coworker/config.py</code></a> names it. To be removed after version 0.2.0</td>
+</tr>
+<tr>
+<td><code>migrate_frontmatter.py</code></td>
+<td>Brought the headers of the shipped skills to one shape in commit <code>3c04eda</code></td>
+<td>Rewrites <code>skills/*/SKILL.md</code> unless <code>--dry-run</code> is given. It would now drop <code>user-invocable</code> from three skills</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>seed_dashboard.py</code></td>
+<td>Fills the analytics database with invented sessions</td>
+<td>See below</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>bridge_to_obsidian.py</code></td>
+<td>Writes the analytics database as notes for the program Obsidian</td>
+<td>Under <code>~/obsidian/coworker-brain/wiki/</code> it first deletes the sessions folder and every note in the folders for skills, tools, projects and features, without a copy</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>decision_extractor.py</code></td>
+<td>Has a model extract decisions from past Claude Code and OpenCode sessions</td>
+<td>Sends up to 14,000 characters of a longer session, and all of one up to 15,000; writes into <code>~/project/&lt;name&gt;/docs/&lt;name&gt;/</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>gap_filler.py</code></td>
+<td>Has a model draft missing documents from the extractor&#x27;s output</td>
+<td>Sends up to 30,000 characters of extracted decisions; writes into the same old folders</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>polish-loop-driver.sh</code></td>
+<td>Runs an OpenCode agent on the repository every 30 minutes, at most 20 times</td>
+<td>Whatever the agent does; sends the repository to Z.ai, and stops unless the setting allows <code>zai</code></td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>polish-loop-driver-probe.sh</code></td>
+<td>Prints the repository path the driver would use</td>
+<td>Nothing</td>
+<td>None</td>
+</tr>
+<tr>
+<td><code>polish-loop-qa.sh</code></td>
+<td>Runs pytest in a worktree and looks for removed <code>PROTECTED:</code> lines and secrets in the diff</td>
+<td>Nothing</td>
+<td>None</td>
+</tr>
+</tbody></table></div>
+<p>Which model the extractor and the gap filler may ask, and when the polish loop may run, is in <a href="../features/install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="walter-worker-design.html#DSGN-D">DSGN-D</a>. Both Python scripts ask through the shared model client, which takes keys and passwords out first (<a href="../features/memory-platform/design/memory-platform-design.html">memory-platform</a> <a class="id-ref" href="#DSGN-J">DSGN-J</a>).</p>
+<p>Three scripts no longer fit the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>). The extractor and the gap filler write to <code>docs/&lt;name&gt;/</code>, which became <code>docs/features/&lt;name&gt;/</code>, and the gap filler reads one file with the fixed date 2026-07-26. The polish loop needs <code>docs/state/RUNNER.md</code>, which is not in the repository.</p>
+<p><strong><code>seed_dashboard.py</code></strong> opens the database that the setting <code>session.storage.path</code> names: <code>~/.coworker/analytics/analytics.db</code>, unless the settings file or <code>COWORKER_ANALYTICS_DB</code> names another. It asks nothing and makes no copy. In one transaction it runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. Then it imports 25 invented sessions, or the number given as its argument, with summaries and knowledge cards.</p>
+<p>Whether the deletion succeeds depends on three tables it does not name. The database refuses to delete a row that another row refers to. If <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row for a session or card, the deletion fails, the script stops, and nothing is lost. Importing a Claude Code session has filled <code>replies</code> since commit <code>16d3728</code> of 2026-12-14, so a database in daily use is probably spared. A database without such rows loses everything in the eight tables. This was tried on 2026-12-25 with the script&#x27;s eight statements on temporary databases; the script itself was not run. The protection is an accident of the table layout and not a check in the script (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>).</p>
+<p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.coworker</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
+<h3 id="testing-decisions">Testing Decisions</h3>
+<p>The cases are in the <a href="../test-plan/walter-worker-test-plan-dev-tooling.html">test plan part</a>. The workflow file, the commit hook and six of the scripts have no automated test.</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<p>Running the shell tests by hand was the state before commit <code>543c7c2</code>; nine of sixteen were failing unnoticed (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-H">ARD-H</a>). Leaving ruff&#x27;s version open was rejected (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-I">ARD-I</a>). Turning the commit hook on was put off (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-J">ARD-J</a>).</p>
+<h3 id="drawbacks">Drawbacks</h3>
+<p>The suite is green on a clean machine partly because it skips there. Isolation is a list of paths, so a new file that the code writes under the home folder is unprotected until someone adds a fixture.</p>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A test damages the developer&#x27;s setup</td>
+<td>Fixtures replace the known paths; the home folder is not replaced (<a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>)</td>
+</tr>
+<tr>
+<td>Someone runs <code>seed_dashboard.py</code> to try the dashboard and loses the session history</td>
+<td>None in the script (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>)</td>
+</tr>
+<tr>
+<td>A developer with exported keys sends requests by running the tests</td>
+<td>None; the command that avoids it is in <a class="id-ref" href="#DSGN-F">DSGN-F</a> (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>)</td>
+</tr>
+<tr>
+<td>A new release of shellcheck fails an unchanged repository, as one did before commit <code>99ffc81</code></td>
+<td>None (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>)</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<p>The feature has one table of open questions, in the <a href="walter-worker-design.html#open-questions">entry file</a>. <a class="id-ref" href="walter-worker-design.html#QUES-C">QUES-C</a> to <a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a> there are about this part.</p>
+<h3 id="reversibility">Reversibility</h3>
+<p>The workflow, the tests and the hook are files under version control. What some scripts do cannot be taken back: rows that <code>seed_dashboard.py</code> deleted, notes that <code>bridge_to_obsidian.py</code> deleted, and text that was sent to a model.</p>
+<h3 id="terms">Terms</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Job</td>
+<td>One independent part of a GitHub workflow, which runs on a machine of its own</td>
+</tr>
+<tr>
+<td>Lint</td>
+<td>A check that reads code without running it and reports likely mistakes</td>
+</tr>
+<tr>
+<td><code>test</code> extra</td>
+<td>The optional list of packages in <code>pyproject.toml</code> that <code>pip install -e &quot;.[test]&quot;</code> adds</td>
+</tr>
+<tr>
+<td><code>bats</code></td>
+<td>A test runner for shell scripts</td>
+</tr>
+<tr>
+<td>Commit hook</td>
+<td>A script Git runs before it records a commit; it can refuse the commit</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a> to <a class="id-ref" href="#DSGN-J">DSGN-J</a>, written from the repository at <code>07fe388</code></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="ai-coworker-design.html"><span class="label">Previous</span>walter-worker Design</a><a class="next" href="../plan/2026-06-11-analytics-dashboard-superpowers.html"><span class="label">Next</span>Analytics Listener + Dashboard — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
