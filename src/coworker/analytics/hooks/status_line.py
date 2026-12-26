@@ -75,7 +75,9 @@ def add_earlier_runs(new, old, run):
         counted["cost"], earlier = new["cost"], {**earlier, "cost": 0}
     for key in COUNTERS:
         new[key] = counted[key] if not earlier.get(key) else (counted[key] or 0) + earlier[key]
-    return {**new, "run": run, "counted": counted, "earlier": earlier}
+    # What was shown first: a session that goes on from another under a new id starts with the cost of that one.
+    first = old.get("first") if old else new["cost"]
+    return {**new, "run": run, "counted": counted, "earlier": earlier, "first": first}
 
 
 def text(path):

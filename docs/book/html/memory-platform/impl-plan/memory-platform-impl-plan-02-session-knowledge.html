@@ -39,7 +39,7 @@
 <li>No test sends a request: each test puts a stand-in where the model is, and uses a temporary database.</li>
 </ul>
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
-<p>The tasks are done and their Verify lines pass. The part as a whole is not done while <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> is open: a long session is sent without its instruction.</p>
+<p>The tasks are done and their Verify lines pass. <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a>, a long session sent without its instruction, was closed by <a class="id-ref" href="memory-platform-impl-plan.html#IMPL-X">IMPL-X</a> of the <a href="memory-platform-impl-plan.html">entry file</a>.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-T">IMPL-T</a> first, then <a class="id-ref" href="#IMPL-U">IMPL-U</a> and <a class="id-ref" href="#IMPL-V">IMPL-V</a>, which build on its module, and <a class="id-ref" href="#IMPL-W">IMPL-W</a> last, which changed what both of them had built.</p>
 <a id="impl-t--read-a-session-and-store-its-notes"></a><h3 id="IMPL-T"><a id="impl-t"></a><a class="id-ref" href="#IMPL-T">IMPL-T</a> — Read a session and store its notes</h3>
@@ -83,6 +83,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> closed</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -45,8 +45,8 @@
 <tr>
 <td id="TST-Z"><a id="tst-z"></a><a class="id-ref" href="#TST-Z">TST-Z</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-U">PRD-U</a></td>
-<td>A missing file means no rules; rules survive a save and a load with their order and flags</td>
-<td><code>test_a_missing_file_means_no_rules</code>, <code>test_rules_survive_a_save_and_load</code></td>
+<td>A missing file means no rules; the rules are read with their order and flags</td>
+<td><code>test_a_missing_file_means_no_rules</code>, <code>test_the_rules_are_read_in_the_order_of_the_file</code></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
@@ -108,16 +108,16 @@
 <tr>
 <td id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
-<td>A comment and an unknown key in the rules file survive a switch, or the file is backed up first</td>
-<td>by hand</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a></td>
+<td>A comment and an unknown key in the rules file survive a switch, and the file is backed up first</td>
+<td><code>test_a_switch_changes_only_the_line_of_its_rule</code>, <code>test_a_switch_is_backed_up_and_one_to_the_same_value_writes_nothing</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
 <td>Text after a rules START marker without an END marker survives an activation and a switch</td>
-<td>by hand</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a></td>
+<td><code>test_a_file_without_the_end_marker_is_left_and_named_by_an_activation</code>, <code>test_a_switch_skips_a_file_without_the_end_marker_and_names_it</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AK"><a id="tst-ak"></a><a class="id-ref" href="#TST-AK">TST-AK</a></td>
@@ -144,15 +144,15 @@
 <td id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></td>
 <td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-W">PRD-W</a></td>
 <td>A rule whose text has a backslash is written unchanged by a second activation too</td>
-<td>by hand</td>
-<td>fail 2026-12-25: <a class="id-ref" href="../design/feature-system-design.html#QUES-S">QUES-S</a></td>
+<td><code>test_a_rule_is_written_as_its_text_stands_every_time</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 </tbody></table></div>
 <p>No test covers the groups, the path and the empty state of the Rules page; the setting <code>hooks.rules_file</code> in the settings file, which was tried by hand on 2026-12-25 and works; a deactivated folder that still holds a rules block (<a class="id-ref" href="../design/feature-system-design.html#QUES-Q">QUES-Q</a>); and a catalog project that is not a git checkout.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-Z">TST-Z</a> to <a class="id-ref" href="#TST-AF">TST-AF</a> first, because the folder sweep of <a class="id-ref" href="#TST-AG">TST-AG</a> and <a class="id-ref" href="#TST-AH">TST-AH</a> builds on the file, the block and the switch. <a class="id-ref" href="#TST-AD">TST-AD</a> needs Playwright with a browser.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every automated case must pass. <a class="id-ref" href="#TST-AI">TST-AI</a> and <a class="id-ref" href="#TST-AJ">TST-AJ</a> fail today and are tied to the blocking questions <a class="id-ref" href="../design/feature-system-design.html#QUES-M">QUES-M</a> and <a class="id-ref" href="../design/feature-system-design.html#QUES-N">QUES-N</a>. <a class="id-ref" href="#TST-AK">TST-AK</a>, <a class="id-ref" href="#TST-AL">TST-AL</a> and <a class="id-ref" href="#TST-AN">TST-AN</a> fail today and are tied to questions that do not block.</p>
+<p>Every automated case must pass. <a class="id-ref" href="#TST-AK">TST-AK</a> and <a class="id-ref" href="#TST-AL">TST-AL</a> fail today and are tied to questions that do not block.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -201,6 +201,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Written with one or more cases per requirement, starting from the draft in walter-worker PR #141</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AJ">TST-AJ</a> and <a class="id-ref" href="#TST-AN">TST-AN</a> have tests and pass (<a class="id-ref" href="../impl-plan/feature-system-impl-plan.html#IMPL-S">IMPL-S</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

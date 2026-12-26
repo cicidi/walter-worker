@@ -147,6 +147,22 @@
 <td><strong id="PRD-AG"><a id="prd-ag"></a><a class="id-ref" href="#PRD-AG">PRD-AG</a></strong></td>
 <td>The name of a skill holds lower-case letters, digits and dashes only; no name writes a file outside its folder.</td>
 </tr>
+<tr>
+<td><strong id="PRD-AH"><a id="prd-ah"></a><a class="id-ref" href="#PRD-AH">PRD-AH</a></strong></td>
+<td>In a file another program owns, such as <code>~/.claude.json</code>, <code>sync</code> and <code>restore</code> change only the list of MCP servers. A file that cannot be read is left alone and named.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AI"><a id="prd-ai"></a><a class="id-ref" href="#PRD-AI">PRD-AI</a></strong></td>
+<td><code>sync</code> replaces a settings file in one step, for each tool: an interrupted run leaves the old file or the new one. The file keeps its permissions, and a link stays a link.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AJ"><a id="prd-aj"></a><a class="id-ref" href="#PRD-AJ">PRD-AJ</a></strong></td>
+<td><code>sync</code> writes nothing into a skill folder that is a link. From a checkout of this repository it installs its own skills as they are there, not an older copy.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AK"><a id="prd-ak"></a><a class="id-ref" href="#PRD-AK">PRD-AK</a></strong></td>
+<td><code>restore</code> accepts only a folder that a coworker backup made. Any other folder is refused, and nothing is written.</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-prd-settings.html#PRD-O">PRD-O</a> to <a class="id-ref" href="core-cli-prd-settings.html#PRD-Q">PRD-Q</a>, the settings file, are in the part <a href="core-cli-prd-settings.html">the settings file</a>. <a class="id-ref" href="core-cli-prd-skills.html#PRD-R">PRD-R</a> to <a class="id-ref" href="core-cli-prd-skills.html#PRD-Y">PRD-Y</a>, the skills this repository ships and the records of proposed skills, are in the part <a href="core-cli-prd-skills.html">the shipped skills</a>.</p>
 <h3 id="out-of-scope">Out of Scope</h3>
@@ -218,6 +234,11 @@
 <td>0.12</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-AA">PRD-AA</a>: every field; <a class="id-ref" href="#PRD-AG">PRD-AG</a> added</td>
+</tr>
+<tr>
+<td>0.13</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-AH">PRD-AH</a> to <a class="id-ref" href="#PRD-AK">PRD-AK</a> added from the backfill of 2026-12-12 (cicidi/agent-job-tracker#30)</td>
 </tr>
 </tbody></table></div>
       </div>

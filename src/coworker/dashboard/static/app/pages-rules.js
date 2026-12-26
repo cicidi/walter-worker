@@ -23,7 +23,10 @@ function toggle(rule, onChange) {
         btn.setAttribute("aria-checked", String(rule.enabled));
         btn.setAttribute("aria-label", (rule.enabled ? "Disable: " : "Enable: ") + rule.text);
         const n = (saved.synced || []).length;
-        msg.textContent = n ? `Written to ${n} folder${n === 1 ? "" : "s"}` : "";
+        const left = saved.skipped || [];
+        msg.textContent = [n ? `Written to ${n} folder${n === 1 ? "" : "s"}` : "",
+          left.length ? `Left as it is, because the end marker of its rules block is missing: ${left.join(", ")}` : "",
+        ].filter(Boolean).join(". ");
         onChange();
       } catch (err) {
         msg.textContent = "Not saved: " + err.message;

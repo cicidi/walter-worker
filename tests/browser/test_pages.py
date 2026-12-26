@@ -1444,6 +1444,19 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
     expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
 
 
+def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypatch):
+    """A rules block without its end marker: nobody can say where the user's own text begins (PRD-AX)."""
+    catalog = tmp_path / "catalog.yaml"
+    monkeypatch.setattr("coworker.config.PROJECT_CATALOG_PATH", catalog)  # fixed at import
+    catalog.write_text(f"projects:\n- {{name: app, local_path: {tmp_path}}}\n")
+    notes = tmp_path / "CLAUDE.local.md"
+    notes.write_text(before := "<!-- COWORKER:RULES START -->\nold\n\nMy own note.\n")
+    go(page, board, "rules", "Rules")
+    page.get_by_role("switch", name="Enable: Keep names short").click()
+    expect(page.locator(".switch-msg").filter(has_text="Left as it is")).to_contain_text(str(notes))
+    assert notes.read_text() == before
+
+
 # ── Insights ─────────────────────────────────────────────────────────────────
 
 def test_the_insights_show_the_recorded_figures(page, board):

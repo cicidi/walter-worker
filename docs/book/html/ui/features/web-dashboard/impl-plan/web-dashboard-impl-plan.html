@@ -125,9 +125,9 @@
 <a id="impl-eg--copies-of-a-resumed-session-and-relations"></a><h3 id="IMPL-EG"><a id="impl-eg"></a><a class="id-ref" href="#IMPL-EG">IMPL-EG</a> — Copies of a resumed session, and relations</h3>
 <p>Store no copy of a call, an answer or a prompt, and correct old records in <code>analytics repair</code> (<a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>). Add <code>session_relations</code> and fill it (<a class="id-ref" href="../design/web-dashboard-design-live-sessions.html#DSGN-EF">DSGN-EF</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
-<p>Files: <a href="../../../../../../../src/coworker/analytics/auto_import.py"><code>src/coworker/analytics/auto_import.py</code></a>, <code>db.py</code>, <code>repair.py</code>, <code>roster.py</code>, a new module for the relations, and the command</p>
+<p>Files: <a href="../../../../../../../src/coworker/analytics/auto_import.py"><code>src/coworker/analytics/auto_import.py</code></a>, <code>copies.py</code>, <code>relations.py</code>, <code>db.py</code>, <code>repair.py</code>, <code>status_line.py</code>, <code>hooks/status_line.py</code>, and <a href="../../../../../../../src/coworker/cli_session.py"><code>src/coworker/cli_session.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HF">TST-HF</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HG">TST-HG</a> pass.</p>
-<p>Status: todo</p>
+<p>Status: done 2026-12-26 (PR #194)</p>
 <a id="impl-eh--all-sessions-in-the-figures-and-totals-that-say-from-how-many"></a><h3 id="IMPL-EH"><a id="impl-eh"></a><a class="id-ref" href="#IMPL-EH">IMPL-EH</a> — All sessions in the figures, and totals that say from how many</h3>
 <p>The filter &quot;Only mine&quot; in place of <code>scripted</code> (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CS">DSGN-CS</a>), on the web and in the terminal; &quot;from N of M sessions&quot; on every page with a total (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-E">DSGN-E</a>).</p>
 <p>Depends on: nothing. Blocks: nothing.</p>
@@ -270,6 +270,11 @@
 <td>0.25</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> is done</td>
+</tr>
+<tr>
+<td>0.26</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-EG">IMPL-EG</a> is done</td>
 </tr>
 </tbody></table></div>
       </div>

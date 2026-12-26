@@ -34,6 +34,10 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-AP** | PRD-AE | Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction | TST-AE and TST-AI of the part on the knowledge commands | pass 2026-12-26 |
 | **TST-AQ** | PRD-N, PRD-O, PRD-P | Eight hours ahead of UTC a session of 01:00 is in the window of `today` and not in that of `yesterday`; a session with notes is skipped unless `--all` is given; the same card twice counts one and has one link row | `tests/python`, new | not run |
 | **TST-AR** | PRD-A | A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit | `tests/python`, new | not run |
+| **TST-AS** | PRD-AF | A copy, another lesson on the topic, the same session twice, a search that fails | `tests/python/test_capture.py` `TestDuplicateCheck` | pass 2026-12-26 |
+| **TST-AT** | PRD-AG | An answer cut off after, and before, a whole lesson | `tests/python/test_capture.py` `TestACutOffReplyKeepsItsCompleteLessons` | pass 2026-12-26 |
+| **TST-AU** | PRD-AH | What is picked, and the switch | `tests/python/test_inject.py` `TestNotesForAFeature`, `TestFeatureNotesCommand`; `tests/hooks/on-session-start.bats` "gives the session the notes picked for its feature, five at most" and the cases on "picked notes" | pass 2026-12-26 |
+| **TST-AV** | PRD-AI | No use is counted | `test_mem0_client.py` `test_does_not_update_entries`; `test_capture.py` `test_the_check_does_not_count_as_a_use`; `test_inject.py` `test_searches_only_the_features_projects_and_does_not_count_as_a_use`; `test_dashboard_v2.py` `test_browse_filters_and_never_searches` | pass 2026-12-26 |
 
 TST-AA to TST-AL are in the part [the knowledge commands](memory-platform-test-plan-session-knowledge.md).
 
@@ -74,6 +78,10 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | PRD-AC | TST-X |
 | PRD-AD | TST-AO |
 | PRD-AE | TST-AP |
+| PRD-AF | TST-AS |
+| PRD-AG | TST-AT |
+| PRD-AH | TST-AU |
+| PRD-AI | TST-AV |
 
 ## Change Log
 
@@ -96,3 +104,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.15 | 2026-12-26 | TST-AN to TST-AP added; TST-A without the case PRD-Z turned around |
 | 0.16 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
 | 0.17 | 2026-12-26 | TST-AN to TST-AP pass (IMPL-X) |
+| 0.18 | 2026-12-26 | TST-AS to TST-AV added (PRD-AF to PRD-AI) |

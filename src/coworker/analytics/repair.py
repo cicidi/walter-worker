@@ -9,18 +9,20 @@ What it fixes, each found by comparing the database with its sources:
   messages or tools) and once from the hooks under a generated id.
 * Times were stored in three formats; projects and IDEs under two names each.
 * session_stats disagreed with the rows it summarises.
+* A session that goes on from another under a new id held the other's rows too.
 
 Sessions whose transcript Claude Code has since deleted are kept: the database
 is the only record left of them. The original file is copied aside first.
 """
 from __future__ import annotations
 
+import json
 import os
 import sqlite3
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import auto_import
+from . import auto_import, copies, relations
 from .db import _default_db_path, get_db
 from .normalize import canonical_tool, project_from_cwd, project_from_slug, utc_iso
 
@@ -34,13 +36,16 @@ def _delete_sessions(conn, ids: list[str]) -> None:
         marks = ",".join("?" * len(chunk))
         for t in _CHILD_TABLES:
             conn.execute(f"DELETE FROM {t} WHERE session_id IN ({marks})", chunk)
+        conn.execute(f"DELETE FROM session_relations WHERE session_id IN ({marks}) OR other_id IN ({marks})", chunk * 2)
         conn.execute(f"UPDATE knowledge SET session_id = NULL WHERE session_id IN ({marks})", chunk)
         conn.execute(f"DELETE FROM sessions WHERE id IN ({marks})", chunk)
 
 
 def _opencode_hook_duplicates(conn) -> list[str]:
     """OpenCode sessions not from opencode.db whose start matches an
-    opencode.db session within two minutes."""
+    opencode.db session within two minutes; and those of an unnamed agent whose
+    calls all stand in a session of opencode.db, for the hooks once wrote
+    neither the agent nor a start."""
     if not auto_import.OPCODE_DB.exists():
         return []
     oc = sqlite3.connect(f"file:{auto_import.OPCODE_DB}?mode=ro", uri=True)
@@ -57,6 +62,12 @@ def _opencode_hook_duplicates(conn) -> list[str]:
         t = datetime.fromisoformat(iso.replace("Z", "+00:00")).timestamp()
         if any(abs(s - t) < 120 for s in starts):
             dups.append(sid)
+    for (sid,) in conn.execute("""SELECT s.id FROM sessions s WHERE s.ide = '' AND EXISTS (SELECT 1 FROM tool_calls WHERE session_id = s.id)
+            AND NOT EXISTS (SELECT 1 FROM tool_calls t WHERE t.session_id = s.id AND NOT EXISTS (
+                SELECT 1 FROM tool_calls o JOIN sessions so ON so.id = o.session_id
+                WHERE o.call_id = t.call_id AND so.ide = 'opencode' AND so.id IN (SELECT value FROM json_each(?))))""",
+                             (json.dumps(sorted(oc_ids)),)):
+        dups.append(sid)
     return dups
 
 
@@ -132,6 +143,8 @@ def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
             os.environ["COWORKER_ANALYTICS_DB"] = previous
 
     conn = get_db(path)
+    for sid, origins in copies.remove_stored(conn).items():
+        auto_import.stats_from_rows(conn, sid, origins, imported=False)
     # Stats from the rows themselves, for sessions no importer touched.
     for (sid,) in conn.execute("SELECT id FROM sessions").fetchall():
         row = conn.execute("SELECT read_count, write_count, bash_count, duration_min, tokens_input, "
@@ -155,6 +168,8 @@ def repair(db_path: str | Path | None = None, verbose: bool = True) -> dict:
                   COUNT(*), MIN(ts), MAX(ts)
            FROM tool_calls WHERE tool = 'Skill' AND json_valid(args) AND n IS NOT NULL AND n != ''
            GROUP BY n""")
+    for (sid,) in conn.execute("SELECT id FROM sessions").fetchall():
+        relations.update(conn, sid)
     conn.commit()
     report["sessions"] = conn.execute("SELECT COUNT(*) FROM sessions").fetchone()[0]
     conn.close()
