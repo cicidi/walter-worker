@@ -515,6 +515,23 @@ def test_the_diary_is_kept_out_of_git_with_one_line_and_it_says_so(box, capsys, 
     assert exclude.read_text().count("handoff.md") == 1
 
 
+def test_a_diary_that_is_there_already_is_kept_out_of_git_too(box):
+    handoff.write("pay", str(box.root), entry(), now=T0)
+    (box.root / ".gitignore").unlink()
+    exclude = box.root / ".git/info/exclude"
+    assert handoff.write("pay", str(box.root), entry(session="s2"), now=T0).excluded == str(exclude)
+    assert handoff.write("pay", str(box.root), entry(session="s3"), now=T0).excluded == ""
+    assert exclude.read_text().count("handoff.md") == 1
+
+
+def test_a_diary_that_git_tracks_gives_a_warning_each_time(box):
+    handoff.write("pay", str(box.root), entry(), now=T0)
+    subprocess.run(["git", "-C", str(box.root), "add", "-f", "docs/state/handoff.md"], check=True)
+    for session in ("s2", "s3"):
+        said = handoff.excluded_text(handoff.write("pay", str(box.root), entry(session=session), now=T0).excluded)
+        assert "git tracks the diary" in said and "git rm --cached docs/state/handoff.md" in said
+
+
 def test_a_diary_that_cannot_be_written_does_not_keep_it_from_the_tracker(box):
     (box.root / "docs").write_text("a file where the folder should be")
     w = handoff.write("pay", str(box.root), entry(), now=T0)

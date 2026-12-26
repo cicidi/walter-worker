@@ -238,7 +238,7 @@ def _to_diary(path: Path, feature: str, found: list[dict], new: bool = False) ->
 
     Returns git's exclude file when a line was added to it, else "".
     """
-    excluded = "" if path.exists() else _keep_out_of_git(path)
+    excluded = _keep_out_of_git(path)  # each time: a diary can be there already and not be ignored
     with appending(path, "Handoff diary: added to by `coworker handoff`, never by hand") as f:
         have = {_key(h) for h in _diary(path, feature)}
         for h in found:
@@ -257,24 +257,34 @@ def _text(h: dict, feature: str) -> str:
     return f"{h['body']}\n<!-- written:{h['at']} feature:{feature} -->"
 
 
+TRACKED = "tracked"  # in the place of the exclude file's name
+
+
 def _keep_out_of_git(path: Path) -> str:
     """Not every repository ignores docs/state/, and a handoff must not be committed into one.
 
     Adds one line to git's own exclude file, which is never committed, and returns that file; "" when
-    git ignores the diary already.
+    git ignores the diary already. A diary git tracks cannot be excluded: TRACKED, so that its writer is warned.
     """
     top = str(path.parents[2])
+    if _git(top, "ls-files", DIARY):
+        return TRACKED
     if _git(top, "check-ignore", DIARY):
         return ""
     exclude = Path(top, _git(top, "rev-parse", "--git-path", "info/exclude") or ".git/info/exclude")
     exclude.parent.mkdir(parents=True, exist_ok=True)
     before = exclude.read_text(encoding="utf-8", errors="replace") if exclude.exists() else ""
+    if f"/{DIARY}" in before.splitlines():
+        return ""
     with open(exclude, "a", encoding="utf-8") as f:
         f.write(("\n" if before and not before.endswith("\n") else "") + f"/{DIARY}\n")
     return str(exclude)
 
 
 def excluded_text(file: str) -> str:
+    if file == TRACKED:
+        return (f"Warning: git tracks the diary {DIARY}, so a commit can publish this handoff. "
+                f"Take it out of git, which keeps the file: git rm --cached {DIARY}")
     return f"The diary {DIARY} must not be committed and git did not ignore it: one line was added to {file}."
 
 
