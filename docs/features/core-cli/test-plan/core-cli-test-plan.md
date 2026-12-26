@@ -46,12 +46,17 @@ The cases below also have a result.
 | **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
 | **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python`, new | not run |
 | **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill | `tests/python`, new | not run |
+| **TST-AR** | PRD-AH | Other keys stay; a file that is no JSON object stays as it is | `test_claude_adapter.py` `test_sync_mcp_keeps_the_other_keys_of_the_file`, `test_sync_mcp_leaves_an_unreadable_file_untouched` | pass 2026-12-26 |
+| **TST-AS** | PRD-AH | A restore puts back only the servers | `test_backup.py` `test_restore_puts_back_only_the_mcp_servers_of_claude_state`, `test_restore_leaves_claude_state_alone_when_it_does_not_parse` | pass 2026-12-26 |
+| **TST-AT** | PRD-AI | One step, a backup first, permissions and link kept | `test_claude_adapter.py` `test_write_json_atomic_keeps_the_mode_and_writes_through_a_symlink`; `test_opencode_adapter.py`; `test_gemini_adapter.py` | pass 2026-12-26 |
+| **TST-AU** | PRD-AJ | Links, and the version installed | `test_claude_adapter.py` `test_sync_leaves_a_linked_skill_alone`, `test_sync_installs_the_repo_version_of_its_own_skill` | pass 2026-12-26 |
+| **TST-AV** | PRD-AK | A folder made by hand is refused | `test_backup.py` `test_restore_refuses_a_folder_snapshot_did_not_make`; `test_cli.py` `test_a_hand_made_folder_is_refused` | pass 2026-12-26 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
 TST-AB to TST-AM are in the part [the shipped skills](core-cli-test-plan-skills.md).
 
-Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), `restore` of a directory outside the backups folder (QUES-V), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
+Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
 
@@ -86,6 +91,10 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-AD | TST-L |
 | PRD-AE | TST-AO |
 | PRD-AG | TST-AQ |
+| PRD-AH | TST-AR, TST-AS |
+| PRD-AI | TST-AT |
+| PRD-AJ | TST-AU |
+| PRD-AK | TST-AV |
 
 ## Change Log
 
@@ -106,3 +115,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.13 | 2026-12-26 | TST-V: the installed version |
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
 | 0.15 | 2026-12-26 | TST-AP and TST-AQ added |
+| 0.17 | 2026-12-26 | TST-AR to TST-AV added (PRD-AH to PRD-AK) |

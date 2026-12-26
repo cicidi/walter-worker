@@ -19,7 +19,7 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 |---|---|---|---|---|
 | **TST-A** | PRD-A | A submitted prompt is recorded, and content and working folders with quotes stay valid JSON and YAML | `tests/analytics/test_hooks.py` `test_user_prompt_is_recorded`, `test_prompt_content_is_json_escaped`, `test_session_yaml_is_valid_when_cwd_contains_a_quote` | pass 2026-12-25 |
 | **TST-B** | PRD-B | Each `on-*.sh` file contains the text `python3 -c` at most once, and the stop hook stays quiet with no message files. The text count ignores the interpreters started by `common.sh` and `record.py`, and no test checks that a hook exits successfully when it cannot write | `tests/analytics/test_hooks.py` `test_each_hook_starts_at_most_one_interpreter`; `tests/hooks/on-stop.bats` "stays quiet when the session has no message files" | pass 2026-12-25 |
-| **TST-C** | PRD-C | `once` does not import directories whose names start with `_`. No test covers the hook-side quarantine or checks that `import` skips `_unattributed`, which it does not (QUES-L) | `tests/python/test_auto_import.py` `test_run_once_hooks_skips_dot_and_underscore_dirs` | pass 2026-12-25 |
+| **TST-C** | PRD-C | `once` does not import directories whose names start with `_`. `import` is the same pass. No test covers the hook-side quarantine (QUES-L) | `tests/python/test_auto_import.py` `test_run_once_hooks_skips_dot_and_underscore_dirs` | pass 2026-12-25 |
 | **TST-D** | PRD-D | Hook sessions, Claude Code transcripts, and OpenCode metadata are imported, before and after tool records are paired, and creating the schema twice works; a transcript re-import adds no duplicates. Only TST-N re-runs a hook-directory import | `tests/python/test_import_data.py` `test_import_session_basic`, `test_import_session_pre_and_post_merge`; `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_opencode_skips_unchanged_and_reimports_updated`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_cli_import_session_reads_hook_payload`, `test_import_claude_jsonl_stores_what_the_user_typed_while_claude_worked`; `tests/analytics/test_e2e_setup.py` `test_db_idempotent` | pass 2026-12-25 |
 | **TST-E** | PRD-E | A fresh database has the full schema, and migrations are repeatable | `tests/python/test_db_migration.py` `test_fresh_database_has_token_columns`, `test_rename_migration_is_idempotent` | pass 2026-12-25 |
 | **TST-F** | PRD-F | A correction writes a draft trace | `tests/python/test_correction_detector.py` `test_correction_detected`; the tests run the hook at its real path since PR #51 (QUES-G) | pass 2026-12-25 |
@@ -35,13 +35,15 @@ A result of pass 2026-12-25 means that every test the row names passed on that d
 | **TST-P** | PRD-J | The project of a folder | `test_analytics_normalize.py` `test_project_from_cwd` | pass 2026-12-26 |
 | **TST-Q** | PRD-M | A repair keeps what it cannot import again | `test_analytics_normalize.py` `test_repair_removes_seed_and_duplicates_and_keeps_orphans` | pass 2026-12-26 |
 | **TST-R** | PRD-P | The cost comes from the status line | `test_status_line.py` `test_the_cost_of_a_session_comes_from_the_status_line` | pass 2026-12-26 |
+| **TST-T** | PRD-R | The alert names folder and message, comes once in 30 seconds, and each switch stops it | `tests/analytics/test_notification_hook.py`, all tests | pass 2026-12-26 |
+| **TST-U** | PRD-S | One form of time, one tool name | `test_analytics_normalize.py` `test_utc_iso_accepts_every_stored_format`, `test_canonical_tool_and_minutes` | pass 2026-12-26 |
 
 The following behavior is not covered by any test today:
 
 - The redaction that PRD-G asks for (QUES-A).
 - Re-running a hook-directory import, except for its skill counts, which TST-N covers (QUES-E).
 - Hook records from a payload that is not JSON, or with a null duration (QUES-J).
-- The hook-side quarantine, and `import` of `_unattributed` (QUES-L).
+- The hook-side quarantine (QUES-L), and the time of a tool call from hook records (QUES-R).
 - A hook whose write fails (QUES-B).
 
 The open questions are in the [design](../design/analytics-listener-design.md#open-questions).
@@ -52,7 +54,7 @@ Run `test_db_migration.py` first, then the hook tests, then the importer tests, 
 
 ## Expected Pass Threshold
 
-Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G have no passing test, so PRD-F and PRD-G are not verified by automation. TST-J covers two of its cases, so PRD-A is verified only in part.
+Every case with a passing test must pass; the threshold is 100%. TST-G has no test, so PRD-G is not verified by automation. TST-J covers two of its cases, so PRD-A is verified only in part.
 
 ## Traceability
 
@@ -75,6 +77,8 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | PRD-O | TST-M |
 | PRD-P | TST-R |
 | PRD-Q | TST-N |
+| PRD-R | TST-T |
+| PRD-S | TST-U |
 
 ## Change Log
 
@@ -92,3 +96,4 @@ Every case with a passing test must pass; the threshold is 100%. TST-F and TST-G
 | 1.0 | 2026-12-25 | TST-N added: skill calls of hook records; TST-D names it |
 | 1.1 | 2026-12-25 | One table with a Result for every case, each run on that day; TST-F passes (QUES-G answered); TST-D names a renamed test |
 | 1.2 | 2026-12-26 | Traceability of PRD-I to PRD-Q; TST-O to TST-R added |
+| 1.4 | 2026-12-26 | TST-T and TST-U added; TST-C and the threshold corrected |
