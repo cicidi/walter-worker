@@ -130,7 +130,7 @@ Each item is a sign and a name in one color, and its value in another. The numbe
 |---|---|
 | 1 | 📁 project teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
 | 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
-| 3 | 🌿 branch mint 121; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
+| 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
 | 4 | 📂 folder orange 172; 🪪 session silver 250; 🧰 walter-worker gold 214, its day gray 243 |
 
 | Value | Calm | Yellow 220 | Red 131 |
