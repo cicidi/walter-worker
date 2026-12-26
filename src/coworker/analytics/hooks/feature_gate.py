@@ -17,6 +17,11 @@ features the session worked on and when it last changed something; the automatic
 handoff (coworker/handoff.py) and the choice of a feature for a new worktree
 read it.
 
+The user's settings can leave an edit alone (coworker/settings.py, read here
+without the package): hooks.feature_gate false in ~/.coworker/walter-worker.json
+or in a catalog project's own .coworker/walter-worker.json, a folder listed in
+hooks.feature_gate_skip, or COWORKER_FEATURE_GATE=off.
+
 Only the standard library: until the old install is gone, a copy of it runs under
 whatever python3 is on the PATH. Any error lets the call through, because a broken script must not stop
 all work.
@@ -31,6 +36,8 @@ import tempfile
 import time
 
 HOME = os.path.realpath(os.path.expanduser("~"))
+SETTINGS = os.environ.get("COWORKER_CONFIG") or os.path.join(HOME, ".coworker", "walter-worker.json")
+OFF_WORDS = ("0", "false", "off", "no")
 SESSIONS = os.path.join(HOME, ".coworker", "analytics", "sessions")
 # The coworker the hook found (common.sh): ~/.coworker/bin/coworker, else the one on the PATH.
 COWORKER = os.environ.get("CW") or "coworker"
@@ -87,8 +94,22 @@ def registered(path):
     return max((t for t in tops if t != HOME and inside(path, t)), key=len, default="")
 
 
+def hooks_of(path):
+    """The hooks section of a walter-worker.json; {} when there is none."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            found = json.load(f).get("hooks")
+    except (OSError, ValueError, AttributeError):
+        return {}
+    return found if isinstance(found, dict) else {}
+
+
 def everywhere():
-    """Whether `sdd_scope: all` in ~/.coworker/coworker.yaml asks for SDD steering in every git checkout."""
+    """Whether SDD steering is asked for in every git checkout: hooks.sdd_scope in walter-worker.json,
+    else `sdd_scope: all` in ~/.coworker/coworker.yaml."""
+    scope = hooks_of(SETTINGS).get("sdd_scope")
+    if scope in ("all", "catalog"):
+        return scope == "all"
     try:
         with open(os.path.join(HOME, ".coworker", "coworker.yaml"), encoding="utf-8") as f:
             return bool(re.search(r"(?m)^sdd_scope:\s*[\"']?all[\"']?\s*(?:#.*)?$", f.read()))
@@ -96,16 +117,31 @@ def everywhere():
         return False
 
 
+def listed(path):
+    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one."""
+    path = os.path.realpath(path)
+    root = checkout_of(path)
+    return bool(registered(path) or (root and registered(repo_of(root))))
+
+
 def catalogued(path):
-    """Whether `path` is in a catalog project, or in a worktree whose original repo is in one.
+    """Whether walter-worker steers the model at `path`: in a catalog project or a worktree of one.
 
     With `sdd_scope: all` every git checkout counts, as before DSGN-L.
     """
-    path = os.path.realpath(path)
-    root = checkout_of(path)
-    if root and everywhere():
-        return True
-    return bool(registered(path) or (root and registered(repo_of(root))))
+    return bool(checkout_of(os.path.realpath(path)) and everywhere()) or listed(path)
+
+
+def left_alone(target, root):
+    """Whether the user's settings say an edit of `target`, in the folder `root`, needs no feature."""
+    ours = hooks_of(SETTINGS)
+    theirs = hooks_of(os.path.join(root, ".coworker", "walter-worker.json")) if listed(root) else {}
+    for said in (os.environ.get("COWORKER_FEATURE_GATE"), theirs.get("feature_gate"), ours.get("feature_gate")):
+        if said not in (None, ""):  # the first place that says anything decides
+            return str(said).strip().lower() in OFF_WORDS
+    skip = ours.get("feature_gate_skip")
+    return any(inside(target, os.path.realpath(os.path.expanduser(folder)))
+               for folder in (skip if isinstance(skip, list) else []) if isinstance(folder, str) and folder)
 
 
 def exempt(path):
@@ -187,14 +223,12 @@ def refusal(root, subagent):
 
 
 def main():
-    if os.environ.get("COWORKER_FEATURE_GATE", "").lower() == "off":
-        return
     payload = json.load(sys.stdin)
     target = target_of(payload)
     if not target or exempt(target):
         return
     root = checkout_of(target) or registered(target)
-    if not root or not catalogued(target):
+    if not root or not catalogued(target) or left_alone(target, root):
         return
     sid = payload.get("session_id") or ""
     folder = os.path.join(SESSIONS, sid) if sid else ""

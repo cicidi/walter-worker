@@ -169,3 +169,68 @@ def test_a_subagent_is_told_to_report_not_to_ask(box):
 def test_a_broken_payload_lets_the_call_through(box):
     r = subprocess.run([sys.executable, str(GATE)], input="{", capture_output=True, text=True)
     assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
+
+
+# ── the user's settings (coworker/settings.py, PRD 2026-12-23 P1-8) ─────────
+
+
+def settings(folder, **hooks):
+    (folder / ".coworker").mkdir(exist_ok=True)
+    (folder / ".coworker/walter-worker.json").write_text(json.dumps({"hooks": hooks}))
+
+
+def test_the_gate_can_be_switched_off_for_the_machine(box):
+    settings(box.home, feature_gate=False)
+    assert box.call("Write", file_path=box.repo / "a.py") == {}
+    assert denied(box.call("Write", file_path=box.repo / "a.py", env={"COWORKER_FEATURE_GATE": "on"})), \
+        "the variable is asked first"
+
+
+def test_a_catalog_project_can_switch_the_gate_off_for_itself(box):
+    """A notes folder in the catalog: its memory and records are wanted, a feature for every edit is not."""
+    notes = box.home / "project" / "notes"
+    notes.mkdir()
+    with open(box.home / ".coworker/project.yaml", "a") as f:
+        f.write(f"- name: notes\n  local_path: {notes}\n")
+    assert denied(box.call("Write", file_path=notes / "today.md"))
+    settings(notes, feature_gate=False)
+    assert box.call("Write", file_path=notes / "today.md") == {}
+    assert denied(box.call("Write", file_path=box.repo / "a.py")), "the other projects keep the gate"
+
+
+def test_a_projects_own_file_can_also_keep_the_gate_when_the_machine_has_it_off(box):
+    settings(box.home, feature_gate=False)
+    settings(box.repo, feature_gate=True)
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+def test_folders_named_in_the_skip_list_need_no_feature(box):
+    (box.repo / "scratch").mkdir()
+    settings(box.home, feature_gate_skip=[str(box.repo / "scratch"), "~/project/elsewhere"])
+    assert box.call("Write", file_path=box.repo / "scratch/try.py") == {}
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
+
+
+def test_the_file_of_a_repo_outside_the_catalog_is_not_asked(box):
+    """With steering in every checkout, a cloned repository cannot switch the gate off for itself."""
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    settings(box.home, sdd_scope="all")
+    assert denied(box.call("Write", file_path=other / "a.py")), "hooks.sdd_scope all steers every checkout"
+    settings(other, feature_gate=False)
+    assert denied(box.call("Write", file_path=other / "a.py"))
+
+
+def test_the_scope_in_the_settings_file_wins_over_coworker_yaml(box):
+    other = box.home / "project" / "theirs"
+    other.mkdir()
+    subprocess.run(["git", "init", "-q", str(other)], check=True)
+    (box.home / ".coworker/coworker.yaml").write_text("sdd_scope: all\n")
+    settings(box.home, sdd_scope="catalog")
+    assert box.call("Write", file_path=other / "a.py") == {}
+
+
+def test_a_settings_file_that_cannot_be_read_changes_nothing(box):
+    (box.home / ".coworker/walter-worker.json").write_text("{ not json")
+    assert denied(box.call("Write", file_path=box.repo / "a.py"))
