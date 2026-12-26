@@ -43,30 +43,36 @@
 <p>The tasks are done, and the automated cases of the <a href="../test-plan/install-and-uninstall-test-plan-health-check.html">test plan part</a> pass. None of the questions <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in the <a href="../design/install-and-uninstall-design.html#open-questions">design</a> blocks.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-X">IMPL-X</a> came first. The other three each change what it built.</p>
-<h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> The command, its results and the session-start report</h3>
+<a id="impl-x-the-command-its-results-and-the-session-start-report"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> The command, its results and the session-start report</h3>
 <p>Status: done 2026-12-05 (walter-worker PR #52, commit <code>8dc4afa</code>)</p>
 <p><a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a> has the four quick checks, the test run and the two result files. The session-start hook reads the files and reports them (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-N">DSGN-N</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>).</p>
 <p>Depends on: none.</p>
 <p>Blocks: <a class="id-ref" href="#IMPL-Y">IMPL-Y</a>, <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>, <a class="id-ref" href="#IMPL-AA">IMPL-AA</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AJ">TST-AJ</a> to <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AN">TST-AN</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AR">TST-AR</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AS">TST-AS</a> pass.</p>
-<h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> No false alarm about session data</h3>
+<a id="impl-y-no-false-alarm-about-session-data"></a><h3 id="IMPL-Y"><a id="impl-y"></a><a class="id-ref" href="#IMPL-Y">IMPL-Y</a> No false alarm about session data</h3>
 <p>Status: done 2026-12-14 (walter-worker PR #117, commit <code>cadf3da</code>)</p>
 <p>The session-data check looks for a finished reply that is missing, and a machine that was off is not told that its check stopped (<a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-O">DSGN-O</a>, <a class="id-ref" href="../design/install-and-uninstall-design-health-check.html#DSGN-P">DSGN-P</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AM">TST-AM</a> passes.</p>
-<h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> A machine that slept</h3>
+<a id="impl-z-a-machine-that-slept"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> A machine that slept</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #143, commit <code>b4df329</code>)</p>
 <p>Each result carries the machine&#x27;s time awake, and the hook counts that time before it says that the check stopped (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AT">TST-AT</a> passes.</p>
-<h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> The scheduled test run</h3>
+<a id="impl-aa-the-scheduled-test-run"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> The scheduled test run</h3>
 <p>Status: done 2026-12-25 (walter-worker PR #152, commit <code>1fa46f3</code>)</p>
 <p>The setting <code>check.tests_checkout</code> names the checkout, <code>coworker service install</code> schedules the run, and <code>uv</code> supplies the test tools when the installed Python has none (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>). PR #159 (commit <code>948b871</code>) then kept the <code>rm</code> stand-in of a Claude Code session out of the services&#x27; <code>PATH</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-M">IMPL-M</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AO">TST-AO</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> pass.</p>
+<a id="impl-af--the-health-check-tells-every-failure"></a><h3 id="IMPL-AF"><a id="impl-af"></a><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> — The health check tells every failure</h3>
+<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a>, <code>src/coworker/analytics/hooks/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -77,6 +83,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First version: a record of shipped work, <a class="id-ref" href="#IMPL-X">IMPL-X</a> to <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

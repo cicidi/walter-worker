@@ -17,7 +17,7 @@ A check gives the same result on a clean machine as on the author's. A test that
 
 ## Acceptance Criteria
 
-The six jobs report success on a pull request, and QUES-D of the [design](../design/walter-worker-design.md#open-questions), about `seed_dashboard.py`, is fixed or accepted by the owner. It is still open.
+The six jobs report success on a pull request, and `seed_dashboard.py` cannot empty the database in use (QUES-D of the [design](../design/walter-worker-design.md#open-questions), built by IMPL-H).
 
 ## Execution order
 
@@ -97,11 +97,23 @@ The files are in the repository as DSGN-I and DSGN-J describe them. Installing t
 
 `scripts/seed_dashboard.py` refuses the default database. A plain test run holds no key and sends nothing.
 
-Depends on: nothing. Blocks: nothing.
+Depends on: nothing. Blocks: IMPL-I.
 
-Files: `scripts/seed_dashboard.py`, `tests/conftest.py`, `pyproject.toml`
+Files: `scripts/seed_dashboard.py`, `tests/conftest.py`, `pyproject.toml`; the markers in `tests/python/test_engine.py` and `tests/memory/test_subagent_memory.py`; `tests/python/test_no_harm.py`
 
 Verify: TST-X passes.
+
+Status: done 2026-12-26 (PR #188)
+
+## IMPL-I — The tools of the repository
+
+QUES-C and QUES-E to QUES-H: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and `CLAUDE.md` asks only for the check that exists.
+
+Depends on: IMPL-H. Blocks: nothing.
+
+Files: `.githooks/pre-commit`, `.github/workflows/`, `tests/python/conftest.py`, `scripts/`, `CLAUDE.md`
+
+Verify: TST-Y passes.
 
 Status: todo
 
@@ -111,3 +123,5 @@ Status: todo
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-A to IMPL-G, a record of work that was already done |
 | 0.2 | 2026-12-26 | IMPL-H added |
+| 0.3 | 2026-12-26 | IMPL-I added |
+| 0.4 | 2026-12-26 | IMPL-H done; the acceptance criteria no longer wait for QUES-D |

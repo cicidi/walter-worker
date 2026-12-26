@@ -30,7 +30,8 @@ This case belongs to no area:
 | ID | Covers | Case | Where | Result |
 |---|---|---|---|---|
 | **TST-V** | PRD-X | `ww` and `coworker` start the same program | by hand: `ww --help` and `coworker --help` | pass 2026-12-26 |
-| **TST-X** | PRD-J | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python`, new | not run |
+| **TST-X** | PRD-K, PRD-P | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python/test_no_harm.py`: `test_only_a_test_marked_real_sees_a_key_and_only_when_asked_for`, `test_the_seed_script_refuses_the_database_in_use` | pass 2026-12-26 |
+| **TST-Y** | PRD-J | After the whole suite an empty home folder is still empty; the hook names the skill whose text changed without a new version, reads the staged file, and lets a deleted skill pass | `tests/python`, new | not run |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -55,7 +56,7 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | PRD-G | TST-G |
 | PRD-H | TST-H |
 | PRD-I | TST-I |
-| PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability) |
+| PRD-J to PRD-P | TST-J to TST-U, in the [part](walter-worker-test-plan-dev-tooling.md#traceability); PRD-K and PRD-P also TST-X |
 | PRD-X | TST-V |
 
 ## Change Log
@@ -69,3 +70,5 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.5 | 2026-12-26 | The areas are features at the top level (ARD-M) |
 | 0.6 | 2026-12-26 | Traceability of PRD-X; TST-V added |
 | 0.7 | 2026-12-26 | TST-X added |
+| 0.8 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
+| 0.9 | 2026-12-26 | TST-X passes; it covers PRD-K and PRD-P, not PRD-J |

@@ -167,7 +167,7 @@ Status: done 2026-12-14 (45ac979)
 
 ## IMPL-DI — The way back on spec pages
 
-**状态：** 进行中（tracker #75）
+**状态：** 已完成 2026-12-26（PR #144）
 
 The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `src/coworker/dashboard/link_specs.py` (in `web/` until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.
 
@@ -253,3 +253,4 @@ Status: todo
 | 0.22 | 2026-12-26 | Part 02 on the terminal is linked |
 | 0.23 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.24 | 2026-12-26 | IMPL-EG to IMPL-EI added |
+| 0.25 | 2026-12-26 | IMPL-DI is done |

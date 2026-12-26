@@ -22,53 +22,59 @@ logger = logging.getLogger(__name__)
 
 def query_graph(query: str, top_k: int = 10, budget: int = 2000) -> list[dict]:
     """Query the memory graph for relevant nodes."""
-    try:
-        from .storage import load_graph
-        from .query import query as graph_query
-        g = load_graph()
-        if not g.nodes:
-            return []
-        result = graph_query(g, query, mode="graph", top_k=top_k, budget=budget)
-        return result["results"]
-    except Exception as e:
-        logger.error("Graph query failed: %s", e)
+    from .storage import load_graph
+    from .query import query as graph_query
+    g = load_graph()
+    if not g.nodes:
         return []
+    result = graph_query(g, query, mode="graph", top_k=top_k, budget=budget)
+    return result["results"]
 
 
 def graph_stats() -> dict:
     """Return graph statistics."""
-    try:
-        from .storage import load_graph
-        g = load_graph()
-        node_types = {}
-        for n in g.nodes:
-            t = n.type or "unknown"
-            node_types[t] = node_types.get(t, 0) + 1
-        return {
-            "total_nodes": len(g.nodes),
-            "total_edges": len(g.links),
-            "by_type": node_types,
-        }
-    except Exception as e:
-        return {"error": str(e)}
+    from .storage import load_graph
+    g = load_graph()
+    node_types = {}
+    for n in g.nodes:
+        t = n.type or "unknown"
+        node_types[t] = node_types.get(t, 0) + 1
+    return {
+        "total_nodes": len(g.nodes),
+        "total_edges": len(g.links),
+        "by_type": node_types,
+    }
 
 
 def search_mem0(query: str, top_k: int = 5, min_score: float = 0.3) -> list[dict]:
     """Search mem0 vector memory for relevant past lessons and patterns."""
-    try:
-        from .mem0_client import Mem0Client
-        client = Mem0Client.from_config()
-        results = client.search(query=query, top_k=top_k, min_score=min_score)
-        return [
-            {"memory": r.get("memory", ""), "type": r.get("metadata", {}).get("type", "?"), "score": r.get("score", 0)}
-            for r in results
-        ]
-    except Exception as e:
-        logger.error("mem0 search failed: %s", e)
-        return []
+    from .mem0_client import Mem0Client
+    client = Mem0Client.from_config()
+    results = client.search(query=query, top_k=top_k, min_score=min_score)
+    if client.search_error:
+        raise RuntimeError(client.search_error)
+    return [
+        {"memory": r.get("memory", ""), "type": r.get("metadata", {}).get("type", "?"), "score": r.get("score", 0)}
+        for r in results
+    ]
 
 
 def handle_request(req: dict) -> dict | None:
+    """Handle a single JSON-RPC request. A tool that fails answers with an error, not with an empty result."""
+    try:
+        return _handle(req)
+    except Exception as e:
+        logger.error("%s failed: %s", req.get("method", ""), e)
+        return {
+            "jsonrpc": "2.0", "id": req.get("id"),
+            "result": {
+                "isError": True,
+                "content": [{"type": "text", "text": f"The search failed, so this says nothing about the question: {e}"}],
+            },
+        }
+
+
+def _handle(req: dict) -> dict | None:
     """Handle a single JSON-RPC request. Returns response or None for notifications."""
     method = req.get("method", "")
     req_id = req.get("id")
