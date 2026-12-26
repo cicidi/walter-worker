@@ -24,6 +24,7 @@ from ..analytics.db import get_db
 from ..analytics.lookups import LOOKUP_SQL, register
 from ..analytics.prompts import PROMPT_SQL, PROMPT_TEXT, without_paste_marks
 from ..analytics.scripted import by_script
+from ..analytics.search import MOST, search, terms_of
 from .resume import commands
 from .spec_progress import spec_folder
 
@@ -485,6 +486,33 @@ def sessions(f: Filters, limit: int = 50, offset: int = 0, sort: str = "recent")
         r["first_prompt"] = without_paste_marks(r["first_prompt"])
         r["by_script"] = r["id"] in f.ran
     return {"total": total, "by_script": ran, "rows": rows}
+
+
+def search_sessions(q: str, f: Filters) -> dict:
+    """The sessions in which one message holds every word of `q`, the newest find first (DSGN-DX).
+
+    The search is that of `ww search`; the filters narrow it as they narrow the
+    Session history. Each row also has what the session did (`outcome`) and its
+    first prompt. `most` is the number of sessions one search lists at most.
+    """
+    terms = terms_of(q)
+    rows = search(terms, limit=MOST, within=f.where())
+    conn = get_db()
+    try:
+        about = {r["id"]: r for r in _rows(conn, f"""
+            SELECT s.id, s.branch,
+                   (SELECT SUBSTR({PROMPT_TEXT}, 1, 240) FROM messages m WHERE m.session_id = s.id AND {PROMPT_SQL}
+                     ORDER BY m.seq, m.id LIMIT 1) AS first_prompt,
+                   (SELECT outcome FROM session_summaries WHERE session_id = s.id) AS outcome
+            FROM sessions s WHERE s.id IN (SELECT value FROM json_each(?))""", (json.dumps([r["id"] for r in rows]),))}
+    finally:
+        conn.close()
+    resume = commands(rows)
+    for r in rows:
+        r.update(about.get(r["id"], {}))
+        r["first_prompt"] = without_paste_marks(r.get("first_prompt"))
+        r["resume"] = resume.get(r["id"])
+    return {"terms": terms, "most": MOST, "rows": rows}
 
 
 def session_resume(session_id: str) -> dict | None:

@@ -13,6 +13,8 @@ Decisions about the site as a whole. Newest first. Each decision has an entry in
 
 Decisions about one part of the dashboard are in its sub-feature: [live-sessions](../features/live-sessions/decision-history/live-sessions-decision-history.md), [session-history](../features/session-history/decision-history/session-history-decision-history.md) and [usage-graphs](../features/usage-graphs/decision-history/usage-graphs-decision-history.md). Choices the AI made and the owner has not confirmed are not here; they are open questions in the [design](../design/analytics-dashboard-design.md#open-questions).
 
+ARD-DQ and ARD-DR, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-decision-history-02-terminal.md).
+
 ## Decision Log
 
 | ID | Date | Decision |
@@ -169,3 +171,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.13 | 2026-12-25 | ARD-DM is in part 05 |
 | 0.14 | 2026-12-25 | ARD-DN is in part 06 |
 | 0.15 | 2026-12-26 | ARD-DO: three sub-features. Their decisions moved there; ARD-CF, ARD-CG, ARD-CH, ARD-CI, ARD-CL, ARD-CR and ARD-CY came from the parts on live sessions and live cards, and ARD-DL from the part on the API cleanup, which is gone |
+| 0.16 | 2026-12-26 | Part 02 on the terminal is linked |

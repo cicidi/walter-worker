@@ -1,0 +1,399 @@
+"""`ww dashboard`: the shell of the terminal dashboard. The pages on the left, the filters above, the page itself."""
+from __future__ import annotations
+
+import asyncio
+import os
+import shutil
+import subprocess
+
+from textual import events, on, work
+from textual.app import App, ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, VerticalScroll
+from textual.content import Content
+from textual.screen import Screen
+from textual.widgets import Button, Footer, HelpPanel, Input, OptionList, Select, Static
+from textual.widgets.option_list import Option
+
+from . import blocks as b
+from . import pages
+from .fmt import harmless
+from .source import Source
+from .view import SEARCH_HINT, Line, widgets, words
+
+# In the order of the web's left column: path, label, what makes it, whether the filters apply, its group.
+PAGES = [("", "Overview", pages.overview, True, None), ("live", "Live", pages.running, False, "Session"), ("sessions", "Session history", pages.sessions, True, "Session"),
+         ("memory", "Memory", pages.memory, False, "Analysis"), ("tools", "Tools and skills", pages.tools, True, "Analysis"),
+         ("files", "Files", pages.files, True, "Analysis"), ("projects", "Projects", pages.projects, True, "Analysis"), ("rules", "Rules", pages.rules, False, "Analysis"),
+         ("flags", "Flags", pages.flags, False, "Analysis"), ("health", "Data health", pages.health, False, "Analysis"),
+         ("insights", "Insights", pages.insights, True, "Insight"), ("evolution", "Evolution", pages.evolution, False, "Insight"), ("spec", "Spec", pages.specs, False, "Documents")]
+NAMES = [p[0] or "overview" for p in PAGES]
+RANGES = [("All time", 0), ("7 days", 7), ("30 days", 30), ("90 days", 90)]
+REFRESH_S = 60
+
+
+def to_clipboard(text: str) -> bool:
+    """Hands the text to the clipboard program of this machine and to tmux. Whether one of them took it."""
+    tools = [["pbcopy"]] if shutil.which("pbcopy") else []
+    if os.environ.get("WAYLAND_DISPLAY") and shutil.which("wl-copy"):
+        tools.append(["wl-copy"])
+    elif os.environ.get("DISPLAY") and shutil.which("xclip"):
+        tools.append(["xclip", "-selection", "clipboard"])
+    if os.environ.get("TMUX") and shutil.which("tmux"):
+        tools.append(["tmux", "load-buffer", "-w", "-"])  # -w hands it on to the terminal's clipboard too
+    done = False
+    for tool in tools:
+        try:
+            done |= subprocess.run(tool, input=text.encode(), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3).returncode == 0
+        except (OSError, subprocess.TimeoutExpired):
+            continue
+    return done
+
+
+class Page(VerticalScroll, can_focus=True):
+    """Shows what a function returns, made in a thread while the page says that it loads. The arrows scroll it."""
+
+    busy = False
+    take = False  # whether the page takes the keys when it is made: not when they went elsewhere, or to a part of it, meanwhile
+
+    @work(exclusive=True)
+    async def fill(self, make, quiet: bool = False, focus: bool = True, still=lambda: True, shown=lambda: None) -> None:
+        """`quiet`: what is shown stays until the new is made, and stays for good when `make` gives None or `still` says no."""
+        self.take = focus
+        if not quiet:
+            await self.remove_children()
+            await self.mount(Static(words("Loading…", b.INK3), classes="note"))
+        try:
+            made = await asyncio.to_thread(make)
+        except Exception as e:
+            if quiet:
+                return  # keep what is shown; the next try may get through
+            made = [b.Head("This page could not load.", str(e)), b.Acts([b.Act("Try again", then=lambda app: app.action_reload())])]
+        if quiet and (made is None or not still()):
+            return
+        at = self.scroll_offset
+        with self.app.batch_update():
+            await self.remove_children()
+            await self.mount_all(widgets(made))
+        self.busy = False
+        shown()
+        if quiet:
+            self.scroll_to(*at, animate=False)
+        elif self.take and not self.app.searching and not (self.screen.focused and self in self.screen.focused.ancestors):
+            self.first()
+
+    def first(self) -> None:
+        """The table or the tree that fills the page takes the keys; on a page to read, the page itself does."""
+        self.scroll_home(animate=False)
+        # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
+        self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
+
+
+class Detail(Screen):
+    """An opened row. What opens from it stands on top, and Escape goes back one step."""
+
+    BINDINGS = [Binding("escape,backspace", "leave", "Back"), Binding("r", "app.reload", "Reload")]
+
+    def __init__(self, title: str, make):
+        super().__init__(classes="detail")
+        self.name_, self.make = title, make
+
+    def compose(self) -> ComposeResult:
+        above = " › ".join(s.name_ for s in self.app.screen_stack if isinstance(s, Detail) and s is not self)
+        yield Static(b.rich(b.dim(self.app.label + " › " + (above + " › " if above else "")), b.strong(self.name_)), id="crumbs")
+        yield Page(id="detail")
+        yield Footer(show_command_palette=False)
+
+    def on_mount(self) -> None:
+        self.query_one(Page).fill(self.make)
+
+    def action_leave(self) -> None:
+        self.dismiss()
+
+
+class Dashboard(App):
+    TITLE = "Coworker"
+    CSS_PATH = "app.tcss"
+    ENABLE_COMMAND_PALETTE = False
+    HORIZONTAL_BREAKPOINTS = [(0, "-narrow"), (110, "-wide")]
+    BINDINGS = [Binding("slash", "search", "Search", key_display="/"), Binding("f", "filters", "Filters"), Binding("n", "pages", "Pages"),
+                Binding("left_square_bracket", "step(-1)", "Previous page", key_display="[", show=False),
+                Binding("right_square_bracket", "step(1)", "Next page", key_display="]", show=False), Binding("r", "reload", "Reload"),
+                Binding("question_mark", "keys", "Keys", key_display="?"), Binding("q", "quit", "Quit")]
+
+    def __init__(self, start: str = "", q: str = "", project: str = ""):
+        super().__init__()
+        self.source = Source()
+        self.source.filters["project"] = project
+        self.choices: dict[str, list[str]] = {"ide": [], "model": [], "project": []}
+        self.overview_sign = ""  # of the Overview that is shown
+        self.path, self.extra = start, ({"q": q} if q else {})
+        self.live_by_state = False
+        self.live_kept: dict[str, dict] = {}  # session → what its card keeps while the board is made anew or left
+        self.live_names: dict[str, str] = {}  # a closed session keeps the name it had
+
+    @property
+    def label(self) -> str:
+        return next(p[1] for p in PAGES if p[0] == self.path)
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(id="shell"):
+            options, group = [], None
+            for path, label, *_, of in PAGES:
+                if of != group:
+                    options.append(Option(Content.styled(of or "", f"bold {b.INK}"), disabled=True))
+                    group = of
+                options.append(Option(("  " if of else "") + label, id="page-" + path))
+            yield OptionList(*options, id="nav")
+            with Horizontal(id="right"):
+                with VerticalScroll(id="column", can_focus=False):
+                    with Horizontal(id="filters"):
+                        for key, label in (("ide", "Agent"), ("model", "Model"), ("project", "Project")):
+                            yield Select([], prompt=f"{label}: all", name=key, id="filter-" + key, compact=True)
+                        yield Select(RANGES, value=0, allow_blank=False, name="days", id="filter-days", compact=True)
+                        yield Button("Clear", id="clear", compact=True)
+                    yield Static(words("This page always shows everything; the filters apply to the other pages.", b.INK3), id="unfiltered")
+                    yield Line(placeholder=SEARCH_HINT, id="early")
+                    yield Page(id="main")
+        yield Footer(show_command_palette=False)
+
+    def on_mount(self) -> None:
+        self._terminal("\x1b[22;2t")  # the window's own title comes back at the end
+        self.set_interval(REFRESH_S, self.follow)
+        self.options()
+        self.show()
+
+    def on_unmount(self) -> None:
+        self._terminal("\x1b[23;2t")
+
+    def _terminal(self, sequence: str) -> None:
+        if self._driver:
+            self._driver.write(sequence)
+
+    def watch_title(self, title: str) -> None:
+        """Textual keeps the title to itself; the window, or the tmux pane, is told here."""
+        self._terminal(f"\x1b]2;{title}\x07")
+
+    # ── The pages ────────────────────────────────────────────────────────────
+
+    def go(self, path: str, **extra) -> None:
+        """Opens a page. What was opened on top of the one before is closed."""
+        while len(self.screen_stack) > 1:
+            self.pop_screen()
+        self.path, self.extra = path, {k: v for k, v in extra.items() if v}
+        self.show()
+
+    def show(self, focus: bool = True) -> None:
+        path, label, make, filtered, _ = next(p for p in PAGES if p[0] == self.path)
+        self.waiting(0)
+        self.screen_stack[0].query_one("#main", Page).busy = True
+        base = self.screen_stack[0]
+        nav = base.query_one("#nav", OptionList)
+        with nav.prevent(OptionList.OptionSelected):
+            nav.highlighted = nav.get_option_index("page-" + path)
+        base.query_one("#filters").display = filtered
+        base.query_one("#unfiltered").display = not filtered
+        base.query_one("#clear").display = any(self.source.filters.values())
+        main = base.query_one("#main", Page)
+        extra, self.overview_sign = dict(self.extra), ""
+        if path == "":
+            self._overview(main, focus=focus)
+        else:
+            main.fill(lambda: make(self.source, extra), focus=focus)
+
+    def _overview(self, page: Page, only_new: bool = False, **how) -> None:
+        """Fills the page with the Overview; `only_new`: not when it is the one shown already."""
+        src = Source(dict(self.source.filters), answers=[])
+
+        def make() -> list | None:
+            made = pages.overview(src, {})
+            return None if only_new and repr(src.answers) == self.overview_sign else made
+
+        def shown() -> None:
+            self.overview_sign = repr(src.answers)
+        page.fill(make, shown=shown, **how)
+
+    def follow(self) -> None:
+        """The Overview follows the work while it is open, but not under the hands of someone reading a row."""
+        def unused() -> bool:
+            page = self.screen_stack[0].query_one("#main", Page)
+            return self.path == "" and not page.busy and len(self.screen_stack) == 1 and not isinstance(self.focused, Select) and (
+                self.focused is None or self.focused is page or page not in self.focused.ancestors)
+
+        if unused():
+            self._overview(self.screen.query_one("#main", Page), only_new=True, quiet=True, still=unused)
+
+    def waiting(self, count: int) -> None:
+        """The terminal's title says how many sessions wait, so it is seen from another window."""
+        self.title = (f"({count}) " if count else "") + self.label + " · Coworker"
+
+    def open(self, title: str, make) -> None:
+        self.push_screen(Detail(title, make))
+
+    def again(self, screen: Screen, close: bool = False) -> None:
+        """Makes a screen anew, also when another was opened on top of it meanwhile. `close`: closes it, and makes the one below anew."""
+        while close and screen in self.screen_stack[1:]:
+            self.pop_screen()
+        self.reload(self.screen if close else screen)
+
+    def reload(self, screen: Screen | None = None) -> None:
+        screen = screen or self.screen
+        if isinstance(screen, Detail):
+            screen.query_one(Page).fill(screen.make)
+        else:
+            self.show()
+
+    def copy(self, text: str) -> None:
+        self.copy_to_clipboard(text)  # the terminal's own way, which also works over ssh; it gives no answer
+
+        async def others() -> None:
+            sure = await asyncio.to_thread(to_clipboard, text)
+            self.say(("Copied: " if sure else "Given to the terminal to copy. If pasting gives nothing, mark it by hand: ") + text)
+        self.run_worker(others())
+
+    @work(exclusive=True, group="copy")
+    async def copy_resume(self, sid: str, resume: dict) -> None:
+        """The command that resumes a session, unless it runs at this moment: two of one session overwrite each other."""
+        if not resume["command"]:
+            return self.say(resume["reason"], bad=True)
+        try:
+            runs = await asyncio.to_thread(pages.runs_now, sid)
+        except Exception as e:
+            return self.say(f"Not copied: it could not be checked whether the session runs now. {e}", bad=True)
+        if runs:
+            self.say("It runs now, so it is not to be resumed a second time.", bad=True)
+        else:
+            self.copy(resume["command"])
+
+    def say(self, text: str, bad: bool = False) -> None:
+        self.notify(harmless(text), severity="error" if bad else "information", markup=False)
+
+    # ── The filters ──────────────────────────────────────────────────────────
+
+    @work(exclusive=True, group="options")
+    async def options(self) -> None:
+        try:
+            found = await asyncio.to_thread(self.source.ask, "v2_filters", self.source.scope())
+        except Exception:
+            return
+        for key, items in (("ide", "ides"), ("model", "models"), ("project", "projects")):
+            pick = self.screen_stack[0].query_one("#filter-" + key, Select)
+            with self.prevent(Select.Changed):
+                pick.set_options([(Content(f"{i['value']} ({i['count']})"), i["value"]) for i in found[items]])
+                self.choices[key] = [i["value"] for i in found[items]]
+                self._pick(key)
+
+    def _pick(self, key: str) -> None:
+        """Puts the filter in force into its control. A project recorded since the controls were filled is added to it."""
+        pick, value = self.screen_stack[0].query_one("#filter-" + key, Select), self.source.filters[key]
+        if value and value not in self.choices[key]:
+            self.choices[key] = [value, *self.choices[key]]
+            pick.set_options([(Content(harmless(v)), v) for v in self.choices[key]])
+        if value:
+            pick.value = value
+        else:
+            pick.clear()
+
+    @on(Select.Changed, "#filters Select")
+    def _filtered(self, event: Select.Changed) -> None:
+        value = ("" if event.select.is_blank() else event.value)
+        if self.source.filters[event.select.name] != value:
+            self.source.filters[event.select.name] = value
+            self.show(focus=False)
+
+    def filter_to(self, **filters) -> None:
+        self.source.filters.update({"ide": "", "model": "", "project": "", "days": 0, **filters})
+        base = self.screen_stack[0]
+        with self.prevent(Select.Changed):
+            for key in ("ide", "model", "project"):
+                self._pick(key)
+            base.query_one("#filter-days", Select).value = self.source.filters["days"]
+        self.go("" if filters else self.path, **({} if filters else self.extra))
+
+    @on(Button.Pressed, "#clear")
+    def _clear(self) -> None:
+        self.filter_to()
+
+    # ── Keys ─────────────────────────────────────────────────────────────────
+
+    @on(OptionList.OptionSelected, "#nav")
+    def _chosen(self, event: OptionList.OptionSelected) -> None:
+        self.screen.remove_class("nav-open")
+        self.go(event.option.id.removeprefix("page-"))
+
+    @property
+    def early(self) -> Input:
+        """A line that takes the words while the page with the search bar is being made. Without it they would be read as keys: q quits."""
+        return self.screen_stack[0].query_one("#early", Input)
+
+    @property
+    def searching(self) -> bool:
+        return self.early.display
+
+    def action_search(self) -> None:
+        if self.path != "sessions" or len(self.screen_stack) > 1:
+            self.go("sessions")
+        main = self.screen.query_one("#main", Page)
+        if not main.busy and main.query("#search"):
+            self.screen.set_focus(main.query_one("#search"))
+            return
+        self.early.display, self.early.value = True, ""
+        self.screen.set_focus(self.early)  # at once: focus() would let the keys that wait go first
+        self._to_search()
+
+    @work(exclusive=True, group="to-search")
+    async def _to_search(self) -> None:
+        """Hands the words on when the page is there."""
+        early, main = self.early, self.screen_stack[0].query_one("#main", Page)
+        while early.display and self.path == "sessions" and main.busy:
+            await asyncio.sleep(0.05)
+        if early.display and self.path == "sessions" and (found := main.query("#search")):
+            line, handed = found.first(Input), asyncio.Event()
+            if early.has_focus:
+                self.screen_stack[0].set_focus(line)
+
+            def hand_on() -> None:
+                at = len(early.value) + line.cursor_position
+                line.value, line.cursor_position = early.value + line.value, at
+                handed.set()
+            early.call_later(hand_on)  # after the keys that are still on their way to the early line
+            await handed.wait()
+        early.display = False
+        if self.path == "sessions" and self.screen_stack[0].focused is None:
+            main.first()  # the page could not load
+
+    async def _on_key(self, event: events.Key) -> None:
+        """Keys that came in one burst with `/` were sent to what had the keys before it. They belong to the search too."""
+        line = self.focused
+        if event.is_printable and isinstance(line, Input) and line.id in ("early", "search"):
+            line.insert_text_at_cursor(event.character)
+            event.prevent_default()  # else it runs as a key of the program
+
+    @on(Input.Submitted, "#early")
+    def _searched(self, event: Input.Submitted) -> None:
+        self.early.display = False
+        self.go("sessions", q=event.value.strip())
+
+    def action_filters(self) -> None:
+        if len(self.screen_stack) == 1 and self.screen.query_one("#filters").display:
+            self.screen.query_one("#main", Page).take = False
+            self.screen.query_one("#filter-ide").focus()
+
+    def action_pages(self) -> None:
+        if len(self.screen_stack) == 1:
+            self.screen.add_class("nav-open")
+            self.screen.query_one("#main", Page).take = False
+            self.screen.query_one("#nav").focus()
+
+    def action_step(self, by: int) -> None:
+        at = [p[0] for p in PAGES].index(self.path)
+        self.go(PAGES[(at + by) % len(PAGES)][0])
+
+    def action_reload(self) -> None:
+        self.reload()
+
+    def action_keys(self) -> None:
+        if self.screen.query(HelpPanel):
+            self.action_hide_help_panel()
+        else:
+            self.action_show_help_panel()

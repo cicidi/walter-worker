@@ -444,6 +444,10 @@ q { quotes: "“" "”"; }
 .actions button:disabled { opacity: 0.5; cursor: default; }
 .copy { background: none; border: 1px solid var(--line-strong); border-radius: 6px; padding: 0.1rem 0.55rem; font-size: 0.84rem; color: var(--ink-2); cursor: pointer; }
 .part { font-size: 0.78rem; color: var(--ink-3); white-space: nowrap; }
+.session-search .copy { padding: 0.34rem 0.9rem; font-size: inherit; }
+.found { font-size: 0.9rem; color: var(--ink-3); overflow: hidden; overflow-wrap: anywhere; max-width: 30rem;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; } /* the words found, under what the session did */
+.found-in { overflow-wrap: anywhere; }
 .copy:hover { color: var(--ink); border-color: var(--clay); }
 .copy-field { position: fixed; top: 0; opacity: 0; }
 .outcome { max-width: 46rem; margin-bottom: 0.8rem; }

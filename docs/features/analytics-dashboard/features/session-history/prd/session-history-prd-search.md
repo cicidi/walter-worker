@@ -4,12 +4,12 @@ type: prd
 state: draft
 health: active
 owner: cicidi
-last_verified: 2026-12-25
+last_verified: 2026-12-26
 ---
 
 # Session History — PRD: search the text of recorded sessions
 
-This is a part of the [session history PRD](session-history-prd.md). It holds what the owner asked for on 2026-12-25: a command that finds earlier sessions by words that were said in them, and that gives with each session found the command that resumes it. Tracker ticket cicidi/agent-job-tracker#95.
+This is a part of the [session history PRD](session-history-prd.md). It holds what the owner asked for on 2026-12-25: a command that finds earlier sessions by words that were said in them, and that gives with each session found the command that resumes it. Tracker tickets cicidi/agent-job-tracker#95 and, for the search bar, cicidi/agent-job-tracker#98.
 
 The behavior is in the [design part](../design/session-history-design-search.md), and the decisions are in the [decision history part](../decision-history/session-history-decision-history-02-search.md).
 
@@ -37,6 +37,7 @@ The owner wants the second way to be one command. It searches the words themselv
 - As the owner, I type a few words I remember from an earlier session, so that I find the session without knowing its date or its project.
 - As the owner, I search in Chinese or in English, because my sessions hold both.
 - As the owner, I copy the command printed with a session, so that I am back in that session in its folder.
+- As the owner on the dashboard, I type words above the Session history, see what each session found was about, and copy the command that resumes it.
 - As Claude in a session, when the owner asks what was done before, I run one command and read the matching text, so that I do not write a script to read transcript files.
 
 ## Functional Requirements
@@ -52,15 +53,17 @@ The owner wants the second way to be one command. It searches the words themselv
 | **PRD-DT** | The search stores nothing. It reads the analytics database on this machine and, for the resume command, the names of the transcript folders and OpenCode's list of sessions. It runs none of the commands it shows, and it replaces keys, tokens, and passwords in the text it prints. |
 | **PRD-DU** | The command is typed as `ww search`. `ww` is a second, short name of the program beside `coworker`, installed and removed with it. |
 | **PRD-DY** | At the start of a session in a project of the catalog, Claude is told that `ww search` finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker. |
+| **PRD-DZ** | The Session history has a search bar. It uses the search of `ww search` and lists the sessions found, the newest find first, in these columns: the time to the second, the name, what the session did, its first prompt, its directory, and a button that copies the command that goes to that folder and resumes the session. |
+| **PRD-EA** | The search bar obeys the filters above the page. Sessions run by a script are left out until asked for. A session that runs now is not offered to be resumed a second time. |
 
 ## Out of Scope
 
-A search box on the dashboard's pages is not asked for; the owner works in the terminal (ARD-DJ). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names `ww search` (PRD-DY). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
+A search box on any page other than the Session history is not asked for (ARD-DP). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names `ww search` (PRD-DY). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
 
 ## Resources Needed
 
 - **Limits:** not apply; SQLite is already used, and no module of it is added (design part, DSGN-DN).
-- **Preferences:** that the search is a command and not a page, and that the resume command is given with it, are the owner's choices of 2026-12-25 (ARD-DI, ARD-DJ). So is the command's name, `ww search` (ARD-DK).
+- **Preferences:** that the search is a command, that the resume command is given with it, and that the Session history has a search bar too are the owner's choices of 2026-12-25 (ARD-DI, ARD-DP). So is the command's name, `ww search` (ARD-DK).
 - **Time:** not apply.
 - **Resources:** not apply; nothing is stored for the search.
 - **Tools:** not apply; SQLite is already used.
@@ -73,3 +76,4 @@ A search box on the dashboard's pages is not asked for; the owner works in the t
 | 0.2 | 2026-12-25 | After the review: PRD-DP, PRD-DQ, PRD-DT reworded, PRD-DU added, no index is needed |
 | 0.3 | 2026-12-25 | PRD-DY, the note at the start of a session (ARD-DN) |
 | 0.4 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO) |
+| 0.5 | 2026-12-26 | PRD-DZ and PRD-EA, the search bar of the Session history (ARD-DP) |

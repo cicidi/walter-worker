@@ -6,6 +6,7 @@ import logging
 import os
 import re
 import secrets
+import sqlite3
 import time
 from pathlib import Path
 from typing import Annotated
@@ -480,6 +481,15 @@ def api_v2_cost(f: queries_v2.Filters = V2Filters):
 def api_v2_sessions(limit: int = 50, offset: int = 0, sort: str = "recent",
                     f: queries_v2.Filters = V2Filters):
     return queries_v2.sessions(f, limit=limit, offset=offset, sort=sort)
+
+
+@app.get("/api/v2/sessions/search")
+def api_v2_sessions_search(q: str = "", f: queries_v2.Filters = V2Filters):
+    """The sessions whose words hold every term of `q` (DSGN-DX)."""
+    try:
+        return queries_v2.search_sessions(q, f)
+    except sqlite3.Error as e:
+        raise HTTPException(status_code=503, detail=f"The database did not answer the search: {e}.")
 
 
 @app.get("/api/v2/sessions/live")
