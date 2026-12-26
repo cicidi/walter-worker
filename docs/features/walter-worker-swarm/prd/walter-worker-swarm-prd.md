@@ -102,6 +102,7 @@ How the page itself behaves, including how it answers a waiting session, is stat
 |---|---|
 | **PRD-T** | Before a session stops, and after a pull request is merged, the session writes a handoff: what was done, what is left, what was decided and not yet written into the spec, and what comes next. The same text goes to two places: the handoff diary of the feature, a file in the feature's checkout that is only added to, and the feature's issue on the tracker (ARD-O). |
 | **PRD-U** | Whoever reads the handoff of a feature, a new session or the lead's brief, takes the newest entry of the diary and the newest one of the tracker, uses the newer of the two, and says the date of the other. When only one place has an entry, that one is used. A teammate's handoff about one task is listed with the feature's handoff and never taken for it (ARD-O, ARD-AB). |
+| **PRD-AF** | The handoff diary is kept out of git. When git tracks it already, whoever writes a handoff is warned. |
 
 ### Terminal window
 
@@ -150,3 +151,4 @@ How the page itself behaves, including how it answers a waiting session, is stat
 | 0.5 | 2026-12-25 | The owner's two answers after the review: PRD-AD, a permission prompt shows its command before it is answered (ARD-AC), and PRD-AE, a task is checked when it is created (ARD-AD) |
 | 0.6 | 2026-12-25 | The place of the documents: ARD-AE |
 | 0.7 | 2026-12-26 | One lead per feature, and no tech lead of a project any more (ARD-AF): PRD-A, PRD-B, PRD-C, PRD-E, PRD-F, PRD-G, PRD-H, PRD-O, PRD-S |
+| 0.8 | 2026-12-26 | PRD-AF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

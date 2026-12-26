@@ -50,6 +50,10 @@ The outcome is stored with the session's existing summary, together with the tim
 
 The model is Claude Haiku; DeepSeek or Gemini is asked only when the user allowed that model as a fallback ([memory-platform DSGN-H](../../../../memory-platform/design/memory-platform-design.md)). Before that it was `deepseek-flash`, the name DeepSeek gave its newest Flash model, V4.1 on 2026-12-14 (ARD-CP). Two real sessions summarised with it on 2026-12-14 took about four seconds each and gave a Chinese paragraph and one offer each.
 
+This clause covers PRD-FZ.
+
+The timeline marks the tool calls that a sub-agent made (PRD-FE).
+
 ### DSGN-H — Regenerate
 
 The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pressing it sends `POST /api/sessions/{id}/summary`; `GET` on the same address returns the stored summary, or null. A session without a summary has the same button with the label "Write a summary". This is a write action, so it follows the write interface's rule in the entry design's DSGN-D: a request without the header `X-Coworker-Dashboard: 1` is refused with 403.
@@ -101,6 +105,8 @@ cd '<folder>' && opencode -s <session-id>
 `opencode --help` lists `-s` as "session id to continue" (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with "Session not found". What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from `~/.local/share/opencode/opencode.db`. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.
 
 A session from any other tool shows no command.
+
+This clause covers PRD-EZ.
 
 ### DSGN-K — Placement on the page
 
@@ -171,3 +177,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.9 | 2026-12-25 | DSGN-L: the statement of an offer is asked for in Chinese (memory-platform ARD-T) |
 | 0.10 | 2026-12-25 | DSGN-G, DSGN-H: the summary asks Claude Haiku (memory-platform ARD-J); the older commands are described in memory-platform |
 | 0.11 | 2026-12-26 | Moved from the part on the session page of the analytics-dashboard design (ARD-DO); DSGN-CY came from the part on live sessions, and DSGN-F and DSGN-J went to live-sessions |
+| 0.12 | 2026-12-26 | The clauses name the new requirements PRD-EZ, PRD-FZ |

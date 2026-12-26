@@ -42,6 +42,8 @@ The cases below also have a result.
 | **TST-T** | PRD-L | `project edit` drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads | `tests/python/test_cli.py` `test_project_edit_cleans_what_it_is_given`, `test_project_edit_takes_a_person_a_channel_and_the_on_call_away`, `test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret`, `test_a_catalog_written_by_hand_still_loads` | pass 2026-12-25 |
 | **TST-U** | PRD-M | The skills of a folder become the plugin `coworker`; a second import updates what changed there and keeps what was edited here; a dry run writes nothing; a skill that a plugin has is left out unless named; `.env` and links out of the skill are not copied; skill-factory is found through the catalog and in a usual place; a folder made by someone else is not touched | `tests/python/test_skill_import.py`, all tests; by hand: 26 skills imported into a scratch folder, and `claude plugin details coworker` listed all 26 | pass 2026-12-25 |
 | **TST-V** | PRD-N | The status line shows the session and the installed version, and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; `on` and `off` change only that setting, after a backup, and keep a status line of the user's own; `purge` asks for `off` first | `tests/python/test_draw_status.py`, all tests; by hand on Linux: drawn in 0.16 seconds for a transcript of 22 MB. On a Mac: only by the automated tests, in the pull request's checks | pass 2026-12-25 |
+| **TST-AN** | PRD-AB | A path is stored in full | `test_cli.py` `test_a_path_is_stored_in_full` | pass 2026-12-26 |
+| **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
@@ -75,6 +77,12 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-L | TST-S, TST-T |
 | PRD-M | TST-U |
 | PRD-N | TST-V |
+| PRD-Z | TST-T |
+| PRD-AA | TST-T |
+| PRD-AB | TST-AN |
+| PRD-AC | TST-L |
+| PRD-AD | TST-L |
+| PRD-AE | TST-AO |
 
 ## Change Log
 
@@ -92,3 +100,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.10 | 2026-12-25 | TST-B, TST-K, TST-O follow the code: no `CLAUDE.md` is written |
 | 0.11 | 2026-12-26 | TST-L: exact labels, backups in one second, undoing a restore |
 | 0.12 | 2026-12-26 | TST-V: the installed version |
+| 0.13 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |

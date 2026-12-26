@@ -84,6 +84,8 @@ The bar of the context runs from green through yellow and orange to red over its
 
 No item reaches past the edge of the card. A value too long for its line goes on the next line and may break inside a word, which a long folder path needs. On 2026-12-15 the owner saw a folder path run out of the card, because each item was kept on one line whatever its length; this rule removes that fault (IMPL-DF). This implements PRD-DA.
 
+This clause covers PRD-EN.
+
 ## DSGN-DC — The two sunken boxes
 
 What the user said last and what Claude said last each stand in a small box of their own. A box has a ground darker than the card, rounded corners, and a shadow on its inner edge, so that it looks pressed into the card. The text keeps the colors of DSGN-CE, white for the user and clay for Claude, and the rules of DSGN-CF: who spoke last stands below, a prompt is cut to two lines and a reply to three, and a question is shown whole. A side with nothing to show has no box. The text in a box reaches the contrast of DSGN-CN. This implements PRD-DB.
@@ -141,3 +143,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | 0.1 | 2026-12-15 | Created with DSGN-CZ to DSGN-DD: what PR #124 built, the fault of the long path, tracker ticket 74, and the owner's answers to the spec review (ARD-CT to ARD-CX) |
 | 0.2 | 2026-12-15 | The tmux session's name is a colored label (ARD-CZ) |
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
+| 0.4 | 2026-12-26 | The clauses name the new requirements PRD-EN |

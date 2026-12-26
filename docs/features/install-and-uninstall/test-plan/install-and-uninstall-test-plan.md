@@ -39,6 +39,8 @@ TST-W to TST-AI are in the part [settings and switches](install-and-uninstall-te
 | TST-T | PRD-J, PRD-A | two sessions start at once; then a rebuild runs with the network cut | one build happens; the failed rebuild leaves the old `coworker` working and `build.json` unchanged; with a real file at `~/.local/bin/coworker` it is left and the user is told; the short name `ww` is linked under the same rule (analytics-dashboard TST-FM) | pytest on the installer | 通过：pytest `tests/python/test_installer.py`（2026-12-16）；`ww` 的链接：pytest 通过（2026-12-25） |
 | TST-V | PRD-L, DSGN-L | a user with hooks of their own in `~/.claude/settings.json`, skills in `~/.claude/skills/`, a `~/.claude/CLAUDE.md`, and a git repo that is not in the coworker catalog | after install and one session in that repo, the settings file, every file under `~/.claude/skills/`, `~/.claude/CLAUDE.md` and the repo (no `CLAUDE.local.md`, no `docs/state/`) are byte-identical; edits and commits in the repo are not refused; the session start gives the model no `additionalContext` | automated shell test in a temporary home, plus by hand once with a real Claude Code | 部分通过：pytest `tests/python/test_tst_v_non_interference.py`；2026-12-16 临时 HOME 演练 34/34；真实 Claude Code 会话未跑 |
 | TST-U | PRD-A | a clean Linux and a clean macOS machine | `coworker service install` starts the dashboard and schedules `coworker check`; `remove` stops and removes both | automated shell test on each system | 部分通过：pytest `tests/python/test_service.py`（模拟）；2026-12-25 业主机器（Linux systemd）`coworker service install` 后 dashboard 和 check 定时器都是 active；`remove` 和 launchd 未跑 |
+| TST-BG | PRD-AX | opencode support off, then on | its sessions are imported only when it is on | `test_auto_import.py` `test_run_once_imports_opencode_only_when_enabled` | pass 2026-12-26 |
+| TST-BI | PRD-AZ | the marketplace file | every plugin of the-super-lab names `master` | by hand: read `.claude-plugin/marketplace.json` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -71,11 +73,16 @@ Every case must pass on the system the work is done on, Linux or macOS (walter-w
 | PRD-N | TST-O |
 | PRD-O | TST-B, TST-R |
 | PRD-P | TST-S |
+| PRD-AV | TST-N, TST-V |
+| PRD-AW | TST-U |
+| PRD-AX | TST-BG |
+| PRD-AZ | TST-BI |
 
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-26 | Traceability of PRD-AV to PRD-AZ; TST-BG, TST-BI added |
 | 0.8 | 2026-12-25 | Part on the health check added: TST-AJ to TST-AX |
 | 0.7 | 2026-12-25 | TST-M and TST-T: the short name `ww` (analytics-dashboard TST-FM) |
 | 0.6 | 2026-12-25 | Part on settings and switches added: TST-W to TST-AI |

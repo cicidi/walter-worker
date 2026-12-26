@@ -83,6 +83,8 @@ This implements PRD-N. A guard test reads the repository itself and fails when a
 
 All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../../core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is no guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
 
+No test guards PRD-W, the rule on personal data. It is checked by hand (TST-W).
+
 ### DSGN-I — The commit hook for skill versions
 
 `.githooks/pre-commit` serves [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. Git runs it only where the setting `core.hooksPath` is `.githooks`, and nothing in the repository sets that (ARD-J). Whether to install it is core-cli QUES-AC.
@@ -165,3 +167,4 @@ The workflow, the tests and the hook are files under version control. What some 
 |---|---|---|
 | 0.1 | 2026-12-25 | DSGN-E to DSGN-J, written from the repository at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |
+| 0.3 | 2026-12-26 | The clauses name the new requirements PRD-W |

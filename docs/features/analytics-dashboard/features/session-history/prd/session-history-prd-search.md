@@ -55,10 +55,11 @@ The owner wants the second way to be one command. It searches the words themselv
 | **PRD-DY** | At the start of a session in a project of the catalog, Claude is told that `ww search` finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker. |
 | **PRD-DZ** | The Session history has a search bar. It uses the search of `ww search` and lists the sessions found, the newest find first, in these columns: the time to the second, the name, what the session did, its first prompt, its directory, and a button that copies the command that goes to that folder and resumes the session. |
 | **PRD-EA** | The search bar obeys the filters above the page. Sessions run by a script are left out until asked for. A session that runs now is not offered to be resumed a second time. |
+| **PRD-FF** | The note at the start of a session does not tell Claude to look for earlier sessions with the memory search. |
 
 ## Out of Scope
 
-A search box on any page other than the Session history is not asked for (ARD-DP). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names `ww search` (PRD-DY). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
+A search box on any page other than the Session history is not asked for (ARD-DP). The memory search is not changed, and whether it stays is not decided here. Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
 
 ## Resources Needed
 
@@ -77,3 +78,4 @@ A search box on any page other than the Session history is not asked for (ARD-DP
 | 0.3 | 2026-12-25 | PRD-DY, the note at the start of a session (ARD-DN) |
 | 0.4 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO) |
 | 0.5 | 2026-12-26 | PRD-DZ and PRD-EA, the search bar of the Session history (ARD-DP) |
+| 0.6 | 2026-12-26 | PRD-FF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); the sentence on the note left Out of Scope |

@@ -44,6 +44,8 @@ Four sources are joined for each session. No source alone is enough, and the tab
 
 A session is on the board when the running list holds it, or when its record says it is open and the list cannot be asked. A record with an event in the last five seconds is believed, because the list may not hold a new session yet. A session the list no longer holds is closed; it stays on the board, greyed, for ten minutes. A session whose last event is older than 48 hours is left out, whether it runs or not (ARD-CA). The page asks for the states every three seconds and redraws the clocks every second. A browser may ask less often for a tab that is hidden. When the server marks a session as closed it first checks that no hook has written the record in the meantime, because that event is newer. This implements PRD-CB and PRD-CC, and answers QUES-O of the entry design.
 
+This clause covers PRD-EL.
+
 ## DSGN-CC — The states
 
 The state follows from the events, then is corrected by the running list, then by how the last reply ended. The first row that applies decides.
@@ -62,6 +64,8 @@ The state follows from the events, then is corrected by the running list, then b
 Claude Code itself calls a session idle in both of the cases where the reply ends with a question. The user must act in those cases, so the page does not follow it there. This replaces the state table of the entry design's DSGN-J and implements PRD-CD.
 
 The running list calls a session busy in two cases: a turn runs, or the turn has ended and a program it started in the background still runs. Until 2026-12-14 both stood as working, so a session that asked for a merge while such a program ran looked busy for over an hour. Claude Code tells the two apart in the file it keeps of each of its processes, `~/.claude/sessions/<process id>.json`, where the second case has the status `shell`. That file is not documented (seen with version 2.1.346). When it is missing, cannot be read, or names another session, the list's word stands. The row says "a program still runs in the background", and the time the program takes does not count as active time.
+
+This clause covers PRD-ER.
 
 ## DSGN-CD — When a session is ready
 
@@ -102,6 +106,10 @@ The board has two views, chosen with two buttons above it and remembered in the 
 
 A session that opens comes in with a movement, a change of state is marked by a short flash, a count that rises is marked, a session that closes fades, and a card that changes place glides there (DSGN-DA). None of this plays for a user whose system asks for less motion. This implements PRD-CE and PRD-CF.
 
+While the Live page is open, the title of the browser tab shows how many of its sessions wait for the user (PRD-EV).
+
+This clause covers PRD-EL (by state), PRD-EM.
+
 ## DSGN-CF — What was said last
 
 The row shows the last words of each side, and the side that spoke last stands below: the user while Claude works, Claude otherwise. A question is shown with its answers, numbered as the terminal numbers them when it comes from a choice dialog. The hook keeps the last 300 characters of a question in a reply, 600 of a choice dialog, and 200 of a prompt. Another reply is cut to three lines and a prompt to two. The Markdown marks of a reply, such as `##` and `**`, are left out. An answer the user gives in a choice dialog counts as the user's last words.
@@ -110,6 +118,8 @@ Claude Code also sends messages of its own through the prompt event, for example
 
 A waiting card offers the answers to click, as [DSGN-DG](live-sessions-design-answers.md#dsgn-dg) says (ARD-DB). This implements PRD-CG.
 
+This clause covers PRD-ET.
+
 ## DSGN-CG — How full the context is
 
 Claude Code writes each reply to the session's transcript together with the number of tokens its request held. The page takes the last such number and divides it by the size of the model's context window. On 2026-12-13 the result was equal to the percentage in the status line for the eight running sessions that had one; a ninth had no conversation yet.
@@ -117,6 +127,8 @@ Claude Code writes each reply to the session's transcript together with the numb
 The window is known for the models measured so far, the Opus 5 and Fable 5 families, at one million tokens. The status line gives the window of every model, and its figure comes first (DSGN-CX). For another model without it the row gives the number of tokens without a percentage (QUES-CD). After a compaction, which is when Claude Code shortens a full conversation, the new size is not known until the next reply. The row then says "just compacted" and shows the size before it on hover. Only the end of the transcript is read, and more of it when neither a reply nor a compaction is there: one session had written 600 KB after its compaction, and its row showed nothing.
 
 The number does not say how near a compaction is. In the owner's transcripts compaction happened at about 370,000 tokens, which the row shows as 37%; it stays so, as in the status line (QUES-CC). This implements PRD-CI.
+
+This clause covers PRD-EU.
 
 ## DSGN-CH — The feature a session works on
 
@@ -132,6 +144,8 @@ For rule 1, only an edit made with Claude Code's own editing tools is seen. A do
 The folder comes last because it follows every `cd`: on 2026-12-14 a session that had worked on one feature all day was shown with another, because it had looked into the main checkout.
 
 The edited file comes first because the folder a session was started in often says nothing. On 2026-12-13 nine sessions ran, and several of them had been started in a folder that holds several checkouts and has no marker. One had been started in a checkout marked for one feature and was editing the spec of another. The order is the answer of QUES-CA. This implements PRD-CJ.
+
+This clause covers PRD-ES.
 
 <a id="dsgn-ci--how-long-the-rule-files-are"></a>
 
@@ -171,6 +185,8 @@ The stage is the first row of this table that applies.
 
 A research feature has no such tasks or tests; its stage is "research". This implements PRD-CL, PRD-CM, and PRD-CN.
 
+This clause covers PRD-EO.
+
 ## DSGN-CK — The link to the spec pages
 
 The name of the feature links to its pages in the session's own checkout, so that the pages belong to the branch the session works on. The server offers them at `/checkouts/<name>/`, where the name is that of the checkout's folder. When two checkouts share a folder name, the one the board met second has its parent folder's name in front, so after a restart such an address can lead to the other one. It offers only checkouts that the board has named, and from each only the folder of built pages, `docs/book/html`. The tiles of the files do not link to these pages but to the files themselves (DSGN-CR). The pages at `/specs/` stay as they are: they show each project's main checkout.
@@ -178,6 +194,8 @@ The name of the feature links to its pages in the session's own checkout, so tha
 A spec page can come from any branch, also one that somebody else wrote, and it may run scripts. The server therefore sends every file under `/checkouts/` and `/specs/`, pictures included because an SVG can hold a script, with the header `Content-Security-Policy: sandbox` with scripts allowed. The browser then gives the page an origin of its own: its diagrams and buttons work, but a script in it can neither read the dashboard's data nor send a write.
 
 When a document was changed after its page was built, the row says "pages out of date". In a checkout with no built pages the name links to the first document's file. This implements PRD-CO and the last part of PRD-CP.
+
+This clause covers PRD-FU.
 
 ## DSGN-CL — What the SDD skills write
 
@@ -234,6 +252,8 @@ How a file stands is shown by the edge of its tile and not by its color. A full 
 
 Each bar has one stretch for each state, as long as its share: green for done or passed, blue for in progress, red for failed, dark for to do or not run, and striped for tasks and tests without a mark. The words above the bar have the same colors. The stage of the feature has a color too. Lilac and mint are not in Benjamin Blue; they were added because the theme's other colors do not tell this many kinds apart. This implements PRD-CU.
 
+This clause covers PRD-EP.
+
 ## DSGN-CR — The tiles open the files on the disk
 
 A tile opens the Markdown file itself in a side panel over the right half of the window, as it is on the disk at that moment (ARD-DA): `CLAUDE.local.md` and each document of the spec. Most changes are made in Markdown, and the HTML pages are built later or not yet at all.
@@ -243,6 +263,8 @@ The panel drifts in from the right edge, has a half see-through ground, takes th
 A browser does not open a `file://` address from a page that came over `http://`. The server therefore reads the file and shows it formatted at `/local/<name>/<path>`, where the name is that of the checkout as in DSGN-CK. The full path on this machine stands at the top of the page, can be selected with one click, and is also the tooltip of the tile. When a document has several parts, the page lists the other files of its folder.
 
 The server shows only the two rule files at the top of a checkout the board has named, and the Markdown files below its `docs` folder. A path or a link that leads out of the checkout, or to a file of another kind, is not found. HTML inside a file is shown as text, and the page may load and run nothing. The address needs the same login as the rest of the dashboard. This implements PRD-CV.
+
+This clause covers PRD-EQ.
 
 <a id="dsgn-cx"></a>
 
@@ -326,3 +348,4 @@ Where the database has another cost, the status line's is shown, because the dat
 | 0.40 | 2026-12-25 | DSGN-CU, DSGN-CV, DSGN-CW: links to deleted documents replaced by what they said |
 | 0.41 | 2026-12-26 | Moved from the part on live sessions of the analytics-dashboard design (ARD-DO); DSGN-CA, DSGN-CN, DSGN-CP and DSGN-CS went to its entry, DSGN-CO and DSGN-CT to DSGN-CW to usage-graphs, and DSGN-CY to session-history |
 | 0.42 | 2026-12-26 | Terms: the running list leaves out teammates in panes, and the server adds them (0da6bd21, 9e246e2e, walter-worker-swarm) |
+| 0.43 | 2026-12-26 | The clauses name the new requirements PRD-EL to PRD-FU |

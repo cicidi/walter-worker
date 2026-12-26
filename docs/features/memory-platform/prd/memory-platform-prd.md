@@ -54,6 +54,13 @@ As a privacy-minded user, I switch off the cloud models that walter-worker would
 | **PRD-J** | `memory wrong-history record` writes a lesson entry and rebuilds the index; `index` rebuilds only. |
 | **PRD-K** | One setting stops every call to a cloud model through an API and a key, such as DeepSeek, whatever other setting names that model. Claude, asked through the `claude` command on the user's own login, is not stopped: Haiku still writes memory notes, summaries and handoffs, and the auto-worker and `coworker memory validate` still run (design QUES-S). |
 | **PRD-L** | Before the model client sends text to any language model, known forms of keys and passwords are taken out of it. A secret of a form the patterns do not know can be missed. What Claude Code itself sends, and the auto-worker and `coworker memory validate`, are not covered. |
+| **PRD-V** | Each fact added to the graph since 2026-12-14 names the sessions it came from. |
+| **PRD-W** | `memory query` picks its starting points for facts and for code apart, so that code does not crowd out facts. |
+| **PRD-X** | Notes are kept under the name of the repository. A note saved in any of its checkouts is found by that name. |
+| **PRD-Y** | `memory search` for a project that has no notes says so. |
+| **PRD-Z** | A session in a temporary folder, or run by a script with at most one prompt, adds nothing to the memory. The owner has not confirmed this yet (analytics-dashboard QUES-CI). |
+| **PRD-AB** | When Haiku fails and no cloud model may stand in, memory notes, session summaries and handoffs wait in a local queue. Later sessions retry each up to three times. |
+| **PRD-AC** | The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name. |
 
 PRD-M to PRD-S, which say in full what PRD-G asks for, are in the part [the knowledge commands](memory-platform-prd-session-knowledge.md).
 
@@ -77,3 +84,4 @@ Python with the `memory` extras: mem0, Qdrant in local mode, and fastembed, each
 | 0.6 | 2026-12-25 | PRD-H: keys are read from the environment only, not from `~/.coworker/.env` |
 | 0.7 | 2026-12-25 | PRD-K and PRD-L, the model switch and the redaction, moved here from install-and-uninstall (PRD-T, PRD-U) |
 | 0.8 | 2026-12-25 | The part on the knowledge commands added, PRD-M to PRD-S; Resources name the `claude` command (ARD-J) |
+| 0.9 | 2026-12-26 | PRD-V to PRD-AC added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |

@@ -27,6 +27,7 @@ This is a part of the [parent test plan](walter-worker-test-plan.md), which ends
 | **TST-S** | PRD-O | Every file in `scripts/` stands in DSGN-J with its purpose and caller | by hand | pass 2026-12-25, ten files |
 | **TST-T** | PRD-P | The scripts that ask a model ask only the one the settings allow | `test_cloud_switch.py`: `test_tst_h_the_scripts_ask_haiku_and_never_deepseek`, `test_tst_h_the_scripts_use_deepseek_only_when_it_is_chosen`, `test_tst_h_the_polish_loop_stops_unless_zai`, `test_the_polish_loop_asks_walter_worker_json_first`; also TST-H of [install-and-uninstall](../../install-and-uninstall/test-plan/install-and-uninstall-test-plan.md) | pass 2026-12-25 |
 | **TST-U** | PRD-P | `seed_dashboard.py` refuses to empty the default database unless asked to | by hand: its eight `DELETE` statements on temporary databases, never the script on a real one | fail 2026-12-25: a database without rows in `replies`, `graph_queries` and `knowledge_sessions` is emptied (QUES-D) |
+| **TST-W** | PRD-W | No file names a personal folder or an address | by hand: `git grep` for the home folder and the mail address | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -47,9 +48,11 @@ Every case must pass. TST-L to TST-O, TST-Q and TST-U did not pass in full on 20
 | PRD-N | TST-P |
 | PRD-O | TST-R, TST-S |
 | PRD-P | TST-T, TST-U |
+| PRD-W | TST-W |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | TST-J to TST-U |
+| 0.2 | 2026-12-26 | TST-W added, with the traceability of PRD-W |
