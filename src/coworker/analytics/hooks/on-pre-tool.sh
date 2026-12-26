@@ -23,7 +23,7 @@ fi
 # A call that opens or merges a pull request waits for the user while the PR mode is ask
 # (see pr_mode.py). One reply is printed for a call: a refusal, else the question.
 if [[ "$raw" == *pr-mode* || "$raw" == *pr_mode* || "$tool" == mcp__*pull_request* \
-      || ( "$tool" =~ ^(Bash|Monitor)$ && "$raw" == *gh* && ( "$raw" == *pr* || "$raw" == *api* ) ) ]]; then
+      || ( "$tool" =~ ^(Bash|Monitor)$ && ( "$raw" == *gh*pr* || "$raw" == *gh*api* || "$raw" == *"sh "* || "$raw" == *.sh* ) ) ]]; then
   if [[ "$said" != *'"deny"'* ]]; then
     asks=$(printf '%s' "$raw" | "$PY" "${0%/*}/pr_mode.py" gate 2>/dev/null) || true
     [[ -n "$asks" ]] && said=$asks
