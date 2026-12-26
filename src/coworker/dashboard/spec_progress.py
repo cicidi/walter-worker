@@ -92,7 +92,7 @@ def _active(checkout: Path) -> str | None:
         return None
 
 
-def _named(checkout: Path, feature: str) -> Path | None:
+def named(checkout: Path, feature: str) -> Path | None:
     """The spec folder of that name, the one nearest the top."""
     base = checkout / "docs" / "features"
     folders = [base / feature, *base.glob(f"*/features/{feature}"), *base.glob(f"*/features/*/features/{feature}")]
@@ -272,11 +272,11 @@ def of_session(edited: str | None, cwd: str | None, worked: tuple[str, str] | No
         name, at = worked[0], Path(worked[1])
         # The checkout can be gone: a worktree is removed once its branch is merged.
         places = [at, *([here] if here else []), *_beside(at)]
-        spec = next((found for place in places if (found := _named(place, name))), None)
+        spec = next((found for place in places if (found := named(place, name))), None)
         here = at if at.is_dir() else here
     elif not spec and here:
         name = _active(here)
-        spec = _named(here, name) if name else None
+        spec = named(here, name) if name else None
     checkout = _root(spec) if spec else here
     found = progress(spec) if spec else None
     if not found and name:

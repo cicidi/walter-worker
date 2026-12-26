@@ -34,6 +34,22 @@ You never lead a second checkout or another project.
 
 ## Process
 
+### 0. Check the checkout before anything else
+
+A lead works in one checkout, and that checkout has a feature, its feature
+context and its spec. Run `coworker lead start --print --no-panes` in your
+folder. It starts nothing. When it prints a command, the checkout is ready: go
+on with step 1. When it stops, cut no tasks and start no teammate:
+
+- It lists checkouts and asks which one: your folder only holds checkouts and
+  is none itself. A teammate cannot be placed in another folder, so you cannot
+  lead from here. Show the owner the list, ask which checkout or feature the
+  work is for, and give the command to run in that checkout's tmux session:
+  `coworker lead start --checkout <folder>`.
+- It says what the checkout lacks: tell the owner in the same words (no
+  feature, no feature context, no spec), with the command it names, and wait.
+  Do not write the missing documents yourself in order to get started.
+
 ### 1. Read the plan and cut it into tasks
 
 Read the feature's implementation plan (`docs/features/<feature>/impl-plan/`),
