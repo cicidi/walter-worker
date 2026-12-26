@@ -14,6 +14,7 @@ import socket
 import subprocess
 import time
 import unicodedata
+from datetime import datetime
 from pathlib import Path
 
 from ..templates.local_claude_md import active_feature
@@ -150,7 +151,6 @@ def earlier_turns(data) -> tuple[int, str]:
     except (OSError, TypeError):
         return 0, ""
     try:
-        from datetime import datetime
         return count, datetime.fromisoformat(first.replace("Z", "+00:00")).astimezone().strftime("%H:%M")
     except ValueError:
         return count, ""
@@ -217,6 +217,16 @@ def fold(items: list[str], width: int) -> list[str]:
     return lines
 
 
+def version(home: Path) -> str:
+    """The walter-worker that is installed: the commit it was built from and the day. Its package version never changes."""
+    try:
+        build = json.loads((home / ".coworker" / "build.json").read_text(encoding="utf-8"))
+        day = datetime.fromisoformat(build["built_at"]).astimezone().strftime("%m-%d")
+        return f"{paint(build['commit'][:7], 'gold')} {paint(day, 'gray')}"
+    except (OSError, ValueError, KeyError, TypeError):  # not built by the installer, or by an older one
+        return ""
+
+
 def here() -> str:
     try:
         return os.getcwd()
@@ -242,7 +252,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
     name = feature(folder, top)
     session = str(at(data, "session_id", default="?"))[:8]
     shown = "~" + folder[len(str(home)):] if folder == str(home) or folder.startswith(f"{home}{os.sep}") else folder
-    pane = tmux()
+    pane, installed = tmux(), version(home)
     rows = [
         [item("📁 project", paint(os.path.basename(top or folder), "teal", True), "green"),
          item("🎯 feature", paint(name, "gold") if name else paint("none", "red"), "orange"),
@@ -261,6 +271,7 @@ def draw(data: dict, home: Path, cost: float, size: int) -> str:
          item("📝 local_change", change(*changed), "orange"),
          item("💬 last_commit", f"{paint(commit[2][:40] or '-', 'coral')} {paint(commit[0], 'gray')}", "blue")],
         [f"📂 {paint(shown, 'orange')}",
-         item("🪪 session", paint(f"{at(data, 'session_name', default='')}#{session}", "silver"), "blue")],
+         item("🪪 session", paint(f"{at(data, 'session_name', default='')}#{session}", "silver"), "blue"),
+         item("🧰 walter-worker", installed, "green") if installed else ""],
     ]
     return "\n".join(line for row in rows for line in fold(row, columns()))

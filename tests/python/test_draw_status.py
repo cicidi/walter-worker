@@ -167,3 +167,14 @@ def test_a_slow_git_does_not_hold_the_line_up(home, tmp_path, monkeypatch):
 
 def test_half_a_surrogate_in_the_session_name_is_drawn(home, tmp_path):
     assert "session:" in draw(told(tmp_path, session_name="a\ud800"))
+
+
+def test_it_names_the_walter_worker_that_is_installed(home, tmp_path):
+    assert "walter-worker:" not in draw(told(tmp_path))  # not built by the installer
+    build = home / ".coworker/build.json"
+    for broken in ("no json", "[]", '{"commit": null, "built_at": "2026-12-26T12:00:00+00:00"}', '{"commit": "352aff046e23", "built_at": 3}'):
+        build.write_text(broken)
+        said = draw(told(tmp_path))
+        assert "session: demo" in said and "walter-worker:" not in said
+    build.write_text('{"commit": "352aff046e23b07991b5a534b1651a06767d522d", "built_at": "2026-12-26T12:00:00+00:00"}')
+    assert re.search(r"walter-worker: 352aff0 12-2[67]", draw(told(tmp_path)))
