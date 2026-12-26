@@ -43,7 +43,7 @@ def test_password_set_rejects_anonymous_with_a_login_prompt(client, monkeypatch)
     r = client.get("/")
     assert r.status_code == 401
     assert r.headers["www-authenticate"].startswith("Basic ")
-    assert client.get("/api/file-summary").status_code == 401
+    assert client.get("/api/v2/filters").status_code == 401
 
 
 def test_wrong_password_and_wrong_user_are_rejected(client, monkeypatch):

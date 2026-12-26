@@ -1,12 +1,11 @@
 import sqlite3
-import os
 from pathlib import Path
 
+from .. import settings
 from .normalize import without_container
 
 def _default_db_path() -> Path:
-    return Path(os.environ.get("COWORKER_ANALYTICS_DB",
-               str(Path.home() / ".coworker" / "analytics" / "analytics.db")))
+    return settings.path("session.storage.path")
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS sessions (

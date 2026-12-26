@@ -188,7 +188,7 @@ def board(tmp_path, monkeypatch):
     """The running dashboard: its address, and the things a test changes behind it."""
     from coworker.analytics import db as analytics, outcome
     from coworker.dashboard import app as dashboard
-    from coworker.dashboard import live, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2
+    from coworker.dashboard import live, queries, queries_evolution, queries_memory_roi, queries_v2
     from coworker.analytics import scripted
     from coworker.memory import storage
     from coworker.memory.mem0_client import Mem0Client
@@ -205,7 +205,7 @@ def board(tmp_path, monkeypatch):
         conn.row_factory = sqlite3.Row
         return conn
 
-    for module in (analytics, outcome, queries, queries_analytics, queries_evolution, queries_memory_roi, queries_v2):
+    for module in (analytics, outcome, queries, queries_evolution, queries_memory_roi, queries_v2):
         if hasattr(module, "get_db"):
             monkeypatch.setattr(module, "get_db", connect)
     lessons = Lessons()

@@ -23,6 +23,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from . import settings
 from .config import FEATURE_NAME_RE
 from .machine import host_label
 from .options import read_options
@@ -40,7 +41,7 @@ class Tracker:
     repo: str        # owner/repo for github, else ""
     path: str        # the local tracker root, ~/.coworker/tracker
     host_label: str  # host:<machine name>
-    source: str      # project, global-claude-md, option or default
+    source: str      # project-settings, project, settings, global-claude-md, option or default
     message: str     # for the user, or ""
 
 
@@ -134,23 +135,50 @@ def _from_line(value: str, checkout: str) -> tuple[str, str, str]:
                          f"github:<owner>/<repo>, jira, local); tracker items stay in {root()}.")
 
 
+def _named(checkout: str) -> tuple[str, str, str] | None:
+    """(source, kind, repo) when walter-worker.json names the tracker (coworker/settings.py), else None.
+
+    A project's own file is asked before its `tracker:` line; the user's file
+    after that line and before every older place.
+    """
+    kind, repo = settings.find("tracker.type", checkout), settings.find("tracker.project", checkout)
+    layers = {kind.layer, repo.layer}
+    if "project" in layers:
+        source = "project-settings"
+    elif "user" in layers:
+        source = "settings"
+    else:
+        return None
+    # A repository named with no type means GitHub: nothing else takes one.
+    name = kind.value if kind.layer in ("project", "user") else "github"
+    return source, name, repo.value if name == "github" else ""
+
+
 def resolve(checkout: str) -> Tracker:
     """Where the tracker items of the checkout go. Makes no gh call when the answer is local by default."""
     label, path = host_label(), str(root())
-    found = _line(checkout)
-    if found:
+    found, named = _line(checkout), _named(checkout)
+    if named and (named[0] == "project-settings" or not (found and found[0] == "project")):
+        source, kind, repo = named
+        if kind != "github":
+            return Tracker(kind, "", path, label, source, "")
+        if not repo:
+            return Tracker("github", _own_repo(checkout), path, label, source, "")
+        where, how = f"The setting tracker.project '{repo}'", "in walter-worker.json (coworker config show)"
+    elif found:
         kind, repo, message = _from_line(found[1], checkout)
         return Tracker(kind, repo, path, label, found[0], message)
-    repo = read_options(Path.home() / ".coworker" / "coworker.yaml").tracker_repo
-    if not repo:
-        return Tracker("local", "", path, label, "default", "")
+    else:
+        source, repo = "option", read_options(Path.home() / ".coworker" / "coworker.yaml").tracker_repo
+        if not repo:
+            return Tracker("local", "", path, label, "default", "")
+        where, how = f"The tracker_repo option '{repo}'", f"with {CONFIGURE}"
 
     def local(message: str) -> Tracker:
-        return Tracker("local", "", path, label, "option", message)
+        return Tracker("local", "", path, label, source, message)
 
     if not REPO.match(repo):
-        return local(f"The tracker_repo option '{repo}' is not owner/repo, so tracker items stay in {path}. "
-                     f"Fix it with {CONFIGURE}.")
+        return local(f"{where} is not owner/repo, so tracker items stay in {path}. Fix it {how}.")
     if not logged_in():
         return local(f"gh is not logged in, so tracker items stay in {path} for this session, not in {repo}. "
                      "Run gh auth login to use the repository.")
@@ -158,8 +186,8 @@ def resolve(checkout: str) -> Tracker:
     if seen != "PRIVATE":
         why = f"is {seen.lower()}" if seen else "has a visibility that could not be read"
         return local(f"The tracker repository {repo} {why}. Only a private repository is used, so tracker items "
-                     f"stay in {path}. Make it private, or name a private one with {CONFIGURE}.")
-    return Tracker("github", repo, path, label, "option", "")
+                     f"stay in {path}. Make it private, or name a private one {how}.")
+    return Tracker("github", repo, path, label, source, "")
 
 
 # ── the local folder ────────────────────────────────────────────────────────

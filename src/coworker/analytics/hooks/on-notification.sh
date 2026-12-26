@@ -4,7 +4,8 @@
 # sessions at once, and nothing said which one was waiting, so the title names
 # the session's folder.
 #
-# Off switches: touch ~/.coworker/notify-off, or set COWORKER_NOTIFY=0.
+# Off switches: hooks.notify false in ~/.coworker/walter-worker.json, set
+# COWORKER_NOTIFY=0, or (the older way) touch ~/.coworker/notify-off.
 # Never fails and never prints: a hook must not get in the way. No display or
 # no notifier (SSH, headless, cron) means nothing happens.
 
@@ -41,7 +42,15 @@ if [[ "$sid" != unknown ]]; then
 fi
 
 [[ "${COWORKER_NOTIFY:-1}" == "0" ]] && exit 0
-[[ -e "$HOME/.coworker/notify-off" ]] && exit 0
+# The setting hooks.notify (coworker/settings.py), read without the package. A
+# variable that is set was asked first, above.
+settings="${COWORKER_CONFIG:-$HOME/.coworker/walter-worker.json}"
+if [[ -z "${COWORKER_NOTIFY:-}" && -f "$settings" ]]; then
+  said=$("$PY" -c 'import json, sys; print(json.load(open(sys.argv[1])).get("hooks", {}).get("notify"))' "$settings" 2>/dev/null)
+  [[ "$said" == False ]] && exit 0
+  [[ "$said" == True ]] && said_on=1
+fi
+[[ -z "${said_on:-}" && -e "$HOME/.coworker/notify-off" ]] && exit 0
 # These terminals raise their own alert for Claude Code; a second one is noise.
 case "${TERM_PROGRAM:-}" in ghostty|kitty|iTerm.app) exit 0 ;; esac
 if command -v notify-send >/dev/null 2>&1; then notifier=notify-send

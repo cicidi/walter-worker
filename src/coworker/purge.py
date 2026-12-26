@@ -38,11 +38,11 @@ SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
 QDRANT_UNIT = "coworker-qdrant.service"
 
 #: Every marked block coworker writes into a CLAUDE.local.md: the feature block
-#: (FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
+#: (FEATURE, its own word WW-FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
 #: the wrong-history snapshot. A block counts only with its own END marker; the
 #: blank lines after END go with it.
 _BLOCK = re.compile(
-    r"<!-- ((?:FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
+    r"<!-- ((?:WW-FEATURE|FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
     r" START -->.*?<!-- \1 END -->\n*",
     re.DOTALL,
 )
@@ -214,8 +214,8 @@ def describe(p: Plan) -> list[str]:
     if p.data:
         where = f" (a link to {p.data_real})" if p.data_real != p.data else ""
         out.append(f"  {p.data}/{where}   {human(sum(s for _, s in p.parts))} in all")
-        out.append("    This includes the coworker tool, the local tracker, the backups, the .env "
-                   "file with any API keys, and the Qdrant data.")
+        out.append("    This includes the coworker tool, the local tracker, the backups and the "
+                   "Qdrant data. A .env file here goes too; coworker does not read it.")
         out += [f"    {c.name}{'/' if c.is_dir() and not c.is_symlink() else ''}   {human(s)}"
                 for c, s in p.parts]
     if p.link:

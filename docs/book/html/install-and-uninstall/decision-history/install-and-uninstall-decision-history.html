@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
+<td>2026-12-25</td>
+<td>Every setting can be written in one file, <code>~/.coworker/walter-worker.json</code>, with a catalog project&#x27;s own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file&#x27;s <code>profile</code> decides whether personal skills are linked.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-W">ARD-W</a></td>
 <td>2026-12-25</td>
 <td>The imported skills are a plugin of their own, <code>mattpocock-skills</code>, named after the repository they came from and rooted at <code>import-skills/</code>; <code>walter-worker</code> depends on it too.</td>
@@ -156,6 +161,8 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
+<p>The owner&#x27;s PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that <code>coworker config show</code> list every value and where it came from. Before this, settings were in four kinds of place: environment variables, the <code>options:</code> section of <code>~/.coworker/coworker.yaml</code> (<a href="#ard-e">ARD-E</a>), empty marker files such as <code>~/.coworker/notify-off</code>, and a <code>tracker:</code> line in a CLAUDE.md file (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-E">DSGN-E</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> at <code>f4fde25</code>). The order, the keys and the limits on a project&#x27;s file are in design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>. A project&#x27;s file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on. This changes <a href="#ard-e">ARD-E</a> in one point: <a class="id-ref" href="#ARD-E">ARD-E</a> rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was <a class="id-ref" href="#ARD-E">ARD-E</a>&#x27;s reason for the option. Rejected: new keys in <code>coworker.yaml</code> (the PRD names a JSON file; a hook has no YAML parser without the package and already reads <code>sdd_scope</code> there with a regular expression, <code>feature_gate.py</code> <code>everywhere()</code>), and reading a project&#x27;s file in any folder. Not built: <code>session.storage.type</code> takes only <code>sqlite</code>, <code>llm.provider</code> only <code>claude</code> and <code>off</code>, and nothing reads <code>tracker.url</code> or <code>tracker.auth</code> yet; the PRD also names postgres, jsonl and Jira. The rules file of <code>skills.rules_file</code> has a format made for this change, because the format of the earlier harness&#x27;s <code>skill-rules.yaml</code> was not at hand.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
 <p>The owner wants a skill&#x27;s name to show where it comes from, as a package name does: his own skills as <code>the-super-lab:</code>, personal ones as <code>the-super-lab-personal:</code>, imported ones by their original repository (2026-12-25, session 8613cccd; the-super-lab skill-factory <a class="id-ref" href="#ARD-I">ARD-I</a>). Tested the same day with the real <code>claude plugin</code> commands in a throwaway home: a plugin rooted at the repository root also loads <code>skills/</code>, so the owner&#x27;s 13 skills appeared under <code>mattpocock-skills:</code> as well. Rooted at <code>import-skills/</code> it holds exactly the four imported skills. the-super-lab&#x27;s skills call wayfinder and implement, so the plugin is a dependency of <code>walter-worker</code>, and <code>--prune</code> removes it too. Cost: an imported skill can no longer point at a the-super-lab file by path. Rejected: one prefix for every skill (a name would not say whose the skill is) and the name <code>the-super-lab-import</code>. Known risk: <code>mattpocock/skills</code> publishes a plugin of its own that is also named <code>mattpocock-skills</code> (version 1.3.2 on 2026-12-25). The owner kept the name knowing this; the marketplace description says these are changed copies. Installing both on one machine is untested.</p>
 <h4 id="ARD-V"><a id="ard-v"></a><a class="id-ref" href="#ARD-V">ARD-V</a></h4>
@@ -195,6 +202,7 @@
 <p>The owner chose queue-and-retry over skipping, which silently loses memory when the network is unreliable, and over reporting the error, which interrupts the user and is not seen at session end. The owner set the limit at three; three session events usually fall within a day, so a job that still fails is unlikely to succeed later and the queue cannot grow without bound.</p>
 <h4 id="ARD-E"><a id="ard-e"></a><a class="id-ref" href="#ARD-E">ARD-E</a></h4>
 <p>At <code>44112ad</code> memory extraction sends up to 50 kB of unredacted transcript to DeepSeek and then Gemini whenever Haiku fails and their keys are set, and two helper scripts call DeepSeek directly (<a href="../../../../features/install-and-uninstall/raw/research/outbound-data-paths.md">outbound research</a>). A plugin option belongs to one machine. Because only hooks see plugin options directly, every other path reads a copy that the session-start hook keeps in <code>~/.coworker/coworker.yaml</code> (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>). Rejected: a setting edited only in <code>coworker.yaml</code> and two independent switches. This changes the model chain the memory platform records in memory-platform <a class="id-ref" href="#ARD-B">ARD-B</a> (design <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-B">QUES-B</a>).</p>
+<p>Later change: <a href="#ard-x">ARD-X</a> added <code>llm.fallback</code> in <code>~/.coworker/walter-worker.json</code>, which is asked before the <code>cloud_llm</code> option; the option still works when the file does not name a model.</p>
 <h4 id="ARD-D"><a id="ard-d"></a><a class="id-ref" href="#ARD-D">ARD-D</a></h4>
 <p>The owner required one <code>coworker</code> per machine. The research recommended the plugin&#x27;s own data folder, which uninstall removes (<a href="../../../../features/install-and-uninstall/raw/research/cli-with-plugin.md">CLI research</a>); that fails when the opencode script installed first, or when Claude Code is removed while opencode still needs the tool. A fixed path that neither uninstall touches keeps one copy in every order. Rejected: the plugin&#x27;s data folder with take-over logic in both installers.</p>
 <h4 id="ARD-C"><a id="ard-c"></a><a class="id-ref" href="#ARD-C">ARD-C</a></h4>
@@ -209,6 +217,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-X">ARD-X</a> added (one settings file); <a class="id-ref" href="#ARD-E">ARD-E</a> gets a later-change note</td>
+</tr>
 <tr>
 <td>0.5</td>
 <td>2026-12-25</td>

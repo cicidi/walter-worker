@@ -1,7 +1,6 @@
 import base64
 import binascii
 import html
-import importlib.util
 import json
 import logging
 import os
@@ -18,8 +17,9 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
+from .. import settings
 from ..analytics import outcome
-from . import live, local_files, queries, queries_memory_roi, queries_v2
+from . import link_specs, live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
@@ -108,7 +108,7 @@ class BasicAuthMiddleware:
         self.inner = inner
 
     async def __call__(self, scope, receive, send):
-        password = os.environ.get("COWORKER_DASHBOARD_PASSWORD", "")
+        password = settings.secret("dashboard.password")
         if scope["type"] == "websocket":  # none is offered: a browser lets any site open one to this machine
             return await send({"type": "websocket.close", "code": 1008})
         if scope["type"] != "http":
@@ -123,7 +123,7 @@ class BasicAuthMiddleware:
         address = (scope.get("client") or ("unknown",))[0]
         wait = _lockout_seconds(address)
         if not wait:
-            user = os.environ.get("COWORKER_DASHBOARD_USER", "coworker")
+            user = settings.get("dashboard.user")
             if _credentials_ok(scope, user, password):
                 return await self.inner(scope, receive, send)
             if dict(scope.get("headers") or []).get(b"authorization"):
@@ -159,8 +159,8 @@ async def require_dashboard_header(
 ) -> None:
     """Reject a state-changing request a foreign page could have made.
 
-    The write endpoints approve and reject skills, rewrite ~/CLAUDE.local.md and
-    reset the circuit breaker. A cross-origin form POST needs no preflight, so
+    The write endpoints approve and reject skills, change a skill's status and
+    write a session's summary. A cross-origin form POST needs no preflight, so
     without this any page the user happens to visit could reach them on
     localhost — the response would be unreadable to that page, but the side
     effect is the point. Requiring a custom header forces a preflight, which
@@ -204,44 +204,9 @@ def from_this_machine(request: Request) -> bool:
             and not any(name in headers for name in PROXY_HEADERS))
 
 
-@app.get("/api/overview")
-def api_overview():
-    return queries.query_overview()
-
-
-@app.get("/api/sessions")
-def api_sessions(limit: Limit = 50):
-    return queries.query_sessions(limit)
-
-
 @app.get("/api/sessions/{session_id}")
 def api_session_detail(session_id: str):
     return queries.query_session_detail(session_id)
-
-
-@app.get("/api/skills")
-def api_skills():
-    return queries.query_skills()
-
-
-@app.get("/api/tools")
-def api_tools():
-    return queries.query_tools()
-
-
-@app.get("/api/files")
-def api_files(project: str = None, file_type: str = None):
-    return queries.query_files(project, file_type)
-
-
-@app.get("/api/knowledge")
-def api_knowledge():
-    return queries.query_knowledge()
-
-
-@app.get("/api/features")
-def api_features():
-    return queries.query_features()
 
 
 @app.get("/api/sessions/{session_id}/timeline")
@@ -285,26 +250,6 @@ def api_session_offer_accept(session_id: str, name: str):
         raise HTTPException(status_code=404, detail="The summary of this session holds no such offer.")
     except outcome.Taken:
         raise HTTPException(status_code=409, detail="There is a draft of this name from another session. See the Evolution page.")
-
-
-@app.get("/api/skill-sessions")
-def api_skill_sessions():
-    return queries.query_skill_sessions()
-
-
-@app.get("/api/top-files")
-def api_top_files(limit: Limit = 50):
-    return queries.query_top_files(limit)
-
-
-@app.get("/api/file-summary")
-def api_file_summary():
-    return queries.query_file_summary()
-
-
-@app.get("/api/file-stats")
-def api_file_stats():
-    return queries.query_file_stats()
 
 
 # ---------------------------------------------------------------------------
@@ -423,22 +368,6 @@ def api_evolution_skill_detail(name: str):
     raise HTTPException(status_code=404, detail=f"Skill '{name}' not found")
 
 
-@app.get("/api/evolution/experiences")
-def api_evolution_experiences(auto_train: bool = True, project: str = "", status: str = "active"):
-    return queries.query_evolution_experiences(auto_train=auto_train, project=project, status=status)
-
-
-@app.get("/api/evolution/experiences/{exp_id}")
-def api_evolution_experience_detail(exp_id: str):
-    try:
-        from coworker.memory.mem0_client import Mem0Client
-        mem0 = Mem0Client.from_config()
-        entry = mem0.get(exp_id)
-        return {"id": exp_id, "memory": entry.get("memory", ""), "metadata": entry.get("metadata", {})}
-    except Exception:
-        raise HTTPException(status_code=404, detail=f"Experience '{exp_id}' not found")
-
-
 @app.get("/api/evolution/pending")
 def api_evolution_pending():
     return queries.query_evolution_pending()
@@ -486,178 +415,9 @@ def api_evolution_skill_status(name: str, status: str = "active"):
         raise HTTPException(status_code=500, detail=str(e))
 
 
-# ---------------------------------------------------------------------------
-# Enhanced monitoring endpoints
-# ---------------------------------------------------------------------------
-
-
-@app.get("/api/projects")
-def api_projects():
-    """Project comparison — side-by-side metrics."""
-    return queries.query_projects()
-
-
-@app.get("/api/hotspots")
-def api_hotspots(limit: Limit = 30):
-    """Most frequently modified files with churn metrics."""
-    return queries.query_file_hotspots(limit)
-
-
-@app.get("/api/activity")
-def api_activity(hours: int = 24):
-    """Hourly activity breakdown."""
-    return queries.query_activity_timeline(hours)
-
-
-@app.get("/api/errors")
-def api_errors():
-    """Error patterns across tools and sessions."""
-    tool_errors = queries.query_error_patterns()
-    session_errors = queries.query_session_errors(10)
-    return {"tool_errors": tool_errors, "session_errors": session_errors,
-            "unknown_status": queries.query_unknown_error_status()}
-
-
-@app.get("/api/memory-stats")
-def api_memory_stats():
-    """Memory platform health."""
-    return queries.query_memory_stats()
-
-
-@app.post("/api/memory/refresh-snapshot", dependencies=[RequireDashboard])
-def api_memory_refresh():
-    """Trigger CLAUDE.local.md snapshot refresh."""
-    from coworker.memory.inject import build_snapshot, inject_into_local_md
-    from coworker.memory.mem0_client import Mem0Client
-    try:
-        mem0 = Mem0Client.from_config()
-        import os
-        local_md = os.path.expanduser("~/CLAUDE.local.md")
-        snapshot = build_snapshot(mem0)
-        inject_into_local_md(str(local_md), snapshot)
-        return {"status": "refreshed"}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
-
-
-@app.post("/api/memory/reset-circuit", dependencies=[RequireDashboard])
-def api_memory_reset_circuit():
-    """Reset the circuit breaker."""
-    from coworker.memory.safety import reset_circuit_breaker
-    reset_circuit_breaker()
-    return {"status": "reset"}
-
-
-@app.get("/api/session-errors")
-def api_session_errors(limit: Limit = 20):
-    """Sessions with the most errors."""
-    return queries.query_session_errors(limit)
-
-
-@app.get("/api/cost-analytics")
-def api_cost_analytics():
-    return queries.query_cost_analytics()
-
-
-@app.get("/api/models")
-def api_models():
-    return queries.query_models()
-
-
-@app.get("/api/model-usage")
-def api_model_usage():
-    return queries.query_model_usage()
-
-
-@app.get("/api/efficiency")
-def api_efficiency():
-    return queries.query_efficiency_insights()
-
-
-@app.get("/api/data-quality")
-def api_data_quality():
-    return queries.query_data_quality()
-
-
-# ═══════════════════════════════════════════════════════
-# Restored original endpoints (required by dashboard.js)
-# ═══════════════════════════════════════════════════════
-
 @app.get("/api/sessions/{session_id}/messages")
 def api_session_messages(session_id: str):
     return queries.query_session_messages(session_id)
-
-
-@app.get("/api/skill-detail")
-def api_skill_detail(name: str = None, days: int = 1):
-    return queries.query_skill_detail(name, days)
-
-
-@app.get("/api/skill-timeline")
-def api_skill_timeline(name: str, days: int = 1):
-    return queries.query_skill_timeline(name, days)
-
-
-@app.get("/api/tool-detail")
-def api_tool_detail(tool: str = None):
-    return queries.query_tool_detail(tool)
-
-
-@app.get("/api/tool-sessions")
-def api_tool_sessions(tool: str, limit: Limit = 50):
-    return queries.query_tool_sessions(tool, limit)
-
-
-@app.get("/api/file-detail")
-def api_file_detail(file_path: str = None, project: str = None, limit: Limit = 200):
-    return queries.query_file_detail(file_path, project, limit)
-
-
-@app.get("/api/daily-sessions")
-def api_daily_sessions(days: int = 14):
-    return queries.query_daily_sessions(days)
-
-
-def _sessions_using_skill(name: str) -> list[str]:
-    """Session ids in which this skill appears.
-
-    A Skill tool call names its target in the args JSON — `{"skill": "name"}` —
-    and calls made *inside* a skill carry it in parent_skill, so both are
-    matched.
-
-    Both endpoints that need this share the predicate. One of them compared
-    `tool` to two different values, which no row can satisfy: it returned
-    nothing always, so the dashboard's per-skill session count read "—" for
-    every skill and the green sessions badge never rendered.
-
-    Do not "simplify" this to `tool = ?`. It reads like the obvious spelling and
-    is unsatisfiable, since `tool` is already known to be 'Skill'.
-    """
-    conn = queries._get_db_conn()
-    try:
-        rows = conn.execute(
-            "SELECT DISTINCT session_id FROM tool_calls "
-            "WHERE (tool = 'Skill' AND args LIKE ?) OR parent_skill = ?",
-            (f"%{name}%", name),
-        ).fetchall()
-        return [r[0] for r in rows]
-    finally:
-        conn.close()
-
-
-@app.get("/api/skill-session-ids")
-def api_skill_session_ids(name: str):
-    return _sessions_using_skill(name)
-
-
-@app.get("/api/skill-mentions")
-def api_skill_mentions(name: str):
-    return _sessions_using_skill(name)
-
-
-@app.get("/api/knowledge/{knowledge_id}/sessions")
-def api_knowledge_sessions(knowledge_id: int):
-    return queries.query_knowledge_sessions(knowledge_id)
 
 
 # ── v2: the redesigned dashboard. Every route takes the global filters. ──────
@@ -901,16 +661,10 @@ def with_site_bar(page: str, project: str) -> str:
     return page[:body.end()] + bar + page[body.end():] if body else bar + page
 
 
-def web_dir() -> Path:
-    """The website folder of the checkout this server is installed from (web/README.md)."""
-    return Path(os.environ.get("COWORKER_WEB_DIR") or Path(__file__).resolve().parents[3] / "web")
-
-
 @app.get("/api/v2/site")
 def api_v2_site():
     """What this server offers beside the dashboard, so the page can link to it."""
-    listed = (web_dir() / "specs" / "index.html").is_file()
-    return {"specs": SPECS_URL + "/" if listed else None}
+    return {"specs": SPECS_URL + "/"}
 
 
 class SpecPages(StaticFiles):
@@ -941,33 +695,23 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
     """Serve every project's spec pages at /specs.
 
     Each entry of folder/specs is a link to a project's own docs/book/html
-    (web/link_specs.py), so the links are followed. The folder need not exist
-    yet: the pages appear when the links are made, with no restart.
+    (link_specs), so the links are followed. The folder need not exist yet: it
+    is made, with the links, when /specs/ is first opened.
     """
     pages = SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True, check_dir=False)
 
     def listing():
         """The list of every project's specs, made anew from the disk each time (ARD-CY)."""
         specs = Path(pages.directory)  # read when asked: tests point the pages elsewhere
-        tool = specs.parent / "link_specs.py"
-        if not tool.is_file():  # an installed package has no web folder: the written list, if any
-            return None
-        spec = importlib.util.spec_from_file_location("link_specs", tool)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        root = Path(os.environ.get("COWORKER_PROJECTS_ROOT") or Path.home() / "project")
-        built, unbuilt = module.discover(root.resolve())
-        module.link(specs, built)
-        page = module.render(built, unbuilt)
+        root = settings.path("dashboard.projects_root")
+        built, unbuilt = link_specs.discover(root.resolve())
+        link_specs.link(specs, built)
+        page = link_specs.render(built, unbuilt)
         (specs / "index.html").write_text(page, encoding="utf-8")
         return HTMLResponse(page, headers=SPEC_HEADERS)
 
     async def specs_home():
-        made = await run_in_threadpool(listing)
-        written = Path(pages.directory) / "index.html"
-        if made is None and not written.is_file():
-            raise HTTPException(status_code=404)
-        return made or HTMLResponse(written.read_text(encoding="utf-8"), headers=SPEC_HEADERS)
+        return await run_in_threadpool(listing)
 
     # Before the mount, which would answer these addresses with the written file.
     for path in (SPECS_URL + "/", SPECS_URL + "/index.html"):
@@ -1023,7 +767,7 @@ def local_file(name: str, path: str, panel: bool = False):
     return HTMLResponse(with_site_bar(page, name), headers=local_files.HEADERS)
 
 
-mount_specs(app, web_dir())
+mount_specs(app, link_specs.web_dir())
 
 static_dir = resource_files("coworker.dashboard") / "static"
 if static_dir.is_dir():

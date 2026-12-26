@@ -1,0 +1,55 @@
+---
+feature: analytics-dashboard
+type: test-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-25
+---
+
+# Analytics Dashboard — Test Plan: session search
+
+This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests the [design part on session search](../design/analytics-dashboard-design-session-search.md) and the [PRD part](../prd/analytics-dashboard-prd-session-search.md).
+
+**Identifiers go on from the part on live answers,** which ends at TST-FI.
+
+## Test Cases
+
+| ID | Covers | What is checked | How it runs | Result |
+|---|---|---|---|---|
+| **TST-FJ** | PRD-DN, PRD-DO | In a database with English and Chinese messages, a search finds a session by an English word, by a Chinese phrase, by a Chinese word of two characters, by one character, and by two terms together; capital letters do not matter; a term with a space is found only where its words stand together | `tests/python/test_session_search.py`, new | not run |
+| **TST-FK** | PRD-DO | Terms that hold `*`, `-`, `:`, `%`, `_`, `AND`, `OR`, `NOT`, brackets, and a quote sign are found as text where a message holds them, find nothing where none does, and raise no error; a term that begins with `-` is found when it is typed after `--` | `tests/python/test_session_search.py`, new | not run |
+| **TST-FL** | PRD-DR, PRD-DT | A message stored by the transcript import, by the import of a hook directory, and by the OpenCode import is found by the next search with no step between. After the same import runs again and replaces the text of a message, the old text is not found and the new text is. After `coworker analytics repair` removes a session, its text is not found. A search adds no table and no row to the database | `tests/python/test_session_search.py`, new | not run |
+| **TST-FM** | PRD-DU | After an install into a temporary home, `ww --help` and `coworker --help` print the same text, and the name `ww` is linked in the two folders where `coworker` is; after the program is removed, neither name is left; `ww search` and `coworker search` give the same output | `tests/python/test_session_search.py` and the install tests of the feature install-and-uninstall, new | not run |
+| **TST-FN** | PRD-DP, PRD-DT | Each session listed has its date, project, tool, number of messages found, and a piece of text of at most 160 characters that holds the term in square brackets and no new line; a Claude Code session with a transcript shows the command DSGN-I gives for it, one without shows DSGN-I's reason; an OpenCode session that OpenCode still holds and whose folder is gone shows its command and the note; a message that holds an API key is listed with the key replaced, as text and as JSON; no process is started | `tests/python/test_session_search.py`, new | not run |
+| **TST-FO** | PRD-DQ | `--project` keeps only that project's sessions; `--since` keeps only messages of that day and later, counted in local time; `--limit` cuts the list; the session with the newest found message comes first; a limit of 0 or 101 and a date that is not a date are refused with exit code 2 | `tests/python/test_session_search.py`, new | not run |
+| **TST-FP** | PRD-DS, PRD-DQ | A search for words no message holds prints one line with the words and no session, with exit code 0, and with `--json` an object whose `sessions` is empty; with `--json` the output of a search with finds parses and has the fields of DSGN-DR; no words, or one empty argument, give exit code 2; a database that does not exist gives exit code 1 and is not created; typed as `ww search "two words"`, the command finds the phrase and not a message that holds the two words apart | `tests/python/test_session_search.py`, new | not run |
+| **TST-FQ** | PRD-DN to PRD-DU | On the owner's database, on a build of the branch: a phrase from the first prompt of a known session finds that session in under one second; the command printed with it resumes the session in a terminal; a search for a made-up word lists nothing. The search stores nothing (TST-FL), so the database is only read | By hand: run the three searches, time the first with `time`, paste the command | not run |
+
+## Test Execution Order
+
+The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FQ runs last, on the branch before the merge.
+
+## Expected Pass Threshold
+
+Every case passes. A case that fails stops the delivery of its task.
+
+## Traceability
+
+| Requirement | Cases |
+|---|---|
+| PRD-DN | TST-FJ, TST-FQ |
+| PRD-DO | TST-FJ, TST-FK, TST-FQ |
+| PRD-DP | TST-FN, TST-FQ |
+| PRD-DQ | TST-FO, TST-FP, TST-FQ |
+| PRD-DR | TST-FL, TST-FQ |
+| PRD-DS | TST-FP, TST-FQ |
+| PRD-DT | TST-FL, TST-FN, TST-FQ |
+| PRD-DU | TST-FM, TST-FQ |
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-25 | Created with TST-FJ to TST-FQ |
+| 0.2 | 2026-12-25 | After the review: no index, so TST-FL tests the reading and TST-FM the name `ww`; secrets, time zone, invalid values, and arguments are tested |

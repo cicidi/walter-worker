@@ -16,6 +16,8 @@ import tempfile
 import time
 from pathlib import Path
 
+from .. import settings
+
 logger = logging.getLogger(__name__)
 
 MARKER_START = "<!-- MEMORY:{project} START -->"
@@ -255,8 +257,8 @@ def notes_dir() -> Path:
 
 
 def notes_switched_off() -> bool:
-    """An empty file named `off` in the notes folder turns the whole thing off."""
-    return (notes_dir() / "off").exists()
+    """The setting memory.feature_notes, or an empty file named `off` in the notes folder, turns the whole thing off."""
+    return (notes_dir() / "off").exists() or not settings.get("memory.feature_notes")
 
 
 def notes_file(feature: str) -> Path:
