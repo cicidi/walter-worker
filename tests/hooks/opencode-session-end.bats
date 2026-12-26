@@ -47,6 +47,9 @@ DRIVE
 }
 
 teardown() {
+  # The detached summary can still be writing under $TEST_TMP when a test ends;
+  # rm -rf then fails with "Directory not empty" (macOS CI, 2026-12-26).
+  for _ in 1 2 3 4 5; do rm -rf "$TEST_TMP" 2>/dev/null && return 0; sleep 0.5; done
   rm -rf "$TEST_TMP"
 }
 
