@@ -17,6 +17,7 @@ Decisions about one part of the dashboard are in parts of this document: [live s
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-DW | 2026-12-26 | Every figure counts all sessions, also those a script ran. The filter "Only mine" leaves those out. The owner. |
 | ARD-DV | 2026-12-26 | The feature analytics-dashboard becomes `web-dashboard`, a sub-feature of `ui`. Its three sub-features become parts of its documents, and the dashboard in the terminal becomes the sub-feature `terminal-dashboard`. Identifiers keep their letters. |
 | ARD-DO | 2026-12-26 | The dashboard has three sub-features: live-sessions, session-history and usage-graphs. What belongs to the whole site stays here. Identifiers keep their letters. |
 | ARD-DL | 2026-12-25 | The 35 older endpoints under `/api/` that have no caller are removed, with their handlers, their queries, and their tests. The other 14 stay where they are: the page calls 12 of them and tests call 2. |
@@ -36,6 +37,12 @@ Decisions about one part of the dashboard are in parts of this document: [live s
 | ~~ARD-B~~ | ~~2026-07-26~~ | ~~The server binds to `127.0.0.1` by default and warns when told to bind elsewhere.~~ Superseded by [ARD-F](#ard-f). |
 
 ## Evidence Appendix
+
+### ARD-DW
+
+The owner, 2026-12-26: "sessions that a script started should be in the statistics", and they are written to the memory too (memory-platform PRD-Z). Since 2026-12-14 the figures had left them out (QUES-CI), because 36 of the 39 sessions of that day were tests.
+
+Rejected: leaving them out as before; the user's own work is still one click away.
 
 ### ARD-DV
 
@@ -180,3 +187,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.15 | 2026-12-26 | ARD-DO: three sub-features. Their decisions moved there; ARD-CF, ARD-CG, ARD-CH, ARD-CI, ARD-CL, ARD-CR and ARD-CY came from the parts on live sessions and live cards, and ARD-DL from the part on the API cleanup, which is gone |
 | 0.16 | 2026-12-26 | Part 02 on the terminal is linked |
 | 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
+| 0.18 | 2026-12-26 | ARD-DW added |

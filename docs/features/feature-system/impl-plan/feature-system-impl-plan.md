@@ -157,6 +157,18 @@ Verify: TST-S and TST-T pass.
 
 IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-02-standing-rules.md). IMPL-Q and IMPL-R are in [part 03, the PR mode](feature-system-impl-plan-03-pr-mode.md).
 
+## IMPL-S — Writing the rules loses nothing
+
+PRD-AX: comments and other keys, a missing end marker, a backslash.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`
+
+Verify: TST-BE passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
@@ -174,3 +186,4 @@ IMPL-O and IMPL-P are in [part 02, the standing rules](feature-system-impl-plan-
 | 0.11 | 2026-12-25 | IMPL-N: `FEATURE` written again (ARD-K) |
 | 0.12 | 2026-12-25 | IMPL-O and IMPL-P (done): the standing rules, in part 02; the blocking questions named anew |
 | 0.13 | 2026-12-26 | IMPL-Q and IMPL-R (done): the PR mode, in part 03 |
+| 0.14 | 2026-12-26 | IMPL-S added |

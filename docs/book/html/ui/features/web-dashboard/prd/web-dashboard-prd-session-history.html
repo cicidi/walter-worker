@@ -68,7 +68,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-J"><a id="prd-j"></a><a class="id-ref" href="#PRD-J">PRD-J</a></strong></td>
-<td>A Regenerate button asks DeepSeek, the model service that writes summaries, for a new summary and overwrites the stored one; a failure leaves it unchanged.</td>
+<td>A Regenerate button asks Claude Haiku, or the cloud model the user allowed, for a new summary and overwrites the stored one; a failure leaves it unchanged.</td>
 </tr>
 <tr>
 <td><strong id="PRD-K"><a id="prd-k"></a><a class="id-ref" href="#PRD-K">PRD-K</a></strong></td>
@@ -118,7 +118,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The page never runs the command that resumes a session (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-I">ARD-I</a>). The search bar is in the part on search (<a class="id-ref" href="web-dashboard-prd-session-search.html#PRD-DZ">PRD-DZ</a>). Recording and importing sessions is the <a href="../../../../analytics-listener/prd/analytics-listener-prd.html">analytics listener</a>.</p>
 <h3 id="resources-needed">Resources Needed</h3>
-<p><a class="id-ref" href="#PRD-J">PRD-J</a> needs a DeepSeek API key in the environment variable <code>DEEPSEEK_API_KEY</code>. The rest is that of the <a href="web-dashboard-prd.html#resources-needed">dashboard</a>.</p>
+<p><a class="id-ref" href="#PRD-J">PRD-J</a> needs the <code>claude</code> command, or a cloud model the user allowed with its key. The rest is that of the <a href="web-dashboard-prd.html#resources-needed">dashboard</a>.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -139,6 +139,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-EX">PRD-EX</a> to <a class="id-ref" href="#PRD-FZ">PRD-FZ</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-J">PRD-J</a> and Resources: Claude Haiku, no key of DeepSeek</td>
 </tr>
 </tbody></table></div>
       </div>

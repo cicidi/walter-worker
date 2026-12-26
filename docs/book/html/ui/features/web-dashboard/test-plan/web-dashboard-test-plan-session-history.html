@@ -115,7 +115,7 @@
 <tr>
 <td><strong id="TST-ED"><a id="tst-ed"></a><a class="id-ref" href="#TST-ED">TST-ED</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-I">PRD-I</a></td>
-<td>A session that ends is summarised once, and again when it went on; not one a script ran, nor an empty one; a missing key only leaves a line; the chosen model is asked; a killed session gets its summary, but not one that runs, one whose process is not known, or an old one</td>
+<td>A session that ends is summarised once, and again when it went on, also one a script ran; not an empty one; a missing key only leaves a line; the chosen model is asked; a killed session gets its summary, but not one that runs, one whose process is not known, or an old one</td>
 <td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_that_ends_gets_its_summary_once</code>, <code>test_no_summary_for_what_a_script_ran_or_nobody_wrote_in</code>, <code>test_without_a_key_the_end_of_a_session_only_says_so</code>, <code>test_the_chosen_model_is_asked</code>, <code>test_a_killed_session_gets_its_summary_when_another_ends</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
@@ -227,6 +227,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EX">PRD-EX</a> to <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FZ">PRD-FZ</a>; <a class="id-ref" href="#TST-HB">TST-HB</a>, <a class="id-ref" href="#TST-HC">TST-HC</a>, <a class="id-ref" href="#TST-HD">TST-HD</a> added</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-ED">TST-ED</a>: a script&#x27;s session is summarised too</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -98,7 +98,7 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | Where a text question's answers come from | 人决定 | ARD-DC |
 | Who may send an answer | 人决定 | ARD-DD |
 | Which keys answer each dialog | AI 查 | DSGN-DE, measured on Claude Code 2.1.348 |
-| Reading the pane's screen rather than the hooks | AI 查完人决定 | DSGN-DF; the owner has not judged it yet, open question QUES-CM |
+| Reading the pane's screen rather than the hooks | AI 查完人决定 | DSGN-DF; accepted by the owner on 2026-12-26 (QUES-CM) |
 | Whether a new line inside pasted text reaches Claude as part of the answer | AI 查 | Yes with bracketed paste, measured 2026-12-16 on Claude Code 2.1.348 (session 6aa508bf); TST-FE checks it again |
 | What a later Claude Code version draws | AI 查 | UNKNOWN; the card then offers no buttons, and TST-FE is run again after an update |
 
@@ -115,3 +115,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.7 | 2026-12-26 | IMPL-S of walter-worker-swarm is built (7f66fcb5, 578b8a43). Another machine gets the answer "Yes, and don't ask again" without its end, which names the command. DSGN-DI says for whom the check can be wrong |
 | 0.8 | 2026-12-26 | DSGN-DH: the pane is read once more right before the key (8147ba4f, found by IMPL-P of walter-worker-swarm) |
 | 0.9 | 2026-12-26 | The clauses name the new requirements PRD-EW |
+| 0.10 | 2026-12-26 | QUES-CM answered |

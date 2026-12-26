@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a></td>
+<td>2026-12-26</td>
+<td>Teammates get a tmux session of their own for each checkout, which is used again; the lead stays in its own. Changes in <a class="id-ref" href="#ARD-I">ARD-I</a> that a lead splits its own window. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-AF">ARD-AF</a></td>
 <td>2026-12-26</td>
 <td>One lead manages one feature and reads only that feature&#x27;s <code>CLAUDE.local.md</code> and tracker issue, with what they point to. No session leads the several features of a project any more. The owner. It replaces <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a>.</td>
@@ -63,7 +68,7 @@
 <tr>
 <td><a class="id-ref" href="#ARD-AB">ARD-AB</a></td>
 <td>2026-12-25</td>
-<td>Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first.</td>
+<td>Answered for the owner after the spec review, and accepted on 2026-12-26: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first.</td>
 </tr>
 <tr>
 <td><a class="id-ref" href="#ARD-AA">ARD-AA</a></td>
@@ -202,6 +207,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-AG"><a id="ard-ag"></a><a class="id-ref" href="#ARD-AG">ARD-AG</a> — The teammates&#x27; own session</h4>
+<p><strong>Reason.</strong> The owner, 2026-12-26: teammates need a tmux session of their own in which all panes are open, one for each worktree, and it has to be used again. In the lead&#x27;s window each new pane made the lead&#x27;s smaller.</p>
+<p><strong>Rejected:</strong> panes in the lead&#x27;s window, as before.</p>
 <h4 id="ARD-AF"><a id="ard-af"></a><a class="id-ref" href="#ARD-AF">ARD-AF</a> — One lead per feature</h4>
 <p><strong>Status.</strong> The owner, 2026-12-26. The five details below are answered for the owner and marked so.</p>
 <p><strong>Reason.</strong> The owner: &quot;before, one lead managed the whole project; now I think one lead can manage one feature, because a feature often needs several Claude sessions, each doing different work&quot;, and &quot;it only looks at the local MD and the tracker of its current feature; it does not manage the several features of a project&quot;. The lower layer, the worktree lead with its team, already worked that way: a checkout holds one feature (<a class="id-ref" href="#ARD-G">ARD-G</a>, <a class="id-ref" href="#ARD-AA">ARD-AA</a>). So the upper layer, the tech lead of a project, is taken out, and what it could do for a project the lead does for its feature. This replaces <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a>. Of <a class="id-ref" href="#ARD-H">ARD-H</a> nothing is left but the messages between sessions. <a class="id-ref" href="#ARD-O">ARD-O</a> holds for a lead of a feature as it did for a tech lead.</p>
@@ -219,6 +227,7 @@
 <p><strong>Place in the repository.</strong> This replaces <a class="id-ref" href="#ARD-U">ARD-U</a> in one point, the place; one set of documents stays. <strong>Reason.</strong> Earlier on 2026-12-25 the owner chose the top level, and the first reason was that install-and-uninstall and memory-platform were there too. Later the same day the owner approved a regrouping of walter-worker&#x27;s specifications that names this feature and moves all of them (walter-worker <a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-c">ARD-C</a>), so that reason is gone. The feature&#x27;s name, its tracker label and its checkout stay the same. <strong>Rejected:</strong> leaving this one feature at the top level, where the parent PRD did not list it.</p>
 <p><strong>后来的修改。</strong> On 2026-12-26 the owner moved all areas of walter-worker back to the top level, this one too (<a href="../../walter-worker/decision-history/walter-worker-decision-history.html#ard-m">ARD-M</a>). One set of documents stays.</p>
 <h4 id="ARD-AD"><a id="ard-ad"></a><a class="id-ref" href="#ARD-AD">ARD-AD</a> — A hook enforces the gate and the plan</h4>
+<p><strong>后来的修改。</strong> The owner accepted the details marked as answered for the owner on 2026-12-26.</p>
 <p><strong>Status.</strong> The owner, 2026-12-25, in answer to design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-L">QUES-L</a>. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (<code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md</code>).</p>
 <p><strong>Reason.</strong> The review of the rewritten documents found that the gate (<a class="id-ref" href="#ARD-R">ARD-R</a>) and the rule that tasks come from the plan (<a class="id-ref" href="#ARD-Q">ARD-Q</a>) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a> showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said &quot;do both&quot;, for this question and for <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>. So the lock is built in this round.</p>
 <p>What it rests on: Claude Code runs a hook named <code>TaskCreated</code> when a task is being created, and the hook can refuse the task: &quot;Exit with code 2 to prevent creation and send feedback&quot; (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;, read 2026-12-25). It was not tried here; what is still unknown is design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-N">QUES-N</a>, and the trial <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-U">IMPL-U</a> answers it before the hook is built. <strong>后来的修改。</strong> Tried on 2026-12-25 with real sessions: the hook works for the lead and for teammates, and needs <code>&quot;onFailure&quot;: &quot;block&quot;</code> so that a failing hook refuses too (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-N">QUES-N</a>).</p>
@@ -232,6 +241,7 @@
 </ol>
 <p><strong>Rejected:</strong> waiting for <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a>, which the session recommended (the owner chose not to wait). A hook that also keeps a lead from editing the plan or the table: it would stop the owner&#x27;s own edits made through that session, and git shows such an edit.</p>
 <h4 id="ARD-AC"><a id="ard-ac"></a><a class="id-ref" href="#ARD-AC">ARD-AC</a> — The reader of a permission prompt is made stronger first</h4>
+<p><strong>后来的修改。</strong> The owner accepted the details marked as answered for the owner on 2026-12-26.</p>
 <p><strong>Status.</strong> The owner, 2026-12-25, in answer to design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-M">QUES-M</a>. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (<code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md</code>).</p>
 <p><strong>Reason.</strong> The owner had decided that permission prompts are answered in the window as on the Live page (<a class="id-ref" href="#ARD-P">ARD-P</a>). The review found two weaknesses that the page has too. The owner sees the tool and its purpose line, which Claude writes itself, but not the command. And the mark that is compared before a key is sent is made from those words alone, so two prompts in a row for the same tool with the same purpose line have the same mark; an answer meant for the first can land on the second. In a team this is likelier, because a teammate&#x27;s permission prompts appear in the lead&#x27;s session one after the other (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;). An approved command cannot be taken back. The owner was shown both ways and said &quot;do both&quot;. So the reader is changed first, and the window answers permission prompts only with the changed reader.</p>
 <p>The reader belongs to the Live page, and its documents said until now that the command is left out because it can hold a secret. That rule is changed there, as ARD-DM of the feature analytics-dashboard (<a class="id-ref" href="#ARD-Y">ARD-Y</a>: the page&#x27;s behavior is written in its own documents).</p>
@@ -245,6 +255,7 @@
 </ol>
 <p><strong>Rejected:</strong> leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner&#x27;s answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.</p>
 <h4 id="ARD-AB"><a id="ard-ab"></a><a class="id-ref" href="#ARD-AB">ARD-AB</a> — Details settled after the spec review</h4>
+<p><strong>后来的修改。</strong> The owner accepted these points on 2026-12-26.</p>
 <p><strong>Status.</strong> Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review <code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md</code>. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-J">QUES-J</a>).</p>
 <p><strong>Reason.</strong> Two reviewers read the rewritten documents against the code and the official pages. These eight points had to be settled for the documents to agree with the code and with each other:</p>
 <ol>
@@ -320,6 +331,7 @@
 <p><strong>Reason.</strong> The owner said on 2026-12-25 that the tech lead should put the sessions of the last days first and widen the search only when they hold nothing, with results by session from newest to oldest. The owner named both &quot;a week&quot; and &quot;10 days&quot;; 10 is used until <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-B">QUES-B</a> is answered. <strong>Rejected:</strong> searching everything every time (658 sessions were in the analytics database on 2026-12-25, counted with a query of <code>~/.coworker/analytics/analytics.db</code>, and old ones drown the current work).</p>
 <p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-V">ARD-V</a> settles the length of the window and the steps of widening, which this entry left open.</p>
 <h4 id="ARD-I"><a id="ard-i"></a><a class="id-ref" href="#ARD-I">ARD-I</a> — Lead inside tmux, mode auto, task tools on</h4>
+<p><strong>后来的修改。</strong> <a class="id-ref" href="#ARD-AG">ARD-AG</a> (2026-12-26): the panes of the teammates move to a session of their own.</p>
 <p><strong>Reason.</strong> Test run 2 showed that a lead started inside tmux splits its own window and starts no second tmux server, and that the shared task list works once <code>CLAUDE_CODE_ENABLE_TODO_TOOLS</code> is passed in <code>--settings</code>. Test run 1 showed that a lead outside tmux in mode <code>tmux</code> starts a second server, in which the owner&#x27;s restore script reopened 15 saved sessions. Mode <code>auto</code> never starts a second server: outside tmux it runs teammates inside the lead&#x27;s process. The guard line was added to <code>~/.tmux/scripts/restore_on_start.sh</code> on 2026-12-25 and tested. Source: <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>; <a href="https://code.claude.com/docs/en/tools-reference.md#task-tool-availability">task tool availability</a>. <strong>Rejected:</strong> mode <code>tmux</code> outside tmux (the second server); exporting the variable in the shell (the official page says split-pane teammates do not inherit it).</p>
 <h4 id="ARD-H"><a id="ard-h"></a><a class="id-ref" href="#ARD-H">ARD-H</a> — Two layers, disposable tech lead</h4>
 <p><strong>Status.</strong> Replaced by <a class="id-ref" href="#ARD-M">ARD-M</a> on 2026-12-25. The two layers and the messages between sessions still hold; the tech-lead folder and the one tech lead for all projects do not.</p>
@@ -383,6 +395,11 @@
 <td>0.8</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#ARD-AF">ARD-AF</a>: one lead per feature; <a class="id-ref" href="#ARD-M">ARD-M</a> and <a class="id-ref" href="#ARD-N">ARD-N</a> struck</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-AG">ARD-AG</a> added; the owner accepted the details of <a class="id-ref" href="#ARD-AB">ARD-AB</a>, <a class="id-ref" href="#ARD-AC">ARD-AC</a> and <a class="id-ref" href="#ARD-AD">ARD-AD</a></td>
 </tr>
 </tbody></table></div>
       </div>

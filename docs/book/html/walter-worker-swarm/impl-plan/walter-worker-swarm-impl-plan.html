@@ -200,9 +200,16 @@
 <p>Status: done 2026-12-26 (PR #179)</p>
 <p>The tech lead of a project is taken out (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>). <code>coworker lead brief</code> covers the checkout it is run in and its one feature, stops in a folder that is no checkout, and has no <code>--project</code> (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-B">DSGN-B</a>). The session-start hook tells a session in a folder of checkouts that it leads no feature (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-D">DSGN-D</a>). The skill <code>tech-lead</code> is removed; the skill <code>worktree-lead</code> says what a lead reads and how it instructs another session of its feature (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-A">DSGN-A</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-E">DSGN-E</a>). The Live page shows no tech-lead mark (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-L">DSGN-L</a>). It undoes the tech lead of <a class="id-ref" href="#IMPL-K">IMPL-K</a> and what <a class="id-ref" href="#IMPL-L">IMPL-L</a> says of the skill <code>tech-lead</code>.</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-K">IMPL-K</a>, <a class="id-ref" href="#IMPL-L">IMPL-L</a> and <a class="id-ref" href="#IMPL-N">IMPL-N</a></p>
-<p>Blocks: nothing</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-W">IMPL-W</a></p>
 <p>Files: <a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>, <a href="../../../../../src/coworker/cli_lead.py"><code>src/coworker/cli_lead.py</code></a>, <a href="../../../../../src/coworker/facts.py"><code>src/coworker/facts.py</code></a>, <a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../src/coworker/dashboard/live.py"><code>src/coworker/dashboard/live.py</code></a>, <a href="../../../../../src/coworker/dashboard/static/app/pages-core.js"><code>src/coworker/dashboard/static/app/pages-core.js</code></a>, <a href="../../../../../src/coworker/tui/board.py"><code>src/coworker/tui/board.py</code></a>, <code>skills/</code>, and their tests.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-A">TST-A</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-B">TST-B</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-C">TST-C</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-W">TST-W</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-X">TST-X</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AH">TST-AH</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AN">TST-AN</a> pass; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a> is done by hand.</p>
+<h3 id="IMPL-W"><a id="impl-w"></a><a class="id-ref" href="#IMPL-W">IMPL-W</a> — The teammates&#x27; own tmux session</h3>
+<p>Status: todo</p>
+<p>A teammate&#x27;s pane joins the session <code>…-swarm</code> at its start (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>). The window that answers questions, the status bar&#x27;s count, the Live page and the restore of tmux are checked with panes there.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-V">IMPL-V</a></p>
+<p>Blocks: nothing</p>
+<p>Files: <a href="../../../../../src/coworker/lead.py"><code>src/coworker/lead.py</code></a>, <a href="../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a>, <a href="../../../../../skills/worktree-lead/SKILL.md"><code>skills/worktree-lead/SKILL.md</code></a>, and their tests.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AS">TST-AS</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-AT">TST-AT</a> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -263,6 +270,11 @@
 <td>1.1</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-V">IMPL-V</a>: one lead per feature (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-AF">ARD-AF</a>)</td>
+</tr>
+<tr>
+<td>1.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-W">IMPL-W</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

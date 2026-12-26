@@ -27,7 +27,7 @@ This is a part of the [test plan](web-dashboard-test-plan-session-history.md). I
 | **TST-FX** | PRD-DZ, PRD-EA | The line of the bar is divided as DSGN-DY says; the route gives the finds of `ww search` with the summary, the first prompt, and the resume command of each session; the filters and the switch for scripts narrow it; a key in the text found is replaced; a database that does not answer gives 503 with the reason | `tests/python/test_session_search.py` | pass 2026-12-26 |
 | **TST-FY** | PRD-DZ | In a browser the columns stand in the order of DSGN-DX, the newest find first, and the button puts the resume command on the clipboard | `tests/browser/test_pages.py` | pass 2026-12-26 |
 | **TST-FZ** | PRD-DZ, PRD-EA | The words stay on a reload and on a change of a filter; a phrase in quotes, words no message holds, and signs of a search language each give what DSGN-DX says; "Clear search" brings the list back | `tests/browser/test_pages.py` | pass 2026-12-26 |
-| **TST-GA** | PRD-EA | Sessions of a script are found only when asked for, and a session that runs now has no button | `tests/browser/test_pages.py` | pass 2026-12-26 |
+| **TST-GA** | PRD-EA | Sessions of a script are found, and not with "Only mine"; a session that runs now has no button | `tests/browser/test_pages.py` | not run since IMPL-EH |
 
 ## Test Execution Order
 
@@ -51,7 +51,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DU | TST-FM, TST-FQ |
 | PRD-DY | TST-FW |
 | PRD-DZ | TST-FX, TST-FY, TST-FZ |
-| PRD-EA | TST-FX, TST-FZ, TST-GA |
+| PRD-EA | TST-FX, TST-FZ, TST-GA, TST-HH |
 | PRD-FF | TST-FW |
 
 ## Change Log
@@ -66,3 +66,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.6 | 2026-12-26 | TST-FX to TST-GA, the search bar; a copied command was run (TST-FQ) |
 | 0.7 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.8 | 2026-12-26 | Traceability of PRD-FF |
+| 0.9 | 2026-12-26 | PRD-EA: TST-HH |

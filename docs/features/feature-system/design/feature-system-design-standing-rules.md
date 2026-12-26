@@ -64,6 +64,8 @@ Saving writes the whole file anew: a fixed comment of five lines, then every rul
 
 The page shows how many rules are on, as "N of M", the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says "Written to N folders" beside the switch when at least one file changed, or "Not saved:" with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.
 
+**What is never lost (PRD-AX).** A switch changes only the line of its rule in `rules.yaml`, after a backup. A folder whose block has a start marker and no end marker is skipped, and the command names it. The text of a rule is inserted as it stands.
+
 ### DSGN-O The folders that take the rules
 
 This implements PRD-Z. The code is `sync_rules` in `src/coworker/adapters/claude.py` and `checkouts` in `src/coworker/features/worktree.py`.
@@ -111,3 +113,4 @@ Switching a rule back writes the same folders again. Switching every rule off ta
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |
+| 0.2 | 2026-12-26 | DSGN-N: nothing is lost when the rules are written (PRD-AX) |

@@ -93,8 +93,21 @@ The files are in the repository as DSGN-I and DSGN-J describe them. Installing t
 **Blocks:** nothing
 **Done when:** TST-Q, TST-R and TST-S pass; TST-Q does not today (QUES-C).
 
+## IMPL-H — Tests and a script that cannot do harm
+
+`scripts/seed_dashboard.py` refuses the default database. A plain test run holds no key and sends nothing.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `scripts/seed_dashboard.py`, `tests/conftest.py`, `pyproject.toml`
+
+Verify: TST-X passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-A to IMPL-G, a record of work that was already done |
+| 0.2 | 2026-12-26 | IMPL-H added |

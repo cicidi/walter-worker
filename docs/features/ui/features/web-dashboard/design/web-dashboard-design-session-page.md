@@ -68,7 +68,7 @@ The page shows a Regenerate button beside a session's summary (PRD-J, ARD-H). Pr
 
 The old summary is not kept; the owner chose overwrite (ARD-H). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.
 
-Each press sends the session's text to DeepSeek, a service outside the machine, and costs one model call. Only DeepSeek is asked. The command-line path goes on to Gemini when DeepSeek fails; this one does not, because the owner named DeepSeek (PRD-J). DeepSeek's pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (DSGN-G), so even at one token per character one press costs at most about $0.06 of input. The page's table was read by column order, so the assignment of those figures to the Flash model is an inference.
+Each press costs one model call. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.
 
 The function behind the command, `summarize_session`, also stores any knowledge cards the model returns. Regenerate does not (QUES-M).
 
@@ -137,13 +137,13 @@ The `SessionEnd` hook starts one process in the background that outlives the ter
 |---|---|
 | A session with prompts ends | It is summarised |
 | It was resumed and ends again | It is summarised again when it has new messages, and the new summary replaces the old |
-| Nobody wrote in it, or a script ran it (DSGN-CS) | Nothing is sent |
-| The key is missing, or DeepSeek fails | The stored summary stays, the log says so, and the button of DSGN-H is still there. For a killed session the end of the next one tries again, within the 48 hours |
+| Nobody wrote in it | Nothing is sent |
+| No model may be asked, or the model fails | The stored summary stays, the log says so, and the button of DSGN-H is still there. For a killed session the end of the next one tries again, within the 48 hours |
 | The terminal was killed, so no hook ran | The end of the next session finds it and summarises it: a session of the last 48 hours whose process is gone, at most three at a time |
 
 Whether the process of a session is gone is known from the record its `SessionStart` hook made. Without that record nothing is assumed, and the session is summarised only on request. Older sessions are not summarised by themselves, because hundreds would be sent at once.
 
-What is sent is that of DSGN-G, the prompts and the first sentence of each reply, without known forms of keys and passwords. Only DeepSeek is asked. This implements the part of PRD-I that says when.
+What is sent is that of DSGN-G, the prompts and the first sentence of each reply, without known forms of keys and passwords, to the model chosen as above. This implements the part of PRD-I that says when.
 
 ## Differences from the dashboard design
 
@@ -179,3 +179,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.11 | 2026-12-26 | Moved from the part on the session page of the analytics-dashboard design (ARD-DO); DSGN-CY came from the part on live sessions, and DSGN-F and DSGN-J went to live-sessions |
 | 0.12 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.13 | 2026-12-26 | The clauses name the new requirements PRD-EZ, PRD-FZ |
+| 0.14 | 2026-12-26 | DSGN-H, DSGN-CY: Claude Haiku first, as built |

@@ -38,7 +38,7 @@ The figures:
 
 A prompt or a call counts by its own time, not by the time its session began. A session that began 40 days ago and got one prompt this morning therefore counts today. This is why "Active sessions" of all time can be lower than the number of sessions in the Overview's title: the title counts every recorded session, also one with no prompt and no call.
 
-The filters for agent, model and project apply, and so does the switch that leaves out what a script ran. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.
+The filters for agent, model and project apply, and so does "Only mine". The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.
 
 ## DSGN-DT — Two graphs read from the user's own files
 
@@ -95,3 +95,4 @@ The three routes and the three sections of the pages can be removed without touc
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | The clauses name the new requirements PRD-FV |
+| 0.6 | 2026-12-26 | "Only mine" in place of the switch |

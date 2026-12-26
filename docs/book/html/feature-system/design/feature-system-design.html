@@ -307,16 +307,16 @@
 <tr>
 <td id="QUES-M"><a id="ques-m"></a><a class="id-ref" href="#QUES-M">QUES-M</a></td>
 <td>A switch of a standing rule rewrites the whole rules file without a backup and drops the user&#x27;s comments and every key outside the six fields, so <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a> fails (<a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-N">DSGN-N</a>). Keep the user&#x27;s text and back the file up?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI <a class="id-ref" href="#QUES-T">QUES-T</a>.</td>
+<td>Yes, both (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code>: a comment and an extra key were gone after one switch, and no backup folder was made (<code>src/coworker/rules.py:55-66</code>). The same kind of gap as core CLI <a class="id-ref" href="#QUES-T">QUES-T</a>.</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-N"><a id="ques-n"></a><a class="id-ref" href="#QUES-N">QUES-N</a></td>
 <td>When a <code>CLAUDE.local.md</code> has the rules START marker without the END marker, writing the rules deletes everything after the START marker, without a backup. One switch does this in every folder that takes the rules (<a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-M">DSGN-M</a>). Refuse to write such a file, or stop at the next heading?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code>: a note after the marker was gone after an activation, and in two projects after one switch (<code>_replace_or_append_block</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). With no rule enabled nothing is deleted. The same kind of gap as core CLI <a class="id-ref" href="#QUES-S">QUES-S</a>.</td>
+<td>Leave the file as it is and say which marker is missing (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code>: a note after the marker was gone after an activation, and in two projects after one switch (<code>_replace_or_append_block</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). With no rule enabled nothing is deleted. The same kind of gap as core CLI <a class="id-ref" href="#QUES-S">QUES-S</a>.</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-O"><a id="ques-o"></a><a class="id-ref" href="#QUES-O">QUES-O</a></td>
@@ -349,56 +349,56 @@
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>A backslash in a rule&#x27;s text is read as a pattern code when an existing rules block is replaced. A rule with <code>\d</code> stops the second activation with a Python error and leaves the folder with no active feature; <code>C:\new</code> is written with a line break in the middle. Insert the text as it is?</td>
-<td>Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
+<td>Yes (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>). Reproduced on 2026-12-25 at <code>07fe388</code> (<code>pattern.sub(block_text, content)</code> in <code>_replace_or_append_block</code>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>). <code>coworker project sync</code> uses the same function for its block.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-T"><a id="ques-t"></a><a class="id-ref" href="#QUES-T">QUES-T</a></td>
 <td>Calls by <code>curl</code>, Python or <code>hub</code>, and some script forms, are not found (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Cover them?</td>
-<td>Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>Read the likely forms too: <code>source</code>, a script without <code>.sh</code> or behind another program, a shell option with a value, a command in a variable. What other programs send stays unfound (<a class="id-ref" href="../decision-history/feature-system-decision-history-02-pr-mode.html#ARD-T">ARD-T</a>). Tried on 2026-12-26 at <code>f723df5a</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></td>
 <td>When the PR mode&#x27;s script cannot start or read its input, the call goes on (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Should it ask?</td>
-<td>Tried on 2026-12-26 with a broken payload.</td>
+<td>It asks. Tried on 2026-12-26 with a broken payload.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></td>
 <td>Two sessions that set a repository&#x27;s PR mode at once can lose one setting. Add a lock?</td>
-<td>Inferred from <code>switch</code> in <code>pr_mode.py</code>; not reproduced.</td>
+<td>Yes, hold a lock. Inferred from <code>switch</code> in <code>pr_mode.py</code>; not reproduced.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-W"><a id="ques-w"></a><a class="id-ref" href="#QUES-W">QUES-W</a></td>
 <td>The PR mode&#x27;s shortcut and <code>refreshInterval</code> are set by hand on each machine (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-R">DSGN-R</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>). Should <code>coworker</code> write them?</td>
-<td>UNKNOWN</td>
+<td><code>coworker statusline on</code> writes <code>refreshInterval: 5</code>. The shortcut stays the user&#x27;s own to add, because the file is theirs; the skill shows it. UNKNOWN</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-X"><a id="ques-x"></a><a class="id-ref" href="#QUES-X">QUES-X</a></td>
 <td>After a subshell, <code>popd</code> or <code>cd -</code>, and in a fork, a call can be judged by the wrong repository (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>). Fix?</td>
-<td>Tried on 2026-12-26 at <code>f723df5a</code>.</td>
+<td>Follow <code>popd</code>, <code>cd -</code> and the end of a subshell, take only the origin for the repository&#x27;s own, and read <code>GH_REPO</code>. Tried on 2026-12-26 at <code>f723df5a</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td><code>claude -p &#x27;/pr-mode auto&#x27;</code> and three other ways switch the PR mode without the question (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Close them?</td>
-<td>Tried on the gate on 2026-12-26, not live.</td>
+<td>They ask. Tried on the gate on 2026-12-26, not live.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td>A session&#x27;s mode file that is not UTF-8 raises an error, and the question hides the edit gate&#x27;s note (<a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a>, <a class="id-ref" href="feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>). Fix both?</td>
-<td>Tried on 2026-12-26.</td>
+<td>Read such a file as if it were not there, and show the note together with the question. Tried on 2026-12-26.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -520,6 +520,11 @@
 <td>1.12</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a> to <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a></td>
+</tr>
+<tr>
+<td>1.13</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#QUES-M">QUES-M</a>, <a class="id-ref" href="#QUES-N">QUES-N</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> answered (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>); <a class="id-ref" href="#QUES-T">QUES-T</a> to <a class="id-ref" href="#QUES-Z">QUES-Z</a> decided (<a class="id-ref" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html#IMPL-T">IMPL-T</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

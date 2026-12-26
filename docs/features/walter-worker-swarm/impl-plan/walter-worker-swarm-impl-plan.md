@@ -323,11 +323,25 @@ The tech lead of a project is taken out (ARD-AF). `coworker lead brief` covers t
 
 Depends on: IMPL-K, IMPL-L and IMPL-N
 
-Blocks: nothing
+Blocks: IMPL-W
 
 Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `src/coworker/facts.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `src/coworker/dashboard/live.py`, `src/coworker/dashboard/static/app/pages-core.js`, `src/coworker/tui/board.py`, `skills/`, and their tests.
 
 Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done by hand.
+
+## IMPL-W — The teammates' own tmux session
+
+Status: todo
+
+A teammate's pane joins the session `…-swarm` at its start (DSGN-H). The window that answers questions, the status bar's count, the Live page and the restore of tmux are checked with panes there.
+
+Depends on: IMPL-V
+
+Blocks: nothing
+
+Files: `src/coworker/lead.py`, `src/coworker/analytics/hooks/on-session-start.sh`, `skills/worktree-lead/SKILL.md`, and their tests.
+
+Verify: TST-AS and TST-AT pass.
 
 ## Change Log
 
@@ -344,3 +358,4 @@ Verify: TST-A, TST-B, TST-C, TST-W, TST-X, TST-AH and TST-AN pass; TST-T is done
 | 0.9 | 2026-12-25 | IMPL-U done: both trials answered; IMPL-T gives the hook `onFailure` |
 | 1.0 | 2026-12-25 | The path of the raw folder follows the move (ARD-AE) |
 | 1.1 | 2026-12-26 | IMPL-V: one lead per feature (ARD-AF) |
+| 1.2 | 2026-12-26 | IMPL-W added |

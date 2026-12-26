@@ -41,6 +41,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-DW">ARD-DW</a></td>
+<td>2026-12-26</td>
+<td>Every figure counts all sessions, also those a script ran. The filter &quot;Only mine&quot; leaves those out. The owner.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-DV">ARD-DV</a></td>
 <td>2026-12-26</td>
 <td>The feature analytics-dashboard becomes <code>web-dashboard</code>, a sub-feature of <code>ui</code>. Its three sub-features become parts of its documents, and the dashboard in the terminal becomes the sub-feature <code>terminal-dashboard</code>. Identifiers keep their letters.</td>
@@ -127,6 +132,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-DW"><a id="ard-dw"></a><a class="id-ref" href="#ARD-DW">ARD-DW</a></h4>
+<p>The owner, 2026-12-26: &quot;sessions that a script started should be in the statistics&quot;, and they are written to the memory too (memory-platform PRD-Z). Since 2026-12-14 the figures had left them out (<a class="id-ref" href="../design/web-dashboard-design.html#QUES-CI">QUES-CI</a>), because 36 of the 39 sessions of that day were tests.</p>
+<p>Rejected: leaving them out as before; the user&#x27;s own work is still one click away.</p>
 <h4 id="ARD-DV"><a id="ard-dv"></a><a class="id-ref" href="#ARD-DV">ARD-DV</a></h4>
 <p>The owner asked on 2026-12-26 for one feature of what the user sees, with the web dashboard and the terminal dashboard as two of its three sub-features (<a href="../../../decision-history/ui-decision-history.html">ui ARD-A</a>). With two levels, the former sub-features have no level left, so they became parts, and the owner agreed.</p>
 <p>Rejected: a third level; changing the name <code>analytics-dashboard</code> in the comments of the code, which would touch some 30 files that other sessions work on and change nothing else.</p>
@@ -313,6 +321,11 @@
 <td>0.17</td>
 <td>2026-12-26</td>
 <td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.18</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#ARD-DW">ARD-DW</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

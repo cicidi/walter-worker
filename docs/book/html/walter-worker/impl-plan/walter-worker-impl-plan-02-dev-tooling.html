@@ -67,6 +67,12 @@
 <p><strong>Status:</strong> done 2026-11-25 (hook: commit <code>758fdd8</code>; last script added: PR #28, commit <code>8ddabcf</code>)</p>
 <p>The files are in the repository as <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a> and <a class="id-ref" href="../design/walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a> describe them. Installing the hook is not part of this task.</p>
 <p><strong>Depends on:</strong> nothing <strong>Blocks:</strong> nothing <strong>Done when:</strong> <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a>, <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-R">TST-R</a> and <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-S">TST-S</a> pass; <a class="id-ref" href="../test-plan/walter-worker-test-plan-dev-tooling.html#TST-Q">TST-Q</a> does not today (<a class="id-ref" href="../design/walter-worker-design.html#QUES-C">QUES-C</a>).</p>
+<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Tests and a script that cannot do harm</h3>
+<p><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> refuses the default database. A plain test run holds no key and sends nothing.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a>, <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a>, <code>pyproject.toml</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-test-plan.html#TST-X">TST-X</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -77,6 +83,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-G">IMPL-G</a>, a record of work that was already done</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-H">IMPL-H</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

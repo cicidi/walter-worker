@@ -207,9 +207,13 @@
 <td><strong id="PRD-EV"><a id="prd-ev"></a><a class="id-ref" href="#PRD-EV">PRD-EV</a></strong></td>
 <td>While the Live page is open, the title of the browser tab shows how many of the sessions on it wait for the user.</td>
 </tr>
+<tr>
+<td><strong id="PRD-GC"><a id="prd-gc"></a><a class="id-ref" href="#PRD-GC">PRD-GC</a></strong></td>
+<td>The database holds how sessions relate: one started the other (parent), both worked on one feature at the same time (siblings), or one was started to argue against the other (adversarial).</td>
+</tr>
 </tbody></table></div>
 <h3 id="out-of-scope">Out of Scope</h3>
-<p>Typing a prompt into a session that is working is excluded by <a class="id-ref" href="#PRD-CH">PRD-CH</a>. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other. Sessions of tools other than Claude Code have no live state.</p>
+<p>Typing a prompt into a session that is working is excluded by <a class="id-ref" href="#PRD-CH">PRD-CH</a>. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other; the relations are stored (<a class="id-ref" href="#PRD-GC">PRD-GC</a>). Sessions of tools other than Claude Code have no live state.</p>
 <h3 id="resources-needed">Resources Needed</h3>
 <ul>
 <li><strong>Limits:</strong> Claude Code&#x27;s hooks and its list of running sessions (<code>claude agents --json</code>) exist on the machine the dashboard runs on; sessions on other machines are not seen.</li>
@@ -298,6 +302,11 @@
 <td>0.15</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-EL">PRD-EL</a> to <a class="id-ref" href="#PRD-EV">PRD-EV</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-GC">PRD-GC</a>: relations are stored; the page that shows them stays out of scope</td>
 </tr>
 </tbody></table></div>
       </div>

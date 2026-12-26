@@ -53,16 +53,18 @@ As a developer reviewing skills the memory loop proposed, I want to approve or r
 | **PRD-CQ** | The site keeps the colors of the owner's theme, Benjamin Blue. Its parts stand in panels, and the left column is grouped, in the manner of the CodeBurn desktop app. |
 | **PRD-CR** | The left column groups the pages: Overview; Session with Live and Session history; Analysis with Memory, Tools and skills, Files, Projects, Rules, and Data health; Insight with Insights and Evolution; and Spec at the bottom. It is drawn as a tree: size, ground, and indent show which entry is a group and which page belongs to it. |
 | **PRD-CT** | Every function of every page has an automated test that uses the page in a real browser and compares what it shows with known data. A change of the code changes the design, the implementation plan, and the test plan in the same delivery. |
-| **PRD-FN** | On the Overview and the Projects page, a total of tokens or cost that comes from only some of the sessions says from how many of how many. |
+| **PRD-FN** | Wherever a total of tokens or cost comes from only some of the sessions, the page says from how many of how many. |
 | **PRD-FQ** | Sessions that a script started are left out of the lists and of the figures under the filters. The page says how many there are and can list them. |
 | **PRD-FR** | An address from before a change of the site's paths leads to the new address. |
 | **PRD-FS** | The home page of the specs is made anew from the projects on the disk at each opening. A project that is gone has no link there. |
 | **PRD-FT** | Without a password, the server answers only requests made to the machine's own names, so no other website can read the data. |
 | **PRD-FU** | Spec pages and the files in them are kept apart from the dashboard: a script in them cannot read its data with the user's login. |
 | **PRD-FV** | On every page of the dashboard, recorded text, names and file contents are shown as text and never run. Spec pages are apart (PRD-FU). |
-| **PRD-FW** | When the data of a page fails to load, the page says why and offers a button to try again; the search has no button. The Live page keeps its last states and says nothing. |
+| **PRD-FW** | When the data of a page, of the Live page or of a search fails to load, the page says why and offers a button to try again. The Live page keeps its last states and says that they are old; it never takes missing data for "no session runs". |
 | **PRD-FX** | When a proposed skill is approved but fails the safety check, the page shows the reason. |
 | **PRD-FY** | The Data health page counts only the user's own sessions and shows the last 30 days beside all time. |
+| **PRD-GA** | Every total counts all sessions, also those a script ran. A filter "Only mine" leaves those out, and it holds for all pages with filters (ARD-DW). |
+| **PRD-GB** | The switches of walter-worker stand on one page: those of features that cost money, send content out, or interrupt the user, and every switch that exists already. |
 
 ## Out of Scope
 
@@ -94,3 +96,4 @@ Python with FastAPI and uvicorn; a browser. Tests are pytest suites under `tests
 | 0.16 | 2026-12-26 | The part on the terminal is linked |
 | 0.17 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.18 | 2026-12-26 | PRD-FN, PRD-FQ to PRD-FY added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.19 | 2026-12-26 | PRD-FN on every page; PRD-FW: the Live page and the search too; PRD-GA and PRD-GB added |

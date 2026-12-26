@@ -54,7 +54,7 @@ The owner wants the second way to be one command. It searches the words themselv
 | **PRD-DU** | The command is typed as `ww search`. `ww` is a second, short name of the program beside `coworker`, installed and removed with it. |
 | **PRD-DY** | At the start of a session in a project of the catalog, Claude is told that `ww search` finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker. |
 | **PRD-DZ** | The Session history has a search bar. It uses the search of `ww search` and lists the sessions found, the newest find first, in these columns: the time to the second, the name, what the session did, its first prompt, its directory, and a button that copies the command that goes to that folder and resumes the session. |
-| **PRD-EA** | The search bar obeys the filters above the page. Sessions run by a script are left out until asked for. A session that runs now is not offered to be resumed a second time. |
+| **PRD-EA** | The search bar obeys the filters above the page, "Only mine" among them. A session that runs now is not offered to be resumed a second time. |
 | **PRD-FF** | The note at the start of a session does not tell Claude to look for earlier sessions with the memory search. |
 
 ## Out of Scope
@@ -80,3 +80,4 @@ A search box on any page other than the Session history is not asked for (ARD-DP
 | 0.5 | 2026-12-26 | PRD-DZ and PRD-EA, the search bar of the Session history (ARD-DP) |
 | 0.6 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.7 | 2026-12-26 | PRD-FF added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30); the sentence on the note left Out of Scope |
+| 0.8 | 2026-12-26 | PRD-EA: a script's sessions are found unless "Only mine" is on (ARD-DW) |

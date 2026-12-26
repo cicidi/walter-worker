@@ -47,7 +47,7 @@
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FT">PRD-FT</a>.</p>
 <a id="dsgn-b"></a>
 <h4 id="DSGN-B"><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Pages</h4>
-<p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions says so without a button, and the Live page keeps its last states and says nothing. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
+<p>The groups and pages of the left column are in <a href="#dsgn-cn">DSGN-CN</a>. Five filters, an agent (the AI tool), a model, a project, a time range and &quot;Only mine&quot;, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states and says since when they are old, why, and offers the same button; without any answer yet it says that instead of &quot;no session runs&quot;. Every page sets text as text, never as markup (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>. The line on the memory store is read once per visit. The Live page follows the sessions (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>).</p>
 <p>A list of sessions shows over the opening prompt the name the session has on the Live page, so that a session seen there is found again after it ended. It is the name the user gave it, else the one the agent made up. A session without a name shows the opening prompt alone. The Session history takes the full width of the window, as the Live page does. The importer stores the name (<code>sessions.name</code>): Claude Code writes it into the transcript as <code>custom-title</code> or <code>ai-title</code>, OpenCode into <code>session.title</code>. Keeping the name was the owner&#x27;s decision for the Live page (session <code>7e0f5b0a</code>, 2026-12-14); showing it in the lists of past sessions follows from it and is our inference.</p>
 <p>The Session history gets every session that matches the filters in one answer and draws 50 at a time, so a click on a column&#x27;s head sorts all of them and the oldest can be reached. On 2026-12-14 the answer for all 519 sessions took 21 ms and 315 KB, and for 3,940 sessions 34 ms. A row that is open stays open when more rows are shown or the order changes, in every table.</p>
@@ -57,7 +57,7 @@
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FB">PRD-FB</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FC">PRD-FC</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FD">PRD-FD</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a>.</p>
 <a id="dsgn-c"></a>
 <h4 id="DSGN-C"><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Read interface</h4>
-<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, the four filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran unless <code>scripted=true</code> (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
+<p>All read endpoints are <code>GET</code> under <code>/api/</code>. The page of today reads mainly the endpoints under <code>/api/v2/</code>. Those marked &quot;filters&quot; take <code>ide</code>, <code>model</code>, <code>project</code>, and <code>days</code>, and <code>mine</code>, the filters of <a class="id-ref" href="#DSGN-B">DSGN-B</a>; <code>days=0</code> means all time. They leave out the sessions a script ran with <code>mine=true</code> (<a href="#dsgn-cs">DSGN-CS</a>). <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> fails when an endpoint of the code is missing here.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Endpoint</th>
 <th>Page</th>
@@ -89,9 +89,9 @@
 <td>The user&#x27;s prompts and corrections; the length of sessions; tokens and cost per model and day</td>
 </tr>
 <tr>
-<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;scripted=</code> (filters)</td>
+<td><code>/api/v2/sessions?limit=&amp;offset=&amp;sort=&amp;mine=</code> (filters)</td>
 <td>Session history</td>
-<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; <code>scripted=false</code> leaves out what a script ran (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>)</td>
+<td>Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; <code>mine=true</code> leaves out what a script ran (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>)</td>
 </tr>
 <tr>
 <td><code>/api/v2/sessions/live</code></td>
@@ -151,7 +151,7 @@
 <tr>
 <td><code>/api/v2/health</code></td>
 <td>Data health</td>
-<td>For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran</td>
+<td>For how many sessions or tool calls each field is recorded, over the last 30 days and over all time</td>
 </tr>
 <tr>
 <td><code>/api/v2/site</code></td>
@@ -269,7 +269,7 @@
 <tr>
 <td>Tokens, cost</td>
 <td>No session in the total has the figure; a total of 0 is given as null</td>
-<td>The sum of those that have it. The Projects page and the Overview add how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
+<td>The sum of those that have it. Every page adds how many that is, when it is not all: &quot;1 of 29 sessions&quot;</td>
 </tr>
 <tr>
 <td>Failures of a session</td>
@@ -351,8 +351,10 @@
 <p>A browser test starts the real server on a free port with a database, a home folder, and session records of its own, and opens Chromium through Playwright, a library that drives a browser. The expected figures are counted by hand from that data, so a number that is off by one fails. A test also fails on any error in the browser&#x27;s console and on any request that fails. The live tests change a session&#x27;s record while the page is open and wait at most five seconds for the page to follow. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>.</p>
 <p>No test touches the developer&#x27;s own files. <a href="../../../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> gives each test its own folder of live records, graph, backups, and circuit breaker. Until 2026-12-14 the live records were left out of this: a run of the tests, also the scheduled harness check, marked the developer&#x27;s open sessions as ended. The board still showed them as running, but a session that waited on a choice lost the choice until its next event.</p>
 <a id="dsgn-cs"></a>
-<h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran stands apart</h4>
-<p>Scripts and tests start many short sessions, and among them the user&#x27;s own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of <a class="id-ref" href="#QUES-CI">QUES-CI</a>, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user&#x27;s sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user&#x27;s, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters. Memory and Data health leave out what a script ran; Evolution counts every session.</p>
+<h4 id="DSGN-CS"><a class="id-ref" href="#DSGN-CS">DSGN-CS</a> — What a script ran</h4>
+<p>Scripts and tests start many short sessions. All figures count them (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>): Overview, Session history, search, Insights, Tools and skills, Files, Projects, Memory, Data health and Evolution.</p>
+<p>The filter &quot;Only mine&quot; stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script&#x27;s. It is off at first. A page says how many sessions it leaves out.</p>
+<p>The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>A session is</th>
 <th>When</th>
@@ -371,8 +373,8 @@
 </tr>
 </tbody></table></div>
 <p>The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner&#x27;s data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user&#x27;s, by its last mark. On that day the rule set 47 of 503 sessions apart.</p>
-<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>scripted=true</code> to count them too (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
-<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a>.</p>
+<p>Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is <code>dashboard/scripted.py</code>. The two session endpoints give <code>by_script</code> for each session; <code>/api/v2/sessions</code> and <code>/api/v2/pulse</code> also give their number. The endpoints with filters take <code>mine=true</code> to leave them out (<code>Filters</code> in <code>queries_v2.py</code>). Finding them costs about 8 ms for 519 sessions.</p>
+<p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>.</p>
 <a id="dsgn-dw"></a>
 <h4 id="DSGN-DW"><a class="id-ref" href="#DSGN-DW">DSGN-DW</a> — The parts</h4>
 <p>Identifiers are shared by the whole dashboard and did not change when the documents were split and moved (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>). The feature was called <code>analytics-dashboard</code> until 2026-12-26, and the code still says so. A name such as &quot;analytics-dashboard <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DH">DSGN-DH</a>&quot; in the code or in another specification is found with this table.</p>
@@ -384,14 +386,14 @@
 </tr></thead><tbody>
 <tr>
 <td>the entry documents</td>
-<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CR">PRD-CR</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a></td>
-<td><a class="id-ref" href="#DSGN-A">DSGN-A</a> to <a class="id-ref" href="#DSGN-E">DSGN-E</a>, <a class="id-ref" href="#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="#DSGN-CN">DSGN-CN</a>, <a class="id-ref" href="#DSGN-CP">DSGN-CP</a>, <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>, <a class="id-ref" href="#DSGN-DW">DSGN-DW</a></td>
-<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CF">ARD-CF</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CI">ARD-CI</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CL">ARD-CL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-A">PRD-A</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-F">PRD-F</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CQ">PRD-CQ</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CR">PRD-CR</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CT">PRD-CT</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a></td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a> to <a class="id-ref" href="#DSGN-E">DSGN-E</a>, <a class="id-ref" href="#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="#DSGN-CN">DSGN-CN</a>, <a class="id-ref" href="#DSGN-CP">DSGN-CP</a>, <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>, <a class="id-ref" href="#DSGN-DW">DSGN-DW</a>, <a class="id-ref" href="#DSGN-EE">DSGN-EE</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-A">ARD-A</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-F">ARD-F</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-N">ARD-N</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CF">ARD-CF</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CI">ARD-CI</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CL">ARD-CL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CR">ARD-CR</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-CY">ARD-CY</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DO">ARD-DO</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a></td>
 </tr>
 <tr>
 <td><a href="web-dashboard-design-live-sessions.html">live sessions</a>, with <a href="web-dashboard-design-live-board.html">board</a>, <a href="web-dashboard-design-live-cards.html">cards</a> and <a href="web-dashboard-design-live-answers.html">answers</a></td>
-<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EL">PRD-EL</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a></td>
-<td><a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a> to <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CM">DSGN-CM</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CQ">DSGN-CQ</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>, <a class="id-ref" href="web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CB">PRD-CB</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CP">PRD-CP</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CU">PRD-CU</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CV">PRD-CV</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CY">PRD-CY</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-DL">PRD-DL</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EL">PRD-EL</a> to <a class="id-ref" href="../prd/web-dashboard-prd-live-answers.html#PRD-EW">PRD-EW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a></td>
+<td><a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-J">DSGN-J</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a> to <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CM">DSGN-CM</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CQ">DSGN-CQ</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CX">DSGN-CX</a>, <a class="id-ref" href="web-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>, <a class="id-ref" href="web-dashboard-design-live-sessions.html#DSGN-EF">DSGN-EF</a></td>
 <td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-G">ARD-G</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-J">ARD-J</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CA">ARD-CA</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CE">ARD-CE</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CJ">ARD-CJ</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CK">ARD-CK</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CN">ARD-CN</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-02-live-sessions.html#ARD-CQ">ARD-CQ</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CX">ARD-CX</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CZ">ARD-CZ</a> to <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DF">ARD-DF</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DH">ARD-DH</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-04-live-answers.html#ARD-DM">ARD-DM</a></td>
 </tr>
 <tr>
@@ -480,6 +482,12 @@
 <td>Not mitigated where data is missing (<a class="id-ref" href="#QUES-C">QUES-C</a>)</td>
 </tr>
 </tbody></table></div>
+<a id="dsgn-ee"></a>
+<h4 id="DSGN-EE"><a class="id-ref" href="#DSGN-EE">DSGN-EE</a> — One page for all switches</h4>
+<p>The page Flags shows two groups: the flags of <code>flags.py</code>, and the settings of <code>settings.py</code> and other places that switch a behavior: the edit gate, skills kept on, old notes at the start, desktop notices, OpenCode, the cloud model and the status line.</p>
+<p>A switch on the page changes the same place its command changes, after a backup where the command makes one. Nothing is stored twice.</p>
+<p>A feature gets a switch when it costs money, sends content out, or interrupts the user. Those without one today are the handoff written at the end, the notes taken from a session, and the list of peers at the start.</p>
+<p>The PR mode is shown and not switched there: only the user&#x27;s typed <code>/pr-mode</code> changes it (feature-system DSGN-R). This clause covers <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>.</p>
 <h3 id="open-questions">Open Questions</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>ID</th>
@@ -575,7 +583,7 @@
 <tr>
 <td id="QUES-CI"><a id="ques-ci"></a><a class="id-ref" href="#QUES-CI">QUES-CI</a></td>
 <td>Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder?</td>
-<td>Yes: left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>). Told to the owner on 2026-12-14, who did not object.</td>
+<td>Changed by the owner on 2026-12-26: they count in all figures and in the memory; &quot;Only mine&quot; leaves them out (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>). Before: Yes: left out until asked for, on the board, in the history, and in the figures (<a class="id-ref" href="#DSGN-CS">DSGN-CS</a>). No lessons are captured from them either (<a href="../../../../memory-platform/design/memory-platform-design.html">memory platform, DSGN-A</a>). Told to the owner on 2026-12-14, who did not object.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -652,21 +660,21 @@
 <tr>
 <td id="QUES-CK"><a id="ques-ck"></a><a class="id-ref" href="#QUES-CK">QUES-CK</a></td>
 <td>Is the glide of <a class="id-ref" href="web-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a> right: 1.4 s, an arc, three fading outlines?</td>
-<td>Built so in PR #124 by the AI&#x27;s choice; not yet judged by the owner.</td>
+<td>Yes, the owner, 2026-12-26. Built so in PR #124 by the AI&#x27;s choice.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CL"><a id="ques-cl"></a><a class="id-ref" href="#QUES-CL">QUES-CL</a></td>
 <td>Does the file panel of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CR">DSGN-CR</a> come in the right way? The owner said &quot;from left to right&quot;; it drifts in from the right edge.</td>
-<td>Built so by the AI&#x27;s reading (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-DA">ARD-DA</a>).</td>
+<td>Yes, it stays: the owner, 2026-12-26. Built so by the AI&#x27;s reading (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-DA">ARD-DA</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CM"><a id="ques-cm"></a><a class="id-ref" href="#QUES-CM">QUES-CM</a></td>
 <td>Should the card read a dialog from the pane&#x27;s screen, as <a class="id-ref" href="web-dashboard-design-live-answers.html#DSGN-DF">DSGN-DF</a> does, rather than from the hooks only?</td>
-<td>Yes, by the AI&#x27;s choice: a permission prompt is in no hook.</td>
+<td>Yes, the owner, 2026-12-26. Yes, by the AI&#x27;s choice: a permission prompt is in no hook.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -1018,6 +1026,11 @@
 <td>0.39</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EX">PRD-EX</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>; <a class="id-ref" href="#DSGN-B">DSGN-B</a>, <a class="id-ref" href="#DSGN-CS">DSGN-CS</a> and the limit of the list say what is built</td>
+</tr>
+<tr>
+<td>0.40</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-B">DSGN-B</a>: the reason and the button on the Live page and the search (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a>); <a class="id-ref" href="#DSGN-E">DSGN-E</a>: every page with a total (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>); <a class="id-ref" href="#DSGN-CS">DSGN-CS</a>: totals count what a script ran; the filter &quot;Only mine&quot; (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DW">ARD-DW</a>); <a class="id-ref" href="#DSGN-EE">DSGN-EE</a> added: one page for all switches (<a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a>); <a class="id-ref" href="#QUES-CI">QUES-CI</a>, <a class="id-ref" href="#QUES-CK">QUES-CK</a>, <a class="id-ref" href="#QUES-CL">QUES-CL</a>, <a class="id-ref" href="#QUES-CM">QUES-CM</a> answered by the owner</td>
 </tr>
 </tbody></table></div>
       </div>

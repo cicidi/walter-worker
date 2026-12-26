@@ -251,6 +251,13 @@
 <td><code>test_feature_worktree.py</code> <code>test_an_original_in_its_worktrees_folder_gets_features_beside_it</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-BE"><a id="tst-be"></a><a class="id-ref" href="#TST-BE">TST-BE</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a></td>
+<td>A comment and an extra key stay after a switch, with a backup; a file without the end marker is unchanged and named; a rule with <code>\d</code> and <code>C:\new</code> is written twice as it stands</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
 <p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
@@ -395,6 +402,10 @@
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a></td>
 <td><a class="id-ref" href="#TST-R">TST-R</a></td>
 </tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a></td>
+<td><a class="id-ref" href="#TST-BE">TST-BE</a></td>
+</tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
@@ -501,6 +512,11 @@
 <td>1.10</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AK">PRD-AK</a> to <a class="id-ref" href="../prd/feature-system-prd.html#PRD-AW">PRD-AW</a>; <a class="id-ref" href="#TST-AY">TST-AY</a> to <a class="id-ref" href="#TST-BD">TST-BD</a> added</td>
+</tr>
+<tr>
+<td>1.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-BE">TST-BE</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

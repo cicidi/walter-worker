@@ -48,7 +48,7 @@ The older dashboard is not on the machine this part was written on, so how its p
 | **PRD-DV** | The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began. |
 | **PRD-DW** | The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so. |
 | **PRD-DX** | The page Tools and skills draws the skill-order file: an arrow from each skill that has to run first to the skill that needs it. When no file is set, or the file or one of its rules cannot be used, the page says so. It also says which skills wait for each other or for themselves. |
-| **PRD-FG** | A use of a skill that was copied into the record of a resumed session is counted once. |
+| **PRD-FG** | What was copied into the record of a resumed session is counted once: uses of skills, calls of tools and MCP servers, prompts, tokens and cost. `coworker analytics repair` corrects records stored before. |
 | **PRD-FH** | The Tools and skills page names the skills that are installed and were never used. |
 | **PRD-FI** | The time of a tool is worked out only from calls with a recorded time, and the median is shown. |
 | **PRD-FJ** | The Evolution page works out reuse and score from real uses of the skills the agent wrote. |
@@ -81,3 +81,4 @@ The older dashboard is not on the machine this part was written on, so how its p
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO); PRD-CS, PRD-CW, PRD-CX and PRD-DM came from the parts on live sessions and live answers |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | PRD-FG to PRD-FM, PRD-FO, PRD-FP added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.6 | 2026-12-26 | PRD-FG: every figure, not skills only |

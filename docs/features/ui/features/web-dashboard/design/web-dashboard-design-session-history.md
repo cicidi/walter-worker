@@ -69,7 +69,7 @@ A summary leaves out tool calls and the body of each reply, so it can miss a ste
 
 | Risk | Mitigation |
 |---|---|
-| A secret in a prompt is sent to DeepSeek or printed by the search | Known forms of keys and passwords are replaced first (DSGN-G, DSGN-DO); an unknown form is missed |
+| A secret in a prompt is sent to the model or printed by the search | Known forms of keys and passwords are replaced first (DSGN-G, DSGN-DO); an unknown form is missed |
 | A failed summary replaces a good one | A failure leaves the stored summary unchanged (DSGN-H) |
 
 ## Open Questions
@@ -86,3 +86,4 @@ A summary can be written again, and the earlier one is then gone. The search sto
 |---|---|---|
 | 0.1 | 2026-12-26 | Created as the entry of the sub-feature (ARD-DO); the open questions came from the analytics-dashboard design |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.3 | 2026-12-26 | Risks: the model instead of DeepSeek |

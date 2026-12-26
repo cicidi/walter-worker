@@ -144,6 +144,12 @@ What the hook cannot do. It checks a label and the gate; it cannot tell whether 
 
 **One lead per checkout (PRD-H).** Before it starts, the command also looks in the Live records for a lead that runs now in the same checkout. When it finds one it names that session and stops; `--replace` starts anyway, for a lead that died and is still recorded as running. The session that runs the command is not counted, by the id Claude Code gives its shell (`CLAUDE_CODE_SESSION_ID`), because a lead runs this very check on its own checkout as its first step (DSGN-I) and would otherwise find itself.
 
+**The teammates' session (PRD-AG).** Claude Code opens a teammate only as a pane of the lead's window; no option names another place (read in version 2.1.349). So the pane moves itself: the start hook of a teammate joins its own pane to the session `…-swarm`, makes that session first when there is none, and tiles its window.
+
+tmux keeps the id of a pane when it moves, and all that finds a pane goes by that id. Messages between lead and teammate do not go through the pane. The session ends by itself with its last pane.
+
+The name is `<project>-<folder>-swarm`, or `<folder>-swarm` when the folder's name begins with the project's: `walter-worker-ui-swarm`.
+
 ### DSGN-I — How a worktree lead works
 
 The skill `worktree-lead` gives the lead its rules. They cover PRD-A, PRD-H, PRD-J, PRD-K, PRD-Y, PRD-Z, PRD-AA and, with the hook of DSGN-H, PRD-AE.
@@ -449,3 +455,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 1.8 | 2026-12-26 | One lead per feature, and no tech lead of a project (ARD-AF): the solution, DSGN-A, DSGN-B, DSGN-D, DSGN-E, DSGN-H, DSGN-I and DSGN-L |
 | 1.9 | 2026-12-26 | DSGN-N: the key passes the terminal it was pressed in |
 | 1.10 | 2026-12-26 | The clauses name the new requirements PRD-AF |
+| 1.11 | 2026-12-26 | DSGN-H: the teammates' own tmux session (PRD-AG) |

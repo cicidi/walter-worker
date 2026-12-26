@@ -66,6 +66,8 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-AL** | PRD-V, PRD-X | In the owner's own tmux the key opens the window over the current pane, the tabs can be gone through, Enter on an empty line goes to the session's pane, and `q` closes the window. The status bar shows the count, and it changes when a session starts to wait | By hand, after the owner added the two lines that `coworker lead inbox --tmux` prints | pass 2026-12-26, with one remark; see the notes below |
 | **TST-AM** | PRD-AB | After a team has worked a plan of two tasks, each task can be followed. Starting from one requirement's id, the design clause that covers it and the task that builds that clause are found. The task's entry in the task files carries the plan's id, the roster holds a session with that name, `coworker lead reopen <id>` finds it, its ticket is marked done in a tracker made for the test (a local one, kept in files of a temporary folder), and its handoff in the diary carries the task's id and names the session | Field-test script, then reading the records | pass 2026-12-26 (5488b7b5), judged after the run. See the notes below |
 | **TST-AR** | PRD-AF | The diary stays out of git; a tracked one gives a warning | `test_handoff.py` `test_a_diary_that_git_tracks_gives_a_warning_each_time` | pass 2026-12-26 |
+| **TST-AS** | PRD-AG | On a tmux server of its own: the pane of a teammate goes to the session, a second one goes to the same, the lead's pane stays, and the names come out as in DSGN-H | `tests/python`, new | not run |
+| **TST-AT** | PRD-AG, PRD-I | A real lead with two teammates: both stand in `…-swarm`, answer the lead and can be closed; the next start uses the session again | by hand | not run |
 
 TST-N, TST-P and TST-R were run by hand on 2026-12-25 against Claude Code 2.1.349 itself, before any code of this feature existed; the record is `../raw/research/2026-12-25-agent-teams-field-test.md`. They go back to not run when Claude Code's behavior or the case changes.
 
@@ -143,6 +145,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-AB | TST-AH, TST-AM |
 | PRD-AC | TST-AG |
 | PRD-AF | TST-AR |
+| PRD-AG | TST-AS, TST-AT |
 
 ## Change Log
 
@@ -165,3 +168,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 1.5 | 2026-12-26 | TST-T passes in its new form |
 | 1.6 | 2026-12-26 | The remark on TST-AL is fixed |
 | 1.7 | 2026-12-26 | Traceability of PRD-AF; TST-AR added |
+| 1.8 | 2026-12-26 | TST-AS and TST-AT added |

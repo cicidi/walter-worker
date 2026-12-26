@@ -27,6 +27,7 @@ Unless another file is named, the tests are in `tests/python/test_pr_mode.py`. T
 | TST-AV | PRD-AC, PRD-AF | A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call | `test_other_prompts_are_not_touched`; `tests/hooks/on-user-prompt.bats` "/pr-mode is carried out and starts no turn", "a prompt that only mentions it is recorded as any other"; `tests/hooks/on-pre-tool.bats` "opening a pull request asks, and one reply is printed for a call" | pass 2026-12-26 |
 | TST-AW | PRD-AH, PRD-AJ | The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting | `tests/python/test_draw_status.py` `test_it_shows_the_pr_mode_and_what_set_it`; `test_a_broken_file_counts_as_no_setting` | pass 2026-12-26 |
 | TST-AX | PRD-AC, PRD-AF, PRD-AH | In a live Claude Code session the question appears in the default, auto and bypassPermissions modes, both shortcuts switch the mode, and the status line follows | by hand: put a harmless program named `gh` first in the `PATH`, start Claude Code in `tmux`, let it run `gh pr create` in each permission mode, then press the shortcuts and watch the status line | pass 2026-12-26 |
+| **TST-BF** | PRD-AC, PRD-AG, PRD-AI, PRD-AJ | Each form named in QUES-T, QUES-X and QUES-Y asks in `ask`; a gate that fails asks; two switches at once are both kept; a file that is no text stops nothing; the edit gate's note is shown with the question | `tests/python/test_pr_mode.py`, `tests/hooks/on-pre-tool.bats` | not run |
 
 No test covers:
 
@@ -48,17 +49,18 @@ Every case must pass.
 
 | Requirement | Test cases |
 |---|---|
-| PRD-AC | TST-AO, TST-AV, TST-AX |
+| PRD-AC | TST-AO, TST-AV, TST-AX, TST-BF |
 | PRD-AD | TST-AS, TST-AT |
 | PRD-AE | TST-AT |
 | PRD-AF | TST-AS, TST-AV, TST-AX |
-| PRD-AG | TST-AU |
+| PRD-AG | TST-AU, TST-BF |
 | PRD-AH | TST-AW, TST-AX |
-| PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR |
-| PRD-AJ | TST-AW |
+| PRD-AI | TST-AO, TST-AP, TST-AQ, TST-AR, TST-BF |
+| PRD-AJ | TST-AW, TST-BF |
 
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-26 | Written with one or more cases per requirement, from the tests of PRs #177 and #180 |
+| 0.2 | 2026-12-26 | TST-BF added |

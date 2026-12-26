@@ -44,6 +44,8 @@ The cases below also have a result.
 | **TST-V** | PRD-N | Moved on 2026-12-26 to [claude-status-bar TST-A](../../ui/features/claude-status-bar/test-plan/claude-status-bar-test-plan.md) | see there | n/a: moved |
 | **TST-AN** | PRD-AB | A path is stored in full | `test_cli.py` `test_a_path_is_stored_in_full` | pass 2026-12-26 |
 | **TST-AO** | PRD-AE | Sessions are found from a worktree | `test_cli.py` `test_the_sessions_are_found_from_a_worktree_too` | pass 2026-12-26 |
+| **TST-AP** | PRD-AA | Each field wrong once: the other projects are listed, the message names project and field, and a save keeps the wrong entry; a file that is no YAML names the line | `tests/python`, new | not run |
+| **TST-AQ** | PRD-AG | `../x`, `a/b` and `foo: bar` are refused as names of a new, a proposed and an approved skill | `tests/python`, new | not run |
 
 TST-W to TST-AA are in the part [the settings file](core-cli-test-plan-settings.md).
 
@@ -78,11 +80,12 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-M | TST-U |
 | PRD-N | TST-V |
 | PRD-Z | TST-T |
-| PRD-AA | TST-T |
+| PRD-AA | TST-T, TST-AP |
 | PRD-AB | TST-AN |
 | PRD-AC | TST-L |
 | PRD-AD | TST-L |
 | PRD-AE | TST-AO |
+| PRD-AG | TST-AQ |
 
 ## Change Log
 
@@ -102,3 +105,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.12 | 2026-12-26 | TST-L: exact labels, backups in one second, undoing a restore |
 | 0.13 | 2026-12-26 | TST-V: the installed version |
 | 0.14 | 2026-12-26 | Traceability of PRD-Z to PRD-AE; TST-AN, TST-AO added |
+| 0.15 | 2026-12-26 | TST-AP and TST-AQ added |

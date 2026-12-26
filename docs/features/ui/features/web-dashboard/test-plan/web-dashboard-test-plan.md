@@ -41,6 +41,12 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-DR** | PRD-CR | In the left column a group is larger than its pages and has a band; its pages start further right and hang on a line that ends at the last one; a narrow window has no lines | `tests/browser/test_pages.py` `test_the_left_column_is_drawn_as_a_tree` | pass 2026-12-14 |
 | **TST-ES** | PRD-CA | A project's spec page, a checkout's page, and a file page each have the bar at the top with Home, All specs, and Dashboard | `tests/python/test_web_site.py`, a new test | not run |
 | **TST-ET** | PRD-CA | `/specs/` lists a project that got pages after the server started and drops one that is gone, and its card opens | `tests/python/test_web_site.py` `test_the_list_of_specs_is_made_when_it_is_opened` | pass 2026-12-26 |
+| **TST-HF** | PRD-FG | A resumed session with a new id holds the old lines: calls, prompts, tokens and cost count once, whichever file is read first; `repair` corrects a database with copies | `tests/python`, new | not run |
+| **TST-HG** | PRD-GC | A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session | `tests/python`, new | not run |
+| **TST-HH** | PRD-GA, PRD-EA | A script's session is in every figure and in the search; "Only mine" leaves it out on each page and stays in the address | `tests/python` and `tests/browser`, new | not run |
+| **TST-HI** | PRD-FN | Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all | `tests/browser`, new | not run |
+| **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; it comes back and one press loads them | `tests/browser`, new | not run |
+| **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none | `tests/python` and `tests/browser`, new | not run |
 
 The open questions are in the [design](../design/web-dashboard-design.md#open-questions).
 
@@ -67,16 +73,18 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | PRD-CQ | TST-CQ, TST-DD |
 | PRD-CR | TST-CR, TST-CT, TST-DR |
 | PRD-CT | TST-CT to TST-DJ |
-| PRD-FN | TST-E |
+| PRD-FN | TST-E, TST-HI |
 | PRD-FQ | TST-DU |
 | PRD-FR | TST-CA, TST-CV |
 | PRD-FS | TST-ET |
 | PRD-FT | TST-N |
 | PRD-FU | TST-DC, TST-DV |
 | PRD-FV | TST-DZ, TST-DQ, TST-Q |
-| PRD-FW | TST-CU |
+| PRD-FW | TST-CU, TST-HJ |
 | PRD-FX | TST-O |
 | PRD-FY | TST-DH; `test_dashboard_v2.py` `test_health_tells_an_open_gap_from_an_old_one` |
+| PRD-GA | TST-HH |
+| PRD-GB | TST-HK |
 
 ## Change Log
 
@@ -109,3 +117,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.25 | 2026-12-26 | The part on the terminal is linked |
 | 0.26 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.27 | 2026-12-26 | Traceability of PRD-FN, PRD-FQ to PRD-FY; TST-ET run |
+| 0.28 | 2026-12-26 | TST-HF to TST-HK added |

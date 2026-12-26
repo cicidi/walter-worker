@@ -77,6 +77,8 @@ A `--deploy` value without a name is refused and nothing is saved. A deploy fact
 
 The path of a project is stored in full, also when the user types `.` or `~` (PRD-AB).
 
+Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged when the catalog is saved.
+
 This clause covers PRD-Z, PRD-AA.
 
 ### DSGN-F — `skill`
@@ -206,7 +208,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | QUES-AB | The schema's rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them? | The shipped skills keep the first four; the last is QUES-Z. | cicidi | no |
 | QUES-AC | A skill's text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule? | From `aee499f` (2026-12-12) to `07fe388` the texts of `feature`, `knowledge`, `project` and `walter-worker-fix` changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall ARD-I). | cicidi | no |
 | QUES-AD | The `SKILL.md` of an approved skill has only `name` and `description`, so it does not meet the schema. Does the schema apply to it? | The quoting that was missing came with commit `e8e2575`; the other three required fields are still absent. | cicidi | no |
-| QUES-AE | `skill new` takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes? | Tried on 2026-12-25 in a temporary home folder: `skill new` with `a/../../../escaped` writes outside `~/.coworker/`, and with `foo: bar` it writes frontmatter that is not valid YAML. A proposal named `ab/cd` is written to a subfolder that `skill pending` never lists, and one named `../../out` lands outside the queue. Approval has the same gap (QUES-W). An offer kept from a session's page is cleaned first. | cicidi | no |
+| QUES-AE | `skill new` takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes? | Yes: small letters, digits and dashes, for `skill new`, a proposal and an approval alike (PRD-AG). Tried on 2026-12-25 in a temporary home folder: `skill new` with `a/../../../escaped` writes outside `~/.coworker/`, and with `foo: bar` it writes frontmatter that is not valid YAML. A proposal named `ab/cd` is written to a subfolder that `skill pending` never lists, and one named `../../out` lands outside the queue. Approval has the same gap (QUES-W). An offer kept from a session's page is cleaned first. | cicidi | no |
 | QUES-AF | The test of commands in skills looks at the first word only, so `coworker analytics` with a subcommand that does not exist passes. Check the whole command? | No shipped skill has such a mistake today. | cicidi | no |
 | QUES-AG | The tests of the-super-lab's skills look for a checkout in `$THE_SUPER_LAB_DIR` or `~/project/the-super-lab` only. Look also in `~/project/the-super-lab-worktrees/the-super-lab`, the layout `coworker feature start` makes? | On a machine with that layout, and on GitHub, they are skipped, so PRD-Y is checked only where someone sets the variable. | cicidi | no |
 | QUES-AH | `skill new --project` writes into a folder that, as the command itself prints, nothing looks into. Keep the option? | Still so at `07fe388`. | cicidi | no |
@@ -247,3 +249,4 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.16 | 2026-12-26 | DSGN-J: the signs and colors, the installed version (ARD-O), the project's path, and the session's name and ID apart |
 | 0.17 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |
 | 0.18 | 2026-12-26 | The clauses name the new requirements PRD-Z to PRD-AF; QUES-B is confirmed |
+| 0.19 | 2026-12-26 | DSGN-E: each entry is read by itself (PRD-AA); QUES-AE answered |

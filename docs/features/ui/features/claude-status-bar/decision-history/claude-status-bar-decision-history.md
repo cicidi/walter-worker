@@ -13,10 +13,15 @@ last_verified: 2026-12-26
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-C | 2026-12-26 | The bar is on by default: `coworker setup` switches it on. Where only the plugin is installed it stays off, and one line names the command. The owner. |
 | ARD-B | 2026-12-26 | `coworker setup` switches the bar on where no status line is set. One of the user's own is replaced only on a yes. |
 | ARD-A | 2026-12-26 | The bar is a sub-feature of `ui` and its first. Its items are those of the owner's script. |
 
 ## Evidence Appendix
+
+### ARD-C
+
+The owner, 2026-12-26: the status bar is on by default. This replaces "off until the user switches it on" (core-cli ARD-O). An install of the plugin alone changes no setting of the user (install-and-uninstall PRD-AV), so there it is only named.
 
 ### ARD-B
 
@@ -36,3 +41,4 @@ Rejected: leaving them in core-cli, because the bar is something the user sees a
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
+| 0.2 | 2026-12-26 | ARD-C added |

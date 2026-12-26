@@ -122,6 +122,24 @@
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
 <p><strong>完成标准：</strong> <a href="../../../../../../../tests/python/test_dashboard_spec.py"><code>tests/python/test_dashboard_spec.py</code></a> and <code>test_every_route_answers_on_a_new_database</code> in <a href="../../../../../../../tests/python/test_dashboard.py"><code>tests/python/test_dashboard.py</code></a> pass, the browser tests in <code>tests/browser/</code> pass, and no file under <code>src/coworker/dashboard/static/</code> calls an address that has no endpoint.</p>
+<h3 id="IMPL-EG"><a id="impl-eg"></a><a class="id-ref" href="#IMPL-EG">IMPL-EG</a> — Copies of a resumed session, and relations</h3>
+<p>Store no copy of a call, an answer or a prompt, and correct old records in <code>analytics repair</code> (<a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>). Add <code>session_relations</code> and fill it (<a class="id-ref" href="../design/web-dashboard-design-live-sessions.html#DSGN-EF">DSGN-EF</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../../../src/coworker/analytics/auto_import.py"><code>src/coworker/analytics/auto_import.py</code></a>, <code>db.py</code>, <code>repair.py</code>, <code>roster.py</code>, a new module for the relations, and the command</p>
+<p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HF">TST-HF</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HG">TST-HG</a> pass.</p>
+<p>Status: todo</p>
+<h3 id="IMPL-EH"><a id="impl-eh"></a><a class="id-ref" href="#IMPL-EH">IMPL-EH</a> — All sessions in the figures, and totals that say from how many</h3>
+<p>The filter &quot;Only mine&quot; in place of <code>scripted</code> (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-CS">DSGN-CS</a>), on the web and in the terminal; &quot;from N of M sessions&quot; on every page with a total (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-E">DSGN-E</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <code>src/coworker/dashboard/queries*.py</code>, <code>app.py</code>, the pages in <code>static/app/</code>, <code>src/coworker/tui/</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HH">TST-HH</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HI">TST-HI</a> pass.</p>
+<p>Status: todo</p>
+<h3 id="IMPL-EI"><a id="impl-ei"></a><a class="id-ref" href="#IMPL-EI">IMPL-EI</a> — Reason and retry, and one page for all switches</h3>
+<p>The Live page and the search say why they failed and offer a button (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-B">DSGN-B</a>). The page Flags holds all switches (<a class="id-ref" href="../design/web-dashboard-design.html#DSGN-EE">DSGN-EE</a>).</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <code>static/app/pages-core.js</code>, the page Flags, <a href="../../../../../../../src/coworker/flags.py"><code>src/coworker/flags.py</code></a>, <code>settings.py</code>, <code>app.py</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HJ">TST-HJ</a> and <a class="id-ref" href="../test-plan/web-dashboard-test-plan.html#TST-HK">TST-HK</a> pass.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -242,6 +260,11 @@
 <td>0.23</td>
 <td>2026-12-26</td>
 <td>Moved from <code>docs/features/analytics-dashboard/</code>; the former sub-features are parts, and the terminal is a sub-feature of <code>ui</code> (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.24</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-EG">IMPL-EG</a> to <a class="id-ref" href="#IMPL-EI">IMPL-EI</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

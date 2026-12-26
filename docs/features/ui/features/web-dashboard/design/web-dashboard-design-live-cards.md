@@ -27,7 +27,7 @@ This replaces two earlier rules of DSGN-CE, closed sessions last and the newest 
 
 The board is redrawn every second. When a redraw puts a card in another place than before, the card does not jump. It glides from where it was seen to where it now stands. Its path bows upward in an arc whose height in pixels is 20 plus one fifth of the distance, and never more than 90. The glide takes 1.4 seconds, starts slowly, and slows down before it lands. On the way the card grows by 4 percent, tilts by 1.5 degrees, and casts a larger shadow, and all three are back to nothing when it lands. Three dashed outlines in yellow follow it along the same path, each 0.11 seconds after the one before and fainter than it. Each outline is taken away when its own trip ends, so the last one goes about a third of a second after the card has landed. A new glide of the same card does not take away the outlines of the one before; they finish their trip.
 
-The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (ARD-CW). The numbers in this clause are the AI's choice and wait for the owner's judgment (QUES-CK).
+The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (ARD-CW). The numbers in this clause are the AI's choice; the owner accepted them on 2026-12-26 (QUES-CK).
 
 | Case | What is seen |
 |---|---|
@@ -130,7 +130,7 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | What a folded card keeps: the time in the state, the tmux place, the tool calls, what it is doing | 人决定 | ARD-CV, ARD-CX |
 | How the keyboard and a touch screen open a card | 人决定 | ARD-CX; https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/ |
 | How an open card and the redraw get along | 人决定 | ARD-CX |
-| Speed, path, and trail of the glide | AI 查完人决定 | ARD-CW for the direction; the numbers wait in QUES-CK |
+| Speed, path, and trail of the glide | AI 查完人决定 | ARD-CW for the direction; the numbers accepted in QUES-CK |
 | The two delays of hover, 200 and 300 milliseconds | AI 查 | The AI's choice within ARD-CX; TST-EP tries them by hand |
 | Whether a resumed run starts `total_duration_ms` again from zero | AI 查 | UNKNOWN: no resume was watched. ARD-CX makes the figures right either way, as DSGN-CX does for the cost; TST-EQ covers it |
 | Existing browser tests that click or measure the files of a card, which a folded card hides | AI 查 | IMPL-DH lists them |
@@ -145,3 +145,4 @@ Opening, the hidden parts grow from no height to their full height and fade in, 
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard design (ARD-DO) |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | The clauses name the new requirements PRD-EN |
+| 0.6 | 2026-12-26 | QUES-CK answered |

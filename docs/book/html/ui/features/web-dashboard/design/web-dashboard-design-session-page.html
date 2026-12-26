@@ -131,7 +131,7 @@
 </tr>
 </tbody></table></div>
 <p>The old summary is not kept; the owner chose overwrite (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-05-session-history.html#ARD-H">ARD-H</a>). While a request runs the button is disabled and says so. After it finishes the page shows the new summary with its generation time and model.</p>
-<p>Each press sends the session&#x27;s text to DeepSeek, a service outside the machine, and costs one model call. Only DeepSeek is asked. The command-line path goes on to Gemini when DeepSeek fails; this one does not, because the owner named DeepSeek (<a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-J">PRD-J</a>). DeepSeek&#x27;s pricing page lists input for its Flash model at $0.15 to $0.30 per million tokens, depending on the hour. The largest recorded input is 186,726 characters (<a class="id-ref" href="#DSGN-G">DSGN-G</a>), so even at one token per character one press costs at most about $0.06 of input. The page&#x27;s table was read by column order, so the assignment of those figures to the Flash model is an inference.</p>
+<p>Each press costs one model call. The model is chosen as above: Claude Haiku, and a cloud model such as DeepSeek only when the user allowed it.</p>
 <p>The function behind the command, <code>summarize_session</code>, also stores any knowledge cards the model returns. Regenerate does not (<a class="id-ref" href="web-dashboard-design.html#QUES-M">QUES-M</a>).</p>
 <a id="dsgn-i"></a>
 <h4 id="DSGN-I"><a class="id-ref" href="#DSGN-I">DSGN-I</a> — Resume command</h4>
@@ -206,11 +206,11 @@
 <td>It is summarised again when it has new messages, and the new summary replaces the old</td>
 </tr>
 <tr>
-<td>Nobody wrote in it, or a script ran it (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>)</td>
+<td>Nobody wrote in it</td>
 <td>Nothing is sent</td>
 </tr>
 <tr>
-<td>The key is missing, or DeepSeek fails</td>
+<td>No model may be asked, or the model fails</td>
 <td>The stored summary stays, the log says so, and the button of <a class="id-ref" href="#DSGN-H">DSGN-H</a> is still there. For a killed session the end of the next one tries again, within the 48 hours</td>
 </tr>
 <tr>
@@ -219,7 +219,7 @@
 </tr>
 </tbody></table></div>
 <p>Whether the process of a session is gone is known from the record its <code>SessionStart</code> hook made. Without that record nothing is assumed, and the session is summarised only on request. Older sessions are not summarised by themselves, because hundreds would be sent at once.</p>
-<p>What is sent is that of <a class="id-ref" href="#DSGN-G">DSGN-G</a>, the prompts and the first sentence of each reply, without known forms of keys and passwords. Only DeepSeek is asked. This implements the part of <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-I">PRD-I</a> that says when.</p>
+<p>What is sent is that of <a class="id-ref" href="#DSGN-G">DSGN-G</a>, the prompts and the first sentence of each reply, without known forms of keys and passwords, to the model chosen as above. This implements the part of <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-I">PRD-I</a> that says when.</p>
 <h3 id="differences-from-the-dashboard-design">Differences from the dashboard design</h3>
 <p>The entry design was read from the code at <code>a0f4ce0</code>. Three of its statements no longer match <code>a9ea197</code>, and this part relies on the newer facts. The entry says there is no login; the server now applies HTTP Basic Auth to every request, WebSocket included, when <code>COWORKER_DASHBOARD_PASSWORD</code> is set (<code>BasicAuthMiddleware</code> in <code>dashboard/app.py</code>), and the command refuses to listen beyond the loopback address without a password (<code>cli_analytics.py</code>). The entry cites <code>dashboard.js</code>; the front end now lives in <code>dashboard/static/app/</code>. The entry listed an older endpoint as the session list; the page&#x27;s list is <code>/api/v2/sessions</code>, and the older one is removed (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DL">ARD-DL</a>). This part does not correct the entry. Whether to refresh it is <a class="id-ref" href="web-dashboard-design.html#QUES-P">QUES-P</a>.</p>
 <h3 id="terms">Terms</h3>
@@ -330,6 +330,11 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-EZ">PRD-EZ</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-history.html#PRD-FZ">PRD-FZ</a></td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>, <a class="id-ref" href="#DSGN-CY">DSGN-CY</a>: Claude Haiku first, as built</td>
 </tr>
 </tbody></table></div>
       </div>

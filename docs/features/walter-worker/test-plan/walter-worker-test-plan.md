@@ -30,6 +30,7 @@ This case belongs to no area:
 | ID | Covers | Case | Where | Result |
 |---|---|---|---|---|
 | **TST-V** | PRD-X | `ww` and `coworker` start the same program | by hand: `ww --help` and `coworker --help` | pass 2026-12-26 |
+| **TST-X** | PRD-J | With keys in the environment a plain run sees none and leaves out the tests marked `real`; the seed script leaves the default database as it was | `tests/python`, new | not run |
 
 TST-J to TST-U, about the repository's own checks, tests and scripts, are in the part [developer tooling](walter-worker-test-plan-dev-tooling.md).
 
@@ -67,3 +68,4 @@ Every bats and pytest case must pass; the threshold is 100%. A area requirement 
 | 0.4 | 2026-12-26 | The older test plan is deleted (ARD-L) |
 | 0.5 | 2026-12-26 | The areas are features at the top level (ARD-M) |
 | 0.6 | 2026-12-26 | Traceability of PRD-X; TST-V added |
+| 0.7 | 2026-12-26 | TST-X added |

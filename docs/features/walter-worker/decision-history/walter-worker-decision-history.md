@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-P | 2026-12-26 | The name `coworker` is given up; everything says `ww`. The owner. |
 | ARD-O | 2026-12-26 | tmux and the Claude status bar belong to walter-worker. Two features are new: `tmux`, and `ui` with the sub-features claude-status-bar, web-dashboard and terminal-dashboard. |
 | ARD-N | 2026-12-26 | Tests run on the system the work is done on: Linux for work done on Linux, the Mac for work done on a Mac. GitHub checks on Linux only, and nothing waits for a Mac. |
 | ARD-M | 2026-12-26 | The specifications have two levels and the order of a book. Every area of walter-worker is a feature at the top level again, and this feature keeps the overview, the shared rules and the glossary. A feature has at most three sub-features, and a sub-feature has none. `docs/INDEX.md` gives the order. |
@@ -32,6 +33,12 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-P
+
+The owner, 2026-12-26: take the name `coworker` away and use `ww` for all. The work is one ticket (cicidi/agent-job-tracker#157), because installed hooks, timers and the data folder hold the old name and have to be moved without a break.
+
+Rejected: keeping both names for good.
 
 ### ARD-N
 
@@ -132,3 +139,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.7 | 2026-12-26 | ARD-M: two levels, in the order of a book; the areas are at the top level again |
 | 0.8 | 2026-12-26 | ARD-O added (tmux and ui) |
 | 0.9 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
+| 0.10 | 2026-12-26 | ARD-P added |

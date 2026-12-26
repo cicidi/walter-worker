@@ -241,6 +241,27 @@
 <td>A state too old to trust is shown as unknown, and the running list is asked (<a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CB">DSGN-CB</a>, <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CC">DSGN-CC</a>)</td>
 </tr>
 </tbody></table></div>
+<a id="dsgn-ef"></a>
+<h4 id="DSGN-EF"><a class="id-ref" href="#DSGN-EF">DSGN-EF</a> — How sessions relate</h4>
+<p>The table <code>session_relations</code> holds two session ids, the kind, the time, and how it is known. Pairs are stored once.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Kind</th>
+<th>Where it comes from</th>
+</tr></thead><tbody>
+<tr>
+<td>parent</td>
+<td>The roster: a teammate and its lead (<a href="../../../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm DSGN-G</a>)</td>
+</tr>
+<tr>
+<td>sibling</td>
+<td>Two sessions of one feature whose times overlap, and neither is the parent of the other; those of one team are siblings too</td>
+</tr>
+<tr>
+<td>adversarial</td>
+<td>Written by who starts the review: <code>coworker session relate &lt;id&gt; --against &lt;id&gt;</code>. It is never guessed</td>
+</tr>
+</tbody></table></div>
+<p>A subagent inside a session is no session. No page draws the relations. This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a>.</p>
 <h3 id="open-questions">Open Questions</h3>
 <p>They are in the <a href="web-dashboard-design.html#open-questions">entry design</a>.</p>
 <h3 id="reversibility">Reversibility</h3>
@@ -260,6 +281,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>Moved into web-dashboard as a part (<a class="id-ref" href="../decision-history/web-dashboard-decision-history.html#ARD-DV">ARD-DV</a>)</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-EF">DSGN-EF</a> added: relations between sessions (<a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

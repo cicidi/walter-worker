@@ -135,7 +135,7 @@
 </tr>
 <tr>
 <td><strong id="PRD-Z"><a id="prd-z"></a><a class="id-ref" href="#PRD-Z">PRD-Z</a></strong></td>
-<td>A session in a temporary folder, or run by a script with at most one prompt, adds nothing to the memory. The owner has not confirmed this yet (analytics-dashboard QUES-CI).</td>
+<td>A session that a script ran, or that ran in a temporary folder, adds to the memory like any other.</td>
 </tr>
 <tr>
 <td><strong id="PRD-AB"><a id="prd-ab"></a><a class="id-ref" href="#PRD-AB">PRD-AB</a></strong></td>
@@ -144,6 +144,14 @@
 <tr>
 <td><strong id="PRD-AC"><a id="prd-ac"></a><a class="id-ref" href="#PRD-AC">PRD-AC</a></strong></td>
 <td>The model is asked to describe a candidate skill in Simplified Chinese and, at the end of a session, to give it a short English name.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AD"><a id="prd-ad"></a><a class="id-ref" href="#PRD-AD">PRD-AD</a></strong></td>
+<td>The model that finds notes by meaning is downloaded in the background. No session waits for it; until it is there, the steps that need it are put off, not lost.</td>
+</tr>
+<tr>
+<td><strong id="PRD-AE"><a id="prd-ae"></a><a class="id-ref" href="#PRD-AE">PRD-AE</a></strong></td>
+<td>Good notes are never replaced by an answer that cannot be read, and a long session is sent with its whole instruction; what is cut is the conversation.</td>
 </tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-M">PRD-M</a> to <a class="id-ref" href="memory-platform-prd-session-knowledge.html#PRD-S">PRD-S</a>, which say in full what <a class="id-ref" href="#PRD-G">PRD-G</a> asks for, are in the part <a href="memory-platform-prd-session-knowledge.html">the knowledge commands</a>.</p>
@@ -201,6 +209,11 @@
 <td>0.9</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#PRD-V">PRD-V</a> to <a class="id-ref" href="#PRD-AC">PRD-AC</a> added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30)</td>
+</tr>
+<tr>
+<td>0.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#PRD-Z">PRD-Z</a> turned around by the owner; <a class="id-ref" href="#PRD-AD">PRD-AD</a> and <a class="id-ref" href="#PRD-AE">PRD-AE</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -183,7 +183,7 @@
 </tbody></table></div>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
 <p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>coworker restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
-<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). Whether <code>coworker</code> is given up is not decided.</p>
+<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and will be taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); the data folder comes last.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
@@ -364,9 +364,9 @@
 <tr>
 <td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
 <td><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it?</td>
-<td>At <code>07fe388</code> the deletion fails, and nothing is lost, when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds rows, which is likely in a database in daily use. Any other database is emptied (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>).</td>
+<td>It refuses the default database (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). At <code>07fe388</code> the deletion fails, and nothing is lost, when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds rows, which is likely in a database in daily use. Any other database is emptied (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>).</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
@@ -406,7 +406,7 @@
 <tr>
 <td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 <td>With <code>DEEPSEEK_API_KEY</code> exported, a plain <code>python -m pytest tests/</code> sends real requests. Leave the marker <code>real</code> out unless it is asked for?</td>
-<td>Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs <code>ANTHROPIC_API_KEY</code> can also send results from the real memory store (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</td>
+<td>Yes: tests marked <code>real</code> run only with <code>-m real</code>, and every other test runs without keys (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs <code>ANTHROPIC_API_KEY</code> can also send results from the real memory store (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -651,6 +651,11 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td>DSGN: <code>coworker</code> goes (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); <a class="id-ref" href="#QUES-D">QUES-D</a> and <a class="id-ref" href="#QUES-J">QUES-J</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>
