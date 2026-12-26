@@ -42,6 +42,7 @@ from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
 from .cli_migrate import register_migrate
 from .cli_search import register_search
+from .cli_tmux import register_tmux
 from .cli_tui import register_tui
 
 console = Console()
@@ -1693,4 +1694,5 @@ register_llm_queue(main)
 register_purge(main)
 register_migrate(main)
 register_search(main)
+register_tmux(main)
 register_tui(main)
