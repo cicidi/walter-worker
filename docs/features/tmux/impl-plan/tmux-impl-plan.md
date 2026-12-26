@@ -40,7 +40,7 @@ Verify: TST-A to TST-E pass.
 
 ## IMPL-B — `coworker tmux open`
 
-Status: todo
+Status: done 2026-12-26 (commit `cd5a4a13`)
 
 `src/coworker/cli_tmux.py` with the command `open`, and the rule for the name in one function (DSGN-C).
 
@@ -52,7 +52,7 @@ Verify: TST-F passes.
 
 ## IMPL-C — Noting and resuming Claude Code sessions
 
-Status: todo
+Status: done 2026-12-26 (commit `cd5a4a13`)
 
 `coworker tmux note` and `coworker tmux resume` in `src/coworker/tmux_sessions.py`, and the two hooks of tmux-resurrect in the shipped configuration (DSGN-F, DSGN-G).
 
