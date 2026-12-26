@@ -269,7 +269,7 @@ Depends on: IMPL-O and IMPL-P
 
 Blocks: IMPL-N
 
-Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `tests/python/test_lead_brief.py`, `tests/python/test_lead_reopen.py`, and a new test file for `tell`. `src/coworker/dashboard/answers.py` is called for reading the pane and not changed.
+Files: `src/coworker/lead.py`, `src/coworker/cli_lead.py`, `tests/python/test_lead_brief.py`, `tests/python/test_lead_reopen.py`, and a new test file for `tell`. Also `src/coworker/dashboard/live.py` and `src/coworker/dashboard/answers.py` with their tests, for two gaps found on 2026-12-26 on this team's own panes: Claude Code's list of running sessions leaves out teammates in panes, so they were taken for ended and had no pane; and the rule above the prompt line of a teammate or a named session carries a label, so the line was not seen as empty.
 
 Verify: TST-AO passes, and TST-J passes again.
 
