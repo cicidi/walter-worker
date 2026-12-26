@@ -59,9 +59,9 @@
 <tr>
 <td id="TST-AD"><a id="tst-ad"></a><a class="id-ref" href="#TST-AD">TST-AD</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a></td>
-<td>No shipped skill has a field outside the schema; names are unique and in lower case with dashes; versions have three parts; triggers are in lower case; <code>compatibility</code> is a list</td>
-<td>No test yet. By hand: three skills have a field outside the schema, and <code>compatibility</code> is a list in none (<a class="id-ref" href="../design/core-cli-design.html#QUES-Z">QUES-Z</a>, <a class="id-ref" href="../design/core-cli-design.html#QUES-AA">QUES-AA</a>); the other rules hold</td>
-<td>fail 2026-12-25: a field outside the schema, and <code>compatibility</code> as text</td>
+<td>No shipped skill has a field outside the schema; names are unique and in lower case with dashes; versions have three parts; triggers are in lower case; <code>compatibility</code> is text with commas; the schema names every field</td>
+<td><code>test_skill_frontmatter.py</code> <code>test_each_value_follows_the_rule_of_its_field</code>, once for each skill, <code>test_names_are_unique</code>, <code>test_a_broken_rule_is_found</code>, <code>test_the_schema_file_names_every_field</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AE"><a id="tst-ae"></a><a class="id-ref" href="#TST-AE">TST-AE</a></td>
@@ -74,8 +74,8 @@
 <td id="TST-AF"><a id="tst-af"></a><a class="id-ref" href="#TST-AF">TST-AF</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-T">PRD-T</a></td>
 <td>Each command in a code block is real with its subcommand</td>
-<td>No test yet (<a class="id-ref" href="../design/core-cli-design.html#QUES-AF">QUES-AF</a>). By hand: every such command was looked up in the command tree, and all exist</td>
-<td>pass 2026-12-25</td>
+<td><code>test_reference_integrity.py</code> <code>test_all_skill_code_refs_resolve_in_cli</code>, <code>test_a_subcommand_that_does_not_exist_is_found</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AG"><a id="tst-ag"></a><a class="id-ref" href="#TST-AG">TST-AG</a></td>
@@ -94,9 +94,9 @@
 <tr>
 <td id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-W">PRD-W</a></td>
-<td><code>skill new</code> writes the five required fields and says how the skill is found, or that nothing finds it</td>
-<td><code>test_skill_frontmatter.py</code> <code>test_scaffold_conforms</code>; <code>test_cli.py</code> <code>test_skill_new</code>, <code>test_skill_new_project</code>, <code>test_project_says_nothing_discovers_that_directory</code>, <code>test_global_says_which_base_the_path_is_relative_to</code></td>
-<td>pass 2026-12-25</td>
+<td><code>skill new</code> writes the five required fields and says how the skill is found; there is no option <code>--project</code></td>
+<td><code>test_skill_frontmatter.py</code> <code>test_scaffold_conforms</code>; <code>test_cli.py</code> <code>test_skill_new</code>, <code>test_skill_new_has_no_project_option</code>, <code>test_global_says_which_base_the_path_is_relative_to</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AJ"><a id="tst-aj"></a><a class="id-ref" href="#TST-AJ">TST-AJ</a></td>
@@ -116,8 +116,8 @@
 <td id="TST-AL"><a id="tst-al"></a><a class="id-ref" href="#TST-AL">TST-AL</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a></td>
 <td>A checkout of the-super-lab has its skill folders, and each skill has a <code>SKILL.md</code> with a <code>name</code> and a <code>description</code></td>
-<td><code>test_skill_factory_integration.py</code> <code>test_source_has_skill_dirs</code>, <code>test_walter_worker_skills_have_skill_md</code>, <code>test_source_skills_have_valid_frontmatter</code>, with <code>THE_SUPER_LAB_DIR</code> naming a checkout</td>
-<td>pass 2026-12-25</td>
+<td><code>test_skill_factory_integration.py</code> <code>test_source_has_skill_dirs</code>, <code>test_walter_worker_skills_have_skill_md</code>, <code>test_source_skills_have_valid_frontmatter</code>, in a checkout in one of the usual places or in <code>THE_SUPER_LAB_DIR</code>; <code>test_the_checkout_is_found_in_both_layouts</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AM"><a id="tst-am"></a><a class="id-ref" href="#TST-AM">TST-AM</a></td>
@@ -130,7 +130,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-AC">TST-AC</a> first, because the other checks of a skill read a file whose frontmatter is sound. The rest can run in any order.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a> fails today; it belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
+<p>Every case with a test must pass. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -196,6 +196,11 @@
 </tr>
 <tr>
 <td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AD">TST-AD</a>, <a class="id-ref" href="#TST-AF">TST-AF</a> and <a class="id-ref" href="#TST-AH">TST-AH</a> have tests and pass (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-03-skills.html#IMPL-S">IMPL-S</a>); <a class="id-ref" href="#TST-AI">TST-AI</a>, <a class="id-ref" href="#TST-AL">TST-AL</a> follow the new code</td>
+</tr>
+<tr>
+<td>0.5</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AH">TST-AH</a> passes: CI makes the check (walter-worker <a class="id-ref" href="../impl-plan/core-cli-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 </tr>
