@@ -73,10 +73,10 @@
 <p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> passes.</p>
 <h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Writers of the own marker</h3>
-<p>Status: done 2026-12-25 (commits <code>772b102</code>, <code>05b378d</code>)</p>
+<p>Status: done 2026-12-25 (commits <code>772b102</code>, <code>05b378d</code>); taken back by <a class="id-ref" href="#IMPL-N">IMPL-N</a></p>
 <p><code>coworker feature activate</code> writes <code>WW-FEATURE</code>. An older block that is walter-worker&#x27;s is replaced at the next activation in that checkout; until then it is read as before (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-J">ARD-J</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-H">IMPL-H</a>.</p>
-<p>Blocks: none.</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-N">IMPL-N</a>.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> passes.</p>
 <h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — The context of each project in scope</h3>
 <p>Status: done 2026-12-25 (commits <code>0033511</code>, <code>c4e6f85</code>)</p>
@@ -96,6 +96,12 @@
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>be93d4c</code> 和 <code>cc289af</code>）</p>
 <p><a href="../../../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a> reads <code>skills.auto_apply</code> and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user&#x27;s; the two are not joined. Outside the catalog the user&#x27;s list is the only thing the model is told. The hook also reads <code>memory.feature_notes</code> from the settings file, a catalog project&#x27;s own file first (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall DSGN-L).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-X">TST-X</a> passes.</p>
+<h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
+<p>Status: done 2026-12-25</p>
+<p><code>coworker feature activate</code> and the migration in <code>coworker upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>coworker purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
+<p>Blocks: none.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -151,6 +157,11 @@
 <td>0.10</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-M">IMPL-M</a> moved here from install-and-uninstall (IMPL-S to IMPL-U)</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-N">IMPL-N</a>: <code>FEATURE</code> written again (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

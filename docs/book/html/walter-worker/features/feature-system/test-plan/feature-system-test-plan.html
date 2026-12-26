@@ -173,8 +173,8 @@
 <tr>
 <td><strong id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></strong></td>
 <td><a class="id-ref" href="../prd/feature-system-prd.html#PRD-O">PRD-O</a></td>
-<td>Activation writes <code>WW-FEATURE</code>; an older block of walter-worker&#x27;s gives way to it, and another harness&#x27;s <code>FEATURE</code> block and the user&#x27;s own text stay, also through <code>deactivate</code> and <code>purge</code></td>
-<td><code>test_own_marker.py</code> <code>test_activation_writes_the_own_marker_and_leaves_another_harness_alone</code>, <code>test_switching_features_never_removes_another_harness_block</code>; <code>test_purge.py</code> <code>test_strip_blocks_leaves_unclosed_and_foreign_markers</code></td>
+<td>Whatever feature block a file has, of each of the three words, or two blocks: activation leaves one <code>FEATURE</code> block and the user&#x27;s own text, and <code>deactivate</code> takes it away; <code>purge</code> removes a closed block and leaves an open one</td>
+<td><code>test_own_marker.py</code> <code>test_activation_writes_feature_and_replaces_every_older_block</code>; <code>test_purge.py</code> <code>test_strip_blocks_leaves_unclosed_and_foreign_markers</code>, <code>test_strip_blocks_old_initiative_marker</code></td>
 <td>pass 2026-12-25</td>
 </tr>
 <tr>
@@ -381,6 +381,11 @@
 <td>1.5</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-W">TST-W</a> to <a class="id-ref" href="#TST-Y">TST-Y</a> moved here from install-and-uninstall (TST-AD to TST-AF); all three passed on 2026-12-25</td>
+</tr>
+<tr>
+<td>1.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-T">TST-T</a>: <code>FEATURE</code> is written again (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>)</td>
 </tr>
 </tbody></table></div>
       </div>
