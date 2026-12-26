@@ -51,6 +51,8 @@ A user who had such a setup by hand, as the owner did, has lines that do the sam
 
 The lines taken out, and a status line that was replaced, are kept in `~/.coworker/setup.json`.
 
+tmux-continuum switches off the user service `tmux.service` of systemd when it is loaded without `@continuum-boot on` (`systemd_disable.sh` at `0698e8f`). A user can have a service of that name of their own. When it is enabled, setup says so in the printed steps, before the question.
+
 When the server named `default` runs, setup lets it read the user's whole file, not the shipped one alone, so that the user's values win there too. No session is closed.
 
 `--remove` takes the block out and puts the kept lines back where they stood, or at the end when their neighbors are gone. When setup switched the status bar on, it switches it off and puts the kept status line back; one that the user switched on by hand stays. In the running server it unsets the two hooks of tmux-resurrect and those of its two keys that call a script in `~/.coworker/tmux/`, because they would point to files that are gone, and then lets the server read the file. Then it deletes `~/.coworker/tmux/` except the notes, and `setup.json`, and names the folder of the saves, which stays (PRD-AT). `coworker purge` stops and names `coworker setup --remove` while the block is there.
@@ -73,3 +75,4 @@ When the server named `default` runs, setup lets it read the user's whole file, 
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | After the spec review: what was taken out is kept and put back; which file the server reads; two more kinds of line; private saves; the version after an install |
 | 0.3 | 2026-12-26 | Exit status; which lines are not shown; what `--remove` does with the status bar and the keys |
+| 0.4 | 2026-12-26 | A `tmux.service` of the user's is named before the question |
