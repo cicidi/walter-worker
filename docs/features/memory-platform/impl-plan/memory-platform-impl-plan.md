@@ -83,6 +83,14 @@ Verify: `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession` passes. St
 
 Verify: `tests/memory/test_graph_core.py` `TestScan` and `tests/memory/test_query_quality.py` `test_code_does_not_take_the_places_of_the_facts` pass. Status: done 2026-12-14.
 
+## IMPL-R — Skill drafts described in Chinese
+
+**Status:** in progress
+
+The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese sentence (DSGN-F, ARD-T). Depends on: nothing. Blocks: nothing.
+
+Verify: `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`, `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese` and `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -93,3 +101,4 @@ Verify: `tests/memory/test_graph_core.py` `TestScan` and `tests/memory/test_quer
 | 0.4 | 2026-11-24 | PR #22 merged: capture runs from SessionEnd (ARD-H); QUES-I left the done bar; IMPL-C cites the hook tests; Depends on and Blocks labels; commit `634adf1` |
 | 0.5 | 2026-12-14 | IMPL-I added |
 | 0.6 | 2026-12-14 | IMPL-J added |
+| 0.7 | 2026-12-25 | IMPL-R added |

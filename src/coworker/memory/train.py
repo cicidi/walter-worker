@@ -148,10 +148,8 @@ def run_training_pipeline(
         try:
             stage_skill(
                 name=name,
-                description=(
-                    f"Auto-detected reusable task pattern "
-                    f"(appeared in {count} sessions)"
-                ),
+                # In Chinese, like every description of a draft (memory-platform ARD-T).
+                description=f"在 {count} 个 session 里重复出现的做法（训练流程自动发现）",
                 tool_call_count=count,
                 session_id=TRAINING_SESSION,
             )
@@ -217,7 +215,7 @@ def auto_generate_skills(mem0_client, llm_client, db, min_occurrences: int = 3) 
             try:
                 stage_skill(
                     name=skill_id,
-                    description=f"Auto-generated from {count} repeated patterns",
+                    description=f"由 {count} 条重复的经验自动生成",
                     tool_call_count=count,
                     session_id=TRAINING_SESSION,
                 )

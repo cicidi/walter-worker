@@ -108,6 +108,9 @@ Read the full session transcript and produce:
 2. Skill candidates — if any task pattern in this session is reusable, describe it as a skill.
    - A skill-worthy task must involve >= 10 tool calls.
    - Include: skill name, one-line description, tool call count.
+   - Write the description in Simplified Chinese, whatever language the session is in: the user
+     reads it to approve the skill. Leave commands, file names and code as they are.
+   - Keep the name a short English name in lowercase with hyphens: it becomes a folder.
 
 3. Graph nodes — key entities this session touched (files, concepts, decisions).
    - id: a short name of your own, unique in this answer

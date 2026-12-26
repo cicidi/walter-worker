@@ -39,6 +39,7 @@
 <th>Covers</th>
 <th>Case</th>
 <th>Test</th>
+<th>Result</th>
 </tr></thead><tbody>
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
@@ -100,6 +101,13 @@
 <td>Wrong-history entries keep their continuation lines</td>
 <td><a href="../../../../../tests/python/test_wrong_history.py"><code>tests/python/test_wrong_history.py</code></a> <code>test_the_continuation_is_kept</code></td>
 </tr>
+<tr>
+<td><strong id="TST-X"><a id="tst-x"></a><a class="id-ref" href="#TST-X">TST-X</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-F">PRD-F</a></td>
+<td>The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese one (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-T">ARD-T</a>)</td>
+<td><a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>test_a_skill_draft_is_described_in_chinese_under_an_english_name</code>; <a href="../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_the_method_of_an_offer_is_asked_for_in_chinese</code>; <a href="../../../../../tests/python/test_train.py"><code>tests/python/test_train.py</code></a> <code>test_staged_skill_is_described_in_chinese</code></td>
+<td>pass 2026-12-25</td>
+</tr>
 </tbody></table></div>
 <p>Not covered today: a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -133,7 +141,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-F">PRD-F</a></td>
-<td><a class="id-ref" href="#TST-F">TST-F</a></td>
+<td><a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-X">TST-X</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-G">PRD-G</a></td>
@@ -197,6 +205,11 @@
 <td>0.8</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-C">TST-C</a>: the project of a search</td>
+</tr>
+<tr>
+<td>0.9</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-X">TST-X</a> added: skill drafts are described in Chinese; a Result column</td>
 </tr>
 </tbody></table></div>
       </div>
