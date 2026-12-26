@@ -179,7 +179,7 @@ Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`, `src/coworker
 
 Verify: TST-BG passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #204)
 
 ## IMPL-V — Removing a feature reaches its worktree
 
@@ -215,3 +215,4 @@ Status: done 2026-12-26 (PR #201)
 | 0.16 | 2026-12-26 | QUES-M and QUES-N are closed |
 | 0.17 | 2026-12-26 | IMPL-S is done |
 | 0.18 | 2026-12-26 | IMPL-V added and done |
+| 0.19 | 2026-12-26 | IMPL-U is done |
