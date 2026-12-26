@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # Memory Platform — Design
 
-Requirements are in the [PRD](../prd/memory-platform-prd.md). Decisions are in the [decision history](../decision-history/memory-platform-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`, and capture's trigger from `634adf1`, after walter-worker PR #22. Each `file:line` citation names its commit. Where it does not meet a requirement, the gap is an Open Question (ARD-D). This design is the authority for the memory code's current behavior; the older memory documents under `self-evolving-agent` are design history (ARD-G).
+Requirements are in the [PRD](../prd/memory-platform-prd.md). Decisions are in the [decision history](../decision-history/memory-platform-decision-history.md). Behavior below was read from the code at commit `a0f4ce0`, and capture's trigger from `634adf1`, after walter-worker PR #22. Each `file:line` citation names its commit. Where it does not meet a requirement, the gap is an Open Question (ARD-D). This design is the authority for the memory code's current behavior (ARD-G).
 
 This feature implements PRD-E of the [parent walter-worker PRD](../../../prd/walter-worker-prd.md), the rule that lessons are kept across sessions and curated. It also follows the parent's PRD-G, which says no component blocks a session through its own failure, and PRD-H, which says session content leaves the machine only where a design documents it. The rules shared by every area are in the [parent design](../../../design/walter-worker-design.md). Terms such as turn, Stop hook, mem0, Qdrant, and Graphify are defined in its [glossary](../../../design/walter-worker-design.md#glossary).
 
@@ -264,3 +264,4 @@ Terms used across walter-worker are in the [parent glossary](../../../design/wal
 | 0.13 | 2026-12-25 | DSGN-F: what a draft is, and its description is asked for in Chinese (ARD-T) |
 | 0.14 | 2026-12-25 | DSGN-J, the model switch and the redaction, and QUES-S moved here from install-and-uninstall |
 | 0.15 | 2026-12-25 | The knowledge commands are in a part of their own, DSGN-K to DSGN-O, and DSGN-G points to it; QUES-T to QUES-AB added. DSGN-H, DSGN-A and the risks say which model gets session content today: Claude Haiku, a cloud model only when named (ARD-J), known secrets taken out |
+| 0.16 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

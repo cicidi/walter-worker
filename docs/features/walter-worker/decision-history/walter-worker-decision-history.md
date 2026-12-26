@@ -15,6 +15,7 @@ Decisions that span walter-worker's sub-features. Newest first. Each decision ha
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-L | 2026-12-26 | Documents that newer specifications replaced, or that are not walter-worker's, are deleted and not kept as history. Git keeps them at commit `07fe388`. The wrong-history folder stays. |
 | ARD-K | 2026-12-25 | The five areas for which pull request 141 proposed new features are written into the feature that owns their code: standing rules into feature-system, the health check into install-and-uninstall, skill commands into core-cli, the knowledge commands into memory-platform, developer tooling into this feature. Pull request 141 is closed without a merge. |
 | ARD-C | 2026-12-25 | Every area of walter-worker is a sub-feature of it: install-and-uninstall, memory-platform, autoworker and walter-worker-swarm move here from the top level. A requirement stands with the feature that owns its code, so the settings part of install-and-uninstall is divided. No new feature is made. Legacy documents stay in place and are marked as history. |
 | ARD-J | 2026-12-05 | The commit hook for skill versions is not turned on. That waits for the owner, and its defects are fixed first. |
@@ -28,6 +29,14 @@ Decisions that span walter-worker's sub-features. Newest first. Each decision ha
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-L
+
+The owner asked on 2026-12-25 to clean up the specifications first and to delete what has nothing to do with walter-worker, and approved the list of 104 files. Deleted are claude-md, computer-config, setup-deploy, self-evolving-agent except its wrong-history folder, the research notes of memory-platform, and the early documents in this feature's own folders. The computer-config documents were copied to the computer-config repository first.
+
+The 21 daily decision records were read before they were deleted. Most entries repeat a git commit and give "committed change" as the reason. Three decisions in them still hold, and each has its place today: a skill draft needs a person's approval (memory-platform ARD-E), the review loop ends by time and not by a budget (autoworker PRD-B), and no command writes a `CLAUDE.md` (install-and-uninstall ARD-K). The others were replaced later or concern other projects.
+
+Changes ARD-A and ARD-C: they kept the older documents in place, linked as parts and marked as history. Rejected: keeping them so, because they were about as many as the current documents and made these hard to find; and moving wrong-history as well, because the code names its folder.
 
 ### ARD-K
 
@@ -43,9 +52,11 @@ The owner's approval covers the larger edits this takes (restructure). The moved
 
 Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (`src/coworker/constants.py`); moving computer-config, which is outside this feature by the PRD.
 
+**后来的修改。** The older documents are no longer kept in place: [ARD-L](#ard-l).
+
 ### ARD-J
 
-A research note proposed setting `core.hooksPath` in the main clone. Its outcome was "not done", because the setting changes every session that shares the clone, "so it waits for the user". The review of the note ran the hook and found defects that "must be fixed before it is turned on". Rejected for now: turning it on at once. Evidence: [research](../research/2026-12-05-harness-loop-batch3.md) and its [review](../research/2026-12-05-harness-loop-batch3-advocate.md). The rule behind the hook is core-cli ARD-J.
+A research note proposed setting `core.hooksPath` in the main clone. Its outcome was "not done", because the setting changes every session that shares the clone, "so it waits for the user". The review of the note ran the hook and found defects that "must be fixed before it is turned on". Rejected for now: turning it on at once. Evidence: research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch3.md` at `07fe388`) and its review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch3-advocate.md` at `07fe388`). The rule behind the hook is core-cli ARD-J.
 
 ### ARD-I
 
@@ -58,6 +69,8 @@ Seven areas had uncommitted 2026-11-04 drafts that claimed behavior the code doe
 ### ARD-A
 
 The legacy documents predate the current standard. Renaming or folding them is a restructure, which needs the owner's authorization; linking them as parts satisfies the rule that an entry document links each part, without touching their content. Rejected: deleting them, which would lose history the sub-features have not yet absorbed. Evidence: parent design QUES-A.
+
+**后来的修改。** The owner decided to delete the older documents, so none is linked as a part: [ARD-L](#ard-l).
 
 ### ARD-H
 
@@ -79,32 +92,6 @@ The install tests used the developer's real home folder. The commit ran the inst
 
 The first workflow had these three jobs. The comment on the build job gives its reason: it guards against what "works in dev" and is "broken when packaged". The browser job came later (analytics-dashboard ARD-CH), and so did the macOS machines (install-and-uninstall DSGN-I). Rejected: UNKNOWN; the commit names no alternative. Evidence: commit `96b5e46`.
 
-### Legacy decision records
-
-These per-day records predate this log and are parts of it. Their decisions remain in force unless a sub-feature's decision history says otherwise.
-
-- [unknown-remove-budget-related-features-from-prd-budget-fl-decision.md](unknown-remove-budget-related-features-from-prd-budget-fl-decision.md)
-- [2026-07-25-fixdashboard-restore-original-css-420442-line-decision.md](2026-07-25-fixdashboard-restore-original-css-420442-line-decision.md)
-- [2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.md](2026-07-25-featwrong-history-skill--auto-injection-into-c-decision.md)
-- [2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.md](2026-07-25-featdashboard-add-costtoken-modelide-effici-decision.md)
-- [2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.md](2026-07-24-docs-add-post-session-skill-creation-trigger-to-p-decision.md)
-- [2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.md](2026-07-17-docs-add-doc-organize--indexmd-refs-to-claudem-decision.md)
-- [2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.md](2026-07-13-feat-add-emoji-and-color-coded-fields-to-tmux-sta-decision.md)
-- [2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.md](2026-07-10-merge-pull-request-6-from-cicidiexperimentclaud-decision.md)
-- [2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.md](2026-07-08-fixanalytics-session-dedup--llm-semantic-knowl-decision.md)
-- [2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.md](2026-07-07-fix-add-catchexceptionsfalse-to-state-update-te-decision.md)
-- [2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.md](2026-07-02-fix-auto-timestamp-state-files-to-prevent-session-decision.md)
-- [2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.md](2026-06-30-fix-deploy-ai-coworker-skills-to-opencode-skill-d-decision.md)
-- [2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.md](2026-06-24-chore-review-fixes--broken-refs-tests-docs-ch-decision.md)
-- [2026-06-23-chore-remove-self-strain-decision.md](2026-06-23-chore-remove-self-strain-decision.md)
-- [2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.md](2026-06-16-feat-replace-8-stage-pipeline-with-5-stage-workfl-decision.md)
-- [2026-06-12-feat-add-opencode-context-injection-initiativema-decision.md](2026-06-12-feat-add-opencode-context-injection-initiativema-decision.md)
-- [2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.md](2026-06-11-docs-finalize-analytics-listener-design-with-db-s-decision.md)
-- [2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.md](2026-05-06-feat-add-skill-meta-import-skill--import-externa-decision.md)
-- [2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.md](2026-05-01-refactor-add-skill-restructure-plan-for-coworker--decision.md)
-- [2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.md](2026-03-30-feat-initial-commit--unified-ai-coworker-dev-env-decision.md)
-- [2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.md](2025-04-10-integrate-loop-engineering-framework-by-running-lo-decision.md)
-
 ## Change Log
 
 | Version | Date | Description |
@@ -114,3 +101,4 @@ These per-day records predate this log and are parts of it. Their decisions rema
 | 0.3 | 2026-12-25 | ARD-C: the areas are regrouped under this feature |
 | 0.4 | 2026-12-25 | ARD-D to ARD-J: decisions about the developer tooling, made between 2026-07-07 and 2026-12-05 |
 | 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |
+| 0.6 | 2026-12-26 | ARD-L: older documents are deleted; the list of daily decision records is removed |

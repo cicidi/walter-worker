@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # walter-worker — Design
 
-Requirements are in the [parent PRD](../prd/walter-worker-prd.md). Decisions that span sub-features are in the [parent decision history](../decision-history/walter-worker-decision-history.md). Each area's behavior is in its own design, linked below; this page holds the module map, the rules that apply to every area, and the [glossary](#glossary). The older system design is kept as a part of this design until it is folded in: [ai-coworker design](ai-coworker-design.md); where it disagrees with a sub-feature design, the sub-feature wins.
+Requirements are in the [parent PRD](../prd/walter-worker-prd.md). Decisions that span sub-features are in the [parent decision history](../decision-history/walter-worker-decision-history.md). Each area's behavior is in its own design, linked below; this page holds the module map, the rules that apply to every area, and the [glossary](#glossary).
 
 ## Problem Statement
 
@@ -56,7 +56,7 @@ Three rules span the areas. First, a component that runs inside an AI tool's ses
 | `~/.coworker/memory/`, `pending/`, `safety/` | memory-platform |
 | `~/.coworker/backups/` | every area that overwrites files |
 | `~/.coworker/walter-worker.json` | core-cli |
-| `~/.coworker/install-manifest.json` | setup-deploy (the old install) |
+| `~/.coworker/install-manifest.json` | install-and-uninstall (written by the old install) |
 
 ### DSGN-D — Which feature a change belongs to
 
@@ -97,11 +97,11 @@ Each area's test plan lists its cases; the [parent test plan](../test-plan/walte
 
 ## Out of Scope
 
-Tmux presentation, the self-evolving-agent tree, and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
+Tmux presentation and skill authoring are outside this feature, as stated in the [parent PRD](../prd/walter-worker-prd.md#out-of-scope).
 
 ## Further Notes
 
-The legacy documents in this feature's `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` folders predate the current spec standard and fail its path and frontmatter checks. They are kept where they are. Each legacy requirement, design, specification, plan and test document says at its top that it is history and links what holds today, and the [index](../../../INDEX.md) lists all of them under Historical (ARD-C).
+The documents from before the current spec standard were deleted on 2026-12-26. Their last version is at commit `07fe388`, and a document that still needs one as evidence names its path there (ARD-L). `docs/features/self-evolving-agent/wrong-history/` stays, because `src/coworker/memory/wrong_history.py` reads and writes it.
 
 ## Alternatives Considered
 
@@ -115,15 +115,14 @@ Facts that span areas, such as the home folder layout, live here and must be kep
 
 | Risk | Mitigation |
 |---|---|
-| A sub-feature and a legacy document disagree | The sub-feature wins; legacy documents are marked as parts to fold in |
 | The specifications drift from the code again | Each sub-feature cites the commit it was checked against |
 
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
 |---|---|---|---|---|
-| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the sub-features and removed, renamed to the current standard, or kept as they are? | Kept in place and marked as history on 2026-12-25 (ARD-C). Folding them in or removing them is still open. | cicidi | no |
-| **QUES-B** | The sub-features record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each sub-feature design on 2026-12-25; setup-deploy is history and not counted; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
+| **QUES-A** | Should the legacy documents in `prd/`, `design/`, `decision-history/`, `plan/`, `spec/`, `state/`, and `work-review/` be folded into the sub-features and removed, renamed to the current standard, or kept as they are? | Removed, by the owner's decision of 2026-12-26 (ARD-L). | cicidi | no |
+| **QUES-B** | The sub-features record 15 blocking questions: analytics-listener QUES-A, QUES-I, QUES-K, QUES-P; autoworker QUES-A; core-cli QUES-B, QUES-O, QUES-S, QUES-T, QUES-X; feature-system QUES-M, QUES-N; memory-platform QUES-A, QUES-J, QUES-X. Which are fixed first? | Listed in each sub-feature design on 2026-12-25; earlier, walter-worker PRs #17, #19, #20, and #21 cleared six others; PRs #22 and #23 cleared memory-platform QUES-I and analytics-listener QUES-J. | cicidi | no |
 | QUES-C | The commit hook `.githooks/pre-commit` refuses a deleted `SKILL.md`, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed? | All three were seen in a throwaway repository on 2026-12-25 (DSGN-I). Whether to install the hook is core-cli QUES-AC. | cicidi | no |
 | QUES-D | `scripts/seed_dashboard.py` deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it? | At `07fe388` the deletion fails, and nothing is lost, when `replies`, `graph_queries` or `knowledge_sessions` holds rows, which is likely in a database in daily use. Any other database is emptied (DSGN-J). | cicidi | yes |
 | QUES-E | Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted? | Listed in DSGN-J. `migrate_frontmatter.py` has done its work and would now remove a key from three skills; `bridge_to_obsidian.py` deletes notes without a copy. | cicidi | no |
@@ -194,3 +193,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.8 | 2026-12-25 | DSGN-A, DSGN-C: four features moved here, install-and-uninstall in place of setup-deploy; DSGN-D: which feature a change belongs to, with pull requests 124 to 164 (ARD-C) |
 | 0.9 | 2026-12-25 | Part added: developer tooling, DSGN-E to DSGN-J; its row in DSGN-A, its place in DSGN-D, its scripts in DSGN-B; QUES-C to QUES-J |
 | 0.10 | 2026-12-25 | DSGN-D: what became of pull request 141 (ARD-K); QUES-B counted again |
+| 0.11 | 2026-12-26 | Older documents are deleted: Further Notes, the risk about them, and QUES-A closed (ARD-L) |

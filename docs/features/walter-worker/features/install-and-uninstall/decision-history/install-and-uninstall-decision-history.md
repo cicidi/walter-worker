@@ -180,35 +180,35 @@ Opening a session changes the transcript file without ending a reply, so every b
 
 ### ARD-AF
 
-The old script kept the first 2000 characters of the test output. That lost the cause of a failure, and a session start would have put anything a test printed into the model's context. Rejected: keeping raw output in the result. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), sections 2 and 3; walter-worker PR #52.
+The old script kept the first 2000 characters of the test output. That lost the cause of a failure, and a session start would have put anything a test printed into the model's context. Rejected: keeping raw output in the result. Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), sections 2 and 3; walter-worker PR #52.
 
 ### ARD-AE
 
-The model reads `additionalContext`, so a pass told there costs context in every session; `systemMessage` is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that `systemMessage` is displayed at session start (design QUES-G). Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 3; walter-worker PR #52.
+The model reads `additionalContext`, so a pass told there costs context in every session; `systemMessage` is meant for the user and costs none. Without the reminder, an agent in an unrelated project would start to repair walter-worker. Rejected: a sentence for the model on every result, and a limit of two days, which is too loose for a check that runs every 30 minutes. No record was found, then or since, that `systemMessage` is displayed at session start (design QUES-G). Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 3; walter-worker PR #52.
 
 ### ARD-AD
 
-With one file, each quick run would have to read the last test result and write it back. The dashboard already has a Data health page and a `/api/v2/health` request that mean something else. Rejected: one result file, and a second module `healthcheck.py`. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 5; the [research](../../../research/2026-12-05-harness-loop-batch7.md), "Outcome".
+With one file, each quick run would have to read the last test result and write it back. The dashboard already has a Data health page and a `/api/v2/health` request that mean something else. Rejected: one result file, and a second module `healthcheck.py`. Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 5; the research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md` at `07fe388`), "Outcome".
 
 ### ARD-AC
 
-`coworker sync` left a `~/.claude.json` with only `mcpServers` from July to December 2026. "Every listed hook exists" is true for an empty list, which is what a wiped `settings.json` looks like. Rejected: a check that the number of MCP servers has not dropped to zero, which the review proposed (why the code tests for other keys is UNKNOWN), and checks of hidden skills and of memory recall. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 4; the [research](../../../research/2026-12-05-harness-loop-batch7.md), "Outcome".
+`coworker sync` left a `~/.claude.json` with only `mcpServers` from July to December 2026. "Every listed hook exists" is true for an empty list, which is what a wiped `settings.json` looks like. Rejected: a check that the number of MCP servers has not dropped to zero, which the review proposed (why the code tests for other keys is UNKNOWN), and checks of hidden skills and of memory recall. Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 4; the research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md` at `07fe388`), "Outcome".
 
 ### ARD-AB
 
-The owner's database had 14 gaps of more than 24 hours in 90 days, the longest 375 hours, so the first session after a day off would have opened with a false failure. Rejected: the 24-hour rule. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 4.
+The owner's database had 14 gaps of more than 24 hours in 90 days, the longest 375 hours, so the first session after a day off would have opened with a false failure. Rejected: the 24-hour rule. Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 4.
 
 Later change: [ARD-AG](#ard-ag) replaced the time of the transcript file with the time a reply ended.
 
 ### ARD-AA
 
-In cron's environment `systemctl --user` failed with "Failed to connect to bus", which would have brought back the false "dashboard down", and `ruff` was not on the search path while `python3 -m ruff` worked. The dashboard's service had an override file that replaced its start command, so the port is read from there too. Rejected: `systemctl --user is-active`, `systemctl show`, and starting `ruff` by its name. Evidence: the [review](../../../research/2026-12-05-harness-loop-batch7-advocate.md), section 1.
+In cron's environment `systemctl --user` failed with "Failed to connect to bus", which would have brought back the false "dashboard down", and `ruff` was not on the search path while `python3 -m ruff` worked. The dashboard's service had an override file that replaced its start command, so the port is read from there too. Rejected: `systemctl --user is-active`, `systemctl show`, and starting `ruff` by its name. Evidence: the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`), section 1.
 
 Later change: the services of [ARD-S](#ard-s) took the place of cron, and `uv` starts the test tools where the installed Python has none ([ARD-Y](#ard-y)).
 
 ### ARD-Z
 
-Two scripts ran from cron every 30 minutes. Both asked the dashboard on port 8080 while it ran on 8099, which gave 3124 false "dashboard down" lines, and nobody read their output. Asked with options on 2026-12-05, the owner chose to merge them, fix the port, drop the checks that no longer meant anything, run the suite twice a day and show the last result at every session start. Dropped on purpose: a search for secrets and an import check, which CI does on every pull request, and `ruff --fix` on a schedule. The other options that the owner was offered are UNKNOWN. Evidence: the [research](../../../research/2026-12-05-harness-loop-batch7.md), "The owner's decision", "What exists" and "Dropped on purpose"; walter-worker PR #52.
+Two scripts ran from cron every 30 minutes. Both asked the dashboard on port 8080 while it ran on 8099, which gave 3124 false "dashboard down" lines, and nobody read their output. Asked with options on 2026-12-05, the owner chose to merge them, fix the port, drop the checks that no longer meant anything, run the suite twice a day and show the last result at every session start. Dropped on purpose: a search for secrets and an import check, which CI does on every pull request, and `ruff --fix` on a schedule. The other options that the owner was offered are UNKNOWN. Evidence: the research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md` at `07fe388`), "The owner's decision", "What exists" and "Dropped on purpose"; walter-worker PR #52.
 
 Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that names a source checkout.
 
@@ -216,6 +216,7 @@ Later change: [ARD-Y](#ard-y) limits the scheduled test run to a machine that na
 
 | Version | Date | Change |
 |---|---|---|
+| 0.9 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.8 | 2026-12-25 | ARD-Z to ARD-AH added (the health check, from the draft in walter-worker PR #141) |
 | 0.7 | 2026-12-25 | ARD-Y added (the test run is scheduled only where a source checkout is named) |
 | 0.6 | 2026-12-25 | ARD-X added (one settings file); ARD-E gets a later-change note |
