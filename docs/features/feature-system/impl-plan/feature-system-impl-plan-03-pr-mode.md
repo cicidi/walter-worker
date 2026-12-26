@@ -1,0 +1,56 @@
+---
+feature: feature-system
+type: impl-plan
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Feature System — Implementation Plan, part 03 (the PR mode)
+
+This is a part of the [implementation plan](feature-system-impl-plan.md). It records the tasks that built the [PRD part on the PR mode](../prd/feature-system-prd-pr-mode.md). Identifiers go on from [part 02](feature-system-impl-plan-02-standing-rules.md), which ends at IMPL-P.
+
+## Global Constraints
+
+- The hooks use only Python's standard library.
+- Nothing about the mode is written into a repository (PRD-AJ).
+- No command of walter-worker switches the mode; only the user does (PRD-AG).
+
+## Acceptance Criteria
+
+Both tasks are done, and every case of the [test plan part](../test-plan/feature-system-test-plan-pr-mode.md) passes. The open questions QUES-T to QUES-Z are not blocking.
+
+## Execution order
+
+IMPL-Q came first. IMPL-R widened what its gate finds.
+
+## IMPL-Q The PR mode
+
+Status: done 2026-12-26 (walter-worker PR #177, commit `6a54d076`)
+
+`pr_mode.py` keeps the modes, carries out `/pr-mode` and judges the calls. The two hooks call it, the status line shows the mode, and the skill `pr-mode` makes the command known (DSGN-Q to DSGN-U). The skill `walter-worker-fix` follows the mode.
+
+Depends on: none.
+
+Blocks: IMPL-R.
+
+Verify: TST-AO to TST-AW pass, and TST-AX by hand.
+
+## IMPL-R More forms of the call are found
+
+Status: done 2026-12-26 (walter-worker PR #180, commit `78426bab`)
+
+Shell scripts are read before they run, in the forms DSGN-T names. Calls through a pipe into a shell, a here-document or a program that starts another one are found, and so are more ways of switching the mode (DSGN-S, DSGN-T).
+
+Depends on: IMPL-Q.
+
+Blocks: none.
+
+Verify: TST-AO, TST-AP, TST-AQ and TST-AU pass.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-26 | Record of the shipped work of PRs #177 and #180 |

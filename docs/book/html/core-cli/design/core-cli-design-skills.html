@@ -38,7 +38,7 @@
 <p>The checks read the files in <code>skills/</code> of the repository, not the copies on a machine. They prove what ships, and nothing about what is installed.</p>
 <h3 id="design">Design</h3>
 <h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — The skills in <code>skills/</code></h4>
-<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and nine skill folders, each with one file, <code>SKILL.md</code>.</p>
+<p>This implements <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-R">PRD-R</a>. The folder holds the schema file and ten skill folders, each with one file, <code>SKILL.md</code>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Skill</th>
 <th>Version</th>
@@ -76,6 +76,12 @@
 <td><a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a></td>
 </tr>
 <tr>
+<td><code>pr-mode</code></td>
+<td>0.1.1</td>
+<td>Switch whether Claude asks before it opens or merges a pull request</td>
+<td><a href="../../feature-system/design/feature-system-design-pr-mode.html">feature-system</a> DSGN-R</td>
+</tr>
+<tr>
 <td><code>project</code></td>
 <td>0.1.0</td>
 <td>Keep the project catalog</td>
@@ -89,7 +95,7 @@
 </tr>
 <tr>
 <td><code>walter-worker-fix</code></td>
-<td>0.2.0</td>
+<td>0.2.1</td>
 <td>Fix walter-worker&#x27;s own code: find the cause, change, test, open a pull request, distribute</td>
 <td>this row</td>
 </tr>
@@ -279,6 +285,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-L">DSGN-L</a> to <a class="id-ref" href="#DSGN-P">DSGN-P</a>, written from the code at <code>07fe388</code></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-L">DSGN-L</a>: the skill <code>pr-mode</code></td>
 </tr>
 </tbody></table></div>
       </div>

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Test Plan: the PR mode · test-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-03-pr-mode.html">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-pr-mode.html" aria-current="page">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>test-plan</span> / <span>Feature System — Test Plan: the PR mode</span></nav>
+    <article class="doc" data-doc="feature-system/test-plan/feature-system-test-plan-pr-mode">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Test Plan: the PR mode</h1>
+        <p class="source">Canonical: docs/features/feature-system/test-plan/feature-system-test-plan-pr-mode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--test-plan-the-pr-mode">Feature System — Test Plan: the PR mode</h2>
+<p>This is a part of the <a href="feature-system-test-plan.html">test plan</a>. It tests the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Identifiers go on from the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>, which ends at <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a>.</p>
+<p>Unless another file is named, the tests are in <a href="../../../../../tests/python/test_pr_mode.py"><code>tests/python/test_pr_mode.py</code></a>. They ran on 2026-12-26 on Linux against commit <code>f723df5a</code>. They use a temporary home folder and never call GitHub.</p>
+<h3 id="test-cases">Test Cases</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Covers</th>
+<th>Case</th>
+<th>Test</th>
+<th>Result</th>
+</tr></thead><tbody>
+<tr>
+<td id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td>Each form of opening or merging a pull request that the test lists asks</td>
+<td><code>test_opening_or_merging_a_pull_request_asks</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td>Commands that open or merge nothing, or only mention such a call, go on</td>
+<td><code>test_other_commands_go_on</code>, <code>test_a_link_in_the_message_is_not_the_repo_of_the_call</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td>A shell script that holds such a call asks, also when the same command wrote it; one without it goes on</td>
+<td><code>test_a_shell_script_is_read_before_it_runs</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td>The GitHub tools of an MCP server that create or merge ask; those that read or review go on</td>
+<td><code>test_the_github_tools_ask</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
+<td>The session wins over the repository and the repository over the default; <code>reset</code> drops a setting; the bare command switches to the other mode; a wrong word changes nothing</td>
+<td><code>test_the_session_wins_over_the_repo_and_the_repo_over_the_default</code>, <code>test_with_no_word_it_switches_to_the_other_mode</code>, <code>test_repo_needs_a_checkout_and_a_wrong_word_changes_nothing</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AT"><a id="tst-at"></a><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
+<td>A repository&#x27;s setting holds in its worktrees and nowhere else; a call is judged by the repository it runs in; an unknown repository asks; one outside the catalog is left alone until it is set</td>
+<td><code>test_a_repo_setting_holds_in_all_its_worktrees_and_nowhere_else</code>, <code>test_the_command_is_judged_by_the_repo_it_runs_in</code>, <code>test_a_repo_outside_the_catalog_is_left_alone_until_it_is_set</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AU"><a id="tst-au"></a><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a></td>
+<td>A call that would switch the mode asks, also in <code>auto</code>; reading the files or writing about them goes on</td>
+<td><code>test_claude_cannot_switch_the_mode_without_the_user</code>, <code>test_reading_the_modes_or_writing_about_them_goes_on</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AV"><a id="tst-av"></a><a class="id-ref" href="#TST-AV">TST-AV</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
+<td>A prompt that only mentions the command is left alone. Through the real hooks: the command starts no turn, another prompt is recorded, and one reply is printed for a call</td>
+<td><code>test_other_prompts_are_not_touched</code>; <a href="../../../../../tests/hooks/on-user-prompt.bats"><code>tests/hooks/on-user-prompt.bats</code></a> &quot;/pr-mode is carried out and starts no turn&quot;, &quot;a prompt that only mentions it is recorded as any other&quot;; <a href="../../../../../tests/hooks/on-pre-tool.bats"><code>tests/hooks/on-pre-tool.bats</code></a> &quot;opening a pull request asks, and one reply is printed for a call&quot;</td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AW"><a id="tst-aw"></a><a class="id-ref" href="#TST-AW">TST-AW</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td>The status line shows the mode and what set it, for the default and a session; a broken repository settings file counts as no setting</td>
+<td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a> <code>test_it_shows_the_pr_mode_and_what_set_it</code>; <code>test_a_broken_file_counts_as_no_setting</code></td>
+<td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a>, <a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
+<td>In a live Claude Code session the question appears in the default, auto and bypassPermissions modes, both shortcuts switch the mode, and the status line follows</td>
+<td>by hand: put a harmless program named <code>gh</code> first in the <code>PATH</code>, start Claude Code in <code>tmux</code>, let it run <code>gh pr create</code> in each permission mode, then press the shortcuts and watch the status line</td>
+<td>pass 2026-12-26</td>
+</tr>
+</tbody></table></div>
+<p>No test covers:</p>
+<ul>
+<li>the limits in <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a>;</li>
+<li>the GraphQL requests that create a pull request or switch on merging by itself, and the MCP tool that switches it on;</li>
+<li>an error while a call is judged;</li>
+<li>a call that names another repository in a session set to <code>auto</code>;</li>
+<li>the reply to <code>--repo</code> in a session with a setting of its own.</li>
+</ul>
+<h3 id="test-execution-order">Test Execution Order</h3>
+<p><a class="id-ref" href="#TST-AS">TST-AS</a> and <a class="id-ref" href="#TST-AT">TST-AT</a> first, because the gate asks them for the mode. Then <a class="id-ref" href="#TST-AO">TST-AO</a> to <a class="id-ref" href="#TST-AR">TST-AR</a> and <a class="id-ref" href="#TST-AU">TST-AU</a>, then the hooks (<a class="id-ref" href="#TST-AV">TST-AV</a>) and the status line (<a class="id-ref" href="#TST-AW">TST-AW</a>). <a class="id-ref" href="#TST-AX">TST-AX</a> comes last, on the installed plugin.</p>
+<h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
+<p>Every case must pass.</p>
+<h3 id="traceability">Traceability</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Requirement</th>
+<th>Test cases</th>
+</tr></thead><tbody>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AC">PRD-AC</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AD">PRD-AD</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AT">TST-AT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AE">PRD-AE</a></td>
+<td><a class="id-ref" href="#TST-AT">TST-AT</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AF">PRD-AF</a></td>
+<td><a class="id-ref" href="#TST-AS">TST-AS</a>, <a class="id-ref" href="#TST-AV">TST-AV</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a></td>
+<td><a class="id-ref" href="#TST-AU">TST-AU</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AH">PRD-AH</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AI">PRD-AI</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a>, <a class="id-ref" href="#TST-AP">TST-AP</a>, <a class="id-ref" href="#TST-AQ">TST-AQ</a>, <a class="id-ref" href="#TST-AR">TST-AR</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a></td>
+<td><a class="id-ref" href="#TST-AW">TST-AW</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Written with one or more cases per requirement, from the tests of PRs #177 and #180</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-test-plan.html"><span class="label">Previous</span>Feature System — Test Plan</a><a class="next" href="feature-system-test-plan-standing-rules.html"><span class="label">Next</span>Feature System — Test Plan: the standing rules</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

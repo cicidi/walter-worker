@@ -53,17 +53,22 @@ Covers configuration commands, settings file, project catalog, skill import, sta
 
 ## 3. Daily work: feature-system
 
-Covers features, edit gate, handoff, what a session is told, standing rules.
+Covers features, edit gate, handoff, what a session is told, standing rules, PR mode.
 
 - [Feature System — PRD](features/feature-system/prd/feature-system-prd.md)
 - [Feature System — PRD: the standing rules](features/feature-system/prd/feature-system-prd-standing-rules.md)
+- [Feature System — PRD: the PR mode](features/feature-system/prd/feature-system-prd-pr-mode.md)
 - [Feature System — Design](features/feature-system/design/feature-system-design.md)
 - [Feature System — Design: the standing rules](features/feature-system/design/feature-system-design-standing-rules.md)
+- [Feature System — Design: the PR mode](features/feature-system/design/feature-system-design-pr-mode.md)
 - [Feature System — Implementation Plan](features/feature-system/impl-plan/feature-system-impl-plan.md)
 - [Feature System — Implementation Plan, part 02 (the standing rules)](features/feature-system/impl-plan/feature-system-impl-plan-02-standing-rules.md)
+- [Feature System — Implementation Plan, part 03 (the PR mode)](features/feature-system/impl-plan/feature-system-impl-plan-03-pr-mode.md)
 - [Feature System — Test Plan](features/feature-system/test-plan/feature-system-test-plan.md)
 - [Feature System — Test Plan: the standing rules](features/feature-system/test-plan/feature-system-test-plan-standing-rules.md)
+- [Feature System — Test Plan: the PR mode](features/feature-system/test-plan/feature-system-test-plan-pr-mode.md)
 - [Feature System — Decision History](features/feature-system/decision-history/feature-system-decision-history.md)
+- [Feature System — Decision History, part 02 (the PR mode)](features/feature-system/decision-history/feature-system-decision-history-02-pr-mode.md)
 
 ## 4. The web pages: analytics-dashboard
 

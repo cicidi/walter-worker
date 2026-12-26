@@ -61,7 +61,7 @@ As the owner, I name the skills I want in every session, and I write down which 
 | **PRD-S** | The user can list skills that are on in every session. Each new session is told to load them. |
 | **PRD-T** | The user can write rules that say which skills must have run in a session before another skill may run. A call of a skill by the model that breaks a rule is refused and told why. A skill the user types is never refused. |
 
-PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md).
+PRD-U to PRD-AB, the user's standing rules in `CLAUDE.local.md`, are in the part [the standing rules](feature-system-prd-standing-rules.md). PRD-AC to PRD-AJ, the question before a pull request, are in the part [the PR mode](feature-system-prd-pr-mode.md).
 
 ## Out of Scope
 
@@ -87,3 +87,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.10 | 2026-12-25 | PRD-R to PRD-T, the switches of the edit gate and the skill settings, moved here from install-and-uninstall (PRD-W to PRD-Y) |
 | 0.11 | 2026-12-25 | PRD-O: the word is `FEATURE` again (ARD-K) |
 | 0.12 | 2026-12-25 | PRD-U to PRD-AB: the standing rules, in a part of their own (ARD-L to ARD-P) |
+| 0.13 | 2026-12-26 | PRD-AC to PRD-AJ: the PR mode, in a part of its own (ARD-Q to ARD-U) |

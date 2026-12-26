@@ -11,6 +11,8 @@ last_verified: 2026-11-24
 
 Decisions about `coworker feature`. Newest first. Each decision has an entry in the Evidence Appendix with its reason and the options it rejected.
 
+ARD-Q to ARD-U are in [part 02, the PR mode](feature-system-decision-history-02-pr-mode.md).
+
 ## Decision Log
 
 | ID | Date | Decision |
@@ -128,3 +130,4 @@ The active feature is personal working state: two people on one repository may w
 | 0.6 | 2026-12-25 | ARD-J: activation writes `WW-FEATURE` |
 | 0.7 | 2026-12-25 | ARD-K: `FEATURE` again; ARD-I and ARD-J replaced |
 | 0.8 | 2026-12-25 | ARD-L to ARD-P: the standing rules, decided on 2026-12-05 |
+| 0.9 | 2026-12-26 | ARD-Q to ARD-U: the PR mode, in part 02 |

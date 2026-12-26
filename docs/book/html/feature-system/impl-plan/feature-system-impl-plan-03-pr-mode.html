@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature System — Implementation Plan, part 03 (the PR mode) · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-pr-mode.html">Feature System — PRD: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history-02-pr-mode.html">Feature System — Decision History, part 02 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/feature-system-design.html"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-pr-mode.html">Feature System — Design: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../design/feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li><li class="tree-leaf"><a class="tree-link" href="feature-system-impl-plan-03-pr-mode.html" aria-current="page">Feature System — Implementation Plan, part 03 (the PR mode)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-pr-mode.html">Feature System — Test Plan: the PR mode</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>feature-system</span> / <span>impl-plan</span> / <span>Feature System — Implementation Plan, part 03 (the PR mode)</span></nav>
+    <article class="doc" data-doc="feature-system/impl-plan/feature-system-impl-plan-03-pr-mode">
+      <header class="doc-head">
+        <p class="eyebrow">feature-system</p>
+        <h1>Feature System — Implementation Plan, part 03 (the PR mode)</h1>
+        <p class="source">Canonical: docs/features/feature-system/impl-plan/feature-system-impl-plan-03-pr-mode.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="feature-system--implementation-plan-part-03-the-pr-mode">Feature System — Implementation Plan, part 03 (the PR mode)</h2>
+<p>This is a part of the <a href="feature-system-impl-plan.html">implementation plan</a>. It records the tasks that built the <a href="../prd/feature-system-prd-pr-mode.html">PRD part on the PR mode</a>. Identifiers go on from <a href="feature-system-impl-plan-02-standing-rules.html">part 02</a>, which ends at <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-P">IMPL-P</a>.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>The hooks use only Python&#x27;s standard library.</li>
+<li>Nothing about the mode is written into a repository (<a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AJ">PRD-AJ</a>).</li>
+<li>No command of walter-worker switches the mode; only the user does (<a class="id-ref" href="../prd/feature-system-prd-pr-mode.html#PRD-AG">PRD-AG</a>).</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<p>Both tasks are done, and every case of the <a href="../test-plan/feature-system-test-plan-pr-mode.html">test plan part</a> passes. The open questions <a class="id-ref" href="../design/feature-system-design.html#QUES-T">QUES-T</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-Z">QUES-Z</a> are not blocking.</p>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> came first. <a class="id-ref" href="#IMPL-R">IMPL-R</a> widened what its gate finds.</p>
+<h3 id="IMPL-Q"><a id="impl-q"></a><a class="id-ref" href="#IMPL-Q">IMPL-Q</a> The PR mode</h3>
+<p>Status: done 2026-12-26 (walter-worker PR #177, commit <code>6a54d076</code>)</p>
+<p><code>pr_mode.py</code> keeps the modes, carries out <code>/pr-mode</code> and judges the calls. The two hooks call it, the status line shows the mode, and the skill <code>pr-mode</code> makes the command known (<a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-Q">DSGN-Q</a> to <a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-U">DSGN-U</a>). The skill <code>walter-worker-fix</code> follows the mode.</p>
+<p>Depends on: none.</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-R">IMPL-R</a>.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AW">TST-AW</a> pass, and <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> by hand.</p>
+<h3 id="IMPL-R"><a id="impl-r"></a><a class="id-ref" href="#IMPL-R">IMPL-R</a> More forms of the call are found</h3>
+<p>Status: done 2026-12-26 (walter-worker PR #180, commit <code>78426bab</code>)</p>
+<p>Shell scripts are read before they run, in the forms <a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a> names. Calls through a pipe into a shell, a here-document or a program that starts another one are found, and so are more ways of switching the mode (<a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-S">DSGN-S</a>, <a class="id-ref" href="../design/feature-system-design-pr-mode.html#DSGN-T">DSGN-T</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-Q">IMPL-Q</a>.</p>
+<p>Blocks: none.</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a>, <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AP">TST-AP</a>, <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AQ">TST-AQ</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan-pr-mode.html#TST-AU">TST-AU</a> pass.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-26</td>
+<td>Record of the shipped work of PRs #177 and #180</td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="feature-system-impl-plan-02-standing-rules.html"><span class="label">Previous</span>Feature System — Implementation Plan, part 02 (the standing rules)</a><a class="next" href="../test-plan/feature-system-test-plan.html"><span class="label">Next</span>Feature System — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

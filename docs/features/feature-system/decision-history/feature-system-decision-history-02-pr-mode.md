@@ -1,0 +1,54 @@
+---
+feature: feature-system
+type: decision-history
+state: draft
+health: active
+owner: cicidi
+last_verified: 2026-12-26
+---
+
+# Feature System — Decision History, part 02 (the PR mode)
+
+This is a part of the [decision history](feature-system-decision-history.md). It holds the decisions of 2026-12-26 about the PR mode. The behavior is in the [design part](../design/feature-system-design-pr-mode.md). Identifiers go on from the entry file, which ends at ARD-P. All of them were made in session f38101fc.
+
+## Decision Log
+
+| ID | Date | Decision |
+|---|---|---|
+| ARD-U | 2026-12-26 | The settings are files under `~/.coworker/`, not in the repository. |
+| ARD-T | 2026-12-26 | A shell script is read before it runs, and an error while judging a call asks. Calls that another program makes are accepted as a known limit for now (design QUES-T). |
+| ARD-S | 2026-12-26 | Only the user switches the mode, with `/pr-mode` or Ctrl+P then R. The prompt hook carries it out without a turn of the model. |
+| ARD-R | 2026-12-26 | The mode is set for a session or for a repository, and the session wins. Without a setting it is `ask`, and only in projects of the catalog. |
+| ARD-Q | 2026-12-26 | A hook asks before a pull request is opened or merged. The mode is `ask` or `auto`. |
+
+## Evidence Appendix
+
+### ARD-U
+
+The mode is one person's wish on one machine. In the repository it would reach everyone who works there. The AI proposed this in the plan the owner approved. Rejected: a setting in the project's configuration file.
+
+### ARD-T
+
+The first version (PR #177) let a script that runs `gh pr create` go on; the owner asked for the gaps to be closed (PR #180). Asking on an error is the AI's choice: a needless question costs less than a pull request nobody wanted. Rejected: refusing every script and every program that could make such a call, because that would stop daily work. Evidence: walter-worker PRs #177 and #180.
+
+### ARD-S
+
+The owner chose the shortcut. A command of `coworker` for the switch was rejected, because Claude can run every such command. Handing `/pr-mode` to the model was rejected, because it costs a turn and lets the model do the switching.
+
+The owner first asked for something like the switch of Claude Code's own modes, set from the status line. The documentation of Claude Code, read in that session, names no way to add an entry to the Shift+Tab list or to make a status line answer a click, so a typed command with a shortcut took its place.
+
+### ARD-R
+
+The owner asked for both levels. The order and the default were in the plan the owner approved. The default holds only in the catalog because walter-worker leaves projects alone that were not given to it, as its edit gate does (DSGN-G). Rejected: `ask` in every repository on the machine.
+
+### ARD-Q
+
+Before this, the wish stood only in written rules, in the skill `walter-worker-fix` and in the owner's own instructions, and nothing enforced it. The owner asked for a switch and said that `ask` has to stop and wait.
+
+Rejected: a hook that refuses the call (`deny`), because the user could then not say yes on the spot. Trials in live sessions on 2026-12-26 showed that `ask` stops the call in the default, auto and bypassPermissions modes, and that the call does not run in `claude -p` or in a subagent. The transcripts of the trials are not kept in this repository.
+
+## Change Log
+
+| Version | Date | Description |
+|---|---|---|
+| 0.1 | 2026-12-26 | Created with ARD-Q to ARD-U |
