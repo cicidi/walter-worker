@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from tmux_server import REQUIRED
 
 from coworker.dashboard import answers, live
 from coworker.dashboard import app as dashboard
@@ -196,7 +197,7 @@ while True:
 """
 
 
-@pytest.mark.skipif(not shutil.which("tmux"), reason="tmux is not installed")
+@pytest.mark.skipif(not REQUIRED and not shutil.which("tmux"), reason="tmux is not installed")
 def test_keys_and_pasted_text_reach_a_pane_whole(tmp_path, monkeypatch):
     monkeypatch.delenv("TMUX", raising=False)
     # A tmux server of its own, not the user's. In /tmp, because macOS allows about 104 characters for the path of a socket.

@@ -33,11 +33,19 @@ from pathlib import Path
 import pytest
 
 PLUGINS_VARIABLE = "COWORKER_TEST_TMUX_PLUGINS"
+# A run that has to test tmux (CI's job `test`) must not pass by skipping.
+REQUIRED = os.environ.get("COWORKER_TMUX_TESTS") == "required"
 DROPPED = (
     "TMUX", "TMUX_PANE", "XDG_CONFIG_HOME", "XDG_DATA_HOME", "ENV", "BASH_ENV",
     # tmux-continuum runs `systemctl --user disable tmux.service` when it is loaded.
     "XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS",
 )
+
+
+def _skip(reason: str) -> None:
+    if REQUIRED:
+        pytest.fail(reason)
+    pytest.skip(reason)
 
 
 def wait_for(condition, timeout: float = 10, what: str = "the condition"):
@@ -132,7 +140,7 @@ class TmuxServer:
         """Put tmux-resurrect and tmux-continuum where setup puts them, or skip."""
         source = os.environ.get(PLUGINS_VARIABLE)
         if not source:
-            pytest.skip(f"{PLUGINS_VARIABLE} names no folder with the tmux plugins")
+            _skip(f"{PLUGINS_VARIABLE} names no folder with the tmux plugins")
         target = self.home / ".coworker" / "tmux" / "plugins"
         for plugin in ("tmux-resurrect", "tmux-continuum"):
             shutil.copytree(
@@ -164,7 +172,7 @@ def _runs(pid: int) -> bool:
 def tmux_server():
     """A server that is not started yet; it and its folder are gone at the end."""
     if not shutil.which("tmux"):
-        pytest.skip("tmux is not installed")
+        _skip("tmux is not installed")
     # /tmp, because macOS allows about 104 characters for the path of a socket.
     # Resolved, because there /tmp is a link and tmux reports the real folder.
     root = Path(tempfile.mkdtemp(prefix="ww-tmux-", dir="/tmp")).resolve()
