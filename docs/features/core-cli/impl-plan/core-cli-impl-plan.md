@@ -13,11 +13,11 @@ This plan was written after the code shipped. Each task records a unit of work t
 
 ## Global Constraints
 
-No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (ARD-C). Settings files are merged, never replaced, and entries the user wrote are never removed (ARD-B). The code at `a0f4ce0` does not yet meet these constraints everywhere; the exceptions are open questions in the [design](../design/core-cli-design.md#open-questions), among them QUES-B, QUES-E, QUES-K, QUES-O, QUES-S, and QUES-T.
+No configuration command makes a network call. A command that overwrites a user-visible file takes a backup first (ARD-C). Settings files are merged, never replaced, and entries the user wrote are never removed (ARD-B). The code at `a0f4ce0` does not yet meet these constraints everywhere; the exceptions are open questions in the [design](../design/core-cli-design.md#open-questions), among them QUES-E, QUES-K, QUES-O, QUES-S, and QUES-T.
 
 ## Acceptance Criteria
 
-The feature is not done while any blocking open question is open: QUES-B, QUES-O, QUES-S, QUES-T, or QUES-X. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
+The feature is not done while any blocking open question is open: QUES-O, QUES-S, QUES-T, or QUES-X. Beyond that, it is done when the tasks below are done, the pytest suites in their Verify lines pass, and every other open question is fixed or explicitly accepted by the owner.
 
 ## Execution order
 
