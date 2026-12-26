@@ -191,7 +191,7 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 | Sub-feature | Requirements | Clauses | Decisions |
 |---|---|---|---|
-| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EH | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ |
+| this document's feature | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-EB to PRD-EH | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EA to DSGN-ED | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DQ, ARD-DR |
 | [live-sessions](../features/live-sessions/design/live-sessions-design.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
 | [session-history](../features/session-history/design/session-history-design.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
 | [usage-graphs](../features/usage-graphs/design/usage-graphs-design.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
@@ -258,8 +258,8 @@ The questions of a sub-feature are in its own design.
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Closed: either; the identifiers do not clash. | cicidi | no |
 | QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
-| QUES-CU | Is Textual the right library for the dashboard in the terminal (DSGN-EA)? It is one more package that every install gets. | Yes, by the AI's choice on 2026-12-26: it has the tables, the input lines, the styles, and a test mode, and it is built on Rich, which the program uses already. Not yet confirmed by the owner. | cicidi | no |
-| QUES-CV | Is `ww dashboard` the right name for it, beside `coworker analytics dashboard`, which starts the web server? | Yes, by the AI's choice on 2026-12-26: it follows `ww search`. Not yet confirmed by the owner. | cicidi | no |
+| QUES-CU | Is Textual the right library for the dashboard in the terminal (DSGN-EA)? It is one more package that every install gets. | Answered by the owner on 2026-12-26: yes (ARD-DR). It has the tables, the input lines, the styles, and a test mode, and it is built on Rich, which the program uses already. | cicidi | no |
+| QUES-CV | Is `ww dashboard` the right name for it, beside `coworker analytics dashboard`, which starts the web server? | Answered by the owner on 2026-12-26: yes (ARD-DR). It follows `ww search`. | cicidi | no |
 
 ## Reversibility
 
@@ -321,3 +321,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.33 | 2026-12-25 | QUES-CO to QUES-CR are answered (ARD-DN); DSGN-DV is in the session search part |
 | 0.34 | 2026-12-26 | Three sub-features (ARD-DO): DSGN-DW says where each identifier is; DSGN-CA, DSGN-CN, DSGN-CP and DSGN-CS came from the part on live sessions; the open questions of a sub-feature moved to its design |
 | 0.35 | 2026-12-26 | The part on the terminal is linked; QUES-CU and QUES-CV |
+| 0.36 | 2026-12-26 | QUES-CU and QUES-CV are answered (ARD-DR) |

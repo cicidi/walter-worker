@@ -19,7 +19,7 @@ This is a part of the [analytics dashboard design](analytics-dashboard-design.md
 ww dashboard [PAGE] [--search WORDS] [--project NAME]
 ```
 
-The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. This implements PRD-EB and PRD-EC.
+The program calls the functions behind the web page's routes itself, in its own process. It sends no request and opens no port, so it needs no password: who can run it can read the database already. A figure is worked out in one place for both versions, so the two cannot differ. It is also written the same way: `fmt.py` rounds halves up, as JavaScript does and Python does not. This implements PRD-EB and PRD-EC.
 
 `PAGE` is the page to start on. A name that is no page ends with exit code 2 and lists the names. When the input or the output is not a terminal, the command says so and ends with exit code 1. The web dashboard is still started with `coworker analytics dashboard`.
 
@@ -49,9 +49,11 @@ The pages stand on the left in the groups of the web page, with one group more, 
 | `y` | Copies the resume command of the row |
 | `r`, `?`, `q` | Loads the page again; lists the keys; quits |
 
+Words typed right after `/`, while the Session history still loads, go into a line of their own and from there into the search bar. Without it they would run as keys, and `q` quits.
+
 An opened row covers the page, and what opens from it stands on top. The line above names the way back. In a table, unknown values stand last in both orders. When the screen is too narrow, a table of sessions leaves out columns in a fixed order: failures, model, agent, prompts, and so on. Any other table can be moved sideways.
 
-A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux's buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says "Copied" when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. This implements PRD-EE.
+A copy goes three ways, because no single one works everywhere: to the terminal itself, to tmux's buffer when the program runs in tmux, and to the clipboard program of the desktop when there is one. The message says "Copied" when tmux or a clipboard program took the text. Otherwise it says that only the terminal was asked, which gives no answer. The command is copied and never run, and not copied while its session runs. The Session history follows the states of the running sessions every three seconds. When they cannot be read, the last states stay, and no command is copied. This implements PRD-EE.
 
 The Overview loads again once a minute, as on the web, but only when a figure has changed, and not while a row, a button, or a filter is in use.
 
@@ -60,6 +62,8 @@ The Overview loads again once a minute, as on the web, but only when a figure ha
 The states come from the function the web page asks, every three seconds; the clocks move every second. The cards stand by project and checkout, or by state in four columns. A card shows what the web's card shows: name, state and age, tmux place, the last prompt and reply, what runs now, and the status line. Enter opens it to the spec's progress and the whole status line. `d` opens the documents of its feature and checkout, and `o` its prompts and timeline.
 
 A card whose session waits has the answers as buttons and a line to type in. An answer goes through the function of [live answers](../features/live-sessions/design/live-sessions-design-answers.md), DSGN-DH, with the mark of the question that the card showed, so an answer to a question that has changed is refused. While an answer is typed or sent, or an opened card is in use, the board does not move the cards. What was typed and which cards are open is kept when the board is laid out anew, loaded again, or left for another page.
+
+A pasted text of several lines becomes one line, joined with spaces. A suggestion that Claude Code makes while someone types changes only the hint in the line.
 
 A question can change while someone types. The text then does not go into the line of the new question, where Enter would send it. A window says that the session has moved on, shows the text, and takes the keys, so that the letters typed next do not run as commands. In the next line of that session the up arrow takes the text back. The title of the terminal window says how many sessions wait. This implements PRD-EF.
 
@@ -103,3 +107,4 @@ Removing the folder `src/coworker/tui`, `cli_tui.py`, its tests, and the package
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with DSGN-EA to DSGN-ED, from tracker ticket 131 |
 | 0.2 | 2026-12-26 | After an independent review of the code: text and keys when a question changes, what the copy message says, the second cleaning |
+| 0.3 | 2026-12-26 | After a second review of the code: rounding, the line that takes early words, states that cannot be read, pasted lines |

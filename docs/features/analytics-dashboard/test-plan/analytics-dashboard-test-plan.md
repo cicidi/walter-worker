@@ -13,7 +13,7 @@ Each case names the requirement from the [PRD](../prd/analytics-dashboard-prd.md
 
 This plan holds the cases of the site as a whole. The others are in the plans of the sub-features: [live-sessions](../features/live-sessions/test-plan/live-sessions-test-plan.md), [session-history](../features/session-history/test-plan/session-history-test-plan.md) and [usage-graphs](../features/usage-graphs/test-plan/usage-graphs-test-plan.md). A case named under Traceability can stand in another of these plans.
 
-TST-GB to TST-GN, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-test-plan-terminal.md).
+TST-GB to TST-GU, the dashboard in the terminal, are in the part [terminal](analytics-dashboard-test-plan-terminal.md).
 
 ## Test Cases
 

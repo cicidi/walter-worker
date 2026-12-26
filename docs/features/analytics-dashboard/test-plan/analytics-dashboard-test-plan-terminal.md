@@ -30,6 +30,13 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-GL** | PRD-EE, PRD-EF | A button sends its key and the line its text, each with the mark of the question; a refusal is shown; what is typed survives a refresh, a new session, a reload, and another page; when the question changes or goes away meanwhile, the text is not sent to another, the keys do nothing, and the text can be taken back; the outcome of an answer is told whatever the board does | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GM** | PRD-EH | A name with escape sequences and markup is shown without the first and with the second as written; so is one that JSON spells in letters, and one in an error message | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GN** | PRD-EB to PRD-ED | On the owner's database, in a real tmux: the pages open, a search finds sessions, a command copied with `y` is in tmux's buffer and resumes a session made for the test, and `q` ends with exit code 0 | By hand | pass 2026-12-26 |
+| **TST-GO** | PRD-EE, PRD-EF | When the running sessions cannot be read, the table keeps the last states, no command is copied, and the program goes on; a machine that needs longer than a poll still gets the states | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GP** | PRD-EE | A state that changes leaves the table where it was scrolled to, and a session the table does not hold changes nothing in it | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GQ** | PRD-EF | A suggestion that comes while someone types leaves the text and the cursor as they are; a paste of several lines stays whole; a clock that ticks while cards are made does nothing; a name with a raised digit has its place in the order | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GR** | PRD-EC, PRD-EG | The minute's refresh does not stop an Overview that is loading; words typed after `/` before the page is there come into the search line, also in one burst and while the page arrives, and Enter sends them | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GS** | PRD-EE | A switch that was saved does not take the keys back from another control; an action that ends after another row was opened makes its own screen anew, not the one on top | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GT** | PRD-EB, PRD-EC | A folder that may not be read does not hide the specs of the others; only the Overview keeps what was answered | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GU** | PRD-EB | Halves are rounded up as the web page rounds them, and 4.0 is written 4 | `tests/tui/test_tui.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -43,12 +50,12 @@ Every case passes. A case that fails stops the delivery of its task.
 
 | Requirement | Cases |
 |---|---|
-| PRD-EB | TST-GB, TST-GN |
-| PRD-EC | TST-GB, TST-GC, TST-GG, TST-GJ, TST-GN |
+| PRD-EB | TST-GB, TST-GN, TST-GT, TST-GU |
+| PRD-EC | TST-GB, TST-GC, TST-GG, TST-GJ, TST-GN, TST-GR, TST-GT |
 | PRD-ED | TST-GN |
-| PRD-EE | TST-GD, TST-GE, TST-GF, TST-GH, TST-GI, TST-GL |
-| PRD-EF | TST-GK, TST-GL |
-| PRD-EG | TST-GB, TST-GD |
+| PRD-EE | TST-GD, TST-GE, TST-GF, TST-GH, TST-GI, TST-GL, TST-GO, TST-GP, TST-GS |
+| PRD-EF | TST-GK, TST-GL, TST-GO, TST-GQ |
+| PRD-EG | TST-GB, TST-GD, TST-GR |
 | PRD-EH | TST-GM |
 
 ## Change Log
@@ -57,3 +64,4 @@ Every case passes. A case that fails stops the delivery of its task.
 |---|---|---|
 | 0.1 | 2026-12-26 | Created with TST-GB to TST-GN |
 | 0.2 | 2026-12-26 | After an independent review of the code: more cases in TST-GB, TST-GE, TST-GK, TST-GL, and TST-GM |
+| 0.3 | 2026-12-26 | TST-GO to TST-GU, after a second review of the code |
