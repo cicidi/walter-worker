@@ -301,8 +301,8 @@ def generate_tool_calls(project: str, start: datetime, duration_min: int, base_s
     interval = (duration_min * 60) / 50  # rough spacing
 
     # Phase 1: Exploration (Read, Glob, Grep)
-    exploration_files = random.sample(PROJECT_FILES.get(project, PROJECT_FILES["walter-worker"]),
-                                       k=random.randint(3, 6))
+    files = PROJECT_FILES.get(project, PROJECT_FILES["walter-worker"])
+    exploration_files = random.sample(files, k=min(random.randint(3, 6), len(files)))
     for f in exploration_files:
         seq += 1
         cid = f"call_exp_{seq}"
