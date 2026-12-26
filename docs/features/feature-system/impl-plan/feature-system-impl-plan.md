@@ -167,7 +167,7 @@ Files: `src/coworker/rules.py`, `src/coworker/adapters/claude.py`
 
 Verify: TST-BE passes.
 
-Status: todo
+Status: done 2026-12-26 (PR #192)
 
 ## IMPL-U — A wrong rules file stops nothing halfway
 
@@ -201,3 +201,4 @@ Status: todo
 | 0.14 | 2026-12-26 | IMPL-S added |
 | 0.15 | 2026-12-26 | IMPL-U added |
 | 0.16 | 2026-12-26 | QUES-M and QUES-N are closed |
+| 0.17 | 2026-12-26 | IMPL-S is done |
