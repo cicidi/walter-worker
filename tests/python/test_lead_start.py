@@ -5,6 +5,7 @@ import json
 import os
 import shlex
 import subprocess
+import sys
 
 import pytest
 from click.testing import CliRunner
@@ -71,6 +72,26 @@ def test_inside_tmux_the_call_has_mode_auto_and_both_switches(monkeypatch, tmp_p
     assert switches == {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
     assert argv[argv.index("-n") + 1] == "search-lead"
     assert "worktree-lead" in argv[-1]
+
+
+def _settings(argv):
+    return json.loads(argv[argv.index("--settings") + 1])
+
+
+def test_the_settings_name_the_hook_that_checks_a_task_unless_it_is_left_out(monkeypatch, tmp_path):
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print")
+    monkeypatch.setattr("os.chdir", lambda at: None)
+    _, ran = _start_inside(monkeypatch, tmp_path)
+    for argv in (shlex.split(printed.stdout), ran[0][1]):
+        (hook,), = (entry["hooks"] for entry in _settings(argv)["hooks"]["TaskCreated"])
+        assert hook["type"] == "command" and hook["onFailure"] == "block" and hook["timeout"]
+        python, *_, script = shlex.split(hook["command"])
+        assert python == sys.executable and os.path.isabs(script) and os.path.isfile(script)
+
+    printed, _ = _start_inside(monkeypatch, tmp_path, "--print", "--no-task-hook")
+    _, ran = _start_inside(monkeypatch, tmp_path, "--no-task-hook")
+    for argv in (shlex.split(printed.stdout), ran[0][1]):
+        assert list(_settings(argv)) == ["env"]
 
 
 def test_without_print_it_runs_claude_in_the_checkout(monkeypatch, tmp_path):

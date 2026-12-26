@@ -95,7 +95,8 @@ def register_lead(main_group: click.Group) -> None:
     @click.option("--print", "only_print", is_flag=True, help="Print the command and do not run it; for another folder, the tmux step that goes there first")
     @click.option("--checkout", default=".", type=click.Path(exists=True, file_okay=False), help="The checkout (default: current)")
     @click.option("--replace", is_flag=True, help="Start although a lead is recorded as running in the checkout, for one that died")
-    def start_cmd(no_panes, only_print, checkout, replace):
+    @click.option("--no-task-hook", is_flag=True, help="Leave out the hook that refuses a task the plan does not have, for when the hook itself is at fault")
+    def start_cmd(no_panes, only_print, checkout, replace, no_task_hook):
         """Start a worktree lead in a checkout: agent teams on, the task tools on, named <folder>-lead."""
         from . import lead
 
@@ -117,7 +118,7 @@ def register_lead(main_group: click.Group) -> None:
             raise click.ClickException(
                 "This shell is not inside tmux, so the teammates would get no panes of their own. "
                 "Run it in a tmux window, or pass --no-panes to keep the teammates inside the lead.")
-        argv = lead.start_argv(root, panes=not no_panes)
+        argv = lead.start_argv(root, panes=not no_panes, checked=not no_task_hook)
         click.echo("A wider pane for the lead (optional, not installed; it changes every split of every "
                    "tmux session of this server): " + lead.LAYOUT_HOOK, err=True)
         if only_print:

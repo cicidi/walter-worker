@@ -13,6 +13,7 @@ import re
 import shlex
 import sqlite3
 import subprocess
+import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -269,10 +270,20 @@ def reopen_command(session: dict, live: list[dict]) -> str:
     return f"tmux new-session -d -s {shlex.quote(Path(cwd).name)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
 
 
-def start_argv(checkout: str | Path, panes: bool = True) -> list[str]:
-    """The command that starts a worktree lead in `checkout` (DSGN-H)."""
+def task_hook() -> dict:
+    """The settings of the hook that refuses a task (ARD-AD): this Python and this coworker's script, by full path.
+
+    Without onFailure a hook that crashes, runs out of time or cannot be started lets the task through (QUES-N).
+    """
+    script = Path(__file__).resolve().parent / "analytics" / "hooks" / "task_gate.py"
+    return {"TaskCreated": [{"hooks": [{"type": "command", "command": shlex.join([sys.executable, "-I", str(script)]),
+                                        "timeout": 10, "onFailure": "block"}]}]}
+
+
+def start_argv(checkout: str | Path, panes: bool = True, checked: bool = True) -> list[str]:
+    """The command that starts a worktree lead in `checkout` (DSGN-H); `checked` gives it the hook that refuses a task."""
     return ["claude", "--teammate-mode", "auto" if panes else "in-process",
-            "--settings", json.dumps({"env": SWITCHES}),
+            "--settings", json.dumps({"env": SWITCHES, **({"hooks": task_hook()} if checked else {})}),
             "-n", Path(checkout).name + "-lead",
             "Use the worktree-lead skill, then tell me the tasks you would hand out and wait for my go."]
 
