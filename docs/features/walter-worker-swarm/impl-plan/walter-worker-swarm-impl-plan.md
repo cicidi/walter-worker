@@ -219,7 +219,7 @@ Verify: TST-AH passes; TST-Q, TST-AI, TST-AJ and TST-AM are run with the script 
 
 ## IMPL-O — The handoff diary
 
-Status: in progress
+Status: done 2026-12-26 (70a165f, 6ac41ed, bae31949, 7ee44190, 483c55c3)
 
 `coworker handoff write` takes a handoff's text and puts it into the diary `docs/state/handoff.md` of the checkout and onto the tracker, under a file lock, with one time line in both copies, with secrets removed and only to a private tracker; the handoffs walter-worker writes itself go to both too, and a write sends the diary's entries that never reached a tracker. `coworker handoff show` and the brief read both places as one list: the newest handoff about the feature is shown, the date of the other place is named when the two differ, handoffs about single tasks are listed, and with one place empty or out of reach the other is used and named. A reading adds to the diary the tracker's handoffs that it lacks. The line about handoffs that the session-start hook gives, and the skill `tech-lead`, name the new command (design DSGN-M).
 
