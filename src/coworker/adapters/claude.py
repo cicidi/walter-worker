@@ -557,8 +557,8 @@ def _build_static_block(catalog: ProjectCatalog) -> str:
 
 
 def _build_feature_block(config: FeatureConfig) -> str:
-    start = f"<!-- FEATURE:{config.name} START -->"
-    end = f"<!-- FEATURE:{config.name} END -->"
+    start = f"<!-- {OWN_MARKER}:{config.name} START -->"
+    end = f"<!-- {OWN_MARKER}:{config.name} END -->"
     lines = [start, f"## Active Feature: {config.name}", ""]
     if config.tracker_issue:
         # Inside the block, so it changes with the feature.

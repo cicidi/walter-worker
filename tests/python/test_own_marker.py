@@ -1,7 +1,5 @@
-"""walter-worker's own feature marker, WW-FEATURE, is read wherever FEATURE is (PRD 2026-12-23 P1-5).
+"""walter-worker writes its own feature marker, WW-FEATURE, and still reads FEATURE (PRD 2026-12-23 P1-5).
 
-Nothing writes it yet. Every reader has to know it first: a session that is already running
-keeps the hooks it started with, and would see no feature in a file written the new way.
 In a file that has both, walter-worker's own block is the one that counts.
 """
 import importlib.util
@@ -78,3 +76,22 @@ def test_the_tech_lead_brief_reads_the_own_marker(tmp_path):
     assert lead.feature_of(checkout(tmp_path, OWN))["feature"] == "mine"
     assert lead.feature_of(checkout(tmp_path, SHARED + OWN))["feature"] == "mine"
     assert lead.feature_of(checkout(tmp_path, SHARED))["feature"] == "theirs"
+
+
+def test_activation_writes_the_own_marker_and_leaves_another_harness_alone(tmp_path, monkeypatch):
+    """FEATURE is shared: a block there is walter-worker's only when it names one of its features (TST-T)."""
+    from coworker.models import FeatureConfig
+
+    monkeypatch.setattr("coworker.config.feature_exists", lambda name: name == "earlier")
+    earlier = SHARED.replace("theirs", "earlier")
+    folder = checkout(tmp_path, "# notes\n\n" + SHARED + "\n" + earlier + "\nmy own line\n")
+    claude.inject_feature(FeatureConfig(name="mine"), project_dir=folder)
+    text = (folder / "CLAUDE.local.md").read_text()
+    assert text.count("<!-- WW-FEATURE:mine START -->") == 1 and "<!-- WW-FEATURE:mine END -->" in text
+    assert SHARED.strip() in text and "my own line" in text, "the other harness's block and the user's text stay"
+    assert "earlier" not in text, "walter-worker's own block in the older form gives way"
+    assert gate().feature_of(str(folder)) == "mine"
+
+    claude.inject_feature(FeatureConfig(name="next"), project_dir=folder)
+    text = (folder / "CLAUDE.local.md").read_text()
+    assert "WW-FEATURE:mine" not in text and text.count("WW-FEATURE:next START") == 1 and SHARED.strip() in text

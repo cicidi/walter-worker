@@ -49,8 +49,8 @@ def claude_env(extra: dict[str, str] | None = None) -> dict[str, str]:
 
 
 def claude_cli() -> str | None:
-    """Path of the `claude` command, or None when it is not installed or llm.provider is off."""
-    return shutil.which("claude") if settings.get("llm.provider") == "claude" else None
+    """Path of the `claude` command, or None when it is not installed. llm.provider off does not stop it."""
+    return shutil.which("claude")
 
 
 class ModelUnavailable(RuntimeError):
@@ -95,7 +95,9 @@ def cloud_provider() -> dict[str, str] | None:
     The setting is the plugin option `cloud_llm` unless walter-worker.json names
     another (coworker/settings.py). None for `off` and for `zai`: Z.ai is used
     only by the polish-loop script, through opencode, never by this client.
-    None too when llm.provider is off: off means that no model is asked at all.
+    None too when llm.provider is off, whatever llm.fallback says: off means that
+    no model is asked through an API and a key. Haiku runs on the user's own
+    Claude login, through the `claude` command, and is still asked.
     llm.base_url, when set, is the address asked instead of the service's own.
     """
     if settings.get("llm.provider") == "off":
@@ -244,8 +246,8 @@ class LLMClient:
                 providers.append({**cloud, "api_key": api_key})
         if not providers:
             if settings.get("llm.provider") == "off":
-                raise ModelUnavailable("No model is asked: llm.provider is off (see `coworker config show`).")
-            if cloud:
+                reason = "llm.provider is off, so no cloud model may stand in"
+            elif cloud:
                 reason = f"cloud_llm is {allowed} but {cloud['api_key_env']} is not set"
             else:
                 reason = f"cloud_llm is {settings.get('llm.fallback')}, so no cloud model may stand in"

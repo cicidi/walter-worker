@@ -1,4 +1,4 @@
-"""One-time migration: pre-rename INITIATIVE markers -> FEATURE markers.
+"""One-time migration: pre-rename INITIATIVE markers -> WW-FEATURE markers.
 
 CLAUDE.local.md files written before the initiative->feature rename carry
 `<!-- INITIATIVE:x START -->`, `<!-- INITIATIVE:x END -->`, an
@@ -18,7 +18,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from .templates.local_claude_md import FEATURE_PLACEHOLDER
+from .templates.local_claude_md import FEATURE_PLACEHOLDER, OWN_MARKER
 
 _START_HEADING_RE = re.compile(
     r"(<!--\s*INITIATIVE:(\S+)\s+START\s*-->[ \t]*\n)## Active Initiative:"
@@ -28,11 +28,11 @@ _PLACEHOLDER_RE = re.compile(r"<!--\s*INITIATIVE_PLACEHOLDER\s*-->")
 
 
 def migrate_text(text: str) -> str:
-    """Return text with every old marker in the current FEATURE form."""
+    """Return text with every INITIATIVE marker in the form written today."""
     # The heading is only rewritten where it opens a marker block, so the
     # user's own prose that mentions an initiative is left alone.
     text = _START_HEADING_RE.sub(r"\1## Active Feature:", text)
-    text = _MARKER_RE.sub(r"<!-- FEATURE:\1 \2 -->", text)
+    text = _MARKER_RE.sub(rf"<!-- {OWN_MARKER}:\1 \2 -->", text)
     if FEATURE_PLACEHOLDER in text:
         # Two placeholders would make the next activation inject twice.
         text = _PLACEHOLDER_RE.sub("", text)

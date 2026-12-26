@@ -43,13 +43,12 @@ FEATURE_PLACEHOLDER = "<!-- FEATURE_PLACEHOLDER -->"
 # migration in marker_migration.py. Deprecated, remove after 0.2.0.
 LEGACY_FEATURE_PLACEHOLDER = "<!-- INITIATIVE_PLACEHOLDER -->"
 
-# Marker dialect: FEATURE is what we write, INITIATIVE is what older files carry.
+# Marker dialect: WW-FEATURE is what we write, FEATURE and INITIATIVE are what older files carry.
 # Shared with the Claude adapter so both agree on what counts as a block.
 # Deprecated, remove after 0.2.0: INITIATIVE is read only until
-# marker_migration.py has run on every machine; then this becomes "FEATURE".
-# WW-FEATURE is walter-worker's own word, read here before anything writes it: FEATURE
-# is also written by another harness, and a session that is already running keeps the
-# readers it started with (PRD 2026-12-23 P1-5).
+# marker_migration.py has run on every machine.
+# WW-FEATURE is walter-worker's own word: FEATURE is also written by another harness
+# (PRD 2026-12-23 P1-5).
 OWN_MARKER = "WW-FEATURE"
 MARKER_DIALECT = rf"(?:{OWN_MARKER}|FEATURE|INITIATIVE)"
 
@@ -67,6 +66,19 @@ _FEATURE_ANY_RE = re.compile(
     rf"<!--\s*{MARKER_DIALECT}:\S+\s+END\s*-->\n?",
     re.DOTALL,
 )
+
+
+def _is_ours(block: str) -> bool:
+    """Whether walter-worker wrote this block. FEATURE is shared, so there the name must be one of its features."""
+    from ..config import feature_exists
+
+    word, name = re.match(r"<!--\s*([\w-]+):(\S+)", block).groups()
+    if word != "FEATURE":
+        return True
+    try:
+        return feature_exists(name)
+    except (OSError, ValueError):
+        return False
 
 
 def drop_feature_blocks(content: str) -> str:
@@ -122,7 +134,8 @@ def update_project_info(content: str, project_info: dict) -> str:
 
 
 def inject_feature_into_local_md(content: str, feature_block: str) -> str:
-    cleaned = _FEATURE_ANY_RE.sub("", content)
+    # Another harness's FEATURE block stays; walter-worker's own older block gives way to the new one.
+    cleaned = _FEATURE_ANY_RE.sub(lambda found: "" if _is_ours(found[0]) else found[0], content)
     # A legacy placeholder is replaced and upgraded to the current spelling.
     for placeholder in (FEATURE_PLACEHOLDER, LEGACY_FEATURE_PLACEHOLDER):
         if placeholder in cleaned:
