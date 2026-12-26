@@ -15,6 +15,7 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-N | 2026-12-26 | Tests run on the system the work is done on: Linux for work done on Linux, the Mac for work done on a Mac. GitHub checks on Linux only, and nothing waits for a Mac. |
 | ARD-M | 2026-12-26 | The specifications have two levels and the order of a book. Every area of walter-worker is a feature at the top level again, and this feature keeps the overview, the shared rules and the glossary. A feature has at most three sub-features, and a sub-feature has none. `docs/INDEX.md` gives the order. |
 | ARD-L | 2026-12-26 | Documents that newer specifications replaced, or that are not walter-worker's, are deleted and not kept as history. Git keeps them at commit `07fe388`. The wrong-history folder stays. |
 | ARD-K | 2026-12-25 | The five areas for which pull request 141 proposed new features are written into the feature that owns their code: standing rules into feature-system, the health check into install-and-uninstall, skill commands into core-cli, the knowledge commands into memory-platform, developer tooling into this feature. Pull request 141 is closed without a merge. |
@@ -30,6 +31,10 @@ Decisions that span walter-worker's areas. Newest first. Each decision has an en
 | ARD-D | 2026-07-07 | GitHub checks every pull request and every push to `master`: the Python tests, a build and install of the package, and a lint of the shell scripts. |
 
 ## Evidence Appendix
+
+### ARD-N
+
+The owner decided it on 2026-12-26, so that a pull request no longer waits for another system. On that day the checks of pull request 171 waited for a free Mac at GitHub each time; two jobs were cancelled after 15 minutes, before a single test ran, and showed as failed (run 51927366214). walter-worker still has to work on macOS (install-and-uninstall PRD-A). What is given up: a change made on Linux that breaks on a Mac is not seen until somebody works on a Mac. Changes the systems of ARD-D's and ARD-H's jobs, and the macOS jobs of commit `45d7045`.
 
 ### ARD-M
 
@@ -116,3 +121,4 @@ The first workflow had these three jobs. The comment on the build job gives its 
 | 0.5 | 2026-12-25 | ARD-K: the five areas of pull request 141 go into existing features |
 | 0.6 | 2026-12-26 | ARD-L: older documents are deleted; the list of daily decision records is removed |
 | 0.7 | 2026-12-26 | ARD-M: two levels, in the order of a book; the areas are at the top level again |
+| 0.8 | 2026-12-26 | ARD-N: tests run on the system the work is done on |
