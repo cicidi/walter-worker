@@ -64,6 +64,8 @@ When the user runs `add`:
 5. Ask once who owns the project, who is on call, which Slack channels it has, and where it runs. Record what the
    user gives; skip what they do not know:
    `coworker project edit <name> --add-owner <person> --oncall <who> --add-slack '#channel' --deploy env=prod`.
-   `--deploy KEY=VALUE` holds facts such as `env`, `region` or a status page, never a secret. Owners, on-call and
-   deploy facts stay in `~/.coworker/project.yaml` and in session context; `project sync` does not write them
-   into `CLAUDE.md`
+   `--deploy KEY=VALUE` holds facts such as `env`, `region` or a status page, never a secret: one that looks
+   like a secret is refused. To correct an entry: `--remove-owner <person>`, `--remove-slack <channel>`,
+   `--deploy KEY=` and `--oncall ""`. Owners, on-call and deploy facts stay in `~/.coworker/project.yaml` and
+   go to a feature's sessions; `project sync` leaves them out of the block it writes into each project's
+   `CLAUDE.local.md`, which does hold the Slack channels

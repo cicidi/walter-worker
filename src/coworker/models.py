@@ -1,6 +1,6 @@
 from __future__ import annotations
 from typing import Any
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class McpServer(BaseModel):
@@ -92,7 +92,7 @@ class ProjectEntry(BaseModel):
     local_path: str
     repo: str = ""
     team: str = ""
-    # Who to ask and where it runs; given to a feature's sessions, never written into CLAUDE.md.
+    # Who to ask and where it runs; given to a feature's sessions, and left out of what `project sync` writes.
     owners: list[str] = Field(default_factory=list)
     oncall: str = ""
     deploy: dict[str, str] = Field(default_factory=dict)
@@ -101,6 +101,26 @@ class ProjectEntry(BaseModel):
     downstream: list[ProjectRef] = Field(default_factory=list)
     knowledge_pool: list[KnowledgePoolEntry] = Field(default_factory=list)
     refs: Refs = Field(default_factory=Refs)
+
+
+    # The catalog is also written by hand. One odd value under these keys must not cost the whole file.
+    @field_validator("owners", mode="before")
+    @classmethod
+    def _names(cls, value):
+        given = value if isinstance(value, list) else [] if value is None else [value]
+        names = [str(v.get("name", "")) if isinstance(v, dict) else str(v) for v in given]
+        return [n for n in names if n.strip()]
+
+    @field_validator("oncall", mode="before")
+    @classmethod
+    def _one_line(cls, value):
+        return "" if value is None else ", ".join(str(v) for v in value) if isinstance(value, list) else str(value)
+
+    @field_validator("deploy", mode="before")
+    @classmethod
+    def _texts(cls, value):
+        given = value if isinstance(value, dict) else {}
+        return {str(k): str(v).lower() if isinstance(v, bool) else str(v) for k, v in given.items() if v is not None}
 
 
 class ProjectCatalog(BaseModel):

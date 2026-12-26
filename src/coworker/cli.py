@@ -962,19 +962,30 @@ def project_add(name, local_path, repo, team):
 )
 @click.option("--add-kp-url", "kp_url", default=None)
 @click.option("--add-kp-type", "kp_type", default="other")
-@click.option("--team", default=None, help="Owning team")
+@click.option("--team", default=None, help='Owning team; "" takes it away')
 @click.option("--add-owner", "owners", multiple=True, help="Add a person who owns the project")
-@click.option("--oncall", default=None, help="Who is on call for it: a rotation, a group or a person")
+@click.option("--remove-owner", "not_owners", multiple=True, help="Take an owner away")
+@click.option("--oncall", default=None, help='Who is on call for it: a rotation, a group or a person; "" takes it away')
 @click.option("--add-slack", "channels", multiple=True, help="Add a Slack channel of the project")
+@click.option("--remove-slack", "not_channels", multiple=True, help="Take a Slack channel away")
 @click.option("--deploy", "deploy", multiple=True,
               help="A fact about where it runs, KEY=VALUE (env=prod); KEY= takes one away. Never a secret")
 def project_edit(
-    name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type, team, owners, oncall, channels, deploy
+    name, local_path, repo, add_upstream, add_downstream, kp_url, kp_type, team, owners, not_owners, oncall,
+    channels, not_channels, deploy
 ):
     """Edit a project entry."""
-    facts = [fact.partition("=") for fact in deploy]
-    if any(not key.strip() or not sign for key, sign, _ in facts):
+    from .redact import redact
+
+    facts = [(key.strip(), sign, " ".join(value.split())) for key, sign, value in (f.partition("=") for f in deploy)]
+    if any(not key or not sign for key, sign, _ in facts):
         raise click.ClickException("--deploy takes KEY=VALUE, for example env=prod")
+    for key, _, value in facts:  # the catalog is a plain text file, and these facts go to every session of a feature
+        if redact(f"{key}={value}") != f"{key}={value}":
+            raise click.ClickException(
+                f"--deploy {key} looks like a secret, and the catalog is a plain text file: nothing was saved. "
+                "If it is not a secret, give the fact another name.")
+    bare = lambda channel: channel.strip().lstrip("#")  # noqa: E731 - "#pay" and "pay" are one channel
     catalog = load_project_catalog()
     for p in catalog.projects:
         if p.name == name:
@@ -992,18 +1003,23 @@ def project_edit(
                 p.knowledge_pool.append(
                     KnowledgePoolEntry(url=kp_url, type=kp_type)
                 )
-            if team:
-                p.team = team
-            if oncall:
-                p.oncall = oncall
-            p.owners += [o for o in dict.fromkeys(owners) if o not in p.owners]
-            known = {s.channel for s in p.refs.slack}
-            p.refs.slack += [SlackRef(channel=c) for c in dict.fromkeys(channels) if c not in known]
+            if team is not None:
+                p.team = team.strip()
+            if oncall is not None:
+                p.oncall = " ".join(oncall.split())
+            gone = {o.strip() for o in not_owners}
+            p.owners = [o for o in p.owners if o not in gone]
+            p.owners += [o for o in dict.fromkeys(o.strip() for o in owners) if o and o not in p.owners]
+            closed = {bare(c) for c in not_channels}
+            p.refs.slack = [s for s in p.refs.slack if bare(s.channel) not in closed]
+            for channel in (c.strip() for c in channels):
+                if bare(channel) and bare(channel) not in {bare(s.channel) for s in p.refs.slack}:
+                    p.refs.slack.append(SlackRef(channel=channel))
             for key, _, value in facts:
                 if value:
-                    p.deploy[key.strip()] = value
+                    p.deploy[key] = value
                 else:
-                    p.deploy.pop(key.strip(), None)
+                    p.deploy.pop(key, None)
             save_project_catalog(catalog)
             console.print(f"[green]Updated project '{name}'.[/green]")
             return
@@ -1101,7 +1117,7 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     def _project_name(pp: Path) -> str:
         """Resolve a directory to a catalog project name, falling back to basename."""
         try:
-            for entry in load_project_catalog().entries:
+            for entry in load_project_catalog().projects:
                 if entry.local_path == str(pp.resolve()):
                     return entry.name
         except Exception:
