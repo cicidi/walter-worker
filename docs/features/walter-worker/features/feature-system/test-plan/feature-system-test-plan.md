@@ -38,6 +38,7 @@ The cases below also have a result.
 | **TST-P** | PRD-K, PRD-L | Refuse, add a feature, edit, close, read in the next session | by hand | pass 2026-12-14 |
 | **TST-Q** | PRD-N | Places, people, documents and decisions are given and cut at the limit; worktrees, the folder that holds them, and a removed worktree share one name for notes | `test_facts.py`, `on-session-start.bats` | pass 2026-12-14 |
 | **TST-R** | PRD-L | Flags keep their default, save at once, refuse an off skill; the start hook says a handoff was not loaded | `test_flags.py`; `on-session-start.bats` | pass 2026-12-16 |
+| **TST-S** | PRD-O | A project folder and a folder of checkouts with no `CLAUDE.local.md` are told the parent folder's file by its path and not by its feature; a folder with its own file, and one with none above it, are told nothing | `on-session-start.bats` | pass 2026-12-25 |
 
 Not covered by any test today: the backup taken before the cross-project sweep (TST-K), the file staying unchanged across repeated activation (TST-L, QUES-G), the old `initiatives/` folder (QUES-C), an active-feature lookup on an old marker (QUES-B), and how the command line reports an invalid name (QUES-A). These gaps are tracked in the [design](../design/feature-system-design.md#open-questions).
 
@@ -67,6 +68,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-L | TST-N, TST-P, TST-R |
 | PRD-M | TST-O |
 | PRD-N | TST-Q |
+| PRD-O | TST-S |
 
 ## Change Log
 
@@ -82,3 +84,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 0.8 | 2026-12-14 | TST-Q: the folder of the worktrees |
 | 0.9 | 2026-12-14 | TST-N: a dead process is found at once |
 | 1.0 | 2026-12-16 | TST-N: skeleton handoff; TST-R: feature flags |
+| 1.1 | 2026-12-25 | TST-S: a `CLAUDE.local.md` loaded from a parent folder is named |

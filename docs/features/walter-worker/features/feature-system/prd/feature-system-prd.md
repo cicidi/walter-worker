@@ -49,6 +49,7 @@ As a developer who used walter-worker before the rename, I want my initiatives t
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
 | **PRD-M** | An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first. |
 | **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
+| **PRD-O** | A session started in a folder that has no `CLAUDE.local.md` is told which parent folder's `CLAUDE.local.md` Claude Code loaded in its place, and tells the user. |
 
 ## Out of Scope
 
@@ -68,3 +69,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.4 | 2026-12-07 | PRD-I: marker migration and removal point (ARD-F) |
 | 0.5 | 2026-12-14 | PRD-K to PRD-M: the feature gate and the handoff (ARD-G) |
 | 0.6 | 2026-12-14 | PRD-N: the fixed facts (ARD-H) |
+| 0.7 | 2026-12-25 | PRD-O: a `CLAUDE.local.md` loaded from a parent folder is named |

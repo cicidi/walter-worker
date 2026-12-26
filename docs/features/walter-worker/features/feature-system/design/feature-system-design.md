@@ -108,6 +108,8 @@ People and dependencies are lists of a name and a note in the record, set with `
 
 A session's notes are stored under the folder name of the repository's original checkout, for every worktree, and the search command the hook gives uses that name. The folder that holds the checkouts, `<repo>-worktrees`, has the repository's name too, and so has a worktree that was removed before its session ended. The dashboard names projects by the same rule.
 
+Claude Code loads the `CLAUDE.local.md` of every folder above the session's folder. When the session's folder, a project or a folder that holds checkouts, has no `CLAUDE.local.md`, the SessionStart hook walks up to the root and names each one it finds: the session is told that the file belongs to that parent folder and not to this one, and to say so to the user in one line. The feature in that file is not named, so that it is not taken for the session's own. A folder with a `CLAUDE.local.md` of its own is told nothing. Like the rest of the hook's text for the model, this is given only in catalog projects (install-and-uninstall DSGN-L). This implements PRD-O.
+
 ### DSGN-J — Feature flags
 
 The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
@@ -187,3 +189,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 0.9 | 2026-12-14 | DSGN-H: a killed session is known by its process, not by a day of silence |
 | 1.0 | 2026-12-16 | DSGN-H: a broken reply gets a skeleton handoff; DSGN-J: feature flags |
 | 1.1 | 2026-12-25 | DSGN-F: readers know the marker `WW-FEATURE` (ARD-I) |
+| 1.2 | 2026-12-25 | DSGN-I: a `CLAUDE.local.md` loaded from a parent folder is named (PRD-O) |
