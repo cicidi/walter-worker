@@ -1,0 +1,445 @@
+"""Turns the blocks of a page into Textual widgets."""
+from __future__ import annotations
+
+import asyncio
+import threading
+
+from rich.cells import cell_len
+from rich.text import Text
+from textual import on, work
+from textual.app import ComposeResult
+from textual.binding import Binding
+from textual.containers import Horizontal, Vertical
+from textual.content import Content
+from textual.timer import Timer
+from textual.widget import Widget
+from textual.widgets import Button, Collapsible, DataTable, Input, Select, Static, Switch, Tree
+from textual.widgets import Markdown as MarkdownView
+
+from . import blocks as b
+from . import fmt, pages
+
+
+def words(text, style: str = b.INK) -> Text:
+    """A text for a Static: a plain string is never read as markup."""
+    out = b.rich(text)
+    out.style = style
+    return out
+
+
+class Grid(DataTable):
+    """A table whose rows open, sorted by a column's head or by keys. Columns that grow share the room that is left."""
+
+    BINDINGS = [Binding("enter", "select_cursor", "Open"), Binding("s", "sort(1)", "Sort"), Binding("S", "flip", "Reverse"),
+                Binding("y", "copy_resume", "Copy resume")]
+    GAP = 2  # cells between two columns
+
+    def __init__(self, spec: b.Table):
+        super().__init__(cursor_type="row", cell_padding=1, id=spec.id, classes="fill" if spec.fill else "")
+        self.spec, self.order = spec, list(spec.rows)
+        self.by, self.down = None, True
+        self.cells: dict[int, list] = {}
+        self.laid = 0
+
+    def on_mount(self) -> None:
+        self.lay()
+        if self.spec.states is not None:
+            self.set_interval(3, self.follow)
+
+    @work(exclusive=True, group="states")
+    async def follow(self) -> None:
+        """A session that starts or ends while the table is shown changes its state there."""
+        now, held = await asyncio.to_thread(pages.live_states), self.spec.states
+        changed = {sid for sid in now.keys() | held.keys() if now.get(sid) != held.get(sid)}
+        if changed:
+            held.clear()
+            held.update(now)
+            for row in self.spec.rows:
+                if row.get("id") in changed:
+                    self.cells.pop(id(row), None)
+            self.lay()
+
+    def on_resize(self) -> None:
+        if self.size.width != self.laid:
+            self.lay()
+
+    def _cells(self, row: dict) -> list:
+        """The row's cells, made once: a chart in a cell costs time."""
+        if id(row) not in self.cells:
+            made = []
+            for col in self.spec.cols:
+                value = col.render(row) if col.render else row.get(col.key)
+                made.append(b.safe(value) if isinstance(value, Text) else b.rich((fmt.DASH if value in (None, "") else str(value), b.INK2)))
+            self.cells[id(row)] = made
+        return self.cells[id(row)]
+
+    def _widths(self, room: int) -> dict[int, int]:
+        """The columns that stand, by their place in the page's list, each with its width."""
+        cols, sample = self.spec.cols, self.order[:200]
+        need = {i: min(col.most, max([cell_len(col.label) + 2, *(max(cell_len(part) for part in self._cells(r)[i].plain.split("\n")) for r in sample)]))
+                for i, col in enumerate(cols)}
+        shares, growing = sum(col.grow for col in cols), sum(1 for col in cols if col.grow)
+        wanted = max(40, 16 * growing)  # cells for the columns that grow, before a spare one stands beside them
+
+        def left() -> int:
+            return room - sum(w + self.GAP for i, w in need.items() if not cols[i].grow) - self.GAP * growing
+
+        while left() < wanted and (spare := [i for i in need if cols[i].spare]):
+            del need[max(spare, key=lambda i: cols[i].spare)]
+        rest = max(0, left() - 12 * growing)  # 12 cells for each, and the rest by its share
+        return {i: 12 + rest * cols[i].grow // shares if cols[i].grow else w for i, w in need.items()}
+
+    def lay(self) -> None:
+        room = self.size.width or 0
+        if not room:
+            return
+        self.laid, at = room, self.cursor_row
+        self.clear(columns=True)
+        widths = self._widths(room - (1 if len(self.order) * self.spec.lines > self.size.height else 0))
+        for i, width in widths.items():
+            col = self.spec.cols[i]
+            mark = (" ▼" if self.down else " ▲") if i == self.by else ""
+            self.add_column(Text(col.label + mark, style=b.TONE["clay"] if mark else b.INK3, justify="right" if col.num else "left"), width=width, key=str(i))
+        for row in self.order:
+            line = []
+            for i, width in widths.items():
+                cell = self._cells(row)[i]
+                parts = [part.copy() for part in cell.split("\n")] or [Text()]
+                for part in parts:
+                    part.truncate(width, overflow="ellipsis")
+                    if self.spec.cols[i].num:  # by hand: a text set to the right loses the blank end of a bar
+                        part.pad_left(width - part.cell_len)
+                shown = Text("\n").join(parts)
+                shown.no_wrap = True
+                line.append(shown)
+            self.add_row(*line, height=self.spec.lines)
+        if self.order:
+            self.move_cursor(row=min(at, len(self.order) - 1))
+
+    @property
+    def row(self) -> dict | None:
+        return self.order[self.cursor_row] if 0 <= self.cursor_row < len(self.order) else None
+
+    def sort_by(self, i: int, down: bool | None = None) -> None:
+        col = self.spec.cols[i]
+        self.down = down if down is not None else (not self.down if i == self.by else col.num)
+        self.by = i
+
+        def value(row):
+            v = col.sort(row) if col.sort else row.get(col.key)
+            return None if v == "" else v
+
+        known, unknown = [r for r in self.spec.rows if value(r) is not None], [r for r in self.spec.rows if value(r) is None]
+        try:
+            known.sort(key=value, reverse=self.down)
+        except TypeError:
+            known.sort(key=lambda r: str(value(r)), reverse=self.down)
+        self.order = known + unknown  # unknown values stand last in either direction
+        self.lay()
+
+    def action_sort(self, step: int) -> None:
+        self.sort_by(0 if self.by is None else (self.by + step) % len(self.spec.cols), down=None)
+
+    def action_flip(self) -> None:
+        self.sort_by(self.by or 0, not self.down)
+
+    def action_copy_resume(self) -> None:
+        row = self.row or {}
+        if resume := row.get("resume"):
+            self.app.copy_resume(row["id"], resume)
+
+    def check_action(self, action: str, parameters) -> bool | None:
+        if action == "copy_resume":
+            return any(r.get("resume") for r in self.spec.rows[:50])
+        return True
+
+    @on(DataTable.HeaderSelected)
+    def _head(self, event: DataTable.HeaderSelected) -> None:
+        event.stop()
+        self.sort_by(int(event.column_key.value))
+
+    @on(DataTable.RowSelected)
+    def _open(self, event: DataTable.RowSelected) -> None:
+        event.stop()
+        row = self.row
+        if self.spec.expand and row is not None:
+            self.app.open(self.spec.title(row) if self.spec.title else "Detail", lambda: self.spec.expand(row))
+
+
+class Fold(Collapsible):
+    """A part that is loaded when it is first opened."""
+
+    def __init__(self, spec: b.Fold):
+        self.spec, self.asked = spec, False
+        super().__init__(Vertical(classes="fold-body"), title=Content(spec.title), collapsed=not spec.open)
+
+    def on_mount(self) -> None:
+        if self.spec.open:
+            self.load()
+
+    @on(Collapsible.Expanded)
+    def _opened(self, event) -> None:
+        if event.collapsible is self:
+            self.load()
+
+    @work
+    async def load(self) -> None:
+        if self.asked:
+            return
+        self.asked = True
+        body = self.query_one(".fold-body")
+        try:
+            made = await asyncio.to_thread(self.spec.load)
+        except Exception as e:
+            self.asked = False
+            await body.remove_children()
+            await body.mount(Static(words(f"Could not load this. {e}", b.TONE["bad"])))
+            return
+        await body.remove_children()
+        await body.mount_all(widgets(made))
+
+
+async def aside(work):
+    """Runs `work` in a thread that quitting does not wait for."""
+    loop, done = asyncio.get_running_loop(), asyncio.Event()
+    got: dict = {}
+
+    def run() -> None:
+        try:
+            got["answer"] = work()
+        except Exception as e:
+            got["error"] = e
+        try:
+            loop.call_soon_threadsafe(done.set)
+        except RuntimeError:
+            pass  # the app has quit meanwhile
+    threading.Thread(target=run, daemon=True).start()
+    await done.wait()
+    if "error" in got:
+        raise got["error"]
+    return got["answer"]
+
+
+class Acts(Vertical):
+    def __init__(self, spec: b.Acts):
+        super().__init__(classes="acts")
+        self.spec = spec
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(classes="act-row"):
+            for i, act in enumerate(self.spec.acts):
+                button = Button(Content(fmt.harmless(act.label)), name=str(i), compact=True, classes="danger" if act.danger else "")
+                button.tooltip = act.hint or None
+                yield button
+        yield Static("", classes="said")
+
+    @on(Button.Pressed)
+    def _pressed(self, event: Button.Pressed) -> None:
+        event.stop()
+        act = self.spec.acts[int(event.button.name)]
+        if act.run is None:
+            act.then(self.app)
+        else:
+            self.run_act(act, event.button)
+
+    @work
+    async def run_act(self, act: b.Act, button: Button) -> None:
+        said = self.query_one(".said", Static)
+        button.disabled = True
+        said.update(words("Working…", b.INK3))
+        try:
+            answer = await (aside(act.run) if act.slow else asyncio.to_thread(act.run))
+        except Exception as e:
+            said.update(words(f"Did not work: {e}", b.TONE["bad"]))
+            button.disabled = False
+            return
+        button.disabled = False
+        said.update(words(answer or "Done.", b.TONE["good"]))
+        if act.then:
+            self.app.say(answer or "Done.")
+            act.then(self.app)
+
+
+def on_of(on: int, of: int) -> Text:
+    return b.rich(("Switched on  ", b.INK3), b.strong(f"{on} of {of}"))
+
+
+class Switches(Vertical):
+    def __init__(self, spec: b.Switches):
+        super().__init__(classes="switches")
+        self.spec = spec
+
+    def compose(self) -> ComposeResult:
+        for i, (state, text, notes, _) in enumerate(self.spec.rows):
+            with Horizontal(classes="switch-row"):
+                yield Switch(state, name=str(i), animate=False)
+                with Vertical(classes="switch-text"):
+                    yield Static(words(text))
+                    for line in notes:
+                        yield Static(words(line, b.INK3))
+                    yield Static("", classes="said")
+
+    @on(Switch.Changed)
+    def _changed(self, event: Switch.Changed) -> None:
+        event.stop()
+        self.put(event.switch, event.value)
+
+    @work
+    async def put(self, switch: Switch, value: bool) -> None:
+        said = switch.parent.query_one(".said", Static)
+        count = self.screen.query(".switched-on")
+        switch.disabled = True
+        try:
+            answer = await asyncio.to_thread(self.spec.rows[int(switch.name)][3], value)
+            said.update(words(answer, b.TONE["good"]))
+            if count:
+                switches = self.screen.query(Switch)
+                count.first(Static).update(on_of(sum(s.value for s in switches), len(switches)))
+        except Exception as e:
+            said.update(words(f"Not saved: {e}", b.TONE["bad"]))
+            with switch.prevent(Switch.Changed):
+                switch.value = not value
+        switch.disabled = False
+        switch.focus()
+
+
+class FileTree(Tree):
+    """Project → folder → file, filled as it is opened."""
+
+    def __init__(self, root: dict):
+        super().__init__("Files", classes="fill")
+        self.show_root = False
+        self.data_root = root
+
+    def on_mount(self) -> None:
+        self.root.expand()
+        self.fill(self.root, self.data_root)
+
+    def fill(self, at, node: dict) -> None:
+        kids = sorted(node["kids"].values(), key=lambda k: -(k["reads"] + k["writes"]))
+        for kid in kids:
+            name = kid["name"]
+            while len(kid["kids"]) == 1 and at is not self.root:  # a chain of folders with one child each stands on one line
+                only = next(iter(kid["kids"].values()))
+                if not only["kids"]:
+                    break
+                kid, name = only, f"{name}/{only['name']}"
+            folder = bool(kid["kids"])
+            label = b.rich((name + ("/" if folder else ""), "bold" if folder else b.INK2), b.dim(f"   {fmt.n(kid['writes'])} edits  {fmt.n(kid['reads'])} reads  "
+                           + (fmt.many(kid["files"], "file") if folder else fmt.ago(kid["leaf"]["last_touched"]))))
+            at.add(label, data=kid) if folder else at.add_leaf(label)
+
+    @on(Tree.NodeExpanded)
+    def _expanded(self, event: Tree.NodeExpanded) -> None:
+        if event.node is not self.root and event.node.data and not event.node.children:
+            self.fill(event.node, event.node.data)
+
+
+class SearchBar(Horizontal):
+    def __init__(self, value: str):
+        super().__init__(classes="search-bar")
+        self.value = value
+
+    def compose(self) -> ComposeResult:
+        yield Static("Search ", classes="search-label")
+        yield Input(self.value, placeholder='Words said in a session, then Enter; put a phrase in "quotes"', id="search", compact=True)
+
+    @on(Input.Submitted)
+    def _submitted(self, event: Input.Submitted) -> None:
+        event.stop()
+        kept = {"scripts": True} if self.app.extra.get("scripts") else {}
+        self.app.go("sessions", q=event.value.strip(), **kept)
+
+
+class Lessons(Vertical):
+    """The lessons, narrowed by words and by kind, state and project."""
+
+    def __init__(self, store: dict | None):
+        super().__init__(classes="lessons")
+        self.store, self.asked = store or {}, {"q": "", "type": "", "state": "", "project": ""}
+        self.timer: Timer | None = None
+
+    def compose(self) -> ComposeResult:
+        with Horizontal(classes="lesson-filters"):
+            yield Input(placeholder="Words in the lesson, topic or problem", compact=True, id="lesson-words")
+            for key, label, items in (("type", "Kind", "by_type"), ("state", "State", "by_state"), ("project", "Project", "by_project")):
+                options = [(Content(f"{i['value']} ({i['count']})"), i["value"]) for i in self.store.get(items) or [] if i["value"] != "(none)"]
+                yield Select(options, prompt=f"{label}: all", name=key, compact=True)
+        yield Vertical(classes="lesson-rows")
+
+    def on_mount(self) -> None:
+        self.load()
+
+    @on(Input.Changed)
+    def _typed(self, event: Input.Changed) -> None:
+        event.stop()
+        self.asked["q"] = event.value
+        if self.timer:
+            self.timer.stop()
+        self.timer = self.set_timer(0.25, self.load)
+
+    @on(Select.Changed)
+    def _picked(self, event: Select.Changed) -> None:
+        event.stop()
+        self.asked[event.select.name] = "" if event.select.is_blank() else event.value
+        self.load()
+
+    @work(exclusive=True)
+    async def load(self) -> None:
+        out = self.query_one(".lesson-rows")
+        try:
+            made = await asyncio.to_thread(pages.lessons, self.app.source, dict(self.asked))
+        except Exception as e:
+            made = [b.Say(f"Could not load lessons. {e}", "bad")]
+        await out.remove_children()
+        await out.mount_all(widgets(made))
+
+
+def _section(spec: b.Section) -> Widget:
+    box = Vertical(*([Static(words(spec.lead, b.INK2), classes="lead")] if spec.lead else []), *widgets(spec.blocks), classes="section")
+    box.border_title = Content(spec.title)
+    return box
+
+
+def widget(block) -> Widget:
+    match block:
+        case b.Head():
+            return Static(b.rich((block.title, f"bold {b.TONE['clay']}"), "\n" if block.lead else None, words(block.lead, b.INK2) if block.lead else None), classes="head")
+        case b.SwitchedOn():
+            return Static(on_of(block.on, block.of), classes="switched-on")
+        case b.Say():
+            return Static(b.rich(("● ", b.tone(block.tone)), block.text), classes="finding")
+        case b.Note():
+            return Static(words(block.text, b.INK3), classes="note")
+        case b.Sub():
+            return Static(words(block.text, f"bold {b.INK}"), classes="sub")
+        case b.Raw():
+            return Static(words(block.text), classes="raw")
+        case b.Markdown():
+            return MarkdownView(block.text, open_links=False)
+        case b.Chart():
+            return Static(block.draw, classes="chart")
+        case b.Section():
+            return _section(block)
+        case b.Fold():
+            return Fold(block)
+        case b.Table():
+            return Grid(block) if block.rows else Static(words(block.empty, b.INK3), classes="note")
+        case b.Acts():
+            return Acts(block)
+        case b.Switches():
+            return Switches(block)
+        case b.Files():
+            return FileTree(block.root)
+        case b.SearchBar():
+            return SearchBar(block.value)
+        case b.Live():
+            from .board import Board  # it is made of pages and blocks too
+            return Board()
+        case b.Lessons():
+            return Lessons(block.store)
+    raise TypeError(block)
+
+
+def widgets(made: list) -> list[Widget]:
+    return [widget(block) for block in made]

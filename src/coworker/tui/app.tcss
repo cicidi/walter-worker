@@ -1,0 +1,101 @@
+/* The colors of the web pages (dashboard/static/app.css): Deep Ocean ground, Clay Orange accent. */
+$ocean-900: #081a2b; $ocean-800: #0b2034; $ocean-700: #102d46; $ocean-500: #1f4567;
+$line: #1c3f5f; $line-strong: #2d5b86; $ink: #eef3f8; $ink-2: #a9bdd0; $ink-3: #7c97b1; $clay: #d98a3a; $crayon: #f2c94c;
+
+Screen { background: $ocean-800; color: $ink; }
+* { scrollbar-background: $ocean-800; scrollbar-background-hover: $ocean-800; scrollbar-background-active: $ocean-800; scrollbar-corner-color: $ocean-800;
+  scrollbar-color: $line-strong; scrollbar-color-hover: $clay; scrollbar-color-active: $clay; }
+#shell { height: 1fr; }
+#nav { width: 24; height: 1fr; background: $ocean-900; border: none; border-right: vkey $line; padding: 1 1; scrollbar-size-vertical: 1; }
+#nav:focus { border: none; border-right: vkey $clay; }
+#nav > .option-list--option { color: $ink-2; }
+#nav > .option-list--option-highlighted { background: $ocean-500; color: $ink; text-style: bold; }
+#right { width: 1fr; }
+#column { width: 1fr; height: 1fr; overflow: hidden; }
+Screen.-narrow #nav { display: none; }
+Screen.-narrow.nav-open #nav { display: block; }
+
+#filters { height: 1; background: $ocean-900; padding: 0 1; }
+#filters Select { width: 1fr; max-width: 34; margin-right: 1; }
+#clear { color: $clay; background: $ocean-900; }
+#unfiltered { height: 1; background: $ocean-900; padding: 0 1; }
+Select > SelectCurrent { background: $ocean-700; color: $ink; }
+Select > SelectOverlay { background: $ocean-700; color: $ink; }
+
+#main, #detail { height: 1fr; padding: 1 2; scrollbar-size-vertical: 1; }
+#crumbs { height: 1; background: $ocean-900; padding: 0 2; }
+.head { margin-bottom: 1; }
+.lead { margin-bottom: 1; }
+.finding { height: auto; }
+.note { height: auto; margin: 0 0 1 0; }
+.sub { margin: 1 0 0 0; }
+.raw { background: $ocean-900; padding: 0 1; margin-bottom: 1; height: auto; }
+.chart { height: auto; margin-bottom: 1; }
+.section { height: auto; border: round $line-strong; border-title-color: $ink; border-title-style: bold; padding: 0 1; margin-bottom: 1; }
+.section > :last-child { margin-bottom: 0; }
+.fold-body { height: auto; }
+Collapsible { background: $ocean-800; border: none; padding: 0; height: auto; }
+CollapsibleTitle { color: $clay; background: $ocean-800; }
+Markdown { background: $ocean-800; }
+
+DataTable { height: auto; max-height: 22; background: $ocean-800; margin-bottom: 1; scrollbar-size-vertical: 1; scrollbar-size-horizontal: 1; }
+DataTable.fill { height: 1fr; min-height: 12; max-height: 100%; }
+DataTable > .datatable--header { background: $ocean-800; }
+DataTable > .datatable--header-hover { background: $ocean-700; }
+DataTable > .datatable--cursor { background: $ocean-700; }
+DataTable:focus > .datatable--cursor { background: $ocean-500; }
+DataTable > .datatable--hover { background: $ocean-700; }
+Tree { background: $ocean-800; }
+Tree.fill { height: 1fr; min-height: 12; }
+
+.acts { height: auto; }
+.act-row { height: auto; }
+.act-row Button { margin-right: 1; min-width: 0; padding: 0 1; }
+Button { background: $ocean-700; color: $ink; }
+Button:hover { background: $ocean-500; }
+Button:focus { background: $clay; color: $ocean-900; text-style: bold; }
+Button.danger { color: #ee8f7d; }
+.said { height: auto; }
+
+.switches { height: auto; }
+.switch-row { height: auto; margin-bottom: 1; }
+.switch-row Switch { border: none; height: 1; padding: 0; width: 8; margin-right: 2; background: $ocean-700; }
+.switch-row Switch:focus { background: $clay; }
+.switch-text { height: auto; }
+
+.search-bar { height: 1; margin-bottom: 1; }
+.search-label { width: 8; color: $ink-3; }
+Input { background: $ocean-700; color: $ink; }
+Input:focus { background: $ocean-500; }
+.lessons, .lesson-rows { height: auto; }
+.lesson-filters { height: 1; margin-bottom: 1; }
+.lesson-filters Input { width: 2fr; margin-right: 1; }
+.lesson-filters Select { width: 1fr; margin-right: 1; }
+
+Board { height: auto; }
+#views { margin-bottom: 1; }
+#cards { height: auto; }
+.project-name { margin-top: 1; }
+.checkout { height: auto; border: none; border-top: solid $line-strong; border-title-color: $clay; padding-top: 0; }
+.cards { height: auto; }
+Grid.cards { grid-size: 1; grid-gutter: 0 1; grid-rows: auto; }
+Screen.-wide Grid.cards { grid-size: 2; }
+#columns { height: auto; }
+#columns > .checkout { width: 1fr; margin-right: 1; }
+Screen.-narrow #columns { layout: vertical; }
+Screen.-narrow #columns > .checkout { width: 100%; }
+.card { height: auto; border: round $line; background: $ocean-700; padding: 0 1; border-subtitle-color: #b98d63; }
+.card:focus, .card:focus-within { background: $ocean-500; }
+.card.closed { opacity: 60%; }
+.card.teammate { margin-left: 2; }
+.face, .ask { height: auto; }
+.ask Button.answer { width: 100%; content-align: left middle; text-align: left; margin-bottom: 0; }
+.ask Button.recommended { color: $crayon; }
+
+Footer { background: $ocean-900; }
+FooterKey { background: $ocean-900; color: $ink-2; }
+FooterKey .footer-key--key { color: $clay; background: $ocean-900; }
+
+Moved { align: center middle; background: $ocean-900 60%; }
+Moved > Vertical { width: 72; max-width: 90%; height: auto; background: $ocean-700; border: round $crayon; padding: 1 2; }
+.switched-on { margin-bottom: 1; }

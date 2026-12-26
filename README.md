@@ -140,6 +140,7 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 **In a terminal:**
 ```
 ww search <words>   # Find an earlier session by words said in it; prints the command that resumes it
+ww dashboard        # The dashboard in the terminal: the pages and actions of the web one, no server needed
 ```
 
 `ww` is a short name of the `coworker` program: both names run the same commands. `ww search --help` lists the options.
