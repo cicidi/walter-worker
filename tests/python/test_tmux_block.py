@@ -108,7 +108,8 @@ def test_an_option_that_comes_too_late_is_named(home):
 
 
 def test_restore_brings_the_old_file_back(home, monkeypatch):
-    monkeypatch.chdir(home)     # restore takes a folder named setup in the current one for the backup
+    (home / "setup").mkdir()        # as in walter-worker's own checkout
+    monkeypatch.chdir(home)
     conf = home / ".tmux.conf"
     conf.write_bytes(BY_HAND)
     setup(home, answer=True)

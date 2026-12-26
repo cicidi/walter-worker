@@ -188,8 +188,8 @@ def restore(backup_dir) -> list[Path]:
     its `mcpServers` key back; see _restore_claude_state.
     """
     bd = Path(backup_dir).expanduser()
-    if not bd.is_absolute() and not bd.exists():
-        # bare label: pick newest matching *-<label>
+    if not bd.is_absolute() and not (bd.is_dir() and is_snapshot(bd)):
+        # bare label, also when a folder of that name is here: pick newest matching *-<label>
         matches = sorted(BACKUP_ROOT.glob(f"*-{bd}"))
         if not matches:
             raise FileNotFoundError(f"No backup matching label {bd!r} under {BACKUP_ROOT}")

@@ -104,6 +104,23 @@ def test_restore_by_bare_label(fake_backup_root, tmp_path):
     assert any(p.resolve() == f.resolve() for p in restored)
 
 
+def test_a_folder_named_like_the_label_is_not_the_backup(fake_backup_root, tmp_path, monkeypatch):
+    a = tmp_path / "a.txt"
+    a.write_text("old", encoding="utf-8")
+    dest = backup.snapshot([a], "setup")
+    a.write_text("new", encoding="utf-8")
+    (tmp_path / "setup").mkdir()
+    monkeypatch.chdir(tmp_path)
+
+    backup.restore("setup")
+    assert a.read_text(encoding="utf-8") == "old"
+
+    # The folder of a snapshot can still be given by its relative path.
+    a.write_text("new", encoding="utf-8")
+    backup.restore(dest.relative_to(tmp_path))
+    assert a.read_text(encoding="utf-8") == "old"
+
+
 def test_restore_nonexistent_backup_fails(fake_backup_root):
     """restore raises FileNotFoundError for nonexistent backup dir."""
     with pytest.raises(FileNotFoundError, match="Backup dir not found"):
