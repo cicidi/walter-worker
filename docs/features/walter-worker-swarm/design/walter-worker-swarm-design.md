@@ -109,10 +109,13 @@ A teammate starts in the lead's permission mode, the mode that skips permission 
 
 Claude Code makes the lead's pane about a third of the window each time it starts a teammate (test run 3). A wider lead needs a tmux hook that sets the layout two seconds later; the command prints that hook and does not install it. The hook is set for the whole tmux server, so once installed it changes every split of every tmux session there.
 
+Before it starts anything, the command checks the folder (PRD-R). A lead has one checkout, and a teammate cannot be placed in another folder, so a lead started in the wrong folder cannot be moved later. A folder that only holds checkouts, such as `<repo>-worktrees`, is none itself: the command lists the checkouts in it, each with its feature and whether it is ready, and asks for a number; with nothing typed it stops. The chosen checkout, or the folder given, must be the top folder of a git checkout and must have three things. A feature context: its own `CLAUDE.local.md` names one feature. A feature: that name has a record. A spec: the feature's folder below `docs/features/` holds a PRD, a design, an implementation plan and a test plan, the documents a lead cuts its tasks and checks from. When one is missing the command stops and names each missing thing; `--print` checks the same and starts nothing.
+
 ### DSGN-I — How a worktree lead works
 
 The skill `worktree-lead` gives the lead its rules. They cover PRD-H, PRD-J and PRD-K.
 
+- Before anything else it runs `coworker lead start --print --no-panes` in its folder. When the command stops, the lead cuts no task and starts no teammate: it passes on the list of checkouts or what the checkout lacks, and waits (PRD-R).
 - It reads the feature's implementation plan and makes one task per unit of work that can be done alone.
 - Each task names the files it may change. Two tasks that change the same file are ordered, and the later one waits.
 - Each teammate is named after its task, so that "the session that did task C" can be found later.
@@ -247,3 +250,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 0.1 | 2026-12-25 | First draft: DSGN-A to DSGN-L, QUES-A to QUES-H |
 | 0.3 | 2026-12-25 | After the spec review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-gaps.md`: permissions, limits of the brief and of reopening, the folder's `CLAUDE.local.md` and no catalog entry, card order back to ARD-CT, sources, glossary, QUES-I |
 | 0.2 | 2026-12-25 | As built: `closed_at` as last activity, the wider fetch of the search, `coworker lead folder` and the README, the facts command carries the peers, two additions to the Live page, the mock for QUES-H |
+| 0.3 | 2026-12-25 | DSGN-H, DSGN-I: the start command and the skill check the checkout first; a folder of checkouts asks which one (PRD-R) |

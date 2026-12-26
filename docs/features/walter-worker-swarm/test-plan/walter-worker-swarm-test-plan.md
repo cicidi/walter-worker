@@ -31,6 +31,7 @@ Cases for the requirements of the [PRD](../prd/walter-worker-swarm-prd.md) as de
 | **TST-L** | PRD-P | A teammate that has taken a task of the team's task list shows it in its Live data; one without a task shows none | `tests/python/test_live_teams.py::test_task_on_card` | pass 2026-12-25 |
 | **TST-M** | PRD-Q | A feature with a final PRD, a draft design and no test plan is reported as exactly that | `tests/python/test_live_teams.py::test_document_stage` | pass 2026-12-25 |
 | **TST-U** | PRD-O, PRD-P, PRD-Q | In a browser, a project holds one group per checkout; a team's cards stand together with the lead first, each with its mark and task; the tab's title counts the sessions that wait, and a card that starts to wait stays where it was; a feature's tile says the state of each document | `tests/browser/test_pages.py::test_a_project_holds_a_group_for_each_checkout`, `::test_a_team_stands_together_and_the_tab_counts_who_waits`, `::test_a_tile_says_the_state_of_its_document` | pass 2026-12-25 |
+| **TST-V** | PRD-R | A folder that is no checkout is refused. A checkout is refused with each thing it lacks: the feature context, the feature's record, and the missing documents by name. In a folder of checkouts the command lists them with their feature and whether they are ready, starts in the one whose number is typed, refuses one that is not ready, and stops when nothing is typed | `tests/python/test_lead_start.py::test_a_folder_that_is_no_checkout_is_refused`, `::test_a_checkout_is_refused_with_each_thing_it_lacks`, `::test_in_a_folder_of_checkouts_it_asks_which_one_and_starts_there` | pass 2026-12-25 |
 
 ### Field tests and by hand
 
@@ -78,6 +79,7 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | PRD-O | TST-K, TST-U, TST-S |
 | PRD-P | TST-L, TST-U, TST-S |
 | PRD-Q | TST-M, TST-U, TST-S |
+| PRD-R | TST-V |
 
 ## Change Log
 
@@ -87,3 +89,4 @@ Every automated case passes. Every field and by-hand case has been run and passe
 | 0.2 | 2026-12-25 | Results of the automated cases TST-A to TST-M; TST-S run in part |
 | 0.3 | 2026-12-25 | After the spec review: TST-T and TST-U added; TST-C, TST-G, TST-I, TST-J, TST-K say what their tests show; TST-N covers PRD-E only |
 | 0.4 | 2026-12-25 | TST-T run by hand after the merge: pass |
+| 0.5 | 2026-12-25 | TST-V: the start command checks the checkout |
