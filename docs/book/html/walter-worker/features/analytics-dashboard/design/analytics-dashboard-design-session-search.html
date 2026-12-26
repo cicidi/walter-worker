@@ -162,6 +162,9 @@
 </tr>
 </tbody></table></div>
 <p>With <code>--json</code> the command prints one JSON object and nothing else: <code>query</code> with the terms, and <code>sessions</code>, a list that is empty when nothing is found. Each session has <code>id</code>, <code>ide</code>, <code>project</code>, <code>feature</code>, <code>name</code>, <code>created_at</code>, <code>matched_at</code>, <code>matches</code>, <code>snippet</code>, and <code>resume</code>. <code>created_at</code> is the stored time of the session and <code>matched_at</code> that of its best message, both in UTC. <code>resume</code> holds <code>command</code> and <code>reason</code> as <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a> gives them: both can be set, and both are null for a session of a tool that <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-I">DSGN-I</a> has no command for. This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DQ">PRD-DQ</a> and <a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DS">PRD-DS</a>.</p>
+<h3 id="DSGN-DV"><a id="dsgn-dv"></a><a class="id-ref" href="#DSGN-DV">DSGN-DV</a> — The note at the start of a session</h3>
+<p>At the start of a session the hook <code>on-session-start.sh</code> gives the model a note. In a project of the catalog the note names <code>ww search</code> and says what it lists. It says to use the search when CLAUDE.local.md and the tracker do not say what an earlier session decided or did. That is the order the owner set (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). It also says that the search finds words that were said and not their meaning, that the words of a query must stand in one message, and that words in one pair of quotes are one phrase. It says that the command printed is for the user to run, and that what is found was said then and can be out of date.</p>
+<p>The note says nothing of the search until the build has the name <code>ww</code>. A <code>ww</code> on the <code>PATH</code> that is not the built one is another program; the note then gives the built one by its full path, <code>~/.coworker/bin/ww</code>. It does the same when no <code>ww</code> is on the <code>PATH</code>. Outside the catalog the model is told nothing (install-and-uninstall <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a>). This implements <a class="id-ref" href="../prd/analytics-dashboard-prd-session-search.html#PRD-DY">PRD-DY</a>.</p>
 <h3 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -176,7 +179,7 @@
 <tr>
 <td>Does the first version need an index?</td>
 <td>AI 查完人决定</td>
-<td><a class="id-ref" href="analytics-dashboard-design.html#QUES-CO">QUES-CO</a></td>
+<td><a class="id-ref" href="analytics-dashboard-design.html#QUES-CO">QUES-CO</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a></td>
 </tr>
 <tr>
 <td>Are Chinese words of one or two characters found?</td>
@@ -196,17 +199,17 @@
 <tr>
 <td>Must all terms stand in one message?</td>
 <td>AI 查完人决定</td>
-<td><a class="id-ref" href="analytics-dashboard-design.html#QUES-CQ">QUES-CQ</a></td>
+<td><a class="id-ref" href="analytics-dashboard-design.html#QUES-CQ">QUES-CQ</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a></td>
 </tr>
 <tr>
 <td>Should Claude be told to use this search at the start of a session?</td>
 <td>人决定</td>
-<td><a class="id-ref" href="analytics-dashboard-design.html#QUES-CP">QUES-CP</a></td>
+<td><a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>, <a class="id-ref" href="#DSGN-DV">DSGN-DV</a></td>
 </tr>
 <tr>
 <td>Is a secret in a prompt sent on when Claude reads a find?</td>
 <td>AI 查完人决定</td>
-<td><a class="id-ref" href="#DSGN-DO">DSGN-DO</a>, <a class="id-ref" href="analytics-dashboard-design.html#QUES-CR">QUES-CR</a></td>
+<td><a class="id-ref" href="#DSGN-DO">DSGN-DO</a>, <a class="id-ref" href="analytics-dashboard-design.html#QUES-CR">QUES-CR</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a></td>
 </tr>
 <tr>
 <td>How long does a search take on a much larger database?</td>
@@ -250,6 +253,11 @@
 <td>0.4</td>
 <td>2026-12-25</td>
 <td>As built: opened for reading only and the time it takes (<a class="id-ref" href="#DSGN-DN">DSGN-DN</a>), names and control characters (<a class="id-ref" href="#DSGN-DO">DSGN-DO</a>), the line for no finds (<a class="id-ref" href="#DSGN-DR">DSGN-DR</a>)</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#DSGN-DV">DSGN-DV</a>, the note at the start of a session; the owner&#x27;s answers in the ownership table (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -65,14 +65,14 @@ A change is specified in the feature that owns the code it changes, by the modul
 - A page of the dashboard is analytics-dashboard's, also when it shows another feature's data.
 - What a hook tells or refuses about features and skills is feature-system's; that the hook runs at all is install-and-uninstall's.
 
-Pull requests 124 to 163 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was open on 2026-12-25.
+Pull requests 124 to 164 of walter-worker, by the feature that specifies them. Numbers 137 and 139 changed only tests, 151 and 157 were closed without a merge, and 141 was open on 2026-12-25.
 
 | Pull requests | Feature | What they are about |
 |---|---|---|
 | 124, 125, 126, 127, 128, 130, 131, 132, 135, 136 | analytics-dashboard | Live page: cards, answers from the page, file panel, skill waves |
 | 129, 134, 138, 140 | install-and-uninstall | the plugin install and the move from the old one |
 | 133 | feature-system, analytics-dashboard | feature flags and their page |
-| 142 | analytics-dashboard | the opening note no longer names the memory search (its QUES-CP) |
+| 142, 164 | analytics-dashboard | the note at the start of a session: the memory search is no longer named, `ww search` is |
 | 143, 152, 159 | install-and-uninstall | the scheduled check, the test run and the services |
 | 144, 154 | core-cli, memory-platform, feature-system, install-and-uninstall | the settings file; the model switch and the redaction; the gate and the skill rules; the profile and the old uninstall script |
 | 145 | feature-system | reading the marker `WW-FEATURE` |
@@ -182,4 +182,4 @@ Terms used across walter-worker's specifications. Sub-feature designs may add th
 | 0.5 | 2026-11-24 | QUES-B updated after walter-worker PRs #16 to #21 |
 | 0.6 | 2026-11-24 | QUES-B updated after PRs #22 and #23 (16 to 14), then core-cli QUES-X and analytics-listener QUES-P added (16); glossary adds SessionEnd hook |
 | 0.7 | 2026-12-15 | Glossary adds the terms of the live card |
-| 0.8 | 2026-12-25 | DSGN-A, DSGN-C: four features moved here, install-and-uninstall in place of setup-deploy; DSGN-D: which feature a change belongs to, with pull requests 124 to 163 (ARD-C) |
+| 0.8 | 2026-12-25 | DSGN-A, DSGN-C: four features moved here, install-and-uninstall in place of setup-deploy; DSGN-D: which feature a change belongs to, with pull requests 124 to 164 (ARD-C) |

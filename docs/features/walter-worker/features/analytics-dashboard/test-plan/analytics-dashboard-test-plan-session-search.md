@@ -25,10 +25,11 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-FO** | PRD-DQ | `--project` keeps only that project's sessions; `--since` keeps only messages of that day and later, counted in local time; `--limit` cuts the list; the session with the newest found message comes first; a limit of 0 or 101 and a date that is not a date are refused with exit code 2 | `tests/python/test_session_search.py`, new | pass 2026-12-25 |
 | **TST-FP** | PRD-DS, PRD-DQ | A search for words no message holds prints one line with the words and no session, with exit code 0, and with `--json` an object whose `sessions` is empty; with `--json` the output of a search with finds parses and has the fields of DSGN-DR; no words, or one empty argument, give exit code 2; a database that does not exist gives exit code 1 and is not created; typed as `ww search "two words"`, the command finds the phrase and not a message that holds the two words apart | `tests/python/test_session_search.py`, new | pass 2026-12-25 |
 | **TST-FQ** | PRD-DN to PRD-DU | On the owner's database, on a build of the branch: a phrase from the first prompt of a known session finds that session in under one second; the command printed with it resumes the session in a terminal; a search for a made-up word lists nothing. The search stores nothing (TST-FL), so the database is only read | By hand: run the three searches, time the first with `time`, paste the command | not run: the three searches pass on 2026-12-25 (0.15 seconds; the folder and the transcript of the printed command exist); pasting the command into a terminal is left to the owner |
+| **TST-FW** | PRD-DY | In a project of the catalog whose build has `ww`, the note for the model names `ww search`, says to use it when CLAUDE.local.md and the tracker do not answer, and says the resume command is for the user; when the `ww` on the `PATH` is another program, or none is there, the note gives the built one by its full path; with no `ww` built, and outside the catalog, nothing is said of the search | `tests/hooks/on-session-start.bats` | pass 2026-12-25 |
 
 ## Test Execution Order
 
-The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FQ runs last, on the branch before the merge.
+The automated cases run with the rest: `python -m pytest tests/python tests/analytics tests/browser`. TST-FW runs with `bats tests/hooks/`. TST-FQ runs last, on the branch before the merge.
 
 ## Expected Pass Threshold
 
@@ -46,6 +47,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DS | TST-FP, TST-FQ |
 | PRD-DT | TST-FL, TST-FN, TST-FQ |
 | PRD-DU | TST-FM, TST-FQ |
+| PRD-DY | TST-FW |
 
 ## Change Log
 
@@ -54,3 +56,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.1 | 2026-12-25 | Created with TST-FJ to TST-FQ |
 | 0.2 | 2026-12-25 | After the review: no index, so TST-FL tests the reading and TST-FM the name `ww`; secrets, time zone, invalid values, and arguments are tested |
 | 0.3 | 2026-12-25 | Results of the first run; TST-FL names the import that replaces; TST-FM as it is run |
+| 0.4 | 2026-12-25 | TST-FW, the note at the start of a session |

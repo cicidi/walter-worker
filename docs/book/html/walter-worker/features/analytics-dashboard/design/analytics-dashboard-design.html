@@ -282,7 +282,7 @@
 <p>The average number of tool calls per model is over the sessions that made one. The <code>cost</code> column is declared an integer, but SQLite keeps a fraction in it, so dollars are not cut.</p>
 <h4 id="session-page">Session page</h4>
 <p><a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-F">DSGN-F</a> to <a class="id-ref" href="analytics-dashboard-design-session-page.html#DSGN-L">DSGN-L</a> implement <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-H">PRD-H</a> to <a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-M">PRD-M</a>. They are in the part <a href="analytics-dashboard-design-session-page.html">Session page</a>.</p>
-<p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CY">DSGN-CY</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>. <a class="id-ref" href="analytics-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="analytics-dashboard-design-live-cards.html#DSGN-DD">DSGN-DD</a>, the look of a live card, are in the part <a href="analytics-dashboard-design-live-cards.html">live cards</a>. <a class="id-ref" href="analytics-dashboard-design-live-answers.html#DSGN-DE">DSGN-DE</a> to <a class="id-ref" href="analytics-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>, answering a waiting session, are in the part <a href="analytics-dashboard-design-live-answers.html">live answers</a>. <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DM">DSGN-DM</a> to <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a>, searching the text of sessions, are in the part <a href="analytics-dashboard-design-session-search.html">session search</a>. <a class="id-ref" href="analytics-dashboard-design-graphs-and-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="analytics-dashboard-design-graphs-and-periods.html#DSGN-DU">DSGN-DU</a>, usage by period and two graphs, are in the part <a href="analytics-dashboard-design-graphs-and-periods.html">graphs and periods</a>.</p>
+<p><a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a> to <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CY">DSGN-CY</a> are in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>. <a class="id-ref" href="analytics-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a> to <a class="id-ref" href="analytics-dashboard-design-live-cards.html#DSGN-DD">DSGN-DD</a>, the look of a live card, are in the part <a href="analytics-dashboard-design-live-cards.html">live cards</a>. <a class="id-ref" href="analytics-dashboard-design-live-answers.html#DSGN-DE">DSGN-DE</a> to <a class="id-ref" href="analytics-dashboard-design-live-answers.html#DSGN-DL">DSGN-DL</a>, answering a waiting session, are in the part <a href="analytics-dashboard-design-live-answers.html">live answers</a>. <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DM">DSGN-DM</a> to <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DR">DSGN-DR</a> and <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a>, searching the text of sessions, are in the part <a href="analytics-dashboard-design-session-search.html">session search</a>. <a class="id-ref" href="analytics-dashboard-design-graphs-and-periods.html#DSGN-DS">DSGN-DS</a> to <a class="id-ref" href="analytics-dashboard-design-graphs-and-periods.html#DSGN-DU">DSGN-DU</a>, usage by period and two graphs, are in the part <a href="analytics-dashboard-design-graphs-and-periods.html">graphs and periods</a>.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>子问题</th>
@@ -605,28 +605,28 @@
 <tr>
 <td id="QUES-CO"><a id="ques-co"></a><a class="id-ref" href="#QUES-CO">QUES-CO</a></td>
 <td>Should the first version of the session search have a full-text index? Reading every message answers in 7 to 13 ms on the owner&#x27;s database; an index would answer in under 1 ms and give a score for the order, at 50 MB and with the costs <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DN">DSGN-DN</a> lists.</td>
-<td>No index, by the AI&#x27;s choice after the review of 2026-12-25. One can be added later behind the same command.</td>
+<td>Answered by the owner on 2026-12-25: no index (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). One can be added later behind the same command.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CP"><a id="ques-cp"></a><a class="id-ref" href="#QUES-CP">QUES-CP</a></td>
 <td>Should a session&#x27;s opening note send Claude to the session search, beside or instead of the memory search?</td>
-<td>The owner removed the memory search from the note on 2026-12-25. Whether it names <code>ww search</code> once that is built is open.</td>
+<td>Answered by the owner on 2026-12-25: the note names <code>ww search</code> (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>, <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a>). The memory search was removed from it the same day.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CQ"><a id="ques-cq"></a><a class="id-ref" href="#QUES-CQ">QUES-CQ</a></td>
 <td>Must all terms of a query stand in one message, or may they be spread over a session (<a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DP">DSGN-DP</a>)?</td>
-<td>One message, by the AI&#x27;s choice.</td>
+<td>Answered by the owner on 2026-12-25: one message (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-CR"><a id="ques-cr"></a><a class="id-ref" href="#QUES-CR">QUES-CR</a></td>
 <td>Is redaction by fixed patterns enough for text of other sessions that Claude reads through <code>ww search</code> (<a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DO">DSGN-DO</a>)?</td>
-<td>Yes for the first version, by the AI&#x27;s choice: it is what the handoff and the outcome summary use.</td>
+<td>Answered by the owner on 2026-12-25: yes for the first version (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>). It is what the handoff and the outcome summary use.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -873,6 +873,11 @@
 <td>0.32</td>
 <td>2026-12-25</td>
 <td>The part on usage by period and two graphs is linked; three routes in <a class="id-ref" href="#DSGN-C">DSGN-C</a>; <a class="id-ref" href="#QUES-CS">QUES-CS</a> and <a class="id-ref" href="#QUES-CT">QUES-CT</a></td>
+</tr>
+<tr>
+<td>0.33</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#QUES-CO">QUES-CO</a> to <a class="id-ref" href="#QUES-CR">QUES-CR</a> are answered (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-06-session-search.html#ARD-DN">ARD-DN</a>); <a class="id-ref" href="analytics-dashboard-design-session-search.html#DSGN-DV">DSGN-DV</a> is in the session search part</td>
 </tr>
 </tbody></table></div>
       </div>

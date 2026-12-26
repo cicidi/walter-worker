@@ -53,10 +53,11 @@ The owner wants the second way to be one command. It searches the words themselv
 | **PRD-DS** | When no message holds the words, the command says so and lists nothing. It never lists a session that does not hold them. |
 | **PRD-DT** | The search stores nothing. It reads the analytics database on this machine and, for the resume command, the names of the transcript folders and OpenCode's list of sessions. It runs none of the commands it shows, and it replaces keys, tokens, and passwords in the text it prints. |
 | **PRD-DU** | The command is typed as `ww search`. `ww` is a second, short name of the program beside `coworker`, installed and removed with it. |
+| **PRD-DY** | At the start of a session in a project of the catalog, Claude is told that `ww search` finds what earlier sessions said, and to use it after CLAUDE.local.md and the tracker. |
 
 ## Out of Scope
 
-A search box on the dashboard's pages is not asked for; the owner works in the terminal (ARD-DJ). The memory search is not changed, and whether it stays is not decided here (QUES-CP in the [entry design](../design/analytics-dashboard-design.md#open-questions)). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
+A search box on the dashboard's pages is not asked for; the owner works in the terminal (ARD-DJ). The memory search is not changed, and whether it stays is not decided here. The note at the start of a session no longer names it and names `ww search` (PRD-DY). Tool results are not searched, because they are not stored as messages. A search by meaning, which finds text that uses other words for the same thing, is not provided. Links from a session to a pull request or to an issue are not part of this.
 
 ## Resources Needed
 
@@ -72,3 +73,4 @@ A search box on the dashboard's pages is not asked for; the owner works in the t
 |---|---|---|
 | 0.1 | 2026-12-25 | Created with PRD-DN to PRD-DT, from tracker ticket 95 |
 | 0.2 | 2026-12-25 | After the review: PRD-DP, PRD-DQ, PRD-DT reworded, PRD-DU added, no index is needed |
+| 0.3 | 2026-12-25 | PRD-DY, the note at the start of a session (ARD-DN) |
