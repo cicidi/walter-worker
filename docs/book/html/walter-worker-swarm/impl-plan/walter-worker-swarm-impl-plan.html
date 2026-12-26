@@ -104,6 +104,12 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
 <p>Blocks: none</p>
 <p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-O">TST-O</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-P">TST-P</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a> have been run with it.</p>
+<h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> — A lead starts only in a ready checkout</h3>
+<p>Status: done 2026-12-25</p>
+<p><code>coworker lead start</code> checks its folder before it starts Claude Code: in a folder that only holds checkouts it lists them and asks which one, and it refuses a folder that is no checkout or a checkout without a feature, its feature context or its spec. The skill <code>worktree-lead</code> runs the same check first and hands out nothing when it fails (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-V">TST-V</a> passes.</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -124,6 +130,11 @@
 <td>0.3</td>
 <td>2026-12-25</td>
 <td>After the spec review: what each command changes, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-K">ARD-K</a> as a proposal, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a></td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-J">IMPL-J</a>: a lead starts only in a ready checkout</td>
 </tr>
 </tbody></table></div>
       </div>

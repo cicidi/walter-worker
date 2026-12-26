@@ -48,6 +48,7 @@ As a developer whose file was changed by mistake, I want `coworker restore <labe
 | **PRD-I** | `upgrade` merges template updates into `~/.claude/CLAUDE.md`. It shows the plan first, never changes a protected block or a feature block, never drops a line the user added unless told to, backs up before writing, and supports a dry run. |
 | **PRD-J** | `restore` brings back the files of a backup chosen by path, folder name, or label, after confirmation. |
 | **PRD-K** | `state-update` appends a progress note to the managed project's state file, and does nothing outside a managed project. |
+| **PRD-L** | A catalog entry also says who owns a project, who is on call, its Slack channels and where it runs. `project edit` records them. |
 
 ## Out of Scope
 
@@ -64,3 +65,4 @@ Python 3.10 or later with Click, Pydantic 2, PyYAML, and Rich. The pytest suites
 | 0.1 | 2026-11-04 | Draft from the legacy core PRD (never committed) |
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false Cursor adapter and secret-reference claims removed; letter IDs (ARD-A) |
 | 0.3 | 2026-11-24 | PRD-D: `sync` adds no hook (ARD-G) |
+| 0.4 | 2026-12-25 | PRD-L: owners, on-call, Slack channels and deploy facts in the catalog |

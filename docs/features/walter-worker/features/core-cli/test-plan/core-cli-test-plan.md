@@ -34,6 +34,13 @@ Each case names the requirement from the [PRD](../prd/core-cli-prd.md) it covers
 | **TST-Q** | PRD-G | `project sync` leaves the user's text after a START marker that has no END marker | No test yet; fails today (QUES-S) |
 | **TST-R** | PRD-G | `project add`, `edit`, and `remove` keep the catalog's comments and unknown keys, or back the file up first | No test yet; fails today (QUES-T) |
 
+The cases below also have a result.
+
+| ID | Covers | Case | Pytest test | Result |
+|---|---|---|---|---|
+| **TST-S** | PRD-L | `project edit` records team, owners, on-call, Slack channels and deploy facts once each, and `show` prints them | `tests/python/test_cli.py` `test_project_edit_records_who_owns_it_and_where_it_runs`, `test_project_edit_takes_a_deploy_fact_away_and_refuses_one_without_a_name`, `test_owners_on_call_and_deploy_facts_are_not_written_by_project_sync` | pass 2026-12-25 |
+| **TST-T** | PRD-L | `project edit` drops spaces and empty items, takes an owner, a channel and the on-call name away, and refuses a deploy fact that looks like a secret; a catalog written by hand still loads | `tests/python/test_cli.py` `test_project_edit_cleans_what_it_is_given`, `test_project_edit_takes_a_person_a_channel_and_the_on_call_away`, `test_project_edit_refuses_a_deploy_fact_that_looks_like_a_secret`, `test_a_catalog_written_by_hand_still_loads` | pass 2026-12-25 |
+
 Not covered today: `init --global` (TST-A), an invalid configuration (QUES-C), the `skill pending`, `approve`, and `reject` commands at the command level, and `status` with an active feature beyond a smoke test. Also untested: keys outside `extra` in the per-tool sections and the unused `claude` section (QUES-P), approving a rejected item (QUES-Q), the `--approve-all` count with a failing item and the `--type` filter (QUES-R; `test_pending.py` `test_batch_approve` covers only items that pass), a skill folder with a subfolder (QUES-J), global skills under `sync --project` (QUES-U), `restore` of a directory outside the backups folder (QUES-V), and a skill name containing `..` (QUES-W). One test pins today's behavior that an open question disputes: `test_claude_adapter.py` `test_replace_or_append_truncated_block_appends_after_start` (QUES-S). The open questions are in the [design](../design/core-cli-design.md#open-questions).
 
 ## Test Execution Order
@@ -59,6 +66,7 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | PRD-I | TST-K, TST-O |
 | PRD-J | TST-L |
 | PRD-K | TST-M, TST-N |
+| PRD-L | TST-S, TST-T |
 
 ## Change Log
 
@@ -69,3 +77,4 @@ Every case with a test must pass; the threshold is 100%. TST-A and TST-G have no
 | 0.3 | 2026-11-24 | Review fixes: TST-J no longer cites the staging-limit test; TST-K says "stops without writing"; TST-N to TST-R added for the blocking gaps; untested behavior extended (ARD-F) |
 | 0.4 | 2026-11-24 | Commit `634adf1`; TST-O matches its tests; threshold and pinned-test notes corrected; QUES-X noted |
 | 0.5 | 2026-12-14 | TST-J: what the file of an approved skill holds |
+| 0.6 | 2026-12-25 | TST-S, TST-T: owners, on-call, Slack channels and deploy facts (PRD-L) |
