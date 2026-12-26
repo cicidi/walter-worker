@@ -1508,7 +1508,7 @@ def restore(backup, yes):
 
     try:
         target = Path(backup).expanduser()
-        if not target.is_absolute() and not target.exists():
+        if not target.is_absolute() and not (target.is_dir() and backup_mod.is_snapshot(target)):
             # Accept either the directory name the hint prints
             # (20260925-113925-upgrade) or just its label (upgrade).
             named = backup_mod.BACKUP_ROOT / backup
