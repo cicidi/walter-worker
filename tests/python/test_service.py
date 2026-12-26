@@ -101,6 +101,24 @@ def test_only_listed_variables_reach_the_files(env):
     assert "Environment=PATH=/p" in text
 
 
+def test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path(env):
+    # A Claude Code session puts <its config folder>/rm-guard/<hash> first on PATH.
+    environ = {"PATH": "/home/u/.claude/rm-guard/3b60f0:/usr/local/bin:/cfg/rm-guard/8f1d:/opt/rm-guard-tools/bin:/bin"}
+    kept = "/usr/local/bin:/opt/rm-guard-tools/bin:/bin"
+    units = service.systemd_units(env.home, environ, tests=True)
+    assert "rm-guard/" not in "".join(units.values())
+    for name in ("walter-worker-dashboard.service", "walter-worker-check.service", "walter-worker-tests.service"):
+        assert f"Environment=PATH={kept}\n" in units[name]
+    for blob in service.launchd_plists(env.home, environ, tests=True).values():
+        assert plistlib.loads(blob)["EnvironmentVariables"] == {"PATH": kept}
+
+
+def test_a_path_of_the_stand_in_alone_writes_no_path(env):
+    environ = {"PATH": "/home/u/.claude/rm-guard/3b60f0"}
+    assert "Environment=" not in "".join(service.systemd_units(env.home, environ).values())
+    assert all("EnvironmentVariables" not in plistlib.loads(b) for b in service.launchd_plists(env.home, environ).values())
+
+
 def test_launchd_plists_parse_and_run_the_absolute_coworker(env):
     plists = {k: plistlib.loads(v) for k, v in service.launchd_plists(env.home).items()}
     dash = plists["com.walter-worker.dashboard.plist"]
