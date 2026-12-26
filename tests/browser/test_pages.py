@@ -1663,6 +1663,7 @@ class StandInTmux:
 
     def __init__(self, name):
         self.name, self.sent, self.text = name, [], None  # text: a screen of the test's own
+        self.after = {}  # key -> the screen it leads to
 
     def __call__(self, *args, data=None):
         import subprocess
@@ -1671,6 +1672,7 @@ class StandInTmux:
             size = "310 50 0" if self.name in self.WIDE else "120 40 0"
             return subprocess.CompletedProcess(args, 0, f"{shown.rstrip(chr(10))}\n{size}\n".encode(), b"")
         self.sent.append(args)
+        self.name = self.after.get(args[-1], self.name)
         return subprocess.CompletedProcess(args, 0, b"", b"")
 
 
@@ -1739,6 +1741,7 @@ def test_the_answers_stay_on_a_folded_card_and_go_when_it_moves_on(page, board, 
     asking.name = "perm"
     page.evaluate("document.querySelector('.live-ask').dataset.sign = 'stale'")
     expect(box).to_contain_text("permission", timeout=10_000)
+    asking.after = {"4": "textq"}  # "No" leaves the session at its empty prompt line
     box.locator(".live-free").fill("Use a temp folder instead")
     box.get_by_role("button", name="Send").click()
     expect(box.locator(".live-ask-note")).to_have_text("sent")
