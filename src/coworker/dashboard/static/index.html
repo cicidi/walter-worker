@@ -30,15 +30,5 @@
     </a>
   </nav>
 </main>
-<script>
-  // The spec pages are there only after their links are made (web/README.md).
-  fetch("/api/v2/site").then((r) => r.json()).then((site) => {
-    if (site.specs) return;
-    const tab = document.getElementById("specs");
-    tab.removeAttribute("href");
-    tab.setAttribute("aria-disabled", "true");
-    tab.lastElementChild.textContent = "No spec pages are linked yet. Run python3 web/link_specs.py in the walter-worker checkout.";
-  }, () => {});
-</script>
 </body>
 </html>

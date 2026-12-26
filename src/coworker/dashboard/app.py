@@ -1,7 +1,6 @@
 import base64
 import binascii
 import html
-import importlib.util
 import json
 import logging
 import os
@@ -19,7 +18,7 @@ from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from ..analytics import outcome
-from . import live, local_files, queries, queries_memory_roi, queries_v2
+from . import link_specs, live, local_files, queries, queries_memory_roi, queries_v2
 from .spec_progress import PAGES
 
 logger = logging.getLogger(__name__)
@@ -901,16 +900,10 @@ def with_site_bar(page: str, project: str) -> str:
     return page[:body.end()] + bar + page[body.end():] if body else bar + page
 
 
-def web_dir() -> Path:
-    """The website folder of the checkout this server is installed from (web/README.md)."""
-    return Path(os.environ.get("COWORKER_WEB_DIR") or Path(__file__).resolve().parents[3] / "web")
-
-
 @app.get("/api/v2/site")
 def api_v2_site():
     """What this server offers beside the dashboard, so the page can link to it."""
-    listed = (web_dir() / "specs" / "index.html").is_file()
-    return {"specs": SPECS_URL + "/" if listed else None}
+    return {"specs": SPECS_URL + "/"}
 
 
 class SpecPages(StaticFiles):
@@ -941,33 +934,23 @@ def mount_specs(target: FastAPI, folder: Path) -> None:
     """Serve every project's spec pages at /specs.
 
     Each entry of folder/specs is a link to a project's own docs/book/html
-    (web/link_specs.py), so the links are followed. The folder need not exist
-    yet: the pages appear when the links are made, with no restart.
+    (link_specs), so the links are followed. The folder need not exist yet: it
+    is made, with the links, when /specs/ is first opened.
     """
     pages = SpecPages(directory=str(folder / "specs"), html=True, follow_symlink=True, check_dir=False)
 
     def listing():
         """The list of every project's specs, made anew from the disk each time (ARD-CY)."""
         specs = Path(pages.directory)  # read when asked: tests point the pages elsewhere
-        tool = specs.parent / "link_specs.py"
-        if not tool.is_file():  # an installed package has no web folder: the written list, if any
-            return None
-        spec = importlib.util.spec_from_file_location("link_specs", tool)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
         root = Path(os.environ.get("COWORKER_PROJECTS_ROOT") or Path.home() / "project")
-        built, unbuilt = module.discover(root.resolve())
-        module.link(specs, built)
-        page = module.render(built, unbuilt)
+        built, unbuilt = link_specs.discover(root.resolve())
+        link_specs.link(specs, built)
+        page = link_specs.render(built, unbuilt)
         (specs / "index.html").write_text(page, encoding="utf-8")
         return HTMLResponse(page, headers=SPEC_HEADERS)
 
     async def specs_home():
-        made = await run_in_threadpool(listing)
-        written = Path(pages.directory) / "index.html"
-        if made is None and not written.is_file():
-            raise HTTPException(status_code=404)
-        return made or HTMLResponse(written.read_text(encoding="utf-8"), headers=SPEC_HEADERS)
+        return await run_in_threadpool(listing)
 
     # Before the mount, which would answer these addresses with the written file.
     for path in (SPECS_URL + "/", SPECS_URL + "/index.html"):
@@ -1023,7 +1006,7 @@ def local_file(name: str, path: str, panel: bool = False):
     return HTMLResponse(with_site_bar(page, name), headers=local_files.HEADERS)
 
 
-mount_specs(app, web_dir())
+mount_specs(app, link_specs.web_dir())
 
 static_dir = resource_files("coworker.dashboard") / "static"
 if static_dir.is_dir():

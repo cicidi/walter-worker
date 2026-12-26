@@ -1,12 +1,12 @@
-#!/usr/bin/env python3
-"""Link every project's spec site into web/specs and write the page that lists them.
+"""Link every project's spec site into the website folder and write the page that lists them.
 
 A project's spec pages stay where its builder writes them, in
-<project>/docs/book/html. This script copies nothing: for each project it makes
-web/specs/<name> a link to that folder, and it writes web/specs/index.html.
-The dashboard serves web/specs at /specs (README.md).
+<project>/docs/book/html. Nothing is copied: for each project specs/<name> in
+the website folder becomes a link to that folder, and specs/index.html lists
+them. The dashboard serves that folder at /specs (web/README.md) and runs this
+each time /specs/ is opened.
 
-Run it again when a project gets its first spec pages, or is moved or removed.
+By hand, without the server: python -m coworker.dashboard.link_specs
 """
 
 from __future__ import annotations
@@ -19,6 +19,19 @@ from pathlib import Path
 
 SITE = Path("docs/book/html")
 FEATURES = Path("docs/features")
+
+
+def web_dir() -> Path:
+    """The website folder: where the links to each project's spec pages are kept.
+
+    COWORKER_WEB_DIR when set. Else the web/ folder of the checkout this runs
+    from, and for an installed package, which has no checkout above it,
+    ~/.coworker/web.
+    """
+    if os.environ.get("COWORKER_WEB_DIR"):
+        return Path(os.environ["COWORKER_WEB_DIR"])
+    checkout = Path(__file__).resolve().parents[3] / "web"
+    return checkout if checkout.is_dir() else Path.home() / ".coworker" / "web"
 
 
 def is_linked_worktree(repo: Path) -> bool:
@@ -125,10 +138,9 @@ def render(projects: list[dict], unbuilt: list[str]) -> str:
 
 
 def main() -> None:
-    here = Path(__file__).resolve().parent
-    parser = argparse.ArgumentParser(description="Link every project's spec site into web/specs.")
+    parser = argparse.ArgumentParser(description="Link every project's spec site into the website folder.")
     parser.add_argument("--root", type=Path, default=Path.home() / "project", help="folder that holds the projects")
-    parser.add_argument("--out", type=Path, default=here / "specs", help="folder for the links and the home page")
+    parser.add_argument("--out", type=Path, default=web_dir() / "specs", help="folder for the links and the home page")
     args = parser.parse_args()
     projects, unbuilt = discover(args.root.resolve())
     link(args.out, projects)
