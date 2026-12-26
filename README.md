@@ -106,6 +106,10 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 /dashboard        # Setup → Import → Launch web UI (http://localhost:8099)
 ```
 
+To keep the dashboard running, run `coworker service install` once. It starts the dashboard at
+login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
+runs `coworker check` every 30 minutes. `coworker service remove` takes both away.
+
 General-purpose dev skills (`/auto-tdd`, `/bug`, `/wayfinder`, `/research`, …) come from **[the-super-lab](https://github.com/cicidi/the-super-lab)**.
 
 ## How CLAUDE.md Works
