@@ -355,6 +355,8 @@ def unfit(text: str) -> str:
         return "the text is empty"
     if odd := next((c for c in text if not c.isprintable()), ""):
         return f"the text has to be one line of plain signs, and it holds U+{ord(odd):04X}"
+    if text.rstrip().endswith("\\"):
+        return "Claude Code may take a backslash at the end, with Enter, as a new line and not send the text"
     if len(text) > TEXT_LIMIT:
         return f"the text has {len(text)} signs, and {TEXT_LIMIT} can be sent"
     if unicodedata.normalize("NFKC", text.strip()[0]) in COMMAND_SIGNS:

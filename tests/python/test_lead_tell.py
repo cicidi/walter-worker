@@ -151,7 +151,7 @@ def test_a_session_does_not_type_into_itself(pane, monkeypatch):
 
 @pytest.mark.parametrize("text", ["", "  ", "one\ntwo", "one\rtwo", "a\tb", "a\x1b[201~b", "a\x7f", "a\u202eb", "a\u2028b", "a\udc80",
                                   "/clear", " /exit", "／clear", "!rm -rf x", "！ls", "# note", "&go", "@impl-k hello",
-                                  "exit", " Quit ", ":q", "x" * 2001])
+                                  "exit", " Quit ", ":q", "x" * 2001, "a new line \\", "a new line \\ "])
 def test_a_text_that_is_not_one_plain_message_is_not_sent(pane, text):
     assert lead.tell(SID, text).startswith("Nothing was sent") and pane.sent == []
 
