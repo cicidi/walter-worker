@@ -6,7 +6,7 @@ import re
 import tempfile
 from pathlib import Path
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
-from ..templates.local_claude_md import MARKER_DIALECT, OWN_MARKER
+from ..templates.local_claude_md import MARKER_DIALECT, active_feature
 from .. import backup
 
 CLAUDE_GLOBAL_DIR = Path.home() / ".claude"
@@ -430,7 +430,7 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
     return updated.rstrip() + "\n", sum(1 for r in rules if r.enabled)
 
 
-_FEATURE_MARK = re.compile(rf"<!-- (?:{OWN_MARKER}|FEATURE):\S+ START -->")
+_FEATURE_MARK = re.compile(r"<!-- (?:WW-FEATURE|FEATURE):\S+ START -->")
 
 
 def sync_rules() -> list[str]:
@@ -470,9 +470,9 @@ def remove_feature(project_dir: Path | None = None) -> list[str]:
         return actions
 
     content = target.read_text()
-    from ..templates.local_claude_md import own_feature, remove_feature_from_local_md
-    name = own_feature(content)  # a block another harness wrote is not walter-worker's to remove
+    name = active_feature(content)
     if name:
+        from ..templates.local_claude_md import remove_feature_from_local_md
         updated = remove_feature_from_local_md(content, name)
         if updated != content:
             target.write_text(updated)
@@ -557,8 +557,8 @@ def _build_static_block(catalog: ProjectCatalog) -> str:
 
 
 def _build_feature_block(config: FeatureConfig) -> str:
-    start = f"<!-- {OWN_MARKER}:{config.name} START -->"
-    end = f"<!-- {OWN_MARKER}:{config.name} END -->"
+    start = f"<!-- FEATURE:{config.name} START -->"
+    end = f"<!-- FEATURE:{config.name} END -->"
     lines = [start, f"## Active Feature: {config.name}", ""]
     if config.tracker_issue:
         # Inside the block, so it changes with the feature.

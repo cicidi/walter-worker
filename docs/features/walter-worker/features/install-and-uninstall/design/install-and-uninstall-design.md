@@ -138,7 +138,7 @@ A `tracker:` line takes `github` (the checkout's own repository, from `gh repo v
 
 ### DSGN-F CLAUDE.md files
 
-walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). coworker writes only marked blocks in a project's `CLAUDE.local.md`, such as `<!-- WW-FEATURE:<name> START -->`, and may create that file when it is missing. Two things change from today:
+walter-worker writes no `CLAUDE.md` file (PRD-L, ARD-K). coworker writes only marked blocks in a project's `CLAUDE.local.md`, such as `<!-- FEATURE:<name> START -->`, and may create that file when it is missing. Two things change from today:
 
 - The STATIC block that `coworker project sync` writes into the project `CLAUDE.md` (`src/coworker/adapters/claude.py:366-378`) moves into `CLAUDE.local.md`.
 - `coworker init` stops writing `CLAUDE.md` (`src/coworker/cli.py:268-281`).
@@ -181,7 +181,7 @@ The script is `setup/opencode-cursor.sh` (POSIX `sh`, so the same on Linux and m
 
 **Purge** (ARD-M, PRD-G): `coworker purge` refuses to run while a walter-worker plugin or the opencode/cursor script is still installed, and names the uninstall commands; otherwise the next session start would rebuild what it deleted. It then lists, with sizes, everything it will delete: all of `~/.coworker/` (including the tool, the local tracker, backups, `.env` with any API keys, and the Qdrant data), the `~/.local/bin/coworker` link, the services, and the walter-worker blocks in the `CLAUDE.local.md` of every project in the project catalog. It deletes only after the user confirms; nothing is deleted on any other answer. It says that issues already posted to GitHub are not deleted, and reminds the user to remove a hand-installed Qdrant program. The setup-deploy lesson that an uninstall once deleted `.env` unasked is why `.env` is never touched outside a confirmed purge (ARD-P).
 
-As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`WW-FEATURE`, the older `INITIATIVE`, a `FEATURE` block that names a feature on record here, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
+As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confirms by typing `yes` at a terminal; piped input, end of input or any other answer deletes nothing, and there is no flag that skips the question. `coworker purge --dry-run` only lists. The projects covered are each catalogued project and its git worktrees; the blocks removed are the ones coworker writes (`FEATURE`, the older `WW-FEATURE` and `INITIATIVE`, `COWORKER:STATIC`, `COWORKER:RULES`, `MEMORY`, `WRONG-HISTORY`), each only with its own END marker, and the rest of the file stays byte for byte; the file itself is kept. `~/.local/bin/coworker` is deleted only when it is a link to `~/.coworker/bin/coworker`, and `~/.local/bin/ww` under the same rule. With `walter-worker` installed only its uninstall command is named, because `--prune` also removes `the-super-lab`. Purge refuses, deleting nothing, when the catalog cannot be read or `~/.coworker` is a link to the home folder or above it. It deletes in this order: services, blocks, link, `~/.coworker/` last, and it imports nothing after that, since it usually runs from `~/.coworker/bin/coworker`. The closing note also names a hand-made `coworker-qdrant.service` when one is present.
 
 **Versions** (PRD goals): `coworker status --versions` prints the build key and walter-worker commit of the current build, and the installed versions of the four plugins.
 
@@ -339,6 +339,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.22 | 2026-12-25 | The feature block is written with `FEATURE` again, and purge removes every feature block (feature-system ARD-K) |
 | 0.21 | 2026-12-25 | DSGN-M, QUES-E and QUES-F moved to core-cli and memory-platform; the coverage table follows (parent ARD-C) |
 | 0.20 | 2026-12-25 | DSGN-M: `off` stops cloud models only; QUES-F answered by the owner |
 | 0.19 | 2026-12-25 | DSGN-G: the `rm` stand-in of a Claude Code session is left out of the services' `PATH` |

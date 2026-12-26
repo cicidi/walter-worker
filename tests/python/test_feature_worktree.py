@@ -118,7 +118,7 @@ def test_feature_start_activates_in_the_worktree(repo, temp_features_dir, monkey
     assert result.exit_code == 0, result.output
     assert refreshed == ["demo"]
     wt = repo.parent / "app-worktrees" / "demo"
-    assert "<!-- WW-FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
     assert not (repo / "CLAUDE.local.md").exists()
     assert not (repo / "docs").exists()
     assert (temp_features_dir / "demo.yaml").exists()
@@ -129,14 +129,14 @@ def test_feature_start_in_the_nested_layout(nested_repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(nested_repo)])
     assert result.exit_code == 0, result.output
     wt = nested_repo.parent / "app-demo"
-    assert "<!-- WW-FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (wt / "CLAUDE.local.md").read_text()
     assert "name: app" in (temp_features_dir / "demo.yaml").read_text()
 
 
 def test_feature_start_no_worktree_keeps_the_old_behaviour(repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo), "--no-worktree"])
     assert result.exit_code == 0, result.output
-    assert "<!-- WW-FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
     assert not (repo.parent / "app-worktrees").exists()
 
 
@@ -145,7 +145,7 @@ def test_feature_start_falls_back_when_git_refuses(repo, temp_features_dir):
     result = CliRunner().invoke(main, ["feature", "start", "demo", "-p", str(repo)])
     assert result.exit_code == 0, result.output
     assert "No worktree" in result.output
-    assert "<!-- WW-FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
+    assert "<!-- FEATURE:demo START -->" in (repo / "CLAUDE.local.md").read_text()
 
 
 def test_feature_start_rejects_a_bad_name_before_touching_git(repo, temp_features_dir):
@@ -235,7 +235,7 @@ def test_activate_create_registers_a_new_name_and_copies_the_notes(repo, monkeyp
     done = run(main, ["feature", "activate", "brand-new", "-p", str(tree), "--create"])
     assert done.exit_code == 0, done.output
     text = (tree / "CLAUDE.local.md").read_text()
-    assert "# notes" in text and "<!-- WW-FEATURE:brand-new START -->" in text
+    assert "# notes" in text and "<!-- FEATURE:brand-new START -->" in text
     assert not (tree / "docs").exists(), "the folder waits until the split is confirmed"
 
 

@@ -15,8 +15,9 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 
 | ID | Date | Decision |
 |---|---|---|
-| **ARD-J** | 2026-12-25 | `coworker feature activate` writes `WW-FEATURE`. A `FEATURE` block counts as walter-worker's own only when its name is a feature on record; any other is left alone. |
-| **ARD-I** | 2026-12-25 | walter-worker gets a marker word of its own, `WW-FEATURE`. First step, done: every reader knows it, and its block counts before a `FEATURE` block in the same file. Nothing writes it yet; the writers change in a later release. |
+| **ARD-K** | 2026-12-25 | walter-worker writes `FEATURE` again, and only that word. Every feature block in a `CLAUDE.local.md` is its own, whatever its name. `WW-FEATURE` is still read. Replaces ARD-I and ARD-J. |
+| ~~ARD-J~~ | 2026-12-25 | ~~`coworker feature activate` writes `WW-FEATURE`. A `FEATURE` block counts as walter-worker's own only when its name is a feature on record; any other is left alone.~~ Replaced by ARD-K. |
+| ~~ARD-I~~ | 2026-12-25 | ~~walter-worker gets a marker word of its own, `WW-FEATURE`. First step, done: every reader knows it, and its block counts before a `FEATURE` block in the same file. Nothing writes it yet; the writers change in a later release.~~ Replaced by ARD-K. |
 | **ARD-H** | 2026-12-14 | A new session is given fixed facts next to the handoff, as the-super-lab's ARD-DD decides. Notes are kept under one name for a repository. |
 | **ARD-G** | 2026-12-14 | The hooks enforce a feature before an edit, and read and write the handoff in the tracker, as the-super-lab's ARD-DB and ARD-DC decide. |
 | **ARD-F** | 2026-12-07 | Old `INITIATIVE` markers in known `CLAUDE.md` / `CLAUDE.local.md` files are migrated to `FEATURE` by `coworker upgrade`, with a backup. The read-side shims for the old name stay, marked deprecated, and are removed after 0.2.0 (issue #60). Amends ARD-C. |
@@ -28,7 +29,17 @@ Decisions about `coworker feature`. Newest first. Each decision has an entry in 
 
 ## Evidence Appendix
 
+### ARD-K
+
+The owner decided this on 2026-12-25 (session beb7906e): the earlier harness, ai-coworker, is walter-worker's own former name, so no other tool writes the word `FEATURE`, and one word is to be used. That takes away the reason of ARD-I, which was that two tools write the same word.
+
+The rule of ARD-J for telling whose a `FEATURE` block is goes with it. Kept without a second word it would do harm: a leftover block whose feature is no longer on record would stay in the file, and as the first `FEATURE` block it would be read as the active feature.
+
+The readers keep `WW-FEATURE`, because master wrote it from the merge of pull request 163 until this change. Such a block still counts first, and the next activation in that checkout replaces it. No `CLAUDE.local.md` on the owner's machine had one on 2026-12-25. Rejected: a migration of these blocks in `coworker upgrade`, for the same reason.
+
 ### ARD-J
+
+**后来的修改。** ARD-K takes this back.
 
 The owner chose the `ww` prefix on 2026-12-25 (session 4f144b5f), which confirms the word of ARD-I. No `CLAUDE.local.md` that shows the clash was at hand, so the rule for old blocks is the AI's: walter-worker keeps a record of each of its features in `~/.coworker/features/`, and a name without a record is not its own.
 
@@ -38,7 +49,7 @@ A session that started before the readers were released (PR #145) reads only `FE
 
 ### ARD-I
 
-**后来的修改。** ARD-J carries out the second step: the writers changed, and QUES-L is answered.
+**后来的修改。** ARD-J carried out the second step. ARD-K takes both back.
 
 The owner's PRD of 2026-12-23, item P1-5 (given in session 4f144b5f on 2026-12-25, not kept in this repository), says the `FEATURE:` marker clashes with the one an earlier harness writes, and asks for a marker that is walter-worker's alone. How the two harnesses clash on a real machine is UNKNOWN here: the earlier harness is not on the machine where this was built, and the PRD's detailed notes were not at hand. Ask the owner for one `CLAUDE.local.md` that shows the clash before the writers change.
 
@@ -90,3 +101,4 @@ The active feature is personal working state: two people on one repository may w
 | 0.4 | 2026-12-14 | ARD-H: the fixed facts and one name for notes |
 | 0.5 | 2026-12-25 | ARD-I: the marker word `WW-FEATURE`, readers first |
 | 0.6 | 2026-12-25 | ARD-J: activation writes `WW-FEATURE` |
+| 0.7 | 2026-12-25 | ARD-K: `FEATURE` again; ARD-I and ARD-J replaced |

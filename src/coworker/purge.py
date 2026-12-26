@@ -40,7 +40,7 @@ SCRIPT = "~/.coworker/src/walter-worker/setup/opencode-cursor.sh"
 QDRANT_UNIT = "coworker-qdrant.service"
 
 #: Every marked block coworker writes into a CLAUDE.local.md: the feature block
-#: (FEATURE, its own word WW-FEATURE, older INITIATIVE), STATIC, the standing rules, the memory snapshot and
+#: (FEATURE, or an older WW-FEATURE or INITIATIVE), STATIC, the standing rules, the memory snapshot and
 #: the wrong-history snapshot. A block counts only with its own END marker; the
 #: blank lines after END go with it.
 _BLOCK = re.compile(
@@ -102,23 +102,10 @@ def blockers(home: Path) -> list[str]:
 
 # ── what purge deletes ──────────────────────────────────────────────────────
 
-def strip_blocks(text: str, home: Path) -> tuple[str, list[str]]:
-    """The text without coworker's blocks, and the names of the blocks taken out.
-
-    FEATURE is a word another harness uses too: such a block is coworker's only when it
-    names a feature on record here (feature-system ARD-J).
-    """
-    names = []
-
-    def take(found: re.Match) -> str:
-        word, _, name = found[1].partition(":")
-        if word == "FEATURE" and not any((home / ".coworker" / folder / f"{name}.yaml").is_file()
-                                         for folder in ("features", "initiatives")):
-            return found[0]
-        names.append(found[1])
-        return ""
-
-    return _BLOCK.sub(take, text), names
+def strip_blocks(text: str) -> tuple[str, list[str]]:
+    """The text without coworker's blocks, and the names of the blocks taken out."""
+    names = [m.group(1) for m in _BLOCK.finditer(text)]
+    return _BLOCK.sub("", text), names
 
 
 def local_link(home: Path, name: str = "coworker") -> Path | None:
@@ -158,7 +145,7 @@ def local_md_blocks(home: Path) -> list[tuple[Path, list[str]]]:
                 continue
             seen.add(f)
             try:
-                names = strip_blocks(f.read_bytes().decode("utf-8"), home)[1]
+                names = strip_blocks(f.read_bytes().decode("utf-8"))[1]
             except (OSError, UnicodeDecodeError):
                 continue
             if names:
@@ -268,7 +255,7 @@ def execute(p: Plan, home: Path, platform: str | None = None) -> list[str]:
     for f, _ in p.blocks:
         try:
             raw = f.read_bytes()
-            stripped, names = strip_blocks(raw.decode("utf-8"), home)
+            stripped, names = strip_blocks(raw.decode("utf-8"))
             if names:
                 f.write_bytes(stripped.encode("utf-8"))
         except (OSError, UnicodeDecodeError) as exc:
