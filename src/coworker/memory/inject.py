@@ -257,8 +257,12 @@ def notes_dir() -> Path:
 
 
 def notes_switched_off() -> bool:
-    """The setting memory.feature_notes, or an empty file named `off` in the notes folder, turns the whole thing off."""
-    return (notes_dir() / "off").exists() or not settings.get("memory.feature_notes")
+    """Whether the setting memory.feature_notes is off.
+
+    When no settings file names it, an empty file named `off` in the notes folder
+    turns the notes off (the setting's older place, coworker/settings.py).
+    """
+    return not settings.get("memory.feature_notes")
 
 
 def notes_file(feature: str) -> Path:

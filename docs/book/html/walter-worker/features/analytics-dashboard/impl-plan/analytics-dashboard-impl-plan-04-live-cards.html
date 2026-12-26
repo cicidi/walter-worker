@@ -72,7 +72,7 @@
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EM">TST-EM</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EN">TST-EN</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EO">TST-EO</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ER">TST-ER</a> pass, the changed tests above pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EG">TST-EG</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a> pass by hand on port 8099, and the change is deployed there.</p>
 <h3 id="IMPL-DI"><a id="impl-di"></a><a class="id-ref" href="#IMPL-DI">IMPL-DI</a> — The way back on spec pages</h3>
 <p><strong>状态：</strong> 进行中（tracker #75）</p>
-<p>The server puts a thin bar at the top of every page it serves from a project&#x27;s spec pages, a checkout&#x27;s pages, and a file of a tile (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a>), in place of the links in the lower right corner. It makes the list at <code>/specs/</code> each time the list is asked for, with <code>web/link_specs.py</code>, so a project that got pages, moved, or went away shows as it is now.</p>
+<p>The server puts a thin bar at the top of every page it serves from a project&#x27;s spec pages, a checkout&#x27;s pages, and a file of a tile (<a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CA">DSGN-CA</a>, <a class="id-ref" href="../design/analytics-dashboard-design-live-sessions.html#DSGN-CR">DSGN-CR</a>), in place of the links in the lower right corner. It makes the list at <code>/specs/</code> each time the list is asked for, with <a href="../../../../../../../src/coworker/dashboard/link_specs.py"><code>src/coworker/dashboard/link_specs.py</code></a> (in <code>web/</code> until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DK">IMPL-DK</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ES">TST-ES</a> and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-ET">TST-ET</a> pass, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-sessions.html#TST-CA">TST-CA</a> still passes, and on port 8099 every kind of spec page has the bar and the list shows every project.</p>
@@ -108,6 +108,11 @@
 <td>0.3</td>
 <td>2026-12-15</td>
 <td><a class="id-ref" href="#IMPL-DJ">IMPL-DJ</a>, the tmux label (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CZ">ARD-CZ</a>), and <a class="id-ref" href="#IMPL-DK">IMPL-DK</a>, the file panel (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-DA">ARD-DA</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-DI">IMPL-DI</a>: the list is made by <a href="../../../../../../../src/coworker/dashboard/link_specs.py"><code>src/coworker/dashboard/link_specs.py</code></a>, moved in walter-worker PR #144</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -49,6 +49,7 @@ As a developer who used walter-worker before the rename, I want my initiatives t
 | **PRD-L** | A new session is given its feature's latest handoff from the tracker. A session that changed files and wrote no handoff gets an automatic one when it closes. |
 | **PRD-M** | An automatic handoff goes only to a private repository, and known forms of keys and passwords are taken out first. |
 | **PRD-N** | A new session is given where the code is, who is involved, what the work depends on, the documents and the latest decisions. |
+| **PRD-O** | walter-worker's block in `CLAUDE.local.md` has a marker word of its own, so that another tool's `FEATURE` block is never taken for it. Blocks written before keep working. |
 
 ## Out of Scope
 
@@ -68,3 +69,4 @@ Python 3 with the walter-worker package installed. The pytest suites under `test
 | 0.4 | 2026-12-07 | PRD-I: marker migration and removal point (ARD-F) |
 | 0.5 | 2026-12-14 | PRD-K to PRD-M: the feature gate and the handoff (ARD-G) |
 | 0.6 | 2026-12-14 | PRD-N: the fixed facts (ARD-H) |
+| 0.7 | 2026-12-25 | PRD-O: a marker of its own (ARD-I) |

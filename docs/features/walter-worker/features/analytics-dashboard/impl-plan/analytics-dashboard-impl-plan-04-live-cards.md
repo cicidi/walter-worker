@@ -82,7 +82,7 @@ The folded card hides the files of a card, so these existing browser tests open 
 
 **状态：** 进行中（tracker #75）
 
-The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `web/link_specs.py`, so a project that got pages, moved, or went away shows as it is now.
+The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `src/coworker/dashboard/link_specs.py` (in `web/` until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.
 
 **依赖：** 无
 
@@ -121,3 +121,4 @@ A plain click on a tile opens its file in the side panel of DSGN-CR, in a frame 
 | 0.1 | 2026-12-15 | Created with IMPL-DE to IMPL-DH, with the owner's answers to the spec review (ARD-CX) |
 | 0.2 | 2026-12-15 | IMPL-DI: the way back on spec pages (ARD-CY) |
 | 0.3 | 2026-12-15 | IMPL-DJ, the tmux label (ARD-CZ), and IMPL-DK, the file panel (ARD-DA) |
+| 0.4 | 2026-12-25 | IMPL-DI: the list is made by `src/coworker/dashboard/link_specs.py`, moved in walter-worker PR #144 |

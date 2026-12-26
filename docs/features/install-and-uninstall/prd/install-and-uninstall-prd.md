@@ -11,6 +11,8 @@ last_verified: 2026-12-15
 
 Requirements for installing, updating and uninstalling walter-worker on several machines. How the system meets them is in the [design](../design/install-and-uninstall-design.md); why each choice was made is in the [decision history](../decision-history/install-and-uninstall-decision-history.md). This feature succeeds [setup-deploy](../../walter-worker/features/setup-deploy/prd/setup-deploy-prd.md) (ARD-P).
 
+Settings and switches, PRD-Q to PRD-AA, are in the part [settings and switches](install-and-uninstall-prd-settings.md).
+
 ## Overview
 
 walter-worker is two things: the `coworker` command-line tool with the hooks that call it (together, the harness; see the [glossary](../../walter-worker/design/walter-worker-design.md#glossary)), and the skills that come from the-super-lab repository. Today a machine gets them by cloning the repository, installing the Python package, and running `bash setup/install.sh --global`, a 1,079-line script that merges hooks into `~/.claude/settings.json` and copies skills into several folders (`setup/install.sh` at `44112ad`).
@@ -78,5 +80,6 @@ The owner uses walter-worker on several machines: Linux and macOS, a work comput
 
 | Version | Date | Change |
 |---|---|---|
+| 0.3 | 2026-12-25 | Part on settings and switches added: PRD-Q to PRD-AA |
 | 0.2 | 2026-12-15 | After the spec review: PRD-P added; PRD-A, D, H, I, L, O rewritten; Out of Scope extended; line counts corrected |
 | 0.1 | 2026-12-15 | First draft from the planning map `cicidi/agent-job-tracker#62` |
