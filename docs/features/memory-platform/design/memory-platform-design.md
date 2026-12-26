@@ -91,6 +91,8 @@ An edge's effective weight is its starting weight for the first 20 days after it
 
 A result is told apart from a failure. When the search of the notes fails, `memory search` ends with exit status 1 and the reason; `memory query` still shows the graph and says that the notes were not searched. When `graph.json` is damaged, `query` searches the notes alone and says so, and `--mode graph` and `stats` end with exit status 1. The memory MCP server answers a failure with `isError`. An empty question, or a limit below 1, is a usage error. Notes and labels are printed as they were stored: square brackets are text, and `memory search` does not break a long line. A result that does not fit the budget is left out, and shorter ones after it are still shown. These rules implement PRD-C.
 
+`memory stats` prints the size of the graph and the health of its edges, and `memory metrics` the evolution score that the dashboard shows. Both change nothing.
+
 This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI.
 
 ### DSGN-D — Curator
@@ -244,6 +246,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | QUES-Z | `knowledge analyze` sends every session in the window again, also those that have notes. Skip them unless a flag asks for them? | Found in the code at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, skip them; `--all` asks for them. | cicidi | no |
 | QUES-AA | `skills/knowledge/SKILL.md` describes a branch that writes Obsidian cards with a local Ollama model and never asks a remote one, a table named `message`, a skill `/bug heal`, and fields that are not written. Rewrite the skill to match the commands? | No code implements the Ollama branch, the table is `messages`, and this repository has no `bug` skill (`07fe388`). The skill's sentence on which model is asked is right since 2026-12-16. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
 | QUES-AB | The card count that the knowledge commands print includes cards skipped as duplicates. Count only stored cards? | Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
+| QUES-AC | Below the score, `memory metrics` prints rates read from `metrics.json`, which no code writes, so each says N/A. Drop them? | Open. Read from `src/coworker/memory/metrics.py`, 2026-12-26. | cicidi | no |
 
 ## Reversibility
 
@@ -289,4 +292,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.18 | 2026-12-26 | DSGN-C: a failed search is told apart from an empty one, a damaged graph is named, notes are printed as stored; QUES-C answered in part |
 | 0.19 | 2026-12-26 | DSGN-A: sessions of scripts, and the model fetched in the background (PRD-Z, PRD-AD); QUES-X and QUES-W answered (PRD-AE) |
 | 0.20 | 2026-12-26 | Answered: QUES-K, QUES-L, QUES-O, QUES-T, QUES-U, QUES-V, QUES-Y, QUES-Z, QUES-AA, QUES-AB |
-| 0.21 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store |
+| 0.21 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
