@@ -32,7 +32,8 @@ language. State only what the record shows. If it does not show that something w
 
 offers: a method the session worked out that is worth keeping as a reusable skill: a short name, and one sentence in \
 the same language that says what the method is and asks whether to keep it. method: what the method does and when to \
-use it, as a statement. Most sessions have none, and an empty list \
+use it, as a statement in Simplified Chinese whatever language the prompts are in, because the user reads it to \
+approve the skill. Most sessions have none, and an empty list \
 is a right answer. Never invent one."""
 
 SWEEP = 3  # killed sessions summarised after the end of another one

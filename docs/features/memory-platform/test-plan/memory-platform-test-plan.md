@@ -13,8 +13,8 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 
 ## Test Cases
 
-| ID | Covers | Case | Test |
-|---|---|---|---|
+| ID | Covers | Case | Test | Result |
+|---|---|---|---|---|
 | **TST-A** | PRD-A | A session of a script or in a temporary folder is not captured (`tests/python/test_cli.py` `test_a_trial_teaches_nothing`, `tests/python/test_scripted.py`). Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project | `tests/python/test_cli.py` `test_unconfigured_mem0_skips_quietly`, `test_empty_stdin_is_an_error_not_a_silent_pass`; `tests/python/test_capture.py` `TestSkillThresholdIsConfigurable`, `TestMemoriesAreTaggedWithTheRealProject`; `tests/hooks/on-session-end.bats` "runs capture with the payload, then close", "returns before the summary finishes" |
 | **TST-B** | PRD-B | Nodes are folded, edges are weighted, writes are atomic, and a named session merges only its own dump. Facts lie under their real session, edges of a folded node are kept, a repeated fact is there once, a bad dump stops nothing, and sessions that end together lose nothing | `tests/memory/test_graph_core.py` `TestFactsKeepTheirSession`; `tests/memory/test_graph_core.py` `TestNodeDedup`, `TestEdgeEnrichment`, `TestAtomicWrite`; `tests/python/test_cli.py` `test_a_named_session_processes_only_that_dump` |
 | **TST-C** | PRD-C | Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such | `tests/python/test_cli.py` `TestSearchInAProject`; `tests/memory/test_query_quality.py` `test_code_does_not_take_the_places_of_the_facts`; `tests/memory/test_query_quality.py` `test_budget_zero_returns_nothing`, `TestMinScoreFiltering`; `tests/python/test_cli.py` `TestQueryVectorDoesNotNeedAGraph` |
@@ -25,6 +25,7 @@ Each case names the requirement from the [PRD](../prd/memory-platform-prd.md) it
 | **TST-H** | PRD-H | Keys are read from the environment only, and a memory can be deleted | No test; deleting a memory is not implemented (QUES-D) |
 | **TST-I** | PRD-I | `init` refuses to overwrite a populated graph, and Graphify sync imports nodes and edges while keeping existing weights. A scan replaces the code, keeps the facts, reads no untracked file, gives no key away, changes nothing when it fails, and is repeated for the same repository | `tests/memory/test_graph_core.py` `TestScan`; `tests/python/test_cli.py` `test_refuses_to_overwrite_a_populated_graph`; `tests/memory/test_graph_core.py` `TestGraphifySync`, `TestGraphifyEdgeCases` |
 | **TST-J** | PRD-J | Wrong-history entries keep their continuation lines | `tests/python/test_wrong_history.py` `test_the_continuation_is_kept` |
+| **TST-X** | PRD-F | The two prompts that write a skill draft ask for a Chinese description, and the training run stages a Chinese one (ARD-T) | `tests/python/test_capture.py` `test_a_skill_draft_is_described_in_chinese_under_an_english_name`; `tests/python/test_outcome.py` `test_the_method_of_an_offer_is_asked_for_in_chinese`; `tests/python/test_train.py` `test_staged_skill_is_described_in_chinese` | pass 2026-12-25 |
 
 Not covered today: a damaged `graph.json` (QUES-C), and the wrong-history commands run from another folder (QUES-F). Also not covered: a locked Qdrant store during capture (QUES-K), and a capture run that never ends, since it has no time limit (QUES-L). The open questions are in the [design](../design/memory-platform-design.md#open-questions).
 
@@ -45,7 +46,7 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | PRD-C | TST-C |
 | PRD-D | TST-D |
 | PRD-E | TST-E |
-| PRD-F | TST-F |
+| PRD-F | TST-F, TST-X |
 | PRD-G | TST-G |
 | PRD-H | TST-H |
 | PRD-I | TST-I |
@@ -64,3 +65,4 @@ Every mocked test named in a case must pass; the threshold is 100%. A skipped te
 | 0.7 | 2026-12-14 | TST-C and TST-I: own starting points, the scan |
 | 0.8 | 2026-12-14 | TST-C: the project of a search |
 | 0.9 | 2026-12-25 | TST-H: keys are read from the environment only, not from `~/.coworker/.env` |
+| 0.10 | 2026-12-25 | TST-X added: skill drafts are described in Chinese; a Result column |

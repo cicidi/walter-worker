@@ -227,6 +227,12 @@ def drafts(db, tmp_path, monkeypatch):
     return pending
 
 
+def test_the_method_of_an_offer_is_asked_for_in_chinese():
+    """It becomes the description of a skill draft, which the owner reads (memory-platform ARD-T)."""
+    method = outcome.TASK.split("method:")[1]
+    assert "in Simplified Chinese" in method.split(".")[0]
+
+
 def test_an_accepted_offer_waits_for_approval(drafts):
     outcome.generate("s1", Model(GOOD))
     web = TestClient(app)
