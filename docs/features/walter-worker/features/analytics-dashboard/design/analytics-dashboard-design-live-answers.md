@@ -57,7 +57,8 @@ The page posts to `/api/v2/sessions/{id}/answer` the mark of what it saw, and ei
 1. refuses the request unless it comes from this machine (DSGN-DI) and carries the header the page sends with every change (`X-Coworker-Dashboard`, which another site's page cannot set);
 2. asks Claude Code again which sessions run, and reads the session's pane again;
 3. refuses with 409 when the session no longer waits, or the dialog on its screen has another mark;
-4. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter.
+4. reads the pane once more and compares the mark, as the last thing before the key, because the other sessions were looked at in between; this makes the gap smaller and cannot close it;
+5. presses the keys in the pane named by its tmux id (`%7`), so that no other pane gets them: the number of the answer clicked. A dialog of several questions shows one question at a time and then the page "Submit answers / Cancel"; the card shows each of them in turn, and each is answered by one click. For text, first the number of "Type something else" or of "No" when the dialog has one, then the text as one paste, then Enter.
 
 A dialog of several questions is answered by clicks only; its line of free text is not offered, because a text would have to be placed among the other answers.
 
@@ -106,3 +107,4 @@ In place of the dot before the state's name, working shows 🧑‍💻, idle �
 | 0.3 | 2026-12-16 | DSGN-DL adds working (ARD-DH) |
 | 0.4 | 2026-12-25 | DSGN-DF and DSGN-DG: a permission prompt's command is read, is part of the mark, and is shown on this machine (ARD-DM). Not built yet: IMPL-S of the feature walter-worker-swarm builds it |
 | 0.5 | 2026-12-26 | IMPL-S of walter-worker-swarm is built (7f66fcb5, 578b8a43). Another machine gets the answer "Yes, and don't ask again" without its end, which names the command. DSGN-DI says for whom the check can be wrong |
+| 0.6 | 2026-12-26 | DSGN-DH: the pane is read once more right before the key (8147ba4f, found by IMPL-P of walter-worker-swarm) |
