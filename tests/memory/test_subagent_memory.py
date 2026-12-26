@@ -9,7 +9,7 @@ Scenario (Test 2 from test plan):
      c. Follows the established patterns (SKILL.md location, design spec, etc.)
 
 This test runs in two modes:
-  - SDK mode: Uses Anthropic SDK with search_memory as a tool (if API key available)
+  - SDK mode: Uses Anthropic SDK with search_memory as a tool (only with -m real and an API key)
   - Simulation mode: Programmatically verifies memory retrieval works (always runs)
 """
 
@@ -30,14 +30,6 @@ def _mem0_available() -> bool:
         results = client.search("test", top_k=1)
         return isinstance(results, list)
     except Exception:
-        return False
-
-
-def _anthropic_sdk_available() -> bool:
-    try:
-        import anthropic  # noqa: F401 — probes whether the SDK is installed
-        return bool(os.environ.get("ANTHROPIC_API_KEY"))
-    except ImportError:
         return False
 
 
@@ -206,14 +198,19 @@ class TestSubagentMemoryRetrieval:
 
 
 @pytest.mark.integration
-@pytest.mark.skipif(not _anthropic_sdk_available(),
-                    reason="Anthropic SDK not configured")
+@pytest.mark.real
 class TestSDKSubagent:
     """Use Anthropic SDK to create a real subagent with search_memory tool.
 
     This is the closest to real usage: an actual LLM agent that can
     call search_memory and use the results.
     """
+
+    @pytest.fixture(autouse=True)
+    def _sdk_and_key(self):
+        pytest.importorskip("anthropic")
+        if not os.environ.get("ANTHROPIC_API_KEY"):
+            pytest.skip("ANTHROPIC_API_KEY not set")
 
     def test_subagent_uses_search_memory(self):
         """Create an SDK agent, give it a task, verify it calls search_memory."""
