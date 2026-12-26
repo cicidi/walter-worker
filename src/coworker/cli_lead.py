@@ -94,7 +94,8 @@ def register_lead(main_group: click.Group) -> None:
     @click.option("--no-panes", is_flag=True, help="Start outside tmux: teammates then run inside the lead, without panes")
     @click.option("--print", "only_print", is_flag=True, help="Print the command and do not run it; for another folder, the tmux step that goes there first")
     @click.option("--checkout", default=".", type=click.Path(exists=True, file_okay=False), help="The checkout (default: current)")
-    def start_cmd(no_panes, only_print, checkout):
+    @click.option("--replace", is_flag=True, help="Start although a lead is recorded as running in the checkout, for one that died")
+    def start_cmd(no_panes, only_print, checkout, replace):
         """Start a worktree lead in a checkout: agent teams on, the task tools on, named <folder>-lead."""
         from . import lead
 
@@ -105,6 +106,12 @@ def register_lead(main_group: click.Group) -> None:
         lacks = lead.missing(root)
         if lacks:
             raise click.ClickException(f"A lead cannot hand out work in {root}:\n  - " + "\n  - ".join(lacks))
+        if shut := lead.gate(root, lead.feature_of(root)["feature"]):
+            raise click.ClickException(shut)
+        if not replace and (other := lead.running_lead(_live(), root)):
+            raise click.ClickException(
+                f"A lead runs now in {root}: {other.get('name') or 'no name'} (id {other['id'][:8]}, {other['state']}, "
+                f"tmux {other.get('tmux') or 'unknown'}). A checkout has one lead. If that one died, pass --replace.")
         elsewhere = root != Path.cwd()
         if not lead.in_tmux() and not no_panes and not (only_print and elsewhere):
             raise click.ClickException(

@@ -25,6 +25,7 @@ OWN_MARK = re.compile(r"<!--\s*WW-FEATURE:(\S+)\s+START\s*-->")  # walter-worker
 TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
 SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
 NEEDED = ("prd", "design", "impl-plan", "test-plan")  # the documents a lead cuts its tasks and checks from
+OPEN_QUESTIONS = re.compile(r"^#{1,6} +(?:\d+\.? +)?\**Open Questions[\s*]*$", re.I)
 LAYOUT_HOOK = (
     "tmux set-hook -g after-split-window "
     "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
@@ -326,3 +327,64 @@ def missing(checkout: str | Path) -> list[str]:
     if absent:
         lacks.append(f"no spec: docs/features/{name}/ lacks {', '.join(absent)}")
     return lacks
+
+
+def _blocking(path: Path) -> list[str]:
+    """The questions marked blocking in a design's Open Questions table. ValueError or OSError when it cannot be read."""
+    from .dashboard.spec_progress import _CELLS, _FENCE, _RULE, _sections
+
+    found = [body for _, body in _sections(_FENCE.sub("", path.read_text(encoding="utf-8")), OPEN_QUESTIONS)]
+    if len(found) != 1:
+        raise ValueError(f"it has {len(found) or 'no'} section{'s' * (len(found) > 1)} named Open Questions")
+    lines, header, tables, blocking = [line.strip() for line in found[0]], [], 0, []
+    for line, below in zip(lines, lines[1:] + [""]):
+        if not line or line.startswith("#"):
+            header = []
+            continue
+        cells = [c.replace("\\|", "|").strip(" *") for c in _CELLS.split(line.removeprefix("|"))]
+        if not cells[-1]:
+            cells.pop()  # what follows the closing bar
+        if not header:
+            if not line.startswith("|"):
+                continue  # a sentence beside the table
+            header, tables = [c.lower() for c in cells], tables + 1
+            asked = next((n for n, c in enumerate(header) if c in ("question", "问题")), None)
+            if not _RULE.match(below) or "id" not in header or asked is None or "blocking" not in header:
+                raise ValueError(f"a table there does not have the columns ID, Question and Blocking: {_cell(line)}")
+        elif not _RULE.match(line):
+            said = cells[header.index("blocking")].strip("`").lower() if len(cells) == len(header) else None
+            if said is None:
+                raise ValueError(f"a row has {len(cells)} cells where the table has {len(header)} columns: {_cell(line)}")
+            if re.match(r"yes\b|是", said):
+                blocking.append(f"{cells[header.index('id')]}: {cells[asked]}")
+            elif said not in ("no", "否"):
+                raise ValueError(f"Blocking is neither yes nor no but {said!r} in the row {_cell(line)}")
+    if not tables:
+        raise ValueError("there is no table under Open Questions")
+    return blocking
+
+
+def gate(checkout: str | Path, feature: str) -> str:
+    """Why no task of the feature may be handed out now; "" when none of its open questions blocks (DSGN-H).
+
+    Reads the one table in the feature's main design file. Prints nothing and raises nothing for a file it cannot read.
+    """
+    from .dashboard.spec_progress import named
+
+    path = (named(Path(checkout), feature) or Path(checkout) / "docs" / "features" / feature) / "design" / f"{feature}-design.md"
+    try:
+        blocking = _blocking(path)
+    except (OSError, ValueError) as why:
+        return f"No task may be handed out: the Open Questions table of {path} cannot be read: {getattr(why, 'strerror', None) or why}"
+    if not blocking:
+        return ""
+    return (f"No task may be handed out until the owner has answered what is marked blocking in {path}:\n  - "
+            + "\n  - ".join(blocking))
+
+
+def running_lead(live: list[dict], checkout: str | Path) -> dict | None:
+    """The lead that runs now in `checkout`: a session named as `start_argv` names it, or one that has teammates (DSGN-H)."""
+    at = Path(checkout).resolve()
+    return next((s for s in live if s.get("state") != "ended" and not s.get("team")
+                 and (s.get("lead") or s.get("name") == at.name + "-lead")
+                 and (where := s.get("checkout") or s.get("cwd")) and Path(where).resolve() == at), None)
