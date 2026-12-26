@@ -21,7 +21,7 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 | ARD-AE | 2026-12-25 | This feature is a sub-feature of walter-worker, in one set of documents. A document that grows too long is split into parts; the feature is not split further. |
 | ARD-AD | 2026-12-25 | A hook of Claude Code enforces the two rules of a worktree lead: a task is checked at the moment it is created, and is refused unless it is labelled as an open task of the implementation plan while no question blocks, or as the lead's own step. The owner, against the recommendation to wait. |
 | ARD-AC | 2026-12-25 | Before the window answers permission prompts, the code that reads a prompt from the screen is made stronger, for the Live page and the window alike: the command of the prompt is shown, and the mark covers it. The owner. |
-| ARD-AB | 2026-12-25 | Answered for the owner after the spec review, and not yet shown to the owner: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first. |
+| ARD-AB | 2026-12-25 | Answered for the owner after the spec review, and accepted on 2026-12-26: eight details of the design, listed in the appendix. Among them: in a folder of checkouts the tech lead comes before a feature named there; a reading fills the diary from the tracker; a lead reaches an old teammate only through a command that checks the pane first. |
 | ARD-AA | 2026-12-25 | A worktree lead starts only in a checkout that is ready: it names one feature, the feature has a record, and its spec has the four documents a lead works from. Recorded afterwards from pull request 155. |
 | ARD-Z | 2026-12-25 | Answered for the owner: the three kinds of test stay. Automated tests cover what needs no Claude, a field-test script covers what real sessions do, and the owner looks at what only a real terminal shows. |
 | ARD-Y | 2026-12-25 | Answered for the owner: how the Live page behaves is written in the analytics-dashboard documents. This feature's documents state only what it adds to the page, and no longer say that the page never runs a command. |
@@ -78,6 +78,8 @@ The owner said on the same day to do all of it in one go, the spec, the code and
 
 ### ARD-AD — A hook enforces the gate and the plan
 
+**后来的修改。** The owner accepted the details marked as answered for the owner on 2026-12-26.
+
 **Status.** The owner, 2026-12-25, in answer to design QUES-L. Five details below are answered for the owner and are marked so; the fifth came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
 
 **Reason.** The review of the rewritten documents found that the gate (ARD-R) and the rule that tasks come from the plan (ARD-Q) were rules only: text in a skill and one check when the lead starts. A lead is a model, and nothing stopped one that did not keep to them. The session recommended to build the rules first and to add a lock only if the field case TST-Q showed that a lead breaks them, because the lock had not been tried. The owner was shown both ways and said "do both", for this question and for QUES-M. So the lock is built in this round.
@@ -96,6 +98,8 @@ Answered for the owner:
 
 ### ARD-AC — The reader of a permission prompt is made stronger first
 
+**后来的修改。** The owner accepted the details marked as answered for the owner on 2026-12-26.
+
 **Status.** The owner, 2026-12-25, in answer to design QUES-M. Five details below are answered for the owner and are marked so; the last two, and the wider third, came from a review of this entry (`../raw/review/2026-12-25-spec-review-walter-worker-swarm-owner-answers.md`).
 
 **Reason.** The owner had decided that permission prompts are answered in the window as on the Live page (ARD-P). The review found two weaknesses that the page has too. The owner sees the tool and its purpose line, which Claude writes itself, but not the command. And the mark that is compared before a key is sent is made from those words alone, so two prompts in a row for the same tool with the same purpose line have the same mark; an answer meant for the first can land on the second. In a team this is likelier, because a teammate's permission prompts appear in the lead's session one after the other (<https://code.claude.com/docs/en/agent-teams.md>). An approved command cannot be taken back. The owner was shown both ways and said "do both". So the reader is changed first, and the window answers permission prompts only with the changed reader.
@@ -113,6 +117,8 @@ Answered for the owner:
 **Rejected:** leaving the reader as it is and answering permission prompts in the window at once (what the documents said before the owner's answer). A counter of prompts instead of the command in the mark: it tells two prompts apart but still does not show what is approved.
 
 ### ARD-AB — Details settled after the spec review
+
+**后来的修改。** The owner accepted these points on 2026-12-26.
 
 **Status.** Answered for the owner by the session that rewrote the documents, on 2026-12-25, after the review `../raw/review/2026-12-25-spec-review-walter-worker-swarm-rework.md`. The owner had said to commit once the review was done, so none of these was shown first; each can be overturned (design QUES-J).
 
@@ -291,3 +297,4 @@ Waiting: reopening an ended session from the Live page with one click, starting 
 | 0.6 | 2026-12-25 | ARD-AE: the feature moves under walter-worker; ARD-U struck |
 | 0.7 | 2026-12-26 | ARD-AE: the place changed again, by walter-worker ARD-M |
 | 0.8 | 2026-12-26 | ARD-AF: one lead per feature; ARD-M and ARD-N struck |
+| 0.9 | 2026-12-26 | The owner accepted the details of ARD-AB, ARD-AC and ARD-AD |

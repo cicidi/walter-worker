@@ -67,6 +67,12 @@
 <p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>, <a class="id-ref" href="install-and-uninstall-impl-plan.html#IMPL-M">IMPL-M</a>.</p>
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AO">TST-AO</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-AX">TST-AX</a> pass.</p>
+<a id="impl-af--the-health-check-tells-every-failure"></a><h3 id="IMPL-AF"><a id="impl-af"></a><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> — The health check tells every failure</h3>
+<p><a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and <code>CLAUDE_CONFIG_DIR</code> is followed.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/cli_check.py"><code>src/coworker/cli_check.py</code></a>, <code>src/coworker/analytics/hooks/</code>, <a href="../../../../../src/coworker/service.py"><code>src/coworker/service.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan-health-check.html#TST-FN">TST-FN</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -77,6 +83,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>First version: a record of shipped work, <a class="id-ref" href="#IMPL-X">IMPL-X</a> to <a class="id-ref" href="#IMPL-AA">IMPL-AA</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-AF">IMPL-AF</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

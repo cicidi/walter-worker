@@ -93,8 +93,34 @@ The files are in the repository as DSGN-I and DSGN-J describe them. Installing t
 **Blocks:** nothing
 **Done when:** TST-Q, TST-R and TST-S pass; TST-Q does not today (QUES-C).
 
+## IMPL-H — Tests and a script that cannot do harm
+
+`scripts/seed_dashboard.py` refuses the default database. A plain test run holds no key and sends nothing.
+
+Depends on: nothing. Blocks: IMPL-I.
+
+Files: `scripts/seed_dashboard.py`, `tests/conftest.py`, `pyproject.toml`
+
+Verify: TST-X passes.
+
+Status: todo
+
+## IMPL-I — The tools of the repository
+
+QUES-C and QUES-E to QUES-H: the commit hook says why it refuses and reads the staged file, CI makes the same check, every test has a home folder of its own, the shellcheck action has a fixed version, three scripts without a use go, and `CLAUDE.md` asks only for the check that exists.
+
+Depends on: IMPL-H. Blocks: nothing.
+
+Files: `.githooks/pre-commit`, `.github/workflows/`, `tests/python/conftest.py`, `scripts/`, `CLAUDE.md`
+
+Verify: TST-Y passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-A to IMPL-G, a record of work that was already done |
+| 0.2 | 2026-12-26 | IMPL-H added |
+| 0.3 | 2026-12-26 | IMPL-I added |

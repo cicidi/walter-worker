@@ -167,7 +167,7 @@ Status: done 2026-12-14 (45ac979)
 
 ## IMPL-DI — The way back on spec pages
 
-**状态：** 进行中（tracker #75）
+**状态：** 已完成 2026-12-26（PR #144）
 
 The server puts a thin bar at the top of every page it serves from a project's spec pages, a checkout's pages, and a file of a tile (DSGN-CA, DSGN-CR), in place of the links in the lower right corner. It makes the list at `/specs/` each time the list is asked for, with `src/coworker/dashboard/link_specs.py` (in `web/` until walter-worker PR #144), so a project that got pages, moved, or went away shows as it is now.
 
@@ -188,6 +188,42 @@ The 35 older endpoints under `/api/` that have no caller are removed from `src/c
 **挡住：** 无
 
 **完成标准：** `tests/python/test_dashboard_spec.py` and `test_every_route_answers_on_a_new_database` in `tests/python/test_dashboard.py` pass, the browser tests in `tests/browser/` pass, and no file under `src/coworker/dashboard/static/` calls an address that has no endpoint.
+
+## IMPL-EG — Copies of a resumed session, and relations
+
+Store no copy of a call, an answer or a prompt, and correct old records in `analytics repair` (PRD-FG). Add `session_relations` and fill it (DSGN-EF).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/analytics/auto_import.py`, `db.py`, `repair.py`, `roster.py`, a new module for the relations, and the command
+
+Verify: TST-HF and TST-HG pass.
+
+Status: todo
+
+## IMPL-EH — All sessions in the figures, and totals that say from how many
+
+The filter "Only mine" in place of `scripted` (DSGN-CS), on the web and in the terminal; "from N of M sessions" on every page with a total (DSGN-E).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/dashboard/queries*.py`, `app.py`, the pages in `static/app/`, `src/coworker/tui/`
+
+Verify: TST-HH and TST-HI pass.
+
+Status: todo
+
+## IMPL-EI — Reason and retry, and one page for all switches
+
+The Live page and the search say why they failed and offer a button (DSGN-B). The page Flags holds all switches (DSGN-EE).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `static/app/pages-core.js`, the page Flags, `src/coworker/flags.py`, `settings.py`, `app.py`
+
+Verify: TST-HJ and TST-HK pass.
+
+Status: todo
 
 ## Change Log
 
@@ -216,3 +252,5 @@ The 35 older endpoints under `/api/` that have no caller are removed from `src/c
 | 0.21 | 2026-12-26 | Three sub-features (ARD-DO): their tasks moved there; IMPL-CA, IMPL-CL, IMPL-CN, IMPL-CO, IMPL-CR, IMPL-CT, IMPL-CU and IMPL-DI came from the parts on live sessions and live cards, and IMPL-DV from the part on the API cleanup, which is gone |
 | 0.22 | 2026-12-26 | Part 02 on the terminal is linked |
 | 0.23 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
+| 0.24 | 2026-12-26 | IMPL-EG to IMPL-EI added |
+| 0.25 | 2026-12-26 | IMPL-DI is done |

@@ -39,7 +39,7 @@ This clause covers PRD-FT.
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Four filters, an agent (the AI tool), a model, a project, and a time range, stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions says so without a button, and the Live page keeps its last states and says nothing. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Five filters, an agent (the AI tool), a model, a project, a time range and "Only mine", stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states and says since when they are old, why, and offers the same button; without any answer yet it says that instead of "no session runs". Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -59,7 +59,7 @@ This clause covers PRD-FB, PRD-FC, PRD-FD, PRD-FW.
 
 ### DSGN-C — Read interface
 
-All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, the four filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran unless `scripted=true` ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
+All read endpoints are `GET` under `/api/`. The page of today reads mainly the endpoints under `/api/v2/`. Those marked "filters" take `ide`, `model`, `project`, and `days`, and `mine`, the filters of DSGN-B; `days=0` means all time. They leave out the sessions a script ran with `mine=true` ([DSGN-CS](#dsgn-cs)). `tests/python/test_dashboard_spec.py` fails when an endpoint of the code is missing here.
 
 | Endpoint | Page | Returns |
 |---|---|---|
@@ -68,7 +68,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/friction` (filters), `/api/v2/friction/tool?tool=` (filters) | Overview, Insights, Tools and skills | Failures per tool and month, and the sessions with the most; for one tool, the grouped reasons and the latest failed calls |
 | `/api/v2/adoption` (filters), `/api/v2/adoption/sessions?key=` (filters) | Overview, Insights | How often each feature of the agent is used, and the sessions that used one |
 | `/api/v2/prompts`, `/api/v2/shape`, `/api/v2/cost` (filters) | Insights | The user's prompts and corrections; the length of sessions; tokens and cost per model and day |
-| `/api/v2/sessions?limit=&offset=&sort=&scripted=` (filters) | Session history | Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; `scripted=false` leaves out what a script ran (DSGN-CS) |
+| `/api/v2/sessions?limit=&offset=&sort=&mine=` (filters) | Session history | Sessions with their figures, name, opening prompt, and resume command; at most 10,000 at once; `mine=true` leaves out what a script ran (DSGN-CS) |
 | `/api/v2/sessions/live` | Live, Session history | The running sessions and their states (DSGN-CB) |
 | `/api/v2/sessions/{id}/resume` | an opened session | The command that resumes it, or the reason there is none (DSGN-I) |
 | `/api/v2/tools`, `/api/v2/files`, `/api/v2/projects` (filters) | Tools and skills, Files, Projects | Use of each tool and skill; reads and writes of each file; totals of each project |
@@ -80,7 +80,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
 | `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
-| `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time, without what a script ran |
+| `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
 A prompt, on every page, is a message in the user's own words. A transcript files more than that under `user`, so one rule in `src/coworker/analytics/prompts.py` decides, and every count, opening prompt, and list of prompts uses it:
@@ -134,7 +134,7 @@ Not every session has every figure. On 2026-12-14, of 485 sessions, 235 had toke
 
 | Figure | "–" means | A number means |
 |---|---|---|
-| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. The Projects page and the Overview add how many that is, when it is not all: "1 of 29 sessions" |
+| Tokens, cost | No session in the total has the figure; a total of 0 is given as null | The sum of those that have it. Every page adds how many that is, when it is not all: "1 of 29 sessions" |
 | Failures of a session | It made no tool call, or the outcome of none is known | The failures among the calls whose outcome is known; 0 is a real 0 |
 | Active time | No time is recorded | The time; a session of less than a minute shows "< 1 min" and counts in the averages and in "under 5 min" |
 | Prompts and tool calls on the board | The session runs, but no hook and no import has seen it | What was counted |
@@ -189,9 +189,13 @@ No test touches the developer's own files. `tests/conftest.py` gives each test i
 
 <a id="dsgn-cs"></a>
 
-### DSGN-CS — What a script ran stands apart
+### DSGN-CS — What a script ran
 
-Scripts and tests start many short sessions, and among them the user's own are hard to find. The board leaves those out and says under it how many there are, with a button that shows them. The Session history does the same with a link, and keeps the choice in the address. This is the answer of QUES-CI, built on 2026-12-14. The figures leave them out as well: every endpoint that takes the filters, and so the Overview, Insights, Tools and skills, Files, Projects, and the choices in the filters, counts the user's sessions only. On 2026-12-14 the database had 39 sessions of that day, of which 3 were the user's, and the eight latest sessions of the Overview were all tests. The Overview says how many are not counted and links to them. Memory, Rules, Data health, and Evolution take no filters. Memory and Data health leave out what a script ran; Evolution counts every session.
+Scripts and tests start many short sessions. All figures count them (PRD-GA, ARD-DW): Overview, Session history, search, Insights, Tools and skills, Files, Projects, Memory, Data health and Evolution.
+
+The filter "Only mine" stands with the other filters, is kept in the address, and leaves out what the table below calls a trial or a script's. It is off at first. A page says how many sessions it leaves out.
+
+The Live board is no figure: it leaves such sessions out and says under it how many there are, with a button that shows them.
 
 | A session is | When |
 |---|---|
@@ -201,9 +205,9 @@ Scripts and tests start many short sessions, and among them the user's own are h
 
 The limit of one prompt is there because another program can pass on what the user says. Two such sessions were in the owner's data on 2026-12-14, one with 4 prompts and one with 64. A session that a script began and the user went on with is the user's, by its last mark. On that day the rule set 47 of 503 sessions apart.
 
-Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `scripted=true` to count them too (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
+Only the first and the last 64 KB of a transcript are read, and again only after it has grown. The code is `dashboard/scripted.py`. The two session endpoints give `by_script` for each session; `/api/v2/sessions` and `/api/v2/pulse` also give their number. The endpoints with filters take `mine=true` to leave them out (`Filters` in `queries_v2.py`). Finding them costs about 8 ms for 519 sessions.
 
-This clause covers PRD-FQ.
+This clause covers PRD-FQ, PRD-GA.
 
 <a id="dsgn-dw"></a>
 
@@ -213,8 +217,8 @@ Identifiers are shared by the whole dashboard and did not change when the docume
 
 | Part | Requirements | Clauses | Decisions |
 |---|---|---|---|
-| the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FN, PRD-FQ to PRD-FY | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV |
-| [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
+| the entry documents | PRD-A to PRD-F, PRD-CA, PRD-CQ, PRD-CR, PRD-CT, PRD-FN, PRD-FQ to PRD-FY, PRD-GA, PRD-GB | DSGN-A to DSGN-E, DSGN-CA, DSGN-CN, DSGN-CP, DSGN-CS, DSGN-DW, DSGN-EE | ARD-A to ARD-F, ARD-N, ARD-CF to ARD-CI, ARD-CL, ARD-CR, ARD-CY, ARD-DL, ARD-DO, ARD-DV, ARD-DW |
+| [live sessions](web-dashboard-design-live-sessions.md), with [board](web-dashboard-design-live-board.md), [cards](web-dashboard-design-live-cards.md) and [answers](web-dashboard-design-live-answers.md) | PRD-H, PRD-L, PRD-CB to PRD-CP, PRD-CU, PRD-CV, PRD-CY to PRD-DL, PRD-EL to PRD-EW, PRD-GC | DSGN-F, DSGN-J, DSGN-CB to DSGN-CM, DSGN-CQ, DSGN-CR, DSGN-CX, DSGN-CZ to DSGN-DL, DSGN-EF | ARD-G, ARD-J, ARD-CA to ARD-CE, ARD-CJ, ARD-CK, ARD-CN, ARD-CQ, ARD-CT to ARD-CX, ARD-CZ to ARD-DF, ARD-DH, ARD-DM |
 | [session history](web-dashboard-design-session-history.md), with [an opened session](web-dashboard-design-session-page.md) and [search](web-dashboard-design-session-search.md) | PRD-G, PRD-I, PRD-J, PRD-K, PRD-M, PRD-DN to PRD-DU, PRD-DY to PRD-EA, PRD-EX to PRD-FF, PRD-FZ | DSGN-G, DSGN-H, DSGN-I, DSGN-K, DSGN-L, DSGN-CY, DSGN-DM to DSGN-DR, DSGN-DV, DSGN-DX, DSGN-DY | ARD-H, ARD-I, ARD-K to ARD-M, ARD-CP, ARD-DI to ARD-DK, ARD-DN, ARD-DP |
 | [usage and graphs](web-dashboard-design-usage-graphs.md), with [pages](web-dashboard-design-usage-pages.md) and [usage by period](web-dashboard-design-usage-periods.md) | PRD-CS, PRD-CW, PRD-CX, PRD-DM, PRD-DV to PRD-DX, PRD-FG to PRD-FM, PRD-FO, PRD-FP | DSGN-CO, DSGN-CT to DSGN-CW, DSGN-DS to DSGN-DU | ARD-CM, ARD-CS, ARD-DG |
 | the sub-feature [terminal-dashboard](../../terminal-dashboard/design/terminal-dashboard-design.md) | PRD-EB to PRD-EK | DSGN-EA to DSGN-ED | ARD-DQ to ARD-DU |
@@ -259,6 +263,18 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | Another website reads the overview through the WebSocket | The server offers no WebSocket (DSGN-C) |
 | A figure misleads | Not mitigated where data is missing (QUES-C) |
 
+<a id="dsgn-ee"></a>
+
+### DSGN-EE — One page for all switches
+
+The page Flags shows two groups: the flags of `flags.py`, and the settings of `settings.py` and other places that switch a behavior: the edit gate, skills kept on, old notes at the start, desktop notices, OpenCode, the cloud model and the status line.
+
+A switch on the page changes the same place its command changes, after a backup where the command makes one. Nothing is stored twice.
+
+A feature gets a switch when it costs money, sends content out, or interrupts the user. Those without one today are the handoff written at the end, the notes taken from a session, and the list of peers at the start.
+
+The PR mode is shown and not switched there: only the user's typed `/pr-mode` changes it (feature-system DSGN-R). This clause covers PRD-GB.
+
 ## Open Questions
 
 | ID | Question | Answer so far | Owner | Blocking |
@@ -275,7 +291,7 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-J | Approve answers 404 "not found" when the item exists but fails the safety check, and it marks the item rejected. Return a distinct error that says the check failed? | Closed 2026-12-14: 409 with the reasons. Found in `memory/pending.py` and `app.py` at `a0f4ce0`. | cicidi | no |
 | QUES-P | This design was read at `a0f4ce0`; login and front-end files changed by `a9ea197`. Refresh it? | Answered: DSGN-A, DSGN-B, DSGN-D, and the login were read again at `ac18924`. | cicidi | no |
 | QUES-CF | The parts of tracker ticket 30, in the block `BA`, are not committed. Which lands first? | Closed: either; the identifiers do not clash. | cicidi | no |
-| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
+| QUES-CI | Should the board and the history tell test sessions apart, such as those started by a script in a temporary folder? | Changed by the owner on 2026-12-26: they count in all figures and in the memory; "Only mine" leaves them out (ARD-DW). Before: Yes: left out until asked for, on the board, in the history, and in the figures (DSGN-CS). No lessons are captured from them either ([memory platform, DSGN-A](../../../../memory-platform/design/memory-platform-design.md)). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-CJ | Should the Overview refresh itself, as PRD-F asks? | Closed 2026-12-14: built as PRD-F asks, once a minute (DSGN-B). | cicidi | no |
 | QUES-K | The status line script is outside walter-worker. Who writes the snapshot of its fields? | Answered by the owner on 2026-12-14: the figures go to the dashboard in real time (ARD-CN). The owner's script hands them to `status_line.py` (DSGN-CX). | cicidi | no |
 | QUES-O | After how long without a hook event is a state shown as unknown, and how often does the page refresh states? | Answered: after 30 minutes, and every three seconds (DSGN-CB, DSGN-CC). | cicidi | no |
@@ -286,9 +302,9 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 | QUES-CD | How large is the context window of models other than Opus 5 and Fable 5? | Closed 2026-12-14: the status line gives the window of every model (DSGN-CX). UNKNOWN only for a session without its figures; tokens are shown there (DSGN-CG). | cicidi | no |
 | QUES-CE | Does the spec standard take the status line and the Result column of DSGN-CL? | Closed 2026-12-14: the standard has both (`skills/spec-organize/SPEC-STANDARD.md` in `the-super-lab`, its ARD-CY), and `spec-write`, `implement`, and `auto-tdd` follow it. Every form it names was read right by the dashboard. | cicidi | no |
 | QUES-CH | Should the line count of the rule files include the files in the folders above the checkout, which Claude Code also loads? | Answered by the owner on 2026-12-14: only the `CLAUDE.local.md` of the checkout counts (ARD-CQ). | cicidi | no |
-| QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Built so in PR #124 by the AI's choice; not yet judged by the owner. | cicidi | no |
-| QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Built so by the AI's reading (ARD-DA). | cicidi | no |
-| QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
+| QUES-CK | Is the glide of DSGN-DA right: 1.4 s, an arc, three fading outlines? | Yes, the owner, 2026-12-26. Built so in PR #124 by the AI's choice. | cicidi | no |
+| QUES-CL | Does the file panel of DSGN-CR come in the right way? The owner said "from left to right"; it drifts in from the right edge. | Yes, it stays: the owner, 2026-12-26. Built so by the AI's reading (ARD-DA). | cicidi | no |
+| QUES-CM | Should the card read a dialog from the pane's screen, as DSGN-DF does, rather than from the hooks only? | Yes, the owner, 2026-12-26. Yes, by the AI's choice: a permission prompt is in no hook. | cicidi | no |
 | QUES-L | Is an outcome summary generated automatically when a session ends, or only on request? | Answered by the owner on 2026-12-14: automatically, by DeepSeek (ARD-CP, DSGN-CY). | cicidi | no |
 | QUES-M | Does Regenerate also store knowledge cards, as `summarize_session` does today? | No (DSGN-H). Told to the owner on 2026-12-14, who did not object. | cicidi | no |
 | QUES-N | Is the outcome summary written as bullets or as a paragraph, and in which language? | Decided: one paragraph of 100 to 200 characters (ARD-L), in the language of the prompts (ARD-CP). | cicidi | no |
@@ -367,3 +383,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.37 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV); the open questions of the parts are here |
 | 0.38 | 2026-12-26 | DSGN-DW: PRD-EI to PRD-EK, ARD-DS to ARD-DU |
 | 0.39 | 2026-12-26 | The clauses name the new requirements PRD-EX to PRD-FY; DSGN-B, DSGN-CS and the limit of the list say what is built |
+| 0.40 | 2026-12-26 | DSGN-B: the reason and the button on the Live page and the search (PRD-FW); DSGN-E: every page with a total (PRD-FN); DSGN-CS: totals count what a script ran; the filter "Only mine" (ARD-DW); DSGN-EE added: one page for all switches (PRD-GB); QUES-CI, QUES-CK, QUES-CL, QUES-CM answered by the owner |

@@ -78,6 +78,18 @@
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>64f4ae8</code>、<code>3d80853</code> 和 <code>15ae1cd</code>；后续修正提交 <code>aa83cd1</code> 和 <code>772b102</code>）</p>
 <p><code>LLMClient.chat</code> in <a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and <code>coworker memory validate</code> start a whole Claude Code agent with <code>claude -p</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-S">QUES-S</a> in the design). It now passes every message, except the system message that holds the caller&#x27;s own instructions, through <code>coworker.redact</code>, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller&#x27;s own list unchanged. With <code>llm.provider</code> set to <code>off</code> it asks Haiku and never the cloud model of <code>llm.fallback</code>. Between PR #144 and commit <code>772b102</code> it did not ask Haiku either, which was not what the owner meant. <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name the cloud model that may stand in, and are asked before the <code>cloud_llm</code> option. <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a>, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Y">TST-Y</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Z">TST-Z</a> pass, and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-E">TST-E</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-H">TST-H</a> of install-and-uninstall still pass.</p>
+<a id="impl-x--sessions-of-scripts-the-model-in-the-background-and-notes-that-stay"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> — Sessions of scripts, the model in the background, and notes that stay</h3>
+<p><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a> and <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-Z">IMPL-Z</a>.</p>
+<p>Files: <code>src/coworker/memory/</code>, <a href="../../../../../src/coworker/analytics/knowledge.py"><code>src/coworker/analytics/knowledge.py</code></a>, <code>outcome.py</code>, <code>hooks/on-stop.sh</code>, <code>on-session-start.sh</code></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AN">TST-AN</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AP">TST-AP</a> pass.</p>
+<p>Status: todo</p>
+<a id="impl-z--a-failed-capture-says-why"></a><h3 id="IMPL-Z"><a id="impl-z"></a><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> — A failed capture says why</h3>
+<p><a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>, <a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a> and <a class="id-ref" href="../design/memory-platform-design.html#QUES-O">QUES-O</a>: the audit log names the kind of failure without any session text, and a run ends after ten minutes.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-X">IMPL-X</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/memory/cli_memory.py"><code>src/coworker/memory/cli_memory.py</code></a>, <a href="../../../../../src/coworker/memory/capture.py"><code>src/coworker/memory/capture.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AR">TST-AR</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -133,6 +145,16 @@
 <td>0.10</td>
 <td>2026-12-25</td>
 <td>Part 02 on the knowledge commands added, <a class="id-ref" href="memory-platform-impl-plan-02-session-knowledge.html#IMPL-T">IMPL-T</a> to <a class="id-ref" href="memory-platform-impl-plan-02-session-knowledge.html#IMPL-W">IMPL-W</a>; <a class="id-ref" href="../design/memory-platform-design.html#QUES-X">QUES-X</a> added to the done bar</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-X">IMPL-X</a> added</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

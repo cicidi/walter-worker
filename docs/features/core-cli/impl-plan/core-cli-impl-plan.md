@@ -111,6 +111,18 @@ IMPL-M and IMPL-N are in [part 02, the settings file](core-cli-impl-plan-02-sett
 
 IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skills.md).
 
+## IMPL-R — One wrong entry, and names of skills
+
+Read each project of the catalog by itself and keep a wrong one in the file (PRD-AA). Check the name of a skill (PRD-AG).
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/config.py`, `models.py`, the skill commands
+
+Verify: TST-AP and TST-AQ pass.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
@@ -125,3 +137,4 @@ IMPL-O to IMPL-Q are in [part 03, the shipped skills](core-cli-impl-plan-03-skil
 | 0.9 | 2026-12-25 | Part 03 added: IMPL-O to IMPL-Q, the shipped skills |
 | 0.10 | 2026-12-25 | IMPL-C, IMPL-G follow the design: no `CLAUDE.md` is written |
 | 0.11 | 2026-12-26 | IMPL-L moved to claude-status-bar (ui ARD-A) |
+| 0.12 | 2026-12-26 | IMPL-R added |

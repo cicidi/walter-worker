@@ -119,6 +119,7 @@
 <p><strong>Who reads it.</strong> <code>coworker status</code> counts a feature&#x27;s rows in <code>session_summaries</code>, which since 2026-12-14 includes rows that hold only an outcome, and shows the memory keywords of its latest sessions. It counts cards through <code>knowledge_sessions</code>, so it finds none of those stored here. The dashboard&#x27;s Memory page counts the notes apart from the outcome summaries. <a href="../../../../../scripts/bridge_to_obsidian.py"><code>scripts/bridge_to_obsidian.py</code></a> exports both tables.</p>
 <p>This clause covers <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a>.</p>
 <a id="dsgn-o--what-is-sent-to-the-model"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> — What is sent to the model</h4>
+<p>The instruction, the field names and the tool calls always go whole; the conversation is cut to what room is left. An answer that is empty or no JSON changes nothing and is reported as a failure. This clause covers <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
 <p>This implements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-Q">PRD-Q</a>, except for <a class="id-ref" href="memory-platform-design.html#QUES-X">QUES-X</a>. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the <a href="memory-platform-design.html#dsgn-h--privacy-and-keys">privacy table</a> and <a href="memory-platform-design.html#dsgn-j--the-model-switch-and-the-redaction">DSGN-J</a> say how.</p>
 <p><strong>The summary request</strong> is one message per session, built in this order:</p>
 <div class="table-wrap"><table><thead><tr>
@@ -197,6 +198,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-O">DSGN-O</a>: the instruction goes whole, a bad answer changes nothing (<a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

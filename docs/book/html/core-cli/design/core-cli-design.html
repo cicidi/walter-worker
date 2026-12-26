@@ -84,6 +84,7 @@
 <p>A <code>--deploy</code> value without a name is refused and nothing is saved. A deploy fact is never a secret: the file is plain text. A fact that looks like one, such as a name with <code>token</code> or <code>password</code> in it or an address with a password, is refused. The file is also written by hand: one owner given as text, a list under on-call, or a number under deploy is read as text.</p>
 <p><code>project sync</code> writes the catalog, knowledge pools, references, and documentation layout into the current project&#x27;s <code>CLAUDE.local.md</code> (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> before commit <code>80e4465</code>) between <code>&lt;!-- COWORKER:STATIC START --&gt;</code> and <code>&lt;!-- COWORKER:STATIC END --&gt;</code>, replacing an earlier block or appending one, with no backup (<a class="id-ref" href="#QUES-K">QUES-K</a>). When the file holds the START marker but not the END marker, everything from START to the end of the file is replaced by the new block, so any text the user wrote after START is deleted (<a class="id-ref" href="#QUES-S">QUES-S</a>). The block holds no owner, on-call name or deploy fact: these go only to a feature&#x27;s sessions (feature system <a class="id-ref" href="#DSGN-I">DSGN-I</a>). It does hold the Slack channels. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a> and <a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-T">QUES-T</a>.</p>
 <p>The path of a project is stored in full, also when the user types <code>.</code> or <code>~</code> (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AB">PRD-AB</a>).</p>
+<p>Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged when the catalog is saved.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a>.</p>
 <a id="dsgn-f--skill"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — <code>skill</code></h4>
 <p><code>skill list</code> prints the skills in the merged configuration. <code>skill new NAME</code> scaffolds <code>~/.coworker/skills/&lt;name&gt;/SKILL.md</code>, or <code>&lt;project&gt;/.coworker/skills/&lt;name&gt;/SKILL.md</code> with <code>--project</code>, and refuses to overwrite an existing file. Proposed skills wait in <code>~/.coworker/pending/skills/</code> as JSON files, each carrying a status such as pending, approved, or rejected. <code>skill pending</code> lists every item in that folder whatever its status, ordered by file modification time, newest first, so approving or rejecting an item moves it to the top.</p>
@@ -311,7 +312,7 @@
 <tr>
 <td><strong id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></strong></td>
 <td><code>skill approve</code> promotes an item that was rejected earlier. This contradicts <a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a>. Refuse to approve a rejected item?</td>
-<td>Reproduced by the 2026-11-24 review (I5).</td>
+<td>Reproduced by the 2026-11-24 review (I5). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, refuse; <code>skill new</code> is the way back.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -339,14 +340,14 @@
 <tr>
 <td><strong id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></strong></td>
 <td><code>sync --project</code> resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it?</td>
-<td>Found by the 2026-11-24 review (W4) and confirmed in the code at <code>a0f4ce0</code>.</td>
+<td>Found by the 2026-11-24 review (W4) and confirmed in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></strong></td>
 <td><code>restore</code> accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to <code>~/.coworker/backups/</code>?</td>
-<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>.</td>
+<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, <code>restore</code> takes only a folder under the backups.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -367,77 +368,77 @@
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td><code>tracker.url</code> and <code>tracker.auth</code> are accepted and nothing reads them. Build a use for them, or drop them?</td>
-<td>Open since install-and-uninstall ARD-X (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>)</td>
+<td>Open since install-and-uninstall ARD-X (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>) <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> drop them.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td>Two skills (<code>status</code>, <code>worktree-lead</code>) have the frontmatter field <code>user-invocable: true</code>, and <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a> permits no other fields. Add it to the schema, or take it out of the skills?</td>
-<td>No test looks for unknown fields.</td>
+<td>No test looks for unknown fields. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> the schema gets the field.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
 <td>All ten shipped skills write <code>compatibility</code> as text such as <code>claude-code,opencode</code>; the schema asks for a list. Which is the rule?</td>
-<td>No code reads the field.</td>
+<td>No code reads the field. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> text with commas, as every skill has it; the schema says so.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AB"><a id="ques-ab"></a><a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 <td>The schema&#x27;s rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them?</td>
-<td>The shipped skills keep the first four; the last is <a class="id-ref" href="#QUES-Z">QUES-Z</a>.</td>
+<td>The shipped skills keep the first four; the last is <a class="id-ref" href="#QUES-Z">QUES-Z</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AC"><a id="ques-ac"></a><a class="id-ref" href="#QUES-AC">QUES-AC</a></td>
 <td>A skill&#x27;s text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule?</td>
-<td>From <code>aee499f</code> (2026-12-12) to <code>07fe388</code> the texts of <code>feature</code>, <code>knowledge</code>, <code>project</code> and <code>walter-worker-fix</code> changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-I">ARD-I</a>).</td>
+<td>From <code>aee499f</code> (2026-12-12) to <code>07fe388</code> the texts of <code>feature</code>, <code>knowledge</code>, <code>project</code> and <code>walter-worker-fix</code> changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-I">ARD-I</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> check it in every pull request.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AD"><a id="ques-ad"></a><a class="id-ref" href="#QUES-AD">QUES-AD</a></td>
 <td>The <code>SKILL.md</code> of an approved skill has only <code>name</code> and <code>description</code>, so it does not meet the schema. Does the schema apply to it?</td>
-<td>The quoting that was missing came with commit <code>e8e2575</code>; the other three required fields are still absent.</td>
+<td>The quoting that was missing came with commit <code>e8e2575</code>; the other three required fields are still absent. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> no; the schema is for shipped skills, and it says so.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AE"><a id="ques-ae"></a><a class="id-ref" href="#QUES-AE">QUES-AE</a></td>
 <td><code>skill new</code> takes any NAME, and a proposal takes any name a model gives. Accept only lower case with dashes?</td>
-<td>Tried on 2026-12-25 in a temporary home folder: <code>skill new</code> with <code>a/../../../escaped</code> writes outside <code>~/.coworker/</code>, and with <code>foo: bar</code> it writes frontmatter that is not valid YAML. A proposal named <code>ab/cd</code> is written to a subfolder that <code>skill pending</code> never lists, and one named <code>../../out</code> lands outside the queue. Approval has the same gap (<a class="id-ref" href="#QUES-W">QUES-W</a>). An offer kept from a session&#x27;s page is cleaned first.</td>
+<td>Yes: small letters, digits and dashes, for <code>skill new</code>, a proposal and an approval alike (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AG">PRD-AG</a>). Tried on 2026-12-25 in a temporary home folder: <code>skill new</code> with <code>a/../../../escaped</code> writes outside <code>~/.coworker/</code>, and with <code>foo: bar</code> it writes frontmatter that is not valid YAML. A proposal named <code>ab/cd</code> is written to a subfolder that <code>skill pending</code> never lists, and one named <code>../../out</code> lands outside the queue. Approval has the same gap (<a class="id-ref" href="#QUES-W">QUES-W</a>). An offer kept from a session&#x27;s page is cleaned first.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AF"><a id="ques-af"></a><a class="id-ref" href="#QUES-AF">QUES-AF</a></td>
 <td>The test of commands in skills looks at the first word only, so <code>coworker analytics</code> with a subcommand that does not exist passes. Check the whole command?</td>
-<td>No shipped skill has such a mistake today.</td>
+<td>No shipped skill has such a mistake today. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AG"><a id="ques-ag"></a><a class="id-ref" href="#QUES-AG">QUES-AG</a></td>
 <td>The tests of the-super-lab&#x27;s skills look for a checkout in <code>$THE_SUPER_LAB_DIR</code> or <code>~/project/the-super-lab</code> only. Look also in <code>~/project/the-super-lab-worktrees/the-super-lab</code>, the layout <code>coworker feature start</code> makes?</td>
-<td>On a machine with that layout, and on GitHub, they are skipped, so <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a> is checked only where someone sets the variable.</td>
+<td>On a machine with that layout, and on GitHub, they are skipped, so <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a> is checked only where someone sets the variable. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AH"><a id="ques-ah"></a><a class="id-ref" href="#QUES-AH">QUES-AH</a></td>
 <td><code>skill new --project</code> writes into a folder that, as the command itself prints, nothing looks into. Keep the option?</td>
-<td>Still so at <code>07fe388</code>.</td>
+<td>Still so at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> drop the option.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AI"><a id="ques-ai"></a><a class="id-ref" href="#QUES-AI">QUES-AI</a></td>
 <td><code>usage.json</code> says <code>state: pending</code> right after the user approved the skill. Write <code>active</code>?</td>
-<td>The Evolution page counts only <code>active</code> skills, so an approved one is not counted until its state is changed there (<a href="../../../../../src/coworker/dashboard/queries_evolution.py"><code>src/coworker/dashboard/queries_evolution.py</code></a>).</td>
+<td>The Evolution page counts only <code>active</code> skills, so an approved one is not counted until its state is changed there (<a href="../../../../../src/coworker/dashboard/queries_evolution.py"><code>src/coworker/dashboard/queries_evolution.py</code></a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -561,6 +562,16 @@
 <td>0.18</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-Z">PRD-Z</a> to <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-AF">PRD-AF</a>; <a class="id-ref" href="#QUES-B">QUES-B</a> is confirmed</td>
+</tr>
+<tr>
+<td>0.19</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: each entry is read by itself (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a>); <a class="id-ref" href="#QUES-AE">QUES-AE</a> answered</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-U">QUES-U</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-Y">QUES-Y</a>, <a class="id-ref" href="#QUES-Z">QUES-Z</a>, <a class="id-ref" href="#QUES-AA">QUES-AA</a>, <a class="id-ref" href="#QUES-AB">QUES-AB</a>, <a class="id-ref" href="#QUES-AC">QUES-AC</a>, <a class="id-ref" href="#QUES-AD">QUES-AD</a>, <a class="id-ref" href="#QUES-AF">QUES-AF</a>, <a class="id-ref" href="#QUES-AG">QUES-AG</a>, <a class="id-ref" href="#QUES-AH">QUES-AH</a>, <a class="id-ref" href="#QUES-AI">QUES-AI</a></td>
 </tr>
 </tbody></table></div>
       </div>

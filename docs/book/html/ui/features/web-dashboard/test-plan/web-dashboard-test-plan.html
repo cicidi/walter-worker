@@ -200,8 +200,8 @@
 <td><strong id="TST-ES"><a id="tst-es"></a><a class="id-ref" href="#TST-ES">TST-ES</a></strong></td>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-CA">PRD-CA</a></td>
 <td>A project&#x27;s spec page, a checkout&#x27;s page, and a file page each have the bar at the top with Home, All specs, and Dashboard</td>
-<td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a>, a new test</td>
-<td>not run</td>
+<td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_every_kind_of_spec_page_has_the_bar_on_top</code></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-ET"><a id="tst-et"></a><a class="id-ref" href="#TST-ET">TST-ET</a></strong></td>
@@ -209,6 +209,48 @@
 <td><code>/specs/</code> lists a project that got pages after the server started and drops one that is gone, and its card opens</td>
 <td><a href="../../../../../../../tests/python/test_web_site.py"><code>tests/python/test_web_site.py</code></a> <code>test_the_list_of_specs_is_made_when_it_is_opened</code></td>
 <td>pass 2026-12-26</td>
+</tr>
+<tr>
+<td><strong id="TST-HF"><a id="tst-hf"></a><a class="id-ref" href="#TST-HF">TST-HF</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a></td>
+<td>A resumed session with a new id holds the old lines: calls, prompts, tokens and cost count once, whichever file is read first; <code>repair</code> corrects a database with copies</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HG"><a id="tst-hg"></a><a class="id-ref" href="#TST-HG">TST-HG</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a></td>
+<td>A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HH"><a id="tst-hh"></a><a class="id-ref" href="#TST-HH">TST-HH</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a>, <a class="id-ref" href="../prd/web-dashboard-prd-session-search.html#PRD-EA">PRD-EA</a></td>
+<td>A script&#x27;s session is in every figure and in the search; &quot;Only mine&quot; leaves it out on each page and stays in the address</td>
+<td><code>tests/python</code> and <code>tests/browser</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HI"><a id="tst-hi"></a><a class="id-ref" href="#TST-HI">TST-HI</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a></td>
+<td>Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all</td>
+<td><code>tests/browser</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HJ"><a id="tst-hj"></a><a class="id-ref" href="#TST-HJ">TST-HJ</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a></td>
+<td>The server stops: the Live page and the search say why and show the button; it comes back and one press loads them</td>
+<td><code>tests/browser</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-HK"><a id="tst-hk"></a><a class="id-ref" href="#TST-HK">TST-HK</a></strong></td>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a></td>
+<td>Each switch on the page changes the place its command reads; the PR mode has none</td>
+<td><code>tests/python</code> and <code>tests/browser</code>, new</td>
+<td>not run</td>
 </tr>
 </tbody></table></div>
 <p>The open questions are in the <a href="../design/web-dashboard-design.html#open-questions">design</a>.</p>
@@ -267,7 +309,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a></td>
-<td><a class="id-ref" href="#TST-E">TST-E</a></td>
+<td><a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-HI">TST-HI</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a></td>
@@ -295,7 +337,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FW">PRD-FW</a></td>
-<td><a class="id-ref" href="#TST-CU">TST-CU</a></td>
+<td><a class="id-ref" href="#TST-CU">TST-CU</a>, <a class="id-ref" href="#TST-HJ">TST-HJ</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FX">PRD-FX</a></td>
@@ -304,6 +346,14 @@
 <tr>
 <td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a></td>
 <td><a class="id-ref" href="#TST-DH">TST-DH</a>; <code>test_dashboard_v2.py</code> <code>test_health_tells_an_open_gap_from_an_old_one</code></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GA">PRD-GA</a></td>
+<td><a class="id-ref" href="#TST-HH">TST-HH</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-GB">PRD-GB</a></td>
+<td><a class="id-ref" href="#TST-HK">TST-HK</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -446,6 +496,16 @@
 <td>0.27</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FN">PRD-FN</a>, <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FQ">PRD-FQ</a> to <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FY">PRD-FY</a>; <a class="id-ref" href="#TST-ET">TST-ET</a> run</td>
+</tr>
+<tr>
+<td>0.28</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-HF">TST-HF</a> to <a class="id-ref" href="#TST-HK">TST-HK</a> added</td>
+</tr>
+<tr>
+<td>0.29</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-ES">TST-ES</a> names its test and its result</td>
 </tr>
 </tbody></table></div>
       </div>

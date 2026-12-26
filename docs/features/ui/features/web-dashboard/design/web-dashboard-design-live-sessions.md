@@ -128,6 +128,20 @@ The state depends on the hooks and on the look of Claude Code's dialogs, so a ne
 | Another machine types into a session | An answer is taken only from this machine (DSGN-DI) |
 | A killed terminal leaves a stale state | A state too old to trust is shown as unknown, and the running list is asked (DSGN-CB, DSGN-CC) |
 
+<a id="dsgn-ef"></a>
+
+### DSGN-EF — How sessions relate
+
+The table `session_relations` holds two session ids, the kind, the time, and how it is known. Pairs are stored once.
+
+| Kind | Where it comes from |
+|---|---|
+| parent | The roster: a teammate and its lead ([walter-worker-swarm DSGN-G](../../../../walter-worker-swarm/design/walter-worker-swarm-design.md)) |
+| sibling | Two sessions of one feature whose times overlap, and neither is the parent of the other; those of one team are siblings too |
+| adversarial | Written by who starts the review: `coworker session relate <id> --against <id>`. It is never guessed |
+
+A subagent inside a session is no session. No page draws the relations. This clause covers PRD-GC.
+
 ## Open Questions
 
 They are in the [entry design](web-dashboard-design.md#open-questions).
@@ -142,3 +156,4 @@ The state files are written anew by the hooks and can be deleted. An answer sent
 |---|---|---|
 | 0.1 | 2026-12-26 | Created as the entry of the sub-feature (ARD-DO). DSGN-F and DSGN-J came from the part on the session page; the open questions came from the analytics-dashboard design |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
+| 0.3 | 2026-12-26 | DSGN-EF added: relations between sessions (PRD-GC) |

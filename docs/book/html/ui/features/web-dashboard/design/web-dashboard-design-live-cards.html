@@ -41,7 +41,7 @@
 <p>This replaces two earlier rules of <a class="id-ref" href="web-dashboard-design-live-board.html#DSGN-CE">DSGN-CE</a>, closed sessions last and the newest state first in a column (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CT">ARD-CT</a>). This implements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-CZ">PRD-CZ</a>.</p>
 <a id="dsgn-da--a-card-that-changes-place-glides"></a><h3 id="DSGN-DA"><a id="dsgn-da"></a><a class="id-ref" href="#DSGN-DA">DSGN-DA</a> — A card that changes place glides</h3>
 <p>The board is redrawn every second. When a redraw puts a card in another place than before, the card does not jump. It glides from where it was seen to where it now stands. Its path bows upward in an arc whose height in pixels is 20 plus one fifth of the distance, and never more than 90. The glide takes 1.4 seconds, starts slowly, and slows down before it lands. On the way the card grows by 4 percent, tilts by 1.5 degrees, and casts a larger shadow, and all three are back to nothing when it lands. Three dashed outlines in yellow follow it along the same path, each 0.11 seconds after the one before and fainter than it. Each outline is taken away when its own trip ends, so the last one goes about a third of a second after the card has landed. A new glide of the same card does not take away the outlines of the one before; they finish their trip.</p>
-<p>The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a>). The numbers in this clause are the AI&#x27;s choice and wait for the owner&#x27;s judgment (<a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a>).</p>
+<p>The owner asked for a movement that is not fast, that reads like a cartoon, and that leaves a trace (<a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a>). The numbers in this clause are the AI&#x27;s choice; the owner accepted them on 2026-12-26 (<a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Case</th>
 <th>What is seen</th>
@@ -344,7 +344,7 @@
 <tr>
 <td>Speed, path, and trail of the glide</td>
 <td>AI 查完人决定</td>
-<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a> for the direction; the numbers wait in <a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a></td>
+<td><a class="id-ref" href="../decision-history/web-dashboard-decision-history-03-live-cards.html#ARD-CW">ARD-CW</a> for the direction; the numbers accepted in <a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a></td>
 </tr>
 <tr>
 <td>The two delays of hover, 200 and 300 milliseconds</td>
@@ -397,6 +397,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-EN">PRD-EN</a></td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="web-dashboard-design.html#QUES-CK">QUES-CK</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

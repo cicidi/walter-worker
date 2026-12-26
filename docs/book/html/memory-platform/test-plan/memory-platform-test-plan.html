@@ -44,7 +44,7 @@
 <tr>
 <td><strong id="TST-A"><a id="tst-a"></a><a class="id-ref" href="#TST-A">TST-A</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
-<td>A session of a script or in a temporary folder is not captured (<a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_a_trial_teaches_nothing</code>, <a href="../../../../../tests/python/test_scripted.py"><code>tests/python/test_scripted.py</code></a>). Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project</td>
+<td>Capture without a configured key stays quiet, empty input is an error, the skill threshold is configurable, and memories carry the real project</td>
 <td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>test_unconfigured_mem0_skips_quietly</code>, <code>test_empty_stdin_is_an_error_not_a_silent_pass</code>; <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>TestSkillThresholdIsConfigurable</code>, <code>TestMemoriesAreTaggedWithTheRealProject</code>; <a href="../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a> &quot;runs capture with the payload, then close&quot;, &quot;returns before the summary finishes&quot;</td>
 </tr>
 <tr>
@@ -129,6 +129,41 @@
 <td><code>test_cloud_switch.py</code> <code>test_tst_g_a_job_is_retried_at_three_session_events_then_dropped_with_one_line</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AN"><a id="tst-an"></a><a class="id-ref" href="#TST-AN">TST-AN</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a></td>
+<td>The transcript of a script&#x27;s session is captured and summarised</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AO"><a id="tst-ao"></a><a class="id-ref" href="#TST-AO">TST-AO</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a></td>
+<td>Without the model: start and stop hooks return at once, one download runs, and the work put off is done later</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a></td>
+<td>Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
+<td>Eight hours ahead of UTC a session of 01:00 is in the window of <code>today</code> and not in that of <code>yesterday</code>; a session with notes is skipped unless <code>--all</code> is given; the same card twice counts one and has one link row</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
+<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AA">TST-AA</a> to <a class="id-ref" href="memory-platform-test-plan-session-knowledge.html#TST-AL">TST-AL</a> are in the part <a href="memory-platform-test-plan-session-knowledge.html">the knowledge commands</a>.</p>
 <p>Not covered today: a damaged <code>graph.json</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-C">QUES-C</a>), and the wrong-history commands run from another folder (<a class="id-ref" href="../design/memory-platform-design.html#QUES-F">QUES-F</a>). Also not covered: a locked Qdrant store during capture (<a class="id-ref" href="../design/memory-platform-design.html#QUES-K">QUES-K</a>), and a capture run that never ends, since it has no time limit (<a class="id-ref" href="../design/memory-platform-design.html#QUES-L">QUES-L</a>). The open questions are in the <a href="../design/memory-platform-design.html#open-questions">design</a>.</p>
@@ -211,7 +246,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a></td>
-<td><a class="id-ref" href="#TST-A">TST-A</a></td>
+<td><a class="id-ref" href="#TST-AN">TST-AN</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-AA">PRD-AA</a></td>
@@ -224,6 +259,14 @@
 <tr>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AC">PRD-AC</a></td>
 <td><a class="id-ref" href="#TST-X">TST-X</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a></td>
+<td><a class="id-ref" href="#TST-AO">TST-AO</a></td>
+</tr>
+<tr>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a></td>
+<td><a class="id-ref" href="#TST-AP">TST-AP</a></td>
 </tr>
 </tbody></table></div>
 <h3 id="change-log">Change Log</h3>
@@ -301,6 +344,16 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-C">TST-C</a>: failures, a damaged graph and brackets</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AN">TST-AN</a> to <a class="id-ref" href="#TST-AP">TST-AP</a> added; <a class="id-ref" href="#TST-A">TST-A</a> without the case <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a> turned around</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>New cases for the faults of the review of 2026-12-25</td>
 </tr>
 </tbody></table></div>
       </div>

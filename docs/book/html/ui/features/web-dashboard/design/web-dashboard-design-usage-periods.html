@@ -85,7 +85,7 @@
 </tr>
 </tbody></table></div>
 <p>A prompt or a call counts by its own time, not by the time its session began. A session that began 40 days ago and got one prompt this morning therefore counts today. This is why &quot;Active sessions&quot; of all time can be lower than the number of sessions in the Overview&#x27;s title: the title counts every recorded session, also one with no prompt and no call.</p>
-<p>The filters for agent, model and project apply, and so does the switch that leaves out what a script ran. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.</p>
+<p>The filters for agent, model and project apply, and so does &quot;Only mine&quot;. The time range of the filter bar does not apply: the periods are the range, and the lead of the table says so. When the time range leaves no session, the table is still shown if it has something to count.</p>
 <a id="dsgn-dt--two-graphs-read-from-the-users-own-files"></a><h3 id="DSGN-DT"><a id="dsgn-dt"></a><a class="id-ref" href="#DSGN-DT">DSGN-DT</a> — Two graphs read from the user&#x27;s own files</h3>
 <p>Neither graph is in the analytics database. Each is read from a file of the user when the page asks, so an edit of the file shows at the next load. Nothing is stored and nothing is written.</p>
 <p><strong>The projects.</strong> <code>/api/v2/projects/graph</code> reads the project catalog, <code>~/.coworker/project.yaml</code>. Each project of the catalog is a node. An edge goes from an upstream project to the project that needs it. The catalog can state one dependency from both sides, as &quot;pay is upstream of shop&quot; in the entry of shop and &quot;shop is downstream of pay&quot; in the entry of pay: that is one edge. A project is never upstream of itself. A name that an entry gives and the catalog does not hold is a node too, marked as not in the catalog, because the user wrote it. A catalog that cannot be read gives no nodes and a sentence that says so, because &quot;cannot be read&quot; is not &quot;has no dependency&quot;. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DW">PRD-DW</a>.</p>
@@ -174,6 +174,11 @@
 <td>0.5</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-FV">PRD-FV</a></td>
+</tr>
+<tr>
+<td>0.6</td>
+<td>2026-12-26</td>
+<td>&quot;Only mine&quot; in place of the switch</td>
 </tr>
 </tbody></table></div>
       </div>

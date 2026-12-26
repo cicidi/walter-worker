@@ -183,7 +183,7 @@
 </tbody></table></div>
 <a id="dsgn-b--rules-every-area-follows"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Rules every area follows</h4>
 <p>Three rules span the areas. First, a component that runs inside an AI tool&#x27;s session (a hook) ignores its own failures, so the session continues; each area lists where it does not yet meet this, which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-G">PRD-G</a>. Second, a command that overwrites a user-visible file copies it first under <code>~/.coworker/backups/&lt;timestamp&gt;-&lt;label&gt;/</code>, restorable with <code>coworker restore &lt;label&gt;</code>. Third, every place session content is sent to an outside service is listed in the area&#x27;s design; today that is the memory platform&#x27;s language-model calls, the review loop&#x27;s <code>claude</code> sessions, and three scripts of the repository (<a href="walter-worker-design-dev-tooling.html">DSGN-J</a>), which implements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-H">PRD-H</a>.</p>
-<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). Whether <code>coworker</code> is given up is not decided.</p>
+<p>The package installs one program under two names, <code>ww</code> and <code>coworker</code> (<a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a>). <code>coworker</code> is the older one and will be taken out in steps (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); the data folder comes last.</p>
 <a id="dsgn-c--shared-home-layout"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Shared home layout</h4>
 <div class="table-wrap"><table><thead><tr>
 <th>Path</th>
@@ -357,56 +357,56 @@
 <tr>
 <td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
 <td>The commit hook <code>.githooks/pre-commit</code> refuses a deleted <code>SKILL.md</code>, or one without a version, with no message; it reads the working file and not the staged one; and its check for an unchanged text never skips. Fix these before the hook is installed?</td>
-<td>All three were seen in a throwaway repository on 2026-12-25 (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a>). Whether to install the hook is core-cli QUES-AC.</td>
+<td>All three were seen in a throwaway repository on 2026-12-25 (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-I">DSGN-I</a>). Whether to install the hook is core-cli QUES-AC. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, and CI makes the same check, so nobody has to install the hook.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
 <td><a href="../../../../../scripts/seed_dashboard.py"><code>scripts/seed_dashboard.py</code></a> deletes every row of eight tables of the analytics database that is in use, with no question and no copy. Make it refuse the default database, make it copy the file first, or delete it?</td>
-<td>At <code>07fe388</code> the deletion fails, and nothing is lost, when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds rows, which is likely in a database in daily use. Any other database is emptied (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>).</td>
+<td>It refuses the default database (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). At <code>07fe388</code> the deletion fails, and nothing is lost, when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds rows, which is likely in a database in daily use. Any other database is emptied (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>).</td>
 <td>cicidi</td>
-<td>yes</td>
+<td>no</td>
 </tr>
 <tr>
 <td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
 <td>Nine of the ten scripts have no caller, and three of them no longer fit the repository. Which are kept, and which are deleted?</td>
-<td>Listed in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>. <code>migrate_frontmatter.py</code> has done its work and would now remove a key from three skills; <code>bridge_to_obsidian.py</code> deletes notes without a copy.</td>
+<td>Listed in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-J">DSGN-J</a>. <code>migrate_frontmatter.py</code> has done its work and would now remove a key from three skills; <code>bridge_to_obsidian.py</code> deletes notes without a copy. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> the three that no longer fit the repository go; the others stay.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
 <td>Some tests still read the developer&#x27;s real home folder or write into it. Give every test a temporary home folder?</td>
-<td>The tests are named in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>. Since commit <code>67434cf</code> no test reaches the real project catalog, which is the case core-cli QUES-X names.</td>
+<td>The tests are named in <a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>. Since commit <code>67434cf</code> no test reaches the real project catalog, which is the case core-cli QUES-X names. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></td>
 <td><a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> says that code must pass a format check before commit, and there is none. Add one, or change the sentence?</td>
-<td><code>ruff format</code> would change 209 of 227 files at <code>07fe388</code>.</td>
+<td><code>ruff format</code> would change 209 of 227 files at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> change the sentence: only the lint check is asked for.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
 <td>The shellcheck action comes from its <code>master</code> branch, while ruff&#x27;s version is fixed so that a new release cannot fail the repository. Fix the action&#x27;s version too?</td>
-<td>A newer shellcheck raised a finding that commit <code>99ffc81</code> had to fix.</td>
+<td>A newer shellcheck raised a finding that commit <code>99ffc81</code> had to fix. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
 <td>In CI the tests that need a key, mem0, Qdrant or the-super-lab always skip, and nothing reports which requirements go unchecked. Is that accepted?</td>
-<td>The tests of the pages were such a case until they got a job of their own (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>).</td>
+<td>The tests of the pages were such a case until they got a job of their own (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-E">DSGN-E</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> accepted; the lead runs them by hand before a release.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-J"><a id="ques-j"></a><a class="id-ref" href="#QUES-J">QUES-J</a></td>
 <td>With <code>DEEPSEEK_API_KEY</code> exported, a plain <code>python -m pytest tests/</code> sends real requests. Leave the marker <code>real</code> out unless it is asked for?</td>
-<td>Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs <code>ANTHROPIC_API_KEY</code> can also send results from the real memory store (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</td>
+<td>Yes: tests marked <code>real</code> run only with <code>-m real</code>, and every other test runs without keys (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>). Read in the code and seen on 2026-12-25. The requests hold fixed test text; one test that needs <code>ANTHROPIC_API_KEY</code> can also send results from the real memory store (<a class="id-ref" href="walter-worker-design-dev-tooling.html#DSGN-F">DSGN-F</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -651,6 +651,16 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/walter-worker-prd.html#PRD-X">PRD-X</a></td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td>DSGN: <code>coworker</code> goes (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-P">ARD-P</a>); <a class="id-ref" href="#QUES-D">QUES-D</a> and <a class="id-ref" href="#QUES-J">QUES-J</a> answered</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-C">QUES-C</a>, <a class="id-ref" href="#QUES-E">QUES-E</a>, <a class="id-ref" href="#QUES-F">QUES-F</a>, <a class="id-ref" href="#QUES-G">QUES-G</a>, <a class="id-ref" href="#QUES-H">QUES-H</a>, <a class="id-ref" href="#QUES-I">QUES-I</a></td>
 </tr>
 </tbody></table></div>
       </div>

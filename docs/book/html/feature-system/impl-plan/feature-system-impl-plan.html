@@ -103,6 +103,18 @@
 <p>Blocks: none.</p>
 <p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-S">TST-S</a> and <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-T">TST-T</a> pass.</p>
 <p><a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-O">IMPL-O</a> and <a class="id-ref" href="feature-system-impl-plan-02-standing-rules.html#IMPL-P">IMPL-P</a> are in <a href="feature-system-impl-plan-02-standing-rules.html">part 02, the standing rules</a>. <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> are in <a href="feature-system-impl-plan-03-pr-mode.html">part 03, the PR mode</a>.</p>
+<a id="impl-s--writing-the-rules-loses-nothing"></a><h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> — Writing the rules loses nothing</h3>
+<p><a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>: comments and other keys, a missing end marker, a backslash.</p>
+<p>Depends on: nothing. Blocks: <a class="id-ref" href="#IMPL-U">IMPL-U</a>.</p>
+<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BE">TST-BE</a> passes.</p>
+<p>Status: todo</p>
+<a id="impl-u--a-wrong-rules-file-stops-nothing-halfway"></a><h3 id="IMPL-U"><a id="impl-u"></a><a class="id-ref" href="#IMPL-U">IMPL-U</a> — A wrong rules file stops nothing halfway</h3>
+<p><a class="id-ref" href="../design/feature-system-design.html#QUES-O">QUES-O</a> to <a class="id-ref" href="../design/feature-system-design.html#QUES-R">QUES-R</a>: the rules are read and checked before anything is changed; a switch makes one backup of all files it changes and writes through a temporary file; the page and the comment in the file say what happens.</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-S">IMPL-S</a>. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/rules.py"><code>src/coworker/rules.py</code></a>, <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a>, the page Rules</p>
+<p>Verify: <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-BG">TST-BG</a> passes.</p>
+<p>Status: todo</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -157,7 +169,7 @@
 <tr>
 <td>0.10</td>
 <td>2026-12-25</td>
-<td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-M">IMPL-M</a> moved here from install-and-uninstall (IMPL-S to IMPL-U)</td>
+<td><a class="id-ref" href="#IMPL-K">IMPL-K</a> to <a class="id-ref" href="#IMPL-M">IMPL-M</a> moved here from install-and-uninstall (<a class="id-ref" href="#IMPL-S">IMPL-S</a> to <a class="id-ref" href="#IMPL-U">IMPL-U</a>)</td>
 </tr>
 <tr>
 <td>0.11</td>
@@ -173,6 +185,16 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-Q">IMPL-Q</a> and <a class="id-ref" href="feature-system-impl-plan-03-pr-mode.html#IMPL-R">IMPL-R</a> (done): the PR mode, in part 03</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-S">IMPL-S</a> added</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-U">IMPL-U</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

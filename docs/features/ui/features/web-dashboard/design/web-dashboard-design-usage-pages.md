@@ -27,6 +27,8 @@ A resumed session holds a copy of the session it goes on from. A use of a skill 
 
 **The Files page** folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.
 
+When a session is resumed under a new id, Claude Code copies the old lines into the new record. A call or an answer keeps its id, and a prompt its time and text. The one that a session with an earlier start holds is the original; the importer stores no copy, whichever file it reads first.
+
 This clause covers PRD-FG, PRD-FH, PRD-FI.
 
 ## DSGN-CT — What the Memory page judges
@@ -90,7 +92,7 @@ The owner asked on 2026-07-28 (session `0af535af`, 01:35) to judge the memory by
 | The model of a turn | The one that gave the first reply in it, since a session can change its model; without a stored reply, that of the session |
 | With and without a lookup | The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing |
 
-Sessions a script ran stay out (DSGN-CS). In a session, each prompt shows how long it was worked on, by the same rule. `GET /api/v2/memory-roi` gives this under `recall`, and `/api/sessions/{id}/timeline` gives `seconds` with each prompt.
+Sessions a script ran count too (DSGN-CS). In a session, each prompt shows how long it was worked on, by the same rule. `GET /api/v2/memory-roi` gives this under `recall`, and `/api/sessions/{id}/timeline` gives `seconds` with each prompt.
 
 The importer stores one row for each reply in the table `replies`; added up, they give the totals in `session_stats` ([analytics listener](../../../../analytics-listener/design/analytics-listener-design.md), DSGN-C). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.
 
@@ -103,3 +105,4 @@ Whether the points of the graph answer the question is left to the reader: the s
 | 0.1 | 2026-12-26 | Created with DSGN-CO and DSGN-CT to DSGN-CW, moved from the part on live sessions of the analytics-dashboard design (ARD-DO) |
 | 0.2 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-FG to PRD-FP |
+| 0.4 | 2026-12-26 | How a copy is told from the original (PRD-FG) |

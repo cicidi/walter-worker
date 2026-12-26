@@ -35,6 +35,8 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 
 ### ARD-O
 
+**后来的修改。** claude-status-bar ARD-C (2026-12-26): `coworker setup` switches the status line on.
+
 The owner asked for the version in the status line, for the status line's code to be in walter-worker, and for it not to be installed by default, with a plain word on how to install it (session `fc763524`, 2026-12-26). The code has been here since 2026-12-25 and was off by default already; the version, the colors in the design, and the plain word are new. To show the commit and the day is the AI's choice, because the package's version number does not change.
 
 On the same day the owner asked for the project's path in the first place instead of its name, and for the session's name and ID as two items with some space between. The folder is then the same as the project's path in most sessions, so it is shown only when it differs (the AI's choice).
@@ -107,3 +109,4 @@ The thirty skills of that time gave the same facts in different places: the trig
 | 0.4 | 2026-12-25 | Added ARD-I to ARD-N, about the shipped skills, from the commits that made them |
 | 0.5 | 2026-12-25 | ARD-H marked as replaced by install-and-uninstall ARD-K |
 | 0.6 | 2026-12-26 | ARD-O |
+| 0.7 | 2026-12-26 | ARD-O: "off by default" changed by claude-status-bar ARD-C |

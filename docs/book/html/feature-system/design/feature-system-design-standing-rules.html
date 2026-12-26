@@ -109,6 +109,7 @@
 <p><code>POST /api/v2/rules/&lt;id&gt;?enabled=true</code> (or <code>false</code>) sets the flag, saves the rules file, writes the folders (<a class="id-ref" href="#DSGN-O">DSGN-O</a>), and answers with the rule and <code>synced</code>, the list of files it wrote. The answer is 404 for an unknown id and 422 without a value for <code>enabled</code>; both change nothing.</p>
 <p>Saving writes the whole file anew: a fixed comment of five lines, then every rule with all six fields. The user&#x27;s comments and other keys are lost, and no backup is taken (<a class="id-ref" href="feature-system-design.html#QUES-M">QUES-M</a>). The save goes through a temporary file and a rename, so a reader never sees half a file. Switching a rule to the value it already has also saves the file and writes the folders.</p>
 <p>The page shows how many rules are on, as &quot;N of M&quot;, the path of the file, and the rules in the groups Safety, Requirements, Habits, and Other for any other category. A group without rules is not shown. After a switch it says &quot;Written to N folders&quot; beside the switch when at least one file changed, or &quot;Not saved:&quot; with the error; in that case the switch keeps its old position. It also says that a session that is already open keeps its old rules until it is restarted. With no rules it says to add them to the file.</p>
+<p><strong>What is never lost (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>).</strong> A switch changes only the line of its rule in <code>rules.yaml</code>, after a backup. A folder whose block has a start marker and no end marker is skipped, and the command names it. The text of a rule is inserted as it stands.</p>
 <a id="dsgn-o-the-folders-that-take-the-rules"></a><h4 id="DSGN-O"><a id="dsgn-o"></a><a class="id-ref" href="#DSGN-O">DSGN-O</a> The folders that take the rules</h4>
 <p>This implements <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-Z">PRD-Z</a>. The code is <code>sync_rules</code> in <a href="../../../../../src/coworker/adapters/claude.py"><code>src/coworker/adapters/claude.py</code></a> and <code>checkouts</code> in <a href="../../../../../src/coworker/features/worktree.py"><code>src/coworker/features/worktree.py</code></a>.</p>
 <p>After a switch, the block is written again in every folder that takes the rules. The folders looked at come from the project catalog. For a git checkout they are all the folders that <code>git worktree list</code> names, for any other folder that folder alone, and for a missing path none.</p>
@@ -157,6 +158,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Written from the code at <code>07fe388</code>, starting from the draft in walter-worker PR #141</td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-N">DSGN-N</a>: nothing is lost when the rules are written (<a class="id-ref" href="../prd/feature-system-prd.html#PRD-AX">PRD-AX</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

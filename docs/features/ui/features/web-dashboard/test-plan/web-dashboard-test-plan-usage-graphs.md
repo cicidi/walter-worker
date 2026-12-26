@@ -57,7 +57,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-DV | TST-FR, TST-FT, TST-FV |
 | PRD-DW | TST-FS, TST-FU, TST-FV |
 | PRD-DX | TST-FS, TST-FU, TST-FV |
-| PRD-FG | TST-CS |
+| PRD-FG | TST-CS, TST-HF |
 | PRD-FH | TST-DF |
 | PRD-FI | TST-DF |
 | PRD-FJ | TST-DY |
@@ -76,3 +76,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.3 | 2026-12-26 | Moved from a part of the analytics-dashboard test plan (ARD-DO); the cases for PRD-CS, PRD-CW, PRD-CX, PRD-DM and two for PRD-B came from the parts on live sessions and live answers |
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | Traceability of PRD-FG to PRD-FM, PRD-FO, PRD-FP |
+| 0.6 | 2026-12-26 | PRD-FG: TST-HF |

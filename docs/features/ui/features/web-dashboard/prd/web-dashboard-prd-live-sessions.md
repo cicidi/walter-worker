@@ -80,10 +80,11 @@ As a developer, I want to see how long the `CLAUDE.local.md` of a session's fold
 | **PRD-ET** | What Claude said is shown without the Markdown signs for headings, bold text and code, and a Markdown link shows only its text. |
 | **PRD-EU** | Right after the context was compacted, when there is no new percentage yet, the card says that it was just compacted. |
 | **PRD-EV** | While the Live page is open, the title of the browser tab shows how many of the sessions on it wait for the user. |
+| **PRD-GC** | The database holds how sessions relate: one started the other (parent), both worked on one feature at the same time (siblings), or one was started to argue against the other (adversarial). |
 
 ## Out of Scope
 
-Typing a prompt into a session that is working is excluded by PRD-CH. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other. Sessions of tools other than Claude Code have no live state.
+Typing a prompt into a session that is working is excluded by PRD-CH. Three ideas were discussed on 2026-12-13 and are not part of this feature: a manager agent that talks to all sessions, voice input, and a page that shows how sessions relate to each other; the relations are stored (PRD-GC). Sessions of tools other than Claude Code have no live state.
 
 ## Resources Needed
 
@@ -112,3 +113,4 @@ Typing a prompt into a session that is working is excluded by PRD-CH. Three idea
 | 0.13 | 2026-12-26 | Moved from a part of the analytics-dashboard PRD (ARD-DO): PRD-H and PRD-L came from its entry; PRD-CA, PRD-CQ, PRD-CR and PRD-CT went to it, and PRD-CS, PRD-CW and PRD-CX to usage-graphs |
 | 0.14 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.15 | 2026-12-26 | PRD-EL to PRD-EV added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
+| 0.16 | 2026-12-26 | PRD-GC: relations are stored; the page that shows them stays out of scope |

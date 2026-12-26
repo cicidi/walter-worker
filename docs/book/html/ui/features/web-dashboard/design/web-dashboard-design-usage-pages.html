@@ -41,6 +41,7 @@
 <p>A call whose time is 0 ms has no recorded time (the importer writes 0 for a missing one), so the median time leaves it out. Tools that Cursor calls <code>MCP:search_code</code> stand under MCP, as &quot;server not recorded&quot;.</p>
 <p>A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (<a class="id-ref" href="web-dashboard-design.html#QUES-CG">QUES-CG</a>), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>.</p>
 <p><strong>The Files page</strong> folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.</p>
+<p>When a session is resumed under a new id, Claude Code copies the old lines into the new record. A call or an answer keeps its id, and a prompt its time and text. The one that a session with an earlier start holds is the original; the importer stores no copy, whichever file it reads first.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FH">PRD-FH</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FI">PRD-FI</a>.</p>
 <a id="dsgn-ct--what-the-memory-page-judges"></a><h3 id="DSGN-CT"><a id="dsgn-ct"></a><a class="id-ref" href="#DSGN-CT">DSGN-CT</a> — What the Memory page judges</h3>
 <p>A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):</p>
@@ -151,7 +152,7 @@
 <td>The median time, tool calls and tokens of both kinds, for each model with five or more turns that asked memory. The page says that the two are different tasks, and that a difference proves nothing</td>
 </tr>
 </tbody></table></div>
-<p>Sessions a script ran stay out (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>). In a session, each prompt shows how long it was worked on, by the same rule. <code>GET /api/v2/memory-roi</code> gives this under <code>recall</code>, and <code>/api/sessions/{id}/timeline</code> gives <code>seconds</code> with each prompt.</p>
+<p>Sessions a script ran count too (<a class="id-ref" href="web-dashboard-design.html#DSGN-CS">DSGN-CS</a>). In a session, each prompt shows how long it was worked on, by the same rule. <code>GET /api/v2/memory-roi</code> gives this under <code>recall</code>, and <code>/api/sessions/{id}/timeline</code> gives <code>seconds</code> with each prompt.</p>
 <p>The importer stores one row for each reply in the table <code>replies</code>; added up, they give the totals in <code>session_stats</code> (<a href="../../../../analytics-listener/design/analytics-listener-design.html">analytics listener</a>, <a class="id-ref" href="web-dashboard-design.html#DSGN-C">DSGN-C</a>). A turn of Claude Code is cut by the order of the transcript, and one of OpenCode by time, because OpenCode numbers its calls apart from its messages.</p>
 <p>Whether the points of the graph answer the question is left to the reader: the search always returns the closest ones. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a>.</p>
 <h3 id="change-log">Change Log</h3>
@@ -174,6 +175,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a> to <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a></td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td>How a copy is told from the original (<a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

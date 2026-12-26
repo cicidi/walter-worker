@@ -77,6 +77,8 @@ This clause covers PRD-AA.
 
 ### DSGN-O — What is sent to the model
 
+The instruction, the field names and the tool calls always go whole; the conversation is cut to what room is left. An answer that is empty or no JSON changes nothing and is reported as a failure. This clause covers PRD-AE.
+
 This implements PRD-Q, except for QUES-X. Two kinds of request are sent, both through the model client. The client decides who gets them and takes out known forms of secrets; the [privacy table](memory-platform-design.md#dsgn-h--privacy-and-keys) and [DSGN-J](memory-platform-design.md#dsgn-j--the-model-switch-and-the-redaction) say how.
 
 **The summary request** is one message per session, built in this order:
@@ -120,3 +122,4 @@ Summarizing a session again replaces its notes; the earlier ones are not kept. N
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge design (DSGN-A to DSGN-E there), checked against the code at `07fe388`. New since the backfill: the model client asks Claude Haiku, the duplicate question goes through it too, and the row is shared with the outcome summary |
 | 0.2 | 2026-12-26 | The clauses name the new requirements PRD-AA |
+| 0.3 | 2026-12-26 | DSGN-O: the instruction goes whole, a bad answer changes nothing (PRD-AE) |
