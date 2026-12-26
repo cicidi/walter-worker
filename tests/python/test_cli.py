@@ -2510,6 +2510,16 @@ class TestRestoreCommand:
         assert result.exit_code == 0, result.output
         assert target.read_text() == "ORIGINAL"
 
+    def test_a_folder_named_like_the_label_is_not_the_backup(self, tmp_path, monkeypatch):
+        target, _ = self._backup(tmp_path, monkeypatch)
+
+        (tmp_path / "here" / "demo").mkdir(parents=True)
+        monkeypatch.chdir(tmp_path / "here")
+        result = runner.invoke(main, ["restore", "demo", "--yes"])
+
+        assert result.exit_code == 0, result.output
+        assert target.read_text() == "ORIGINAL"
+
     def test_an_unknown_backup_is_an_error(self, tmp_path, monkeypatch):
         self._backup(tmp_path, monkeypatch)
 
