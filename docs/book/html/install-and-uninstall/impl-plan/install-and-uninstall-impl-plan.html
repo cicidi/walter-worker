@@ -57,7 +57,7 @@
 <p><strong>依赖：</strong> 无 <strong>挡住：</strong> <a class="id-ref" href="#IMPL-D">IMPL-D</a>, <a class="id-ref" href="#IMPL-E">IMPL-E</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a> <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-S">TST-S</a> passes, and unit tests cover the mirror, the reader and the defaults.</p>
 <h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> One coworker at ~/.coworker/bin</h3>
 <p><strong>状态：</strong> 已完成（2026-12-25，walter-worker PR #134，合并提交 <code>a443159</code>）</p>
-<p>One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new <code>~/.coworker/tools/&lt;build&gt;/</code> with <code>uv tool install</code> and uv&#x27;s folders under <code>~/.coworker/</code>, switches the <code>~/.coworker/bin/</code> links only on success, keeps the previous build, writes <code>build.json</code>, and creates the <code>~/.local/bin/coworker</code> link unless a real file is there. It reads the installed plugin version from <code>installed_plugins.json</code>, runs only on a fresh session start, and never rebuilds over an editable install. Add <code>coworker self-install --editable &lt;checkout&gt;</code>. When uv is missing, it shows the install command (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-B">DSGN-B</a>).</p>
+<p>One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new <code>~/.coworker/tools/&lt;build&gt;/</code> with <code>uv tool install</code> and uv&#x27;s folders under <code>~/.coworker/</code>, switches the <code>~/.coworker/bin/</code> links only on success, keeps the previous build, writes <code>build.json</code>, and creates the <code>~/.local/bin/coworker</code> link unless a real file is there. The short name <code>ww</code> is linked the same way (analytics-dashboard IMPL-DS). It reads the installed plugin version from <code>installed_plugins.json</code>, runs only on a fresh session start, and never rebuilds over an editable install. Add <code>coworker self-install --editable &lt;checkout&gt;</code>. When uv is missing, it shows the install command (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-B">DSGN-B</a>).</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-A">IMPL-A</a> <strong>挡住：</strong> <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-H">IMPL-H</a>, <a class="id-ref" href="#IMPL-I">IMPL-I</a>, <a class="id-ref" href="#IMPL-L">IMPL-L</a>, <a class="id-ref" href="#IMPL-M">IMPL-M</a> <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-C">TST-C</a>, <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-D">TST-D</a> and <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-T">TST-T</a> pass.</p>
 <h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> Cloud switch and retry queue</h3>
 <p><strong>状态：</strong> 已完成（2026-12-25，walter-worker PR #134，合并提交 <code>a443159</code>）</p>
@@ -81,7 +81,7 @@
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-C">IMPL-C</a> <strong>挡住：</strong> <a class="id-ref" href="#IMPL-K">IMPL-K</a> <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-P">TST-P</a> passes on a machine without Claude Code.</p>
 <h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> Purge command</h3>
 <p><strong>状态：</strong> 已完成（2026-12-25，walter-worker PR #134，合并提交 <code>a443159</code>）</p>
-<p><code>coworker purge</code> refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of <code>~/.coworker/</code>, the <code>~/.local/bin/coworker</code> link, the services and the walter-worker blocks in each catalogued project&#x27;s <code>CLAUDE.local.md</code>; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>).</p>
+<p><code>coworker purge</code> refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of <code>~/.coworker/</code>, the <code>~/.local/bin/coworker</code> link and the <code>ww</code> link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project&#x27;s <code>CLAUDE.local.md</code>; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (<a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>).</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-C">IMPL-C</a>, <a class="id-ref" href="#IMPL-M">IMPL-M</a> <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/install-and-uninstall-test-plan.html#TST-M">TST-M</a> passes.</p>
 <h3 id="IMPL-J"><a id="impl-j"></a><a class="id-ref" href="#IMPL-J">IMPL-J</a> the-super-lab changes</h3>
 <p><strong>状态：</strong> 已完成（2026-12-25，the-super-lab PR #30，合并提交 <code>36cdd05</code>）</p>
@@ -109,6 +109,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.4</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-I">IMPL-I</a>: the short name <code>ww</code> (analytics-dashboard IMPL-DS)</td>
+</tr>
 <tr>
 <td>0.3</td>
 <td>2026-12-25</td>

@@ -53,7 +53,7 @@ At session start, write `CLAUDE_PLUGIN_OPTION_TRACKER_REPO` and `CLAUDE_PLUGIN_O
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new `~/.coworker/tools/<build>/` with `uv tool install` and uv's folders under `~/.coworker/`, switches the `~/.coworker/bin/` links only on success, keeps the previous build, writes `build.json`, and creates the `~/.local/bin/coworker` link unless a real file is there. It reads the installed plugin version from `installed_plugins.json`, runs only on a fresh session start, and never rebuilds over an editable install. Add `coworker self-install --editable <checkout>`. When uv is missing, it shows the install command (DSGN-B).
+One installer program that both the plugin and the opencode/cursor script call. It computes the build key, takes the lock, builds into a new `~/.coworker/tools/<build>/` with `uv tool install` and uv's folders under `~/.coworker/`, switches the `~/.coworker/bin/` links only on success, keeps the previous build, writes `build.json`, and creates the `~/.local/bin/coworker` link unless a real file is there. The short name `ww` is linked the same way (analytics-dashboard IMPL-DS). It reads the installed plugin version from `installed_plugins.json`, runs only on a fresh session start, and never rebuilds over an editable install. Add `coworker self-install --editable <checkout>`. When uv is missing, it shows the install command (DSGN-B).
 
 **依赖：** IMPL-A
 **挡住：** IMPL-F, IMPL-H, IMPL-I, IMPL-L, IMPL-M
@@ -113,7 +113,7 @@ One script with `install`, `update` and `uninstall`. Install clones both reposit
 
 **状态：** 已完成（2026-12-25，walter-worker PR #134，合并提交 `a443159`）
 
-`coworker purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link, the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
+`coworker purge` refuses while a walter-worker plugin or the opencode/cursor script is installed. Otherwise it lists with sizes all of `~/.coworker/`, the `~/.local/bin/coworker` link and the `ww` link (analytics-dashboard IMPL-DS), the services and the walter-worker blocks in each catalogued project's `CLAUDE.local.md`; it deletes them only after confirmation, says that GitHub issues stay, and reminds the user about a hand-installed Qdrant (DSGN-G).
 
 **依赖：** IMPL-C, IMPL-M
 **挡住：** 无
@@ -173,6 +173,7 @@ Delete `setup/install.sh` and `setup/update.sh`, keep `setup/uninstall.sh` for o
 
 | Version | Date | Change |
 |---|---|---|
+| 0.4 | 2026-12-25 | IMPL-C and IMPL-I: the short name `ww` (analytics-dashboard IMPL-DS) |
 | 0.3 | 2026-12-25 | IMPL-F and IMPL-J: four plugins, the imported skills in `mattpocock-skills` (ARD-W) |
 | 0.2 | 2026-12-15 | After the spec review: IMPL-M and IMPL-N added; IMPL-B, C, D, E, F, G, H, I, J rewritten to the revised design |
 | 0.1 | 2026-12-15 | First draft: IMPL-A to IMPL-L |

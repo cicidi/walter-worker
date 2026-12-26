@@ -134,6 +134,13 @@ walter-worker runs inside Claude Code. Everything is a `/skill`:
 /dashboard        # Setup → Import → Launch web UI (http://localhost:8099)
 ```
 
+**In a terminal:**
+```
+ww search <words>   # Find an earlier session by words said in it; prints the command that resumes it
+```
+
+`ww` is a short name of the `coworker` program: both names run the same commands. `ww search --help` lists the options.
+
 To keep the dashboard running, run `coworker service install` once. It starts the dashboard at
 login as a user service (systemd on Linux, a LaunchAgent on macOS), on `127.0.0.1:8099` only, and
 runs `coworker check` every 30 minutes. `coworker service remove` takes both away.

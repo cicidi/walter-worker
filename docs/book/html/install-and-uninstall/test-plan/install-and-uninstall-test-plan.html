@@ -142,9 +142,9 @@
 <td id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-G">PRD-G</a></td>
 <td><code>~/.coworker/</code> with data, a service, and a walter-worker block in a project&#x27;s <code>CLAUDE.local.md</code></td>
-<td>with a plugin installed, <code>coworker purge</code> refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes, end of input, or input that is not a terminal deletes nothing; yes leaves no <code>~/.coworker/</code>, no link, no service and no block, keeps the rest of <code>CLAUDE.local.md</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, a real file at <code>~/.local/bin/coworker</code> and the files next to each deleted path, and says GitHub issues remain</td>
+<td>with a plugin installed, <code>coworker purge</code> refuses and names the uninstall command; after uninstall it lists every path with sizes; any answer but yes, end of input, or input that is not a terminal deletes nothing; yes leaves no <code>~/.coworker/</code>, no link (<code>coworker</code> or <code>ww</code>), no service and no block, keeps the rest of <code>CLAUDE.local.md</code>, <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, a real file at <code>~/.local/bin/coworker</code> and the files next to each deleted path, and says GitHub issues remain</td>
 <td>pytest with a temporary home (<a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>)</td>
-<td>部分通过：pytest <a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>；2026-12-16 临时 HOME 演练（no 不删、yes 删除）；有服务和 CLAUDE.local.md 块的场景未跑</td>
+<td>部分通过：pytest <a href="../../../../../tests/python/test_purge.py"><code>tests/python/test_purge.py</code></a>；2026-12-16 临时 HOME 演练（no 不删、yes 删除）；有服务和 CLAUDE.local.md 块的场景未跑；<code>ww</code> 的链接：pytest 通过（2026-12-25）</td>
 </tr>
 <tr>
 <td id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></td>
@@ -198,9 +198,9 @@
 <td id="TST-T"><a id="tst-t"></a><a class="id-ref" href="#TST-T">TST-T</a></td>
 <td><a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd.html#PRD-A">PRD-A</a></td>
 <td>two sessions start at once; then a rebuild runs with the network cut</td>
-<td>one build happens; the failed rebuild leaves the old <code>coworker</code> working and <code>build.json</code> unchanged; with a real file at <code>~/.local/bin/coworker</code> it is left and the user is told</td>
+<td>one build happens; the failed rebuild leaves the old <code>coworker</code> working and <code>build.json</code> unchanged; with a real file at <code>~/.local/bin/coworker</code> it is left and the user is told; the short name <code>ww</code> is linked under the same rule (analytics-dashboard TST-FM)</td>
 <td>pytest on the installer</td>
-<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）</td>
+<td>通过：pytest <a href="../../../../../tests/python/test_installer.py"><code>tests/python/test_installer.py</code></a>（2026-12-16）；<code>ww</code> 的链接：pytest 通过（2026-12-25）</td>
 </tr>
 <tr>
 <td id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></td>
@@ -304,6 +304,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.6</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#TST-M">TST-M</a> and <a class="id-ref" href="#TST-T">TST-T</a>: the short name <code>ww</code> (analytics-dashboard TST-FM)</td>
+</tr>
 <tr>
 <td>0.5</td>
 <td>2026-12-25</td>
