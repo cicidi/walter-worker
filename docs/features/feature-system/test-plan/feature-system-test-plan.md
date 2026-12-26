@@ -51,7 +51,7 @@ The cases below also have a result.
 | **TST-BB** | PRD-AS | A new worktree takes the feature | `test_feature_gate.py` `test_a_new_worktree_takes_the_feature_the_session_used_in_that_repo` | pass 2026-12-26 |
 | **TST-BC** | PRD-AT | `activate` creates a new name | `test_feature_worktree.py` `test_activate_create_registers_a_new_name_and_copies_the_notes` | pass 2026-12-26 |
 | **TST-BD** | PRD-AV | Where the worktree stands | `test_feature_worktree.py` `test_an_original_in_its_worktrees_folder_gets_features_beside_it` | pass 2026-12-26 |
-| **TST-BE** | PRD-AX | A comment and an extra key stay after a switch, with a backup; a file without the end marker is unchanged and named; a rule with `\d` and `C:\new` is written twice as it stands | `tests/python`, new | not run |
+| **TST-BE** | PRD-AX | A comment and an extra key stay after a switch, with a backup; a file without the end marker is unchanged and named; a rule with `\d` and `C:\new` is written twice as it stands | `tests/python/test_rules.py`, the tests below "Nothing of the user's is lost"; `tests/browser/test_pages.py` `test_a_switch_names_the_folder_it_left_alone` | pass 2026-12-26 |
 | **TST-BG** | PRD-V, PRD-AA | A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three projects leaves one backup with all three files | `tests/python`, new | not run |
 | **TST-BH** | PRD-AZ | The branch that is recorded | `test_feature_worktree.py` `test_feature_start_records_the_worktree_branch`, `test_feature_start_outside_git_records_no_branch` | pass 2026-12-26 |
 | **TST-BI** | PRD-AY | A worktree of its own, used again; `--no-worktree`; git refuses | `test_feature_worktree.py` `test_feature_start_activates_in_the_worktree`, `test_asking_twice_reuses_the_worktree`, `test_feature_start_no_worktree_keeps_the_old_behaviour`, `test_feature_start_falls_back_when_git_refuses` | pass 2026-12-26 |
@@ -135,4 +135,5 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.10 | 2026-12-26 | Traceability of PRD-AK to PRD-AW; TST-AY to TST-BD added |
 | 1.11 | 2026-12-26 | TST-BE added |
 | 1.12 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
-| 1.13 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |
+| 1.13 | 2026-12-26 | TST-BE has tests and passes |
+| 1.14 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |

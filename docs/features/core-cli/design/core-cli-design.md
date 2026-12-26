@@ -25,7 +25,7 @@ The user stories are in the [PRD](../prd/core-cli-prd.md#user-stories).
 
 ## Implementation Decisions
 
-Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: the project's `CLAUDE.local.md` rewritten by `project sync` (QUES-K, QUES-S), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
+Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (ARD-B). Decision ARD-C says that every command that overwrites a user-visible file first copies it under `~/.coworker/backups/`. The code at `a0f4ce0` does this for most writes but not all of them. These writes take no backup: the project's `CLAUDE.local.md` rewritten by `project sync` (QUES-K), the project catalog `~/.coworker/project.yaml` (QUES-T), and the `.gitignore` lines that `init` appends. There is no Cursor adapter.
 
 ## Design
 
@@ -79,7 +79,7 @@ The catalog is `~/.coworker/project.yaml`; a missing file counts as empty. Each 
 
 A `--deploy` value without a name is refused and nothing is saved. A deploy fact is never a secret: the file is plain text. A fact that looks like one, such as a name with `token` or `password` in it or an address with a password, is refused. The file is also written by hand: one owner given as text, a list under on-call, or a number under deploy is read as text.
 
-`project sync` writes the catalog, knowledge pools, references, and documentation layout into the current project's `CLAUDE.local.md` (`CLAUDE.md` before commit `80e4465`) between `<!-- COWORKER:STATIC START -->` and `<!-- COWORKER:STATIC END -->`, replacing an earlier block or appending one, with no backup (QUES-K). When the file holds the START marker but not the END marker, everything from START to the end of the file is replaced by the new block, so any text the user wrote after START is deleted (QUES-S). The block holds no owner, on-call name or deploy fact: these go only to a feature's sessions (feature system DSGN-I). It does hold the Slack channels. This implements PRD-G and PRD-L, except for QUES-S and QUES-T.
+`project sync` writes the catalog, knowledge pools, references, and documentation layout into the current project's `CLAUDE.local.md` (`CLAUDE.md` before commit `80e4465`) between `<!-- COWORKER:STATIC START -->` and `<!-- COWORKER:STATIC END -->`, replacing an earlier block or appending one, with no backup (QUES-K). When the file holds a START marker without its END marker, the command changes nothing, names the file and the missing marker, and ends with exit status 1. The block holds no owner, on-call name or deploy fact: these go only to a feature's sessions (feature system DSGN-I). It does hold the Slack channels. This implements PRD-G and PRD-L, except for QUES-T.
 
 The path of a project is stored in full, also when the user types `.` or `~` (PRD-AB).
 
@@ -184,6 +184,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 |---|---|
 | Sync deletes a user's MCP server | Only servers recorded as written, and still unchanged, are removed (DSGN-C). Not mitigated for a `mcpServers` block in Claude Code's `settings.json`, which is always deleted (QUES-O) |
 | Upgrade loses user lines | Conflicts are shown and kept unless `--force`. With a merge base, a section both sides changed is a conflict; without one, the plan lists the lines replaced (ARD-H). Protected spans are checked after the merge (DSGN-G) |
+| An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-E, QUES-K, QUES-T |
 | An overwrite cannot be undone | Backups before overwriting, and `restore` (DSGN-H); gaps in QUES-K, QUES-S, QUES-T |
 
 ## Open Questions
@@ -208,7 +209,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 | **QUES-P** | Keys in the `gemini` and `opencode` sections outside `extra` are dropped, and the `claude` section is never written to any file. Accept these keys, or remove the `claude` section from the template? | Reproduced by the 2026-11-24 review (I4). | cicidi | no |
 | **QUES-Q** | `skill approve` promotes an item that was rejected earlier. This contradicts PRD-H. Refuse to approve a rejected item? | Reproduced by the 2026-11-24 review (I5). **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, refuse; `skill new` is the way back. | cicidi | no |
 | **QUES-R** | `skill pending --approve-all` counts items that failed the safety check as approved, and `--type` filters on a field staged items never have. Count only promotions, and remove or fix `--type`? | Found by the 2026-11-24 review (I6) and confirmed in the code at `a0f4ce0`. | cicidi | no |
-| **QUES-S** | `project sync` deletes everything after a START marker that has no END marker, with no backup. Refuse, or stop at the next heading? | Reproduced by the 2026-11-24 review (I7). The test `test_replace_or_append_truncated_block_appends_after_start` pins today's behavior. | cicidi | yes |
+| **QUES-S** | `project sync` deletes everything after a START marker that has no END marker, with no backup. Refuse, or stop at the next heading? | Refused, by the owner's answer to the same question about the rules block (feature-system QUES-N, PRD-AX): both blocks are written by one function. Reproduced by the 2026-11-24 review (I7). | cicidi | no |
 | **QUES-T** | `project add`, `edit`, and `remove` rewrite `~/.coworker/project.yaml` with no backup, dropping comments and unknown keys. Back it up and keep them? | Found by the 2026-11-24 review (W2) and confirmed in the code at `a0f4ce0`. | cicidi | yes |
 | **QUES-U** | `sync --project` resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it? | Found by the 2026-11-24 review (W4) and confirmed in the code at `a0f4ce0`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. | cicidi | no |
 | **QUES-V** | `restore` accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to `~/.coworker/backups/`? | Found by the 2026-11-24 review (W5) and confirmed in the code at `a0f4ce0`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, `restore` takes only a folder under the backups. | cicidi | no |
@@ -229,7 +230,7 @@ The project layer cannot override per-tool settings or a global skill of the sam
 
 ## Reversibility
 
-Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-S, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
+Files backed up before a change can be restored with `coworker restore <label>`: `init` for `init`, `json-sync` for the settings `sync` writes, `initiative-markers` for the files `upgrade` rewrites. Writes without a backup (QUES-K, QUES-T, and the `.gitignore` lines `init` appends) are not reversible by the tool. Removing a server from `coworker.yaml` and syncing again prunes that server, unless the user has edited it. Permissions that `sync` adds are never removed by a later sync, so they must be removed by hand or restored from a backup. A `mcpServers` block that `sync` deletes from `settings.json` comes back only from a `json-sync` backup (QUES-O).
 
 ## Terms
 
@@ -264,5 +265,6 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.18 | 2026-12-26 | The clauses name the new requirements PRD-Z to PRD-AF; QUES-B is confirmed |
 | 0.19 | 2026-12-26 | DSGN-E: each entry is read by itself (PRD-AA); QUES-AE answered |
 | 0.20 | 2026-12-26 | Answered: QUES-Q, QUES-U, QUES-V, QUES-Y, QUES-Z, QUES-AA, QUES-AB, QUES-AC, QUES-AD, QUES-AF, QUES-AG, QUES-AH, QUES-AI |
-| 0.21 | 2026-12-26 | DSGN-E: what counts as wrong, a file that is no YAML, purge and the hooks; DSGN-F: the rule for names (PRD-AG); QUES-W and QUES-AE are built |
-| 0.22 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-C and DSGN-H cover PRD-AH to PRD-AK; QUES-E answered; QUES-AJ added |
+| 0.21 | 2026-12-26 | DSGN-E, QUES-S: `project sync` leaves a file without the END marker alone (feature-system IMPL-S) |
+| 0.22 | 2026-12-26 | DSGN-E: what counts as wrong, a file that is no YAML, purge and the hooks; DSGN-F: the rule for names (PRD-AG); QUES-W and QUES-AE are built |
+| 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-C and DSGN-H cover PRD-AH to PRD-AK; QUES-E answered; QUES-AJ added |
