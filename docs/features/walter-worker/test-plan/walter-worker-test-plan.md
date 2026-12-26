@@ -9,7 +9,7 @@ last_verified: 2026-11-24
 
 # walter-worker — Test Plan
 
-This parent test plan says how to run every area's tests and maps the parent requirements to the sub-feature test plans that verify them. The older test plan is kept as a part until it is folded in: [ai-coworker test plan](ai-coworker-test-plan.md).
+This parent test plan says how to run every area's tests and maps the parent requirements to the sub-feature test plans that verify them.
 
 ## Test Cases
 
@@ -57,3 +57,4 @@ Every bats and pytest case must pass; the threshold is 100%. A sub-feature requi
 | 0.1 | 2026-11-24 | Written as the parent entry linking every sub-feature test plan; the legacy test plan linked as a part |
 | 0.2 | 2026-12-25 | TST-A names install-and-uninstall; TST-I added for walter-worker-swarm (ARD-C) |
 | 0.3 | 2026-12-25 | Part added: developer tooling, TST-J to TST-U; the known failure removed, because commit `f6f760f` made the test accept that folder |
+| 0.4 | 2026-12-26 | The older test plan is deleted (ARD-L) |

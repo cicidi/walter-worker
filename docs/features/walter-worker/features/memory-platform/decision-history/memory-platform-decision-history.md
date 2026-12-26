@@ -52,7 +52,7 @@ The `knowledge` skill told users to run both commands, and no such command group
 
 ### ARD-I
 
-The owner asked who updates `graph.json` and how the two sources match. The answers the owner accepted ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the [memory graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md) §5.3. Neither was complete on 2026-12-14: nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths; and facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
+The owner asked who updates `graph.json` and how the two sources match. The answers the owner accepted ("ok"): Graphify is an input that is only read, on a weekly schedule, and never writes weights; and capture does not try to link to code nodes, because a model guesses their ids ("三条线各搜各的，不强制互联"). Rejected: matching a fact to the code by name. Evidence: session `0af535af`, 2026-07-28 01:08 to 01:25; the memory graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`) §5.3. Neither was complete on 2026-12-14: nothing ran the weekly read, and 198 of the 329 files the code part named no longer existed under those paths; and facts and code shared one list of starting points in a search (DSGN-C, DSGN-I).
 
 ### ARD-H
 
@@ -60,7 +60,9 @@ The owner decided on 2026-11-24: "stop hook 只记录chat history 不做summary"
 
 ### ARD-G
 
-The 2026-11-24 review found a second, older design for the same subsystem: the [older memory design](../../../../self-evolving-agent/design/memory-platform-design.md) and the [memory graph spec](../../../../self-evolving-agent/spec/memory-graph-spec.md). The code still cites the second one as its specification, in `src/coworker/memory/graph.py` line 3 at `a0f4ce0`. The two disagree with this feature on facts; for example, the older design's overview figure puts `coworker memory sync` in the capture layer on its per-turn path, while in the code `memory sync` imports Graphify output. One fact needs one home, so this feature's documents state current behavior and the older ones are kept only as history. Rejected: editing the older documents in this pass, because that is outside this pass's scope, and retiring them now, which would go through doc-organize and needs the owner. Evidence: `raw/review/2026-11-24-spec-review-memory-platform-gaps.md`, finding I3.
+The 2026-11-24 review found a second, older design for the same subsystem: the older memory design (`docs/features/self-evolving-agent/design/memory-platform-design.md` at `07fe388`) and the memory graph spec (`docs/features/self-evolving-agent/spec/memory-graph-spec.md` at `07fe388`). The code still cites the second one as its specification, in `src/coworker/memory/graph.py` line 3 at `a0f4ce0`. The two disagree with this feature on facts; for example, the older design's overview figure puts `coworker memory sync` in the capture layer on its per-turn path, while in the code `memory sync` imports Graphify output. One fact needs one home, so this feature's documents state current behavior and the older ones are kept only as history. Rejected: editing the older documents in this pass, because that is outside this pass's scope, and retiring them now, which would go through doc-organize and needs the owner. Evidence: `raw/review/2026-11-24-spec-review-memory-platform-gaps.md`, finding I3.
+
+**后来的修改。** The older documents were deleted on 2026-12-26 (walter-worker [ARD-L](../../../decision-history/walter-worker-decision-history.md#ard-l)); their last version is at `07fe388`.
 
 ### ARD-F
 
@@ -92,7 +94,7 @@ The commit gives one reason: "preventing duplicate knowledge entries per session
 
 ### ARD-U
 
-The product document of the day before lists among its non-goals "No real-time analysis — runs offline, not during active sessions". Rejected: analysis during the session. The same document planned to run the analysis through OpenCode, started by a program; the commands call a model through the model client instead, and when and why that changed is UNKNOWN. Evidence: walter-worker commit `5aa3871`; the [knowledge skill PRD](../../../prd/2026-06-11-knowledge-skill-prd.md) of 2026-06-11.
+The product document of the day before lists among its non-goals "No real-time analysis — runs offline, not during active sessions". Rejected: analysis during the session. The same document planned to run the analysis through OpenCode, started by a program; the commands call a model through the model client instead, and when and why that changed is UNKNOWN. Evidence: walter-worker commit `5aa3871`; the knowledge skill PRD (`docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md` at `07fe388`) of 2026-06-11.
 
 ## Change Log
 
@@ -105,3 +107,4 @@ The product document of the day before lists among its non-goals "No real-time a
 | 0.5 | 2026-12-16 | ARD-J added: Haiku first, a cloud model only when `cloud_llm` names it (install-and-uninstall QUES-B) |
 | 0.6 | 2026-12-25 | ARD-T added: skill drafts are described in Chinese |
 | 0.7 | 2026-12-25 | ARD-U to ARD-W added: three older decisions about the knowledge commands, from the backfill of 2026-12-12 |
+| 0.8 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

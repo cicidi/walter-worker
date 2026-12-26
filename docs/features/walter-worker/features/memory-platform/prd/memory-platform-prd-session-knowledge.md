@@ -47,7 +47,7 @@ PRD-O and PRD-P take their lists from `skills/knowledge/SKILL.md`, the text a us
 ## Out of Scope
 
 - The summary shown on a session's page: [analytics-dashboard DSGN-G](../../analytics-dashboard/design/analytics-dashboard-design-session-page.md).
-- Rules made from recurring failures and an estimate of the return on investment, which the older [knowledge skill PRD](../../../prd/2026-06-11-knowledge-skill-prd.md) also asked for. No code for them exists.
+- Rules made from recurring failures and an estimate of the return on investment, which the older knowledge skill PRD (`docs/features/walter-worker/prd/2026-06-11-knowledge-skill-prd.md` at `07fe388`) also asked for. No code for them exists.
 
 ## Resources Needed
 
@@ -58,3 +58,4 @@ A model that may be asked, as in the [entry file](memory-platform-prd.md#resourc
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge PRD (PRD-A to PRD-G there), checked against the code at `07fe388` |
+| 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

@@ -46,7 +46,7 @@ As a developer, I want my session data kept locally and easy to find, so that I 
 
 ## Out of Scope
 
-The web dashboard is the [analytics dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md) feature. Session summaries, knowledge cards (`coworker knowledge`), the memory curator, and the `SessionEnd` hook that runs `coworker memory capture` and `coworker memory close` belong to the [memory platform](../../memory-platform/prd/memory-platform-prd.md) feature. Registering the hooks is done by the installer ([setup-deploy](../../setup-deploy/prd/setup-deploy-prd.md)). Gemini CLI sessions are not recorded.
+The web dashboard is the [analytics dashboard](../../analytics-dashboard/prd/analytics-dashboard-prd.md) feature. Session summaries, knowledge cards (`coworker knowledge`), the memory curator, and the `SessionEnd` hook that runs `coworker memory capture` and `coworker memory close` belong to the [memory platform](../../memory-platform/prd/memory-platform-prd.md) feature. Registering the hooks is specified in [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd.md). Gemini CLI sessions are not recorded.
 
 ## Resources Needed
 
@@ -60,3 +60,4 @@ bash and python3 for the hooks; Python with the walter-worker package for the im
 | 0.2 | 2026-11-24 | Rewritten from the code at `a0f4ce0`; the false OpenCode plugin and `index.jsonl` claims removed (ARD-A) |
 | 0.3 | 2026-11-24 | Review fixes: memory platform linked, OpenCode explained; requirements unchanged (ARD-D, ARD-E) |
 | 0.4 | 2026-11-24 | Out of Scope names the SessionEnd hook (walter-worker PR #22); facts rechecked at `634adf1` |
+| 0.5 | 2026-12-25 | Out of Scope names install-and-uninstall in place of setup-deploy, which is deleted |

@@ -97,7 +97,7 @@ This implements PRD-AM. `coworker service install` creates it (DSGN-G, ARD-S, AR
 
 ## Further Notes
 
-The research and its adversarial review, both of 2026-12-05, are in [the research](../../../research/2026-12-05-harness-loop-batch7.md) and [the review](../../../research/2026-12-05-harness-loop-batch7-advocate.md). The review proposed a limit of 300 seconds for the test run and the code has 600; the reason is UNKNOWN.
+The research and its adversarial review, both of 2026-12-05, are in the research (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7.md` at `07fe388`) and the review (`docs/features/walter-worker/research/2026-12-05-harness-loop-batch7-advocate.md` at `07fe388`). The review proposed a limit of 300 seconds for the test run and the code has 600; the reason is UNKNOWN.
 
 ## Open Questions
 
@@ -108,3 +108,4 @@ The feature has one table of open questions, in the [entry file](install-and-uni
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | First version: DSGN-N to DSGN-R, from the draft in walter-worker PR #141, checked against the code at `07fe388` |
+| 0.2 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |

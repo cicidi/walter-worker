@@ -15,7 +15,7 @@ walter-worker is a Python package and a set of shell scripts that set up and sup
 
 This is the parent document: each area has its own specification, listed in Functional Requirements, and this page states only the requirements that span them. The [parent design](../design/walter-worker-design.md) holds the module map and the glossary used by every sub-feature. Facts were checked against the code at commit `a0f4ce0`.
 
-Older product documents for this feature are kept as parts of this PRD until they are folded into the sub-features: [core PRD](2026-06-11-core-prd.md), [dashboard PRD](2026-06-11-dashboard-prd.md), [knowledge skill PRD](2026-06-11-knowledge-skill-prd.md), and [ai-coworker PRD](ai-coworker-prd.md). Where they disagree with a sub-feature specification, the sub-feature wins.
+The older product documents were deleted on 2026-12-26; their last version is at `07fe388` ([ARD-L](../decision-history/walter-worker-decision-history.md#ard-l)).
 
 ## Goals and Success Metrics
 
@@ -49,7 +49,7 @@ PRD-J to PRD-P, about the repository's own checks, tests and scripts, are in the
 
 ## Out of Scope
 
-Tmux and status-line presentation are the [computer-config](../../computer-config/) feature. The self-evolving-agent feature has its own tree under [self-evolving-agent](../../self-evolving-agent/). Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
+Tmux and status-line presentation belong to the computer-config repository. Skills themselves are written in the-super-lab repository; walter-worker only deploys them.
 
 ## Resources Needed
 
@@ -63,3 +63,4 @@ Python 3.11 or later, bash, and git. Optional: mem0 and its dependencies for mem
 | 0.2 | 2026-11-24 | Written as the parent entry: links every sub-feature and every legacy PRD part; requirements span sub-features only (ARD-A) |
 | 0.3 | 2026-12-25 | PRD-A names install-and-uninstall; PRD-I added for walter-worker-swarm; four features moved under this one (ARD-C) |
 | 0.4 | 2026-12-25 | Part added: developer tooling, PRD-J to PRD-P; the Python version is 3.11, as `pyproject.toml` says |
+| 0.5 | 2026-12-26 | The older product documents and the two features outside walter-worker are no longer named (ARD-L) |
