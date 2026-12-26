@@ -6,15 +6,15 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 import pytest
 
 _REPO_ROOT = Path(__file__).resolve().parents[1]
-# Read before any test names another home folder.
-_REAL_SETTINGS_FILE = (Path.home() / ".coworker" / "walter-worker.json").resolve()
-# It names the developer's own folder, whatever HOME a test sets.
+# It names the developer's own folder, whatever HOME a test has.
 os.environ.pop("CLAUDE_CONFIG_DIR", None)
 _SRC = _REPO_ROOT / "src"
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
@@ -24,13 +24,48 @@ for _p in (str(_SRC), str(_REPO_ROOT)):
 
 
 _KEYS: dict[str, str] = {}
+_OWN_HOME: Path | None = None  # the temporary home folder; None when the run was asked for tests that need the real one
+
+
+def _use_a_temporary_home() -> None:
+    """Every path below the home folder then leads into a temporary one, also those a module fixes at import.
+
+    Two things that are only read stay where they are: the browser of the page tests and the checkout of the-super-lab.
+    """
+    global _OWN_HOME
+    for name, places in (("PLAYWRIGHT_BROWSERS_PATH", (".cache/ms-playwright", "Library/Caches/ms-playwright")),
+                         ("THE_SUPER_LAB_DIR", ("project/the-super-lab",))):
+        for place in places:
+            if name not in os.environ and (Path.home() / place).is_dir():
+                os.environ[name] = str(Path.home() / place)
+    _OWN_HOME = Path(tempfile.mkdtemp(prefix="coworker-test-home-"))
+    os.environ["HOME"] = str(_OWN_HOME)
+
+
+def pytest_unconfigure(config):
+    if _OWN_HOME:
+        shutil.rmtree(_OWN_HOME, ignore_errors=True)
+
+
+@pytest.fixture(autouse=True)
+def _a_home_of_its_own():
+    """What a test leaves in the home folder is gone before the next one starts."""
+    yield
+    for left in list(_OWN_HOME.iterdir()) if _OWN_HOME else ():
+        if left.is_dir() and not left.is_symlink():
+            shutil.rmtree(left, ignore_errors=True)
+        else:
+            left.unlink(missing_ok=True)
 
 
 def pytest_configure(config):
     """A plain run asks no model: tests marked `real` run only when -m names the marker, and no other test sees a key.
 
-    The keys go before a test file is loaded, because a condition of skipif is read then.
+    It has a temporary home folder too. Only `-m real` and `-m integration` run in the developer's own, for the login of
+    `claude` and the real memory store. Both go before a test file is loaded, because a condition of skipif is read then.
     """
+    if not {"real", "integration"} & set(re.findall(r"\w+", re.sub(r"\bnot\s+\w+", "", config.option.markexpr))):
+        _use_a_temporary_home()
     for name in [n for n in os.environ if re.search(r"API_KEY|_TOKEN$", n)]:
         _KEYS[name] = os.environ.pop(name)
     chosen = config.option.markexpr
@@ -150,9 +185,9 @@ def _isolate_options(tmp_path, monkeypatch):
 def _no_real_settings_file(tmp_path, monkeypatch):
     """No test reads the developer's own ~/.coworker/walter-worker.json (coworker/settings.py).
 
-    A test that names another home folder still runs in this checkout, which is
-    below the real home folder. The search for a project's file goes up from
-    there, and it would take the developer's own file for a project's.
+    The tests have another home folder, but they run in this checkout, which is
+    below the real one. The search for a project's file goes up from there, and
+    it would take the developer's own file for a project's.
     """
     from coworker import settings
 
@@ -161,7 +196,7 @@ def _no_real_settings_file(tmp_path, monkeypatch):
 
     def not_the_developers_own(cwd=None):
         found = search(cwd)
-        return None if found and found.resolve() == _REAL_SETTINGS_FILE else found
+        return None if found and found.resolve().parents[1] in _REPO_ROOT.parents else found
 
     monkeypatch.setattr(settings, "project_file", not_the_developers_own)
 

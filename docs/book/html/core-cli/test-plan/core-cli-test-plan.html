@@ -255,6 +255,13 @@
 <td><code>test_claude_adapter.py</code> <code>test_sync_mcp_keeps_the_other_keys_of_the_file</code>, <code>test_sync_mcp_leaves_an_unreadable_file_untouched</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td><strong id="TST-AX"><a id="tst-ax"></a><a class="id-ref" href="#TST-AX">TST-AX</a></strong></td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
+<td>In a checkout, a copy of a shipped skill that the user edited is in a backup folder after <code>sync</code>, and only the file that differs; a second <code>sync</code> makes no backup</td>
+<td><code>test_claude_adapter.py</code> <code>test_sync_copies_an_edited_skill_before_it_replaces_it</code></td>
+<td>pass 2026-12-26</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
@@ -282,7 +289,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a></td>
@@ -469,6 +476,11 @@
 <td>0.19</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AS">TST-AS</a> to <a class="id-ref" href="#TST-AW">TST-AW</a> added (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AH">PRD-AH</a> to <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AK">PRD-AK</a>)</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AX">TST-AX</a> added (<a class="id-ref" href="../design/core-cli-design.html#QUES-AJ">QUES-AJ</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

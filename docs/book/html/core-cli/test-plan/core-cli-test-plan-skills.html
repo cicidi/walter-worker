@@ -88,8 +88,8 @@
 <td id="TST-AH"><a id="tst-ah"></a><a class="id-ref" href="#TST-AH">TST-AH</a></td>
 <td><a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a></td>
 <td>A changed text comes with a changed version</td>
-<td>No test yet (<a class="id-ref" href="../design/core-cli-design.html#QUES-AC">QUES-AC</a>). By hand, with <code>git diff aee499f..07fe388 -- skills</code>: of the five skills that changed and stayed, only <code>dashboard</code> has a new version</td>
-<td>fail 2026-12-25: four versions did not change</td>
+<td>CI job <code>lint</code>, which runs the check on each pull request; <a href="../../../../../tests/python/test_skill_versions.py"><code>tests/python/test_skill_versions.py</code></a></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td id="TST-AI"><a id="tst-ai"></a><a class="id-ref" href="#TST-AI">TST-AI</a></td>
@@ -130,7 +130,7 @@
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p><a class="id-ref" href="#TST-AC">TST-AC</a> first, because the other checks of a skill read a file whose frontmatter is sound. The rest can run in any order.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a> and <a class="id-ref" href="#TST-AH">TST-AH</a> fail today; each belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
+<p>Every case with a test must pass. <a class="id-ref" href="#TST-AD">TST-AD</a> fails today; it belongs to an open question that does not block. <a class="id-ref" href="#TST-AL">TST-AL</a> counts as not run where it is skipped, which includes the checks on GitHub.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -193,6 +193,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AJ">TST-AJ</a> has a test and passes</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AH">TST-AH</a> passes: CI makes the check (walter-worker <a class="id-ref" href="../impl-plan/core-cli-impl-plan.html#IMPL-I">IMPL-I</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -119,7 +119,7 @@ An edge's effective weight is its starting weight for the first 20 days after it
 
 A result is told apart from a failure. When the search of the notes fails, `memory search` ends with exit status 1 and the reason; `memory query` still shows the graph and says that the notes were not searched. When `graph.json` is damaged, `query` searches the notes alone and says so, and `--mode graph` and `stats` end with exit status 1. The memory MCP server answers a failure with `isError`. An empty question, or a limit below 1, is a usage error. Notes and labels are printed as they were stored: square brackets are text, and `memory search` does not break a long line. A result that does not fit the budget is left out, and shorter ones after it are still shown. These rules implement PRD-C.
 
-`memory stats` prints the size of the graph and the health of its edges, and `memory metrics` the evolution score that the dashboard shows. Both change nothing.
+`memory stats` prints the size of the graph and the health of its edges, and `memory metrics` the evolution score that the dashboard shows, and nothing else: no figure is printed that nothing measures (QUES-AC). Both change nothing.
 
 This clause covers PRD-W, PRD-X, PRD-Y, PRD-AI.
 
@@ -169,7 +169,6 @@ Every request below that names the model client goes through `LLMClient` in `src
 | The title, type, and summary of up to five existing knowledge cards and of the new card, for the duplicate check in `knowledge` (DSGN-O) | The model client |
 | The user's prompts and the first sentence of each reply, for the summary on the session's page ([analytics-dashboard DSGN-G](../../ui/features/web-dashboard/design/web-dashboard-design-session-page.md)) | The model client |
 | A digest of the conversation and the names of the changed files, for the handoff ([install-and-uninstall DSGN-D](../../install-and-uninstall/design/install-and-uninstall-design.md)) | The model client; the finished handoff goes to the tracker |
-| Transcripts and decisions, when someone runs `scripts/decision_extractor.py` or `scripts/gap_filler.py` | The model client, with DeepSeek as the only cloud model allowed |
 | Each lesson's text, when it is stored | No model: every caller stores the finished text without mem0's own extraction (`infer=False`) |
 | Up to five stored notes picked for the session's feature, at each SessionStart event (DSGN-E) | Anthropic, as part of the session's context |
 | The task text given to `memory validate`, sent twice through the Claude Code command line (`claude -p`); the second run is told to search stored memories, so what it finds goes too | Anthropic, without the redaction (QUES-S) |
@@ -191,7 +190,7 @@ Embeddings, the graph, dumps, staged skills, the audit log, `MEMORY.md`, and `CL
 
 This implements PRD-K and PRD-L. The switch is `llm.provider` in the settings file (core-cli DSGN-K); which cloud model may stand in for Haiku is install-and-uninstall DSGN-D.
 
-`llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+`llm.provider: off` stops every call to a cloud model through an API: `llm.fallback` is then never asked. Claude through the `claude` command is still asked: Haiku by the model client, and the agents that the auto-worker and `coworker memory validate` start (QUES-S). Every message except the system message, which holds the program's own instructions, is passed through `coworker.redact` before any model is asked, in the model client (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`).
 
 What waits when no model answers (PRD-AB) is designed in install-and-uninstall DSGN-D. A capture also waits there for the search model (DSGN-A).
 
@@ -274,7 +273,7 @@ Capture costs one language-model call per session and sends the transcript tail 
 | QUES-Z | `knowledge analyze` sends every session in the window again, also those that have notes. Skip them unless a flag asks for them? | Found in the code at `07fe388`. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes, skip them; `--all` asks for them. Built 2026-12-26 (IMPL-Y). | cicidi | no |
 | QUES-AA | `skills/knowledge/SKILL.md` describes a branch that writes Obsidian cards with a local Ollama model and never asks a remote one, a table named `message`, a skill `/bug heal`, and fields that are not written. Rewrite the skill to match the commands? | No code implements the Ollama branch, the table is `messages`, and this repository has no `bug` skill (`07fe388`). The skill's sentence on which model is asked is right since 2026-12-16. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built 2026-12-26 (IMPL-Y). | cicidi | no |
 | QUES-AB | The card count that the knowledge commands print includes cards skipped as duplicates. Count only stored cards? | Tried 2026-12-25: the same card twice printed 1 each time, and one was stored. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes. Built 2026-12-26 (IMPL-Y). | cicidi | no |
-| QUES-AC | Below the score, `memory metrics` prints rates read from `metrics.json`, which no code writes, so each says N/A. Drop them? | Open. Read from `src/coworker/memory/metrics.py`, 2026-12-26. | cicidi | no |
+| QUES-AC | Below the score, `memory metrics` prints rates read from `metrics.json`, which no code writes, so each says N/A. Drop them? | Read from `src/coworker/memory/metrics.py`, 2026-12-26. **Answer (2026-12-26, the lead, on the owner's order to decide):** yes; the rates and the code that only served them are gone. | cicidi | no |
 
 ## Reversibility
 
@@ -324,3 +323,5 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.22 | 2026-12-26 | DSGN-A: each failed run leaves one audit line with the kind of failure and none of its text, and a run ends after ten minutes; a store that does not open is reported (IMPL-Z). QUES-K, QUES-L, QUES-O, QUES-T to QUES-V and QUES-Y to QUES-AB are built (IMPL-Y, IMPL-Z) |
 | 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-A, DSGN-C and DSGN-E cover PRD-AF to PRD-AI; the Qdrant server is a second store; `stats` and `metrics`; QUES-AC added |
 | 0.24 | 2026-12-26 | DSGN-A: the setting `memory.capture` |
+| 0.25 | 2026-12-26 | DSGN-C: `memory metrics` prints the score alone; QUES-AC answered |
+| 0.26 | 2026-12-26 | DSGN-H and DSGN-J: the scripts that asked a model are gone (walter-worker IMPL-I) |

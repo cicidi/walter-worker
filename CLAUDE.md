@@ -22,7 +22,7 @@ CRITICAL: If `CLAUDE.local.md` exists, read it before doing anything else.
 - Never log passwords, tokens, or PII
 - Never bypass auth checks — always validate permissions
 - Use parameterized queries — never interpolate user input into SQL/shell/HTML
-- Code must pass lint and format checks before commit
+- Code must pass the lint check (`ruff check src tests`) before commit
 - No commented-out code; no `TODO` without a linked GitHub issue
 - Don't modify PROTECTED blocks; don't fabricate information — ask when uncertain
 

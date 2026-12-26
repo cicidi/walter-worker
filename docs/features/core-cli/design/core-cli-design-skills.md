@@ -67,7 +67,7 @@ The skills of the-super-lab follow a smaller contract (PRD-Y), checked by `tests
 | No skill names a path of the-super-lab's old name (PRD-T) | `test_repo_hygiene.py` `test_no_shipped_skill_names_the_renamed_repo_as_a_path` | It looks for fixed strings only |
 | No `$` followed by a digit (PRD-U) | `test_skill_frontmatter.py` `test_no_positional_parameters` | Nothing: it reads every line |
 
-PRD-V is not enforced. The commit hook `.githooks/pre-commit` refuses a commit that changes a skill's text and not its version (ARD-J), but nothing installs it and no test compares versions (QUES-AC). How the hook works and what is wrong with it is on the page about [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md).
+CI enforces PRD-V. The job `lint` of each pull request runs `.githooks/pre-commit`, which refuses a skill whose text changed and whose version did not (QUES-AC). The same script works as a commit hook for who installs it. How it works is on the page about [developer tools](../../walter-worker/design/walter-worker-design-dev-tooling.md), DSGN-I.
 
 ### DSGN-O — The file `skill new` writes
 
@@ -118,3 +118,4 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |
 | 0.3 | 2026-12-26 | DSGN-O, DSGN-P: the rule for names (PRD-AG) |
+| 0.4 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |

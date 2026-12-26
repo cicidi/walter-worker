@@ -76,7 +76,7 @@
 <p>Verify: <a href="../../../../../tests/python/test_capture.py"><code>tests/python/test_capture.py</code></a> <code>test_a_skill_draft_is_described_in_chinese_under_an_english_name</code>, <a href="../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_the_method_of_an_offer_is_asked_for_in_chinese</code> and <a href="../../../../../tests/python/test_train.py"><code>tests/python/test_train.py</code></a> <code>test_staged_skill_is_described_in_chinese</code> pass.</p>
 <a id="impl-s-the-model-switch-and-the-redaction"></a><h3 id="IMPL-S"><a id="impl-s"></a><a class="id-ref" href="#IMPL-S">IMPL-S</a> The model switch and the redaction</h3>
 <p><strong>状态：</strong> 已完成 2026-12-25（walter-worker PR #144，提交 <code>64f4ae8</code>、<code>3d80853</code> 和 <code>15ae1cd</code>；后续修正提交 <code>aa83cd1</code> 和 <code>772b102</code>）</p>
-<p><code>LLMClient.chat</code> in <a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and <code>coworker memory validate</code> start a whole Claude Code agent with <code>claude -p</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-S">QUES-S</a> in the design). It now passes every message, except the system message that holds the caller&#x27;s own instructions, through <code>coworker.redact</code>, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller&#x27;s own list unchanged. With <code>llm.provider</code> set to <code>off</code> it asks Haiku and never the cloud model of <code>llm.fallback</code>. Between PR #144 and commit <code>772b102</code> it did not ask Haiku either, which was not what the owner meant. <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name the cloud model that may stand in, and are asked before the <code>cloud_llm</code> option. <a href="../../../../../scripts/polish-loop-driver.sh"><code>scripts/polish-loop-driver.sh</code></a>, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>).</p>
+<p><code>LLMClient.chat</code> in <a href="../../../../../src/coworker/memory/llm.py"><code>src/coworker/memory/llm.py</code></a> is the model client: the one place that the memory, summary, handoff and knowledge code ask a model through. Two commands do not use it, so the redaction does not reach them: the auto-worker and <code>coworker memory validate</code> start a whole Claude Code agent with <code>claude -p</code> (<a class="id-ref" href="../design/memory-platform-design.html#QUES-S">QUES-S</a> in the design). It now passes every message, except the system message that holds the caller&#x27;s own instructions, through <code>coworker.redact</code>, which takes out known forms of keys and passwords, before any model is asked, and it leaves the caller&#x27;s own list unchanged. With <code>llm.provider</code> set to <code>off</code> it asks Haiku and never the cloud model of <code>llm.fallback</code>. Between PR #144 and commit <code>772b102</code> it did not ask Haiku either, which was not what the owner meant. <code>llm.fallback</code>, <code>llm.base_url</code> and <code>llm.auth</code> name the cloud model that may stand in, and are asked before the <code>cloud_llm</code> option. <code>scripts/polish-loop-driver.sh</code>, a helper script that sends a repository to a cloud model through opencode, asks the settings file before the option too (core-cli <a class="id-ref" href="../design/memory-platform-design-session-knowledge.html#DSGN-K">DSGN-K</a>, install-and-uninstall <a class="id-ref" href="../design/memory-platform-design.html#DSGN-D">DSGN-D</a>).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Y">TST-Y</a> and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-Z">TST-Z</a> pass, and <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-E">TST-E</a> to <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-H">TST-H</a> of install-and-uninstall still pass.</p>
 <a id="impl-x--sessions-of-scripts-the-model-in-the-background-and-notes-that-stay"></a><h3 id="IMPL-X"><a id="impl-x"></a><a class="id-ref" href="#IMPL-X">IMPL-X</a> — Sessions of scripts, the model in the background, and notes that stay</h3>
 <p><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AD">PRD-AD</a> and <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a>.</p>
@@ -90,6 +90,12 @@
 <p>Files: <a href="../../../../../src/coworker/memory/cli_memory.py"><code>src/coworker/memory/cli_memory.py</code></a>, <code>capture.py</code>, <code>llm.py</code>, <a href="../../../../../src/coworker/llm_queue.py"><code>src/coworker/llm_queue.py</code></a></p>
 <p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AR">TST-AR</a> passes.</p>
 <p>Status: done 2026-12-26 (PR #196)</p>
+<a id="impl-aa--no-rates-that-nothing-measures"></a><h3 id="IMPL-AA"><a id="impl-aa"></a><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> — No rates that nothing measures</h3>
+<p>The answer to <a class="id-ref" href="../design/memory-platform-design.html#QUES-AC">QUES-AC</a>.</p>
+<p>Depends on: nothing. Blocks: nothing.</p>
+<p>Files: <a href="../../../../../src/coworker/memory/metrics.py"><code>src/coworker/memory/metrics.py</code></a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/memory-platform-test-plan.html#TST-AW">TST-AW</a> passes.</p>
+<p>Status: done 2026-12-26 (PR #201)</p>
 <h3 id="change-log">Change Log</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Version</th>
@@ -165,6 +171,11 @@
 <td>0.14</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#IMPL-Z">IMPL-Z</a> done</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#IMPL-AA">IMPL-AA</a> added and done</td>
 </tr>
 </tbody></table></div>
       </div>

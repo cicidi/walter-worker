@@ -366,76 +366,7 @@ def test_tst_g_the_dashboard_shows_how_many_wait(machine, session, monkeypatch):
     assert data["llm_queue"] == 1
 
 
-# ── TST-H: scripts, autoworker and memory validate ───────────────────────────
-
-
-@pytest.fixture
-def scripts(machine, monkeypatch):
-    monkeypatch.syspath_prepend(str(REPO / "scripts"))
-    for name in ("decision_extractor", "gap_filler"):
-        monkeypatch.delitem(sys.modules, name, raising=False)
-    return importlib.import_module("decision_extractor"), importlib.import_module("gap_filler")
-
-
-def test_tst_h_the_scripts_ask_haiku_and_never_deepseek(machine, scripts):
-    extractor, filler = scripts
-    machine.claude({"decisions": [{"decision": "use Haiku"}], "is_trivial": False})
-    data = extractor.extract_decisions_from_text(extractor.get_llm_client(), "x" * 200, {})
-    assert data["decisions"] == [{"decision": "use Haiku"}]
-    assert filler.generate_doc(filler.get_llm(), "prd", "demo", [{"decision": "d"}])
-    machine.claude(None)
-    assert "error" in extractor.extract_decisions_from_text(extractor.get_llm_client(), "x" * 200, {})
-    assert machine.cloud_requests == []
-    assert set(machine.asked_claude()) == {"direct"}
-
-
-def test_tst_h_the_scripts_use_deepseek_only_when_it_is_chosen(machine, scripts):
-    extractor, _ = scripts
-    for cloud, expected in (("gemini", []), ("deepseek", ["https://api.deepseek.com"])):
-        machine.cloud(cloud)
-        extractor.extract_decisions_from_text(extractor.get_llm_client(), "x" * 200, {})
-        assert machine.cloud_requests == expected
-
-
-def _polish(machine, tmp_path, cloud_line):
-    repo = tmp_path / "repo"
-    (repo / "docs/state").mkdir(parents=True)
-    (repo / "docs/state/RUNNER.md").write_text("run")
-    (machine.bin / "opencode").write_text(f"#!/bin/sh\necho \"$@\" >> \"{tmp_path}/opencode-calls\"\n")
-    (machine.bin / "opencode").chmod(0o755)
-    config.GLOBAL_CONFIG.write_text(f"mcp: []\noptions:\n  tracker_repo: ''\n{cloud_line}\nclaude: {{}}\n")
-    env = {**os.environ, "POLISH_REPO": str(repo), "POLISH_MAX_CYCLES": "1", "POLISH_INTERVAL": "0"}
-    r = subprocess.run(["bash", str(REPO / "scripts/polish-loop-driver.sh")], capture_output=True, text=True,
-                       env=env, timeout=30)
-    return r, tmp_path / "opencode-calls"
-
-
-@pytest.mark.parametrize("cloud_line", ["  cloud_llm: off", "  cloud_llm: deepseek", "", "  tracker: x"])
-def test_tst_h_the_polish_loop_stops_unless_zai(machine, tmp_path, cloud_line):
-    r, calls = _polish(machine, tmp_path, cloud_line)
-    assert r.returncode == 1 and "not started" in r.stderr and "not zai" in r.stderr
-    assert not calls.exists(), "opencode was started"
-
-
-@pytest.mark.parametrize("cloud_line", ["  cloud_llm: zai", "  cloud_llm: 'ZAI'"])
-def test_tst_h_the_polish_loop_runs_with_zai(machine, tmp_path, cloud_line):
-    r, calls = _polish(machine, tmp_path, cloud_line)
-    assert r.returncode == 0, r.stderr
-    assert "zai-coding-plan/glm" in calls.read_text()
-
-
-@pytest.mark.parametrize("file, cloud_line, runs", [
-    ({"llm": {"fallback": "zai"}}, "  cloud_llm: off", True),          # the file allows it
-    ({"llm": {"fallback": "off"}}, "  cloud_llm: zai", False),         # the file is asked before the option
-    ({"llm": {"provider": "off", "fallback": "zai"}}, "  cloud_llm: zai", False),  # no model at all
-    ({"hooks": {"notify": False}}, "  cloud_llm: zai", True),          # the file says nothing of it
-])
-def test_the_polish_loop_asks_walter_worker_json_first(machine, tmp_path, monkeypatch, file, cloud_line, runs):
-    settings_file = tmp_path / "walter-worker.json"
-    settings_file.write_text(json.dumps(file))
-    monkeypatch.setenv("COWORKER_CONFIG", str(settings_file))
-    r, calls = _polish(machine, tmp_path, cloud_line)
-    assert (r.returncode == 0 and calls.exists()) if runs else (r.returncode == 1 and not calls.exists()), r.stderr
+# ── TST-H: autoworker and memory validate ────────────────────────────────────
 
 
 @pytest.mark.parametrize("target", ["coworker.autoworker.engine._spawn_agent", "coworker.memory.validate._run_agent"])

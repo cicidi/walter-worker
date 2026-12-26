@@ -128,7 +128,7 @@
 <p>A session in which nothing happened, opened and left or with only a setting changed, is not stored by <code>once</code>, <code>import-session</code>, or <code>repair</code>. Rows of such sessions from earlier imports stay.</p>
 <p>This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-D">PRD-D</a>, with these gaps: the transcript path stores few tool results (<a class="id-ref" href="#QUES-I">QUES-I</a>); <code>once</code> skips the hook directory whenever a transcript with the same id exists (<a class="id-ref" href="#QUES-D">QUES-D</a>); hook-directory re-imports are not repeatable and leave stale tool calls (<a class="id-ref" href="#QUES-E">QUES-E</a>).</p>
 <p>The import works out the project of a session from the folder it ran in, as <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-J">PRD-J</a> says.</p>
-<p><code>normalize.py</code> gives every importer one form for times (UTC, such as <code>2026-12-01T17:00:01.000Z</code>) and one name for a tool: <code>bash</code> of OpenCode is <code>Bash</code>. The counts of a session are taken from its stored rows. Its duration is its active time: a gap of more than 30 minutes counts as idle. This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a>, except that a tool call read from hook records keeps the hook&#x27;s local time (<a class="id-ref" href="#QUES-R">QUES-R</a>).</p>
+<p><code>normalize.py</code> gives every importer one form for times (UTC, such as <code>2026-12-01T17:00:01.000Z</code>) and one name for a tool: <code>bash</code> of OpenCode is <code>Bash</code>. The counts of a session are taken from its stored rows. Its duration is its active time: a gap of more than 30 minutes counts as idle. This implements <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-S">PRD-S</a>. A hook writes the local time with its offset, such as <code>2026-12-01T09:00:01-0800</code>, and the import turns it into UTC, for a prompt, a tool call, a file operation and the first and last use of a skill. <code>repair</code> does the same with rows stored before 2026-12-26: the offset in the text says exactly which ones they are, so nothing is guessed (<a class="id-ref" href="#QUES-R">QUES-R</a>).</p>
 <p>This clause covers <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-K">PRD-K</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-M">PRD-M</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-P">PRD-P</a>, <a class="id-ref" href="../prd/analytics-listener-prd.html#PRD-Q">PRD-Q</a>.</p>
 <a id="dsgn-d--correction-detector"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — Correction detector</h4>
 <p>The detector skips empty prompts, slash commands, and one-word prompts. It gives the lowercased prompt a score from a fixed list of weighted correction phrases. An explicit correction phrase, such as &quot;you should have&quot; or &quot;I told you&quot;, is enough on its own to write a trace, and a weak word such as &quot;no&quot; or &quot;stop&quot; is not. A trace is written when the score is at least 0.8, or at least 0.9 for prompts longer than 300 characters. The phrase list and its weights are an internal detail of <code>on-correction.py:26-37</code> and may change without changing this contract.</p>
@@ -178,7 +178,7 @@
 <h3 id="out-of-scope">Out of Scope</h3>
 <p>The dashboard, session summaries, knowledge cards, and hook registration are specified elsewhere, as listed in the <a href="../prd/analytics-listener-prd.html#out-of-scope">PRD</a>.</p>
 <h3 id="further-notes">Further Notes</h3>
-<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</p>
+<p>The installer also registers an OpenCode analytics plugin when the directory <code>.opencode/coworker-analytics</code> exists in the checkout and the file <code>~/.config/opencode/config.json</code> exists (<code>setup/install.sh:712-713</code> at <code>634adf1</code>). The directory is part of the repository again. Where it is missing, no plugin is registered, and OpenCode sessions still reach the database, from <code>opencode.db</code> (<a class="id-ref" href="#DSGN-C">DSGN-C</a>). The plugin records nothing itself: it only starts the session summary when OpenCode quits and asks for <code>coworker state-update</code> before a compaction. Folders it wrote before 2026-12-26 have <code>ide: &quot;opencode&quot;</code> in their <code>session.yaml</code>, and <code>once</code> still skips them (<a class="id-ref" href="#QUES-S">QUES-S</a>).</p>
 <h3 id="alternatives-considered">Alternatives Considered</h3>
 <p>Writing hook events straight into SQLite was rejected; the reason is UNKNOWN, and a likely one is that a hook interrupted mid-write could leave a locked or damaged database, and every hook would need the Python package. Relying only on Claude Code transcripts was rejected because they carry no tool durations (<a class="id-ref" href="../decision-history/analytics-listener-decision-history.html#ARD-C">ARD-C</a>).</p>
 <h3 id="drawbacks">Drawbacks</h3>
@@ -339,14 +339,14 @@
 <tr>
 <td id="QUES-R"><a id="ques-r"></a><a class="id-ref" href="#QUES-R">QUES-R</a></td>
 <td>A tool call read from hook records keeps the hook&#x27;s local time; all other times are UTC. Convert it too?</td>
-<td>Open. Tried 2026-12-26 (<code>import_session</code> in <code>import_data.py</code>).</td>
+<td>Tried 2026-12-26 (<code>import_session</code> in <code>import_data.py</code>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built, and <code>repair</code> corrects the rows stored before (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-S"><a id="ques-s"></a><a class="id-ref" href="#QUES-S">QUES-S</a></td>
 <td>The OpenCode plugin writes a folder for each session that no importer reads, since sessions come from <code>opencode.db</code>. Stop writing it?</td>
-<td>Open.</td>
+<td><strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes; built. Every reader of <code>~/.coworker/analytics/sessions/</code> was looked up first: the Live page, the handoff, the edit gate, the facts of a session and the outcome of a session read files that only Claude Code&#x27;s hooks write, the curator only deletes folders whose session the database knows, and memory capture reads the output of <code>opencode export</code>.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -513,6 +513,11 @@
 <td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: copies of a resumed session are not stored; the table <code>session_relations</code></td>
+</tr>
+<tr>
+<td>0.22</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-C">DSGN-C</a>: the times of hook records are stored in UTC; the OpenCode plugin writes no session folder; <a class="id-ref" href="#QUES-R">QUES-R</a> and <a class="id-ref" href="#QUES-S">QUES-S</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

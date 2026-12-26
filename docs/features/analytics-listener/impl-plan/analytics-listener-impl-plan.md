@@ -21,7 +21,7 @@ The feature is not done while any blocking open question is open: QUES-A (secret
 
 ## Execution order
 
-IMPL-A, IMPL-C, and IMPL-E depend on nothing and can proceed in parallel; IMPL-A goes first among the hook work, because every hook writes through it. IMPL-D comes next, because it depends on IMPL-A and IMPL-C: it reads what the hooks wrote into the schema IMPL-C defines. IMPL-C does not use the hook files, so it does not wait for IMPL-A. IMPL-B comes last: it depends on IMPL-A, and its stop hook runs the importer from IMPL-D. IMPL-F, a later fix of the hook importer, depends on IMPL-D.
+IMPL-A, IMPL-C, and IMPL-E depend on nothing and can proceed in parallel; IMPL-A goes first among the hook work, because every hook writes through it. IMPL-D comes next, because it depends on IMPL-A and IMPL-C: it reads what the hooks wrote into the schema IMPL-C defines. IMPL-C does not use the hook files, so it does not wait for IMPL-A. IMPL-B comes last: it depends on IMPL-A, and its stop hook runs the importer from IMPL-D. IMPL-F and IMPL-G, later fixes, depend on IMPL-D.
 
 ## IMPL-A — Session files
 
@@ -43,7 +43,7 @@ Verify: `tests/python/test_db_migration.py` `test_rename_migrates_column_and_pre
 
 ## IMPL-D — Importers
 
-Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B, IMPL-F and the [analytics dashboard](../../ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.md), which reads the database.
+Hook-directory import, Claude Code transcript import, OpenCode metadata import, and the `once` and `daemon` loops (DSGN-C). Depends on: IMPL-A and IMPL-C. Blocks: IMPL-B, IMPL-F, IMPL-G and the [analytics dashboard](../../ui/features/web-dashboard/impl-plan/web-dashboard-impl-plan.md), which reads the database.
 
 Verify: `tests/python/test_import_data.py` `test_import_session_basic` and `test_import_session_pre_and_post_merge` pass, and `tests/python/test_auto_import.py` `test_import_claude_jsonl_basic`, `test_import_claude_jsonl_reimport_appends_without_double_counting`, `test_run_once_hooks_skips_dot_and_underscore_dirs`, `test_run_daemon_one_iteration`, `test_the_end_of_a_session_catches_up_on_interrupted_turns`, and `test_a_session_in_which_nothing_happened_is_not_stored` pass.
 
@@ -61,6 +61,16 @@ The hook importer reads a skill's name from the field Claude Code sends, and cou
 
 Verify: TST-N passes.
 
+## IMPL-G — UTC for tool calls of hooks, and no folder of OpenCode
+
+Status: done 2026-12-26 (PR #201)
+
+The answers to QUES-R and QUES-S. Depends on: IMPL-D. Blocks: nothing.
+
+Files: `src/coworker/analytics/import_data.py`, `.opencode/coworker-analytics/`
+
+Verify: TST-V and TST-W pass.
+
 ## Change Log
 
 | Version | Date | Description |
@@ -72,3 +82,4 @@ Verify: TST-N passes.
 | 0.5 | 2026-12-14 | IMPL-B and IMPL-D: import at the end of a session |
 | 0.6 | 2026-12-25 | IMPL-F: skill calls of hook records (walter-worker PR #144) |
 | 0.7 | 2026-12-25 | IMPL-E Verify: the detector's tests pass since PR #51 |
+| 0.8 | 2026-12-26 | IMPL-G added and done |

@@ -55,6 +55,7 @@ The cases below also have a result.
 | **TST-BG** | PRD-V, PRD-AA | A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three projects leaves one backup with all three files | `tests/python`, new | not run |
 | **TST-BH** | PRD-AZ | The branch that is recorded | `test_feature_worktree.py` `test_feature_start_records_the_worktree_branch`, `test_feature_start_outside_git_records_no_branch` | pass 2026-12-26 |
 | **TST-BI** | PRD-AY | A worktree of its own, used again; `--no-worktree`; git refuses | `test_feature_worktree.py` `test_feature_start_activates_in_the_worktree`, `test_asking_twice_reuses_the_worktree`, `test_feature_start_no_worktree_keeps_the_old_behaviour`, `test_feature_start_falls_back_when_git_refuses` | pass 2026-12-26 |
+| **TST-BJ** | PRD-H | `remove` run elsewhere, in the original and in the worktree: the block in the worktree is gone, another feature's stays, the worktree and the branch are still there, and the printed commands remove them; a branch without a worktree is named; with nothing left nothing is said; a worktree of another branch that had the block is named without that branch | `test_feature_worktree.py`, the five tests that start with `test_remove_` | pass 2026-12-26 |
 
 TST-Z to TST-AN are in the part [the standing rules](feature-system-test-plan-standing-rules.md). TST-AO to TST-AX are in the part [the PR mode](feature-system-test-plan-pr-mode.md).
 
@@ -79,7 +80,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-E | TST-E, TST-F, TST-L |
 | PRD-F | TST-G |
 | PRD-G | TST-H |
-| PRD-H | TST-I |
+| PRD-H | TST-I, TST-BJ |
 | PRD-I | TST-J |
 | PRD-J | TST-K |
 | PRD-K | TST-M, TST-P |
@@ -137,3 +138,4 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.12 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
 | 1.13 | 2026-12-26 | TST-BE has tests and passes |
 | 1.14 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |
+| 1.15 | 2026-12-26 | TST-BJ added (QUES-AA) |

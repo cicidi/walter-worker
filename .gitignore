@@ -46,7 +46,6 @@ pic/*
 # invisible to git status while containing a real file.
 /.coworker/
 *.bak
-.polish-loop-stop
 
 # Project-specific — generated & experiments
 experiments/
