@@ -24,7 +24,7 @@ This implements PRD-J. `.github/workflows/ci.yml` starts on every pull request a
 | Job | What it runs | What it catches |
 |---|---|---|
 | `test` | `pip install -e ".[test]"` and `python -m pytest tests/ -q`, on Linux, macOS on Apple Silicon, and macOS on Intel | A failing test; a test that cannot be loaded without optional packages; a command that works on Linux only |
-| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../features/analytics-dashboard/design/analytics-dashboard-design-live-sessions.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
+| `browser` | `python -m pytest tests/browser -q` with Chromium, on Linux | A dashboard page that breaks ([analytics-dashboard](../../analytics-dashboard/design/analytics-dashboard-design-live-sessions.md) DSGN-CP). `COWORKER_BROWSER_TESTS=required` turns a missing browser into a failure; in the job `test` these tests skip |
 | `lint` | `ruff check src tests` with ruff 0.15.21 | Unused imports, unused results, and ruff's other default findings |
 | `wheel-smoke` | Builds the package file, installs it into an empty environment, runs `coworker --help`, `ww --help`, `coworker analytics create-db` and `coworker status`, and imports the dashboard | Code that works in the source folder and breaks once packaged |
 | `shellcheck` | The shell lint tool at severity `warning` over the repository's shell scripts | Shell mistakes in the hooks, the installer, and the commit hook |
@@ -63,7 +63,7 @@ A run with an empty temporary home folder on 2026-12-25 showed what still gets t
 
 This implements PRD-M, except for QUES-G. The repository has no ruff configuration, so ruff's default rules apply. Nothing checks the format: `ruff format --check src tests` would change 209 of 227 files. Nothing runs at commit time.
 
-On a developer's machine the checks are `ruff check src tests`, `python -m pytest tests/`, and `bats tests/setup/ tests/hooks/`. Ruff and `bats` are not part of the `test` extra. No single command runs all six jobs; `coworker check --tests` runs the first two ([install-and-uninstall](../features/install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G).
+On a developer's machine the checks are `ruff check src tests`, `python -m pytest tests/`, and `bats tests/setup/ tests/hooks/`. Ruff and `bats` are not part of the `test` extra. No single command runs all six jobs; `coworker check --tests` runs the first two ([install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-G).
 
 ### DSGN-H — Guard tests
 
@@ -79,11 +79,11 @@ This implements PRD-N. A guard test reads the repository itself and fails when a
 | `test_every_file_a_hook_writes_is_one_an_importer_reads` | A hook writes a file that no importer reads |
 | `test_reference_integrity.py` `test_all_script_skill_refs_resolve_in_cli` | A script in `setup/` runs a `coworker` command whose first word is not real |
 
-All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../features/core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is no guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
+All but the last are in `test_repo_hygiene.py`. The guards on the text of skills are in [core-cli](../../core-cli/design/core-cli-design-skills.md) DSGN-N. `test_coverage_sweep.py` is no guard: its three tests only prove that one import pass and the insertion of a feature's block run without an error.
 
 ### DSGN-I — The commit hook for skill versions
 
-`.githooks/pre-commit` serves [core-cli](../features/core-cli/prd/core-cli-prd-skills.md) PRD-V. Git runs it only where the setting `core.hooksPath` is `.githooks`, and nothing in the repository sets that (ARD-J). Whether to install it is core-cli QUES-AC.
+`.githooks/pre-commit` serves [core-cli](../../core-cli/prd/core-cli-prd-skills.md) PRD-V. Git runs it only where the setting `core.hooksPath` is `.githooks`, and nothing in the repository sets that (ARD-J). Whether to install it is core-cli QUES-AC.
 
 For each staged `skills/*/SKILL.md` that the last commit has, the hook compares the `version:` line of that commit with the one in the working folder. When they are equal it names the file, says how to bypass the hook, and exits 1, which makes Git refuse the commit. A new skill passes. Tried in a throwaway repository on 2026-12-25, it has three defects (QUES-C):
 
@@ -108,7 +108,7 @@ This implements PRD-O, and PRD-P except for QUES-D. The ten files in `scripts/` 
 | `polish-loop-driver-probe.sh` | Prints the repository path the driver would use | Nothing | None |
 | `polish-loop-qa.sh` | Runs pytest in a worktree and looks for removed `PROTECTED:` lines and secrets in the diff | Nothing | None |
 
-Which model the extractor and the gap filler may ask, and when the polish loop may run, is in [install-and-uninstall](../features/install-and-uninstall/design/install-and-uninstall-design.md) DSGN-D. Both Python scripts ask through the shared model client, which takes keys and passwords out first ([memory-platform](../features/memory-platform/design/memory-platform-design.md) DSGN-J).
+Which model the extractor and the gap filler may ask, and when the polish loop may run, is in [install-and-uninstall](../../install-and-uninstall/design/install-and-uninstall-design.md) DSGN-D. Both Python scripts ask through the shared model client, which takes keys and passwords out first ([memory-platform](../../memory-platform/design/memory-platform-design.md) DSGN-J).
 
 Three scripts no longer fit the repository (QUES-E). The extractor and the gap filler write to `docs/<name>/`, which became `docs/features/<name>/`, and the gap filler reads one file with the fixed date 2026-07-26. The polish loop needs `docs/state/RUNNER.md`, which is not in the repository.
 

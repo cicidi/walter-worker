@@ -48,7 +48,7 @@ Rejected: five new features, because the owner wants none (ARD-C); merging the p
 
 The owner asked on 2026-12-25 whether new features were needed to give the recent pull requests a proper home, and approved this plan after seeing where each of pull requests 124 to 163 is specified. None was needed. Four areas stood at the top level although this feature's PRD already counted two of them as its own; the PRD still named setup-deploy, which install-and-uninstall had replaced on 2026-12-15; and it did not name walter-worker-swarm at all. Pull requests 144 and 154 had put the settings file, the model switch, the edit gate and the skill rules into the install specification.
 
-The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../features/install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
+The owner's approval covers the larger edits this takes (restructure). The moved text keeps its wording; only identifiers changed, and [install-and-uninstall](../../install-and-uninstall/prd/install-and-uninstall-prd-settings.md#moved-requirements) lists each old id with its new one. Nothing was checked against the code again.
 
 Rejected: new features for standing rules, the health check, skill commands, session knowledge and developer tooling, as pull request 141 proposes, because the owner wants no new feature; moving self-evolving-agent, because the code writes to its folder (`src/coworker/constants.py`); moving computer-config, which is outside this feature by the PRD.
 

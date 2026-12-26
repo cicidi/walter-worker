@@ -33,14 +33,14 @@ The specifications were backfilled on 2026-11-24 from the code at `a0f4ce0`, so 
 
 | Area | Code | Specification | Parent requirement |
 |---|---|---|---|
-| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../features/install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
-| Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../features/core-cli/design/core-cli-design.md) | PRD-B |
-| Features | `src/coworker/features/` | [feature-system design](../features/feature-system/design/feature-system-design.md) | PRD-C |
-| Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../features/analytics-listener/design/analytics-listener-design.md) | PRD-D |
-| Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../features/analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
-| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../features/memory-platform/design/memory-platform-design.md) | PRD-E |
-| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../features/autoworker/design/autoworker-design.md) | PRD-F |
-| Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../features/walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
+| Install, update, uninstall, services, health check | `hooks/session-start.sh`, `setup/`, `src/coworker/service.py`, `cli_check.py`, `purge.py`, `migrate.py` | [install-and-uninstall design](../../install-and-uninstall/design/install-and-uninstall-design.md) | PRD-A |
+| Configuration commands, settings file and sync | `src/coworker/cli.py`, `settings.py`, `cli_config.py`, `config.py`, `adapters/`, `semantic_merge.py`, `backup.py` | [core-cli design](../../core-cli/design/core-cli-design.md) | PRD-B |
+| Features | `src/coworker/features/` | [feature-system design](../../feature-system/design/feature-system-design.md) | PRD-C |
+| Session capture and import | `src/coworker/analytics/` | [analytics-listener design](../../analytics-listener/design/analytics-listener-design.md) | PRD-D |
+| Dashboard | `src/coworker/dashboard/` | [analytics-dashboard design](../../analytics-dashboard/design/analytics-dashboard-design.md) | PRD-D |
+| Memory and knowledge | `src/coworker/memory/`, `analytics/knowledge.py` | [memory-platform design](../../memory-platform/design/memory-platform-design.md) | PRD-E |
+| Review loop | `src/coworker/autoworker/`, `cli_autoworker.py` | [autoworker design](../../autoworker/design/autoworker-design.md) | PRD-F |
+| Tech lead, teams and the list of running sessions | `src/coworker/lead.py`, `cli_lead.py`, `analytics/roster.py` | [walter-worker-swarm design](../../walter-worker-swarm/design/walter-worker-swarm-design.md) | PRD-I |
 | Developer tooling: the repository's checks, tests and scripts | `.github/workflows/`, `tests/`, `.githooks/`, `scripts/` | [the part of this design](walter-worker-design-dev-tooling.md) | PRD-J to PRD-P |
 
 ### DSGN-B — Rules every area follows
