@@ -56,8 +56,8 @@
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such</td>
-<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestSearchInAProject</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
+<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such. A failed search is not reported as an empty one, a damaged graph is named, and brackets in a note are printed as text</td>
+<td><a href="../../../../../tests/python/test_memory_answers.py"><code>tests/python/test_memory_answers.py</code></a>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestSearchInAProject</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -296,6 +296,11 @@
 <td>0.13</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-V">PRD-V</a> to <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AC">PRD-AC</a>; <a class="id-ref" href="#TST-AM">TST-AM</a> added</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>: failures, a damaged graph and brackets</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -34,7 +34,7 @@
         <h2 id="core-cli--design-the-settings-file">Core CLI — Design: the settings file</h2>
 <p>This is a part of the <a href="core-cli-design.html">core CLI design</a>. It meets the <a href="../prd/core-cli-prd-settings.html">PRD part on the settings file</a>. Clauses go on from the entry file, which ends at <a class="id-ref" href="core-cli-design.html#DSGN-J">DSGN-J</a>. <a class="id-ref" href="#DSGN-K">DSGN-K</a> was <a class="id-ref" href="core-cli-design-skills.html#DSGN-M">DSGN-M</a> of install-and-uninstall until 2026-12-25.</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> One settings file</h4>
+<a id="dsgn-k-one-settings-file"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> One settings file</h4>
 <p>This implements <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-P">PRD-P</a> and <a class="id-ref" href="../prd/core-cli-prd-settings.html#PRD-Q">PRD-Q</a>.</p>
 <p>Every setting can be written in <code>~/.coworker/walter-worker.json</code> (install-and-uninstall ARD-X). The file is optional: without it every setting has its default or the value of its older place. <code>COWORKER_CONFIG</code> names another file, which the tests use. The code is <a href="../../../../../src/coworker/settings.py"><code>src/coworker/settings.py</code></a>.</p>
 <p>For one setting, the first place that has a value wins:</p>

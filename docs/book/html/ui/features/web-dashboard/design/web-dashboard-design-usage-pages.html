@@ -33,7 +33,7 @@
       <div class="doc-body">
         <h2 id="web-dashboard--design-tools-memory-evolution-and-knowledge">Web Dashboard — Design: tools, memory, evolution and knowledge</h2>
 <p>A part of the <a href="web-dashboard-design.html">web dashboard design</a>. This is a part of the <a href="web-dashboard-design-usage-graphs.html">usage graphs design</a>. It says what the pages Tools and skills, Files, Memory and Evolution count, and how the knowledge graph is drawn. The requirements are <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CX">PRD-CX</a> and <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a> in the <a href="../prd/web-dashboard-prd-usage-graphs.html">PRD</a>.</p>
-<h3 id="DSGN-CO"><a id="dsgn-co"></a><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
+<a id="dsgn-co--the-tools-and-skills-page"></a><h3 id="DSGN-CO"><a id="dsgn-co"></a><a class="id-ref" href="#DSGN-CO">DSGN-CO</a> — The Tools and skills page</h3>
 <p>The page has three parts, in this order: skills, MCP servers, and the built-in tools. MCP servers are programs that give the agent further tools.</p>
 <p>A skill is used in two ways. The agent loads it through the Skill tool, which the database holds as a tool call. Or the user types its name as a command, such as <code>/spec-write</code>, which the database holds as a message and not as a call. The page adds the two and shows each on its own. A typed command counts as a skill when it is installed in <code>~/.claude/skills</code>, was loaded through the tool at some time, or belongs to a plugin. Commands of Claude Code itself, such as <code>/clear</code>, are left out.</p>
 <p>After Last used, a small wave shows each skill&#x27;s uses in each 7 days of the last 13 weeks, the latest at the right, and sorts by the last 4 (<a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-DM">PRD-DM</a>, <a class="id-ref" href="../decision-history/web-dashboard-decision-history-07-usage-graphs.html#ARD-DG">ARD-DG</a>).</p>
@@ -42,7 +42,7 @@
 <p>A resumed session holds a copy of the session it goes on from. A use of a skill that stands in two sessions counts once. The MCP and built-in tables count such copies: on 2026-12-13 they were 287 of 54,048 calls, half a percent. What a subagent loads or calls counts in the session that started it (<a class="id-ref" href="web-dashboard-design.html#QUES-CG">QUES-CG</a>), and the timeline of a session marks it. A retry is counted within one agent, since several can work at the same time. On 2026-12-13 the counts were compared with the transcripts by the identifier of each call: every load in a main transcript was in the database, except one made while the comparison ran. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CS">PRD-CS</a>.</p>
 <p><strong>The Files page</strong> folds the files into project, folder, and file. An agent can also read a folder, and that folder then has a row of its own in the database. It still opens as a folder: until 2026-12-14 such a row closed everything below it, and the three projects with the most activity could not be opened.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FG">PRD-FG</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FH">PRD-FH</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FI">PRD-FI</a>.</p>
-<h3 id="DSGN-CT"><a id="dsgn-ct"></a><a class="id-ref" href="#DSGN-CT">DSGN-CT</a> — What the Memory page judges</h3>
+<a id="dsgn-ct--what-the-memory-page-judges"></a><h3 id="DSGN-CT"><a id="dsgn-ct"></a><a class="id-ref" href="#DSGN-CT">DSGN-CT</a> — What the Memory page judges</h3>
 <p>A verdict on the Memory page, which the Overview repeats when it is bad, must say how things stand now. Four of them did not (found 2026-12-14):</p>
 <ul>
 <li><strong>Capture.</strong> The page gave the share of failed attempts of all time: 133 of 462, or 29%. A failed attempt is tried again, and all 14 sessions with a failed attempt got through later (<code>~/.coworker/memory/audit.log</code>). The verdict now counts the sessions where every attempt failed. The attempts and the day of the last failure stay in the Capture section.</li>
@@ -52,7 +52,7 @@
 </ul>
 <p>This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FO">PRD-FO</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FP">PRD-FP</a>.</p>
-<h3 id="DSGN-CU"><a id="dsgn-cu"></a><a class="id-ref" href="#DSGN-CU">DSGN-CU</a> — What the Evolution page counts</h3>
+<a id="dsgn-cu--what-the-evolution-page-counts"></a><h3 id="DSGN-CU"><a id="dsgn-cu"></a><a class="id-ref" href="#DSGN-CU">DSGN-CU</a> — What the Evolution page counts</h3>
 <p>The page answers whether the skills that agents wrote are of use. Until 2026-12-14 four of its figures said something else:</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Figure</th>
@@ -83,7 +83,7 @@
 <p>A skill an agent wrote lies in <code>~/.coworker/skills</code>, which no Claude Code session reads. The page says for each skill whether it is also in <code>~/.claude/skills</code> or <code>~/.claude/commands</code>. On 2026-12-14, 12 of the 13 active ones were in neither, so no session could use them. Approving a draft writes a command that gives a session the description of the draft, which is all a draft holds (<a href="../../../../core-cli/design/core-cli-design.html">core CLI</a>); the page says so.</p>
 <p>The bars of every page take the color of their tone again: green, red, and yellow had been lost under a later rule of the style sheet. This implements <a class="id-ref" href="../prd/web-dashboard-prd.html#PRD-B">PRD-B</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FJ">PRD-FJ</a>, <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FK">PRD-FK</a>.</p>
-<h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
+<a id="dsgn-cv--the-knowledge-graph"></a><h3 id="DSGN-CV"><a id="dsgn-cv"></a><a class="id-ref" href="#DSGN-CV">DSGN-CV</a> — The knowledge graph</h3>
 <p><code>graph.html</code> draws <code>GET /api/graph</code> on a canvas, without a library. The Evolution page opens it in a frame.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Part</th>
@@ -112,7 +112,7 @@
 </tbody></table></div>
 <p>Names come from documents and sessions, which anyone can have written. They reach the page as text, never as HTML: until 2026-12-14 a name with a tag in it ran in the dashboard. This implements <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-CW">PRD-CW</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-usage-graphs.html#PRD-FL">PRD-FL</a>.</p>
-<h3 id="DSGN-CW"><a id="dsgn-cw"></a><a class="id-ref" href="#DSGN-CW">DSGN-CW</a> — Whether asking memory helps</h3>
+<a id="dsgn-cw--whether-asking-memory-helps"></a><h3 id="DSGN-CW"><a id="dsgn-cw"></a><a class="id-ref" href="#DSGN-CW">DSGN-CW</a> — Whether asking memory helps</h3>
 <p>The owner asked on 2026-07-28 (session <code>0af535af</code>, 01:35) to judge the memory by three things: what is found and what is not, the tokens it saves, and the time of a turn by model. The older graph spec (<code>docs/features/self-evolving-agent/spec/memory-graph-spec.md</code> at <code>07fe388</code>, since deleted) §9 let the model that writes the lessons report this into the table <code>graph_queries</code>; nothing ever wrote to it. The figures now come from the calls themselves, so no model judges its own work.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Figure</th>

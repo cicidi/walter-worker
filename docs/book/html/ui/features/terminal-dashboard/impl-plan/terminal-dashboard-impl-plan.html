@@ -40,25 +40,25 @@
 <p>Every case of the <a href="../test-plan/terminal-dashboard-test-plan.html">test plan part</a> passes, the whole test suite and <code>ruff check</code> pass, and every page opens on the owner&#x27;s database.</p>
 <h3 id="execution-order">Execution order</h3>
 <p><a class="id-ref" href="#IMPL-EB">IMPL-EB</a> comes first. <a class="id-ref" href="#IMPL-EC">IMPL-EC</a> and <a class="id-ref" href="#IMPL-ED">IMPL-ED</a> need it and do not depend on each other.</p>
-<h3 id="IMPL-EB"><a id="impl-eb"></a><a class="id-ref" href="#IMPL-EB">IMPL-EB</a> — The shell and the command</h3>
+<a id="impl-eb--the-shell-and-the-command"></a><h3 id="IMPL-EB"><a id="impl-eb"></a><a class="id-ref" href="#IMPL-EB">IMPL-EB</a> — The shell and the command</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（PR #174）</p>
 <p>The command, the list of pages, the filters, the keys, the source with its cleaning, and the blocks with their widgets (<a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-EA">DSGN-EA</a>, <a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-EB">DSGN-EB</a>, <a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-ED">DSGN-ED</a>). The package Textual is added to <code>pyproject.toml</code>. The README and the <code>dashboard</code> skill name the command, and CI starts it from the built wheel.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EC">IMPL-EC</a>, <a class="id-ref" href="#IMPL-ED">IMPL-ED</a>, <a class="id-ref" href="#IMPL-EE">IMPL-EE</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GB">TST-GB</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GC">TST-GC</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GG">TST-GG</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GM">TST-GM</a> pass.</p>
-<h3 id="IMPL-EC"><a id="impl-ec"></a><a class="id-ref" href="#IMPL-EC">IMPL-EC</a> — The pages</h3>
+<a id="impl-ec--the-pages"></a><h3 id="IMPL-EC"><a id="impl-ec"></a><a class="id-ref" href="#IMPL-EC">IMPL-EC</a> — The pages</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（PR #174）</p>
 <p>The pages other than Live, with their actions (<a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-EB">DSGN-EB</a>).</p>
 <p><strong>依赖：</strong> IMPL-EA, <a class="id-ref" href="#IMPL-EB">IMPL-EB</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EE">IMPL-EE</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GB">TST-GB</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GD">TST-GD</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GE">TST-GE</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GF">TST-GF</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GH">TST-GH</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GI">TST-GI</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GJ">TST-GJ</a> pass.</p>
-<h3 id="IMPL-ED"><a id="impl-ed"></a><a class="id-ref" href="#IMPL-ED">IMPL-ED</a> — The Live page</h3>
+<a id="impl-ed--the-live-page"></a><h3 id="IMPL-ED"><a id="impl-ed"></a><a class="id-ref" href="#IMPL-ED">IMPL-ED</a> — The Live page</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（PR #174）</p>
 <p>The board of <a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-EC">DSGN-EC</a> with its answers.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-EB">IMPL-EB</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-EE">IMPL-EE</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GK">TST-GK</a>, <a class="id-ref" href="../test-plan/terminal-dashboard-test-plan.html#TST-GL">TST-GL</a> pass.</p>
-<h3 id="IMPL-EE"><a id="impl-ee"></a><a class="id-ref" href="#IMPL-EE">IMPL-EE</a> — Hints, the tree of specs, diagrams, and the arrow keys</h3>
+<a id="impl-ee--hints-the-tree-of-specs-diagrams-and-the-arrow-keys"></a><h3 id="IMPL-EE"><a id="impl-ee"></a><a class="id-ref" href="#IMPL-EE">IMPL-EE</a> — Hints, the tree of specs, diagrams, and the arrow keys</h3>
 <p><strong>状态：</strong> 已完成 2026-12-26（分支 <code>feat/typing-hints-and-status-version</code>，尚未推送）</p>
 <p>The parts of <a class="id-ref" href="../design/terminal-dashboard-design.html#DSGN-EB">DSGN-EB</a> on the rest of a typed text and on the specs, and the keys <code>←</code> and <code>→</code>.</p>
 <p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-EB">IMPL-EB</a>, <a class="id-ref" href="#IMPL-EC">IMPL-EC</a>, <a class="id-ref" href="#IMPL-ED">IMPL-ED</a></p>
