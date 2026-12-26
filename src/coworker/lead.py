@@ -434,10 +434,10 @@ def told(s: dict) -> str:
     return "".join(c for c in line if c.isprintable())
 
 
-def _script(name: str) -> dict:
+def _script(name: str, *args: str) -> dict:
     """A hook that runs a script of this package with this Python, both by full path."""
     script = Path(__file__).resolve().parent / "analytics" / "hooks" / name
-    return {"type": "command", "command": shlex.join([sys.executable, "-I", str(script)])}
+    return {"type": "command", "command": shlex.join([sys.executable, "-I", str(script), *args])}
 
 
 def task_hook() -> dict:
@@ -448,14 +448,21 @@ def task_hook() -> dict:
     return {"TaskCreated": [{"hooks": [{**_script("task_gate.py"), "timeout": 10, "onFailure": "block"}]}]}
 
 
-def panes_hook() -> dict:
-    """The settings of the hook that moves a new teammate's pane out of the lead's window (ARD-AG)."""
-    return {"PostToolUse": [{"matcher": "Agent", "hooks": [{**_script("team_panes.py"), "timeout": 30}]}]}
+def team_session(checkout: str | Path, project: str = "") -> str:
+    """The tmux session of a checkout's teammates (ARD-AG): the project, the folder, "swarm"; a folder that begins with the project says it once."""
+    folder = Path(checkout).name
+    twice = not project or re.match(re.escape(project) + r"(?![a-z0-9])", folder, re.I)
+    return re.sub(r"[.:]", "_", (folder if twice else f"{project}-{folder}") + "-swarm")  # as tmux itself changes a name
 
 
-def start_argv(checkout: str | Path, panes: bool = True, checked: bool = True) -> list[str]:
+def panes_hook(session: str) -> dict:
+    """The settings of the hook that moves a new teammate's pane out of the lead's window, into `session` (ARD-AG)."""
+    return {"PostToolUse": [{"matcher": "Agent", "hooks": [{**_script("team_panes.py", session), "timeout": 30}]}]}
+
+
+def start_argv(checkout: str | Path, panes: bool = True, checked: bool = True, project: str = "") -> list[str]:
     """The command that starts a worktree lead in `checkout` (DSGN-H); `checked` gives it the hook that refuses a task."""
-    hooks = {**(task_hook() if checked else {}), **(panes_hook() if panes else {})}
+    hooks = {**(task_hook() if checked else {}), **(panes_hook(team_session(checkout, project)) if panes else {})}
     return ["claude", "--teammate-mode", "auto" if panes else "in-process",
             "--settings", json.dumps({"env": SWITCHES, **({"hooks": hooks} if hooks else {})}),
             "-n", Path(checkout).name + "-lead",

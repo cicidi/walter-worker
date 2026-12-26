@@ -196,7 +196,7 @@ class Checks:
                 for m in snap["members"]:
                     if m["pane"] in where:
                         seen.setdefault(m["pane"], set()).add(where[m["pane"]])
-            self.say("TST-O", "teammates are panes of a session of their own", bool(seen) and all(any(w.split(":")[0].endswith("-team") for w in at) for at in seen.values()),
+            self.say("TST-O", "teammates are panes of a session of their own", bool(seen) and all(any(w.split(":")[0].endswith("-swarm") for w in at) for at in seen.values()),
                      f"the lead stands in {window}; the teammates' panes: {', '.join(f'{p} in {sorted(at)}' for p, at in seen.items())}")
         new = {n for s in snaps for n in s["sockets"]} - set(self.e.world.note["sockets"]) - {self.e.world.server}
         swarm = sorted(n for n in new if n.startswith("claude-swarm"))

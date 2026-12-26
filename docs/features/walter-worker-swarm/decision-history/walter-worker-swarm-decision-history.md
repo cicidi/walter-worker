@@ -55,13 +55,13 @@ On 2026-12-25 the owner went through the whole spec again in an interview, one q
 
 ### ARD-AG — Teammates in a tmux session of their own
 
-**Status.** The owner, 2026-12-26, who first asked for it on 2026-12-25. The details below are answered for the owner.
+**Status.** The owner, 2026-12-26, who first asked for it on 2026-12-25 (cicidi/agent-job-tracker#143). The name `<project>-<folder>-swarm`, that a project's name is not said twice, and that a session of that name is used again, are the owner's too. The four details below are answered for the owner.
 
 **Reason.** Claude Code splits every teammate off the lead's window, which the owner found too crowded; the owner wants the swarm in a tmux session of its own and the lead in the current one. It amends ARD-I, which still holds for where the lead starts.
 
 Answered for the owner:
 
-1. The session is named after the checkout's folder with `-team` at the end, next to the checkout's own session (ARD-S). **Rejected:** one session for the teams of all features (a pane would no longer show whose it is).
+1. The session ends when its last teammate is gone, and the next team makes it again under the same name. **Rejected:** keeping an empty session (it would hold a pane without use).
 2. It always happens; there is no option to keep the panes beside the lead. `--no-panes` is as before.
 3. A hook of Claude Code does it. **Rejected:** a rule in the skill for the lead to follow (a lead can forget it, and it costs tokens); a tmux hook on every split (it is set for the whole tmux server and would act on the owner's own splits).
 4. The hint for a wider pane of the lead, which the start command printed, is taken out: the lead has the whole window.

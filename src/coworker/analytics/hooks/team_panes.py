@@ -2,9 +2,8 @@
 
 Claude Code splits a teammate's pane off the lead's window. It runs this in the lead
 after each call of the tool that starts a teammate. The panes of the lead's team that
-stand in the lead's window go to the tmux session named after the checkout's folder with
-"-team" at the end, tiled; the lead keeps its window. tmux ends that session with its
-last pane. Only `coworker lead start` gives a session this hook (lead.start_argv).
+stand in the lead's window go to the tmux session named as the first argument, tiled;
+the lead keeps its window. tmux ends that session with its last pane. Only `coworker lead start` gives a session this hook (lead.start_argv).
 
 Nothing here may disturb the lead: what cannot be moved stays where it is.
 Only the standard library, like every hook.
@@ -25,11 +24,6 @@ def run(*command):
     except (OSError, subprocess.SubprocessError):
         return None
     return done.stdout.strip() if done.returncode == 0 else None
-
-
-def session_name(folder):
-    """The tmux session of the teammates that work in this checkout."""
-    return re.sub(r"[.:]", "_", os.path.basename(folder.rstrip("/"))) + "-team"  # as tmux itself changes a name
 
 
 def mates(lead, team):
@@ -75,6 +69,6 @@ if __name__ == "__main__":
         if pane:
             with open(__file__, encoding="utf-8") as lock:  # teammates started in one step: one move at a time
                 fcntl.flock(lock, fcntl.LOCK_EX)
-                move(mates(pane, "session-" + given["session_id"][:8]), pane, session_name(folder), folder)
+                move(mates(pane, "session-" + given["session_id"][:8]), pane, sys.argv[1], folder)
     except Exception:  # a lead whose teammates stay beside it works as before
         pass
