@@ -256,3 +256,99 @@ def test_check_reads_the_port_of_the_new_services(env):
     service.remove(env.home, "linux")
     service.install(env.home, "darwin")
     assert cli_check.dashboard_port(env.home) == 8099
+
+
+# ── the test run, only where a source checkout is named (ARD-Y) ─────────────
+
+def _name_checkout(env, monkeypatch, with_tests=True):
+    checkout = env.tmp / "checkout"
+    (checkout / "tests" if with_tests else checkout).mkdir(parents=True)
+    config = env.tmp / "walter-worker.json"
+    config.write_text('{"check": {"tests_checkout": "%s"}}' % checkout)
+    monkeypatch.setenv("COWORKER_CONFIG", str(config))
+    return checkout, config
+
+
+def test_the_test_run_units_start_check_tests_twice_a_day(env):
+    units = service.systemd_units(env.home, tests=True)
+    assert set(units) == {"walter-worker-dashboard.service", "walter-worker-check.service",
+                          "walter-worker-check.timer", "walter-worker-tests.service",
+                          "walter-worker-tests.timer"}
+    run = unit(units["walter-worker-tests.service"])
+    assert run["Service"]["ExecStart"] == f"{env.exe} check --tests"
+    assert run["Service"]["Type"] == "oneshot"
+    timer = units["walter-worker-tests.timer"]
+    assert "OnCalendar=*-*-* 06:15:00\nOnCalendar=*-*-* 18:15:00\nPersistent=true\n" in timer
+    plist = plistlib.loads(service.launchd_plists(env.home, tests=True)["com.walter-worker.tests.plist"])
+    assert plist["ProgramArguments"] == [str(env.exe), "check", "--tests"]
+    assert plist["StartCalendarInterval"] == [{"Hour": 6, "Minute": 15}, {"Hour": 18, "Minute": 15}]
+    assert "com.walter-worker.tests.plist" not in service.launchd_plists(env.home)
+
+
+def test_linux_install_schedules_the_test_run_when_a_checkout_is_named(env, monkeypatch):
+    checkout, config = _name_checkout(env, monkeypatch)
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 0, r.output
+    assert f"coworker check --tests: at 06:15 and 18:15, the lint and tests of {checkout}" in r.output
+    folder = env.home / ".config" / "systemd" / "user"
+    assert (folder / "walter-worker-tests.service").is_file() and (folder / "walter-worker-tests.timer").is_file()
+    assert env.calls()[:3] == [
+        "systemctl --user daemon-reload",
+        "systemctl --user enable walter-worker-dashboard.service walter-worker-check.timer walter-worker-tests.timer",
+        "systemctl --user restart walter-worker-dashboard.service walter-worker-check.timer walter-worker-tests.timer",
+    ]
+    r = cli(monkeypatch, "linux", "status")
+    assert [ln.split()[:3] for ln in r.output.splitlines()] == [
+        ["dashboard", "installed", "active"], ["check", "installed", "active"], ["tests", "installed", "active"]]
+
+    # The setting cleared: the next install takes the test run and its last result away.
+    result = env.home / ".coworker" / "status" / "harness-tests.json"
+    result.parent.mkdir(parents=True)
+    result.write_text("{}")
+    config.write_text("{}")
+    before = len(env.calls())
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 0, r.output
+    assert "check --tests" not in r.output
+    assert env.calls()[before] == "systemctl --user disable --now walter-worker-tests.timer"
+    assert sorted(p.name for p in folder.iterdir()) == [
+        "walter-worker-check.service", "walter-worker-check.timer", "walter-worker-dashboard.service"]
+    assert not result.exists()
+
+
+def test_linux_remove_takes_the_test_run_too(env, monkeypatch):
+    _name_checkout(env, monkeypatch)
+    assert cli(monkeypatch, "linux", "install").exit_code == 0
+    before = len(env.calls())
+    assert cli(monkeypatch, "linux", "remove").exit_code == 0
+    assert env.calls()[before:] == [
+        "systemctl --user disable --now walter-worker-dashboard.service walter-worker-check.timer "
+        "walter-worker-tests.timer",
+        "systemctl --user stop walter-worker-check.service walter-worker-tests.service",
+        "systemctl --user daemon-reload",
+    ]
+    assert list((env.home / ".config" / "systemd" / "user").iterdir()) == []
+
+
+def test_macos_install_schedules_and_removes_the_test_run(env, monkeypatch):
+    uid = os.getuid()
+    _, config = _name_checkout(env, monkeypatch)
+    assert cli(monkeypatch, "darwin", "install").exit_code == 0
+    tests = env.home / "Library" / "LaunchAgents" / "com.walter-worker.tests.plist"
+    assert tests.is_file()
+    assert f"launchctl bootstrap gui/{uid} {tests}" in env.calls()
+    r = cli(monkeypatch, "darwin", "status")
+    assert [ln.split()[0] for ln in r.output.splitlines()] == ["dashboard", "check", "tests"]
+
+    config.write_text("{}")
+    before = len(env.calls())
+    assert cli(monkeypatch, "darwin", "install").exit_code == 0
+    assert env.calls()[before] == f"launchctl bootout gui/{uid}/com.walter-worker.tests"
+    assert not tests.exists()
+
+
+def test_a_named_checkout_without_tests_fails_install_and_writes_nothing(env, monkeypatch):
+    _name_checkout(env, monkeypatch, with_tests=False)
+    r = cli(monkeypatch, "linux", "install")
+    assert r.exit_code == 1 and "has no tests folder" in r.output
+    assert env.calls() == [] and not (env.home / ".config").exists()

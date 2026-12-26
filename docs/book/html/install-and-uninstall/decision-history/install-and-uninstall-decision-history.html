@@ -40,6 +40,11 @@
 <th>Decision</th>
 </tr></thead><tbody>
 <tr>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a></td>
+<td>2026-12-25</td>
+<td>The twice-a-day run of the lint and the tests is scheduled only on a machine whose setting <code>check.tests_checkout</code> names a walter-worker source checkout; other machines get no test run.</td>
+</tr>
+<tr>
 <td><a class="id-ref" href="#ARD-X">ARD-X</a></td>
 <td>2026-12-25</td>
 <td>Every setting can be written in one file, <code>~/.coworker/walter-worker.json</code>, with a catalog project&#x27;s own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file&#x27;s <code>profile</code> decides whether personal skills are linked.</td>
@@ -161,6 +166,8 @@
 </tr>
 </tbody></table></div>
 <h3 id="evidence-appendix">Evidence Appendix</h3>
+<h4 id="ARD-Y"><a id="ard-y"></a><a class="id-ref" href="#ARD-Y">ARD-Y</a></h4>
+<p>Until 2026-12-25 a hand-made cron line ran <code>coworker check --tests</code> at 06:15 and 18:15 on the owner&#x27;s machine, against a copy of the source in <code>~/.coworker/deploy/walter-worker</code> (the crontab backup <code>~/.coworker/backups/crontab-20261214</code> on that machine). The plugin install replaced the crontab with the services of <a href="#ard-s">ARD-S</a>, which schedule the quick checks only, and the test run stopped without a decision. The installed command cannot run it: <code>coworker check --tests</code> ended with &quot;is not a source checkout: no tests folder&quot;, and the Python of the installed package has neither pytest nor ruff (checked on that machine on 2026-12-25). The owner asked for the test run to be scheduled again (session 87888f96, 2026-12-25) and, shown the two options, said to finish the work; the agent had recommended this one. Reason to keep a local run beside CI: on 2026-12-16 at 18:18 it reported one failed test, the mem0 missing-key test, which CI did not run because CI skips the tests that need mem0 (<code>~/.coworker/logs/harness-check.log</code> on that machine; the test was removed in pull request 137). The test tools come from <code>uv</code> (<a href="#ard-t">ARD-T</a>): an environment made from the checkout&#x27;s own <code>[test]</code> extra, kept outside the checkout, with ruff at the version <code>.github/workflows/ci.yml</code> pins. Tried on 2026-12-25: an unpinned ruff (0.17.8) reported 598 findings where the pinned one (0.15.21) reported none. Rejected: dropping the test run (CI would be the only run, and it skips the tests named above); scheduling it on every machine (a machine without a source checkout has nothing to test); keeping the copy in <code>~/.coworker/deploy/</code> (nothing updates it: it stood at commit <code>9261347</code> of 2026-12-16 nine days later). The design is in <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-G">DSGN-G</a>.</p>
 <h4 id="ARD-X"><a id="ard-x"></a><a class="id-ref" href="#ARD-X">ARD-X</a></h4>
 <p>The owner&#x27;s PRD of 2026-12-23 (items P0-2, P0-3, P1-8, P2-1 and P2-2; given in session 4f144b5f on 2026-12-25, not kept in this repository) asks that walter-worker run the same on a personal and a company laptop, that settings live in one place, and that <code>coworker config show</code> list every value and where it came from. Before this, settings were in four kinds of place: environment variables, the <code>options:</code> section of <code>~/.coworker/coworker.yaml</code> (<a href="#ard-e">ARD-E</a>), empty marker files such as <code>~/.coworker/notify-off</code>, and a <code>tracker:</code> line in a CLAUDE.md file (design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-C">DSGN-C</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-E">DSGN-E</a>, <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-L">DSGN-L</a> at <code>f4fde25</code>). The order, the keys and the limits on a project&#x27;s file are in design <a class="id-ref" href="../design/install-and-uninstall-design.html#DSGN-M">DSGN-M</a>. A project&#x27;s file is read only in a catalog project, and never for a setting that decides where data goes; otherwise a cloned repository could switch a cloud model on. This changes <a href="#ard-e">ARD-E</a> in one point: <a class="id-ref" href="#ARD-E">ARD-E</a> rejected a setting that is edited only in a file. The plugin option stays, so that is still not the only way, but the file is now asked first and can allow a cloud model by itself. Both belong to one machine, which was <a class="id-ref" href="#ARD-E">ARD-E</a>&#x27;s reason for the option. Rejected: new keys in <code>coworker.yaml</code> (the PRD names a JSON file; a hook has no YAML parser without the package and already reads <code>sdd_scope</code> there with a regular expression, <code>feature_gate.py</code> <code>everywhere()</code>), and reading a project&#x27;s file in any folder. Not built: <code>session.storage.type</code> takes only <code>sqlite</code>, <code>llm.provider</code> only <code>claude</code> and <code>off</code>, and nothing reads <code>tracker.url</code> or <code>tracker.auth</code> yet; the PRD also names postgres, jsonl and Jira. The rules file of <code>skills.rules_file</code> has a format made for this change, because the format of the earlier harness&#x27;s <code>skill-rules.yaml</code> was not at hand.</p>
 <h4 id="ARD-W"><a id="ard-w"></a><a class="id-ref" href="#ARD-W">ARD-W</a></h4>
@@ -217,6 +224,11 @@
 <th>Date</th>
 <th>Change</th>
 </tr></thead><tbody>
+<tr>
+<td>0.7</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#ARD-Y">ARD-Y</a> added (the test run is scheduled only where a source checkout is named)</td>
+</tr>
 <tr>
 <td>0.6</td>
 <td>2026-12-25</td>

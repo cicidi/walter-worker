@@ -15,6 +15,7 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-Y | 2026-12-25 | The twice-a-day run of the lint and the tests is scheduled only on a machine whose setting `check.tests_checkout` names a walter-worker source checkout; other machines get no test run. |
 | ARD-X | 2026-12-25 | Every setting can be written in one file, `~/.coworker/walter-worker.json`, with a catalog project's own file over it. The file is asked before the plugin option and the other older places, which all keep working. On an opencode or Cursor machine the file's `profile` decides whether personal skills are linked. |
 | ARD-W | 2026-12-25 | The imported skills are a plugin of their own, `mattpocock-skills`, named after the repository they came from and rooted at `import-skills/`; `walter-worker` depends on it too. |
 | ARD-V | 2026-12-16 | SDD steering (refusing a tool call, putting instructions or text in front of the model) applies only to projects in the coworker catalog and their worktrees; elsewhere the plugin only records, brings its skills and organizes memory, and touches nothing outside `~/.coworker/`. |
@@ -41,6 +42,15 @@ Decisions about how walter-worker is installed, updated and uninstalled. Newest 
 | ARD-A | 2026-12-15 | Claude Code gets walter-worker as Claude Code plugins from a marketplace, replacing `setup/install.sh`. |
 
 ## Evidence Appendix
+
+### ARD-Y
+
+Until 2026-12-25 a hand-made cron line ran `coworker check --tests` at 06:15 and 18:15 on the owner's machine, against a copy of the source in `~/.coworker/deploy/walter-worker` (the crontab backup `~/.coworker/backups/crontab-20261214` on that machine). The plugin install replaced the crontab with the services of [ARD-S](#ard-s), which schedule the quick checks only, and the test run stopped without a decision.
+The installed command cannot run it: `coworker check --tests` ended with "is not a source checkout: no tests folder", and the Python of the installed package has neither pytest nor ruff (checked on that machine on 2026-12-25).
+The owner asked for the test run to be scheduled again (session 87888f96, 2026-12-25) and, shown the two options, said to finish the work; the agent had recommended this one.
+Reason to keep a local run beside CI: on 2026-12-16 at 18:18 it reported one failed test, the mem0 missing-key test, which CI did not run because CI skips the tests that need mem0 (`~/.coworker/logs/harness-check.log` on that machine; the test was removed in pull request 137).
+The test tools come from `uv` ([ARD-T](#ard-t)): an environment made from the checkout's own `[test]` extra, kept outside the checkout, with ruff at the version `.github/workflows/ci.yml` pins. Tried on 2026-12-25: an unpinned ruff (0.17.8) reported 598 findings where the pinned one (0.15.21) reported none.
+Rejected: dropping the test run (CI would be the only run, and it skips the tests named above); scheduling it on every machine (a machine without a source checkout has nothing to test); keeping the copy in `~/.coworker/deploy/` (nothing updates it: it stood at commit `9261347` of 2026-12-16 nine days later). The design is in DSGN-G.
 
 ### ARD-X
 
@@ -155,6 +165,7 @@ The owner first chose an installer script, then switched to plugins so that main
 
 | Version | Date | Change |
 |---|---|---|
+| 0.7 | 2026-12-25 | ARD-Y added (the test run is scheduled only where a source checkout is named) |
 | 0.6 | 2026-12-25 | ARD-X added (one settings file); ARD-E gets a later-change note |
 | 0.5 | 2026-12-25 | ARD-W added (imported skills are the `mattpocock-skills` plugin); ARD-H gets a later-change note |
 | 0.4 | 2026-12-16 | ARD-V added (SDD steering only in catalog projects) |
