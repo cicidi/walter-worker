@@ -45,6 +45,9 @@
 # first-session message once per machine. Messages for the user go in
 # systemMessage, one per line; additionalContext goes to the model.
 #
+# At a fresh start it brings the two tmux files in ~/.coworker/tmux/ up to date, and
+# says once a day when tmux or coworker setup is missing (DSGN-U).
+#
 # Everything for the model, and the tracker and handoff lookups, are only for
 # projects in the coworker catalog and their worktrees, or a folder that holds a
 # checkout of one (feature_gate.catalogued, install-and-uninstall DSGN-L). In any
@@ -102,6 +105,43 @@ try:
     synced = subprocess.run([cw, "options", "sync"], capture_output=True, text=True, timeout=8)
     tell_user(json.loads(synced.stdout or "{}").get("systemMessage"))
 except (OSError, ValueError, AttributeError, subprocess.TimeoutExpired):
+    pass
+# The terminal (DSGN-U). Fresh starts only: an older session that is compacted after an
+# update still runs the old hook, and would copy the old files back.
+def terminal():
+    from pathlib import Path
+    # The built package comes first; a python3 without it reads the one of this plugin.
+    sys.path.append(os.path.abspath(os.path.join(os.environ["HOOKS"], "..", "..", "..")))
+    from coworker import tmux_block
+    home = Path.home()
+    ran = tmux_block.setup_ran(home)
+    if ran:
+        try:
+            tmux_block.copy_shipped(home)
+        except OSError:
+            pass
+    told, today = home / ".coworker" / "status" / "setup-told", time.strftime("%Y-%m-%d")
+    if told.is_file() and told.read_text() == today:
+        return
+    wrong = "" if ran else "coworker setup has not run on this machine"
+    if not shutil.which("tmux"):
+        wrong = "tmux is missing"
+    else:
+        try:
+            from coworker import setup_steps
+            version = setup_steps.tmux_version()
+            if version and not setup_steps.new_enough(version):
+                wrong = "tmux {} is older than {}.{}".format(version, *setup_steps.TMUX_NEEDED)
+        except ImportError:  # the system Python can lack click
+            pass
+    if wrong:
+        told.parent.mkdir(parents=True, exist_ok=True)
+        told.write_text(today)
+        tell_user(f"walter-worker: {wrong}. To set up tmux and the status bar, run this in a terminal: coworker setup")
+try:
+    if json.loads(os.environ["RAW"]).get("source") == "startup":
+        terminal()
+except Exception:  # the session start never fails because of this
     pass
 try:
     cwd = json.loads(os.environ["RAW"]).get("cwd") or os.getcwd()
