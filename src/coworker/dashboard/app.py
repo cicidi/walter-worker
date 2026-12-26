@@ -625,12 +625,13 @@ def api_v2_rule_set(rule_id: str, enabled: bool):
 
 @app.get("/api/v2/flags")
 def api_v2_flags():
-    """The feature flags: new behaviours and installed skills, each on or off."""
+    """Every switch: the feature flags, the installed skills, and the settings that switch a behaviour (DSGN-EE)."""
+    from coworker import switches
     from coworker.flags import flags_path, listing
 
     rows = listing()
     return {"path": str(flags_path()), "total": len(rows),
-            "on": sum(1 for r in rows if r["on"]), "flags": rows}
+            "on": sum(1 for r in rows if r["on"]), "flags": rows, **switches.listing()}
 
 
 @app.post("/api/v2/flags/{name}", dependencies=[RequireDashboard])
@@ -642,6 +643,20 @@ def api_v2_flag_set(name: str, on: bool):
         return {"name": name, "on": set_flag(name, on)}
     except KeyError:
         raise HTTPException(status_code=404, detail=f"Flag '{name}' not found")
+
+
+@app.post("/api/v2/switches/{name}", dependencies=[RequireDashboard])
+def api_v2_switch_set(name: str, value: str):
+    """Change one switch in the place its own command changes, and give all of them as they stand after it."""
+    from coworker import switches
+
+    try:
+        said = switches.put(name, value)
+    except KeyError:
+        raise HTTPException(status_code=404, detail=f"Switch '{name}' not found")
+    except settings.Refused as reason:
+        raise HTTPException(status_code=409, detail=str(reason))
+    return {"said": said, **switches.listing()}
 
 
 class RevalidatedStatic(StaticFiles):

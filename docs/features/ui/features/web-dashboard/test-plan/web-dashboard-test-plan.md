@@ -45,8 +45,8 @@ This plan holds the cases of the site as a whole. The others are in its parts: [
 | **TST-HG** | PRD-GC | A lead and its teammate, two sessions of one feature at one time, and a review: the three kinds are stored once each; a subagent is no session | `tests/python`, new | not run |
 | **TST-HH** | PRD-GA, PRD-EA | A script's session is in every figure and in the search; "Only mine" leaves it out on each page and stays in the address | `tests/python` and `tests/browser`, new | not run |
 | **TST-HI** | PRD-FN | Each page with a total of tokens or cost says from how many sessions, and says nothing when it is all | `tests/browser`, new | not run |
-| **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; it comes back and one press loads them | `tests/browser`, new | not run |
-| **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none | `tests/python` and `tests/browser`, new | not run |
+| **TST-HJ** | PRD-FW | The server stops: the Live page and the search say why and show the button; it comes back and one press loads them | `tests/browser/test_pages.py` `test_the_live_page_says_why_and_since_when_it_is_old_and_loads_again`, `test_the_live_page_never_takes_a_failure_for_no_session`, `test_a_search_that_fails_says_why_and_is_tried_again` | pass 2026-12-26 |
+| **TST-HK** | PRD-GB | Each switch on the page changes the place its command reads; the PR mode has none; what a project, a variable or an unreadable file decides is shown; the three new settings stop what they name | `tests/python/test_switches.py`; `tests/browser/test_pages.py` `test_every_switch_stands_on_the_flags_page_and_changes_its_own_file`, `test_a_switch_that_is_not_saved_says_why_and_stays`; `tests/tui/test_tui.py` `test_the_flags_page_has_every_switch`; `tests/python/test_cloud_switch.py` `test_memory_capture_switched_off_asks_nobody_and_drops_what_waits`; `tests/python/test_handoff.py` `test_switched_off_no_handoff_is_written_and_none_is_promised`; `tests/python/test_session_start_peers.py` `test_switched_off_it_says_nothing_at_the_start_and_nothing_at_a_message`; `tests/hooks/on-session-start.bats` | pass 2026-12-26 |
 
 The open questions are in the [design](../design/web-dashboard-design.md#open-questions).
 
@@ -118,3 +118,4 @@ Every case with a test must pass; the threshold is 100%. TST-CQ is done by hand,
 | 0.26 | 2026-12-26 | Moved from `docs/features/analytics-dashboard/`; the former sub-features are parts, and the terminal is a sub-feature of `ui` (ARD-DV) |
 | 0.27 | 2026-12-26 | Traceability of PRD-FN, PRD-FQ to PRD-FY; TST-ET run |
 | 0.28 | 2026-12-26 | TST-HF to TST-HK added |
+| 0.29 | 2026-12-26 | TST-HJ and TST-HK name their tests and are run |

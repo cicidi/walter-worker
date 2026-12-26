@@ -39,6 +39,8 @@ The installer registers `on-session-end.sh` as a SessionEnd hook, and removes ea
 
 OpenCode has no SessionEnd event. The OpenCode plugin (`.opencode/coworker-analytics/`, which the installer registers) does the same work from its `dispose` hook. In OpenCode 1.19.5 that hook fires once when OpenCode quits: at the end of `opencode run`, on `/exit`, on ctrl+c, and when the terminal closes. On quit the plugin summarises each session that finished a turn (`session.idle`) in that process. It skips subagent sessions and deleted ones. For each session it writes a payload with `session_id`, `transcript_path` and `cwd`, then starts a detached shell. That shell writes the transcript with `opencode export <session id>`, then runs capture and close as above (`session-end.ts`). An exported transcript is one JSON document, and no line in it carries a working folder, so capture takes the project from the payload's `cwd` instead (`tests/hooks/opencode-session-end.bats`).
 
+With the setting `memory.capture: false` capture says so and does nothing, and a capture that waits in the queue of DSGN-J is dropped at its next turn.
+
 Capture reads the hook payload from standard input. It needs a session id and a transcript path. Empty or malformed input, or a missing field, is an error with exit status 1. Capture then sets up the vector store. If mem0 is not installed, that is an error with exit status 1, even when no key is set (QUES-E). Every other setup failure makes capture return quietly with status 0 and write nothing, not even an audit line. Before that, capture returns quietly in the same way when no model may be asked: there is no `claude` command, and no cloud model is allowed with its key set. A local Qdrant store that another process holds open is another, and it happens when two sessions end at once, or when a curator run opens the store at the same time (QUES-K).
 
 Capture takes a session that a script ran, or that ran in a temporary folder, like any other (PRD-Z, the owner, 2026-12-26). The summary on the session's page does the same.
@@ -281,3 +283,4 @@ Terms used across walter-worker are in the [parent glossary](../../walter-worker
 | 0.16 | 2026-12-26 | Links to deleted documents name their path and commit instead (walter-worker ARD-L) |
 | 0.17 | 2026-12-26 | The clauses name the new requirements PRD-V to PRD-AC; the tag of a lesson is the name of the repository |
 | 0.18 | 2026-12-26 | DSGN-A: sessions of scripts, and the model fetched in the background (PRD-Z, PRD-AD); QUES-X and QUES-W answered (PRD-AE) |
+| 0.19 | 2026-12-26 | DSGN-A: the setting `memory.capture` |

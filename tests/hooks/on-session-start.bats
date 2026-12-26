@@ -483,6 +483,18 @@ _built_ww() {
   grep -q "handoff show demo-feature -p $PROJ --session sess1" "$TEST_TMP/calls"
 }
 
+@test "with hooks.auto_handoff off no automatic handoff is promised" {
+  _mock_coworker
+  printf '<!-- FEATURE:demo-feature START -->\n' > "$PROJ/CLAUDE.local.md"
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"gets an automatic one when it closes."* ]]
+  printf '{"hooks": {"auto_handoff": false}}' > "$HOME/.coworker/walter-worker.json"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_context)" == *"<!-- session:sess1 -->."* ]]
+  [[ "$(_context)" != *"automatic one"* ]]
+}
+
 @test "a folder with no feature asks for no handoff, and killed sessions are still looked for" {
   _mock_coworker
   _run_hook "$PROJ"

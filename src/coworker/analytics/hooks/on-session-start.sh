@@ -271,8 +271,9 @@ if name and opted:
     msg += (f" Before you stop, and after a pull request is merged, write a handoff with `coworker handoff write {name} "
             f"-p {project}`, its text on stdin, instead of a comment of your own: it goes to the diary and the tracker. "
             "Its first line is `## Handoff — <date> — <branch> @ <checkout>`, with ` — IMPL-<x>` added when it is about "
-            f"one task. End it with <!-- session:{sid} -->; a session that changed "
-            "files and wrote none gets an automatic one when it closes.")
+            f"one task. End it with <!-- session:{sid} -->"
+            + ("." if str(setting(user_file, "hooks", "auto_handoff")).lower() in ("0", "false", "off", "no") else
+               "; a session that changed files and wrote none gets an automatic one when it closes."))
 
 # Where the last session stopped. Three records, each optional: the wayfinder
 # map (spec work), the local tickets (implementation), and todo.md (the rest).

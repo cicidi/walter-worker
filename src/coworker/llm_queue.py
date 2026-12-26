@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 from typing import Callable
 
-from . import config
+from . import config, settings
 
 MAX_ATTEMPTS = 3
 
@@ -60,6 +60,8 @@ def count() -> int:
 
 
 def _capture(payload: dict) -> None:
+    if not settings.get("memory.capture"):
+        return  # switched off while the job waited
     from .memory.capture import process_session_end
     from .memory.llm import LLMClient
     from .memory.mem0_client import Mem0Client

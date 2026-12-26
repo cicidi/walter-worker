@@ -106,6 +106,11 @@ export function empty(text, hint) {
   return h("div", { class: "empty" }, h("p", null, text), hint ? h("p", { class: "note" }, hint) : null);
 }
 
+// What could not be loaded, why, and a button that tries again.
+export function failed(text, why, retry) {
+  return h("div", null, empty(text, why), h("p", { class: "actions" }, h("button", { type: "button", onclick: retry }, "Try again")));
+}
+
 export function pill(text, tone) {
   return h("span", { class: "pill" + (tone ? " pill-" + tone : "") }, text);
 }

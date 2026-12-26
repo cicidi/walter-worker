@@ -142,7 +142,7 @@ This clause covers PRD-AQ, PRD-AR.
 
 ### DSGN-J — Feature flags
 
-The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them.
+The rules are PIPE-H-N in the-super-lab (ARD-DF there). `flags.py` keeps them in `~/.coworker/flags.json`; a name it does not hold has its default. `coworker flag` and the dashboard's Flags page switch them. That page also shows the switches that are kept elsewhere (web-dashboard [DSGN-EE](../../ui/features/web-dashboard/design/web-dashboard-design.md#dsgn-ee)).
 
 Every folder in `~/.claude/skills` is a flag `skill:<name>`, on by default. `skill_gate.py` refuses an off skill when Claude calls it. It also refuses a skill until the skills that the user's rules file names for it have run (DSGN-K). Hooks and tools read the file with the standard library.
 
@@ -154,9 +154,11 @@ This implements PRD-R, PRD-S and PRD-T. The settings named here are in the setti
 
 **The gate and the skills kept on.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
 
+**The handoff written at the end.** With `hooks.auto_handoff: false` no session gets one (DSGN-H), the next session is not told that one is coming, and the session-start hook does not promise one. A session that ends while it is off is marked as done, so switching it on again does not send every such session to the model. One that was killed meanwhile is still found by the next sweep.
+
 **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
 
-This clause covers PRD-AK.
+This clause covers PRD-AK and PRD-AW.
 
 ### DSGN-L to DSGN-P — The standing rules
 
@@ -267,3 +269,4 @@ Activation is undone by `deactivate`, or by activating another feature. A remove
 | 1.11 | 2026-12-26 | DSGN-Q to DSGN-U: the PR mode, in a part of its own; QUES-T to QUES-Z added (ARD-Q to ARD-U) |
 | 1.12 | 2026-12-26 | The clauses name the new requirements PRD-AK to PRD-AW |
 | 1.13 | 2026-12-26 | QUES-M, QUES-N and QUES-S answered (PRD-AX); QUES-T to QUES-Z decided (IMPL-T) |
+| 1.14 | 2026-12-26 | DSGN-J: the Flags page has the other switches too; DSGN-K: the setting `hooks.auto_handoff` |

@@ -174,7 +174,7 @@ Teammates take their work from the team's task list, not from the tracker. The t
 
 The hook that already runs when a session starts gives its session id to `coworker feature facts --session`, and the facts gain one part: the other sessions that run now in the same checkout, each with its name, its team and what it was last asked. With none, it adds nothing. The hook asks for the facts only in a checkout that is in the project catalog and has an active feature, so a session elsewhere is not told. It covers PRD-M.
 
-A session that came first would never learn of one that came later, so it is told again (PRD-AC). The hook that runs when the owner types a message to a session compares the sessions that run now in the checkout with the set this session was last told, which is kept in a small file per session under `~/.coworker/`. When the two differ it adds the same lines as at the start, with who came and who left, and stores the new set. When they are the same it adds nothing, so an unchanged checkout costs no tokens. The lines are information: nothing makes the session ask before it changes a file (ARD-X).
+A session that came first would never learn of one that came later, so it is told again (PRD-AC). The hook that runs when the owner types a message to a session compares the sessions that run now in the checkout with the set this session was last told, which is kept in a small file per session under `~/.coworker/`. When the two differ it adds the same lines as at the start, with who came and who left, and stores the new set. When they are the same it adds nothing, so an unchanged checkout costs no tokens. The lines are information: nothing makes the session ask before it changes a file (ARD-X). With the setting `hooks.peers: false` a session is told of nobody, neither at its start nor at a message; with only the start left out, its first message would bring the whole list.
 
 A session's own team is left out only of this later comparison, for a lead and for a teammate alike, because Claude Code tells a team itself who came and who left. At its start a session is still told of everyone who shares its files, its team too, and when somebody else comes or goes the list that follows names all who run.
 
@@ -456,3 +456,4 @@ Everything here can be taken out without loss. `coworker lead brief` and `cowork
 | 1.9 | 2026-12-26 | DSGN-N: the key passes the terminal it was pressed in |
 | 1.10 | 2026-12-26 | The clauses name the new requirements PRD-AF |
 | 1.11 | 2026-12-26 | DSGN-H: the teammates' own tmux session (PRD-AG) |
+| 1.12 | 2026-12-26 | DSGN-J: the setting `hooks.peers` |

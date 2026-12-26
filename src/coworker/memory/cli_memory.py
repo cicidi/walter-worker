@@ -309,6 +309,12 @@ def register_memory_commands(main_group: click.Group) -> None:
         if not transcript_path:
             raise click.ClickException("Hook payload has no transcript_path")
 
+        from coworker import settings
+
+        if not settings.get("memory.capture"):
+            console.print("Not captured: memory.capture is off (coworker config set memory.capture true).")
+            return
+
         # A test or a trial has nothing to teach: the lessons of such sessions
         # came first in the store and were picked for real ones.
         from coworker.analytics.scripted import ran_by_script

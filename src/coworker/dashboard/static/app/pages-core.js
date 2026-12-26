@@ -1,6 +1,6 @@
 // Overview, Sessions, Tools and skills, Files, Projects, Data health.
 import { api, href, post, state } from "./main.js";
-import { h, fmt, section, finding, strong, note, empty, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
+import { h, fmt, section, finding, strong, note, empty, failed, pill, meter, disclosure, table, bars, columns, spark, heatmap, ledger, link, pre, pretty, closing, flow } from "./ui.js";
 
 const AGENT_TONE = { "claude-code": "accent", opencode: "blue" };
 const agentTone = (ide) => AGENT_TONE[ide] || "muted";
@@ -720,11 +720,11 @@ function inOrder(sessions, called) {
 }
 
 function watchLive(root) {
-  let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false;
+  let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false, why = "";
   const most = new Map(); // a count is never drawn lower than it was a moment ago
   const names = new Map(); // Claude Code names a session only while it runs; a closed one keeps the name it had
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
-  const aside = root.querySelector(".live-scripts");
+  const aside = root.querySelector(".live-scripts"), old = root.querySelector(".live-old");
   let scripts = false; // whether the sessions a script runs stand on the board too
   const groups = new Map(), items = new Map(); // project or state → its group; checkout or state → (session id → its row)
   const subs = new WeakMap(); // a project's group → (checkout → its group there)
@@ -932,7 +932,8 @@ function watchLive(root) {
     }
     if (!quiet) glide(board, seen, laid);
     else for (const el of board.querySelectorAll(".live-item")) laid.set(el.dataset.sid, el.offsetLeft + "," + el.offsetTop);
-    none.hidden = shown > 0;
+    none.dataset.shown = shown;
+    none.hidden = shown > 0 || !loaded || !!why; // missing data is not "no session"
     aside.hidden = !ran;
     aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
     aside.lastChild.textContent = scripts ? "Hide" : "Show";
@@ -941,9 +942,18 @@ function watchLive(root) {
     drawn = loaded;
   };
 
+  // Says why the board could not be loaded and since when it is old. Written only when that changes, so a reader hears it once.
+  const drawOld = () => {
+    const since = loaded ? fmt.second(new Date((data.now + ahead) * 1000).toISOString()).slice(-8) : "";
+    const [head, rest] = !why ? ["", ""] : !loaded ? ["The running sessions could not be loaded.", ` ${why}`]
+      : [`Not updated since ${since}.`, ` ${why} ${none.dataset.shown > 0 ? "The sessions are shown as they were then." : "No session was running then."}`];
+    old.hidden = !why;
+    if (old.firstChild.textContent !== head + rest) old.firstChild.replaceChildren(strong(head), rest);
+  };
+
   const draw = () => {
-    const now = Date.now() / 1000 - ahead;
-    if (board) drawBoard(now); // the Session history page has the table only
+    const now = why ? data.now : Date.now() / 1000 - ahead; // old states do not grow older
+    if (board) { drawBoard(now); drawOld(); } // the Session history page has the table only
     const byId = new Map(data.sessions.map((s) => [s.id, s]));
     for (const el of root.querySelectorAll("[data-live]")) {
       const s = byId.get(el.dataset.sid);
@@ -972,9 +982,15 @@ function watchLive(root) {
       data = await api("v2/sessions/live");
       ahead = Date.now() / 1000 - data.now; // this clock against the server's
       loaded = true;
-    } catch { /* keep the last states; the next try may get through */ }
+      why = "";
+    } catch (e) { why = e.message; } // the last states stay; the next try may get through
     draw();
   };
+  old?.lastChild.addEventListener("click", async (e) => {
+    e.target.disabled = true;
+    await load();
+    e.target.disabled = false;
+  });
 
   const timer = setInterval(() => {
     if (!root.isConnected) return clearInterval(timer); // the user left the page
@@ -989,6 +1005,7 @@ export async function livePage() {
     pageHead("Live", "The sessions running now, with the feature each one works on."),
     h("div", { class: "seg live-views", role: "group", "aria-label": "Group the running sessions" }, VIEWS.map(([key, label]) =>
       h("button", { type: "button", value: key }, label))),
+    h("div", { class: "live-old actions", hidden: true }, h("p", { role: "status" }), h("button", { type: "button" }, "Try again")),
     h("div", { class: "live-board", "aria-label": "Sessions running now" }),
     h("p", { class: "note live-none", hidden: true }, "No session is running."),
     h("p", { class: "note live-scripts", hidden: true }, h("span"), h("button", { type: "button", class: "copy" })));
@@ -1013,7 +1030,13 @@ async function searchPage(q, scripts) {
   const head = (lead) => [pageHead("Session history", lead), searchBar(q, scripts)];
   let d;
   try { d = await api("v2/sessions/search", { q, scripted: String(scripts) }, { filtered: true }); }
-  catch (e) { return h("div", { class: "history-page" }, head(null), empty("The search did not work.", e.message)); }
+  catch (e) {
+    const page = h("div", { class: "history-page" }, head(null), failed("The search did not work.", e.message, async (press) => {
+      press.target.disabled = true;
+      page.replaceWith(await searchPage(q, scripts)); // does nothing when the user has moved on
+    }));
+    return page;
+  }
   const words = d.terms.map((t) => `“${t}”`).join(" and "), n = d.rows.length;
   const root = h("div", { class: "history-page" },
     head(!n ? `No recorded message holds ${words}.` : n < d.most ? `${fmt.n(n)} ${n === 1 ? "session holds" : "sessions hold"} ${words} in one message, the newest first.`

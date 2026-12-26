@@ -21,7 +21,7 @@ import pytest
 from playwright.sync_api import expect
 
 PAGES = {"": "Overview", "live": "Live", "sessions": "Session history", "memory": "Memory", "tools": "Tools and skills",
-         "files": "Files", "projects": "Projects", "rules": "Rules", "health": "Data health", "insights": "Insights",
+         "files": "Files", "projects": "Projects", "rules": "Rules", "flags": "Flags", "health": "Data health", "insights": "Insights",
          "evolution": "Evolution"}
 
 
@@ -552,6 +552,46 @@ def test_the_live_page_keeps_the_last_states_when_the_server_fails(page, board):
     page.errors.clear()
 
 
+def test_the_live_page_says_why_and_since_when_it_is_old_and_loads_again(page, board):
+    """TST-HJ: the server is gone; the last states stay, the page says since when and why, and one press loads it."""
+    board.live.put("alpha-1", name="first")
+    go(page, board, "live")
+    expect(item(page, "first")).to_be_visible()
+    old = page.locator(".live-old")
+    expect(old).to_be_hidden()
+    page.route("**/api/v2/sessions/live", lambda r: r.abort())
+    expect(old).to_contain_text(re.compile(r"Not updated since \d\d:\d\d:\d\d\."))
+    expect(old).to_contain_text("The dashboard's server does not answer.")
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("working")
+    since = old.inner_text()
+    board.live.close("alpha-1")
+    page.wait_for_timeout(3500)  # one more try fails; the time is that of the last answer
+    assert old.inner_text() == since
+    page.unroute("**/api/v2/sessions/live")
+    page.get_by_role("button", name="Try again").click()
+    expect(old).to_be_hidden()
+    expect(item(page, "first").locator("[data-live=state]")).to_contain_text("closed")
+    page.errors.clear()
+
+
+def test_the_live_page_never_takes_a_failure_for_no_session(page, board):
+    """TST-HJ: without any answer yet it says so; with an old answer that had none, it says when that was."""
+    page.route("**/api/v2/sessions/live", lambda r: r.fulfill(status=500, json={"detail": "database is locked"}))
+    go(page, board, "live")
+    old = page.locator(".live-old")
+    expect(old).to_contain_text("The running sessions could not be loaded.")
+    expect(old).to_contain_text("500 database is locked")
+    expect(page.get_by_text("No session is running.")).to_be_hidden()
+    page.unroute("**/api/v2/sessions/live")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_text("No session is running.")).to_be_visible()
+    expect(old).to_be_hidden()
+    page.route("**/api/v2/sessions/live", lambda r: r.abort())
+    expect(old).to_contain_text("No session was running then.")
+    expect(page.get_by_text("No session is running.")).to_be_hidden()
+    page.errors.clear()
+
+
 def test_the_view_by_state_holds_the_same_sessions_and_is_kept(page, board):
     board.live.put("a", name="works")
     board.live.put("b", "idle", name="rests")
@@ -721,6 +761,21 @@ def test_the_search_keeps_its_words_and_follows_the_filters(page, board):
     assert page.evaluate("window.broken") is None
     page.get_by_role("button", name="Clear search").click()
     expect(page.locator(".lead")).to_have_text("19 sessions match.")
+
+
+def test_a_search_that_fails_says_why_and_is_tried_again(page, board):
+    """TST-HJ"""
+    page.route("**/api/v2/sessions/search*", lambda r: r.abort())
+    go(page, board, "sessions?q=ok", "Session history")
+    expect(page.locator("#main")).to_contain_text("The search did not work.")
+    expect(page.locator("#main")).to_contain_text("The dashboard's server does not answer.")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.get_by_role("button", name="Try again")).to_be_enabled()  # it failed once more, and can be pressed again
+    page.unroute("**/api/v2/sessions/search*")
+    page.get_by_role("button", name="Try again").click()
+    expect(page.locator("#main table tbody > tr:not(.detail)")).to_have_count(2)
+    expect(page.get_by_role("searchbox", name="Search the sessions")).to_have_value("ok")
+    page.errors.clear()
 
 
 def test_a_search_leaves_out_what_a_script_ran_and_hides_the_command_of_a_running_session(page, board, tmp_path):
@@ -1437,6 +1492,65 @@ def test_a_rule_is_switched_and_the_file_follows(page, board):
     assert "enabled: false" not in (board.home / ".coworker" / "rules.yaml").read_text()
     page.reload()
     expect(figure(page, "Rules switched on")).to_have_text("2 of 2")
+
+
+# ── Flags ────────────────────────────────────────────────────────────────────
+
+def test_every_switch_stands_on_the_flags_page_and_changes_its_own_file(page, board):
+    """TST-HK"""
+    from coworker import config, settings
+
+    skill = board.home / ".claude" / "skills" / "wayfinder"
+    skill.mkdir(parents=True)
+    (skill / "SKILL.md").write_text("---\nname: x\n---\n")
+    (board.home / ".claude" / "settings.json").write_text('{"statusLine": {"type": "command", "command": "mine.sh"}}')
+    modes = board.home / ".coworker" / "pr-mode.json"
+    modes.write_text('{"/p/shop": "auto"}')
+    go(page, board, "flags", "Flags")
+    expect(figure(page, "Switched on")).to_have_text("9 of 12")
+    page.get_by_role("switch", name="Switch off: hooks.peers").click()
+    back = page.get_by_role("switch", name="Switch on: hooks.peers")
+    expect(back).to_have_attribute("aria-checked", "false")
+    expect(back).to_be_focused()  # the row was drawn anew, and the keyboard is where it was
+    expect(figure(page, "Switched on")).to_have_text("8 of 12")
+    assert settings.get("hooks.peers") is False
+    page.get_by_role("switch", name="Switch on: opencode").click()
+    expect(page.get_by_role("switch", name="Switch off: opencode")).to_be_visible()
+    assert config.opencode_enabled()
+    page.get_by_label("Cloud model").select_option("deepseek")
+    expect(section(page, "cloud-model")).to_contain_text("Default is off")
+    assert settings.get("llm.fallback") == "deepseek"
+    page.get_by_role("button", name="Keep another skill on").click()
+    page.get_by_role("switch", name="Keep on: wayfinder").click()
+    expect(page.get_by_role("switch", name="Do not keep on: wayfinder")).to_have_attribute("aria-checked", "true")
+    assert settings.get("skills.auto_apply") == ["wayfinder"]
+    page.get_by_role("switch", name="Switch off: skill:wayfinder").click()
+    expect(figure(page, "Switched on")).to_have_text("8 of 12")
+    mine = page.locator(".rule").filter(has_text="statusline")
+    expect(mine.get_by_role("switch")).to_be_disabled()
+    expect(mine).to_contain_text("To replace it: coworker statusline on --replace")
+    mode = section(page, "pr-mode")
+    expect(mode).to_contain_text("/p/shop")
+    expect(mode.get_by_role("switch")).to_have_count(0)
+    assert modes.read_text() == '{"/p/shop": "auto"}'
+    page.reload()
+    expect(page.get_by_role("switch", name="Switch on: hooks.peers")).to_be_visible()
+
+
+def test_a_switch_that_is_not_saved_says_why_and_stays(page, board, monkeypatch):
+    """TST-HK: the file cannot be read, so it is not replaced, and the page says so."""
+    from coworker import settings
+
+    settings.user_file().parent.mkdir(parents=True, exist_ok=True)
+    settings.user_file().write_text("{not json")
+    go(page, board, "flags", "Flags")
+    expect(page.locator("#main")).to_contain_text("is not read")
+    page.get_by_role("switch", name="Switch off: hooks.notify").click()
+    line = page.locator(".rule").filter(has_text="hooks.notify")
+    expect(line).to_contain_text("Not saved: 409")
+    expect(line.get_by_role("switch")).to_have_attribute("aria-checked", "true")
+    assert settings.user_file().read_text() == "{not json"
+    page.errors.clear()
 
 
 # ── Insights ─────────────────────────────────────────────────────────────────

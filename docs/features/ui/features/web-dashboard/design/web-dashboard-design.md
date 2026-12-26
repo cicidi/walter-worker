@@ -39,7 +39,7 @@ This clause covers PRD-FT.
 
 ### DSGN-B — Pages
 
-The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Five filters, an agent (the AI tool), a model, a project, a time range and "Only mine", stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states and says since when they are old, why, and offers the same button; without any answer yet it says that instead of "no session runs". Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
+The groups and pages of the left column are in [DSGN-CN](#dsgn-cn). Five filters, an agent (the AI tool), a model, a project, a time range and "Only mine", stand above every page except Live and are kept in the address, so a filtered page can be linked. A page whose data cannot be loaded says so, with a button that tries again. The search of sessions does the same. The Live page keeps its last states, with their times standing still, and says since when they are old, why, and offers the same button; it goes on asking every three seconds, and the first answer takes the notice away. Without any answer yet it says that instead of "no session runs". When a browser gets no answer at all it gives no reason of its own, so the page says that the dashboard's server does not answer. Every page sets text as text, never as markup (PRD-FV). This implements PRD-B.
 
 The Overview asks for its figures again every minute, and when the user comes back to its browser tab, and is drawn again only when they have changed. It holds still while the user reads an opened row, has text selected, or moves through the page with the keyboard, and it asks nothing while its tab is hidden. When the server does not answer, the last figures stay. This implements PRD-F. The line on the memory store is read once per visit. The Live page follows the sessions (DSGN-CB).
 
@@ -79,7 +79,7 @@ All read endpoints are `GET` under `/api/`. The page of today reads mainly the e
 | `/api/v2/memory-roi`, `/api/v2/memories?q=&project=&type=&state=` | Memory | What the memory work stores and whether it is used; the stored lessons |
 | `/api/v2/memory/graph-answer?q=` | Memory | What the knowledge graph holds on a question the lessons had no answer to |
 | `/api/v2/rules` | Rules | The standing rules and the path of their file |
-| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF) |
+| `/api/v2/flags` | Flags | The feature flags and installed skills, each on or off, and the path of their file (SDD ARD-DF); the settings that switch a behavior, the cloud model, the skills kept on, and the PR mode ([DSGN-EE](#dsgn-ee)) |
 | `/api/v2/health` | Data health | For how many sessions or tool calls each field is recorded, over the last 30 days and over all time |
 | `/api/v2/site` | the left column | Whether there are spec pages to link to |
 
@@ -123,6 +123,7 @@ This clause covers PRD-FA, PRD-FY.
 | `POST /api/v2/sessions/{id}/answer` | Gives one answer to what a session waits on, only from this machine; 403, 409, or 422 when refused (DSGN-DH) |
 | `POST /api/v2/rules/{id}?enabled=true\|false` | Switches a standing rule on or off and writes the change into the folders that take the rules; 404 when unknown |
 | `POST /api/v2/flags/{name}?on=true\|false` | Switches one flag on or off in `~/.coworker/flags.json`; 404 when no tool reads that name |
+| `POST /api/v2/switches/{name}?value=` | Changes one of the other switches where its command changes it, and returns all of them as they stand then; 404 when it is no switch, 409 with the reason when nothing was changed |
 
 Every write request without the header `X-Coworker-Dashboard: 1` is refused with 403.  From the page a user can change a skill's status, approve or reject a draft (Evolution), and switch a rule (Rules). Refreshing the memory snapshot and resetting the circuit breaker have no endpoint (ARD-CR, ARD-DL). This implements PRD-D.
 
@@ -267,13 +268,25 @@ The interface has 40 endpoints in two families: 26 under `/api/v2/` and 14 older
 
 ### DSGN-EE — One page for all switches
 
-The page Flags shows two groups: the flags of `flags.py`, and the settings of `settings.py` and other places that switch a behavior: the edit gate, skills kept on, old notes at the start, desktop notices, OpenCode, the cloud model and the status line.
+The page Flags shows the flags of `flags.py`, and besides them every switch that is kept elsewhere (`switches.py`):
 
-A switch on the page changes the same place its command changes, after a backup where the command makes one. Nothing is stored twice.
+| Switch | Kept in | Its command |
+|---|---|---|
+| The edit gate (`hooks.feature_gate`), old notes at the start (`memory.feature_notes`), notes taken from a session (`memory.capture`), the handoff written at the end (`hooks.auto_handoff`), being told of the other sessions in the checkout (`hooks.peers`), desktop notices (`hooks.notify`) | `~/.coworker/walter-worker.json` | `coworker config set` |
+| The cloud model (`llm.fallback`), a choice of `off` and the models there are | the same file | `coworker config set` |
+| The skills kept on (`skills.auto_apply`), one switch for each installed skill and each name in the list | the same file | `coworker config set` |
+| OpenCode | `opencode.enabled` in `~/.coworker/coworker.yaml` | `setup/opencode-cursor.sh` |
+| The status line | `statusLine` in Claude Code's `settings.json` | `coworker statusline on` and `off` |
 
-A feature gets a switch when it costs money, sends content out, or interrupts the user. Those without one today are the handoff written at the end, the notes taken from a session, and the list of peers at the start.
+A switch on the page calls the function its command calls, so it changes the same place, after a backup where the command makes one: only the status line has one. Nothing is stored twice. A file that cannot be read is never replaced; the page says what is wrong with it.
 
-The PR mode is shown and not switched there: only the user's typed `/pr-mode` changes it (feature-system DSGN-R). This clause covers PRD-GB.
+**What the page says of a switch.** It shows what holds for this machine and which file or variable said so. It names every checkout of the catalog's projects where something else holds: in the project's own `walter-worker.json`, for the settings a project may set; and in the project's `.claude/settings.json` or `settings.local.json`, for the status line and for a variable under `env`, which reaches the hooks before any file is read. When a variable decides for the whole machine, or the user has a status line of their own, the switch cannot be pressed and the page says why.
+
+A feature gets a switch when it costs money, sends content out, or interrupts the user. Three had none and got one on 2026-12-26, all on by default: `memory.capture`, `hooks.auto_handoff` and `hooks.peers`. Only the user's own file may set them.
+
+The dashboard in the terminal has the same switches (`tui/pages.py`).
+
+The PR mode is shown, for the machine, each repository and each running session, and not switched there: only the user's typed `/pr-mode` changes it (feature-system DSGN-R). This clause covers PRD-GB.
 
 ## Open Questions
 
@@ -384,3 +397,4 @@ Stopping the server ends all access. The write actions change skill status and p
 | 0.38 | 2026-12-26 | DSGN-DW: PRD-EI to PRD-EK, ARD-DS to ARD-DU |
 | 0.39 | 2026-12-26 | The clauses name the new requirements PRD-EX to PRD-FY; DSGN-B, DSGN-CS and the limit of the list say what is built |
 | 0.40 | 2026-12-26 | DSGN-B: the reason and the button on the Live page and the search (PRD-FW); DSGN-E: every page with a total (PRD-FN); DSGN-CS: totals count what a script ran; the filter "Only mine" (ARD-DW); DSGN-EE added: one page for all switches (PRD-GB); QUES-CI, QUES-CK, QUES-CL, QUES-CM answered by the owner |
+| 0.41 | 2026-12-26 | DSGN-B as built: times stand still, the reason when no answer comes; DSGN-EE as built: which switches, where each is kept, what a project changes, the three new ones; the endpoint `/api/v2/switches/{name}` in DSGN-D |

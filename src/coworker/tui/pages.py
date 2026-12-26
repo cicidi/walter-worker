@@ -633,14 +633,41 @@ def flags(src: Source, extra: dict) -> list:
         return [(f["on"], f["name"], [x for x in (f["what"], f["where"], None if f["on"] == f["default"] else f"Default is {'on' if f['default'] else 'off'}") if x], put(f))
                 for f in d["flags"] if f["kind"] == kind]
 
+    def change(name, value) -> str:
+        return src.ask("v2_switch_set", name, value)["said"] or "Saved"
+
+    def origin(row) -> list[str]:
+        return [f"Not set. Kept in {row['where']}" if row["source"] == "default" else f"Set by {row['source']}",
+                *([row["locked"]] if row["locked"] else []), *(f"{o['says']} in {o['where']}" for o in row["overrides"])]
+
     features, skills = rows("feature"), rows("skill")
-    return [Head("Flags", "New behaviours and installed skills. Each one is on or off."),
-            SwitchedOn(sum(1 for f in d["flags"] if f["on"]), len(d["flags"])), Note(f"Flags file: {d['path']}"),
+    own = [(r["on"], r["name"], [r["what"], *origin(r)], lambda on, name=r["name"]: change(name, "true" if on else "false")) for r in d["switches"]]
+    cloud, kept, mode = d["cloud"], d["kept"], d["pr_mode"]
+    every = [*d["flags"], *d["switches"]]
+    return [Head("Flags", "Every switch of walter-worker: its settings, its new behaviours and the installed skills."),
+            SwitchedOn(sum(1 for f in every if f["on"]), len(every)), Note(f"Flags file: {d['path']}"),
+            *(Say(problem, "warn") for problem in d["problems"]),
             Say("A switch takes effect at the next call that reads it; nothing needs a restart."),
             Say(rich("A skill switched ", strong("off"), " is refused when Claude tries to run it, in every session.")),
+            Section("Settings", "What costs money, sends content out or interrupts you, and what steers a session. The projects of the catalog where "
+                    "something else holds are named.", [Switches(own)]),
+            Section("Cloud model", cloud["what"], [
+                Say(rich("Now: ", strong(cloud["on"]))), *([Say(cloud["note"], "warn")] if cloud.get("note") else []),
+                Acts([Act(f"Choose {c}", partial(change, cloud["name"], c), again="here") for c in cloud["choices"] if c != cloud["on"]]),
+                *map(Note, origin(cloud))]),
+            Section("Skills kept on", kept["what"], [
+                Acts([Act(f"Do not keep on: {s}", partial(change, "keep:" + s, "false"), again="here") for s in kept["on"]]) if kept["on"]
+                else Note("No skill is kept on."),
+                *([Fold("Keep another skill on", lambda: [Acts([Act(f"Keep on: {s}", partial(change, "keep:" + s, "true"), again="here")
+                                                               for s in kept["installed"]])])] if kept["installed"] else []),
+                *map(Note, origin(kept))]),
+            Section("PR mode", "Whether Claude stops for your yes before it opens or merges a pull request. Only you change it, by typing /pr-mode in a session.", [
+                Say(rich(strong(mode["default"]), " in every project of the catalog that has no mode of its own")),
+                *(Say(rich(strong(r["mode"]), f" in {r['repo']}")) for r in mode["repos"]),
+                *(Say(rich(strong(s["mode"]), f" in the session {s['id'][:8]}, in {s['cwd']}")) for s in mode["sessions"])]),
             *([Section("Features", "Behaviours added to the tools; switch one off to go back to the old way.", [Switches(features)])] if features else []),
             Section("Skills", "Every skill installed in ~/.claude/skills.", [Switches(skills)]) if skills else Note("No skills found. Install them with setup/update.sh."),
-            Note("The same switches from a shell: coworker flag list | on | off | is <name>.")]
+            Note("The same switches from a shell: coworker flag list | on | off | is <name>, and coworker config show | set <name> <value>.")]
 
 
 # ── Memory ───────────────────────────────────────────────────────────────────

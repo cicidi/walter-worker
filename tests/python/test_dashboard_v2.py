@@ -661,7 +661,7 @@ class TestPageFiles:
         # requests; every fetch must start from location.origin.
         main = self.sources()["main.js"]
         assert 'const API = location.origin + "/api/";' in main
-        assert main.count("fetch(") == main.count("fetch(API + ") == 2
+        assert main.count("fetch(") == main.count("fetch(API + ") == 1
         for name, text in self.sources().items():
             if name != "main.js":
                 assert "fetch(" not in text, f"{name} must call api() or post(), not fetch()"

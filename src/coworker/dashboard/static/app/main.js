@@ -1,5 +1,5 @@
 // Shell: navigation, the global filter bar, routing and data access.
-import { h, empty } from "./ui.js";
+import { h, failed } from "./ui.js";
 import { sign, overview, livePage, sessionsPage, toolsPage, filesPage, projectsPage, healthPage } from "./pages-core.js";
 import { insightsPage } from "./pages-insights.js";
 import { memoryPage, evolutionPage } from "./pages-memory.js";
@@ -51,17 +51,21 @@ async function read(res) {
 // login it already holds for this site.
 const API = location.origin + "/api/";
 
+// A browser gives no reason of its own when no answer comes ("Failed to fetch").
+const ask = (path, options) => fetch(API + path, options)
+  .catch(() => { throw new Error("The dashboard's server does not answer."); }).then(read);
+
 // GET /api/<path>. `filtered` adds the global filters; `params` can override them.
 export function api(path, params = {}, { filtered = false } = {}) {
   const all = filtered ? { ...state.filters, ...params } : params;
-  return fetch(API + path + query(all)).then(read);
+  return ask(path + query(all));
 }
 
 // State-changing calls carry the header the server requires on every POST.
 // A `body` goes as JSON.
 export function post(path, params = {}, body = undefined) {
   const headers = { "X-Coworker-Dashboard": "1", ...(body === undefined ? {} : { "Content-Type": "application/json" }) };
-  return fetch(API + path + query(params), { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) }).then(read);
+  return ask(path + query(params), { method: "POST", headers, body: body === undefined ? undefined : JSON.stringify(body) });
 }
 
 // ── Routing ──────────────────────────────────────────────────────────────────
@@ -106,8 +110,7 @@ async function render() {
     if (extra.at) document.getElementById(extra.at)?.scrollIntoView();
   } catch (e) {
     if (token !== renderToken) return;
-    main.replaceChildren(empty("This page could not load.", e.message),
-      h("p", { class: "actions" }, h("button", { type: "button", onclick: render }, "Try again")));
+    main.replaceChildren(failed("This page could not load.", e.message, render));
   }
 }
 
