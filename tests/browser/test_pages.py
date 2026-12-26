@@ -247,6 +247,11 @@ def test_a_total_that_only_some_sessions_have_says_so(page, board):
     go(page, board, "projects", "Projects")
     expect(row(page.locator("#main"), "alpha")).to_contain_text("1 of 2 sessions")  # output tokens
     expect(row(page.locator("#main"), "beta")).not_to_contain_text(" of ")
+    go(page, board)
+    for figure, says in (("Output tokens", "from 2 of 19 sessions"), ("Cost", "from 1 of 19 sessions")):
+        expect(page.locator(".ledger > div").filter(has=page.get_by_text(figure, exact=True))).to_contain_text(says)
+    page.get_by_label("Project", exact=True).select_option("beta")
+    expect(page.locator(".ledger > div").filter(has_text="Cost")).not_to_contain_text("sessions")  # all of them have one
 
 
 def test_a_filter_narrows_every_page_and_can_be_cleared(page, board):
@@ -418,6 +423,20 @@ def test_a_row_says_when_the_context_was_just_compacted(page, board):
     context = page.locator(".live-board [data-live=context]").first
     expect(context).to_have_text("just compacted")
     expect(context).to_have_attribute("title", "It held 368,000 tokens. The next reply gives its new size.")
+
+
+def test_a_session_that_asks_while_its_program_runs_stands_as_waiting(page, board):
+    """Claude Code lists both sessions as busy: a program they started still runs."""
+    board.live.put("alpha-1", "busy", name="asks", state="idle", question="Which one?", reply="Which one?")
+    board.live.put("alpha-2", "busy", name="copies", state="idle", reply="The copy runs.")
+    for sid in ("alpha-1", "alpha-2"):
+        board.live.alive[sid]["background"] = True
+    go(page, board, "live", "Live")
+    # By id: a card also holds the word "tasks", which the name "asks" is part of.
+    for sid, state in (("alpha-1", "waiting"), ("alpha-2", "working")):
+        item = page.locator(".live-item").filter(has=page.locator(f'[data-live="state"][data-sid="{sid}"]'))
+        expect(item.locator('[data-live="state"]')).to_contain_text(state)
+        expect(item.locator('[data-live="doing"]')).to_have_text("a program still runs in the background")
 
 
 def test_a_row_reads_well_and_names_the_work_by_its_last_change(page, board):
@@ -615,7 +634,12 @@ def test_the_history_reaches_the_oldest_of_many_sessions(page, board, tmp_path):
 
 
 def test_a_session_gives_the_command_that_resumes_it(page, board):
-    """alpha-1 has a transcript, alpha-2 has none, and beta-1 is another agent's."""
+    """alpha-1 has a transcript, alpha-2 has none, and OpenCode still holds beta-1, whose folder is gone."""
+    opencode = board.home / ".local" / "share" / "opencode" / "opencode.db"
+    opencode.parent.mkdir(parents=True)
+    with sqlite3.connect(opencode) as conn:
+        conn.execute("CREATE TABLE session (id TEXT PRIMARY KEY)")
+        conn.execute("INSERT INTO session VALUES ('beta-1')")
     place = board.home / ".claude" / "projects" / re.sub(r"[^A-Za-z0-9]", "-", str(board.repo))
     place.mkdir(parents=True)
     (place / "alpha-1.jsonl").write_text("{}\n")
@@ -629,7 +653,7 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     line.get_by_role("button", name="Copy resume").click()
     expect(line.get_by_role("button", name="Copied")).to_be_visible()
     assert page.evaluate("navigator.clipboard.readText()") == command
-    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(1)  # old-1 still runs
+    expect(table.get_by_role("button", name=re.compile("Copy resume|Copied"))).to_have_count(2)  # beta-1 too; old-1 still runs
     line.click()
     expect(page.locator(".detail .resume code")).to_have_text(command)
     line.click()
@@ -638,7 +662,8 @@ def test_a_session_gives_the_command_that_resumes_it(page, board):
     beta = table.locator("tbody > tr:not(.detail)").filter(has_text="opencode")
     beta.click()
     expect(page.get_by_text("3 prompts you wrote")).to_have_count(2)
-    expect(page.locator(".detail .resume")).to_have_count(2)  # none for beta-1
+    expect(page.locator(".detail .resume")).to_have_count(3)
+    expect(page.locator(".detail .resume").last).to_contain_text("opencode -s beta-1 The folder it ran in no longer exists")
 
 
 def test_a_session_gets_a_summary_of_what_it_did(page, board, monkeypatch):

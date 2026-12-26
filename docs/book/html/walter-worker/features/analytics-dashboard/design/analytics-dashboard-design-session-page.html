@@ -64,7 +64,7 @@
 <h3 id="design">Design</h3>
 <h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Status line fields</h4>
 <p>The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner&#x27;s script <code>~/.claude/statusline-command.sh</code>, which prints four lines. That script is not part of walter-worker: no file under <code>setup/</code> or <code>src/</code> refers to it at <code>a9ea197</code>.</p>
-<p>The owner first asked for all fields in the table below. What is built since is in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cx--what-the-status-line-shows">DSGN-CX</a>; where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.</p>
+<p>The owner first asked for all fields in the table below. What is built since is in the live part, <a href="analytics-dashboard-design-live-sessions.html#dsgn-cx">DSGN-CX</a>; where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Field</th>
 <th>Where the status line gets it</th>
@@ -150,7 +150,7 @@
 <p>Three rules bound the snapshot. Writing it must not slow the status line or print anything, because Claude Code shows whatever the command prints. A field with no snapshot and no database value is shown as missing, not as zero (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-E">PRD-E</a>). An OpenCode session has no status line, so it shows only the fields the database has.</p>
 <p>The script that has the data is outside walter-worker, so walter-worker ships the program that stores the snapshot, and the owner&#x27;s script calls it. The status line recomputes cost with its own price table for models that are not Claude models, so its number can differ from the database&#x27;s. The page shows the status line&#x27;s (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>).</p>
 <h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — Outcome summary</h4>
-<p>The outcome is written by <code>analytics/outcome.py</code> when a session ends (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cy--the-summary-is-written-when-a-session-ends">DSGN-CY</a>) or when the button of <a class="id-ref" href="#DSGN-H">DSGN-H</a> is pressed. The older command is separate and unchanged: <code>coworker knowledge summarize &lt;session-id&gt;</code> and <code>coworker knowledge analyze --since</code> summarise sessions. They send a prompt to the DeepSeek model <code>deepseek-v4-flash</code> at <code>https://api.deepseek.com</code>, using the key in the environment variable <code>DEEPSEEK_API_KEY</code> (<code>memory/llm.py</code>). The prompt holds the session&#x27;s messages and tool calls, cut to the first 12,000 characters (<code>MAX_PROMPT_CHARS</code> in <code>analytics/knowledge.py</code>). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.</p>
+<p>The outcome is written by <code>analytics/outcome.py</code> when a session ends (<a href="analytics-dashboard-design-live-sessions.html#dsgn-cy">DSGN-CY</a>) or when the button of <a class="id-ref" href="#DSGN-H">DSGN-H</a> is pressed. The older command is separate and unchanged: <code>coworker knowledge summarize &lt;session-id&gt;</code> and <code>coworker knowledge analyze --since</code> summarise sessions. They send a prompt to the DeepSeek model <code>deepseek-v4-flash</code> at <code>https://api.deepseek.com</code>, using the key in the environment variable <code>DEEPSEEK_API_KEY</code> (<code>memory/llm.py</code>). The prompt holds the session&#x27;s messages and tool calls, cut to the first 12,000 characters (<code>MAX_PROMPT_CHARS</code> in <code>analytics/knowledge.py</code>). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.</p>
 <p>The summary has an outcome (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-I">PRD-I</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-L">ARD-L</a>): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.</p>
 <p>The outcome is made from every prompt the user sent and the first sentence of every reply Claude gave, from the start of the session to its end (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-K">ARD-K</a>). The owner&#x27;s reasoning is that a prompt says what was asked and the first sentence of a reply says what was answered, while the rest of a reply explains and supports it. Tool calls and tool results are not sent. This answers <a class="id-ref" href="analytics-dashboard-design.html#QUES-R">QUES-R</a>, the question of how long sessions are summarised.</p>
 <p>The outcome has no 12,000-character cut. The older command keeps its cut, which was added in commit <code>9ad28ac</code> so that the provider would not reject a long prompt. Of the 472 sessions, 194 are longer than 12,000 characters when messages and tool arguments are counted, so today&#x27;s cut drops the later part of four sessions in ten. The owner first asked for the whole session to be sent and then withdrew that, because a request that large takes long to answer. The table shows how much text each choice sends, in characters, across the 472 sessions.</p>
@@ -225,7 +225,27 @@
 <p>The folder is found from the place of the transcript, not from <code>sessions.cwd</code>. Checkouts were moved into worktree folders and their transcripts with them, so the recorded folder is often an old one: on 2026-12-14, of the 105 recorded Claude Code sessions that had a transcript, 67 had a recorded folder that did not match it. The name of the directory is turned back into a folder by looking at which folders exist, because <code>a-b</code> can stand for <code>a/b</code>, <code>a-b</code>, or <code>a.b</code>. When two folders fit, the first in the order of the alphabet is taken. When a transcript has copies, the newest counts. Whether <code>claude --resume &lt;id&gt;</code> finds a session when it is run from a different folder is UNKNOWN; it was not tested.</p>
 <p>Four rules apply. The page only builds the text and never runs it (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-I">ARD-I</a>). A folder name that holds anything a shell could read as more than a name is quoted, so it cannot add a second command. The text is always shown so that it can be selected by hand, because browsers give a page the clipboard only on a secure origin, and the dashboard reached at a LAN address over plain HTTP is not one; there the button falls back to the browser&#x27;s older copy command. When the transcript or the folder no longer exists, the page gives that reason instead of a command that would fail.</p>
 <p>The command stands in the opened row of a session, on every page that lists sessions. A row of the Session history also has a button that copies it. A session that still runs has no button in its row, because its tmux place is there to go to.</p>
-<p>A session from another tool shows no command. The command that resumes an OpenCode session is UNKNOWN.</p>
+<p>An OpenCode session has a command too:</p>
+<pre><code>cd &#x27;&lt;folder&gt;&#x27; &amp;&amp; opencode -s &lt;session-id&gt;</code></pre>
+<div class="table-wrap"><table><thead><tr>
+<th>Case</th>
+<th>What the page shows</th>
+</tr></thead><tbody>
+<tr>
+<td>OpenCode holds the session and its folder exists</td>
+<td>The command above</td>
+</tr>
+<tr>
+<td>OpenCode holds it and the folder is gone</td>
+<td><code>opencode -s &lt;session-id&gt;</code> alone, and a note that the folder no longer exists</td>
+</tr>
+<tr>
+<td>OpenCode no longer holds it, or is not installed</td>
+<td>The reason instead of a command</td>
+</tr>
+</tbody></table></div>
+<p><code>opencode --help</code> lists <code>-s</code> as &quot;session id to continue&quot; (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with &quot;Session not found&quot;. What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from <code>~/.local/share/opencode/opencode.db</code>. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.</p>
+<p>A session from any other tool shows no command.</p>
 <h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Live state</h4>
 <p>The state is built. How it is decided now is in the part <a href="analytics-dashboard-design-live-sessions.html">live sessions</a>, <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CB">DSGN-CB</a> and <a class="id-ref" href="analytics-dashboard-design-live-sessions.html#DSGN-CC">DSGN-CC</a>. The table and the limits below are the proposal it was built from; where they differ, the live part holds.</p>
 <p>Claude Code gives no state value to read: the JSON document it hands the status line has no such field among those the owner&#x27;s script reads. It does run hook commands at the moments a state changes, and seven of those events already call walter-worker scripts (<code>~/.claude/settings.json</code>, read 2026-12-12). The state is therefore derived from the most recent event (<a class="id-ref" href="../prd/analytics-dashboard-prd.html#PRD-L">PRD-L</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history.html#ARD-J">ARD-J</a>).</p>
@@ -376,6 +396,11 @@
 <td>0.6</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#DSGN-F">DSGN-F</a> to <a class="id-ref" href="#DSGN-H">DSGN-H</a>, <a class="id-ref" href="#DSGN-K">DSGN-K</a>, and <a class="id-ref" href="#DSGN-L">DSGN-L</a> follow the owner&#x27;s answers (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CN">ARD-CN</a>, <a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CP">ARD-CP</a>)</td>
+</tr>
+<tr>
+<td>0.7</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#DSGN-I">DSGN-I</a>: the command of an OpenCode session</td>
 </tr>
 </tbody></table></div>
       </div>

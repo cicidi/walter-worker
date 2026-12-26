@@ -435,6 +435,13 @@
 <td><a href="../../../../../../../tests/python/test_outcome.py"><code>tests/python/test_outcome.py</code></a> <code>test_a_session_that_ends_gets_its_summary_once</code>, <code>test_no_summary_for_what_a_script_ran_or_nobody_wrote_in</code>, <code>test_without_a_key_the_end_of_a_session_only_says_so</code>, <code>test_the_chosen_model_is_asked</code>, <code>test_a_killed_session_gets_its_summary_when_another_ends</code>; <a href="../../../../../../../tests/hooks/on-session-end.bats"><code>tests/hooks/on-session-end.bats</code></a></td>
 <td>pass 2026-12-14</td>
 </tr>
+<tr>
+<td><strong id="TST-EE"><a id="tst-ee"></a><a class="id-ref" href="#TST-EE">TST-EE</a></strong></td>
+<td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
+<td>A session whose turn has ended while a program it started still runs is waiting or ready when its reply says so, else working, and the row names the program; a running turn, a file of another session, and a file that cannot be read change nothing</td>
+<td><a href="../../../../../../../tests/python/test_dashboard_v2.py"><code>tests/python/test_dashboard_v2.py</code></a> <code>test_a_program_in_the_background_does_not_hide_that_the_session_waits</code>, <code>test_a_program_in_the_background_is_told_from_a_turn</code>; <a href="../../../../../../../tests/browser/test_pages.py"><code>tests/browser/test_pages.py</code></a> <code>test_a_session_that_asks_while_its_program_runs_stands_as_waiting</code></td>
+<td>pass 2026-12-14</td>
+</tr>
 </tbody></table></div>
 <p>Every function of the pages has a test (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-03-live-sessions.html#ARD-CH">ARD-CH</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -460,7 +467,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CD">PRD-CD</a></td>
-<td><a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-DK">TST-DK</a></td>
+<td><a class="id-ref" href="#TST-CD">TST-CD</a>, <a class="id-ref" href="#TST-DK">TST-DK</a>, <a class="id-ref" href="#TST-EE">TST-EE</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/analytics-dashboard-prd-live-sessions.html#PRD-CE">PRD-CE</a></td>
@@ -678,6 +685,11 @@
 <td>0.26</td>
 <td>2026-12-14</td>
 <td><a class="id-ref" href="#TST-EC">TST-EC</a>: a resumed session</td>
+</tr>
+<tr>
+<td>0.27</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-EE">TST-EE</a> added</td>
 </tr>
 </tbody></table></div>
       </div>

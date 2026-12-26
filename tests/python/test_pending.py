@@ -214,6 +214,22 @@ class TestPromoteKeepsIdeDirsInStep:
         for d in _ide_dirs:
             assert (pathlib.Path(d) / "both-dirs.md").is_file(), f"missing in {d}"
 
+    def test_the_file_can_be_read_and_says_the_method(self, tmp_path, monkeypatch, _ide_dirs):
+        """52 of the 135 drafts that waited on 2026-12-14 had a colon or the like that broke the header."""
+        from coworker.config import _parse_skill_frontmatter
+
+        monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
+        monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))
+        method = 'Use it when: a "fix" touches stored figures.\n# 先复制数据库'
+
+        pending.stage_skill("核对: 数据", method, 10, "s")
+        assert pending.approve("核对:-数据") is True
+
+        for d in _ide_dirs:
+            file = pathlib.Path(d) / "核对:-数据.md"
+            assert _parse_skill_frontmatter(file) == ("核对:-数据", method)
+            assert method in file.read_text().split("---\n")[2]
+
     def test_the_two_dirs_stay_equal(self, tmp_path, monkeypatch, _ide_dirs):
         monkeypatch.setattr(pending, "DEFAULT_PENDING_DIR", str(tmp_path / "p"))
         monkeypatch.setattr(pending, "DEFAULT_ACTIVE_DIR", str(tmp_path / "a"))

@@ -28,7 +28,7 @@ All are built. Every clause below first says what exists today and then what the
 
 The status line is the block of text Claude Code prints under the prompt. Claude Code runs a command the user configures, hands it a JSON document that describes the session on standard input, and prints whatever the command writes. On this machine the command is the owner's script `~/.claude/statusline-command.sh`, which prints four lines. That script is not part of walter-worker: no file under `setup/` or `src/` refers to it at `a9ea197`.
 
-The owner first asked for all fields in the table below. What is built since is in the live part, [DSGN-CX](analytics-dashboard-design-live-sessions.md#dsgn-cx--what-the-status-line-shows); where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
+The owner first asked for all fields in the table below. What is built since is in the live part, [DSGN-CX](analytics-dashboard-design-live-sessions.md#dsgn-cx); where this clause differs, that one holds. The middle column says where the status line gets the value. The last column says whether the analytics database already has it.
 
 | Field | Where the status line gets it | In the database today |
 |---|---|---|
@@ -56,7 +56,7 @@ The script that has the data is outside walter-worker, so walter-worker ships th
 
 ### DSGN-G — Outcome summary
 
-The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](analytics-dashboard-design-live-sessions.md#dsgn-cy--the-summary-is-written-when-a-session-ends)) or when the button of DSGN-H is pressed. The older command is separate and unchanged: `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
+The outcome is written by `analytics/outcome.py` when a session ends ([DSGN-CY](analytics-dashboard-design-live-sessions.md#dsgn-cy)) or when the button of DSGN-H is pressed. The older command is separate and unchanged: `coworker knowledge summarize <session-id>` and `coworker knowledge analyze --since` summarise sessions. They send a prompt to the DeepSeek model `deepseek-v4-flash` at `https://api.deepseek.com`, using the key in the environment variable `DEEPSEEK_API_KEY` (`memory/llm.py`). The prompt holds the session's messages and tool calls, cut to the first 12,000 characters (`MAX_PROMPT_CHARS` in `analytics/knowledge.py`). The model is asked for four values: context to remember, an efficiency tip, memory keywords, and an efficiency score. No hook and no background job runs these two commands. In the database 28 of 472 sessions have a summary, and all 28 carry the same generation time, 2026-07-26T05:51:20Z.
 
 The summary has an outcome (PRD-I, ARD-L): one paragraph of 100 to 200 characters that says what the user asked for, what the session did, what it finished, and what is left. The owner gave the length in Chinese characters (字). The paragraph is short enough to show in a row of the session list, so there is no separate headline. It is written in the language most of the prompts are in (ARD-CP); the length holds for Chinese, and another language gets 50 to 90 words. The length is asked of the model and not enforced: a trial on 2026-12-14 with an invented session gave 89 characters.
 
@@ -114,7 +114,21 @@ Four rules apply. The page only builds the text and never runs it (ARD-I). A fol
 
 The command stands in the opened row of a session, on every page that lists sessions. A row of the Session history also has a button that copies it. A session that still runs has no button in its row, because its tmux place is there to go to.
 
-A session from another tool shows no command. The command that resumes an OpenCode session is UNKNOWN.
+An OpenCode session has a command too:
+
+```
+cd '<folder>' && opencode -s <session-id>
+```
+
+| Case | What the page shows |
+|---|---|
+| OpenCode holds the session and its folder exists | The command above |
+| OpenCode holds it and the folder is gone | `opencode -s <session-id>` alone, and a note that the folder no longer exists |
+| OpenCode no longer holds it, or is not installed | The reason instead of a command |
+
+`opencode --help` lists `-s` as "session id to continue" (version 1.19.5, 2026-12-14). On a copy of its database it opened a session from its own folder and from another one, and one whose folder was gone; for an unknown id it ends with "Session not found". What its tools do in a session whose folder is gone is UNKNOWN. The page reads only the ids, from `~/.local/share/opencode/opencode.db`. On 2026-12-14 that held all 154 recorded OpenCode sessions, and the folder of 54 of them still existed.
+
+A session from any other tool shows no command.
 
 ### DSGN-J — Live state
 
@@ -186,3 +200,4 @@ The entry design was read from the code at `a0f4ce0`. Three of its statements no
 | 0.4 | 2026-12-14 | DSGN-G, DSGN-H, and DSGN-L described as built; DSGN-K shows the outcome in the row, since ARD-L leaves no headline |
 | 0.5 | 2026-12-14 | DSGN-G uses the one prompt rule of all pages |
 | 0.6 | 2026-12-14 | DSGN-F to DSGN-H, DSGN-K, and DSGN-L follow the owner's answers (ARD-CN, ARD-CP) |
+| 0.7 | 2026-12-14 | DSGN-I: the command of an OpenCode session |

@@ -97,8 +97,8 @@
 <tr>
 <td><strong id="TST-J"><a id="tst-j"></a><a class="id-ref" href="#TST-J">TST-J</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a></td>
-<td><code>skill new</code> refuses to overwrite; approval promotes the skill to both command folders, and rejection marks the item rejected</td>
-<td><code>test_cli.py</code> <code>test_skill_new_duplicate</code>; <code>test_pending.py</code> <code>test_approve</code>, <code>test_reject</code>, <code>test_promote_writes_to_both</code></td>
+<td><code>skill new</code> refuses to overwrite; approval promotes the skill to both command folders, in a file whose header can be read and whose text holds the description, and rejection marks the item rejected</td>
+<td><code>test_cli.py</code> <code>test_skill_new_duplicate</code>; <code>test_pending.py</code> <code>test_approve</code>, <code>test_reject</code>, <code>test_promote_writes_to_both</code>, <code>test_the_file_can_be_read_and_says_the_method</code></td>
 </tr>
 <tr>
 <td><strong id="TST-K"><a id="tst-k"></a><a class="id-ref" href="#TST-K">TST-K</a></strong></td>
@@ -229,6 +229,11 @@
 <td>0.4</td>
 <td>2026-11-24</td>
 <td>Commit <code>634adf1</code>; <a class="id-ref" href="#TST-O">TST-O</a> matches its tests; threshold and pinned-test notes corrected; <a class="id-ref" href="../design/core-cli-design.html#QUES-X">QUES-X</a> noted</td>
+</tr>
+<tr>
+<td>0.5</td>
+<td>2026-12-14</td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>: what the file of an approved skill holds</td>
 </tr>
 </tbody></table></div>
       </div>

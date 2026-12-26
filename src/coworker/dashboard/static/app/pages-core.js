@@ -46,9 +46,10 @@ function copyButton(label, text) {
 
 // The command that continues a session, as text to select and with a button. The page never runs it.
 function resumeLine(resume) {
-  if (!resume) return null; // another agent's session
+  if (!resume) return null; // an agent without such a command
   if (!resume.command) return h("p", { class: "note resume" }, resume.reason);
-  return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command));
+  return h("p", { class: "resume" }, copyButton("Copy", resume.command), " ", h("code", null, resume.command),
+    resume.reason ? h("span", { class: "note" }, " ", resume.reason) : null);
 }
 
 // A method worth keeping. Accepted, it waits on the Evolution page, where it is approved or rejected.
@@ -194,6 +195,8 @@ export async function overview() {
 
 function overviewParts(p, fr, ad, memory) {
   const k = p.kpis;
+  // A total that only some of the sessions have is not what all of them used.
+  const from = (having) => (having && having < k.sessions ? `from ${fmt.n(having)} of ${fmt.n(k.sessions)} sessions` : null);
   if (!k.sessions) return h("div", null, pageHead("Nothing matches these filters"), empty("No sessions were recorded for this combination.", "Clear a filter above to widen the view."));
   const win = busiestWindow(p.heatmap);
   const cacheShare = k.tokens_cache_read ? k.tokens_cache_read / (k.tokens_cache_read + (k.tokens_input || 0)) : null;
@@ -223,9 +226,9 @@ function overviewParts(p, fr, ad, memory) {
       { label: "Prompts", value: fmt.n(k.prompts), spark: spark(series("prompts")) },
       { label: "Tool calls", value: fmt.n(k.tool_calls), spark: spark(series("tools")) },
       { label: "Active time", value: fmt.mins(k.active_minutes), sub: "idle gaps over 30 min left out" },
-      { label: "Output tokens", value: fmt.compact(k.tokens_output) },
+      { label: "Output tokens", value: fmt.compact(k.tokens_output), sub: from(k.sessions_with_tokens) },
       { label: "Served from cache", value: fmt.pct(cacheShare, 1), sub: "of input tokens" },
-      { label: "Cost", value: fmt.money(k.cost), sub: "of the sessions that recorded one" },
+      { label: "Cost", value: fmt.money(k.cost), sub: from(k.sessions_with_cost) },
       { label: "Tool failures", value: fmt.pct(k.error_rate), sub: `${fmt.n(k.errors)} of ${fmt.n(k.calls_known)} with a known outcome` },
     ]),
     section("What stands out", null, stand),
@@ -766,13 +769,13 @@ function watchLive(root) {
       if (typed && box) box.value = typed;
     } else if (field === "doing") {
       // What the session is on: the last tool of the turn, or what it waits for.
-      const open = s.state === "working" || s.state === "waiting";
-      const sign = open ? [s.state, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
+      const open = s.state === "working" || s.state === "waiting" || s.background;
+      const sign = open ? [s.state, s.background, s.tool, s.detail, s.waiting_for, s.question].join("\n") : "";
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       // A running session no hook has recorded has no last event, and nothing is known of its turn.
       // A question stands above, as what Claude said last.
-      el.replaceChildren(...(!open || s.question ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
+      el.replaceChildren(...(s.background ? ["a program still runs in the background"] : !open || s.question ? [] : s.tool ? [h("code", null, s.tool), " ", s.detail || ""]
         : [s.state === "waiting" ? s.waiting_for || "your answer" : s.last ? "thinking" : ""]));
       if (open) replay(el, "is-fresh");
     } else if (field === "active_min") {

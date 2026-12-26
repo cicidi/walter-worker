@@ -21,7 +21,7 @@ ARD-CA to ARD-CS are in the part [live sessions](analytics-dashboard-decision-hi
 | ARD-L | 2026-12-12 | The outcome summary is one paragraph of 100 to 200 characters. |
 | ARD-K | 2026-12-12 | A summary is made from every user prompt and the first sentence of every assistant reply. The 12,000-character cut no longer applies. |
 | ARD-J | 2026-12-12 | Each session shows a live state: working, waiting, or idle. |
-| ARD-I | 2026-12-12 | Resuming is offered as a command to copy, for Claude Code sessions only. The page does not run it. |
+| ARD-I | 2026-12-12 | Resuming is offered as a command to copy, at first for Claude Code sessions only. The page does not run it. |
 | ARD-H | 2026-12-12 | A session's summary says what was done and finished. A Regenerate button calls DeepSeek again and overwrites the stored summary. |
 | ARD-G | 2026-12-12 | The Sessions page shows every field the Claude Code status line shows for a session. |
 | ARD-N | 2026-11-26 | The dashboard can ask for one password, and it refuses to listen beyond the loopback address without one. Recorded on 2026-12-13. |
@@ -66,7 +66,9 @@ Rejected: reading the state from `closed_at`, which is written at the end of eve
 
 The owner wants to copy one command that changes folder and resumes a session. The dashboard can be reached from other machines, so the page must not run commands.
 
-Rejected: a button that runs the command on the machine. A command for OpenCode sessions is left out because it is unknown. Evidence: the owner's instruction in session `b433a4a3`; DSGN-I.
+**后来的修改。** Since 2026-12-14 OpenCode sessions have a command too. They were left out only because their command was unknown (DSGN-I).
+
+Rejected: a button that runs the command on the machine. Evidence: the owner's instruction in session `b433a4a3`; DSGN-I.
 
 ### ARD-H
 
@@ -125,3 +127,4 @@ Superseded by ARD-F, which corrects the date and the commit. The database holds 
 | 0.7 | 2026-12-15 | Part 04 on live cards is linked |
 | 0.8 | 2026-12-15 | ARD-CY to ARD-DA join part 04: the way back on spec pages, the tmux label, the side panel |
 | 0.9 | 2026-12-16 | Part 05 on live answers is linked |
+| 0.10 | 2026-12-25 | ARD-I: OpenCode sessions have a command too |

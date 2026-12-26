@@ -773,6 +773,40 @@ def test_a_session_whose_reply_ended_with_a_question_waits_for_the_user(db, tmp_
     assert (by_id["gone"]["state"], by_id["gone"]["question"]) == ("ended", None)  # nobody is left to answer
 
 
+def test_a_program_in_the_background_does_not_hide_that_the_session_waits(db, tmp_path, monkeypatch):
+    """Claude Code lists a session as busy as long as a program it started runs, also when its turn has ended."""
+    now = 2_000_000_000
+    alive = {sid: {"sessionId": sid, "status": "busy", "background": True} for sid in ("asked", "merge", "copies")}
+    live, folder = _live_folder(tmp_path, monkeypatch, alive=alive, watched=True)
+    common = {"state": "idle", "since": now - 5000, "last": now - 5000, "turn": now - 5060, "cwd": "/p/alpha"}
+    _live_record(folder, "asked", **common, question="Which one?", reply="Which one?", ready="")
+    _live_record(folder, "merge", **common, question="Shall I merge it?", reply="Shall I merge it?", ready="merge")
+    _live_record(folder, "copies", **common, question="", reply="The copy runs.", ready="")
+
+    by_id = {s["id"]: s for s in live.live_sessions(now=now)["sessions"]}
+    assert (by_id["asked"]["state"], by_id["asked"]["since"], by_id["asked"]["question"]) == ("waiting", now - 5000, "Which one?")
+    assert (by_id["merge"]["state"], by_id["merge"]["ready_for"]) == ("ready", "merge")
+    assert (by_id["copies"]["state"], by_id["copies"]["background"]) == ("working", True)
+    assert not by_id["copies"]["active_min"]  # the program's time is not the session's
+
+
+def test_a_program_in_the_background_is_told_from_a_turn(tmp_path, monkeypatch):
+    from coworker.dashboard import live
+
+    monkeypatch.setenv("HOME", str(tmp_path))
+    own = tmp_path / ".claude" / "sessions"
+    own.mkdir(parents=True)
+    for pid, sid, status in ((1, "program", "shell"), (2, "turn", "busy"), (3, "before", "shell")):
+        (own / f"{pid}.json").write_text(json.dumps({"sessionId": sid, "status": status}), encoding="utf-8")
+    (own / "5.json").write_text("{ half", encoding="utf-8")
+    listed = [{"sessionId": sid, "pid": pid, "status": "busy"} for pid, sid in
+              ((1, "program"), (2, "turn"), (3, "now"), (4, "no-file"), (5, "half"))]
+    monkeypatch.setattr(live, "_claude", lambda: "claude")
+    monkeypatch.setattr(live, "_run", lambda *command: json.dumps(listed) if command[0] == "claude" else "")
+    # 3 belonged to another session before; without a readable file the list's word stands
+    assert [sid for sid, e in live._ask_claude().items() if e["background"]] == ["program"]
+
+
 def test_a_session_whose_work_is_finished_is_ready(db, tmp_path, monkeypatch):
     from coworker.analytics.db import get_db
 
@@ -826,6 +860,8 @@ def test_the_context_of_a_session_is_read_from_the_end_of_its_transcript(tmp_pat
     assert context(reply(5, isSidechain=True), {"type": "assistant", "message": {"usage": {"input_tokens": 0}}})["tokens"] == 224_740
     assert context({"type": "system", "compactMetadata": {"preTokens": 370_000}}) == {
         "tokens": None, "percent": None, "compacted": 370_000}  # no reply since
+    # What is written after it can be longer than the piece that is read first.
+    assert context({"type": "user", "message": {"content": "x" * live.TAIL_BYTES}})["compacted"] == 370_000
     assert context(reply(9_000, model="some-model")) == {"tokens": 10_002, "percent": None}
 
 

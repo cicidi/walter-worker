@@ -77,15 +77,19 @@ def _promote_to_active(data: dict) -> None:
     active_dir = Path(DEFAULT_ACTIVE_DIR).expanduser() / skill_id
     active_dir.mkdir(parents=True, exist_ok=True)
 
-    # Write SKILL.md stub
+    # A session that uses the skill is given the text under the header only, so the
+    # description stands there too. In the header it is quoted: a colon in it would
+    # make the header unreadable.
     skill_md = active_dir / "SKILL.md"
     if not skill_md.exists():
+        description = data.get("description") or "Auto-generated skill"
         skill_md.write_text(
             f"---\n"
-            f"name: {skill_id}\n"
-            f"description: {data.get('description', 'Auto-generated skill')}\n"
+            f"name: {json.dumps(skill_id, ensure_ascii=False)}\n"
+            f"description: {json.dumps(description, ensure_ascii=False)}\n"
             f"---\n\n"
             f"# {skill_name}\n\n"
+            f"{description}\n\n"
             f"Auto-promoted from pending review. Source session: {data.get('source_session', 'unknown')}\n"
         )
 
