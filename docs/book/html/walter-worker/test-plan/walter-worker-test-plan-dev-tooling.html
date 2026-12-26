@@ -67,7 +67,7 @@
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a></td>
 <td>A test that needs a key has the marker <code>real</code>, so that <code>-m &quot;not real&quot;</code> leaves it out</td>
 <td>by hand: read the tests that check for a key</td>
-<td>fail 2026-12-25: <code>test_engine.py</code> <code>TestExtractAndStore</code> has no marker</td>
+<td>pass 2026-12-26: <code>TestExtractAndStore</code> and <code>TestReconcile</code> in <code>test_engine.py</code> and <code>TestSDKSubagent</code> got it; a test without it sees no key (<a class="id-ref" href="walter-worker-test-plan.html#TST-X">TST-X</a>)</td>
 </tr>
 <tr>
 <td><strong id="TST-N"><a id="tst-n"></a><a class="id-ref" href="#TST-N">TST-N</a></strong></td>
@@ -122,8 +122,8 @@
 <td><strong id="TST-U"><a id="tst-u"></a><a class="id-ref" href="#TST-U">TST-U</a></strong></td>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a></td>
 <td><code>seed_dashboard.py</code> refuses to empty the default database unless asked to</td>
-<td>by hand: its eight <code>DELETE</code> statements on temporary databases, never the script on a real one</td>
-<td>fail 2026-12-25: a database without rows in <code>replies</code>, <code>graph_queries</code> and <code>knowledge_sessions</code> is emptied (<a class="id-ref" href="../design/walter-worker-design.html#QUES-D">QUES-D</a>)</td>
+<td><code>test_no_harm.py</code> <code>test_the_seed_script_refuses_the_database_in_use</code>, <code>test_the_seed_script_refuses_the_database_the_settings_file_names</code>, <code>test_the_seed_script_fills_a_database_named_for_it</code>, in a temporary home folder</td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-W"><a id="tst-w"></a><a class="id-ref" href="#TST-W">TST-W</a></strong></td>
@@ -134,9 +134,9 @@
 </tr>
 </tbody></table></div>
 <h3 id="test-execution-order">Test Execution Order</h3>
-<p>Lint first, because it is the fastest, then pytest, then <code>bats</code>. A developer with exported keys uses the command in <a href="../design/walter-worker-design-dev-tooling.html">DSGN-F</a>, because a plain run sends real requests.</p>
+<p>Lint first, because it is the fastest, then pytest, then <code>bats</code>. A plain run holds no key (<a href="../design/walter-worker-design-dev-tooling.html">DSGN-F</a>); the tests that ask a model run with <code>-m real</code> and cost money.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
-<p>Every case must pass. <a class="id-ref" href="#TST-L">TST-L</a> to <a class="id-ref" href="#TST-O">TST-O</a>, <a class="id-ref" href="#TST-Q">TST-Q</a> and <a class="id-ref" href="#TST-U">TST-U</a> did not pass in full on 2026-12-25; the row says why, and names the open question where there is one. A skipped test counts as not run.</p>
+<p>Every case must pass. <a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-N">TST-N</a>, <a class="id-ref" href="#TST-O">TST-O</a> and <a class="id-ref" href="#TST-Q">TST-Q</a> did not pass in full on 2026-12-25; the row says why, and names the open question where there is one. A skipped test counts as not run.</p>
 <h3 id="traceability">Traceability</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Requirement</th>
@@ -148,7 +148,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a></td>
-<td><a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-M">TST-M</a></td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-M">TST-M</a>; <a class="id-ref" href="walter-worker-test-plan.html#TST-X">TST-X</a> of the <a href="walter-worker-test-plan.html">entry file</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a></td>
@@ -190,6 +190,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-W">TST-W</a> added, with the traceability of <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-M">TST-M</a> and <a class="id-ref" href="#TST-U">TST-U</a> pass; the execution order without the command that avoided the keys (<a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a>)</td>
 </tr>
 </tbody></table></div>
       </div>

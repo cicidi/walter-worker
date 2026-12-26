@@ -46,7 +46,7 @@ The older dashboard is not on the machine this part was written on, so how its p
 | **PRD-CX** | The Memory page shows whether asking memory helps: how often an answer was found, how often it was enough so that no file was opened after it, and which questions had no answer. It compares the time, the tool calls and the tokens of turns with and without a lookup, by model. A prompt in a session shows how long it was worked on. |
 | **PRD-DM** | The Tools and skills page shows, after a skill's last use, a line of how often it was used in each week of the last three months (ARD-DG). |
 | **PRD-DV** | The Overview shows, side by side for today, the last 7 days, the last 30 days and all time: the sessions that were active, the prompts, the tool calls, the uses of skills and the calls of MCP tools. A prompt or a call counts in the period it happened in, whenever its session began. |
-| **PRD-DW** | The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so. |
+| **PRD-DW** | The Projects page draws the projects of the project catalog and an arrow from each upstream project to the project that needs it. A project with no arrow is named beside the drawing, when there is one. When the catalog cannot be read, the page says so; an entry that is written wrongly is left out and named (core-cli PRD-AA). |
 | **PRD-DX** | The page Tools and skills draws the skill-order file: an arrow from each skill that has to run first to the skill that needs it. When no file is set, or the file or one of its rules cannot be used, the page says so. It also says which skills wait for each other or for themselves. |
 | **PRD-FG** | What was copied into the record of a resumed session is counted once: uses of skills, calls of tools and MCP servers, prompts, tokens and cost. `coworker analytics repair` corrects records stored before. |
 | **PRD-FH** | The Tools and skills page names the skills that are installed and were never used. |
@@ -82,3 +82,4 @@ The older dashboard is not on the machine this part was written on, so how its p
 | 0.4 | 2026-12-26 | Moved into web-dashboard as a part (ARD-DV) |
 | 0.5 | 2026-12-26 | PRD-FG to PRD-FM, PRD-FO, PRD-FP added: built since 2026-12-12 without a requirement (cicidi/agent-job-tracker#30) |
 | 0.6 | 2026-12-26 | PRD-FG: every figure, not skills only |
+| 0.7 | 2026-12-26 | PRD-DW: a wrong entry of the catalog is named |

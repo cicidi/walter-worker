@@ -5,6 +5,10 @@ import shutil
 import re
 import tempfile
 from pathlib import Path
+
+import click
+
+from ..config import leaves_folder
 from ..models import CoworkerConfig, ProjectCatalog, FeatureConfig
 from ..templates.local_claude_md import MARKER_DIALECT, active_feature
 from .. import backup
@@ -31,30 +35,40 @@ def _resolve_local_md(project_dir: Path | None) -> Path:
     return Path.cwd() / "CLAUDE.local.md"
 
 
+class OpenBlock(click.ClickException):
+    """A block has its start marker and no end marker, so nobody can say where it ends."""
+
+
+def _block_pattern(start: str, end: str) -> re.Pattern:
+    """A block from its start to its own end marker, with the blank lines that follow."""
+    first, last = re.escape(start), re.escape(end)
+    return re.compile(rf"{first}(?:(?!{first}).)*?{last}\n*", re.DOTALL)
+
+
+def _refuse_open_block(content: str, start: str, end: str) -> None:
+    if start in _block_pattern(start, end).sub("", content):
+        raise OpenBlock(f"the end marker {end} is missing. Add it below the block that starts with {start}, "
+                        "or delete that start marker")
+
+
 def _replace_or_append_block(
     content: str, start: str, end: str, new_block: str
 ) -> str:
-    """Replace content between start..end markers with new_block.
-    Handles truncated blocks (START present, END missing) by appending.
-    Uses a single regex for the full range.
+    """Replace content between start..end markers with new_block, as its text stands.
+
+    A start marker without its end marker raises OpenBlock: what follows it may
+    be the user's.
 
     Idempotent: every branch produces the same text for a given block, and the
     pattern consumes the blank lines that follow END. Leaving them behind made
     the block's own trailing newline stack on top of them, so each call added
     one blank line to the file - a CLAUDE.md grew by a byte on every sync.
     """
-    escaped_start = re.escape(start)
-    escaped_end = re.escape(end)
-    pattern = re.compile(
-        escaped_start + r".*?" + escaped_end + r"\n*", re.DOTALL
-    )
+    _refuse_open_block(content, start, end)
+    pattern = _block_pattern(start, end)
     block_text = new_block.rstrip("\n") + "\n\n"
     if pattern.search(content):
-        return pattern.sub(block_text, content)
-    # No full match — could be truncated (START without END)
-    if start in content:
-        idx = content.index(start)
-        return content[:idx] + block_text
+        return pattern.sub(lambda _: block_text, content)
     return content.rstrip() + "\n\n" + block_text
 
 
@@ -323,6 +337,9 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
     for skill in config.skills:
         if not skill.enabled:
             continue
+        if leaves_folder(skill.name):
+            actions.append(f"  [warn] skill not installed, its name is a path: {skill.name}")
+            continue
         skill_path = Path(skill.path)
         if not skill_path.is_absolute():
             base = project_dir or (Path.home() / ".coworker")
@@ -373,7 +390,10 @@ def inject_static_context(
     content = target.read_text() if target.exists() else ""
     had_block = _had_block(content, STATIC_START)
     if content:
-        content = _replace_or_append_block(content, STATIC_START, STATIC_END, block)
+        try:
+            content = _replace_or_append_block(content, STATIC_START, STATIC_END, block)
+        except OpenBlock as error:
+            raise OpenBlock(f"{target} is left as it is: {error}") from None
     else:
         content = block
 
@@ -400,7 +420,11 @@ def inject_feature(
 
     from ..templates.local_claude_md import inject_feature_into_local_md
     updated = inject_feature_into_local_md(content, block)
-    updated, rule_count = _apply_rules_block(updated)
+    try:
+        updated, rule_count = _apply_rules_block(updated)
+    except OpenBlock as error:  # the feature is active all the same
+        rule_count = 0
+        actions.append(f"standing rules not written into {target}: {error}")
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(updated)
     actions.append(f"injected feature '{config.name}' into {target.name}")
@@ -420,9 +444,8 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
     rules = load_rules()
     block = build_rules_block(rules)
     if block is None:
-        pattern = re.compile(
-            re.escape(RULES_START) + r".*?" + re.escape(RULES_END) + r"\n*", re.DOTALL
-        )
+        _refuse_open_block(content, RULES_START, RULES_END)
+        pattern = _block_pattern(RULES_START, RULES_END)
         if not pattern.search(content):
             return content, 0
         return pattern.sub("", content).rstrip() + "\n", 0
@@ -433,18 +456,20 @@ def _apply_rules_block(content: str) -> tuple[str, int]:
 _FEATURE_MARK = re.compile(r"<!-- (?:WW-FEATURE|FEATURE):\S+ START -->")
 
 
-def sync_rules() -> list[str]:
+def sync_rules() -> tuple[list[str], list[str]]:
     """Rewrite the rules block in every folder that already takes the rules.
 
     A folder takes the rules when its CLAUDE.local.md has an active feature or
     a rules block. The folders looked at are each catalog project's checkout
-    and that repo's worktrees. Returns the files that changed.
+    and that repo's worktrees. Returns the files that changed, and the files
+    left as they are because the end marker of the rules block is missing.
     """
     from ..config import load_project_catalog
     from ..features.worktree import checkouts
     from ..rules import RULES_START
 
     changed: list[str] = []
+    skipped: list[str] = []
     seen: set[Path] = set()
     for project in load_project_catalog().projects:
         for folder in checkouts(Path(project.local_path).expanduser()):
@@ -455,11 +480,15 @@ def sync_rules() -> list[str]:
             content = target.read_text()
             if RULES_START not in content and not _FEATURE_MARK.search(content):
                 continue
-            updated, _ = _apply_rules_block(content)
+            try:
+                updated, _ = _apply_rules_block(content)
+            except OpenBlock:
+                skipped.append(str(target))
+                continue
             if updated != content:
                 target.write_text(updated)
                 changed.append(str(target))
-    return changed
+    return changed, skipped
 
 
 def remove_feature(project_dir: Path | None = None) -> list[str]:

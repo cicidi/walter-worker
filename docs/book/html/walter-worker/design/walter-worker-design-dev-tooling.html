@@ -77,7 +77,7 @@
 <p>No job runs on a Mac (<a class="id-ref" href="../decision-history/walter-worker-decision-history.html#ARD-N">ARD-N</a>). Who works on a Mac runs <code>python -m pytest tests/ -q</code> and <code>bats tests/setup/ tests/hooks/</code> there before opening the pull request, and says so in it. A command that works on Linux only is therefore found when somebody works on a Mac, and no longer by GitHub.</p>
 <p>Ruff&#x27;s version is fixed exactly. The shellcheck action comes from the <code>master</code> branch of its repository, so its version is not fixed (<a class="id-ref" href="walter-worker-design.html#QUES-H">QUES-H</a>). The workflow file has no test. Whether GitHub refuses a merge when a job fails is UNKNOWN, because that is a setting outside the repository.</p>
 <a id="dsgn-f--the-test-suite"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — The test suite</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a>, <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a> and <a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-K">PRD-K</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="walter-worker-design.html#QUES-F">QUES-F</a> and <a class="id-ref" href="walter-worker-design.html#QUES-I">QUES-I</a>.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Folder</th>
 <th>Tests</th>
@@ -99,9 +99,9 @@
 <td><code>bats</code> files, which pytest does not collect</td>
 </tr>
 </tbody></table></div>
-<p><strong>Markers.</strong> A marker is a label by which pytest selects tests. <code>pyproject.toml</code> registers four. <code>real</code> means that the test asks a real model and needs <code>DEEPSEEK_API_KEY</code>. <code>integration</code> means that the test uses a real service or store. <code>real_notes_refresh</code> and <code>real_tech_lead_folder</code> give a test the real function that a fixture otherwise replaces.</p>
-<p><strong>Skips.</strong> A test that needs mem0, a key, a checkout of the-super-lab, <code>bun</code>, <code>tmux</code> or a browser checks for it and skips. The <code>test</code> extra holds <code>openai</code> and <code>networkx</code>, because modules that the suite loads import them. Not every such test has a marker: <code>TestExtractAndStore</code> in <a href="../../../../../tests/python/test_engine.py"><code>tests/python/test_engine.py</code></a> needs a key and has none.</p>
-<p><strong>What a plain run sends.</strong> No setting leaves the marker <code>real</code> out, so <code>python -m pytest tests/</code> runs every test whose key is present. With <code>DEEPSEEK_API_KEY</code> exported, <code>test_simple_chat_returns_response</code> in <a href="../../../../../tests/python/test_llm.py"><code>tests/python/test_llm.py</code></a> switches DeepSeek on for itself and sends a real request to it. The other tests of that class ask Claude Haiku through the <code>claude</code> command. With the <code>anthropic</code> package and <code>ANTHROPIC_API_KEY</code>, <code>TestSDKSubagent</code> in <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a> asks Claude over the network, and one of its tests can send results from the developer&#x27;s memory store. <code>GEMINI_API_KEY</code> alone starts no request that was found. A run that sends nothing to a model is <code>env -u DEEPSEEK_API_KEY -u GEMINI_API_KEY -u ANTHROPIC_API_KEY python -m pytest tests/ -m &quot;not real&quot;</code>. The scheduled test run uses the plain command too, but its service is given only <code>PATH</code> and <code>COWORKER_QDRANT_URL</code> (<code>src/coworker/service.py:41</code>), so it gets no key from walter-worker (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>).</p>
+<p><strong>Markers.</strong> A marker is a label by which pytest selects tests. <code>pyproject.toml</code> registers four. <code>real</code> means that the test needs the API key of a real model; it runs only with <code>-m real</code>. <code>integration</code> means that the test uses a real service or store. <code>real_notes_refresh</code> and <code>real_tech_lead_folder</code> give a test the real function that a fixture otherwise replaces.</p>
+<p><strong>Skips.</strong> A test that needs mem0, a key, a checkout of the-super-lab, <code>bun</code>, <code>tmux</code> or a browser checks for it and skips. The <code>test</code> extra holds <code>openai</code> and <code>networkx</code>, because modules that the suite loads import them.</p>
+<p><strong>A plain run holds no key and asks no model</strong> (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>). <code>pytest_configure</code> in <a href="../../../../../tests/conftest.py"><code>tests/conftest.py</code></a> takes every variable whose name contains <code>API_KEY</code> or ends in <code>_TOKEN</code> out of the environment before a test file is loaded, and gives them back only to a test marked <code>real</code>. It leaves the tests marked <code>real</code> out unless the choice after <code>-m</code> names that marker, also when it names another one: <code>-m &quot;not integration&quot;</code> runs none of them. So <code>python -m pytest tests/</code> sends nothing to a model, whatever the developer has exported, and <code>python -m pytest tests/ -m real</code> runs only the tests that ask one. Those send fixed test text; one in <code>TestSDKSubagent</code> of <a href="../../../../../tests/memory/test_subagent_memory.py"><code>tests/memory/test_subagent_memory.py</code></a> can also send results from the developer&#x27;s memory store to Claude.</p>
 <p><strong>Kept away from real data.</strong> Fixtures, pieces of setup that pytest runs around a test, replace single paths; the home folder as a whole stays.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Where</th>
@@ -170,7 +170,7 @@
 <li>The check that should skip an unchanged text never skips, so a change of the file&#x27;s mode alone is refused.</li>
 </ul>
 <a id="dsgn-j--the-scripts"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — The scripts</h4>
-<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a>, and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a> except for <a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>. The ten files in <code>scripts/</code> are not part of the installed package.</p>
+<p>This implements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-O">PRD-O</a> and <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-P">PRD-P</a>. The ten files in <code>scripts/</code> are not part of the installed package.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Script</th>
 <th>What it does</th>
@@ -197,7 +197,7 @@
 </tr>
 <tr>
 <td><code>seed_dashboard.py</code></td>
-<td>Fills the analytics database with invented sessions</td>
+<td>Fills an analytics database named for it with invented sessions</td>
 <td>See below</td>
 <td>None</td>
 </tr>
@@ -240,8 +240,8 @@
 </tbody></table></div>
 <p>Which model the extractor and the gap filler may ask, and when the polish loop may run, is in <a href="../../install-and-uninstall/design/install-and-uninstall-design.html">install-and-uninstall</a> <a class="id-ref" href="walter-worker-design.html#DSGN-D">DSGN-D</a>. Both Python scripts ask through the shared model client, which takes keys and passwords out first (<a href="../../memory-platform/design/memory-platform-design.html">memory-platform</a> <a class="id-ref" href="#DSGN-J">DSGN-J</a>).</p>
 <p>Three scripts no longer fit the repository (<a class="id-ref" href="walter-worker-design.html#QUES-E">QUES-E</a>). The extractor and the gap filler write to <code>docs/&lt;name&gt;/</code>, which became <code>docs/features/&lt;name&gt;/</code>, and the gap filler reads one file with the fixed date 2026-07-26. The polish loop needs <code>docs/state/RUNNER.md</code>, which is not in the repository.</p>
-<p><strong><code>seed_dashboard.py</code></strong> opens the database that the setting <code>session.storage.path</code> names: <code>~/.coworker/analytics/analytics.db</code>, unless the settings file or <code>COWORKER_ANALYTICS_DB</code> names another. It asks nothing and makes no copy. In one transaction it runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. Then it imports 25 invented sessions, or the number given as its argument, with summaries and knowledge cards.</p>
-<p>Whether the deletion succeeds depends on three tables it does not name. The database refuses to delete a row that another row refers to. If <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row for a session or card, the deletion fails, the script stops, and nothing is lost. Importing a Claude Code session has filled <code>replies</code> since commit <code>16d3728</code> of 2026-12-14, so a database in daily use is probably spared. A database without such rows loses everything in the eight tables. This was tried on 2026-12-25 with the script&#x27;s eight statements on temporary databases; the script itself was not run. The protection is an accident of the table layout and not a check in the script (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>).</p>
+<p><strong><code>seed_dashboard.py</code></strong> empties a database and fills it with 25 invented sessions, or the number given as its argument, with summaries and knowledge cards. It fills only the file that <code>COWORKER_ANALYTICS_DB</code> names, and refuses the database in use before it opens anything (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>). The database in use is the one that <code>session.storage.path</code> gives without that variable, and always <code>~/.coworker/analytics/analytics.db</code>; a link to either is refused too. A developer who has set the variable for every shell has named that file and gets no question.</p>
+<p>The refusal is needed because the deletion has no other check. In one transaction the script runs <code>DELETE</code> without a condition on <code>file_ops</code>, <code>tool_calls</code>, <code>messages</code>, <code>session_summaries</code>, <code>session_stats</code>, <code>knowledge</code>, <code>skills</code> and <code>sessions</code>. It fails only when <code>replies</code>, <code>graph_queries</code> or <code>knowledge_sessions</code> holds a row that refers to a session or card.</p>
 <p><code>seed_dashboard.py</code> and <code>bridge_to_obsidian.py</code> import <code>src.coworker</code>, so they start only with the repository root on Python&#x27;s path, for example as <code>python3 -m scripts.seed_dashboard</code> from the root.</p>
 <h3 id="testing-decisions">Testing Decisions</h3>
 <p>The cases are in the <a href="../test-plan/walter-worker-test-plan-dev-tooling.html">test plan part</a>. The workflow file, the commit hook and six of the scripts have no automated test.</p>
@@ -260,11 +260,11 @@
 </tr>
 <tr>
 <td>Someone runs <code>seed_dashboard.py</code> to try the dashboard and loses the session history</td>
-<td>None in the script (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>)</td>
+<td>The script refuses the database in use (<a class="id-ref" href="#DSGN-J">DSGN-J</a>)</td>
 </tr>
 <tr>
 <td>A developer with exported keys sends requests by running the tests</td>
-<td>None; the command that avoids it is in <a class="id-ref" href="#DSGN-F">DSGN-F</a> (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>)</td>
+<td>The keys are taken out of the environment, and tests marked <code>real</code> run only when asked for (<a class="id-ref" href="#DSGN-F">DSGN-F</a>)</td>
 </tr>
 <tr>
 <td>A new release of shellcheck fails an unchanged repository, as one did before commit <code>99ffc81</code></td>
@@ -274,7 +274,7 @@
 <h3 id="open-questions">Open Questions</h3>
 <p>The feature has one table of open questions, in the <a href="walter-worker-design.html#open-questions">entry file</a>. <a class="id-ref" href="walter-worker-design.html#QUES-C">QUES-C</a> to <a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a> there are about this part.</p>
 <h3 id="reversibility">Reversibility</h3>
-<p>The workflow, the tests and the hook are files under version control. What some scripts do cannot be taken back: rows that <code>seed_dashboard.py</code> deleted, notes that <code>bridge_to_obsidian.py</code> deleted, and text that was sent to a model.</p>
+<p>The workflow, the tests and the hook are files under version control. What some scripts do cannot be taken back: rows that <code>seed_dashboard.py</code> deleted from the file it was given, notes that <code>bridge_to_obsidian.py</code> deleted, and text that was sent to a model.</p>
 <h3 id="terms">Terms</h3>
 <div class="table-wrap"><table><thead><tr>
 <th>Term</th>
@@ -321,6 +321,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td>The clauses name the new requirements <a class="id-ref" href="../prd/walter-worker-prd-dev-tooling.html#PRD-W">PRD-W</a></td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-F">DSGN-F</a>: a plain run holds no key (<a class="id-ref" href="walter-worker-design.html#QUES-J">QUES-J</a>); <a class="id-ref" href="#DSGN-J">DSGN-J</a>: <code>seed_dashboard.py</code> refuses the database in use (<a class="id-ref" href="walter-worker-design.html#QUES-D">QUES-D</a>); both built by <a class="id-ref" href="../impl-plan/walter-worker-impl-plan-02-dev-tooling.html#IMPL-H">IMPL-H</a></td>
 </tr>
 </tbody></table></div>
       </div>

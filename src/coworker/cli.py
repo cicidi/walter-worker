@@ -13,7 +13,7 @@ from rich.table import Table
 from .config import (
     GLOBAL_DIR, GLOBAL_CONFIG, PROJECT_CONFIG_NAME,
     load_global_config, load_project_config, merged_config, load_project_catalog, save_project_catalog,
-    load_feature, save_feature,
+    load_feature, save_feature, SKILL_NAME_RULE, valid_skill_name,
 )
 from .models import (
     ProjectEntry, ProjectRef, FeatureProjectRef, LinkRef, Decision, Named, ReferenceDoc,
@@ -43,6 +43,7 @@ from .cli_llm_queue import register_llm_queue
 from .cli_purge import register_purge
 from .cli_migrate import register_migrate
 from .cli_search import register_search
+from .cli_session import register_session
 from .cli_tmux import register_tmux
 from .cli_tui import register_tui
 
@@ -785,6 +786,8 @@ def skill_list():
 @click.option("--global/--project", "is_global", default=True, help="Target global (default) or project skill dir")
 def skill_new(name, is_global):
     """Scaffold a new skill."""
+    if not valid_skill_name(name):
+        raise click.ClickException(f"{name!r} is refused: {SKILL_NAME_RULE}.")
     if is_global:
         skill_dir = GLOBAL_DIR / "skills" / name
     else:
@@ -992,6 +995,8 @@ def project_add(name, local_path, repo, team):
         if p.name == name:
             raise click.ClickException(f"Project '{name}' already exists.")
             return
+    if any(isinstance(entry, dict) and entry.get("name") == name for entry in catalog.wrong):
+        raise click.ClickException(f"Project '{name}' already exists and is written wrongly. Correct it in the file.")
 
     entry = ProjectEntry(
         name=name,
@@ -1712,5 +1717,6 @@ register_llm_queue(main)
 register_purge(main)
 register_migrate(main)
 register_search(main)
+register_session(main)
 register_tmux(main)
 register_tui(main)

@@ -243,7 +243,7 @@
 </tbody></table></div>
 <a id="dsgn-ef"></a>
 <a id="dsgn-ef--how-sessions-relate"></a><h4 id="DSGN-EF"><a class="id-ref" href="#DSGN-EF">DSGN-EF</a> — How sessions relate</h4>
-<p>The table <code>session_relations</code> holds two session ids, the kind, the time, and how it is known. Pairs are stored once.</p>
+<p>The table <code>session_relations</code> holds two session ids, the kind, since when, and how it is known: <code>roster</code>, <code>feature</code> or <code>command</code>. A pair is stored once for each kind. For a parent the first id is the one that started the other, for an adversarial pair the one that argues, and for siblings the smaller id.</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Kind</th>
 <th>Where it comes from</th>
@@ -254,13 +254,17 @@
 </tr>
 <tr>
 <td>sibling</td>
-<td>Two sessions of one feature whose times overlap, and neither is the parent of the other; those of one team are siblings too</td>
+<td>Two sessions that worked on one feature and were at work at the same time, and neither is the parent of the other; those of one team are siblings too, at whatever time they ran</td>
 </tr>
 <tr>
 <td>adversarial</td>
 <td>Written by who starts the review: <code>coworker session relate &lt;id&gt; --against &lt;id&gt;</code>. It is never guessed</td>
 </tr>
 </tbody></table></div>
+<p><strong>One feature.</strong> The features of a session are those of the files it changed, from the log of the feature gate (<code>edits.jsonl</code>). A session that changed nothing has none, so it is a sibling only through its team. The feature that old hooks stored in <code>sessions.feature</code> counts as well.</p>
+<p><strong>At work at the same time.</strong> The start and the end of a session do not tell: some stay open for days. The times of its messages and calls make stretches, and a pause of more than 30 minutes ends one, as in the active minutes. Two sessions are siblings when a stretch of one overlaps a stretch of the other. So a session that begins when the one before it was cleared is no sibling of it.</p>
+<p>The importer fills the table for the session it stores, and looks only at sessions of the same team or whose start and end overlap. <code>coworker analytics repair</code> fills it for the old ones. On a copy of the owner&#x27;s database of 755 sessions that gave 43 parents and 166 siblings on 2026-12-26.</p>
+<p>The two ids need not be in the database: a review is written down when it starts, before its first answer. The command takes a whole id for that reason, or the first 8 signs or more of a stored one.</p>
 <p>A subagent inside a session is no session. No page draws the relations. This clause covers <a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a>.</p>
 <h3 id="open-questions">Open Questions</h3>
 <p>They are in the <a href="web-dashboard-design.html#open-questions">entry design</a>.</p>
@@ -286,6 +290,11 @@
 <td>0.3</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-EF">DSGN-EF</a> added: relations between sessions (<a class="id-ref" href="../prd/web-dashboard-prd-live-sessions.html#PRD-GC">PRD-GC</a>)</td>
+</tr>
+<tr>
+<td>0.4</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-EF">DSGN-EF</a>: how one feature and one time are decided, the direction of a pair, a pair once for each kind, and ids that are not stored yet</td>
 </tr>
 </tbody></table></div>
       </div>

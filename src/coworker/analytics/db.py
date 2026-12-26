@@ -22,7 +22,8 @@ CREATE TABLE IF NOT EXISTS sessions (
     name          TEXT,
     team          TEXT,
     agent_name    TEXT,
-    lead_session  TEXT
+    lead_session  TEXT,
+    forked_from   TEXT  -- JSON: the ids of the sessions it goes on from under a new id
 );
 
 CREATE TABLE IF NOT EXISTS messages (
@@ -35,6 +36,7 @@ CREATE TABLE IF NOT EXISTS messages (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_msg_unique ON messages(session_id, seq);
 CREATE INDEX IF NOT EXISTS idx_msg_session_seq ON messages(session_id, seq);
+CREATE INDEX IF NOT EXISTS idx_msg_ts ON messages(ts);
 
 CREATE TABLE IF NOT EXISTS tool_calls (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -55,6 +57,7 @@ CREATE TABLE IF NOT EXISTS tool_calls (
 );
 CREATE UNIQUE INDEX IF NOT EXISTS idx_tc_unique ON tool_calls(session_id, call_id);
 CREATE INDEX IF NOT EXISTS idx_tc_session ON tool_calls(session_id);
+CREATE INDEX IF NOT EXISTS idx_tc_call ON tool_calls(call_id);
 CREATE INDEX IF NOT EXISTS idx_tc_parent ON tool_calls(parent_call_id);
 CREATE INDEX IF NOT EXISTS idx_tc_tool ON tool_calls(tool);
 
@@ -170,6 +173,18 @@ CREATE TABLE IF NOT EXISTS replies (
     agent_id            TEXT,  -- the sub-agent that gave it; NULL for the session itself
     PRIMARY KEY (session_id, reply_id)
 );
+CREATE INDEX IF NOT EXISTS idx_replies_id ON replies(reply_id);
+
+-- How two sessions relate (web-dashboard DSGN-EF). Neither id refers to the table sessions: a review is
+-- written down when it starts, before its first answer brings the session into the database.
+CREATE TABLE IF NOT EXISTS session_relations (
+    session_id  TEXT NOT NULL,  -- parent: the one that started the other; adversarial: the one that argues; sibling: the smaller id
+    other_id    TEXT NOT NULL,
+    kind        TEXT NOT NULL CHECK (kind IN ('parent', 'sibling', 'adversarial')),
+    ts          TEXT NOT NULL,  -- since when
+    known_by    TEXT NOT NULL,  -- roster, feature or command
+    PRIMARY KEY (session_id, other_id, kind)
+);
 
 CREATE TABLE IF NOT EXISTS graph_queries (
     id              INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -199,7 +214,7 @@ def get_db(db_path: str | Path | None = None) -> sqlite3.Connection:
     # Migration: add graph_enabled column to existing databases (spec §9.5)
     _migrate_add_graph_enabled(conn)
     _migrate_add_session_name(conn)
-    _migrate_add_team_columns(conn)
+    _migrate_add_session_link_columns(conn)
     _migrate_add_session_stat_columns(conn)
     _migrate_add_session_summary_columns(conn)
     _migrate_add_tool_call_is_error(conn)
@@ -293,10 +308,11 @@ def _migrate_add_session_name(conn: sqlite3.Connection) -> None:
         conn.execute("ALTER TABLE sessions ADD COLUMN name TEXT")
 
 
-def _migrate_add_team_columns(conn: sqlite3.Connection) -> None:
-    """The roster (walter-worker-swarm DSGN-G): a teammate's team, its name there, and its lead's session."""
+def _migrate_add_session_link_columns(conn: sqlite3.Connection) -> None:
+    """The roster (walter-worker-swarm DSGN-G): a teammate's team, its name there, and its lead's session.
+    And the sessions one was forked from (web-dashboard DSGN-CO)."""
     have = {row[1] for row in conn.execute("PRAGMA table_info(sessions)")}
-    for column in ("team", "agent_name", "lead_session"):
+    for column in ("team", "agent_name", "lead_session", "forked_from"):
         if column not in have:
             conn.execute(f"ALTER TABLE sessions ADD COLUMN {column} TEXT")
 

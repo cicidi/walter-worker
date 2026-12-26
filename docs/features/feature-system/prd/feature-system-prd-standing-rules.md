@@ -23,7 +23,7 @@ Four other things are called rules and are not meant here: the skill-order file 
 |---|---|
 | A short list the user controls | Every standing rule a session is given comes from the user's rules file and is switched on there |
 | A switch needs no new activation | When a switch request returns, every folder that takes the rules holds the new block |
-| Nothing of the user's is lost | No write removes text the user wrote, in the rules file or in a `CLAUDE.local.md`. Not met today (design QUES-M, QUES-N and QUES-S) |
+| Nothing of the user's is lost | No write removes text the user wrote, in the rules file or in a `CLAUDE.local.md` (PRD-AX) |
 
 ## User Stories
 
@@ -59,3 +59,4 @@ The dashboard for the Rules page, and `git` for listing a project's worktrees. O
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Written from the code at `07fe388`, starting from the draft in walter-worker PR #141 |
+| 0.2 | 2026-12-26 | Nothing of the user's is lost: met (feature-system IMPL-S) |
