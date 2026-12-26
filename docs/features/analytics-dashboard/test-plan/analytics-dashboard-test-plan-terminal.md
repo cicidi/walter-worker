@@ -41,6 +41,7 @@ This is a part of the [test plan](analytics-dashboard-test-plan.md). It tests th
 | **TST-GW** | PRD-EJ | The specs open from project to document in the order of writing, with sub-features beside; a sequence diagram is drawn, also with Chinese names; one that cannot be drawn shows its source | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GX** | PRD-EK | From four pages, at two sizes, the left arrow leads to the list and the right arrow into the page pointed at; in a text both move the cursor | `tests/tui/test_tui.py` | pass 2026-12-26 |
 | **TST-GY** | PRD-EF | A page that is left while its data arrives, while a view is drawn, or while a card is made does not end the program; an error on a page that is shown is still raised | `tests/tui/test_tui.py` | pass 2026-12-26 |
+| **TST-GZ** | PRD-EE, PRD-EF | A permission prompt shows its whole command; a flagged one has no answers and says why; one that follows another question takes no answer for a moment; a tech lead stands first in its project | `tests/tui/test_tui.py` | pass 2026-12-26 |
 
 ## Test Execution Order
 
@@ -58,7 +59,7 @@ Every case passes. A case that fails stops the delivery of its task.
 | PRD-EC | TST-GB, TST-GC, TST-GG, TST-GJ, TST-GN, TST-GR, TST-GT |
 | PRD-ED | TST-GN |
 | PRD-EE | TST-GD, TST-GE, TST-GF, TST-GH, TST-GI, TST-GL, TST-GO, TST-GP, TST-GS |
-| PRD-EF | TST-GK, TST-GL, TST-GO, TST-GQ, TST-GY |
+| PRD-EF | TST-GK, TST-GL, TST-GO, TST-GQ, TST-GY, TST-GZ |
 | PRD-EG | TST-GB, TST-GD, TST-GR |
 | PRD-EH | TST-GM |
 | PRD-EI | TST-GV |
@@ -73,4 +74,4 @@ Every case passes. A case that fails stops the delivery of its task.
 | 0.2 | 2026-12-26 | After an independent review of the code: more cases in TST-GB, TST-GE, TST-GK, TST-GL, and TST-GM |
 | 0.3 | 2026-12-26 | TST-GO to TST-GU, after a second review of the code |
 | 0.4 | 2026-12-26 | TST-GV to TST-GX |
-| 0.5 | 2026-12-26 | TST-GY, from a failure on macOS in the CI run of master |
+| 0.5 | 2026-12-26 | TST-GY, from a failure on macOS in the CI run of master; TST-GZ |

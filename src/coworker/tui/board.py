@@ -27,6 +27,7 @@ from .source import clean
 from .view import Line
 
 POLL_S = 3
+NEW_PROMPT_S = 1.5  # how long a permission prompt that follows another question takes no answer
 LINGER_S = 600  # a closed session stays in its group this long
 LABEL = {"working": "● working", "waiting": "▲ waiting for you", "idle": "○ idle", "ready": "✔ ready", "unknown": "? unknown", "ended": "closed"}
 READY_FOR = {"merge": " to merge", "pr": " for a PR", "commit": " to commit", "review": " for review"}
@@ -80,7 +81,7 @@ def groups(sessions: list[dict], now: float, by_state: bool, scripts: bool) -> t
                 continue
         key = (s["state"] if s["state"] in COLUMNS else "idle", "") if by_state else (s["project"] or "no project", s["checkout"] or "")
         held.setdefault(key, []).append(s)
-    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), _az(Path(k[1]).name), k[1]))
+    keys = list(held) if by_state else sorted(held, key=lambda k: (k[0].casefold(), not any(s["tech_lead"] for s in held[k]), _az(Path(k[1]).name), k[1]))
     return [(*key, in_order(held[key])) for key in keys], ran
 
 
@@ -180,6 +181,8 @@ class Face(b.Drawn):
                 rows[-1].append("…")
             out.extend(rows)
 
+        if s["tech_lead"]:
+            out.append(Text("tech lead of the project", style=b.TONE["lilac"]))
         if s["lead"]:
             mates = sum(1 for m in self.sessions if m["lead_session"] == s["id"] and m["state"] != "ended")
             out.append(Text(f"lead · {fmt.many(mates, 'teammate')}", style=b.TONE["lilac"]))
@@ -293,6 +296,20 @@ class Card(Vertical, can_focus=True):
         elif ask:
             self.hint()  # a suggestion can come later than its question, under the hands of someone typing
 
+    def new(self) -> bool:
+        return time.monotonic() < self.kept.get("until", 0)
+
+    def settled(self) -> None:
+        if not self.new() and not self.kept.get("sending"):
+            for control in (*self.query(Button), *self.query(Input)):
+                control.disabled = False
+            self.tell(self.closed())
+
+    def closed(self) -> str:
+        """Why this question takes no answer here."""
+        flag = (self.s["ask"] or {}).get("flag")
+        return f"answer in the terminal: {flag}" if flag else ""
+
     def hint(self) -> None:
         ask, draft = self.s["ask"], self.kept.get("draft")
         for line in self.query(Line):
@@ -316,12 +333,18 @@ class Card(Vertical, can_focus=True):
         if typing and lines and lines.first().mark != mark:
             self.interrupted()
             typing = False
+        if ask:
+            if ask["kind"] == "permission" and self.kept.get("asked", mark) != mark:
+                self.kept["until"] = time.monotonic() + NEW_PROMPT_S  # an answer meant for the question before it must not land here
+            self.kept["asked"] = mark
         await box.remove_children()
         if not ask:
             return
         made = []
         if ask["kind"] not in ("text", "prompt"):
             made.append(Static(b.rich((ask["kind"] + " ", b.TONE["yellow"]), plain(ask["question"]))))
+        if ask.get("command"):  # whole: what is allowed here has been shown (walter-worker-swarm DSGN-N)
+            made.append(Static(Text(ask["command"], style=b.INK), classes="raw command"))
         for a in ask["answers"]:
             button = Button(Content(harmless(f"{'★ ' if a['recommended'] else ''}{a['key']}. {plain(a['label'])}")), name=a["key"], compact=True,
                             classes="answer" + (" recommended" if a["recommended"] else ""))
@@ -334,8 +357,11 @@ class Card(Vertical, can_focus=True):
             line.mark = mark
             made.append(line)
         for control in made:
-            control.disabled = bool(self.kept.get("sending"))
-        mounted = box.mount_all([*made, Static("", classes="said")])
+            control.disabled = bool(self.kept.get("sending")) or self.new()
+        said = "This is a new prompt." if self.new() else self.closed()
+        mounted = box.mount_all([*made, Static(words_dim(said), classes="said")])
+        if self.new():
+            self.set_timer(self.kept["until"] - time.monotonic() + 0.05, self.settled)
         self.hint()
         await mounted
         if typing and (line := box.query(Input)):
@@ -378,7 +404,7 @@ class Card(Vertical, can_focus=True):
         self.send(event.button.mark, event.button.name, None)
 
     def send(self, mark: str, key: str | None, text: str | None) -> None:
-        if self.kept.get("sending"):
+        if self.kept.get("sending") or self.new():
             return
         self.kept["sending"] = True
         self.focus(scroll_visible=False)
@@ -393,7 +419,7 @@ class Card(Vertical, can_focus=True):
 
     def sent(self, status: int, stopped: str, text: str | None) -> None:
         for control in (*self.query(Button), *self.query(Input)):
-            control.disabled = False
+            control.disabled = self.new()
             if status == 200 and isinstance(control, Input) and control.value == text:
                 control.value = ""
         self.tell("sent" if status == 200 else stopped)

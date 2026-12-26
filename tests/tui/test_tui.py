@@ -1215,3 +1215,52 @@ def test_a_card_that_comes_when_its_board_is_left_does_not_end_the_program(board
         old.on_mount()
         app.screen.query_one(boards.Board).tick()
     drive_live(steps)
+
+
+# ── A permission prompt (TST-GZ) ────────────────────────────────────────────
+
+PERMISSION = {**ASK, "kind": "permission", "question": "Bash command · Do you want to proceed?", "command": "rm -rf [build]/\\\n  && make", "flag": None, "mark": "p-1", "free": None}
+
+
+def test_a_permission_prompt_shows_its_whole_command_or_takes_no_answer(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    asks["one"] = PERMISSION
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: "make" in seen(app))
+        assert "rm -rf [build]/" in seen(app) and len(app.screen.query("Button.answer")) == 2
+        asks["one"] = {**PERMISSION, "command": None, "answers": [], "flag": "not all of it is on the screen", "mark": "p-2"}
+        app.screen.query_one(boards.Board).load()
+        await until(pilot, lambda: "answer in the terminal: not all of it is on the screen" in seen(app) or "This is a new prompt." in seen(app))
+        assert not app.screen.query("Button.answer") and "make" not in seen(app)
+        await until(pilot, lambda: "answer in the terminal: not all of it is on the screen" in seen(app))
+    drive_live(steps)
+    assert not sent
+
+
+def test_a_permission_prompt_that_follows_a_question_takes_no_answer_at_once(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    monkeypatch.setattr(boards, "NEW_PROMPT_S", 4)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query("Button.answer")))
+        asks["one"] = PERMISSION
+        app.screen.query_one(boards.Board).load()
+        await until(pilot, lambda: "This is a new prompt." in seen(app))
+        card = app.screen.query_one(boards.Card)
+        assert all(button.disabled for button in card.query("Button.answer"))
+        card.send("p-1", "1", None)  # also not by a key that was on its way
+        assert not sent and not card.kept.get("sending")
+        await until(pilot, lambda: bool(card.query("Button.answer")) and not any(button.disabled for button in card.query("Button.answer")))
+        assert "This is a new prompt." not in seen(app)
+        card.query("Button.answer").first(Button).press()
+        await until(pilot, lambda: bool(sent))
+        assert sent[0][1:3] == ("p-1", "1")
+    drive_live(steps)
+
+
+def test_a_tech_lead_stands_first_in_its_project():
+    def one(sid, checkout, led=False):
+        return {"id": sid, "state": "idle", "since": 0, "by_script": False, "project": "shop", "checkout": checkout, "tech_lead": led, "lead": False, "lead_session": None, "team": None, "name": sid}
+    shown, _ = boards.groups([one("a", "/x/alpha"), one("b", "/x", True)], 0, False, False)
+    assert [cards[0]["id"] for *_, cards in shown] == ["b", "a"]
