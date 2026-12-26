@@ -209,9 +209,10 @@ _notes() {  # _notes <feature> <lines...>
 
 # ── the scheduled harness check ──────────────────────────────────────────────
 
-_up_for() {  # how long the machine has been on, in seconds
+_up_for() {  # how long the machine has been on, in seconds; AWAKE: how much of that it did not sleep
   export COWORKER_UPTIME_FILE="$HOME/uptime"
   echo "$1.00 1.00" > "$COWORKER_UPTIME_FILE"
+  export COWORKER_AWAKE="${AWAKE:-$1}"
 }
 
 _result() {  # _result <file> <age in seconds> <json body without ts/time>
@@ -269,9 +270,37 @@ _system() {
   [ -z "$(_system)" ]
 }
 
+# A sleeping machine runs no timer. The result carries the awake clock of its
+# moment, so the time awake since then is known; the time since the start is not it.
+@test "a machine that slept is no harness check that stopped" {
+  UP=900000 AWAKE=80000 _result harness-check.json 700000 '{"ok": true, "checks": [], "awake": 79400}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
+  [ -z "$(_system)" ]
+}
+
+@test "a harness check that stopped is reported on a machine that slept too" {
+  UP=900000 AWAKE=80000 _result harness-check.json 700000 '{"ok": true, "checks": [], "awake": 60000}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+}
+
+@test "a result from before the last start counts the time awake since that start" {
+  UP=20000 _result harness-check.json 400000 '{"ok": true, "checks": [], "awake": 500000}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" == *"has not run since 2026-12-05 18:30"* ]]
+}
+
+@test "a result without the awake clock counts the time awake since the start" {
+  UP=900000 AWAKE=3600 _result harness-check.json 700000 '{"ok": true, "checks": []}'
+  _run_hook "$PROJ"
+  [[ "$(_context)" != *"arness check"* ]]
+}
+
 # macOS has no /proc/uptime; there the boot time comes from sysctl.
 _booted_ago() {  # a fake sysctl that prints kern.boottime as macOS does
   export COWORKER_UPTIME_FILE="$HOME/no-such-file"
+  export COWORKER_AWAKE="$1"
   mkdir -p "$TEST_TMP/bin"
   boot=$(( $(date +%s) - $1 ))
   printf '#!/bin/sh\n[ "$2" = kern.boottime ] && echo "{ sec = %s, usec = 0 } Wed Dec 16 00:00:00 2026"\n' "$boot" > "$TEST_TMP/bin/sysctl"

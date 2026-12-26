@@ -215,7 +215,11 @@ QUICK = {
 
 
 def _stamp() -> dict:
-    return {"ts": int(time.time()), "time": time.strftime("%Y-%m-%d %H:%M")}
+    """When the result was written. `awake` is the machine's time awake since it
+    started (this clock stands still during sleep): the SessionStart hook tells a
+    check that stopped from a machine that slept by it."""
+    return {"ts": int(time.time()), "time": time.strftime("%Y-%m-%d %H:%M"),
+            "awake": int(time.monotonic())}
 
 
 def run_quick(home: Path) -> dict:

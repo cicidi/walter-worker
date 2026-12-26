@@ -263,8 +263,14 @@ if os.path.isfile(os.path.expanduser("~/.coworker/memory/audit.log")):
     )
 # The scheduled harness check. Quick checks run every half hour, tests twice a
 # day; a result older than that means cron stopped running it, unless the
-# machine was off: then cron gets as long after the start to run it.
+# machine was off or asleep: then cron gets as long awake to run it.
 status = os.path.expanduser("~/.coworker/status")
+# How long the machine has been awake since it started. This clock stands
+# still while the machine sleeps, on Linux and on macOS; the uptime below does not.
+try:
+    awake = float(os.environ["COWORKER_AWAKE"])
+except (KeyError, ValueError):
+    awake = time.monotonic()
 try:
     with open(os.environ.get("COWORKER_UPTIME_FILE", "/proc/uptime")) as f:
         uptime = float(f.read().split()[0])
@@ -284,8 +290,17 @@ try:
             continue
         with open(path, encoding="utf-8") as f:
             res = json.load(f)
-        if time.time() - res["ts"] > max_hours * 3600:
-            if uptime > max_hours * 3600:
+        age = time.time() - res["ts"]
+        if age > max_hours * 3600:
+            # A result of this start carries the awake clock of its moment
+            # (coworker check writes it). An older result, or one without the
+            # clock, leaves the time awake since the start.
+            since = res.get("awake")
+            if isinstance(since, (int, float)) and age < uptime and since <= awake:
+                idle = awake - since
+            else:
+                idle = min(awake, uptime)
+            if idle > max_hours * 3600:
                 stale = stale or res["time"]
             continue  # an old result says nothing of today
         when = when or res["time"]
