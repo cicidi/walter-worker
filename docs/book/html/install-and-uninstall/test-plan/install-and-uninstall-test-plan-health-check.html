@@ -171,6 +171,14 @@
 <td><code>test_service.py</code> <code>test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path</code></td>
 <td>pass 2026-12-26</td>
 </tr>
+<tr>
+<td id="TST-FN"><a id="tst-fn"></a><a class="id-ref" href="#TST-FN">TST-FN</a></td>
+<td><a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AJ">PRD-AJ</a>, <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AK">PRD-AK</a></td>
+<td>each case of <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a> to <a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a> in a temporary home folder</td>
+<td>the sentence has the right time, both failures are named, nothing checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is told outside the catalog too</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p>Not covered: a write that is interrupted (<a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AH">PRD-AH</a>, by reading only), a test result older than 36 hours, a skipped check shown as passed (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-H">QUES-H</a>), <code>git</code> or ruff failing (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-K">QUES-K</a>), an error that a check does not expect (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-L">QUES-L</a>), another configuration folder (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-N">QUES-N</a>), and whether Claude Code displays the line for the user (<a class="id-ref" href="../design/install-and-uninstall-design.html#QUES-G">QUES-G</a>).</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
@@ -250,6 +258,11 @@
 <td>0.2</td>
 <td>2026-12-26</td>
 <td>Traceability of <a class="id-ref" href="../prd/install-and-uninstall-prd-health-check.html#PRD-AY">PRD-AY</a>; <a class="id-ref" href="#TST-BH">TST-BH</a> added</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-26</td>
+<td>New cases for the faults of the review of 2026-12-25</td>
 </tr>
 </tbody></table></div>
       </div>

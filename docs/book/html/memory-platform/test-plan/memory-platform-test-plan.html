@@ -56,8 +56,8 @@
 <tr>
 <td><strong id="TST-C"><a id="tst-c"></a><a class="id-ref" href="#TST-C">TST-C</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-C">PRD-C</a></td>
-<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such</td>
-<td><a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestSearchInAProject</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
+<td>Queries respect the budget and the minimum score, vector search works without a graph, and code does not take the places of facts. A search in the folder of the checkouts is one in its project, and a project without notes is named as such. A failed search is not reported as an empty one, a damaged graph is named, and brackets in a note are printed as text</td>
+<td><a href="../../../../../tests/python/test_memory_answers.py"><code>tests/python/test_memory_answers.py</code></a>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestSearchInAProject</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_code_does_not_take_the_places_of_the_facts</code>; <a href="../../../../../tests/memory/test_query_quality.py"><code>tests/memory/test_query_quality.py</code></a> <code>test_budget_zero_returns_nothing</code>, <code>TestMinScoreFiltering</code>; <a href="../../../../../tests/python/test_cli.py"><code>tests/python/test_cli.py</code></a> <code>TestQueryVectorDoesNotNeedAGraph</code></td>
 </tr>
 <tr>
 <td><strong id="TST-D"><a id="tst-d"></a><a class="id-ref" href="#TST-D">TST-D</a></strong></td>
@@ -147,6 +147,20 @@
 <td><strong id="TST-AP"><a id="tst-ap"></a><a class="id-ref" href="#TST-AP">TST-AP</a></strong></td>
 <td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-AE">PRD-AE</a></td>
 <td>Good notes stay after an empty answer, which is reported; eight long messages are sent with the whole instruction</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AQ"><a id="tst-aq"></a><a class="id-ref" href="#TST-AQ">TST-AQ</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-N">PRD-N</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/memory-platform-prd-session-knowledge.html#PRD-P">PRD-P</a></td>
+<td>Eight hours ahead of UTC a session of 01:00 is in the window of <code>today</code> and not in that of <code>yesterday</code>; a session with notes is skipped unless <code>--all</code> is given; the same card twice counts one and has one link row</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
+<tr>
+<td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
+<td><a class="id-ref" href="../prd/memory-platform-prd.html#PRD-A">PRD-A</a></td>
+<td>A store held open elsewhere, an unreadable transcript, a provider that fails and an answer that is no JSON each leave one audit line with the kind of failure; a run that hangs ends at the limit</td>
 <td><code>tests/python</code>, new</td>
 <td>not run</td>
 </tr>
@@ -329,7 +343,17 @@
 <tr>
 <td>0.14</td>
 <td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-C">TST-C</a>: failures, a damaged graph and brackets</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AN">TST-AN</a> to <a class="id-ref" href="#TST-AP">TST-AP</a> added; <a class="id-ref" href="#TST-A">TST-A</a> without the case <a class="id-ref" href="../prd/memory-platform-prd.html#PRD-Z">PRD-Z</a> turned around</td>
+</tr>
+<tr>
+<td>0.16</td>
+<td>2026-12-26</td>
+<td>New cases for the faults of the review of 2026-12-25</td>
 </tr>
 </tbody></table></div>
       </div>

@@ -10,6 +10,7 @@ from pathlib import Path
 
 import click
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 console = Console()
@@ -29,6 +30,22 @@ def _short_path(path: str) -> str:
     except ValueError:  # Windows: path and cwd on different drives
         return path
     return path if rel.startswith("..") else rel
+
+
+def _load_graph():
+    """The memory graph; a damaged file is an error that names it, not a traceback."""
+    from coworker.memory import storage
+
+    try:
+        return storage.load_graph()
+    except (OSError, ValueError) as exc:
+        raise click.ClickException(f"The memory graph {storage.GRAPH_PATH} cannot be read: {str(exc).splitlines()[0]}")
+
+
+def _asked(ctx, param, value: str) -> str:
+    if not value.strip():
+        raise click.BadParameter("it is empty")
+    return value
 
 
 def register_memory_commands(main_group: click.Group) -> None:
@@ -179,8 +196,8 @@ def register_memory_commands(main_group: click.Group) -> None:
             console.print("[yellow]No pending sessions to process.[/yellow]")
 
     @memory.command("query")
-    @click.argument("question")
-    @click.option("--top-k", "-k", default=50, help="Max results per source (default: 50)")
+    @click.argument("question", callback=_asked)
+    @click.option("--top-k", "-k", type=click.IntRange(min=1), default=50, help="Max results per source (default: 50)")
     @click.option("--budget", default=2000, help="Token budget per section (default: 2000)")
     @click.option("--min-score", default=0.3, type=float, help="Min score for vector results (default: 0.3)")
     @click.option("--mode", default="both", type=click.Choice(["graph", "vector", "both"]),
@@ -192,10 +209,17 @@ def register_memory_commands(main_group: click.Group) -> None:
         with decay-weighted ranking. Results cut by token budget.
         Vector search: mem0 hybrid retrieval with min_score quality filter.
         """
-        from coworker.memory.storage import load_graph
+        from coworker.memory.graph import Graph
         from coworker.memory.query import query as graph_query
 
-        graph = load_graph()
+        graph = Graph()
+        if mode != "vector":
+            try:
+                graph = _load_graph()
+            except click.ClickException as exc:
+                if mode == "graph":
+                    raise
+                click.echo(f"{exc.message}\nOnly the notes were searched.")
         # Only a graph-only request is blocked by an empty graph. This guard
         # used to run before the mode check, so `--mode vector` — which does not
         # read the graph at all, and is exactly what a user wants when the graph
@@ -229,11 +253,11 @@ def register_memory_commands(main_group: click.Group) -> None:
             t.add_column("File")
             t.add_column("W", justify="right")
             for i, r in enumerate(graph_results, 1):
-                label = r.get("label", "")[:120]
-                source = _short_path(r.get("source_file") or "")
+                label = escape(r.get("label", "")[:120])
+                source = escape(_short_path(r.get("source_file") or "")[:50])
                 t.add_row(
                     str(i), label, r.get("type", ""),
-                    source[:50] if source else "",
+                    source,
                     f"{r.get('path_weight', 0):.2f}"
                 )
             console.print(t)
@@ -249,11 +273,13 @@ def register_memory_commands(main_group: click.Group) -> None:
             for i, r in enumerate(vector_results, 1):
                 meta = r.get("metadata", {})
                 t2.add_row(
-                    str(i), r.get("memory", "")[:120],
-                    meta.get("type", ""),
+                    str(i), escape(r.get("memory", "")[:120]),
+                    escape(meta.get("type", "")),
                     f"{r.get('score', 0):.2f}"
                 )
             console.print(t2)
+        if mem0 is not None and mem0.search_error:
+            click.echo(f"The search of the notes failed, so this says nothing about them: {mem0.search_error}")
 
         console.print(
             f"[dim]Graph: {result['stats']['graph_hits']} | "
@@ -371,11 +397,10 @@ def register_memory_commands(main_group: click.Group) -> None:
     @memory.command("stats")
     def memory_stats():
         """Show memory graph statistics."""
-        from coworker.memory.storage import load_graph
         from coworker.memory.decay import compute_effective_weight, query_filter
         from datetime import datetime, timezone
 
-        graph = load_graph()
+        graph = _load_graph()
         if not graph.nodes:
             console.print("[dim]Graph is empty.[/dim]")
             return
@@ -424,9 +449,9 @@ def register_memory_commands(main_group: click.Group) -> None:
     # not exist. Its sync/close were dropped - the live ones are different
     # commands with the same names.
     @memory.command("search")
-    @click.argument("query")
+    @click.argument("query", callback=_asked)
     @click.option("--project", default=None, help="Filter by project")
-    @click.option("--limit", default=10, help="Max results")
+    @click.option("--limit", type=click.IntRange(min=1), default=10, help="Max results")
     @click.option("--days", type=click.IntRange(min=1), default=None, help="Only notes of the last N days")
     @click.option("--all", "everything", is_flag=True, help="Notes of all time, without looking at recent ones first")
     def memory_search(query, project, limit, days, everything):
@@ -453,6 +478,8 @@ def register_memory_commands(main_group: click.Group) -> None:
         steps = (None,) if everything else ((days,) if days else recent.STEPS)
         fetched = mem0.search(query=query, filters=filters if filters else None,
                               top_k=limit if everything else limit * recent.WIDER, track_use=False)
+        if getattr(mem0, "search_error", None):
+            raise click.ClickException(f"The search failed, so this says nothing about the question: {mem0.search_error}")
         results, period = recent.pick(fetched, limit, steps)
         mem0.mark_used(results)
         if not results and project and not mem0.list_entries(filters={"project": project}, top_k=1):
@@ -475,11 +502,12 @@ def register_memory_commands(main_group: click.Group) -> None:
             when = str(r.get("created_at") or "")[:10]
             session = str(meta.get("source_session") or "")[:8]
             console.print(
-                f"[bold]{meta.get('topic', '?')}[/bold] "
-                f"[dim]({meta.get('type', '?')}, {meta.get('state', '?')}"
-                f"{', ' + when if when else ''}{', session ' + session if session else ''})[/dim]\n"
-                f"  {r.get('memory', '')}\n"
+                f"[bold]{escape(str(meta.get('topic', '?')))}[/bold] "
+                f"[dim]({escape(str(meta.get('type', '?')))}, {escape(str(meta.get('state', '?')))}"
+                f"{', ' + when if when else ''}{', session ' + escape(session) if session else ''})[/dim]"
             )
+            # Not through rich: it reads [brackets] as markup and breaks a long path or command.
+            click.echo(f"  {r.get('memory', '')}\n")
 
 
     @memory.command("feature-notes")

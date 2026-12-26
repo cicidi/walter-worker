@@ -258,6 +258,13 @@
 <td><code>tests/python</code>, new</td>
 <td>not run</td>
 </tr>
+<tr>
+<td><strong id="TST-BG"><a id="tst-bg"></a><a class="id-ref" href="#TST-BG">TST-BG</a></strong></td>
+<td><a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-V">PRD-V</a>, <a class="id-ref" href="../prd/feature-system-prd-standing-rules.html#PRD-AA">PRD-AA</a></td>
+<td>A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three projects leaves one backup with all three files</td>
+<td><code>tests/python</code>, new</td>
+<td>not run</td>
+</tr>
 </tbody></table></div>
 <p><a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-Z">TST-Z</a> to <a class="id-ref" href="feature-system-test-plan-standing-rules.html#TST-AN">TST-AN</a> are in the part <a href="feature-system-test-plan-standing-rules.html">the standing rules</a>. <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AO">TST-AO</a> to <a class="id-ref" href="feature-system-test-plan-pr-mode.html#TST-AX">TST-AX</a> are in the part <a href="feature-system-test-plan-pr-mode.html">the PR mode</a>.</p>
 <p>Not covered by any test today: the backup taken before the cross-project sweep (<a class="id-ref" href="#TST-K">TST-K</a>), the file staying unchanged across repeated activation (<a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="../design/feature-system-design.html#QUES-G">QUES-G</a>), the old <code>initiatives/</code> folder (<a class="id-ref" href="../design/feature-system-design.html#QUES-C">QUES-C</a>), an active-feature lookup on an old marker (<a class="id-ref" href="../design/feature-system-design.html#QUES-B">QUES-B</a>), and how the command line reports an invalid name (<a class="id-ref" href="../design/feature-system-design.html#QUES-A">QUES-A</a>). These gaps are tracked in the <a href="../design/feature-system-design.html#open-questions">design</a>.</p>
@@ -517,6 +524,11 @@
 <td>1.11</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-BE">TST-BE</a> added</td>
+</tr>
+<tr>
+<td>1.12</td>
+<td>2026-12-26</td>
+<td>New cases for the faults of the review of 2026-12-25</td>
 </tr>
 </tbody></table></div>
       </div>

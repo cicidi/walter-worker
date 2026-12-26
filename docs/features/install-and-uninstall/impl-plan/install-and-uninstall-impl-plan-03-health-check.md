@@ -73,8 +73,21 @@ Blocks: none.
 
 Verify: TST-AO and TST-AX pass.
 
+## IMPL-AF — The health check tells every failure
+
+QUES-H to QUES-N: each result has its own time, both failures are told, a skipped check is named, a check that breaks is a failed check, a stopped check reaches the user in every folder, and `CLAUDE_CONFIG_DIR` is followed.
+
+Depends on: nothing. Blocks: nothing.
+
+Files: `src/coworker/cli_check.py`, `src/coworker/analytics/hooks/`, `src/coworker/service.py`
+
+Verify: TST-FN passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Change |
 |---|---|---|
 | 0.1 | 2026-12-25 | First version: a record of shipped work, IMPL-X to IMPL-AA |
+| 0.2 | 2026-12-26 | IMPL-AF added |

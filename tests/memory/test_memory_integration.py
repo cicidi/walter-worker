@@ -345,7 +345,7 @@ class TestMCPServer:
         assert isinstance(results, list)
 
     def test_search_memory_tool_call(self):
-        """tools/call search_memory should return results (or empty on error)."""
+        """tools/call search_memory should return results, or say that the search failed."""
         from coworker.memory.mcp_server import handle_request
 
         resp = handle_request({
@@ -358,6 +358,9 @@ class TestMCPServer:
         assert resp is not None
         assert "result" in resp
         content_text = resp["result"]["content"][0]["text"]
+        if resp["result"].get("isError"):  # no mem0 on this machine, or its store is held
+            assert "The search failed" in content_text
+            return
         results = json.loads(content_text)
         assert isinstance(results, list)
         # If results exist, scores should be >= min_score
