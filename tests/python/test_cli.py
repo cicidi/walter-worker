@@ -2243,8 +2243,11 @@ class TestSearchInAProject:
             def list_entries(self, filters=None, top_k=1000, user_id="default"):
                 return [n for n in self.notes if not filters or n["metadata"]["project"] == filters["project"]]
 
-            def search(self, query, filters=None, top_k=10):
+            def search(self, query, filters=None, top_k=10, track_use=True):
                 return self.list_entries(filters) if self.fits else []
+
+            def mark_used(self, entries):
+                self.used = [n["memory"] for n in entries]
 
         store = Store()
         monkeypatch.setattr(Mem0Client, "from_config", classmethod(lambda cls: store))
