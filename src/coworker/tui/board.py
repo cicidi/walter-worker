@@ -331,7 +331,7 @@ class Card(Vertical, can_focus=True):
         self.hint()
         await mounted
         if typing and (line := box.query(Input)):
-            line.first().focus()
+            self.screen.set_focus(line.first())
 
     @on(Input.Changed)
     def _typed(self, event: Input.Changed) -> None:
@@ -523,11 +523,11 @@ class Board(Vertical):
                 cards[focus].interrupted()
         first, self.laid = self.laid is None, plan
         await self.lay(shown, sessions, now, by_state)
-        if first and self.query(Card) and not self.app.screen.query("#nav:focus"):
-            self.query(Card).first().focus(scroll_visible=False)
+        if first and self.query(Card) and not self.has_focus_within and not self.app.screen.query("#nav:focus"):
+            self.screen.set_focus(self.query(Card).first(), scroll_visible=False)  # at once, as Page.first does
         for card in self.query(Card):
-            if card.s["id"] == focus:
-                card.focus(scroll_visible=False)
+            if card.s["id"] == focus and not card.has_focus_within:
+                self.screen.set_focus(card, scroll_visible=False)
 
     def _group_title(self, top: str, sub: str, cards: list[dict], by_state: bool) -> str:
         if by_state:

@@ -394,7 +394,7 @@ def test_what_is_typed_stays_when_another_session_starts(board, monkeypatch):
         assert app.focused.value == "green"
         await pilot.press("escape")
         app.screen.query_one("#views Button").focus()
-        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 2)
+        await until(pilot, lambda: len(app.screen.query(boards.Card)) == 2 and bool(app.screen.query(".ask Input")))
         assert app.screen.query_one(".ask Input", Input).value == "green"
     drive_live(steps)
 
@@ -810,7 +810,7 @@ def test_a_suggestion_that_comes_late_keeps_what_is_typed(board, monkeypatch):
     asks["one"] = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": None}
 
     async def steps(app, pilot):
-        await until(pilot, lambda: "Send a prompt" in str([i.placeholder for i in app.screen.query(boards.Card).first().query(Input)]))
+        await until(pilot, lambda: any("Send a prompt" in i.placeholder for i in app.screen.query(Input)))
         await type_in(app, pilot, "deploy")
         await pilot.press("left")
         asks["one"] = {**asks["one"], "suggestion": "run the tests"}
@@ -939,6 +939,37 @@ def test_a_clock_that_ticks_while_cards_are_made_ends_nothing(board, monkeypatch
         at.ticks = 0
         at.tick()
         assert shown
+    drive_live(steps)
+
+
+def test_a_page_that_ends_loading_leaves_the_keys_in_its_line(board, monkeypatch):
+    """On a busy machine the cards stand before the page is done. A letter typed then must not run as a key: r loads again."""
+    _asking(board, monkeypatch)
+    real = boards.Board.lay
+
+    async def lay(self, *a):
+        await real(self, *a)
+        await until_there(self)
+        self.app.screen.set_focus(self.query(".ask Input").first())
+
+    async def until_there(at):
+        while not at.query(".ask Input"):
+            await asyncio.sleep(0.01)
+    monkeypatch.setattr(boards.Board, "lay", lay)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: isinstance(app.focused, Input))
+        await pilot.pause(0.3)
+        assert isinstance(app.focused, Input)
+        page = app.screen.query_one("#main", shell.Page)
+        page.fill(lambda: [])  # and the page itself, when it ends
+        await until(pilot, lambda: not page.query(boards.Board))
+        page.fill(lambda: [shell.b.SearchBar("")])
+        while not page.query("#search"):
+            await asyncio.sleep(0)
+        app.screen.set_focus(page.query_one("#search"))
+        await pilot.pause(0.3)
+        assert app.focused.id == "search"
     drive_live(steps)
 
 

@@ -339,7 +339,7 @@ class Switches(Vertical):
                 switch.value = not value
         switch.disabled = False
         if self.screen.focused is None:  # it lost the keys while it was off; when they went elsewhere meanwhile, they stay there
-            switch.focus()
+            self.screen.set_focus(switch)
 
 
 class FileTree(Tree):

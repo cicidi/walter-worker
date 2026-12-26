@@ -54,7 +54,7 @@ class Page(VerticalScroll, can_focus=True):
     """Shows what a function returns, made in a thread while the page says that it loads. The arrows scroll it."""
 
     busy = False
-    take = False  # whether the page takes the keys when it is made: not when they went elsewhere meanwhile
+    take = False  # whether the page takes the keys when it is made: not when they went elsewhere, or to a part of it, meanwhile
 
     @work(exclusive=True)
     async def fill(self, make, quiet: bool = False, focus: bool = True, still=lambda: True, shown=lambda: None) -> None:
@@ -79,13 +79,14 @@ class Page(VerticalScroll, can_focus=True):
         shown()
         if quiet:
             self.scroll_to(*at, animate=False)
-        elif self.take and not self.app.searching:
+        elif self.take and not self.app.searching and not (self.screen.focused and self in self.screen.focused.ancestors):
             self.first()
 
     def first(self) -> None:
         """The table or the tree that fills the page takes the keys; on a page to read, the page itself does."""
         self.scroll_home(animate=False)
-        (self.query(".fill").first() if self.query(".fill") else self).focus(scroll_visible=False)
+        # At once: focus() waits in a queue, and the keys may have gone elsewhere when its turn comes.
+        self.screen.set_focus(self.query(".fill").first() if self.query(".fill") else self, scroll_visible=False)
 
 
 class Detail(Screen):
