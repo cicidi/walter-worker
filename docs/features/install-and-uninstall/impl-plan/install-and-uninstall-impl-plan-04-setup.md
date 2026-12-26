@@ -27,7 +27,7 @@ IMPL-AB first. IMPL-AC and IMPL-AD can be done side by side after it. IMPL-AE is
 
 ## IMPL-AB — The frame of `coworker setup`, tmux and the plugins
 
-Status: todo
+Status: done 2026-12-26
 
 `src/coworker/cli_setup.py` and `setup_steps.py`: the list of steps, the options, the question, the steps for tmux, the plugins, `claude-tmux` and the status bar (DSGN-S). The step for the configuration is called here and built in IMPL-AC.
 
@@ -39,7 +39,7 @@ Verify: TST-AY, TST-AZ, TST-BA and claude-status-bar TST-C pass.
 
 ## IMPL-AC — The block in `~/.tmux.conf`
 
-Status: todo
+Status: done 2026-12-26
 
 `src/coworker/tmux_block.py`: writing, updating and removing the block, and finding the lines the shipped file replaces (DSGN-T).
 

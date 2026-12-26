@@ -35,7 +35,7 @@ Verify: TST-A passes.
 
 ## IMPL-B — Switched on by setup
 
-Status: todo
+Status: done 2026-12-26
 
 The step of `coworker setup` that looks at `statusLine` (DSGN-B). It is built with install-and-uninstall IMPL-AB, in the same file, and calls the function behind `coworker statusline on`.
 
