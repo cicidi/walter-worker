@@ -95,8 +95,10 @@ elif cmd in ("plugin-add", "plugin-remove"):
             del cfg["plugin"]
     if "plugin" in cfg and plugins == before:
         sys.exit(0)
-    with open(config, "w") as f:
-        json.dump(cfg, f, indent=2, ensure_ascii=False)
+    # As `coworker sync` writes it: a copy in ~/.coworker/backups/ first, then replaced in one step.
+    from coworker.adapters.claude import _write_json_atomic
+    from pathlib import Path
+    _write_json_atomic(Path(config), cfg)
 '
 
 py() {

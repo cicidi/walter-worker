@@ -4,6 +4,7 @@ No test may read the developer's real ~/.claude or ~/.coworker.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -12,6 +13,8 @@ import pytest
 _REPO_ROOT = Path(__file__).resolve().parents[1]
 # Read before any test names another home folder.
 _REAL_SETTINGS_FILE = (Path.home() / ".coworker" / "walter-worker.json").resolve()
+# It names the developer's own folder, whatever HOME a test sets.
+os.environ.pop("CLAUDE_CONFIG_DIR", None)
 _SRC = _REPO_ROOT / "src"
 # Make both `import coworker` (src on path) and `from src.coworker...` work.
 for _p in (str(_SRC), str(_REPO_ROOT)):
