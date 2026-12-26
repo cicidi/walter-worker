@@ -52,8 +52,9 @@ The cases below also have a result.
 | **TST-BC** | PRD-AT | `activate` creates a new name | `test_feature_worktree.py` `test_activate_create_registers_a_new_name_and_copies_the_notes` | pass 2026-12-26 |
 | **TST-BD** | PRD-AV | Where the worktree stands | `test_feature_worktree.py` `test_an_original_in_its_worktrees_folder_gets_features_beside_it` | pass 2026-12-26 |
 | **TST-BE** | PRD-AX | A comment and an extra key stay after a switch, with a backup; a file without the end marker is unchanged and named; a rule with `\d` and `C:\new` is written twice as it stands | `tests/python`, new | not run |
-| **TST-BG** | PRD-AY | A worktree of its own, used again; `--no-worktree`; git refuses | `test_feature_worktree.py` `test_feature_start_activates_in_the_worktree`, `test_asking_twice_reuses_the_worktree`, `test_feature_start_no_worktree_keeps_the_old_behaviour`, `test_feature_start_falls_back_when_git_refuses` | pass 2026-12-26 |
+| **TST-BG** | PRD-V, PRD-AA | A rule without text, an unquoted date, invalid YAML: activation says so in one line, the folder keeps its active feature, and the page answers without an error 500; a switch over three projects leaves one backup with all three files | `tests/python`, new | not run |
 | **TST-BH** | PRD-AZ | The branch that is recorded | `test_feature_worktree.py` `test_feature_start_records_the_worktree_branch`, `test_feature_start_outside_git_records_no_branch` | pass 2026-12-26 |
+| **TST-BI** | PRD-AY | A worktree of its own, used again; `--no-worktree`; git refuses | `test_feature_worktree.py` `test_feature_start_activates_in_the_worktree`, `test_asking_twice_reuses_the_worktree`, `test_feature_start_no_worktree_keeps_the_old_behaviour`, `test_feature_start_falls_back_when_git_refuses` | pass 2026-12-26 |
 
 TST-Z to TST-AN are in the part [the standing rules](feature-system-test-plan-standing-rules.md). TST-AO to TST-AX are in the part [the PR mode](feature-system-test-plan-pr-mode.md).
 
@@ -105,7 +106,7 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | PRD-AV | TST-BD |
 | PRD-AW | TST-R |
 | PRD-AX | TST-BE |
-| PRD-AY | TST-BG |
+| PRD-AY | TST-BI |
 | PRD-AZ | TST-BH |
 
 ## Change Log
@@ -133,4 +134,5 @@ Every case with a test must pass; the threshold is 100%. TST-K and TST-L have no
 | 1.9 | 2026-12-26 | TST-AO to TST-AX: the PR mode, in a part of their own |
 | 1.10 | 2026-12-26 | Traceability of PRD-AK to PRD-AW; TST-AY to TST-BD added |
 | 1.11 | 2026-12-26 | TST-BE added |
-| 1.12 | 2026-12-26 | TST-BG and TST-BH added (PRD-AY, PRD-AZ) |
+| 1.12 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
+| 1.13 | 2026-12-26 | TST-BH and TST-BI added (PRD-AY, PRD-AZ) |
