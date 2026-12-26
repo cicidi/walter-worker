@@ -267,9 +267,15 @@ def tmux(monkeypatch):
 def test_tmux_fails_when_status_right_does_not_call_the_save(tmux):
     tmux.start()
     assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
-    tmux.tmux("set", "-g", "status-right", "mine")
+    conf = tmux.home / ".tmux.conf"
+    conf.write_text(tmux_block.BLOCK + "set -g status-right mine\n")
+    tmux.tmux("source-file", str(conf))
     ok, detail = cc.check_tmux(tmux.home)
-    assert not ok and "status-right" in detail
+    assert not ok and f"below walter-worker's block in {conf} replaces the one that saves" in detail
+    assert "coworker setup" not in detail       # it keeps the user's line
+    conf.write_text(tmux_block.BLOCK)           # what the message says to do
+    tmux.tmux("source-file", str(conf))
+    assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)
 
 
 def test_tmux_fails_when_an_old_session_is_in_no_save(tmux, monkeypatch):
@@ -284,7 +290,7 @@ def test_tmux_fails_when_an_old_session_is_in_no_save(tmux, monkeypatch):
     assert cc.check_tmux(tmux.home)[0]          # without a terminal tmux saves nothing, and none is due
     tmux.attach("walter-worker")
     ok, detail = cc.check_tmux(tmux.home)
-    assert not ok and "not in the last save of tmux: walter." in detail
+    assert not ok and "not in the last save of tmux: walter" in detail and "walter-worker" not in detail
     time.sleep(1.1)     # the name of a save is its second
     tmux.tmux("run-shell", " ".join(save))
     assert cc.check_tmux(tmux.home)[0], cc.check_tmux(tmux.home)

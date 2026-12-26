@@ -251,18 +251,24 @@ def check_tmux(home: Path) -> Result:
         wrong.append(f"tmux {version} is older than {'.'.join(map(str, setup_steps.TMUX_NEEDED))}" if version
                      else "tmux is missing")
     wrong += [f"{name} is missing or at another commit" for name in setup_steps.missing_plugins(home)]
+    beyond = []     # what `coworker setup` does not put right
     try:
+        conf = tmux_block.conf_file(home)
         if not tmux_block.block_there(home):
-            wrong.append(f"walter-worker's block is not in {tmux_block.conf_file(home)}")
+            wrong.append(f"walter-worker's block is not in {conf}")
         if tmux_block.server_runs():
             if "continuum_save.sh" not in tmux_block._tmux("show-options", "-gv", "status-right").stdout:
-                wrong.append("tmux saves nothing: its status-right does not call continuum_save.sh")
+                beyond.append("tmux saves nothing, because its status-right does not call continuum_save.sh. A status-right "
+                              f"below walter-worker's block in {conf} replaces the one that saves: take such a line out, "
+                              f"then run: tmux source-file {conf}")
             elif unsaved := _unsaved_sessions(home):
-                wrong.append(f"not in the last save of tmux: {', '.join(unsaved)}")
+                beyond.append(f"not in the last save of tmux: {', '.join(unsaved)}")
     except (OSError, subprocess.TimeoutExpired) as e:
-        wrong.append(str(e))
+        beyond.append(str(e))
     if wrong:
-        return False, "; ".join(wrong) + ". To put it right: coworker setup"
+        wrong[-1] += ". To put it right: coworker setup"
+    if wrong or beyond:
+        return False, "; ".join(wrong + beyond)
     return True, f"tmux {version}, its plugins and the block are in place"
 
 
