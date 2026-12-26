@@ -26,6 +26,7 @@ import time
 TEXT_LIMIT = 2000  # characters of free text
 RULE = re.compile(r"^\s*─{8,}\s*$")  # the line above a dialog and around the prompt
 TOP = re.compile(r"^\s*─{8,}(?: \S.* ─+)?\s*$")  # the line above the prompt: a teammate's or a named session's has its name in it
+NAMED = re.compile(r"^─{8,} \S.* ─$")  # the line a session with a name draws below its dialog
 BOX = re.compile(r"^\s*╌{8,}\s*$")  # the lines around a permission prompt's command
 # A row that can pass for a border: nothing but line signs, after a bar, a line number or a - or +; or a run of 8 in it.
 LINES = "[─━┄┅┈┉╌╍═╴╶╸╺╼╾—―⎯]"
@@ -95,6 +96,9 @@ def read_dialog(screen: str, width: int | None = None, height: int | None = None
     its box, and `flag`: None, or why it takes no answer from here.
     """
     lines = _rows(screen)
+    end = [i for i in range(len(lines)) if lines[i].strip()][-2:]
+    if len(end) == 2 and CANCEL in lines[end[0]] and NAMED.match(lines[end[1]].rstrip()):
+        lines[end[1]] = ""  # the session's name: no part of the dialog, and nothing can stand below it
     found = _footer(lines)
     if not found or "enter to submit" in lines[found[0]]:
         return None

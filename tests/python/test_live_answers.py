@@ -4,7 +4,8 @@ The screens under fixtures/live_answers were captured from Claude Code 2.1.348
 in a tmux pane on 2026-12-16, with the folder in them renamed; those named
 perm_* from Claude Code 2.1.349 on 2026-12-25, unchanged. The two named
 teammate_* are the foot of two teammates' panes, 2.1.349 on 2026-12-26, with
-their colors; the conversation and the owner's status line were taken out. A screen a test
+their colors; the conversation and the owner's status line were taken out. The two named *_named are
+dialogs of sessions with a name, from the field test of the same day. A screen a test
 changes or makes up is called made_up there: no Claude Code drew it.
 """
 
@@ -51,7 +52,7 @@ def test_a_dialog_of_two_questions_is_shown_one_step_at_a_time():
 # ---- TST-EW, TST-AP: a permission prompt, with its command ---------------------------------------
 
 # The pane each screen was captured in: columns and rows. perm.txt was saved without its empty last rows.
-SIZE = {"perm": (310, 50), "perm_lines_narrow": (60, 30)}
+SIZE = {"perm": (310, 50), "perm_lines_narrow": (60, 30), "perm_named": (60, 49)}
 
 
 def prompt(name: str) -> dict:
@@ -67,6 +68,8 @@ def prompt(name: str) -> dict:
      "│ echo one > a.txt\n│ echo two > b.txt\n│ echo three > c.txt", "No", "4"),
     ("perm_tall_history", "Bash command · Append 60 lines to tall.txt · Do you want to proceed?",
      "\n".join(f"│ echo line-{n:02} >> tall.txt" for n in range(1, 61)), "No", "4"),
+    ("perm_named", "Bash command · from the impl-b agent · impl-b: create ask-impl-b.txt before commit · Do you want to proceed?",
+     "touch ask-impl-b.txt", "No", "2"),
     ("perm_edit", "Edit file · notes.txt · Do you want to make this edit to notes.txt?",
      "1  one\n2 -two\n2 +2\n3  three", "No", "3"),
     ("perm_write", "Create file · new.txt · Do you want to create new.txt?", " 1 alpha\n 2 beta", "No", "3"),
@@ -228,6 +231,30 @@ def test_a_name_in_a_border_makes_no_permission_prompt_safer(name):
     assert not answers.prompt_is_empty(f"{named}\n{screen(name)}")
     instead = answers.read_dialog(screen(name).replace("─" * width, named), width, height)
     assert instead["flag"] and instead["answers"] == []
+
+
+def test_a_named_session_draws_its_name_below_a_dialog_and_it_is_answered_all_the_same():
+    """Every lead has a name; before this its question was not seen and its permission prompt was flagged."""
+    choice = answers.read_dialog(screen("choice_named"), 200, 50)
+    assert (choice["kind"], choice["question"]) == ("choice", "Which color should the test use?")
+    assert [(a["key"], a["label"]) for a in choice["answers"]] == [("1", "Red"), ("2", "Blue"), ("3", "Green")]
+    permission = prompt("perm_named")
+    assert (permission["flag"], permission["command"]) == (None, "touch ask-impl-b.txt")
+    assert [a["key"] for a in permission["answers"]] == ["1", "2"]
+    for name in ("choice_named", "perm_named"):  # only as the last line of all, right below the footer
+        width, height = {"choice_named": (200, 50)}.get(name) or SIZE[name]
+        more = answers.read_dialog(screen(name) + "  one more line\n", width, height)
+        assert more is None or more["flag"]
+
+
+@pytest.mark.parametrize("name", sorted(path.stem for path in SCREENS.glob("perm*.txt") if path.stem != "perm_named"))
+def test_a_name_below_a_permission_prompt_changes_nothing_of_it(name):
+    width, height = SIZE.get(name, (120, 40))
+    whole = screen(name).removesuffix("\n")
+    text = whole.rstrip("\n")
+    empty = len(whole) - len(text)  # rows the pane has free below the footer: the name takes the first
+    text += "\n" + "─" * (width - 10) + " the-lead ─" + "\n" * max(1, empty)
+    assert answers.read_dialog(text, width, height + (empty == 0)) == prompt(name)
 
 
 @pytest.mark.parametrize("label", ["@impl-r", "walter-worker-swarm-lead", "Photo fix"])
