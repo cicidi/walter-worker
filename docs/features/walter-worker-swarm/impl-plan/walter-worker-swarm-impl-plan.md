@@ -137,7 +137,7 @@ Verify: TST-K, TST-L and TST-M pass, and the page has been opened in a browser w
 
 ## IMPL-I — Field-test script
 
-Status: in progress. Run with real sessions on 2026-12-26 (test plan, change 1.1): five of the eight cases pass; TST-Q, TST-AI and TST-AK are corrected and wait for one more run, which the owner decides
+Status: done 2026-12-26 (PR #171). All eight cases were run with real sessions and have their result in the test plan: seven pass, TST-Q fails on two points. The skill is corrected for them and not tried again
 
 A script that starts a tmux server of its own in an ordinary temporary folder, makes a small checkout there with a feature and a plan of two tasks, starts a lead with the start command, and checks what real sessions do: panes, task files and instruction files; that the lead's tasks carry the plan's ids and that a task the plan does not have is refused when the lead, and when a teammate, is told to create one; that a teammate is shut down after its task; that the window answers a waiting session, a teammate's permission prompt included; and the steps after the lead was killed, with the untested points of design QUES-K. It also writes down the tokens each teammate used, from the analytics database. It stops and waits for the owner wherever a permission prompt or a folder-trust question appears, and removes everything it started (design, Testing Decisions and Further Notes).
 
