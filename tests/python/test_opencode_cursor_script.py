@@ -236,6 +236,46 @@ def test_personal_skills_only_on_request_and_kept_by_update(env):
     assert "model features" not in r.stdout
 
 
+def settings_of(e) -> dict:
+    file = e.cw / "walter-worker.json"
+    return json.loads(file.read_text()) if file.is_file() else {}
+
+
+def test_personal_skills_follow_the_profile(env):
+    """PRD 2026-12-23 P0-2: they are linked only where the settings say this is a personal machine."""
+    e = env
+    (e.home / ".cursor").mkdir()
+    write(e.cw / "walter-worker.json", json.dumps({"profile": "personal", "hooks": {"notify": False}}))
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert "gamma" in links(e.cursor_skills) and "gamma" in links(e.oc_skills)
+
+    write(e.cw / "walter-worker.json", json.dumps({"profile": "work", "hooks": {"notify": False}}))
+    r = run(e, "update")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "gamma" not in links(e.cursor_skills) and "gamma" not in links(e.oc_skills)
+    assert "alpha" in links(e.cursor_skills)  # the other skills stay
+    assert settings_of(e) == {"profile": "work", "hooks": {"notify": False}}  # the file is left as it was
+
+
+def test_personal_on_the_command_line_is_kept_as_the_profile(env):
+    e = env
+    (e.home / ".cursor").mkdir()
+    assert run(e, "install", "--cloud-llm", "off").returncode == 0
+    assert "gamma" not in links(e.cursor_skills) and settings_of(e) == {}  # asked for nothing: nothing written
+    r = run(e, "update", "--personal")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "gamma" in links(e.cursor_skills) and settings_of(e) == {"profile": "personal"}
+
+
+def test_links_from_before_the_profile_make_the_machine_personal_once(env):
+    e = env
+    (e.home / ".cursor").mkdir()
+    assert run(e, "install", "--personal", "--cloud-llm", "off").returncode == 0
+    (e.cw / "walter-worker.json").unlink()  # as a machine set up before the profile existed
+    assert run(e, "update").returncode == 0
+    assert "gamma" in links(e.cursor_skills) and settings_of(e) == {"profile": "personal"}
+
+
 def test_install_twice_behaves_like_update_and_keeps_options(env):
     e = env
     assert run(e, "install", "--tracker-repo", "me/t").returncode == 0

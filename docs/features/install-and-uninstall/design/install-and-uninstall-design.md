@@ -182,7 +182,8 @@ As built (`src/coworker/purge.py`, `src/coworker/cli_purge.py`): the user confir
 
 At session start the `walter-worker` plugin treats a machine as having the old install when `~/.coworker/install-manifest.json` exists, or when `~/.claude/settings.json` still has a hook whose command contains `/.coworker/analytics/hooks/` or starts with `coworker ` (ARD-L, PRD-N). While that is true, the plugin's hooks do nothing except show one message that gives:
 
-- the full path of the old uninstall script, `${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh`, and a warning not to use its `--restore-pristine` option, which would put back a `settings.json` without the plugin;
+- the full path of the old uninstall script, `${CLAUDE_PLUGIN_ROOT}/setup/uninstall.sh`. Its `--restore-pristine` option is still accepted but restores nothing: the snapshot it copied back already held other tools' hooks and discarded later edits (`tests/setup/test_uninstall.bats`);
+- the old copies of skills left in `~/.claude/commands/`, to delete by hand; `init.md` there hides Claude Code's own `/init` (`src/coworker/migrate.py` `old_command_files`);
 - the instruction to delete an old real file at `~/.local/bin/coworker` (DSGN-B);
 - the instruction to run `coworker service install` to replace hand-made dashboard units and cron lines.
 
@@ -267,6 +268,49 @@ What the plugin touches, and what it does not:
 
 Commands that still write under `~/.claude/` run only when the user runs them, never from a hook: `coworker sync` (settings permissions, `~/.claude/skills/`, `~/.claude.json` MCP servers; `src/coworker/adapters/claude.py` `sync`), approving a pending skill (`~/.claude/commands/<id>.md`, a new file only; `src/coworker/memory/pending.py`), and `coworker restore`. `coworker memory refresh`, the dashboard's refresh button and `autoworker` write `~/CLAUDE.local.md`. The old `setup/install.sh` merges hooks into `~/.claude/settings.json` and copies skills and commands; it is deleted in IMPL-K.
 
+### DSGN-M One settings file
+
+Every setting can be written in `~/.coworker/walter-worker.json` (ARD-X). The file is optional: without it every setting has its default or the value of its older place. `COWORKER_CONFIG` names another file, which the tests use. The code is `src/coworker/settings.py`.
+
+For one setting, the first place that has a value wins:
+
+| Order | Place | Notes |
+|---|---|---|
+| 1 | its environment variable | for one run; an empty variable counts as unset |
+| 2 | `<project>/.coworker/walter-worker.json` | only in a catalog project or a worktree of one, and never for a setting marked "user file only" |
+| 3 | `~/.coworker/walter-worker.json` | the user's file |
+| 4 | the place it had before | the `cloud_llm` and `tracker_repo` options (DSGN-C), `sdd_scope` in `coworker.yaml`, the marker files `~/.coworker/notify-off` and `feature-notes/off` |
+| 5 | the default | |
+
+The tracker keeps the order of DSGN-E, in which a project's places come before the machine's: the project's settings file, the project's `tracker:` line, the user's settings file, the global `tracker:` line, the `tracker_repo` option, then the local folder (`src/coworker/tracker.py` `resolve`).
+
+The sections, with the settings a project's file may also set in bold:
+
+| Section | Settings |
+|---|---|
+| top level | `profile`: `work` (default) or `personal` |
+| `llm` | `provider` (`claude`, or `off`: no model is asked at all), `model`, `fallback` (the `cloud_llm` values), `base_url`, `auth` |
+| `tracker` | **`type`**, **`project`**, **`url`**, `auth` |
+| `session.storage` | `type` (`sqlite` only), `path` |
+| `memory` | `qdrant_url`, `telemetry`, **`skill_threshold`**, **`feature_notes`** |
+| `skills` | **`auto_apply`**, `rules_file`, `dir`, `flags_file` |
+| `hooks` | `sdd_scope`, **`feature_gate`**, `feature_gate_skip`, `notify`, `rules_file` |
+| `dashboard` | `user`, `password`, `web_dir`, `projects_root` |
+
+**Secrets** (`llm.auth`, `tracker.auth`, `dashboard.password`) are never text in the file. A secret is a reference: `{"env": "NAME"}` names an environment variable, `{"command": "..."}` a command whose output is the secret. `coworker config show` prints the reference and whether the variable is set, never the value. A plain string is refused (`tests/python/test_settings.py`).
+
+**Commands.** `coworker config show` lists every setting, its value and where the value came from, and names each value in a file that was not used and why; `--json` gives the same as JSON. `coworker config get KEY` prints one value. `coworker config set KEY VALUE` writes one setting into the user's file and keeps the rest; a file that is not valid JSON is left as it is.
+
+**Hooks** do not import the package. The edit gate, the skill gate, the session-start hook and the notification hook read the JSON file with Python's standard library, and any error lets the call through (`src/coworker/analytics/hooks/feature_gate.py`, `skill_gate.py`, `on-session-start.sh`, `on-notification.sh`).
+
+What the file changes in the sections above:
+
+- **DSGN-C.** The two plugin options still work. `llm.fallback` and `tracker.project` are asked before them.
+- **DSGN-D.** `llm.provider: off` stops every model call, Haiku included. Every message is passed through `coworker.redact` before any model is asked, in the one place all calls go through (`src/coworker/memory/llm.py` `LLMClient.chat`, `tests/python/test_llm_redaction.py`). `scripts/polish-loop-driver.sh` asks `llm.fallback` before `cloud_llm`.
+- **DSGN-G.** The opencode/cursor script links the-super-lab's `personal-skills/` only when `profile` is `personal`. `--personal` writes that profile. A machine that has the links and no profile is recorded as personal once (`tests/python/test_opencode_cursor_script.py`). With Claude Code the personal skills remain a plugin of their own (ARD-H).
+- **DSGN-L.** In a catalog project, `hooks.feature_gate: false` (for the machine, or in that project's own file) and the folders of `hooks.feature_gate_skip` need no feature for an edit. `hooks.sdd_scope` replaces the `sdd_scope` line. One exception to "the model is told nothing outside the catalog": the skills of `skills.auto_apply` are named to the model in every folder, because the user wrote that list; a project's own list is read only in a catalog project (`tests/hooks/on-session-start.bats`).
+- **Skill order.** `skills.rules_file` names a YAML or JSON file that says, for a skill, which skills must have run earlier in the session; the skill gate refuses the call until they have. The format is described at the top of `skill_gate.py` (`tests/python/test_skill_flow.py`).
+
 ## Testing Decisions
 
 The cases are in the [test-plan](../test-plan/install-and-uninstall-test-plan.md). They cover every requirement (its Traceability table) and these risks in particular: two sessions starting at once, a rebuild that fails offline, an old session after an update, the old install detected without a manifest, purge refused while plugins are installed, and a forced Haiku failure with API keys present. macOS is tested on Apple Silicon and Intel.
@@ -321,6 +365,7 @@ Each step can be undone. A user can uninstall the plugins and go back to the old
 
 | Version | Date | Change |
 |---|---|---|
+| 0.12 | 2026-12-25 | DSGN-M added (one settings file, ARD-X); DSGN-H: `--restore-pristine` restores nothing, old command files are listed |
 | 0.11 | 2026-12-25 | DSGN-A: four plugins; the imported skills are the `mattpocock-skills` plugin, rooted at `import-skills/` (ARD-W) |
 | 0.10 | 2026-12-16 | DSGN-H as IMPL-G built it: the flag file, the message parts, uninstall without a manifest, `coworker check` and `coworker statusline` |
 | 0.9 | 2026-12-16 | DSGN-L: `sdd_scope: all` keeps SDD steering in every git checkout for a user who wants it |

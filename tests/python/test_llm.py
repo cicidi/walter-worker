@@ -80,10 +80,13 @@ class TestLLMClientInit:
 
 @pytest.mark.real
 class TestLLMClientChatReal:
-    def test_simple_chat_returns_response(self):
+    def test_simple_chat_returns_response(self, set_cloud_llm):
         if "DEEPSEEK_API_KEY" not in os.environ:
             pytest.skip("DEEPSEEK_API_KEY not set")
-        client = LLMClient()
+        # Cloud models are off by default and Haiku is asked first, so a key alone
+        # reaches no DeepSeek. The test allows it and asks it by name.
+        set_cloud_llm("deepseek")
+        client = LLMClient(provider="deepseek")
         resp = client.chat(
             messages=[{"role": "user", "content": "Say 'hello' and nothing else."}],
             max_tokens=100,  # DeepSeek v4 uses some tokens for reasoning

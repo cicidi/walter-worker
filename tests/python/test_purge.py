@@ -213,8 +213,9 @@ def test_dry_run_lists_every_path_with_sizes(env):
     out = r.output
     assert "Type yes" not in out
     assert re.search(rf"{re.escape(str(env.cw))}/\s+{SIZE} in all", out)
-    assert "the coworker tool, the local tracker, the backups, the .env file with any API keys, " \
-           "and the Qdrant data" in out
+    assert "the coworker tool, the local tracker, the backups and the Qdrant data. " \
+           "A .env file here goes too; coworker does not read it." in out
+    assert "API keys" not in out  # keys are read from the environment only
     for child in ("bin/", "tools/", "build.json", "tracker/", "backups/", ".env", "memory/",
                   "analytics.db", "project.yaml"):
         assert re.search(rf"^    {re.escape(child)}\s+{SIZE}$", out, re.M), child

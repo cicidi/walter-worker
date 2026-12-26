@@ -214,8 +214,8 @@ def describe(p: Plan) -> list[str]:
     if p.data:
         where = f" (a link to {p.data_real})" if p.data_real != p.data else ""
         out.append(f"  {p.data}/{where}   {human(sum(s for _, s in p.parts))} in all")
-        out.append("    This includes the coworker tool, the local tracker, the backups, the .env "
-                   "file with any API keys, and the Qdrant data.")
+        out.append("    This includes the coworker tool, the local tracker, the backups and the "
+                   "Qdrant data. A .env file here goes too; coworker does not read it.")
         out += [f"    {c.name}{'/' if c.is_dir() and not c.is_symlink() else ''}   {human(s)}"
                 for c, s in p.parts]
     if p.link:

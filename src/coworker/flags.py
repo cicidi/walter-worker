@@ -20,6 +20,8 @@ import os
 import tempfile
 from pathlib import Path
 
+from . import settings
+
 # name: (on by default, what it does, where it is read)
 FEATURES: dict[str, tuple[bool, str, str]] = {
     "handoff-skeleton": (
@@ -43,16 +45,16 @@ FEATURES: dict[str, tuple[bool, str, str]] = {
 
 
 def flags_path() -> Path:
-    override = os.environ.get("COWORKER_FLAGS_FILE")
+    override = settings.chosen_path("skills.flags_file")
     if override:
-        return Path(override)
+        return override
     from .config import GLOBAL_DIR
 
     return GLOBAL_DIR / "flags.json"
 
 
 def skills_dir() -> Path:
-    return Path(os.environ.get("COWORKER_SKILLS_DIR") or Path.home() / ".claude" / "skills")
+    return settings.path("skills.dir")
 
 
 def skills() -> list[str]:
