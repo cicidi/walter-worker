@@ -15,6 +15,7 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 
 | ID | Date | Decision |
 |---|---|---|
+| ARD-O | 2026-12-26 | The status line stays part of walter-worker and stays off until the user switches it on, which the README says plainly. It shows the installed version of walter-worker, the path of the project, and the name and the ID of the session apart. |
 | ARD-N | 2026-12-07 | No shipped skill holds a dollar sign followed by a digit, and a test fails on one. |
 | ~~ARD-H~~ | 2026-11-24 | ~~`upgrade` merges three-way against `~/.coworker/claude-md-base.md`, the template as last written. A section both sides changed is a conflict and keeps the user's text.~~ Replaced by [install-and-uninstall ARD-K](../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.md): no `CLAUDE.md` is written. |
 | **ARD-G** | 2026-11-24 | `sync` no longer adds `coworker state-update` as a Claude Code Stop hook, and removes that hook where an earlier release added it. The command stays for manual use. |
@@ -31,6 +32,12 @@ Decisions about the configuration commands. Newest first. Each decision has an e
 | ARD-I | 2026-07-07 | Shipped skills have one shape of frontmatter, written in `skills/SCHEMA.md`. `coworker skill new` writes it, and a test checks the required fields. |
 
 ## Evidence Appendix
+
+### ARD-O
+
+The owner asked for the version in the status line, for the status line's code to be in walter-worker, and for it not to be installed by default, with a plain word on how to install it (session `fc763524`, 2026-12-26). The code has been here since 2026-12-25 and was off by default already; the version, the colors in the design, and the plain word are new. To show the commit and the day is the AI's choice, because the package's version number does not change.
+
+On the same day the owner asked for the project's path in the first place instead of its name, and for the session's name and ID as two items with some space between. The folder is then the same as the project's path in most sessions, so it is shown only when it differs (the AI's choice).
 
 ### ARD-N
 
@@ -99,3 +106,4 @@ The thirty skills of that time gave the same facts in different places: the trig
 | 0.3 | 2026-11-24 | Added ARD-G (PR #19) and ARD-H (PR #21) |
 | 0.4 | 2026-12-25 | Added ARD-I to ARD-N, about the shipped skills, from the commits that made them |
 | 0.5 | 2026-12-25 | ARD-H marked as replaced by install-and-uninstall ARD-K |
+| 0.6 | 2026-12-26 | ARD-O |

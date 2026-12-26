@@ -5,6 +5,7 @@ import asyncio
 import json
 import re
 import sqlite3
+import threading
 import time
 from pathlib import Path
 
@@ -321,7 +322,7 @@ def test_the_live_board_groups_and_opens(board):
         await pilot.pause(0.1)
         assert card.kept["open"] and "folder" in flat(app)
         press(app, "By state")
-        await until(pilot, lambda: len(app.screen.query("#columns > .checkout")) == 4)
+        await until(pilot, lambda: len(app.screen.query("#columns > .checkout")) == 4 and len(app.screen.query(boards.Card)) == 2)
         titles = [str(b.border_title) for b in app.screen.query(".checkout")]
         assert titles == ["idle  0", "working  1", "waiting  1", "ready  0"]
         card = next(c for c in app.screen.query(boards.Card) if c.s["id"] == "one")
@@ -1004,3 +1005,262 @@ def test_only_the_overview_keeps_its_answers(board):
     src = source.Source()
     src.ask("v2_filters", src.scope())
     assert src.answers is None
+
+
+# ── The rest of a typed text, dim behind the cursor (TST-GV) ─────────────────
+
+def test_right_takes_the_rest_of_a_prompt(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    asks["one"] = {"kind": "prompt", "question": "", "answers": [], "free": "", "mark": "p", "suggestion": "Run the tests again"}
+
+    async def steps(app, pilot):
+        await settle(app, pilot)
+        app.known.prompts = [("run away", "elsewhere"), ("Commit the work", "elsewhere"), ("commit and push", app.screen.query_one(boards.Card).s["project"])]
+        await type_in(app, pilot, "ru")
+        await until(pilot, lambda: app.focused._suggestion == "Run the tests again")  # Claude Code's own comes first
+        await pilot.press("right")
+        assert app.focused.value == "Run the tests again" and not sent
+        app.focused.value = ""
+        await pilot.press(*"com")
+        await until(pilot, lambda: app.focused._suggestion == "commit and push")  # then the same project
+        await pilot.press("enter")
+        await until(pilot, lambda: bool(sent))
+        assert sent[0][3] == "com"  # what is only shown is not sent
+        await until(pilot, lambda: ("com", app.screen.query_one(boards.Card).s["project"]) in app.known.prompts)
+    drive_live(steps)
+
+
+def test_right_takes_the_rest_of_a_search(board):
+    async def steps(app, pilot):
+        await settle(app, pilot)
+        assert app.known.prompts and app.known.words  # read from the database
+        app.known.words, app.known.prompts = ["dashboard", "terminal"], [("继续做完", "")]
+        await pilot.press("slash", *'Fix "Term')
+        await until(pilot, lambda: app.focused._suggestion == 'Fix "Terminal')
+        await pilot.press("right", "enter")
+        await settle(app, pilot)
+        assert app.extra == {"q": 'Fix "Terminal'}
+        for typed, whole in (("fix", 'Fix "Terminal'), ("继续", "继续做完"), ("dash", "dashboard")):
+            line = app.screen.query_one("#search", Input)
+            app.screen.set_focus(line)
+            line.value = typed
+            line.cursor_position = len(typed)
+            await until(pilot, lambda: line._suggestion == whole)
+        line.value = "zzz"
+        await pilot.pause(0.2)
+        assert not line._suggestion
+    drive(steps)
+
+
+# ── The specs as a tree, their diagrams, and the arrow keys (TST-GW, TST-GX) ─
+
+SEQUENCE = "```mermaid\nsequenceDiagram\n    participant A as 用户\n    A->>B: ask\n    B-->>A: answer\n```"
+
+
+def _specs(files: dict[str, str], project="readable"):
+    top = pages.settings.path("dashboard.projects_root") / project
+    for name, text in files.items():
+        path = top / "docs" / "features" / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+    return top
+
+
+def _labels(tree) -> list[str]:
+    return [tree.get_node_at_line(i).label.plain.split("   ")[0] for i in range(tree.last_line + 1)]
+
+
+def test_the_specs_are_a_tree(board):
+    _specs({"shop/design/shop-design.md": "# The design", "shop/design/shop-design-cart.md": "# The cart", "shop/prd/shop-prd.md": f"# What\n\n{SEQUENCE}\n\nThe end.",
+            "shop/features/pay/prd/pay-prd.md": "# Pay", "shop/raw/scratch.md": "# no", "shop/research/a.md": "# A"})
+    _specs({"stripes/prd/stripes-prd.md": "# Zebra"}, "zebra")
+
+    async def steps(app, pilot):
+        tree = app.screen.query_one("Branches")
+        assert app.focused is tree and _labels(tree) == ["readable", "zebra"]
+        await pilot.press("right")
+        await until(pilot, lambda: _labels(tree) == ["readable", "shop", "zebra"])
+        await pilot.press("right", "right", "right")
+        await pilot.pause(0.1)
+        assert _labels(tree) == ["readable", "shop", "prd", "design", "pay", "research", "zebra"]  # the order of writing; a sub-feature beside its feature's documents
+        await pilot.press("down", "right")
+        await pilot.pause(0.1)
+        assert _labels(tree)[3:6] == ["design", "shop-design.md", "shop-design-cart.md"]
+        await pilot.press("up", "enter")
+        await until(pilot, lambda: isinstance(app.screen, Detail))
+        await settle(app, pilot)
+        drawn = seen(app)
+        assert "用户" in drawn and "┌" in drawn and "sequenceDiagram" not in drawn
+        await pilot.press("left")  # back, to where it was
+        await pilot.pause(0.2)
+        assert app.focused is tree and tree.cursor_node.label.plain.startswith("prd")
+        await pilot.press("left")
+        assert tree.cursor_node.label.plain == "shop"
+        await pilot.press("left", "left", "left", "left")  # closes shop, goes up, closes the project, leaves the tree
+        await pilot.pause(0.1)
+        assert _labels(tree) == ["readable", "zebra"]
+        assert app.focused.id == "nav"
+    drive(steps, start="spec")
+
+
+def test_a_diagram_that_cannot_be_drawn_shows_its_source(monkeypatch):
+    from coworker.tui import blocks as b
+    assert [type(x) for x in pages.drawn("sankey-beta\n a,b,1")] == [b.Note, b.Raw]
+    assert isinstance(pages.drawn("sequenceDiagram\n A->>B: x")[0], b.Drawing)
+    monkeypatch.setattr(pages.termaid, "render", lambda *a, **kw: _raise("broken"))
+    assert "A->>B" in pages.drawn("sequenceDiagram\n A->>B: x")[1].text
+
+
+@pytest.mark.parametrize("size", [(160, 50), (80, 24)])
+def test_left_leads_to_the_pages_and_right_into_one(board, size):
+    async def steps(app, pilot):
+        for name in ("", "sessions", "rules", "tools"):
+            app.go(name)
+            await settle(app, pilot)
+            await pilot.press("left")
+            assert app.focused.id == "nav", name
+            await pilot.press("right")
+            await pilot.pause(0.1)
+            assert app.path == name and app.focused.id != "nav" and app.screen.query_one("#main") in app.focused.ancestors_with_self
+        app.go("sessions")
+        await settle(app, pilot)
+        await pilot.press("left", "down", "right")  # the page below in the list
+        await settle(app, pilot)
+        assert app.path == "memory" and app.focused.id != "nav"
+        await pilot.press("slash", "a", "b", "left", "X")  # in a text the arrow moves in the text
+        await until(pilot, lambda: app.focused.id == "search" and app.focused.value == "aXb")
+    drive(steps, size=size)
+
+
+# ── A page that is left while it works (TST-GY) ─────────────────────────────
+
+
+@pytest.mark.parametrize("work", ["the states arrive", "a view is chosen"])
+def test_a_board_that_is_left_while_it_draws_does_not_end_the_program(board, monkeypatch, work):
+    """Textual takes the cards away first and the board last. What the board does in between finds nothing to draw on."""
+    held, let_go, drew = threading.Event(), threading.Event(), []
+    real, draw = boards.live.live_sessions, boards.Board._draw
+
+    def slow():
+        if held.is_set():
+            let_go.wait(5)
+        return real()
+
+    async def between(self):
+        assert not self.query("#none")
+        if work == "a view is chosen":
+            self.run_worker(self.draw())
+        let_go.set()
+        await until_true(lambda: drew)
+        await asyncio.sleep(0.1)
+
+    async def seen_draw(self, by_state):
+        if let_go.is_set() and not self.query("#none"):
+            drew.append(True)
+        await draw(self, by_state)
+    monkeypatch.setattr(boards.live, "live_sessions", slow)
+    monkeypatch.setattr(boards.Board, "_draw", seen_draw)
+
+    async def steps(app, pilot):
+        old = app.screen.query_one(boards.Board)
+        await until(pilot, lambda: not old.asking)
+        monkeypatch.setattr(boards.Board, "on_unmount", between, raising=False)
+        held.set()
+        old.load()
+        await until(pilot, lambda: old.asking)
+        app.go("rules")
+        await until(pilot, lambda: bool(drew) and not old.is_attached)
+        await settle(app, pilot)
+        assert "could not load" not in flat(app)
+    drive_live(steps)
+
+
+async def until_true(ready):
+    for _ in range(200):
+        if ready():
+            return
+        await asyncio.sleep(0.02)
+    raise AssertionError("it did not happen in time")
+
+
+def test_only_what_fails_on_a_widget_that_is_gone_is_let_pass():
+    from types import SimpleNamespace
+
+    from coworker.tui.gone import while_shown
+
+    @while_shown
+    async def job(self):
+        raise ValueError("broken")
+
+    def widget(there=True, taken=False, page_taken=False):
+        page, made = SimpleNamespace(_pruning=page_taken), SimpleNamespace(is_attached=there, _pruning=taken)
+        made.ancestors_with_self = [made, page]
+        return made
+    for left in (widget(taken=True), widget(there=False), widget(page_taken=True)):
+        asyncio.run(job(left))
+    with pytest.raises(ValueError):
+        asyncio.run(job(widget()))
+
+
+def test_a_card_that_comes_when_its_board_is_left_does_not_end_the_program(board):
+    """Textual makes nothing inside a widget that is mounted on one being taken away, but tells it that it is mounted."""
+    board.live.put("one", "busy")
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query(boards.Card)))
+        app.screen.query_one(boards.Board)._pruning = True  # and it stays so: what is left runs on until the program ends
+        old = app.screen.query_one(boards.Card)
+        await old.query_one(".face").remove()
+        old.drawn = None
+        old.on_mount()
+        app.screen.query_one(boards.Board).tick()
+    drive_live(steps)
+
+
+# ── A permission prompt (TST-GZ) ────────────────────────────────────────────
+
+PERMISSION = {**ASK, "kind": "permission", "question": "Bash command · Do you want to proceed?", "command": "rm -rf [build]/\\\n  && make", "flag": None, "mark": "p-1", "free": None}
+
+
+def test_a_permission_prompt_shows_its_whole_command_or_takes_no_answer(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    asks["one"] = PERMISSION
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: "make" in seen(app))
+        assert "rm -rf [build]/" in seen(app) and len(app.screen.query("Button.answer")) == 2
+        asks["one"] = {**PERMISSION, "command": None, "answers": [], "flag": "not all of it is on the screen", "mark": "p-2"}
+        app.screen.query_one(boards.Board).load()
+        await until(pilot, lambda: "answer in the terminal: not all of it is on the screen" in seen(app) or "This is a new prompt." in seen(app))
+        assert not app.screen.query("Button.answer") and "make" not in seen(app)
+        await until(pilot, lambda: "answer in the terminal: not all of it is on the screen" in seen(app))
+    drive_live(steps)
+    assert not sent
+
+
+def test_a_permission_prompt_that_follows_a_question_takes_no_answer_at_once(board, monkeypatch):
+    asks, sent = _asking(board, monkeypatch)
+    monkeypatch.setattr(boards, "NEW_PROMPT_S", 4)
+
+    async def steps(app, pilot):
+        await until(pilot, lambda: bool(app.screen.query("Button.answer")))
+        asks["one"] = PERMISSION
+        app.screen.query_one(boards.Board).load()
+        await until(pilot, lambda: "This is a new prompt." in seen(app))
+        card = app.screen.query_one(boards.Card)
+        assert all(button.disabled for button in card.query("Button.answer"))
+        card.send("p-1", "1", None)  # also not by a key that was on its way
+        assert not sent and not card.kept.get("sending")
+        await until(pilot, lambda: bool(card.query("Button.answer")) and not any(button.disabled for button in card.query("Button.answer")))
+        assert "This is a new prompt." not in seen(app)
+        card.query("Button.answer").first(Button).press()
+        await until(pilot, lambda: bool(sent))
+        assert sent[0][1:3] == ("p-1", "1")
+    drive_live(steps)
+
+
+def test_a_tech_lead_stands_first_in_its_project():
+    def one(sid, checkout, led=False):
+        return {"id": sid, "state": "idle", "since": 0, "by_script": False, "project": "shop", "checkout": checkout, "tech_lead": led, "lead": False, "lead_session": None, "team": None, "name": sid}
+    shown, _ = boards.groups([one("a", "/x/alpha"), one("b", "/x", True)], 0, False, False)
+    assert [cards[0]["id"] for *_, cards in shown] == ["b", "a"]

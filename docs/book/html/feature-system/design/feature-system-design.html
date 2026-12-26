@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="feature-system-design.html" aria-current="page"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/feature-system-prd.html"><span class="tree-ord">1</span>Feature System — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/feature-system-prd-standing-rules.html">Feature System — PRD: the standing rules</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/feature-system-decision-history.html"><span class="tree-ord">2</span>Feature System — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="feature-system-design.html" aria-current="page"><span class="tree-ord">3</span>Feature System — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="feature-system-design-standing-rules.html">Feature System — Design: the standing rules</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/feature-system-impl-plan.html"><span class="tree-ord">4</span>Feature System — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/feature-system-impl-plan-02-standing-rules.html">Feature System — Implementation Plan, part 02 (the standing rules)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/feature-system-test-plan.html"><span class="tree-ord">5</span>Feature System — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/feature-system-test-plan-standing-rules.html">Feature System — Test Plan: the standing rules</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -43,7 +43,7 @@
 <p>Records are YAML files, one per feature, so a user can edit fields the commands do not expose. Unknown keys survive a load and save. Activation writes only <code>CLAUDE.local.md</code>, never the committed <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, because the active feature is a personal working state (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-B">ARD-B</a>). The old &quot;initiative&quot; spelling is read in place and never migrated automatically (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-C">ARD-C</a>).</p>
 <h3 id="design">Design</h3>
 <h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — Names</h4>
-<p>A feature name must match lowercase letters and digits joined by single hyphens, such as <code>spec-driven-development</code>. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a>. Today <code>create</code>, <code>edit</code>, <code>show</code>, <code>activate</code>, and <code>remove</code> stop on a bad name with an uncaught Python error and a traceback, which exits with status 1, while <code>start</code> prints the error cleanly but exits 0 (<a class="id-ref" href="#QUES-A">QUES-A</a>).</p>
+<p>A feature name must match lowercase letters and digits joined by single hyphens, such as <code>spec-driven-development</code>. The check runs on every load, save, and existence test, so no command can read or write a file outside the features directory through the name. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a>. Every <code>coworker feature</code> command that takes a name checks it before it does anything else, prints the rule in one line and exits 2, the status of a wrong argument.</p>
 <h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — The record</h4>
 <p>A feature is stored at <code>~/.coworker/features/&lt;name&gt;.yaml</code>. Its fields are the name, a description, a goal, an approach, a testing note, recommended skills, a status (<code>active</code> until archived), the creation date, the projects in scope (each with a name, a role, and branches), links (each with a title, a URL, and an optional description that the block shows), decisions (date, decision, rationale, decided by), reference documents, artifacts, and remaining work. A project&#x27;s role is free text that defaults to <code>peer</code>. By convention it is <code>upstream</code>, <code>downstream</code>, or <code>peer</code>, but no command checks it, and any other text is stored and shown as given (<a class="id-ref" href="#QUES-H">QUES-H</a>). The goal, approach, testing note, recommended skills, link descriptions, artifacts, and remaining work have no command-line setter; they are edited in the YAML file. This implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-B">PRD-B</a>.</p>
 <h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Commands</h4>
@@ -69,8 +69,9 @@
 <td>URL<code>), a decision (</code>date\</td>
 <td>decision\</td>
 <td>rationale\</td>
-<td>by<code>, the format its </code>--help<code> documents; QUES-D says how it is stored today), or a reference document (</code>Title\</td>
-<td>path<code>), or archives. It accepts </code>-p DIR` but ignores it, because the record is shared by all projects. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a>.</td>
+<td>by<code>; only the first three </code>\</td>
+<td><code> separate, and the block names nobody when </code>by<code> is left out), or a reference document (</code>Title\</td>
+<td>path<code>), or archives. A project already in scope is refused with exit status 1, and then no option of the command is saved. It accepts </code>-p DIR` but ignores it, because the record is shared by all projects. Implements <a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a>.</td>
 </tr>
 <tr>
 <td><code>list [-p DIR] [-v]</code> / <code>show NAME [-p DIR]</code></td>
@@ -184,7 +185,7 @@
 </tr>
 <tr>
 <td>An <code>edit</code> with several options applies only some</td>
-<td>Not mitigated today (<a class="id-ref" href="#QUES-D">QUES-D</a>)</td>
+<td>The record is saved once, after every option was accepted (<a class="id-ref" href="#DSGN-C">DSGN-C</a>)</td>
 </tr>
 <tr>
 <td>Blank lines pile up in <code>CLAUDE.local.md</code> with each activation</td>
@@ -206,7 +207,7 @@
 <tr>
 <td><strong id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></strong></td>
 <td>A bad name already makes <code>create</code>, <code>edit</code>, <code>show</code>, <code>activate</code>, and <code>remove</code> exit 1, but with an uncaught Python traceback in place of a clear message; <code>start</code> prints a clear message but exits 0. Should every command print the message and exit 1, as <a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a> requires?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Yes, as <a class="id-ref" href="../prd/feature-system-prd.html#PRD-A">PRD-A</a> says; fixed on 2026-12-26 with exit status 2 (<a class="id-ref" href="#DSGN-A">DSGN-A</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -229,7 +230,7 @@
 <td><code>edit --add-decision</code> splits its value only at the first `\</td>
 <td><code>, so the rationale and decided-by parts stay glued into the decision text with their </code>\</td>
 <td><code> separators, the decided-by field is always empty, and the block shows </code>(by )<code> for every decision added this way. </code>edit --add-project` with a project already in scope returns before saving, discarding other options given in the same command. Fix both so <a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a> holds?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Yes, as <a class="id-ref" href="../prd/feature-system-prd.html#PRD-F">PRD-F</a> says; both fixed on 2026-12-26 (<a class="id-ref" href="#DSGN-C">DSGN-C</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -441,6 +442,11 @@
 <td>1.9</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="feature-system-design-standing-rules.html#DSGN-P">DSGN-P</a>: the standing rules, in a part of their own; <a class="id-ref" href="#QUES-M">QUES-M</a> to <a class="id-ref" href="#QUES-S">QUES-S</a> added (<a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-L">ARD-L</a> to <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-P">ARD-P</a>)</td>
+</tr>
+<tr>
+<td>1.10</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-C">DSGN-C</a>: a bad name is one line and exit status 2; <code>edit</code> splits a decision into its four parts and saves all options or none; <a class="id-ref" href="#QUES-A">QUES-A</a> and <a class="id-ref" href="#QUES-D">QUES-D</a> answered</td>
 </tr>
 </tbody></table></div>
       </div>

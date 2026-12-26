@@ -118,9 +118,29 @@ Once `~/.coworker/` exists (`init --global` creates it), the walk from any folde
 
 Claude Code runs the command in the setting `statusLine` and shows what it prints under the prompt. `coworker statusline on` sets that to `~/.coworker/bin/coworker statusline draw`, after a backup of `settings.json`. A status line of the user's own is kept, unless `--replace` is given. `off` takes the setting away again, and only when it is this one. `on` changes nothing when `~/.coworker/bin/coworker` is not there. Nothing switches it on by itself. This implements PRD-N.
 
-`draw` (`src/coworker/analytics/draw_status.py`) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder and session. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.
+`draw` (`src/coworker/analytics/draw_status.py`) prints four rows: the path of the project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; the name of the session and its ID with six spaces between, the folder when the session works in one below the project's path, and the version of walter-worker. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, `git` and `tmux`, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.
 
 Two figures differ from what Claude Code reports, for a session whose model was put in Claude's place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model's own size. The prices are a table in the file, taken from the owner's script on 2026-12-25; they are not looked up, so they can be out of date.
+
+The version is the first seven characters of the commit that the installed `coworker` was built from, and the day of the build, both from `~/.coworker/build.json`. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.
+
+Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner's theme.
+
+| Row | Items, each with the color of its value |
+|---|---|
+| 1 | 📁 project path teal 43, bold; 🎯 feature gold 214, or `none` in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, `@` yellow 220, computer sky 117; 🕐 start silver 250 |
+| 2 | 🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api |
+| 3 | 🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for `ask` and yellow 220 for `auto`, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or `clean` in gray 243; 💬 last_commit coral 209, its time gray 243 |
+| 4 | 🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243 |
+
+| Value | Calm | Yellow 220 | Red 131 |
+|---|---|---|---|
+| ctx | green 71, below 50% | from 50% | from 80% |
+| cost | soft green 108, up to $1 | over $1 | over $3 |
+| elapsed | soft green 108, up to 30 minutes | over 30 minutes | over 1 hour |
+| avg_api | soft green 108, up to 3 s | over 3 s | over 8 s |
+| turns | soft green 108, up to 100 | over 100 | never |
+| effort | low: soft green 108 | medium | high; max is rose 211 |
 
 `draw` also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to `coworker statusline`, which prints nothing. `coworker purge` asks for `coworker statusline off` first, because it deletes the command the setting runs.
 
@@ -239,4 +259,5 @@ Files backed up before a change can be restored with `coworker restore <label>`:
 | 0.12 | 2026-12-25 | DSGN-L to DSGN-P (part on the shipped skills) and QUES-Z to QUES-AI added; DSGN-F: an approved skill goes to OpenCode only when it is switched on |
 | 0.13 | 2026-12-25 | DSGN-A, DSGN-G: no command writes a `CLAUDE.md` since commit `80e4465` (install-and-uninstall ARD-K); QUES-M closed |
 | 0.14 | 2026-12-26 | DSGN-H: a backup never replaces an older copy of the same second, a label matches exactly, and `restore` copies what it overwrites first; QUES-I answered |
-| 0.15 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |
+| 0.15 | 2026-12-26 | DSGN-J: the signs and colors, the installed version (ARD-O), the project's path, and the session's name and ID apart |
+| 0.16 | 2026-12-26 | DSGN-A: `init --project` keeps an existing `coworker.yaml` (QUES-B, no longer blocking); DSGN-D: sessions are counted across worktrees |

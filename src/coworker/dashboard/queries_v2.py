@@ -323,6 +323,19 @@ _CORRECTION_SQL = " OR ".join(
      "thats not", "not what", "you didn", "still not", "still broken", "doesn't work", "does not work"))
 
 
+def earlier_prompts(limit: int = 3000) -> list[dict]:
+    """The user's own prompts of one line, newest first, each once: what the terminal dashboard completes a typed text with."""
+    conn = get_db()
+    try:
+        return _rows(conn, f"""
+            SELECT TRIM({PROMPT_TEXT}) AS text, s.project, MAX(m.ts) AS ts
+            FROM messages m JOIN sessions s ON s.id = m.session_id
+            WHERE {PROMPT_SQL} AND LENGTH({PROMPT_TEXT}) BETWEEN 4 AND 200 AND INSTR(TRIM({PROMPT_TEXT}), CHAR(10)) = 0
+            GROUP BY 1, 2 ORDER BY 3 DESC LIMIT ?""", [limit])
+    finally:
+        conn.close()
+
+
 def prompts(f: Filters) -> dict:
     w, p = f.where()
     conn = get_db()

@@ -100,3 +100,9 @@ FooterKey .footer-key--key { color: $clay; background: $ocean-900; }
 Moved { align: center middle; background: $ocean-900 60%; }
 Moved > Vertical { width: 72; max-width: 90%; height: auto; background: $ocean-700; border: round $crayon; padding: 1 2; }
 .switched-on { margin-bottom: 1; }
+
+.drawing { height: auto; margin: 0 0 1 0; }
+.drawing Static { width: auto; }
+Tree > .tree--cursor, Tree:focus > .tree--cursor { background: $line-strong; color: $ink; }
+Tree > .tree--guides, Tree > .tree--guides-hover, Tree > .tree--guides-selected { color: $line-strong; }
+MarkdownH1, MarkdownH2, MarkdownH3 { color: $clay; content-align: left middle; }

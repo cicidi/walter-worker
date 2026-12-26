@@ -3,13 +3,15 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from pathlib import Path
 
 from rich.cells import cell_len
 from rich.text import Text
 from textual import events, on, work
+from textual.actions import SkipAction
 from textual.app import ComposeResult
 from textual.binding import Binding
-from textual.containers import Horizontal, Vertical
+from textual.containers import Horizontal, HorizontalScroll, Vertical
 from textual.content import Content
 from textual.coordinate import Coordinate
 from textual.timer import Timer
@@ -19,6 +21,8 @@ from textual.widgets import Markdown as MarkdownView
 
 from . import blocks as b
 from . import fmt, pages
+from .gone import while_shown
+from .hints import SearchHints
 
 
 def words(text, style: str = b.INK) -> Text:
@@ -33,6 +37,11 @@ class Line(Input):
 
     def __init__(self, *args, **kw):
         super().__init__(*args, select_on_focus=False, compact=True, **kw)
+
+    def action_cursor_left(self, select: bool = False) -> None:
+        if not self.value:
+            raise SkipAction
+        super().action_cursor_left(select)
 
     def _on_paste(self, event: events.Paste) -> None:
         event.text = " ".join(event.text.splitlines())  # Textual's own handler, which runs next, takes the first line only
@@ -59,6 +68,7 @@ class Grid(DataTable):
             self.set_interval(3, self.follow)
 
     @work(group="states")
+    @while_shown
     async def follow(self) -> None:
         """A session that starts or ends while the table is shown changes its state there."""
         if self.asking:
@@ -181,6 +191,11 @@ class Grid(DataTable):
     def action_flip(self) -> None:
         self.sort_by(self.by or 0, not self.down)
 
+    def action_cursor_left(self) -> None:
+        if not self.scroll_offset.x:
+            raise SkipAction  # nothing of the table is further left, so the list of pages is
+        super().action_cursor_left()
+
     def action_copy_resume(self) -> None:
         row = self.row or {}
         if resume := row.get("resume"):
@@ -221,6 +236,7 @@ class Fold(Collapsible):
             self.load()
 
     @work
+    @while_shown
     async def load(self) -> None:
         if self.asked:
             return
@@ -281,6 +297,7 @@ class Acts(Vertical):
             self.run_act(act, event.button)
 
     @work
+    @while_shown
     async def run_act(self, act: b.Act, button: Button) -> None:
         said = self.query_one(".said", Static)
         button.disabled = True
@@ -323,6 +340,7 @@ class Switches(Vertical):
         self.put(event.switch, event.value)
 
     @work
+    @while_shown
     async def put(self, switch: Switch, value: bool) -> None:
         said = switch.parent.query_one(".said", Static)
         count = self.screen.query(".switched-on")
@@ -342,12 +360,96 @@ class Switches(Vertical):
             self.screen.set_focus(switch)
 
 
-class FileTree(Tree):
+class Branches(Tree):
+    """A tree that ← and → walk as in a file manager. ← on its first level goes on to what is left of it."""
+
+    BINDINGS = [Binding("left", "close", "Close", show=False), Binding("right", "unfold", "Open", show=False)]
+
+    def __init__(self):
+        super().__init__("", classes="fill")
+        self.show_root = False
+
+    def on_focus(self) -> None:
+        if self.cursor_line < 0:
+            self.cursor_line = 0
+
+    def action_close(self) -> None:
+        node = self.cursor_node
+        if node and node.is_expanded and node.allow_expand:
+            node.collapse()
+        elif node and node.parent and node.parent is not self.root:
+            self.move_cursor(node.parent)
+        else:
+            raise SkipAction
+
+    def action_unfold(self) -> None:
+        node = self.cursor_node
+        if node and node.allow_expand and not node.is_expanded:
+            node.expand()
+        elif node and node.children:
+            self.move_cursor(node.children[0])
+
+
+class DocTree(Branches):
+    """Project → feature → kind → document. A document opens."""
+
+    def __init__(self, roots: list[b.DocRoot]):
+        super().__init__()
+        self.roots = roots
+
+    def on_mount(self) -> None:
+        self.root.expand()
+        if not self.roots[0].name:
+            self.root.data = self.roots[0]
+            self.read(self.root)
+        else:
+            for one in self.roots:
+                self.root.add(b.rich((one.name, "bold"), "   ", one.about), data=one, expand=len(self.roots) == 1)
+            if len(self.roots) == 1:
+                self.read(self.root.children[0])
+
+    @on(Tree.NodeExpanded)
+    def _expanded(self, event: Tree.NodeExpanded) -> None:
+        if isinstance(event.node.data, b.DocRoot) and event.node is not self.root and not event.node.children:
+            self.read(event.node)
+
+    @work(group="read")
+    @while_shown
+    async def read(self, node) -> None:
+        try:
+            found = await asyncio.to_thread(pages.doc_tree, node.data)
+        except Exception as e:
+            node.add_leaf(b.rich((f"This folder could not be read. {e}", b.TONE["bad"])))
+            return
+        if node.children:
+            return
+        self.fill(node, found)
+        if not node.children:
+            node.add_leaf(b.rich(b.dim("No document is here.")))
+        if self.has_focus:
+            self.on_focus()
+
+    def fill(self, at, folder: dict) -> None:
+        for path in sorted(folder["files"], key=lambda p: (len(p.name), p.name)):
+            at.add_leaf(b.rich((path.name, b.INK2)), data=path)
+        for name, inner in sorted(folder["folders"].items(), key=lambda i: pages.in_reading_order(i[0])):
+            if len(inner["files"]) == 1 and not inner["folders"]:  # one document alone needs no folder to open first
+                at.add_leaf(b.rich((name, "bold"), b.dim("   " + inner["files"][0].name)), data=inner["files"][0])
+            else:
+                self.fill(at.add(b.rich((name, "bold"))), inner)
+
+    @on(Tree.NodeSelected)
+    def _open(self, event: Tree.NodeSelected) -> None:
+        event.stop()
+        if isinstance(path := event.node.data, Path):
+            self.app.open(path.name, lambda: pages.document(path))
+
+
+class FileTree(Branches):
     """Project → folder → file, filled as it is opened."""
 
     def __init__(self, root: dict):
-        super().__init__("Files", classes="fill")
-        self.show_root = False
+        super().__init__()
         self.data_root = root
 
     def on_mount(self) -> None:
@@ -384,13 +486,13 @@ class SearchBar(Horizontal):
 
     def compose(self) -> ComposeResult:
         yield Static("Search ", classes="search-label")
-        yield Line(self.value, placeholder=SEARCH_HINT, id="search")
+        yield Line(self.value, placeholder=SEARCH_HINT, id="search", suggester=SearchHints(self.app.known))
 
     @on(Input.Submitted)
     def _submitted(self, event: Input.Submitted) -> None:
         event.stop()
         kept = {"scripts": True} if self.app.extra.get("scripts") else {}
-        self.app.go("sessions", q=event.value.strip(), **kept)
+        self.app.search_for(event.value.strip(), **kept)
 
 
 class Lessons(Vertical):
@@ -427,6 +529,7 @@ class Lessons(Vertical):
         self.load()
 
     @work(exclusive=True)
+    @while_shown
     async def load(self) -> None:
         out = self.query_one(".lesson-rows")
         try:
@@ -471,6 +574,10 @@ def widget(block) -> Widget:
             return Acts(block)
         case b.Switches():
             return Switches(block)
+        case b.Drawing():
+            return HorizontalScroll(Static(Text(block.text, style=b.INK2, no_wrap=True)), classes="drawing")
+        case b.Docs():
+            return DocTree(block.roots)
         case b.Files():
             return FileTree(block.root)
         case b.SearchBar():

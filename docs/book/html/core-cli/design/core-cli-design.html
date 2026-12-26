@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-design.html" aria-current="page"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="core-cli-design.html" aria-current="page"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../test-plan/core-cli-test-plan.html"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -123,14 +123,80 @@
 <p><code>upgrade [--dry-run] [-y]</code> rewrites old <code>INITIATIVE</code> markers as <code>FEATURE</code> in the <code>CLAUDE.local.md</code> of the home folder and of every checkout of every catalog project, with a backup under the label <code>initiative-markers</code> (feature-system <a class="id-ref" href="#DSGN-F">DSGN-F</a>). It lists the files. With <code>--dry-run</code>, or without a terminal and without <code>-y</code>, it stops there; in a terminal without <code>-y</code> it asks before writing. Unless it is a dry run, it then sets up the tech lead&#x27;s folder (<a href="../../walter-worker-swarm/design/walter-worker-swarm-design.html">walter-worker-swarm</a>). Last, it prints that <code>~/.claude/CLAUDE.md</code> is the user&#x27;s and is not changed, and the path of the rules template to copy from by hand. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-I">PRD-I</a>.</p>
 <p>Until commit <code>80e4465</code> (2026-12-16) the command also merged the template into <code>~/.claude/CLAUDE.md</code>, section by section, against the template as last written (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-H">ARD-H</a>). <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-K</a> ended that. The merge itself, <a href="../../../../../src/coworker/semantic_merge.py"><code>src/coworker/semantic_merge.py</code></a>, and its tests are still in the repository, and no command calls it.</p>
 <h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — <code>restore</code></h4>
-<p>Backups are folders named <code>&lt;YYYYMMDD-HHMMSS&gt;-&lt;label&gt;</code> under <code>~/.coworker/backups/</code>, each holding copies at their original absolute paths. At most twenty folders are kept per label; the <code>pristine</code> folder, the snapshot the installer takes before its first change and <code>uninstall --restore-pristine</code> restores, is never pruned. <code>restore BACKUP</code> accepts a path, a folder name, or a label, and a label picks the newest folder whose name ends with it. It lists up to ten files, asks for confirmation unless <code>-y</code> is given, and copies every file back. It does not back up the current files first and does not delete files absent from the backup. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under <code>~/.coworker/backups/</code>, <code>restore</code> accepts any existing directory given as a path, and copies each file in it to the absolute path that mirrors its place in that directory (<a class="id-ref" href="#QUES-V">QUES-V</a>). This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a>; the label match can pick a longer label (<a class="id-ref" href="#QUES-I">QUES-I</a>).</p>
+<p>Backups are folders named <code>&lt;YYYYMMDD-HHMMSS&gt;-&lt;label&gt;</code> under <code>~/.coworker/backups/</code>, each holding copies at their original absolute paths. At most twenty folders are kept per label; the <code>pristine</code> folder, the snapshot the installer takes before its first change and <code>uninstall --restore-pristine</code> restores, is never pruned. <code>restore BACKUP</code> accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under <code>~/.coworker/backups/</code> counts before a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless <code>-y</code> is given, and copies every file back. The files it overwrites are copied first, under the label <code>pre-restore</code>; it does not delete files absent from the backup. Backups of one label taken in the same second share a folder, so the files of one run come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under <code>~/.coworker/backups/</code>, <code>restore</code> accepts any existing directory given as a path, and copies each file in it to the absolute path that mirrors its place in that directory (<a class="id-ref" href="#QUES-V">QUES-V</a>). This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a>.</p>
 <h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — <code>state-update</code></h4>
 <p><code>state-update [TASK] [-s SUMMARY]</code> walks up from the current folder to the first folder containing a <code>.coworker/</code> folder or a <code>CLAUDE.local.md</code> file, and exits silently with status 0 if none is found. It writes <code>&lt;root&gt;/docs/state/state-&lt;TASK&gt;.md</code>, where TASK defaults to today&#x27;s date. A new file gets a heading, a start time, a status line, and a <code>## Progress</code> section; an existing file gets a timestamped update with the summary.</p>
 <p>Once <code>~/.coworker/</code> exists (<code>init --global</code> creates it), the walk from any folder under the home folder stops at the home folder at the latest. A repository that walter-worker does not manage therefore gets its note written to <code>~/docs/state/state-&lt;date&gt;.md</code> when someone runs the command there by hand (<a class="id-ref" href="#QUES-L">QUES-L</a>). Since <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>, no Stop hook runs it. <a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a> is therefore not met: it requires doing nothing outside a managed project. The summary is also ignored when the file is first created (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
 <h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — <code>statusline</code></h4>
 <p>Claude Code runs the command in the setting <code>statusLine</code> and shows what it prints under the prompt. <code>coworker statusline on</code> sets that to <code>~/.coworker/bin/coworker statusline draw</code>, after a backup of <code>settings.json</code>. A status line of the user&#x27;s own is kept, unless <code>--replace</code> is given. <code>off</code> takes the setting away again, and only when it is this one. <code>on</code> changes nothing when <code>~/.coworker/bin/coworker</code> is not there. Nothing switches it on by itself. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-N">PRD-N</a>.</p>
-<p><code>draw</code> (<a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints four rows: project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; folder and session. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.</p>
+<p><code>draw</code> (<a href="../../../../../src/coworker/analytics/draw_status.py"><code>src/coworker/analytics/draw_status.py</code></a>) prints four rows: the path of the project, feature, tmux session, user and start time; model, effort, how full the context is, cost, prompts, time, and average time of the model for each prompt; branch, lines changed by Claude, lines not committed, and the last commit; the name of the session and its ID with six spaces between, the folder when the session works in one below the project&#x27;s path, and the version of walter-worker. In a narrow terminal a row goes on in the next line, and no item is split. It uses the Python standard library, <code>git</code> and <code>tmux</code>, and sends nothing. All calls of git together take at most two seconds. On an error it prints one line with the kind of error, and never fails.</p>
 <p>Two figures differ from what Claude Code reports, for a session whose model was put in Claude&#x27;s place by a router. The cost is worked out from the tokens in the transcript and the price of each model, and the context is measured against that model&#x27;s own size. The prices are a table in the file, taken from the owner&#x27;s script on 2026-12-25; they are not looked up, so they can be out of date.</p>
+<p>The version is the first seven characters of the commit that the installed <code>coworker</code> was built from, and the day of the build, both from <code>~/.coworker/build.json</code>. The version of the package is not shown, because it has been 0.1.0 since the start. Without that file, as in a development install, the item is left out.</p>
+<p>Each item is a sign and a name in one color, and its value in another. The numbers are those of the 256 terminal colors; they come close to Benjamin Blue, the owner&#x27;s theme.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Row</th>
+<th>Items, each with the color of its value</th>
+</tr></thead><tbody>
+<tr>
+<td>1</td>
+<td>📁 project path teal 43, bold; 🎯 feature gold 214, or <code>none</code> in red 131; 🖥️ tmux lavender 183, only inside tmux; 👤 user silver 250, <code>@</code> yellow 220, computer sky 117; 🕐 start silver 250</td>
+</tr>
+<tr>
+<td>2</td>
+<td>🤖 model peach 216, bold; 🧠 effort by its level; 💭 ctx a bar of 20 blocks; 💰 cost; 🔄 turns; ⏱️ elapsed; ⚡ avg_api</td>
+</tr>
+<tr>
+<td>3</td>
+<td>🌿 branch mint 121; 🔀 PR, the PR mode: green 71 for <code>ask</code> and yellow 220 for <code>auto</code>, what set it gray 243, only where the mode is checked; ✏️ claude_change and 📝 local_change green 71 for added and red 131 for removed lines, or <code>clean</code> in gray 243; 💬 last_commit coral 209, its time gray 243</td>
+</tr>
+<tr>
+<td>4</td>
+<td>🪪 session name and session ID silver 250, with six spaces between; 📂 folder orange 172, only when the session works in a folder below the project path; 🧰 walter-worker gold 214, its day gray 243</td>
+</tr>
+</tbody></table></div>
+<div class="table-wrap"><table><thead><tr>
+<th>Value</th>
+<th>Calm</th>
+<th>Yellow 220</th>
+<th>Red 131</th>
+</tr></thead><tbody>
+<tr>
+<td>ctx</td>
+<td>green 71, below 50%</td>
+<td>from 50%</td>
+<td>from 80%</td>
+</tr>
+<tr>
+<td>cost</td>
+<td>soft green 108, up to $1</td>
+<td>over $1</td>
+<td>over $3</td>
+</tr>
+<tr>
+<td>elapsed</td>
+<td>soft green 108, up to 30 minutes</td>
+<td>over 30 minutes</td>
+<td>over 1 hour</td>
+</tr>
+<tr>
+<td>avg_api</td>
+<td>soft green 108, up to 3 s</td>
+<td>over 3 s</td>
+<td>over 8 s</td>
+</tr>
+<tr>
+<td>turns</td>
+<td>soft green 108, up to 100</td>
+<td>over 100</td>
+<td>never</td>
+</tr>
+<tr>
+<td>effort</td>
+<td>low: soft green 108</td>
+<td>medium</td>
+<td>high; max is rose 211</td>
+</tr>
+</tbody></table></div>
 <p><code>draw</code> also keeps the figures for the dashboard (analytics-dashboard DSGN-CX). A user with a status line of their own can go on handing the same document to <code>coworker statusline</code>, which prints nothing. <code>coworker purge</code> asks for <code>coworker statusline off</code> first, because it deletes the command the setting runs.</p>
 <h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a> — The settings file</h4>
 <p>In the part <a href="core-cli-design-settings.html">the settings file</a>: the order in which the places of a setting are asked, the sections of the file, secrets, and <code>coworker config</code>.</p>
@@ -253,7 +319,7 @@
 <tr>
 <td><strong id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></strong></td>
 <td>A <code>restore</code> label also matches longer labels ending in it, so <code>sync</code> can pick a <code>json-sync</code> backup. Match the label exactly?</td>
-<td>Found in the code at <code>a0f4ce0</code>.</td>
+<td>Yes, as <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a> says; fixed on 2026-12-26 (<a class="id-ref" href="#DSGN-H">DSGN-H</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -534,6 +600,16 @@
 <td>0.13</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#DSGN-A">DSGN-A</a>, <a class="id-ref" href="#DSGN-G">DSGN-G</a>: no command writes a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> since commit <code>80e4465</code> (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-K">ARD-K</a>); <a class="id-ref" href="#QUES-M">QUES-M</a> closed</td>
+</tr>
+<tr>
+<td>0.14</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-H">DSGN-H</a>: a backup never replaces an older copy of the same second, a label matches exactly, and <code>restore</code> copies what it overwrites first; <a class="id-ref" href="#QUES-I">QUES-I</a> answered</td>
+</tr>
+<tr>
+<td>0.15</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#DSGN-J">DSGN-J</a>: the signs and colors, the installed version (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-O">ARD-O</a>), the project&#x27;s path, and the session&#x27;s name and ID apart</td>
 </tr>
 </tbody></table></div>
       </div>

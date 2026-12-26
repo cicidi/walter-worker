@@ -68,3 +68,13 @@ _call() {
   grep -q 'feature_gate.py' "$TEST_TMP/py-calls"
   [[ "$output" == *'"deny"'* ]]
 }
+
+@test "opening a pull request asks, and one reply is printed for a call" {
+  _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"gh pr create --fill\"}}"
+  [[ "$output" == *'"ask"'* ]]
+  _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"mcp__github__merge_pull_request\",\"tool_input\":{}}"
+  [[ "$output" == *'"ask"'* ]]
+  # The checkout has no feature, so the commit is refused; that reply goes before the question.
+  _call "{\"session_id\":\"s1\",\"cwd\":\"$PROJ\",\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git commit -m x && gh pr create\"}}"
+  [[ "$output" == *'"deny"'* && "$output" != *'"ask"'* ]]
+}

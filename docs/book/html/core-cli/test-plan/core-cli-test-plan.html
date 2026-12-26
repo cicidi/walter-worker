@@ -18,7 +18,7 @@
   <aside class="sidebar">
   <nav aria-label="Directory">
     <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
-    <ul class="tree"><li class="tree-branch"><details open><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details open><summary><a class="tree-link" href="core-cli-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
+    <ul class="tree"><li class="tree-branch"><details><summary><a class="tree-link" href="../prd/core-cli-prd.html"><span class="tree-ord">1</span>Core CLI — PRD</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-settings.html">Core CLI — PRD: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../prd/core-cli-prd-skills.html">Core CLI — PRD: the shipped skills</a></li></ul></details></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/core-cli-decision-history.html"><span class="tree-ord">2</span>Core CLI — Decision History</a></li><li class="tree-branch"><details><summary><a class="tree-link" href="../design/core-cli-design.html"><span class="tree-ord">3</span>Core CLI — Design</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-settings.html">Core CLI — Design: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="../design/core-cli-design-skills.html">Core CLI — Design: the shipped skills</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="../impl-plan/core-cli-impl-plan.html"><span class="tree-ord">4</span>Core CLI — Implementation Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-02-settings.html">Core CLI — Implementation Plan, part 02 (the settings file)</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/core-cli-impl-plan-03-skills.html">Core CLI — Implementation Plan, part 03 (the shipped skills)</a></li></ul></details></li><li class="tree-branch"><details><summary><a class="tree-link" href="core-cli-test-plan.html" aria-current="page"><span class="tree-ord">5</span>Core CLI — Test Plan</a></summary><ul class="tree"><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-settings.html">Core CLI — Test Plan: the settings file</a></li><li class="tree-leaf"><a class="tree-link" href="core-cli-test-plan-skills.html">Core CLI — Test Plan: the shipped skills</a></li></ul></details></li></ul>
   </nav>
 </aside>
   <main class="content">
@@ -109,8 +109,8 @@
 <tr>
 <td><strong id="TST-L"><a id="tst-l"></a><a class="id-ref" href="#TST-L">TST-L</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td>Restore by label works, an unknown backup is an error, and declining leaves the file alone</td>
-<td><code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
+<td>Restore by label works, an unknown backup is an error, declining leaves the file alone, a label does not match a longer one, two backups in one second both survive, and a restore can be undone at once</td>
+<td><code>test_backup.py</code>; <code>test_cli.py</code> <code>test_it_restores_by_label</code>, <code>test_an_unknown_backup_is_an_error</code>, <code>test_declining_leaves_the_file_alone</code></td>
 </tr>
 <tr>
 <td><strong id="TST-M"><a id="tst-m"></a><a class="id-ref" href="#TST-M">TST-M</a></strong></td>
@@ -181,7 +181,7 @@
 <tr>
 <td><strong id="TST-V"><a id="tst-v"></a><a class="id-ref" href="#TST-V">TST-V</a></strong></td>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-N">PRD-N</a></td>
-<td>The status line shows the session and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; <code>on</code> and <code>off</code> change only that setting, after a backup, and keep a status line of the user&#x27;s own; <code>purge</code> asks for <code>off</code> first</td>
+<td>The status line shows the session and the installed version, and keeps the figures; a prompt is counted once; a routed model is priced at its own rate and measured by its own window; no item is split in a narrow terminal; bad input never fails; <code>on</code> and <code>off</code> change only that setting, after a backup, and keep a status line of the user&#x27;s own; <code>purge</code> asks for <code>off</code> first</td>
 <td><a href="../../../../../tests/python/test_draw_status.py"><code>tests/python/test_draw_status.py</code></a>, all tests; by hand on Linux: drawn in 0.16 seconds for a transcript of 22 MB. On a Mac: only by the automated tests, in the pull request&#x27;s checks</td>
 <td>pass 2026-12-25</td>
 </tr>
@@ -310,6 +310,16 @@
 <td>0.10</td>
 <td>2026-12-25</td>
 <td><a class="id-ref" href="#TST-B">TST-B</a>, <a class="id-ref" href="#TST-K">TST-K</a>, <a class="id-ref" href="#TST-O">TST-O</a> follow the code: no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> is written</td>
+</tr>
+<tr>
+<td>0.11</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>: exact labels, backups in one second, undoing a restore</td>
+</tr>
+<tr>
+<td>0.12</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-V">TST-V</a>: the installed version</td>
 </tr>
 </tbody></table></div>
       </div>
