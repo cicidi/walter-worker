@@ -107,7 +107,7 @@ It uses no `readlink -f`, which older Macs lack.
 
 After each save tmux-resurrect runs `coworker tmux note`. The hook names `~/.coworker/bin/coworker` and does nothing when it is missing. The command asks for the running Claude Code sessions and the id of each one's pane, by the functions of the Live page (`src/coworker/dashboard/live.py`), asks tmux for the session, window and pane number of that id, and writes them to `~/.coworker/tmux/claude/<name of the save>.json`: the tmux session, window and pane, the session's id and its folder. No text of a conversation is written. A file whose save is gone is deleted. Asking took 0.04 seconds on 2026-12-26.
 
-Two rules keep a note from being lost. An entry of the note before stays while its session does not run and its pane exists with a shell in it; it goes when the session runs again or the pane is gone. Otherwise the first save after a restore would drop every session the user has not started yet. And when Claude Code cannot be asked, the note before is kept as it is.
+Two rules keep a note from being lost. An entry of the note before stays as long as its pane exists, whatever program runs there. It goes when its session runs again, when another Claude Code session runs in that pane, or when the pane is gone. Otherwise the first save after a restore would drop every session the user has not started yet. And when Claude Code cannot be asked, the entries of the note before are kept and written under the name of the new save, because `resume` reads the note of the last save.
 
 When a save changes nothing, tmux-resurrect deletes it and the last save stays the last; the note is then written for that one, so a conversation begun since is in it.
 
@@ -192,3 +192,4 @@ The notes tie walter-worker to the way tmux-resurrect names its saves. The versi
 |---|---|---|
 | 0.1 | 2026-12-26 | First version |
 | 0.2 | 2026-12-26 | After the spec review: only the server `default` saves; exact names; sessions are created before the restore; notes outlive a save; another folder, a slow shell and a second restore; file modes |
+| 0.3 | 2026-12-26 | DSGN-F: when a noted session goes, and what is written when Claude Code cannot be asked |
