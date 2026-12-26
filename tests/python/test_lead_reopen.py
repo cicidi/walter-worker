@@ -76,3 +76,27 @@ def test_names_with_shell_characters_stay_one_argument(reopen):
 def test_an_unknown_session_is_an_error(reopen):
     out = reopen[0]("nobody")
     assert out.exit_code != 0 and "No session has the id or the name 'nobody'" in out.output
+
+
+def test_the_sessions_of_this_checkout_come_first(tmp_path):
+    """TST-AO: every feature has a task K; the one of the checkout the command is run in is meant, though another is newer."""
+    from coworker import lead
+    from coworker.analytics.db import SCHEMA
+
+    here, there = tmp_path / "here", tmp_path / "there"
+    for folder in (here, there):
+        (folder / ".git").mkdir(parents=True)
+    (here / "docs").mkdir()
+    conn = sqlite3.connect(":memory:")
+    conn.executescript(SCHEMA)
+    for sid, cwd, day in (("old", here / "docs", 20), ("new", here, 21), ("other", there, 24), ("nowhere", None, 25)):
+        conn.execute("INSERT INTO sessions (id, ide, cwd, created_at, agent_name) VALUES (?, 'claude-code', ?, ?, 'impl-k')",
+                     (sid, cwd and str(cwd), f"2026-12-{day}T10:00:00Z"))
+
+    def found(*args) -> list[str]:
+        return [s["id"] for s in lead.find_session(conn, *args)]
+    assert found("impl-k", here / "docs") == ["new", "old", "nowhere", "other"]
+    assert found("impl-k", there)[0] == "other" and found("impl-k") == ["nowhere", "other", "new", "old"]
+    conn.execute("UPDATE sessions SET agent_name = 'other' WHERE id = 'new'")
+    assert found("other", here)[0] == "other"  # a whole id is no name
+    conn.close()

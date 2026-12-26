@@ -2,8 +2,9 @@
 
 The brief (DSGN-B) lists one project of the catalog, its checkouts, the
 feature each checkout works on and the sessions of the last days, the newest
-first (DSGN-C). Everything here reads; only `start_argv`, `enter_command` and
-`reopen_command` describe a program to run, and none runs it.
+first (DSGN-C). `start_argv`, `enter_command` and `reopen_command` describe a
+program to run, and none runs it. Everything here reads, but for `tell`, which
+types one line into a running session's pane (DSGN-K).
 """
 from __future__ import annotations
 
@@ -14,6 +15,8 @@ import shlex
 import sqlite3
 import subprocess
 import sys
+import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -28,6 +31,9 @@ SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TOD
 NEEDED = ("prd", "design", "impl-plan", "test-plan")  # the documents a lead cuts its tasks and checks from
 OPEN_QUESTIONS = re.compile(r"^#{1,6} +(?:\d+\.? +)?\**Open Questions[\s*]*$", re.I)
 NEXT = re.compile(r"(?m)^- (?:下一步|next)[^:：\n]*[:：](.*(?:\n(?!- |<!--|## ).*)*)", re.I)  # of a handoff
+COMMAND_SIGNS = "/!#&@"  # what Claude Code takes, or took in some version, for a command, a shell line, a note or an address
+LEAVES = ("exit", "quit", ":q", ":q!", ":wq", ":wq!")  # words that end a session when they are the whole message
+PASTED = re.compile(r"\[Pastedtext#\d+(?:\+\d+lines?)?\]")  # how Claude Code shows a long pasted text, without its spaces
 LAYOUT_HOOK = (
     "tmux set-hook -g after-split-window "
     "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
@@ -111,6 +117,15 @@ def open_todos(checkout: str | Path) -> list[str]:
     return [line.strip()[5:].strip() for line in lines if line.strip().startswith("- [ ]")]
 
 
+def live_now() -> list[dict]:
+    """The Live page's sessions, each that runs in tmux with the id of its pane, such as %12 (DSGN-K)."""
+    from .dashboard import live
+
+    sessions = live.live_sessions()["sessions"]
+    alive = live.running(time.time())[0] or {}
+    return [{**s, "pane": (alive.get(s["id"]) or {}).get("pane")} for s in sessions]
+
+
 def recent_sessions(conn: sqlite3.Connection, days: int | None = DAYS, now: datetime | None = None) -> list[dict]:
     """Sessions by their last activity, the newest first (DSGN-C). `days` None lists them all.
 
@@ -178,7 +193,7 @@ def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict], name:
     for s in sessions:
         now_ = running.get(s["id"], {})
         s["state"] = now_.get("state") or "ended"
-        s["tmux"] = now_.get("tmux") or ""
+        s["tmux"], s["pane"] = now_.get("tmux") or "", now_.get("pane") or ""
         s["cwd"] = now_.get("cwd") or s["cwd"] or ""
         s["asked"] = (now_.get("question") or now_.get("prompt") or "").strip()
         owner, checkout = _place(s["cwd"], places)
@@ -269,13 +284,24 @@ def peers(live: list[dict], checkout: str, session: str = "") -> list[str]:
     return lines
 
 
-def find_session(conn: sqlite3.Connection, wanted: str) -> list[dict]:
-    """The sessions `wanted` may mean: an id or its start, or a name; the newest first."""
+def _checkout(folder: str | Path) -> str:
+    from .dashboard.spec_progress import checkout_of
+    return str(checkout_of(Path(folder).resolve()))
+
+
+def find_session(conn: sqlite3.Connection, wanted: str, here: str | Path = "") -> list[dict]:
+    """The sessions `wanted` may mean: an id or its start, or a name; the newest first.
+
+    With `here`, those of the checkout that folder is in come before the others (DSGN-O); a whole id comes first of all.
+    """
     rows = conn.execute(
         "SELECT id, name, cwd, ide FROM sessions WHERE id = ? OR id LIKE ? OR name = ? OR agent_name = ? "
         "ORDER BY COALESCE(NULLIF(closed_at, ''), created_at) DESC",
         (wanted, wanted.replace("%", "") + "%", wanted, wanted)).fetchall()
-    return [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
+    found = [dict(zip(("id", "name", "cwd", "ide"), row)) for row in rows]
+    if here:
+        found.sort(key=lambda s: (s["id"] != wanted, not s["cwd"] or _checkout(s["cwd"]) != _checkout(here)))
+    return found
 
 
 def reopen_command(session: dict, live: list[dict]) -> str:
@@ -287,6 +313,153 @@ def reopen_command(session: dict, live: list[dict]) -> str:
     if here:
         return f"tmux split-window -t {shlex.quote(here[0].split(':')[0] + ':')} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
     return f"tmux new-session -d -s {shlex.quote(Path(cwd).name)} -c {shlex.quote(cwd)} {shlex.quote(resume)}"
+
+
+def _named(s: dict) -> str:
+    """A session in a list to choose from. Names are what sessions wrote: only what a terminal shows as it is stays."""
+    line = f"{s['id']}  {_cell(s.get('name') or s.get('agent_name'), 40)}  {s.get('checkout') or s.get('cwd') or ''}"
+    return "".join(c for c in line if c.isprintable())
+
+
+def addressee(conn: sqlite3.Connection, live: list[dict], wanted: str, here: str | Path) -> tuple[dict | None, str]:
+    """The one running session `wanted` means for `tell`, or None and why there is none (DSGN-K).
+
+    An id, or its first 8 signs or more, counts everywhere. A name counts only in the checkout `here` is in:
+    every feature has a task K, so the impl-k that runs elsewhere is another one.
+    """
+    stored = find_session(conn, wanted, here) if wanted else []
+    names = {s["id"] for s in stored if not s["id"].startswith(wanted)}  # found by a name the database has
+    running = [s for s in live if s.get("state") != "ended"]
+    by_id = [s for s in running if len(wanted) >= 8 and s["id"].startswith(wanted)]
+    named = [s for s in running if s not in by_id and wanted
+             and (s["id"] in names or wanted in (s.get("name"), s.get("agent_name")))]
+    at = _checkout(here)
+    found = by_id + [s for s in named if (folder := s.get("checkout") or s.get("cwd")) and _checkout(folder) == at]
+    if len(found) == 1:
+        return found[0], ""
+    if found:
+        return None, f"{len(found)} running sessions match {wanted!r}. Give the id of one:\n  " + "\n  ".join(map(_named, found))
+    if named:
+        return None, (f"No session named {wanted!r} runs in {at}. A name counts only there; elsewhere give the id:\n  "
+                      + "\n  ".join(map(_named, named)))
+    if stored:
+        return None, f"{_named(stored[0])} does not run now. `coworker lead reopen {stored[0]['id']}` prints how to open it again."
+    return None, f"No session has the id or the name {wanted!r}."
+
+
+def unfit(text: str) -> str:
+    """Why a text is not typed into a session as its user's message; "" when it is fit."""
+    from .dashboard.answers import TEXT_LIMIT
+
+    if not text.strip():
+        return "the text is empty"
+    if odd := next((c for c in text if not c.isprintable()), ""):
+        return f"the text has to be one line of plain signs, and it holds U+{ord(odd):04X}"
+    if len(text) > TEXT_LIMIT:
+        return f"the text has {len(text)} signs, and {TEXT_LIMIT} can be sent"
+    if unicodedata.normalize("NFKC", text.strip()[0]) in COMMAND_SIGNS:
+        return f"Claude Code may take a text that begins with {text.strip()[0]} as a command and not as a message"
+    if text.strip().lower() in LEAVES:
+        return f"{text.strip()!r} ends a session"
+    return ""
+
+
+def _typed(screen: str) -> str | None:
+    """What stands in the prompt line a screen ends with, without its spaces; None when no prompt line is there."""
+    from .dashboard import answers
+
+    lines = answers.plain(answers.DIM.sub("", screen)).split("\n")
+    rules = [i for i, line in enumerate(lines) if answers.RULE.match(line)]
+    inside = "".join("".join(lines[rules[-2] + 1:rules[-1]]).split()) if len(rules) > 1 else ""
+    return inside[1:] if inside.startswith("❯") else None
+
+
+def _shows(pane: str, wanted, seconds: float) -> bool:
+    """Whether what stands in the pane's prompt line comes to be as wanted within this time."""
+    from .dashboard import answers
+
+    until = time.monotonic() + seconds
+    while True:
+        found = answers.screen(pane)
+        if found and wanted(_typed(found[0])):
+            return True
+        if time.monotonic() >= until:
+            return False
+        time.sleep(0.05)
+
+
+def _guarded(pane: str, process: str, then: str, instead: str = "", first: tuple = (), data: bytes | None = None) -> str:
+    """Has tmux do `then` only if the pane is still as it was checked. Returns what stopped it, or nothing.
+
+    tmux itself looks and acts in one step, so nothing can open in the pane between the two that tmux knows of.
+    """
+    from .dashboard import answers
+
+    same = (f"#{{&&:#{{==:#{{pane_in_mode}}#{{pane_synchronized}}#{{pane_dead}} #{{pane_pid}},000 {process}}},"
+            f"#{{==:#{{C:{answers.CANCEL}}},0}}}}")
+    done = answers._tmux(*first, "if-shell", "-F", "-t", pane, same, then, f"{instead}display-message -p changed", data=data)
+    if not done or done.returncode != 0:
+        return "tmux could not reach the session's pane"
+    return (f"the pane changed at the last moment, or its screen holds the words {answers.CANCEL!r}, which stand below "
+            "every question") if done.stdout.strip() else ""
+
+
+def tell(sid: str, text: str) -> str:
+    """Types one line into a session's pane and presses Enter (DSGN-K). Returns what stopped it, or nothing.
+
+    Only at an empty prompt line, and only when it is certain that the pane is the session's: Enter would
+    choose the highlighted answer of a question, and a digit a numbered one. The text is looked for in the
+    prompt line before Enter is pressed, so that Enter never meets anything else.
+    """
+    from .dashboard import answers, live
+
+    no = "Nothing was sent: "
+    if why := unfit(text):
+        return f"{no}{why}."
+    if sid == os.environ.get("CLAUDE_CODE_SESSION_ID"):
+        return f"{no}that is the session this command runs in."
+    text = text.strip()
+    live._list["at"] = 0.0  # ask again: the session may have ended, or moved to another pane, since it was listed
+    alive = live.running(time.time())[0]
+    if alive is None:
+        return f"{no}Claude Code did not say which sessions run."
+    if sid not in alive:
+        return f"{no}the session does not run any more, or Claude Code does not list it."
+    pane = alive[sid].get("pane")
+    if not pane:
+        return f"{no}the session has no pane in this tmux server. It is reached in its own terminal."
+    done = answers._tmux("display-message", "-p", "-t", pane,
+                         "#{pane_in_mode} #{pane_synchronized} #{pane_dead} #{pane_pid} #{pane_tty}")
+    found = done.stdout.decode().split() if done and done.returncode == 0 else []
+    if len(found) != 5:
+        return f"{no}tmux could not reach the session's pane {pane}."
+    mode, synchronized, _, process, terminal = found
+    if mode != "0":
+        return f"{no}the pane {pane} is in copy mode, where a key scrolls. Leave that mode first (q)."
+    if synchronized != "0":
+        return f"{no}synchronize-panes is on there, so the line would go to every pane of the window."
+    # The session that Claude Code started below another one, and the one that was put aside with ^Z, do not get the keys.
+    group = live._run("ps", "-o", "pgid=,tpgid=,tty=", "-p", str(alive[sid]["pid"])).split()
+    if len(group) != 3 or group[0] != group[1] or f"/dev/{group[2]}" != terminal:
+        return f"{no}another program has the keys in the pane {pane}, not this session."
+    ask = answers.read(pane, None)
+    if not ask or ask["kind"] != "prompt":
+        shown = {"choice": "a question", "permission": "a permission prompt"}.get(ask["kind"] if ask else "")
+        return no + (f"the pane {pane} shows {shown}, which is the owner's to answer." if shown else
+                     f"the pane {pane} shows no empty prompt line. Text may be half typed there, or something else is open.")
+    buffer = f"coworker-tell-{time.monotonic_ns()}"
+    if why := _guarded(pane, process, f"paste-buffer -p -d -b {buffer} -t {pane}", f"delete-buffer -b {buffer} ; ",
+                       ("load-buffer", "-b", buffer, "-", ";"), text.encode()):
+        return f"{no}{why}."
+    signs = "".join(text.split())
+    left = f"The text was put into the pane {pane}, but Enter was not pressed: "
+    if not _shows(pane, lambda typed: typed == signs or PASTED.fullmatch(typed or ""), 3):
+        return f"{left}the prompt line does not show just this text. Look at the pane."
+    if why := _guarded(pane, process, f"send-keys -t {pane} Enter"):
+        return f"{left}{why}. Look at the pane."
+    if not _shows(pane, lambda typed: typed != signs and not PASTED.fullmatch(typed or ""), 3):
+        return f"Enter was pressed, but the text still stands in the prompt line of the pane {pane}. Look at the pane."
+    return ""
 
 
 def task_hook() -> dict:

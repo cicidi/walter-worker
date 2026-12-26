@@ -252,3 +252,19 @@ def test_a_brief_whose_tracker_is_silent_says_so(machine, db, monkeypatch):
         f.write("\ntracker: github:me/tracker\n")
     text = lead.render(lead.brief(db, machine["catalog"], [], "app", now=NOW))
     assert "  - handoff: No handoff was read. The tracker could not be reached." in text
+
+
+def test_a_session_that_runs_in_tmux_has_the_id_of_its_pane(machine, db, monkeypatch):
+    """TST-AO: the id, which stays when another pane closes, beside the place; none for a session that ended or runs outside tmux."""
+    from coworker import lead
+    from coworker.dashboard import live
+
+    for sid in ("s-pane", "s-plain", "s-ended"):
+        _session(db, sid, machine["second"], "2026-12-24T09:00:00.000Z")
+    shown = [{"id": sid, "state": state, "cwd": str(machine["second"]), "tmux": place}
+             for sid, state, place in (("s-pane", "idle", "app:1.2"), ("s-plain", "idle", None), ("s-ended", "ended", "app"))]
+    monkeypatch.setattr(live, "live_sessions", lambda: {"sessions": shown})
+    monkeypatch.setattr(live, "running", lambda now: ({"s-pane": {"pid": 7, "pane": "%12"}, "s-plain": {"pid": 8}}, True))
+    data = lead.brief(db, machine["catalog"], lead.live_now(), "app", now=NOW)
+
+    assert {s["id"]: s["pane"] for s in json.loads(json.dumps(data))["sessions"]} == {"s-pane": "%12", "s-plain": "", "s-ended": ""}
