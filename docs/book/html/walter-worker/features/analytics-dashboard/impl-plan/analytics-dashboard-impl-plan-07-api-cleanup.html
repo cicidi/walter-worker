@@ -39,7 +39,7 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The design and the code name the same endpoints, every remaining endpoint answers on a new database, and every page of the dashboard loads without an error in the browser&#x27;s console.</p>
 <h3 id="IMPL-DV"><a id="impl-dv"></a><a class="id-ref" href="#IMPL-DV">IMPL-DV</a> — Older endpoints without a caller are removed</h3>
-<p><strong>状态：</strong> 进行中</p>
+<p><strong>状态：</strong> 已完成 2026-12-25（PR #146）</p>
 <p>The 35 older endpoints under <code>/api/</code> that have no caller are removed from <a href="../../../../../../../src/coworker/dashboard/app.py"><code>src/coworker/dashboard/app.py</code></a>, with the query functions only they used and the tests that called only them (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-07-api-cleanup.html#ARD-DL">ARD-DL</a>). The read interface (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-C">DSGN-C</a>) and the write interface (<a class="id-ref" href="../design/analytics-dashboard-design.html#DSGN-D">DSGN-D</a>) of the <a href="../design/analytics-dashboard-design.html">design</a> list what remains.</p>
 <p><strong>依赖：</strong> 无</p>
 <p><strong>挡住：</strong> 无</p>
@@ -54,6 +54,11 @@
 <td>0.1</td>
 <td>2026-12-25</td>
 <td>Created with <a class="id-ref" href="#IMPL-DV">IMPL-DV</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-DV">IMPL-DV</a> done (PR #146)</td>
 </tr>
 </tbody></table></div>
       </div>

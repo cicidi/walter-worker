@@ -23,7 +23,7 @@ The design and the code name the same endpoints, every remaining endpoint answer
 
 ## IMPL-DV — Older endpoints without a caller are removed
 
-**状态：** 进行中
+**状态：** 已完成 2026-12-25（PR #146）
 
 The 35 older endpoints under `/api/` that have no caller are removed from `src/coworker/dashboard/app.py`, with the query functions only they used and the tests that called only them (ARD-DL). The read interface (DSGN-C) and the write interface (DSGN-D) of the [design](../design/analytics-dashboard-design.md) list what remains.
 
@@ -38,3 +38,4 @@ The 35 older endpoints under `/api/` that have no caller are removed from `src/c
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Created with IMPL-DV |
+| 0.2 | 2026-12-25 | IMPL-DV done (PR #146) |
