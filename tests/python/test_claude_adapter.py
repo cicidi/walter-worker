@@ -1064,6 +1064,11 @@ def test_build_feature_block_with_decisions_no_rationale():
     assert "by lead" in block
 
 
+def test_build_feature_block_with_a_decision_nobody_is_named_for():
+    config = FeatureConfig(name="dec", decisions=[Decision(date="2025-06-01", decision="Switch DB")])
+    assert "- 2025-06-01: Switch DB\n" in claude._build_feature_block(config)
+
+
 def test_build_feature_block_with_links_no_description():
     config = FeatureConfig(
         name="lnk",

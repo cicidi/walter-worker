@@ -7,6 +7,7 @@ from pathlib import Path
 import yaml
 import click
 from rich.console import Console
+from rich.markup import escape
 from rich.table import Table
 
 from .config import (
@@ -1117,8 +1118,17 @@ def _refresh_feature_notes(name: str) -> None:
                       "(coworker memory feature-notes shows them).[/dim]")
 
 
+def _feature_name(ctx, param, name: str) -> str:
+    """The one rule for names, told as a usage error before the command does anything."""
+    from .config import _validate_feature_name
+    try:
+        return _validate_feature_name(name)
+    except ValueError as e:
+        raise click.BadParameter(str(e))
+
+
 @feature.command("start")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--description", "-d", default="")
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--role", default="peer", help="Project role: upstream|downstream|peer")
@@ -1139,16 +1149,9 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
     <project>-worktrees/<project>), and is activated there;
     the original checkout is left as it is.
     """
-    from .config import _validate_feature_name
     from .features.worktree import current_branch, ensure_worktree, main_checkout
 
     pd = Path(proj_dir) if proj_dir else Path.cwd()
-
-    try:
-        _validate_feature_name(name)
-    except ValueError as e:
-        console.print(f"[red]{e}[/red]")
-        return
 
     # The catalog lists the original checkout, also when started from a worktree.
     origin_dir = main_checkout(pd) or pd
@@ -1179,9 +1182,6 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
         mgr.create(name, description)
     except FileExistsError:
         console.print(f"[yellow]Feature '{name}' exists, activating it.[/yellow]")
-    except ValueError as e:
-        console.print(f"[red]{e}[/red]")
-        return
 
     # Always add the current (or -p specified) project
     config = load_feature(name)
@@ -1217,7 +1217,7 @@ def feature_start(name, description, proj_dir, role, branches, use_worktree):
 
 
 @feature.command("create")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--description", "-d", default="")
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 def feature_create(name, description, proj_dir):
@@ -1232,7 +1232,7 @@ def feature_create(name, description, proj_dir):
 
 
 @feature.command("edit")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--description", "-d", default=None)
 @click.option("--add-project", "add_proj", default=None, help="Add project (name:role:branches)")
@@ -1275,10 +1275,7 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
         proj_name = parts[0]
         existing = [p for p in config.projects if p.name == proj_name]
         if existing:
-            console.print(
-                f"[yellow]Project '{proj_name}' is already in this feature.[/yellow]"
-            )
-            return
+            raise click.ClickException(f"Project '{proj_name}' is already in this feature; nothing was changed.")
         proj = FeatureProjectRef(
             name=proj_name,
             role=parts[1] if len(parts) > 1 else "peer",
@@ -1298,7 +1295,7 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
         )
 
     if add_decision_spec:
-        parts = add_decision_spec.split("|", 1)
+        parts = add_decision_spec.split("|", 3)
         config.decisions.append(
             Decision(
                 date=parts[0] if len(parts) > 0 else "",
@@ -1322,7 +1319,7 @@ def feature_edit(name, proj_dir, description, add_proj, add_link_spec, add_decis
 
 
 @feature.command("facts")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--project", "-p", "proj_dir", default=".", type=click.Path(), help="The checkout")
 @click.option("--session", default="", help="The session that asks; it is left out of the sessions running in the checkout")
 def feature_facts(name, proj_dir, session):
@@ -1358,13 +1355,13 @@ def feature_list(proj_dir, verbose):
         if verbose:
             proj_str = ", ".join(p.name for p in i.projects) or "-"
             row.append(proj_str)
-        row.append(i.description or "-")
+        row.append(escape(i.description or "-"))
         table.add_row(*row)
     console.print(table)
 
 
 @feature.command("show")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 def feature_show(name, proj_dir):
     """Show full feature config."""
@@ -1373,11 +1370,12 @@ def feature_show(name, proj_dir):
         raise click.ClickException(f"Feature '{name}' not found.")
         return
     data = config.model_dump(exclude_none=True)
-    console.print(yaml.dump(data, default_flow_style=False, allow_unicode=True))
+    # Not through rich: it drops what stands in square brackets and wraps long values.
+    click.echo(yaml.dump(data, default_flow_style=False, allow_unicode=True))
 
 
 @feature.command("activate")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--create", "register", is_flag=True, default=False,
               help="Register the name first when it is new. Makes no docs/features/ folder")
@@ -1415,7 +1413,7 @@ def feature_deactivate(proj_dir):
 
 
 @feature.command("remove")
-@click.argument("name")
+@click.argument("name", callback=_feature_name)
 @click.option("--project", "-p", "proj_dir", default=None, help="Project directory (default: current)")
 @click.option("--force", is_flag=True, default=False, help="Skip confirmation")
 def feature_remove(name, proj_dir, force):
