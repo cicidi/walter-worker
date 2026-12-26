@@ -97,7 +97,7 @@
 <p><a href="../../../../../../../src/coworker/analytics/hooks/on-session-start.sh"><code>src/coworker/analytics/hooks/on-session-start.sh</code></a> reads <code>skills.auto_apply</code> and tells the model, at every session start, to load each skill of the list. In a catalog project that has a list of its own, that list is used in place of the user&#x27;s; the two are not joined. Outside the catalog the user&#x27;s list is the only thing the model is told. The hook also reads <code>memory.feature_notes</code> from the settings file, a catalog project&#x27;s own file first (core-cli <a class="id-ref" href="../design/feature-system-design.html#DSGN-K">DSGN-K</a>, install-and-uninstall DSGN-L).</p>
 <p><strong>依赖：</strong> 无（本计划内）；它读取的设置模块由 core-cli 的实施计划第 02 部分完成 <strong>挡住：</strong> 无 <strong>完成标准：</strong> <a class="id-ref" href="../test-plan/feature-system-test-plan.html#TST-X">TST-X</a> passes.</p>
 <h3 id="IMPL-N"><a id="impl-n"></a><a class="id-ref" href="#IMPL-N">IMPL-N</a> <code>FEATURE</code> written again</h3>
-<p>Status: done 2026-12-25</p>
+<p>Status: done 2026-12-25 (commit <code>b434f87</code>)</p>
 <p><code>coworker feature activate</code> and the migration in <code>coworker upgrade</code> write <code>FEATURE</code>. Activation, deactivation and <code>coworker purge</code> no longer ask whose a <code>FEATURE</code> block is. The readers stay as they are (<a class="id-ref" href="../design/feature-system-design.html#DSGN-F">DSGN-F</a>, <a class="id-ref" href="../decision-history/feature-system-decision-history.html#ARD-K">ARD-K</a>).</p>
 <p>Depends on: <a class="id-ref" href="#IMPL-I">IMPL-I</a>.</p>
 <p>Blocks: none.</p>

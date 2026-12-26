@@ -145,7 +145,7 @@ Verify: TST-V passes.
 
 ## IMPL-N `FEATURE` written again
 
-Status: done 2026-12-25
+Status: done 2026-12-25 (commit `b434f87`)
 
 `coworker feature activate` and the migration in `coworker upgrade` write `FEATURE`. Activation, deactivation and `coworker purge` no longer ask whose a `FEATURE` block is. The readers stay as they are (DSGN-F, ARD-K).
 
