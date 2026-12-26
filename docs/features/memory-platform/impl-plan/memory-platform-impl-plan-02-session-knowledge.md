@@ -68,8 +68,21 @@ The duplicate question goes through the model client and no longer straight to D
 
 Verify: TST-AD, TST-AH and TST-AJ pass.
 
+## IMPL-Y — The knowledge commands do what they say
+
+QUES-T to QUES-V and QUES-Y to QUES-AB: real times in the window, sessions with notes are skipped, the link of a card is stored, only stored cards are counted, and the skill describes the commands as they are.
+
+Depends on: IMPL-X. Blocks: nothing.
+
+Files: `src/coworker/analytics/knowledge.py`, `src/coworker/cli_analytics.py`, `skills/knowledge/SKILL.md`
+
+Verify: TST-AQ passes.
+
+Status: todo
+
 ## Change Log
 
 | Version | Date | Description |
 |---|---|---|
 | 0.1 | 2026-12-25 | Created from the backfilled session-knowledge plan; its seven tasks are folded into the four pieces that the commits show |
+| 0.2 | 2026-12-26 | IMPL-Y added |

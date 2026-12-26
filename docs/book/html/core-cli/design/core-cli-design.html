@@ -42,15 +42,15 @@
 <h3 id="implementation-decisions">Implementation Decisions</h3>
 <p>Settings writes are atomic (written to a temporary file, then renamed) and are skipped when the content would not change, so a repeated sync creates no new backup (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-B">ARD-B</a>). Decision <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-C">ARD-C</a> says that every command that overwrites a user-visible file first copies it under <code>~/.coworker/backups/</code>. The code at <code>a0f4ce0</code> does this for most writes but not all of them. These writes take no backup: the OpenCode settings file (<a class="id-ref" href="#QUES-E">QUES-E</a>), the project&#x27;s <code>CLAUDE.local.md</code> rewritten by <code>project sync</code> (<a class="id-ref" href="#QUES-K">QUES-K</a>, <a class="id-ref" href="#QUES-S">QUES-S</a>), the project catalog <code>~/.coworker/project.yaml</code> (<a class="id-ref" href="#QUES-T">QUES-T</a>), and the <code>.gitignore</code> lines that <code>init</code> appends. There is no Cursor adapter.</p>
 <h3 id="design">Design</h3>
-<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>init</code></h4>
+<a id="dsgn-a--init"></a><h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — <code>init</code></h4>
 <p>Without a flag, <code>init</code> asks whether to initialize globally; answering no means project mode. <code>init --global</code> creates <code>~/.coworker/</code> and <code>~/.coworker/skills/</code> and writes <code>coworker.yaml</code> from the template only when it is missing. It detects nothing. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-A">PRD-A</a>.</p>
 <p><code>init --project</code> scans the current folder: the project name is the folder name, the repository comes from <code>git remote get-url origin</code>, the language and frameworks from <code>package.json</code>, <code>pyproject.toml</code>, <code>go.mod</code>, or <code>Cargo.toml</code> (first match wins), the AI tools from <code>~/.claude</code>, <code>~/.config/opencode</code>, <code>~/.gemini</code>, and <code>&lt;project&gt;/.cursor</code>, plus topic folders under <code>docs/</code> and links from the project catalog. It prints the result and asks for confirmation; declining writes nothing. It then writes <code>.coworker/coworker.yaml</code>, copies each <code>skills/*/SKILL.md</code> that has a name into <code>.claude/commands/</code> and <code>.opencode/instructions/</code> (skipping files already there), creates <code>docs/</code>, and writes <code>CLAUDE.local.md</code>. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-B">PRD-B</a>. An existing <code>.coworker/coworker.yaml</code> is kept as it is, because the template holds nothing the scan found; in the home folder that file is the global one (<a class="id-ref" href="#QUES-B">QUES-B</a>).</p>
 <p><code>init</code> writes no <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> and leaves an existing one alone (<a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-K</a>). When <code>CLAUDE.local.md</code> exists, only its <code>## Project Info</code> section is rewritten, with a backup if the content changed; when it is missing it is created, and <code>CLAUDE.local.md</code> and <code>docs/state/</code> are added to <code>.gitignore</code> if absent. <code>init</code> then prints that it added both entries, even when both were already present and nothing was added.</p>
-<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Configuration</h4>
+<a id="dsgn-b--configuration"></a><h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — Configuration</h4>
 <p>The global file is <code>~/.coworker/coworker.yaml</code>; the project file is the nearest <code>.coworker/coworker.yaml</code> found by walking up from the current folder. The walk checks every parent folder except the filesystem root, so from any folder under the home folder it reaches the home folder and finds the global file itself. In a folder under the home folder with no project file of its own, the global file therefore also counts as the project file: it is merged with itself, which changes nothing, and <code>status</code> reports a project configuration as found.</p>
 <p>Top-level fields are <code>version</code>, <code>scope</code>, <code>mcp</code> (servers, each with a name, command, arguments, environment, and an enabled flag), <code>skills</code> (name, path, description, enabled), <code>permissions</code> (allow and deny lists), and per-tool sections. The <code>claude</code> section holds <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and an <code>extra</code> map; the <code>gemini</code> and <code>opencode</code> sections hold only an <code>extra</code> map (a set of key-value pairs). Unknown keys are dropped when a file is read, at the top level and inside these sections, so a key such as <code>gemini: {theme: dark}</code> is silently ignored (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
 <p>The merge takes the global file as the base. A project MCP server is added, replacing a global server of the same name. A project skill is added only when its name is new, so the global skill wins a clash. Non-empty project allow and deny lists replace the global ones. The per-tool sections come from the global file only. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-C">PRD-C</a>, except that an invalid file ends the command with a Python traceback and exit status 1 (<a class="id-ref" href="#QUES-C">QUES-C</a>).</p>
-<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — <code>sync</code></h4>
+<a id="dsgn-c--sync"></a><h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — <code>sync</code></h4>
 <p><code>sync [--tool claude|gemini|opencode|all] [--project]</code> runs the selected adapters, <code>all</code> by default, against the global targets or, with <code>--project</code>, the current folder&#x27;s targets. The configuration used is always the merged one. Each adapter reports its actions; a failing adapter prints an error and the others still run. The command ends with &quot;Done.&quot; or &quot;Finished with errors&quot; and exits 0 in both cases. <code>--global</code> is accepted and has no effect (<a class="id-ref" href="#QUES-F">QUES-F</a>).</p>
 <div class="table-wrap"><table><thead><tr>
 <th>Adapter</th>
@@ -76,17 +76,17 @@
 <p>No adapter writes the <code>claude</code> section: <code>effortLevel</code>, <code>skipDangerousModePermissionPrompt</code>, and <code>claude.extra</code> have no effect, although the global template ships the first two (<a class="id-ref" href="#QUES-P">QUES-P</a>).</p>
 <p>For every adapter, MCP servers the user wrote are kept, and a configured server replaces a same-named one. A server is removed only when walter-worker&#x27;s record at <code>~/.coworker/mcp-managed.json</code> shows it wrote that server, the server is no longer configured, and the file still holds exactly what was written. With an empty <code>mcp</code> list nothing is pruned. Claude Code and Gemini writes are atomic and backed up under the label <code>json-sync</code> when the content changes. The OpenCode adapter writes in place with no backup (<a class="id-ref" href="#QUES-E">QUES-E</a>). Permissions are only ever added: <code>sync</code> never removes a permission, even one it added earlier that the configuration no longer lists. It adds no hook, and it removes the <code>coworker state-update</code> Stop hook while keeping other hooks in the same group (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>).</p>
 <p>Skills removed from the configuration are never deleted from the tool. A skill folder that contains a subfolder makes the Claude Code adapter fail with an &quot;Is a directory&quot; error: the adapter is reported as failed, the files listed after the subfolder (possibly including <code>SKILL.md</code>) are not copied, and the skills after it in the configuration are not installed (<a class="id-ref" href="#QUES-J">QUES-J</a>). With <code>--project</code>, the files are written in the current folder even when the project file was found in a parent folder, and every relative skill path is resolved against the current folder. Global skill paths are relative to <code>~/.coworker/</code>, so under <code>--project</code> they are reported as &quot;skill path not found&quot; (<a class="id-ref" href="#QUES-U">QUES-U</a>). These rules implement <a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, except for <a class="id-ref" href="#QUES-J">QUES-J</a>, <a class="id-ref" href="#QUES-O">QUES-O</a>, and <a class="id-ref" href="#QUES-U">QUES-U</a>; no adapter makes a network call, which implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a>.</p>
-<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — <code>status</code></h4>
+<a id="dsgn-d--status"></a><h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — <code>status</code></h4>
 <p><code>status</code> prints a table of the global and project configuration files, with their paths and the number of MCP servers and skills in each. When a feature is active in the project (see the <a href="../../feature-system/design/feature-system-design.html">feature system</a>), it also prints the feature&#x27;s details, the files under <code>docs/features/&lt;name&gt;/</code>, the number of commits mentioning the feature since it was created, session and summary counts from the analytics database (sessions of the repo and all its worktrees), recent topics, and the remaining work. Because the project-file search reaches the home folder (<a class="id-ref" href="#DSGN-B">DSGN-B</a>), the project row says &quot;found&quot; in every folder under the home folder. It writes no file; the one side effect is that reading an active feature may create the empty folder <code>~/.coworker/features/</code>. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-F">PRD-F</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AE">PRD-AE</a>.</p>
-<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — <code>project</code></h4>
+<a id="dsgn-e--project"></a><h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — <code>project</code></h4>
 <p>The catalog is <code>~/.coworker/project.yaml</code>; a missing file counts as empty. Each entry has a name, a local path, a repository, a team, owners, an on-call name (who answers when the project breaks), deploy facts, an environment, upstream and downstream project names, knowledge pools, and references to GitHub, Slack, and Reddit. <code>add NAME</code> defaults the path to the current folder and fails on a duplicate name; <code>edit NAME</code> changes the path or repository and adds upstream, downstream, or knowledge-pool entries; <code>edit</code> also sets the team and the on-call name and adds owners and Slack channels (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>). <code>list</code>, <code>show</code>, and <code>remove</code> work by name. <code>edit --deploy KEY=VALUE</code> records a fact about where the project runs, such as <code>env=prod</code>, and <code>KEY=</code> takes it away. <code>--remove-owner</code> and <code>--remove-slack</code> take one away, and an empty <code>--team</code> or <code>--oncall</code> clears it. An unknown name in <code>show</code>, <code>edit</code>, or <code>remove</code> is an error with exit status 1. <code>add</code>, <code>edit</code>, and <code>remove</code> rewrite <code>~/.coworker/project.yaml</code> from the parsed catalog with no backup, and the rewrite drops comments and any key the catalog format does not define (<a class="id-ref" href="#QUES-T">QUES-T</a>).</p>
 <p>A <code>--deploy</code> value without a name is refused and nothing is saved. A deploy fact is never a secret: the file is plain text. A fact that looks like one, such as a name with <code>token</code> or <code>password</code> in it or an address with a password, is refused. The file is also written by hand: one owner given as text, a list under on-call, or a number under deploy is read as text.</p>
 <p><code>project sync</code> writes the catalog, knowledge pools, references, and documentation layout into the current project&#x27;s <code>CLAUDE.local.md</code> (<a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a> before commit <code>80e4465</code>) between <code>&lt;!-- COWORKER:STATIC START --&gt;</code> and <code>&lt;!-- COWORKER:STATIC END --&gt;</code>, replacing an earlier block or appending one, with no backup (<a class="id-ref" href="#QUES-K">QUES-K</a>). When the file holds the START marker but not the END marker, everything from START to the end of the file is replaced by the new block, so any text the user wrote after START is deleted (<a class="id-ref" href="#QUES-S">QUES-S</a>). The block holds no owner, on-call name or deploy fact: these go only to a feature&#x27;s sessions (feature system <a class="id-ref" href="#DSGN-I">DSGN-I</a>). It does hold the Slack channels. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-G">PRD-G</a> and <a class="id-ref" href="../prd/core-cli-prd.html#PRD-L">PRD-L</a>, except for <a class="id-ref" href="#QUES-S">QUES-S</a> and <a class="id-ref" href="#QUES-T">QUES-T</a>.</p>
 <p>The path of a project is stored in full, also when the user types <code>.</code> or <code>~</code> (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AB">PRD-AB</a>).</p>
 <p>Each entry of the catalog is read by itself. One that cannot be read is left out, reported with its name and field on standard error, and written back unchanged when the catalog is saved.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-Z">PRD-Z</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a>.</p>
-<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — <code>skill</code></h4>
+<a id="dsgn-f--skill"></a><h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — <code>skill</code></h4>
 <p><code>skill list</code> prints the skills in the merged configuration. <code>skill new NAME</code> scaffolds <code>~/.coworker/skills/&lt;name&gt;/SKILL.md</code>, or <code>&lt;project&gt;/.coworker/skills/&lt;name&gt;/SKILL.md</code> with <code>--project</code>, and refuses to overwrite an existing file. Proposed skills wait in <code>~/.coworker/pending/skills/</code> as JSON files, each carrying a status such as pending, approved, or rejected. <code>skill pending</code> lists every item in that folder whatever its status, ordered by file modification time, newest first, so approving or rejecting an item moves it to the top.</p>
 <p><code>skill pending --approve-all</code> runs the approval below on every item whose status is pending and prints how many it approved; the count also includes items that failed the safety check and were rejected (<a class="id-ref" href="#QUES-R">QUES-R</a>). <code>--type TYPE</code> limits <code>--approve-all</code> to items whose <code>type</code> field equals TYPE, but staged items have no <code>type</code> field, so with <code>--type</code> nothing is approved (<a class="id-ref" href="#QUES-R">QUES-R</a>).</p>
 <p><code>skill approve ID</code> runs a safety check (a name of at least three characters, no shell metacharacters, no dangerous commands in the description, a source session) and, on success, promotes the skill. The promoted folder is <code>~/.coworker/skills/&lt;folder&gt;/</code>, where the folder name is the skill&#x27;s name in lower case with spaces turned into dashes. It receives a <code>usage.json</code> record of where the skill came from and, when none is there, a <code>SKILL.md</code>. The header of that file holds the name and the description in quotes, so that a colon does not break it, and the text repeats the description, because a session that uses the skill is given only the text. The skill is copied to the Claude Code command folder when absent, and to the OpenCode one when opencode is switched on. The check does not reject <code>/</code> or <code>..</code> in a name, so such a name can place the promoted folder outside <code>~/.coworker/skills/</code> (<a class="id-ref" href="#QUES-W">QUES-W</a>).</p>
@@ -124,20 +124,20 @@
 </tbody></table></div>
 <p><code>imported.json</code> in that folder records where each skill came from and a checksum of it, which is how an edit is noticed. <code>--dry-run</code> only says what would happen. A skill deleted in FOLDER stays here. Each skill is copied beside its place first and then moved there whole, so an import that is cut short can be run again. The folders <code>node_modules</code> and <code>__pycache__</code> are not copied and not counted as an edit.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-AF">PRD-AF</a>.</p>
-<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — <code>upgrade</code></h4>
+<a id="dsgn-g--upgrade"></a><h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — <code>upgrade</code></h4>
 <p><code>upgrade [--dry-run] [-y]</code> rewrites old <code>INITIATIVE</code> markers as <code>FEATURE</code> in the <code>CLAUDE.local.md</code> of the home folder and of every checkout of every catalog project, with a backup under the label <code>initiative-markers</code> (feature-system <a class="id-ref" href="#DSGN-F">DSGN-F</a>). It lists the files. With <code>--dry-run</code>, or without a terminal and without <code>-y</code>, it stops there; in a terminal without <code>-y</code> it asks before writing. Last, it prints that <code>~/.claude/CLAUDE.md</code> is the user&#x27;s and is not changed, and the path of the rules template to copy from by hand. This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-I">PRD-I</a>.</p>
 <p>Until commit <code>80e4465</code> (2026-12-16) the command also merged the template into <code>~/.claude/CLAUDE.md</code>, section by section, against the template as last written (<a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-H">ARD-H</a>). <a href="../../install-and-uninstall/decision-history/install-and-uninstall-decision-history.html">install-and-uninstall ARD-K</a> ended that. The merge itself, <a href="../../../../../src/coworker/semantic_merge.py"><code>src/coworker/semantic_merge.py</code></a>, and its tests are still in the repository, and no command calls it.</p>
-<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — <code>restore</code></h4>
+<a id="dsgn-h--restore"></a><h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — <code>restore</code></h4>
 <p>Backups are folders named <code>&lt;YYYYMMDD-HHMMSS&gt;-&lt;label&gt;</code> under <code>~/.coworker/backups/</code>, each holding copies at their original absolute paths. At most twenty folders are kept per label; the <code>pristine</code> folder, the snapshot the installer takes before its first change and <code>uninstall --restore-pristine</code> restores, is never pruned. <code>restore BACKUP</code> accepts a path, a folder name, or a label, and a label picks the newest folder with exactly that label. A folder or label under <code>~/.coworker/backups/</code> counts before a folder of the same name in the current directory. It lists up to ten files, asks for confirmation unless <code>-y</code> is given, and copies every file back. The files it overwrites are copied first, under the label <code>pre-restore</code>; it does not delete files absent from the backup. Backups of one label taken in the same second share a folder, so the files of one run come back together. When that folder already holds a copy of the file, the older copy is kept and the new one goes into a folder one second later. An unknown backup, or a backup folder that holds no files, is an error with exit status 1. Besides folders under <code>~/.coworker/backups/</code>, <code>restore</code> accepts any existing directory given as a path, and copies each file in it to the absolute path that mirrors its place in that directory (<a class="id-ref" href="#QUES-V">QUES-V</a>). This implements <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a>.</p>
 <p>This clause covers <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AC">PRD-AC</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-AD">PRD-AD</a>.</p>
-<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — <code>state-update</code></h4>
+<a id="dsgn-i--state-update"></a><h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — <code>state-update</code></h4>
 <p><code>state-update [TASK] [-s SUMMARY]</code> walks up from the current folder to the first folder containing a <code>.coworker/</code> folder or a <code>CLAUDE.local.md</code> file, and exits silently with status 0 if none is found. It writes <code>&lt;root&gt;/docs/state/state-&lt;TASK&gt;.md</code>, where TASK defaults to today&#x27;s date. A new file gets a heading, a start time, a status line, and a <code>## Progress</code> section; an existing file gets a timestamped update with the summary.</p>
 <p>Once <code>~/.coworker/</code> exists (<code>init --global</code> creates it), the walk from any folder under the home folder stops at the home folder at the latest. A repository that walter-worker does not manage therefore gets its note written to <code>~/docs/state/state-&lt;date&gt;.md</code> when someone runs the command there by hand (<a class="id-ref" href="#QUES-L">QUES-L</a>). Since <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-G">ARD-G</a>, no Stop hook runs it. <a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a> is therefore not met: it requires doing nothing outside a managed project. The summary is also ignored when the file is first created (<a class="id-ref" href="#QUES-H">QUES-H</a>).</p>
-<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — <code>statusline</code></h4>
+<a id="dsgn-j--statusline"></a><h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — <code>statusline</code></h4>
 <p>Moved on 2026-12-26 to <a href="../../ui/features/claude-status-bar/design/claude-status-bar-design.html#dsgn-a">claude-status-bar DSGN-A</a>.</p>
-<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a> — The settings file</h4>
+<a id="dsgn-k--the-settings-file"></a><h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="core-cli-design-settings.html#DSGN-K">DSGN-K</a> — The settings file</h4>
 <p>In the part <a href="core-cli-design-settings.html">the settings file</a>: the order in which the places of a setting are asked, the sections of the file, secrets, and <code>coworker config</code>.</p>
-<h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="core-cli-design-skills.html#DSGN-P">DSGN-P</a> — The shipped skills</h4>
+<a id="dsgn-l-to-dsgn-p--the-shipped-skills"></a><h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="core-cli-design-skills.html#DSGN-L">DSGN-L</a> to <a class="id-ref" href="core-cli-design-skills.html#DSGN-P">DSGN-P</a> — The shipped skills</h4>
 <p>In the part <a href="core-cli-design-skills.html">the shipped skills</a>: what <code>skills/</code> holds, the frontmatter schema, the checks on a skill&#x27;s text, the file <code>skill new</code> writes, and the record of a proposed skill.</p>
 <h4 id="sub-problem-ownership-子问题归属">Sub-problem ownership (子问题归属)</h4>
 <div class="table-wrap"><table><thead><tr>
@@ -312,7 +312,7 @@
 <tr>
 <td><strong id="QUES-Q"><a id="ques-q"></a><a class="id-ref" href="#QUES-Q">QUES-Q</a></strong></td>
 <td><code>skill approve</code> promotes an item that was rejected earlier. This contradicts <a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a>. Refuse to approve a rejected item?</td>
-<td>Reproduced by the 2026-11-24 review (I5).</td>
+<td>Reproduced by the 2026-11-24 review (I5). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, refuse; <code>skill new</code> is the way back.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -340,14 +340,14 @@
 <tr>
 <td><strong id="QUES-U"><a id="ques-u"></a><a class="id-ref" href="#QUES-U">QUES-U</a></strong></td>
 <td><code>sync --project</code> resolves global skill paths against the project folder, so they are not found. Resolve each skill against the file that declared it?</td>
-<td>Found by the 2026-11-24 review (W4) and confirmed in the code at <code>a0f4ce0</code>.</td>
+<td>Found by the 2026-11-24 review (W4) and confirmed in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td><strong id="QUES-V"><a id="ques-v"></a><a class="id-ref" href="#QUES-V">QUES-V</a></strong></td>
 <td><code>restore</code> accepts any directory and copies its files onto the mirrored absolute paths. Restrict it to <code>~/.coworker/backups/</code>?</td>
-<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>.</td>
+<td>Found by the 2026-11-24 review (W5) and confirmed in the code at <code>a0f4ce0</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes, <code>restore</code> takes only a folder under the backups.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -368,42 +368,42 @@
 <tr>
 <td id="QUES-Y"><a id="ques-y"></a><a class="id-ref" href="#QUES-Y">QUES-Y</a></td>
 <td><code>tracker.url</code> and <code>tracker.auth</code> are accepted and nothing reads them. Build a use for them, or drop them?</td>
-<td>Open since install-and-uninstall ARD-X (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>)</td>
+<td>Open since install-and-uninstall ARD-X (<a class="id-ref" href="../impl-plan/core-cli-impl-plan-02-settings.html#IMPL-N">IMPL-N</a>) <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> drop them.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-Z"><a id="ques-z"></a><a class="id-ref" href="#QUES-Z">QUES-Z</a></td>
 <td>Two skills (<code>status</code>, <code>worktree-lead</code>) have the frontmatter field <code>user-invocable: true</code>, and <a href="../../../../../skills/SCHEMA.md"><code>skills/SCHEMA.md</code></a> permits no other fields. Add it to the schema, or take it out of the skills?</td>
-<td>No test looks for unknown fields.</td>
+<td>No test looks for unknown fields. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> the schema gets the field.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AA"><a id="ques-aa"></a><a class="id-ref" href="#QUES-AA">QUES-AA</a></td>
 <td>All ten shipped skills write <code>compatibility</code> as text such as <code>claude-code,opencode</code>; the schema asks for a list. Which is the rule?</td>
-<td>No code reads the field.</td>
+<td>No code reads the field. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> text with commas, as every skill has it; the schema says so.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AB"><a id="ques-ab"></a><a class="id-ref" href="#QUES-AB">QUES-AB</a></td>
 <td>The schema&#x27;s rules for the form of the name, unique names, the form of the version, lower-case triggers and unknown fields have no test. Add them?</td>
-<td>The shipped skills keep the first four; the last is <a class="id-ref" href="#QUES-Z">QUES-Z</a>.</td>
+<td>The shipped skills keep the first four; the last is <a class="id-ref" href="#QUES-Z">QUES-Z</a>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AC"><a id="ques-ac"></a><a class="id-ref" href="#QUES-AC">QUES-AC</a></td>
 <td>A skill&#x27;s text can change without its version, because only a commit hook that nothing installs compares them. Check it in every pull request, or drop the rule?</td>
-<td>From <code>aee499f</code> (2026-12-12) to <code>07fe388</code> the texts of <code>feature</code>, <code>knowledge</code>, <code>project</code> and <code>walter-worker-fix</code> changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-I">ARD-I</a>).</td>
+<td>From <code>aee499f</code> (2026-12-12) to <code>07fe388</code> the texts of <code>feature</code>, <code>knowledge</code>, <code>project</code> and <code>walter-worker-fix</code> changed and their versions did not. An installed copy no longer depends on this field: each commit is a new version of the plugin (install-and-uninstall <a class="id-ref" href="../decision-history/core-cli-decision-history.html#ARD-I">ARD-I</a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> check it in every pull request.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AD"><a id="ques-ad"></a><a class="id-ref" href="#QUES-AD">QUES-AD</a></td>
 <td>The <code>SKILL.md</code> of an approved skill has only <code>name</code> and <code>description</code>, so it does not meet the schema. Does the schema apply to it?</td>
-<td>The quoting that was missing came with commit <code>e8e2575</code>; the other three required fields are still absent.</td>
+<td>The quoting that was missing came with commit <code>e8e2575</code>; the other three required fields are still absent. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> no; the schema is for shipped skills, and it says so.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -417,28 +417,28 @@
 <tr>
 <td id="QUES-AF"><a id="ques-af"></a><a class="id-ref" href="#QUES-AF">QUES-AF</a></td>
 <td>The test of commands in skills looks at the first word only, so <code>coworker analytics</code> with a subcommand that does not exist passes. Check the whole command?</td>
-<td>No shipped skill has such a mistake today.</td>
+<td>No shipped skill has such a mistake today. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AG"><a id="ques-ag"></a><a class="id-ref" href="#QUES-AG">QUES-AG</a></td>
 <td>The tests of the-super-lab&#x27;s skills look for a checkout in <code>$THE_SUPER_LAB_DIR</code> or <code>~/project/the-super-lab</code> only. Look also in <code>~/project/the-super-lab-worktrees/the-super-lab</code>, the layout <code>coworker feature start</code> makes?</td>
-<td>On a machine with that layout, and on GitHub, they are skipped, so <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a> is checked only where someone sets the variable.</td>
+<td>On a machine with that layout, and on GitHub, they are skipped, so <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-Y">PRD-Y</a> is checked only where someone sets the variable. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AH"><a id="ques-ah"></a><a class="id-ref" href="#QUES-AH">QUES-AH</a></td>
 <td><code>skill new --project</code> writes into a folder that, as the command itself prints, nothing looks into. Keep the option?</td>
-<td>Still so at <code>07fe388</code>.</td>
+<td>Still so at <code>07fe388</code>. <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> drop the option.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
 <tr>
 <td id="QUES-AI"><a id="ques-ai"></a><a class="id-ref" href="#QUES-AI">QUES-AI</a></td>
 <td><code>usage.json</code> says <code>state: pending</code> right after the user approved the skill. Write <code>active</code>?</td>
-<td>The Evolution page counts only <code>active</code> skills, so an approved one is not counted until its state is changed there (<a href="../../../../../src/coworker/dashboard/queries_evolution.py"><code>src/coworker/dashboard/queries_evolution.py</code></a>).</td>
+<td>The Evolution page counts only <code>active</code> skills, so an approved one is not counted until its state is changed there (<a href="../../../../../src/coworker/dashboard/queries_evolution.py"><code>src/coworker/dashboard/queries_evolution.py</code></a>). <strong>Answer (2026-12-26, the lead, on the owner&#x27;s order to decide):</strong> yes.</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>
@@ -567,6 +567,11 @@
 <td>0.19</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#DSGN-E">DSGN-E</a>: each entry is read by itself (<a class="id-ref" href="../prd/core-cli-prd.html#PRD-AA">PRD-AA</a>); <a class="id-ref" href="#QUES-AE">QUES-AE</a> answered</td>
+</tr>
+<tr>
+<td>0.20</td>
+<td>2026-12-26</td>
+<td>Answered: <a class="id-ref" href="#QUES-Q">QUES-Q</a>, <a class="id-ref" href="#QUES-U">QUES-U</a>, <a class="id-ref" href="#QUES-V">QUES-V</a>, <a class="id-ref" href="#QUES-Y">QUES-Y</a>, <a class="id-ref" href="#QUES-Z">QUES-Z</a>, <a class="id-ref" href="#QUES-AA">QUES-AA</a>, <a class="id-ref" href="#QUES-AB">QUES-AB</a>, <a class="id-ref" href="#QUES-AC">QUES-AC</a>, <a class="id-ref" href="#QUES-AD">QUES-AD</a>, <a class="id-ref" href="#QUES-AF">QUES-AF</a>, <a class="id-ref" href="#QUES-AG">QUES-AG</a>, <a class="id-ref" href="#QUES-AH">QUES-AH</a>, <a class="id-ref" href="#QUES-AI">QUES-AI</a></td>
 </tr>
 </tbody></table></div>
       </div>

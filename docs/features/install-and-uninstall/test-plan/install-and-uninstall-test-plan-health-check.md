@@ -33,6 +33,7 @@ Three test files hold most automated cases: `tests/python/test_cli_check.py` (ca
 | TST-AW | PRD-AK | a stopped check, then an unreadable result, in a folder outside the catalog | the user is told | by hand | fail 2026-12-25: nobody is told (QUES-M) |
 | TST-AX | PRD-AM | a named checkout; the setting cleared; a named folder without tests; `coworker service remove` | the test run is scheduled at 06:15 and 18:15; it and its last result are removed; the install fails and writes nothing; every service is removed | service: `test_the_test_run_units_start_check_tests_twice_a_day`, `test_linux_install_schedules_the_test_run_when_a_checkout_is_named`, `test_linux_remove_takes_the_test_run_too`, `test_macos_install_schedules_and_removes_the_test_run`, `test_a_named_checkout_without_tests_fails_install_and_writes_nothing`. The half-hourly schedule is `test_systemd_units_run_the_absolute_coworker` and TST-U | pass 2026-12-25 |
 | TST-BH | PRD-AY | a `PATH` with the stand-in for `rm` | the services do not get it | `test_service.py` `test_the_rm_stand_in_of_a_claude_session_stays_out_of_the_services_path` | pass 2026-12-26 |
+| TST-FN | PRD-AJ, PRD-AK | each case of QUES-H to QUES-N in a temporary home folder | the sentence has the right time, both failures are named, nothing checked is not called passed, a settings file that may not be read is a failed check, and a stopped check is told outside the catalog too | `tests/python`, new | not run |
 
 Not covered: a write that is interrupted (PRD-AH, by reading only), a test result older than 36 hours, a skipped check shown as passed (QUES-H), `git` or ruff failing (QUES-K), an error that a check does not expect (QUES-L), another configuration folder (QUES-N), and whether Claude Code displays the line for the user (QUES-G).
 
@@ -68,3 +69,4 @@ Every automated case must pass on the system the work is done on, Linux or macOS
 |---|---|---|
 | 0.1 | 2026-12-25 | First version: TST-AJ to TST-AX, from the draft in walter-worker PR #141, run again at `07fe388` |
 | 0.2 | 2026-12-26 | Traceability of PRD-AY; TST-BH added |
+| 0.3 | 2026-12-26 | New cases for the faults of the review of 2026-12-25 |
