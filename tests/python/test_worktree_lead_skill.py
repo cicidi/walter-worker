@@ -69,7 +69,7 @@ def test_the_skill_states(rule):
 
 
 def test_steps_after_a_lead_ended_are_in_order():
-    after = TEXT[TEXT.index("lead brief --json"):]
+    after = TEXT[TEXT.index("## When an earlier lead has ended"):]
     places = [after.index(step) for step in ("lead brief --json", "lead tell", "only after the owner", "`impl-k-2`")]
     assert places == sorted(places)
 
