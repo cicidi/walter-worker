@@ -307,7 +307,7 @@
 <tr>
 <td><strong id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></strong></td>
 <td>Capture and <code>close</code> ran as Stop hooks, so they ran after every turn, not once per session. Each turn repeated the model call with the transcript, stored lessons again, used up the daily staging limit, and merged the same facts again. Move them to the session-end event, or run them once per session?</td>
-<td>Found in the code at <code>a0f4ce0</code> (<a href="../../../../../setup/install.sh"><code>setup/install.sh</code></a> registers both on <code>Stop</code>). Fixed by walter-worker PR #22, merged as <code>a91ebbd</code>: one detached run per session from a SessionEnd hook, and install takes both off <code>Stop</code> (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>).</td>
+<td>Found in the code at <code>a0f4ce0</code> (<code>setup/install.sh</code> registers both on <code>Stop</code>). Fixed by walter-worker PR #22, merged as <code>a91ebbd</code>: one detached run per session from a SessionEnd hook, and install takes both off <code>Stop</code> (<a class="id-ref" href="../decision-history/memory-platform-decision-history.html#ARD-H">ARD-H</a>).</td>
 <td>cicidi</td>
 <td>no</td>
 </tr>

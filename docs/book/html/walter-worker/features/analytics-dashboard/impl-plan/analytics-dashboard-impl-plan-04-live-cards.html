@@ -44,8 +44,8 @@
 <h3 id="acceptance-criteria">Acceptance Criteria</h3>
 <p>The part is done when every task is marked done and every case of the test plan part has passed. The last of them, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EP">TST-EP</a>, is tried by hand with Playwright on the owner&#x27;s dashboard at port 8099, with screenshots and a browser console without errors.</p>
 <h3 id="execution-order">Execution order</h3>
-<p><a class="id-ref" href="#IMPL-DE">IMPL-DE</a> is built. <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> fixes a fault the owner saw and goes first. <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> and <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> change the same card. <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> waits for both: it moves the items of the status block that <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> makes wrap, and it folds the boxes that <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> draws.</p>
-<h3 id="IMPL-DE"><a id="impl-de"></a><a class="id-ref" href="#IMPL-DE">IMPL-DE</a> — Glide, order, and the status block</h3>
+<p><a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a> is built. <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> fixes a fault the owner saw and goes first. <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> and <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> change the same card. <a class="id-ref" href="#IMPL-DH">IMPL-DH</a> waits for both: it moves the items of the status block that <a class="id-ref" href="#IMPL-DF">IMPL-DF</a> makes wrap, and it folds the boxes that <a class="id-ref" href="#IMPL-DG">IMPL-DG</a> draws.</p>
+<h3 id="IMPL-DE"><a id="impl-de"></a><a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a> — Glide, order, and the status block</h3>
 <p><strong>状态：</strong> 已完成 2026-12-15（PR #124）</p>
 <p>The cards glide to a new place (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DA">DSGN-DA</a>) and are ordered by name (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-CZ">DSGN-CZ</a>). Each card ends with a status block of the items of <a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>, in an earlier order: project, feature, tmux place, and start on the first line, and tool calls outside the block. The status line hook keeps the two times, and the live sessions endpoint gives each session&#x27;s folder and branch.</p>
 <p><strong>依赖：</strong> 无</p>
@@ -53,14 +53,14 @@
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EE">TST-EE</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EF">TST-EF</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EH">TST-EH</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EI">TST-EI</a> pass.</p>
 <h3 id="IMPL-DF"><a id="impl-df"></a><a class="id-ref" href="#IMPL-DF">IMPL-DF</a> — Long values stay inside the card, and times count every run</h3>
 <p><strong>状态：</strong> 已完成 2026-12-15（PR #125）</p>
-<p>An item of the status block may wrap and break inside a word, so that no folder path, branch, or name reaches past the card (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>). The status line hook adds the elapsed time and the model time of earlier runs, as it does for the cost (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>). Add the unit test of the branch reader that <a class="id-ref" href="#IMPL-DE">IMPL-DE</a> left out.</p>
-<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DE">IMPL-DE</a></p>
+<p>An item of the status block may wrap and break inside a word, so that no folder path, branch, or name reaches past the card (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DB">DSGN-DB</a>). The status line hook adds the elapsed time and the model time of earlier runs, as it does for the cost (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>). Add the unit test of the branch reader that <a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a> left out.</p>
+<p><strong>依赖：</strong> <a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DH">IMPL-DH</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EJ">TST-EJ</a>, <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EK">TST-EK</a>, and <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EQ">TST-EQ</a> pass.</p>
 <h3 id="IMPL-DG"><a id="impl-dg"></a><a class="id-ref" href="#IMPL-DG">IMPL-DG</a> — The two sunken boxes</h3>
 <p><strong>状态：</strong> 已完成 2026-12-15（PR #125）</p>
 <p>The prompt and the reply each get a box with its own ground and an inner shadow (<a class="id-ref" href="../design/analytics-dashboard-design-live-cards.html#DSGN-DC">DSGN-DC</a>).</p>
-<p><strong>依赖：</strong> <a class="id-ref" href="#IMPL-DE">IMPL-DE</a></p>
+<p><strong>依赖：</strong> <a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a></p>
 <p><strong>挡住：</strong> <a class="id-ref" href="#IMPL-DH">IMPL-DH</a></p>
 <p><strong>完成标准：</strong> <a class="id-ref" href="../test-plan/analytics-dashboard-test-plan-live-cards.html#TST-EL">TST-EL</a> passes.</p>
 <h3 id="IMPL-DH"><a id="impl-dh"></a><a class="id-ref" href="#IMPL-DH">IMPL-DH</a> — The folded card and the open card</h3>
@@ -97,7 +97,7 @@
 <tr>
 <td>0.1</td>
 <td>2026-12-15</td>
-<td>Created with <a class="id-ref" href="#IMPL-DE">IMPL-DE</a> to <a class="id-ref" href="#IMPL-DH">IMPL-DH</a>, with the owner&#x27;s answers to the spec review (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>)</td>
+<td>Created with <a class="id-ref" href="analytics-dashboard-impl-plan-03-live-sessions.html#IMPL-DE">IMPL-DE</a> to <a class="id-ref" href="#IMPL-DH">IMPL-DH</a>, with the owner&#x27;s answers to the spec review (<a class="id-ref" href="../decision-history/analytics-dashboard-decision-history-04-live-cards.html#ARD-CX">ARD-CX</a>)</td>
 </tr>
 <tr>
 <td>0.2</td>
