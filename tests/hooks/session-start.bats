@@ -30,12 +30,12 @@ _message() {
   python3 -c 'import json,sys; print(json.loads(sys.argv[1])["systemMessage"])' "$1"
 }
 
-@test "a session that is not fresh says coworker is not built" {
+@test "a session that is not fresh says the program is not built" {
   for source in resume clear compact; do
     run _start "$source" "s-$source"
     [ "$status" -eq 0 ]
     run _message "$output"
-    [[ "$output" == *"coworker is not built on this machine"* ]]
+    [[ "$output" == *"its program is not built on this machine"* ]]
     [[ "$output" == *"new session"* ]]
   done
 }
