@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Implementation Plan · impl-plan · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="../design/walter-worker-swarm-design.html"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-impl-plan.html" aria-current="page"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>impl-plan</span> / <span>walter-worker Swarm — Implementation Plan</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Implementation Plan</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/impl-plan/walter-worker-swarm-impl-plan.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--implementation-plan">walter-worker Swarm — Implementation Plan</h2>
+<p>This plan builds the first version proposed in <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-K">ARD-K</a> of the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a>, which waits for the owner (design <a class="id-ref" href="../design/walter-worker-swarm-design.html#QUES-I">QUES-I</a>): everything of the <a href="../design/walter-worker-swarm-design.html">design</a> but reopening sessions from the page and a terminal version. Each task names the design clauses it implements and the test cases of the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> that show it is done.</p>
+<h3 id="global-constraints">Global Constraints</h3>
+<ul>
+<li>Nothing in this plan changes <code>~/.claude/settings.json</code>. Agent teams are switched on only by the start command, for one session.</li>
+<li><code>coworker lead brief</code> and <code>coworker lead reopen</code> read and print. <code>coworker lead start</code> starts Claude Code. <code>coworker lead folder</code> makes one folder with one file when the folder is missing. None deletes or overwrites a file of the owner&#x27;s.</li>
+<li>New code goes under <code>src/coworker/</code> with tests under <code>tests/python/</code>, and passes <code>ruff</code> and <code>pytest</code> before it is committed.</li>
+<li>A change of behavior updates the design, this plan and the test plan in the same pull request.</li>
+<li>The open questions of the design each have a default. A task builds the default, in a way that a different answer changes one place.</li>
+</ul>
+<h3 id="acceptance-criteria">Acceptance Criteria</h3>
+<ul>
+<li>Every automated case of the test plan passes, and the field cases have been run once by hand.</li>
+<li>A tech lead started in the tech-lead folder, given only a first question, names every catalog project, its checkouts and the sessions of the last 10 days (<a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a>).</li>
+<li>The Live page shows every running session under its project and checkout.</li>
+<li><code>ruff check</code> and the full <code>pytest</code> run pass.</li>
+</ul>
+<h3 id="execution-order">Execution order</h3>
+<p><a class="id-ref" href="#IMPL-A">IMPL-A</a> comes first because the brief, the page, the hook and the reopen command all read the roster. <a class="id-ref" href="#IMPL-C">IMPL-C</a> and <a class="id-ref" href="#IMPL-E">IMPL-E</a> depend on nothing and can be done beside it. <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a> follow <a class="id-ref" href="#IMPL-A">IMPL-A</a> and can be done in parallel. <a class="id-ref" href="#IMPL-D">IMPL-D</a> follows <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a>. <a class="id-ref" href="#IMPL-I">IMPL-I</a> is last, because it tests the start command of <a class="id-ref" href="#IMPL-E">IMPL-E</a> with real sessions.</p>
+<h3 id="IMPL-A"><a id="impl-a"></a><a class="id-ref" href="#IMPL-A">IMPL-A</a> — Roster columns and importer</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p>Add the columns <code>team</code>, <code>agent_name</code> and <code>lead_session</code> to the <code>sessions</code> table, with a migration that leaves existing rows empty, and have the transcript importer fill them from the name and team recorded in each transcript (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-G">DSGN-G</a>). Add the queries &quot;members of a team&quot; and &quot;sessions of a checkout&quot;.</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-B">IMPL-B</a>, <a class="id-ref" href="#IMPL-F">IMPL-F</a>, <a class="id-ref" href="#IMPL-G">IMPL-G</a> and <a class="id-ref" href="#IMPL-H">IMPL-H</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-E">TST-E</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-F">TST-F</a> pass.</p>
+<h3 id="IMPL-B"><a id="impl-b"></a><a class="id-ref" href="#IMPL-B">IMPL-B</a> — The brief</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p><code>coworker lead brief</code>, with <code>--json</code>, <code>--days</code> and <code>--all</code>: projects from the catalog, checkouts from git, the active feature and its unfinished lines from each checkout, and sessions sorted by last activity (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-B">DSGN-B</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-C">DSGN-C</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
+<p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-A">TST-A</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-B">TST-B</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-C">TST-C</a> pass.</p>
+<h3 id="IMPL-C"><a id="impl-c"></a><a class="id-ref" href="#IMPL-C">IMPL-C</a> — Recent first in memory search</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p><code>coworker memory search</code> looks at the last 10 days, then 30, then everything, says which period it used, and lists results by session from newest to oldest; <code>--days</code> and <code>--all</code> skip the widening (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-C">DSGN-C</a>).</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-D">IMPL-D</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-D">TST-D</a> passes.</p>
+<h3 id="IMPL-D"><a id="impl-d"></a><a class="id-ref" href="#IMPL-D">IMPL-D</a> — Tech-lead folder, setting and skill</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p>The setting <code>projects_root</code>, the creation of <code>&lt;projects_root&gt;/tech-lead</code> with its <code>CLAUDE.local.md</code> during install and upgrade and by <code>coworker lead folder</code>, and the skill <code>tech-lead</code> with the rules for instructing a session (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-D">DSGN-D</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-E">DSGN-E</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-B">IMPL-B</a> and <a class="id-ref" href="#IMPL-C">IMPL-C</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-G">TST-G</a> passes; <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-N">TST-N</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a> have been run by hand.</p>
+<h3 id="IMPL-E"><a id="impl-e"></a><a class="id-ref" href="#IMPL-E">IMPL-E</a> — Start command and worktree-lead skill</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p><code>coworker lead start</code>, which starts Claude Code in a checkout with teammate mode <code>auto</code>, agent teams and the task tools switched on, and refuses outside tmux unless <code>--no-panes</code> is given; and the skill <code>worktree-lead</code> with the working rules and the handling of a lead that ended (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-H">DSGN-H</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-I">DSGN-I</a>, <a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-K">DSGN-K</a>).</p>
+<p>Depends on: none</p>
+<p>Blocks: <a class="id-ref" href="#IMPL-I">IMPL-I</a></p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-H">TST-H</a> passes.</p>
+<h3 id="IMPL-F"><a id="impl-f"></a><a class="id-ref" href="#IMPL-F">IMPL-F</a> — Peers at session start</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p>The session-start hook tells a new session which other sessions run in its checkout (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-J">DSGN-J</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-I">TST-I</a> passes.</p>
+<h3 id="IMPL-G"><a id="impl-g"></a><a class="id-ref" href="#IMPL-G">IMPL-G</a> — Reopen command</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p><code>coworker lead reopen &lt;session&gt;</code> prints the command that resumes the session in a new pane of its checkout&#x27;s tmux session, and runs nothing (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-F">DSGN-F</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-J">TST-J</a> passes.</p>
+<h3 id="IMPL-H"><a id="impl-h"></a><a class="id-ref" href="#IMPL-H">IMPL-H</a> — Live page</h3>
+<p>Status: done 2026-12-25 (PR #149)</p>
+<p>The Live data of each session gains its team, its name in the team, whether it leads and its task; the page groups by project and checkout, keeps a team together, and shows which documents of each feature exist and which are final (<a class="id-ref" href="../design/walter-worker-swarm-design.html#DSGN-L">DSGN-L</a>).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-A">IMPL-A</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-K">TST-K</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-L">TST-L</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-M">TST-M</a> pass, and the page has been opened in a browser with real sessions.</p>
+<h3 id="IMPL-I"><a id="impl-i"></a><a class="id-ref" href="#IMPL-I">IMPL-I</a> — Field-test script</h3>
+<p>Status: todo</p>
+<p>A script that starts a tmux server of its own in an ordinary temporary folder, starts a lead with the start command, has it make two teammates and a task each, checks panes, task files and instruction files, and removes everything it started (design, Testing Decisions).</p>
+<p>Depends on: <a class="id-ref" href="#IMPL-E">IMPL-E</a></p>
+<p>Blocks: none</p>
+<p>Verify: <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-O">TST-O</a>, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-P">TST-P</a> and <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-Q">TST-Q</a> have been run with it.</p>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-I">IMPL-I</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td><a class="id-ref" href="#IMPL-A">IMPL-A</a> to <a class="id-ref" href="#IMPL-H">IMPL-H</a> built; <a class="id-ref" href="#IMPL-I">IMPL-I</a> open</td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td>After the spec review: what each command changes, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-K">ARD-K</a> as a proposal, <a class="id-ref" href="../test-plan/walter-worker-swarm-test-plan.html#TST-T">TST-T</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../design/walter-worker-swarm-design.html"><span class="label">Previous</span>walter-worker Swarm — Design</a><a class="next" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="label">Next</span>walter-worker Swarm — Test Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>

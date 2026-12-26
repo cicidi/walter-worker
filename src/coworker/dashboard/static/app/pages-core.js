@@ -258,9 +258,10 @@ const SORTS = [["recent", "Newest"], ["longest", "Longest"], ["tools", "Most too
 // The hook scripts record each session's state at every Claude Code event. The
 // page asks for the states every few seconds and redraws the clocks every
 // second, so a working session is seen to move without a reload. On the Live
-// page the running sessions stand in one group per project, or in one column
-// per state: a session that opens comes in with a movement, and one that closes
-// greys and later leaves. The Session history table shows the same states.
+// page the running sessions stand in one group per project, and in it under the
+// checkout each runs in, or in one column per state: a session that opens comes
+// in with a movement, and one that closes greys and later leaves. The Session
+// history table shows the same states.
 
 const LIVE_LABEL = { working: "working", waiting: "waiting for you", idle: "idle", ready: "ready", unknown: "unknown", ended: "closed" };
 const LIVE_SHORT = { ...LIVE_LABEL, waiting: "waiting" };
@@ -274,6 +275,7 @@ const POLL_S = 3;
 const LINGER_S = 600; // a closed session stays in its group this long
 const ENTER_MS = 3000, LEAVE_MS = 400; // the lengths of the two movements in app.css
 const MOVE_MS = 1400, TRAIL = 3; // a card that changes place glides there on an arc, a few fading outlines behind it
+const WAITING_IN_TITLE = /^\(\d+\) /; // the count of waiting sessions the Live page puts before the tab's title
 
 function age(seconds) {
   const s = Math.max(0, Math.round(seconds));
@@ -282,7 +284,7 @@ function age(seconds) {
   return Math.floor(s / 3600) + "h " + String(Math.floor((s % 3600) / 60)).padStart(2, "0") + "m";
 }
 
-// A place the watcher fills: `field` is state, name, project, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
+// A place the watcher fills: `field` is state, name, project, team, task, tmux, prompt, reply, doing, spec, context, prompts, tool_count or active_min.
 const liveSlot = (field, id, text) => h("span", { "data-live": field, "data-sid": id }, text);
 
 // Plays a short movement of app.css again, even while its last run is still going.
@@ -389,13 +391,14 @@ document.addEventListener("click", (e) => {
 });
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && panel && !panel.hidden) shutPanel(); });
 
-function tile(kind, count, { url, path: at, stale } = {}) {
+function tile(kind, count, { url, path: at, stale } = {}, state) {
   const [label, looks] = ALIAS[kind] || [null, kind], [own, path] = TILE[looks];
   const missing = count == null, name = label || own;
   const link = url && !missing;
   return h(link ? "a" : "div", { href: link ? url : null, target: link ? "_blank" : null, "data-kind": looks, class: "tile" + (missing ? " is-missing" : "") + (stale ? " is-stale" : ""),
-    title: missing ? `${name}: there is no such file` : `${at || name}\n${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}` },
-    h("span", { class: "tile-name" }, sign(path), name), " ", h("b", null, missing ? "none" : fmt.n(count)));
+    title: missing ? `${name}: there is no such file` : `${at || name}\n${fmt.n(count)} lines${stale ? ", changed after its page was built" : ""}${state ? "\nstate: " + state : ""}` },
+    h("span", { class: "tile-name" }, sign(path), name), " ", h("b", null, missing ? "none" : fmt.n(count)),
+    state ? [" ", h("span", { class: "tile-state", "data-state": state }, state)] : null);
 }
 
 // How far the tasks or the tests are: one stretch of the bar for each state, in the color of that state.
@@ -423,7 +426,7 @@ function specParts(s) {
       h("span", { class: "spec-stage", "data-stage": p.stage }, p.stage),
       p.stale ? h("span", { class: "spec-stale", title: "A document was changed after its page was built" }, "pages out of date") : null),
     ruled,
-    h("div", { class: "tiles" + (kinds.length === 5 ? " tiles-five" : "") }, kinds.map((k) => tile(k, documents.get(k)?.lines, documents.get(k)))),
+    h("div", { class: "tiles" + (kinds.length === 5 ? " tiles-five" : "") }, kinds.map((k) => tile(k, documents.get(k)?.lines, documents.get(k), s.documents?.[k]))),
     h("div", { class: "chips" },
       p.decisions == null ? null : h("span", { class: "chip" }, h("b", null, fmt.n(p.decisions)), research ? " judgments" : " decisions"),
       q.answered ? h("span", { class: "chip is-done" }, h("b", null, fmt.n(q.answered)), " questions confirmed") : null,
@@ -476,7 +479,8 @@ const folding = (id, n, ...parts) => h("div", { class: "live-more", id: `live-mo
 const liveItem = (id) => h("li", { class: "live-item", "data-sid": id },
   h("div", { class: "live-head" }, liveSlot("state", id), " ",
     h("button", { type: "button", class: "live-toggle", "aria-expanded": "false", "aria-controls": `live-more-${id}-1 live-more-${id}-2` },
-      h("strong", null, liveSlot("name", id))), " ", liveSlot("tmux", id), " ", liveSlot("project", id)),
+      h("strong", null, liveSlot("name", id))), " ", liveSlot("tmux", id), " ", liveSlot("project", id), " ", liveSlot("team", id)),
+  h("div", { class: "live-task" }, liveSlot("task", id)),
   h("div", { class: "live-talk" },
     h("div", { class: "live-you" }, liveSlot("prompt", id)),
     h("div", { class: "live-claude" }, liveSlot("reply", id))),
@@ -649,6 +653,32 @@ function glide(board, seen, laid) {
 const liveGroup = (key) => h("section", { class: "live-project" },
   h("h3", null, key, " ", h("span", { class: "live-count" })), h("ul", null));
 
+// By project, the sessions of one checkout stand together under its folder's name and the branch there
+// (walter-worker-swarm DSGN-L). The key of such a group is the project and the checkout, a line break between them.
+const liveCheckout = () => h("li", { class: "live-checkout" },
+  h("h4", null, h("span", { class: "live-folder" }), " ", h("span", { class: "live-branch" }), " ", h("span", { class: "live-count" })),
+  h("ul", null));
+const projectOf = (key) => key.split("\n")[0];
+const folderOf = (key) => key.split("\n")[1].replace(/\/+$/, "").split("/").pop() || "no folder";
+
+// How many sessions are in each state, in words: "2 working · 1 idle".
+const tally = (sessions) => Object.keys(LIVE_SHORT).map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
+  .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
+
+// The order of the cards of one group: by the name the card shows, A to Z, so a card stays where the alphabet puts
+// it when its state changes (analytics-dashboard ARD-CT). A team stands together, its lead first, where the first
+// of its cards would stand.
+function inOrder(sessions, called) {
+  const sorted = [...sessions].sort((a, b) =>
+    called(a).localeCompare(called(b), undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id));
+  const teams = new Map(); // the lead's session, or the session itself when it is in no team → its cards
+  for (const s of sorted) {
+    const lead = s.lead ? s.id : s.lead_session || s.team || s.id;
+    teams.set(lead, [...(teams.get(lead) || []), s]);
+  }
+  return [...teams].flatMap(([lead, cards]) => cards.sort((a, b) => (b.id === lead) - (a.id === lead)));
+}
+
 function watchLive(root) {
   let data = { now: 0, sessions: [] }, ahead = 0, ticks = 0, loaded = false, drawn = false;
   const most = new Map(); // a count is never drawn lower than it was a moment ago
@@ -656,7 +686,9 @@ function watchLive(root) {
   const board = root.querySelector(".live-board"), none = root.querySelector(".live-none");
   const aside = root.querySelector(".live-scripts");
   let scripts = false; // whether the sessions a script runs stand on the board too
-  const groups = new Map(), items = new Map(); // project or state → its group; the same → (session id → its row)
+  const groups = new Map(), items = new Map(); // project or state → its group; checkout or state → (session id → its row)
+  const subs = new WeakMap(); // a project's group → (checkout → its group there)
+  const called = (s) => s.name || names.get(s.id) || "session " + s.id.slice(0, 8); // the name the card shows
   const laid = new Map(); // session id → where the layout last put its card
   const placed = new Map(), order = new Map(); // session id → its group; group → its cards in the order last drawn
   if (board) watchCards(board);
@@ -687,6 +719,17 @@ function watchLive(root) {
       el.textContent = names.get(s.id) || "session " + s.id.slice(0, 8);
     } else if (field === "project") {
       el.textContent = s.project || "no project";
+    } else if (field === "team") {
+      // A lead says how many of its teammates run; a teammate, its name in the team and whose team it is.
+      const mates = s.lead ? data.sessions.filter((m) => m.lead_session === s.id && m.state !== "ended").length : 0;
+      const lead = data.sessions.find((m) => m.id === s.lead_session);
+      el.textContent = s.lead ? `lead · ${mates} teammate${mates === 1 ? "" : "s"}`
+        : s.team ? `teammate ${s.agent_name || "?"} of ${lead ? called(lead) : s.lead_session ? "session " + s.lead_session.slice(0, 8) : s.team}` : "";
+      el.title = s.lead ? "It leads a team; the count is of the teammates that run now" : s.team ? "The team " + s.team : "";
+      el.closest(".live-item")?.classList.toggle("is-teammate", !!s.team && !s.lead);
+    } else if (field === "task") {
+      el.textContent = s.task ? "task: " + s.task : "";
+      el.title = s.task || ""; // the whole of it shows on hover
     } else if (field === "context") {
       const c = s.context;
       if (c && c.tokens == null) { // shortened, and no reply since: its size is not known yet
@@ -738,7 +781,7 @@ function watchLive(root) {
       el.textContent = `${names.get(s.id) || s.name || "?"}#${s.id.slice(0, 8)}`;
     } else if (field === "spec") {
       // Rebuilt only when something in it changes, so a link is not pulled away under the pointer.
-      const sign = JSON.stringify([s.spec, s.rules]);
+      const sign = JSON.stringify([s.spec, s.rules, s.documents]);
       if (el.dataset.sign === sign) return;
       el.dataset.sign = sign;
       el.replaceChildren(...specParts(s));
@@ -795,28 +838,34 @@ function watchLive(root) {
     const byState = view === "state";
     // The four columns stand even when empty; a session whose state is not known goes with the idle ones.
     const grouped = new Map(byState ? COLUMNS.map((key) => [key, []]) : []);
-    let shown = 0, ran = 0;
+    let shown = 0, ran = 0, waiting = 0;
     // An open card is held: it keeps its group and its place in it until it folds (DSGN-DD).
     const held = new Set([...board.querySelectorAll(".live-item.is-open:not(.is-leaving)")].map((li) => li.dataset.sid));
     for (const s of data.sessions) {
       if (s.state === "ended" && (byState || !(now - s.since < LINGER_S))) continue;
       if (s.by_script && ++ran && !scripts) continue;
-      const due = !byState ? s.project || "no project" : grouped.has(s.state) ? s.state : "idle";
+      const due = !byState ? (s.project || "no project") + "\n" + (s.checkout || "") : grouped.has(s.state) ? s.state : "idle";
       const key = held.has(s.id) && placed.has(s.id) ? placed.get(s.id) : due;
       placed.set(s.id, key);
       grouped.set(key, [...(grouped.get(key) || []), s]);
       shown++;
+      if (s.state === "waiting") waiting++;
     }
     const quiet = !drawn; // what is there when the page opens does not come in with a movement
     const seen = new Map([...board.querySelectorAll(".live-item")].map((el) => [el.dataset.sid, el.getBoundingClientRect()]));
-    sync(board, groups, byState ? COLUMNS : [...grouped.keys()].sort((a, b) => a.localeCompare(b)), liveGroup, quiet);
+    const tops = byState ? COLUMNS : [...new Set([...grouped.keys()].map(projectOf))].sort((a, b) => a.localeCompare(b));
+    sync(board, groups, tops, liveGroup, quiet);
     for (const key of items.keys()) if (!grouped.has(key)) items.delete(key);
+    for (const top of byState ? [] : tops) {
+      // A project's checkouts go by the name of their folder, A to Z; the project says how its sessions stand.
+      const group = groups.get(top), keys = [...grouped.keys()].filter((key) => projectOf(key) === top)
+        .sort((a, b) => folderOf(a).localeCompare(folderOf(b), undefined, { sensitivity: "base", numeric: true }) || a.localeCompare(b));
+      if (!subs.has(group)) subs.set(group, new Map());
+      sync(group.lastChild, subs.get(group), keys, liveCheckout, quiet);
+      group.querySelector(".live-count").textContent = tally(keys.flatMap((key) => grouped.get(key)));
+    }
     for (const [key, sessions] of grouped) {
-      // In every group the sessions go by the name the card shows, A to Z, so a card is found where the alphabet puts it.
-      const called = (s) => s.name || names.get(s.id) || "session " + s.id.slice(0, 8);
-      const ids = sessions.filter((s) => !held.has(s.id))
-        .sort((a, b) => called(a).localeCompare(called(b), undefined, { sensitivity: "base", numeric: true }) || a.id.localeCompare(b.id))
-        .map((s) => s.id);
+      const ids = inOrder(sessions.filter((s) => !held.has(s.id)), called).map((s) => s.id);
       const before = order.get(key) || [];
       for (const id of sessions.filter((s) => held.has(s.id)).map((s) => s.id)
         .sort((a, b) => before.indexOf(a) - before.indexOf(b))) {
@@ -825,12 +874,16 @@ function watchLive(root) {
       }
       order.set(key, ids);
       if (!items.has(key)) items.set(key, new Map());
-      const group = groups.get(key);
+      const group = byState ? groups.get(key) : subs.get(groups.get(projectOf(key))).get(key);
       sync(group.lastChild, items.get(key), ids, liveItem, quiet);
       if (byState) group.dataset.column = key;
-      group.querySelector(".live-count").textContent = byState ? String(sessions.length) : Object.keys(LIVE_SHORT)
-        .map((state) => [sessions.filter((s) => s.state === state).length, LIVE_SHORT[state]])
-        .filter(([count]) => count).map(([count, label]) => `${count} ${label}`).join(" · ");
+      else {
+        const [, folder] = key.split("\n");
+        group.querySelector(".live-folder").textContent = folderOf(key);
+        group.querySelector(".live-folder").title = folder;
+        group.querySelector(".live-branch").textContent = sessions.find((s) => (s.checkout || "") === folder && s.branch)?.branch || "";
+      }
+      group.querySelector(".live-count").textContent = String(sessions.length);
     }
     if (!quiet) glide(board, seen, laid);
     else for (const el of board.querySelectorAll(".live-item")) laid.set(el.dataset.sid, el.offsetLeft + "," + el.offsetTop);
@@ -838,6 +891,8 @@ function watchLive(root) {
     aside.hidden = !ran;
     aside.firstChild.textContent = `${ran} run by a script or in a temporary folder. `;
     aside.lastChild.textContent = scripts ? "Hide" : "Show";
+    // The tab's title says how many wait for the owner, so it is seen while another tab is in front.
+    if (root.isConnected) document.title = (waiting ? `(${waiting}) ` : "") + document.title.replace(WAITING_IN_TITLE, "");
     drawn = loaded;
   };
 

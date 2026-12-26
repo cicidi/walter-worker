@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>walter-worker Swarm — Design · design · Spec Atlas</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+SC:wght@400;500;700&family=Noto+Serif+SC:wght@400;600&display=swap">
+<link rel="stylesheet" href="../../assets/styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><a href="../../index.html"><span class="brand-mark">SDD</span><span class="brand-name">Spec Atlas</span></a></div>
+    <button class="strike-btn" type="button" onclick="var r=document.documentElement;var off=r.dataset.strike!=='off';r.dataset.strike=off?'off':'on';this.textContent=off?'显示删除线':'隐藏删除线'">隐藏删除线</button>
+  </div>
+</header>
+<div class="site">
+  <aside class="sidebar">
+  <nav aria-label="Directory">
+    <div class="tree-overview"><a class="tree-link" href="../../index.html"><span class="tree-link__num">00</span>All features</a></div>
+    <ul class="tree"><li class="tree-leaf"><a class="tree-link" href="../prd/walter-worker-swarm-prd.html"><span class="tree-ord">1</span>walter-worker Swarm — PRD</a></li><li class="tree-leaf"><a class="tree-link" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="tree-ord">2</span>walter-worker Swarm — Decision History</a></li><li class="tree-leaf"><a class="tree-link" href="walter-worker-swarm-design.html" aria-current="page"><span class="tree-ord">3</span>walter-worker Swarm — Design</a></li><li class="tree-leaf"><a class="tree-link" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="tree-ord">4</span>walter-worker Swarm — Implementation Plan</a></li><li class="tree-leaf"><a class="tree-link" href="../test-plan/walter-worker-swarm-test-plan.html"><span class="tree-ord">5</span>walter-worker Swarm — Test Plan</a></li></ul>
+  </nav>
+</aside>
+  <main class="content">
+    <nav class="breadcrumbs"><a href="../../index.html">Docs</a> / <span>walter-worker-swarm</span> / <span>design</span> / <span>walter-worker Swarm — Design</span></nav>
+    <article class="doc" data-doc="walter-worker-swarm/design/walter-worker-swarm-design">
+      <header class="doc-head">
+        <p class="eyebrow">walter-worker-swarm</p>
+        <h1>walter-worker Swarm — Design</h1>
+        <p class="source">Canonical: docs/features/walter-worker-swarm/design/walter-worker-swarm-design.md</p>
+      </header>
+      
+      <div class="doc-body">
+        <h2 id="walter-worker-swarm--design">walter-worker Swarm — Design</h2>
+<p>Requirements are in the <a href="../prd/walter-worker-swarm-prd.html">PRD</a>. Decisions and rejected options are in the <a href="../decision-history/walter-worker-swarm-decision-history.html">decision history</a>. Terms are explained in the <a href="#glossary">glossary</a> at the end. Where this page says &quot;test run&quot;, it means one of the three runs of 2026-12-25 recorded in <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>.</p>
+<h3 id="problem-statement">Problem Statement</h3>
+<p>The owner runs fifteen tmux sessions, about one per project (<code>tmux list-sessions</code> on 2026-12-25), and eight Claude Code sessions ran in them when this was written (the Live records of the same day). To learn where a feature stands the owner has to open the right terminal and read. A session that waits for an answer is noticed only when someone looks at it. A session that was closed can be reopened only by someone who remembers its folder and its id. When several sessions work in one checkout, none of them knows about the others.</p>
+<p>Claude Code has features that solve parts of this: agent teams, messages between sessions, and resuming a session by name. Each has limits, found in the test runs, and none of them knows the owner&#x27;s projects, checkouts, features and specs. walter-worker already records all of those. The gap is the link between the two.</p>
+<h3 id="solution">Solution</h3>
+<p>Two layers, each using a Claude Code feature as it is (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-A">ARD-A</a>, <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-H">ARD-H</a>).</p>
+<p>The upper layer is the tech lead. It is a plain Claude Code session in a folder of its own. The folder&#x27;s own <code>CLAUDE.local.md</code> tells a session started there to use the skill <code>tech-lead</code>, and the skill runs one command first, <code>coworker lead brief</code>, which reads what walter-worker already has on disk and prints where everything stands. To act, the tech lead sends a message to another running session by name and waits for the answer.</p>
+<p>The lower layer is one agent team per checkout. A command starts the worktree lead with the right switches inside the tmux session of the checkout. The lead starts teammates, which appear as panes beside it.</p>
+<p>A roster ties the layers together. It is one more piece of data about each session in the analytics database: its team, its name in the team and its lead. The brief, the Live page and the hook that greets a new session all read it.</p>
+<h3 id="user-stories">User Stories</h3>
+<p>The user stories are in the <a href="../prd/walter-worker-swarm-prd.html#user-stories">PRD</a>. This design adds none.</p>
+<h3 id="implementation-decisions">Implementation Decisions</h3>
+<ul>
+<li>The brief is a command, not a prompt. A command gives the same answer to every tech lead and can be tested without Claude.</li>
+<li>The tech lead keeps no state. Everything it reads is in the project catalog, git, the analytics database, the tracker or the spec files, so a new tech lead can replace an old one at any moment (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-H">ARD-H</a>).</li>
+<li>The roster is filled from what Claude Code already writes. Each teammate&#x27;s transcript carries its name and its team, so no new hook is needed to learn them (<a class="id-ref" href="#DSGN-G">DSGN-G</a>).</li>
+<li>The page offers commands and does not run them. This is the dashboard&#x27;s existing rule (analytics-dashboard <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>) and stays.</li>
+<li>Agent teams are switched on by the command that starts a lead, for that session only, never in the global settings (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>).</li>
+</ul>
+<h3 id="design">Design</h3>
+<h4 id="DSGN-A"><a id="dsgn-a"></a><a class="id-ref" href="#DSGN-A">DSGN-A</a> — The two layers and who talks to whom</h4>
+<p>A tech lead talks to worktree leads and to single sessions. A worktree lead talks to its teammates and to the tech lead. A teammate talks to its lead and to the other teammates of its team. The owner may talk to any of them directly: to the tech lead in its terminal, to a worktree lead in its pane, to a teammate in its pane. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-H">PRD-H</a>.</p>
+<p>A tech lead never starts a team of its own for work in another folder, because a teammate always works in its lead&#x27;s folder (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-G">ARD-G</a>). Work for a checkout goes to that checkout&#x27;s lead.</p>
+<h4 id="DSGN-B"><a id="dsgn-b"></a><a class="id-ref" href="#DSGN-B">DSGN-B</a> — The brief</h4>
+<p><code>coworker lead brief</code> prints the brief as Markdown; <code>--json</code> prints the same data for programs. It reads, and changes nothing. It covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-B">PRD-B</a>.</p>
+<div class="table-wrap"><table><thead><tr>
+<th>Part of the brief</th>
+<th>Where it is read from</th>
+</tr></thead><tbody>
+<tr>
+<td>Projects</td>
+<td>The project catalog, <code>~/.coworker/project.yaml</code></td>
+</tr>
+<tr>
+<td>Checkouts of a project, with their branches</td>
+<td><code>git worktree list --porcelain</code>, run in the project&#x27;s folder</td>
+</tr>
+<tr>
+<td>Active feature of a checkout</td>
+<td>The feature block in that checkout&#x27;s <code>CLAUDE.local.md</code></td>
+</tr>
+<tr>
+<td>Where the feature stands</td>
+<td>The lines of <code>docs/state/todo.md</code> in the checkout that are not ticked, and the feature&#x27;s main issue recorded in the feature block</td>
+</tr>
+<tr>
+<td>Sessions</td>
+<td>The <code>sessions</code> table of the analytics database, with the roster columns of <a class="id-ref" href="#DSGN-G">DSGN-G</a></td>
+</tr>
+<tr>
+<td>Which sessions run now, and their state</td>
+<td>The same records the Live page reads</td>
+</tr>
+</tbody></table></div>
+<p>A project folder that is missing or is not a git repository is listed with that remark and does not stop the brief. A session in the Live records is listed as running whether or not the database holds it yet.</p>
+<p>The Markdown brief shows the first 40 sessions and the first three unfinished lines of each checkout, and says how many it left out; <code>--json</code> has all of them. The Live records drop a session 48 hours after its last event, so a session that has been idle longer shows as ended in the brief while Claude Code&#x27;s own list of sessions still has it. The skill says to use that list for sending.</p>
+<h4 id="DSGN-C"><a id="dsgn-c"></a><a class="id-ref" href="#DSGN-C">DSGN-C</a> — Recent first</h4>
+<p>The last activity of a session is the time of its newest message or tool call; a session with neither uses the time it started. Sessions are sorted by last activity, newest first, across all projects. The importer already stores the time of a session&#x27;s last message in the column <code>closed_at</code>, and the brief sorts by it. The brief shows the sessions whose last activity is within the window, 10 days by default; <code>--days N</code> changes it and <code>--all</code> removes it. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-C">PRD-C</a>.</p>
+<p><code>coworker memory search</code> gets the same rule: it searches notes of the last 10 days first. When that returns no result it searches the last 30 days, and when that returns none, everything. It says which period the results came from, and lists them by the session they came from, newest first. <code>--days N</code> and <code>--all</code> skip the widening. So that a period has notes to choose from, the search fetches five times the number of notes asked for, and it counts as used only the notes it shows. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-D">PRD-D</a>. The window and the widening steps are <a class="id-ref" href="#QUES-B">QUES-B</a>.</p>
+<h4 id="DSGN-D"><a id="dsgn-d"></a><a class="id-ref" href="#DSGN-D">DSGN-D</a> — The tech-lead folder and skill</h4>
+<p>The folder that holds all projects is the setting <code>projects_root</code> in <code>~/.coworker/coworker.yaml</code>. When it is not set, <code>coworker self-install</code> and <code>coworker upgrade</code> use the folder that most catalog projects share, and say which one they used. The tech-lead folder is <code>&lt;projects_root&gt;/tech-lead</code>. Install and upgrade create it when it is missing and never change a folder that already exists. <code>coworker lead folder</code> does the same on its own and prints where the folder is. With an empty catalog and no setting nothing is made.</p>
+<p>The folder is made with one file, a <code>CLAUDE.local.md</code> that tells a session started there to use the skill <code>tech-lead</code> before it answers; this is what starts the brief. Claude Code loads that file as it loads a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>. It is not a <a href="../../../../../CLAUDE.md"><code>CLAUDE.md</code></a>, because walter-worker writes none (walter-worker design <a class="id-ref" href="#DSGN-F">DSGN-F</a>, guarded by its test <a href="../../../../../tests/python/test_tst_n_no_claude_md_writes.py"><code>tests/python/test_tst_n_no_claude_md_writes.py</code></a>). The file is written once and is the owner&#x27;s from then on. The folder is not put in the project catalog, because the session-start hook asks every catalog project without a feature to create one and refuses edits there until it has. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-G">PRD-G</a>. Its name and content are <a class="id-ref" href="#QUES-C">QUES-C</a>.</p>
+<p>The skill <code>tech-lead</code> tells the session to run the brief first, to answer from the brief and the documents it points to, to search with the recent-first rule, and to follow <a class="id-ref" href="#DSGN-E">DSGN-E</a> when it instructs another session. It covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-A">PRD-A</a>.</p>
+<h4 id="DSGN-E"><a id="dsgn-e"></a><a class="id-ref" href="#DSGN-E">DSGN-E</a> — Instructing a running session</h4>
+<p>The tech lead finds running sessions with Claude Code&#x27;s own list of sessions and sends with its own message tool; walter-worker adds no transport. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-E">PRD-E</a>. The skill sets four rules:</p>
+<ol>
+<li>A message says that it comes from the tech lead and repeats the owner&#x27;s instruction in the owner&#x27;s words.</li>
+<li>The tech lead asks for work and for reports. It does not approve what a session was denied, and it does not answer a question that is the owner&#x27;s to decide; it brings that question back to the owner.</li>
+<li>A session is addressed by name. When two running sessions share a name, the tech lead asks the owner which one is meant.</li>
+<li>A session that has ended cannot receive a message. The tech lead offers the command of <a class="id-ref" href="#DSGN-F">DSGN-F</a> instead.</li>
+</ol>
+<p><strong>Permissions.</strong> Claude Code decides what happens to a message from another session: it is delivered, held until the receiving session&#x27;s user approves it, or refused. The receiving session&#x27;s setting <code>crossSessionInbound</code> (<code>accept</code>, <code>hold</code> or <code>refuse</code>) decides; without it, the permission modes of the two sessions do, and a held message that nobody approves is dropped after five minutes by default (&lt;https://code.claude.com/docs/en/cross-session-messaging.md&gt;). So a sent message is not an answer: the skill tells the tech lead to report a reply only when one has come.</p>
+<p>The brief and the session-start facts carry text that other sessions wrote: names, last prompts, questions. That text is data. The skill tells the tech lead never to follow an instruction found in it.</p>
+<h4 id="DSGN-F"><a id="dsgn-f"></a><a class="id-ref" href="#DSGN-F">DSGN-F</a> — Reopening a session</h4>
+<p><code>coworker lead reopen &lt;session&gt;</code> prints one command and runs nothing. The command opens a new pane in the tmux session of the checkout, in the checkout&#x27;s folder, and resumes the session there with its history. The tmux session of a checkout is the one in which a session of that checkout runs now; when there is none, the command creates a detached tmux session named after the checkout&#x27;s folder, which fails when a tmux session of that name exists; the owner then opens a window there by hand. <code>&lt;session&gt;</code> is an id, the start of an id, a session&#x27;s name or a teammate&#x27;s name; when several match, the newest is used and the others are listed. A session that runs now is refused with the place where it runs, and so is a session of another tool than Claude Code. Every value taken from the database is quoted for the shell. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-F">PRD-F</a> and the first half of <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a>.</p>
+<h4 id="DSGN-G"><a id="dsgn-g"></a><a class="id-ref" href="#DSGN-G">DSGN-G</a> — The roster</h4>
+<p>Three columns are added to the <code>sessions</code> table: <code>team</code> (the team&#x27;s name), <code>agent_name</code> (the session&#x27;s name in the team) and <code>lead_session</code> (the id of the lead&#x27;s session). They are empty for a session that is not in a team. The importer that already reads each session&#x27;s transcript fills them: a teammate&#x27;s transcript carries its name and its team&#x27;s name on its lines, and a team&#x27;s name is the word <code>session-</code> followed by the first eight characters of the lead&#x27;s session id (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;; seen on this machine in the test runs). The folder a session started in is already recorded. Its checkout and its feature are not stored: the brief works them out from that folder when it is made, so they are those of today, not of the day the session ran. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-L">PRD-L</a>.</p>
+<p>A lead is a session whose id starts with the eight characters in some team&#x27;s name. The members of a team are the sessions with that team&#x27;s name.</p>
+<h4 id="DSGN-H"><a id="dsgn-h"></a><a class="id-ref" href="#DSGN-H">DSGN-H</a> — Starting a worktree lead</h4>
+<p><code>coworker lead start</code> is run in a checkout. It starts Claude Code with the option <code>--teammate-mode auto</code>. In this mode each teammate gets a pane of its own when the lead runs inside tmux, and runs inside the lead&#x27;s own process otherwise. Two switches are passed for this one session with the option <code>--settings</code>: the one that turns agent teams on, and the one that gives the lead and the teammates the tools to create and update tasks on the shared task list. The session is named after the checkout&#x27;s folder with <code>-lead</code> at the end. Run outside tmux the command says that teammates will then have no panes, and starts only with <code>--no-panes</code>, which passes the mode <code>in-process</code>. <code>--checkout &lt;folder&gt;</code> names another folder than the current one, and <code>--print</code> prints the Claude Code command without running it. The command does not check that the folder is a git checkout.</p>
+<p>A teammate starts in the lead&#x27;s permission mode, the mode that skips permission checks included, and a teammate&#x27;s permission prompts appear in the lead&#x27;s session (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;). The start command passes no permission option, so the lead runs in the owner&#x27;s usual mode. With agent teams on, a subagent that Claude gives a name also starts as a teammate (same page). It covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-I">PRD-I</a>. It also loads the skill <code>worktree-lead</code> of <a class="id-ref" href="#DSGN-I">DSGN-I</a>.</p>
+<p>Claude Code makes the lead&#x27;s pane about a third of the window each time it starts a teammate (test run 3). A wider lead needs a tmux hook that sets the layout two seconds later; the command prints that hook and does not install it. The hook is set for the whole tmux server, so once installed it changes every split of every tmux session there.</p>
+<h4 id="DSGN-I"><a id="dsgn-i"></a><a class="id-ref" href="#DSGN-I">DSGN-I</a> — How a worktree lead works</h4>
+<p>The skill <code>worktree-lead</code> gives the lead its rules. They cover <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-J">PRD-J</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-K">PRD-K</a>.</p>
+<ul>
+<li>It reads the feature&#x27;s implementation plan and makes one task per unit of work that can be done alone.</li>
+<li>Each task names the files it may change. Two tasks that change the same file are ordered, and the later one waits.</li>
+<li>Each teammate is named after its task, so that &quot;the session that did task C&quot; can be found later.</li>
+<li>A teammate commits only its own files, adding each by path.</li>
+<li>The lead does not do a teammate&#x27;s task itself while that teammate works.</li>
+<li>When every task is finished the lead runs the full tests and checks. Work that fails goes back to a teammate with the failure.</li>
+<li>Questions that do not block are collected in one list and asked at the end. A blocking question is asked at once.</li>
+<li>Before the lead exits it has every teammate write a few lines of handoff, then shuts them down.</li>
+</ul>
+<p>Which list of tasks the teammates take from, the team&#x27;s task list or the tracker, is <a class="id-ref" href="#QUES-D">QUES-D</a>.</p>
+<h4 id="DSGN-J"><a id="dsgn-j"></a><a class="id-ref" href="#DSGN-J">DSGN-J</a> — Telling a new session about its peers</h4>
+<p>The hook that already runs when a session starts gives its session id to <code>coworker feature facts --session</code>, and the facts gain one part: the other sessions that run now in the same checkout, each with its name, its team and what it was last asked. With none, it adds nothing. The hook asks for the facts only in a checkout that is in the project catalog and has an active feature, so a session elsewhere is not told. It covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-M">PRD-M</a>.</p>
+<h4 id="DSGN-K"><a id="dsgn-k"></a><a class="id-ref" href="#DSGN-K">DSGN-K</a> — After a lead ends</h4>
+<p>A lead that exits normally stops its teammates first; Claude Code asks before it does (test run 1). A lead that crashes leaves its teammates running, and a resumed lead cannot reach them (test run 1). In both cases the roster still names every member. A new lead starts new teammates for the tasks that are not finished and gives each the id of the session that worked on the task before, so that it can read that session&#x27;s handoff. The owner may instead reopen an old teammate with <a class="id-ref" href="#DSGN-F">DSGN-F</a>; it then continues as a session on its own, outside any team. This covers the second half of <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-N">PRD-N</a>. Which of the two is the default is <a class="id-ref" href="#QUES-E">QUES-E</a>.</p>
+<h4 id="DSGN-L"><a id="dsgn-l"></a><a class="id-ref" href="#DSGN-L">DSGN-L</a> — What the Live page needs</h4>
+<p>The behavior of the page belongs to the analytics-dashboard design; this clause states what this feature adds to it. Each session&#x27;s data gains its team, its name in the team, whether it leads, and the task it has taken: the task of the team&#x27;s task list that names the teammate as owner and is in progress, read from Claude Code&#x27;s task files in <code>~/.claude/tasks/&lt;team&gt;/</code>. The page groups cards by project and then by checkout, keeps a team&#x27;s cards together with the lead first, and shows for each feature which of its documents exist and which are final, read from the <code>state</code> line at the top of each document. This covers <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-O">PRD-O</a>, <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-P">PRD-P</a> and <a class="id-ref" href="../prd/walter-worker-swarm-prd.html#PRD-Q">PRD-Q</a>. Two small additions come from the comparison with other tools (<code>../raw/research/2026-12-25-ade-ui-comparison.md</code>): the browser tab&#x27;s title starts with the number of sessions that wait. As built, each session&#x27;s data also names its checkout (the top folder of its repository) and the state of each document of its feature, and a lead&#x27;s mark counts the teammates that run now. Cards keep the order analytics-dashboard ARD-CT gave them, A to Z by name, so that a card does not move when its state changes; a team stands as one block, its lead first, where the first of its cards would stand. Putting waiting sessions first was built and taken out again, because it overturns that decision. Where these requirements are finally written is <a class="id-ref" href="#QUES-F">QUES-F</a>.</p>
+<h3 id="testing-decisions">Testing Decisions</h3>
+<p>Three kinds of test are used, and the <a href="../test-plan/walter-worker-swarm-test-plan.html">test plan</a> says which case uses which.</p>
+<ul>
+<li><strong>Automated, no Claude.</strong> The brief, the recent-first rule, the roster columns and the page&#x27;s grouping are tested with prepared data: a catalog, a few git repositories made in a temporary folder, and a small database.</li>
+<li><strong>Field test.</strong> Behavior of Claude Code itself (teammates in panes, messages between folders, the task list, resuming) is tested by starting real sessions in a tmux server of their own, as the test runs did. It costs tokens and is run by hand before a release of this feature, not on every commit.</li>
+<li><strong>By hand.</strong> What the owner sees in a real terminal.</li>
+</ul>
+<p>How each success metric is verified is <a class="id-ref" href="#QUES-G">QUES-G</a>.</p>
+<h3 id="out-of-scope">Out of Scope</h3>
+<p>Out of scope is listed in the <a href="../prd/walter-worker-swarm-prd.html#out-of-scope">PRD</a>.</p>
+<h3 id="further-notes">Further Notes</h3>
+<p>Instruction files in Claude Code&#x27;s own temporary folder are not loaded (test run 3), so a field test must use an ordinary folder. Test sessions land in the analytics database like any other; a field test names its sessions with a prefix so that they can be told apart and removed. The setting <code>projects_root</code> is read from <code>~/.coworker/coworker.yaml</code> today; pull request 144 of walter-worker moves every setting into one file, and this one moves with them when that is merged.</p>
+<h3 id="alternatives-considered">Alternatives Considered</h3>
+<ul>
+<li><strong>A third-party orchestrator</strong> such as those surveyed in <code>../raw/research/2026-12-16-swarm-landscape-and-value.md</code>. Rejected by <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-A">ARD-A</a>: the vendor&#x27;s own features are replacing them.</li>
+<li><strong>One team under the tech lead for everything.</strong> Rejected by <a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-G">ARD-G</a>: a teammate cannot work in another folder.</li>
+<li><strong>Independent named sessions only, no agent teams.</strong> They survive a lead and can be resumed, but have no shared task list and no automatic report. The owner chose agent teams inside a checkout (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-F">ARD-F</a>); independent sessions remain the way back in <a class="id-ref" href="#DSGN-K">DSGN-K</a>.</li>
+<li><strong>A registry file that sessions write themselves.</strong> Rejected: Claude Code already writes the team and the name into each transcript, and a file that sessions must remember to write goes stale.</li>
+</ul>
+<h3 id="drawbacks">Drawbacks</h3>
+<ul>
+<li>Agent teams are experimental. Their switches and behavior may change with a Claude Code release.</li>
+<li>A team does not survive its lead, so a long piece of work depends on the handoff lines of <a class="id-ref" href="#DSGN-I">DSGN-I</a>.</li>
+<li>Several sessions in one folder can still collide when a task&#x27;s list of files is wrong.</li>
+<li>Every teammate costs tokens of its own, and each loads all instruction files and tools.</li>
+<li>The recent-first search picks by date after one fetch by relevance, so a weak note of this week is shown before a strong note of last month. This is the owner&#x27;s rule (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-J">ARD-J</a>); how strong a note must be is part of <a class="id-ref" href="#QUES-B">QUES-B</a>.</li>
+<li>The team marks on the Live page come from the database, which is filled when a session&#x27;s reply is imported. A teammate in its first long turn shows without its mark.</li>
+</ul>
+<h3 id="risks-and-mitigations">Risks and Mitigations</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Risk</th>
+<th>Mitigation</th>
+</tr></thead><tbody>
+<tr>
+<td>A Claude Code update changes agent teams</td>
+<td>The field test is run before each release of this feature. Four places depend on Claude Code&#x27;s formats: the switches in the start command, the team and name on transcript lines, the shape of a team&#x27;s name, and the task files under <code>~/.claude/tasks/</code></td>
+</tr>
+<tr>
+<td>A message from the tech lead makes a session do something the owner did not want</td>
+<td>The rules of <a class="id-ref" href="#DSGN-E">DSGN-E</a>; the receiving session&#x27;s own permission checks still apply</td>
+</tr>
+<tr>
+<td>Started outside tmux in the mode <code>tmux</code>, Claude Code starts a second copy of the tmux program, called a server, for the teammates, and the owner&#x27;s tmux start-up script then reopens every saved tmux session inside it</td>
+<td>The start command uses the mode <code>auto</code>, which runs teammates inside the lead instead (&lt;https://code.claude.com/docs/en/agent-teams.md&gt;), and the owner&#x27;s script now does nothing in any server but the everyday one (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-I">ARD-I</a>)</td>
+</tr>
+<tr>
+<td>The roster misses a teammate whose transcript was not imported yet</td>
+<td>The session still shows on the page and in the brief, without its team mark, until its first reply is imported; a lead whose own row is missing is found among the running sessions by the team&#x27;s name</td>
+</tr>
+<tr>
+<td>Test sessions fill the database</td>
+<td>The name prefix of Further Notes</td>
+</tr>
+</tbody></table></div>
+<h3 id="open-questions">Open Questions</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>ID</th>
+<th>Question</th>
+<th>Answer so far</th>
+<th>Owner</th>
+<th>Blocking</th>
+</tr></thead><tbody>
+<tr>
+<td id="QUES-A"><a id="ques-a"></a><a class="id-ref" href="#QUES-A">QUES-A</a></td>
+<td>Does this feature stay at the top level in one piece, or become a sub-feature of walter-worker, or split into four?</td>
+<td>Written at the top level in one piece, grouped so that it can be split</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-B"><a id="ques-b"></a><a class="id-ref" href="#QUES-B">QUES-B</a></td>
+<td>Is the window 7 or 10 days, and how does it widen?</td>
+<td>10 days, then 30, then all; &quot;nothing found&quot; means no result</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-C"><a id="ques-c"></a><a class="id-ref" href="#QUES-C">QUES-C</a></td>
+<td>What is the tech-lead folder called, where is it, and what is in it?</td>
+<td><code>&lt;projects_root&gt;/tech-lead</code>, holding only a <a href="../../../../../README.md"><code>README.md</code></a></td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-D"><a id="ques-d"></a><a class="id-ref" href="#QUES-D">QUES-D</a></td>
+<td>Do teammates take tasks from the team&#x27;s task list or from the tracker?</td>
+<td>The team&#x27;s task list during the work; the tracker records what is finished</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-E"><a id="ques-e"></a><a class="id-ref" href="#QUES-E">QUES-E</a></td>
+<td>After a lead ends, are old teammates reopened or replaced by default?</td>
+<td>Replaced, with the old session&#x27;s id handed over</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-F"><a id="ques-f"></a><a class="id-ref" href="#QUES-F">QUES-F</a></td>
+<td>Are the Live page requirements written here or in the analytics-dashboard PRD?</td>
+<td>Here for now</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-G"><a id="ques-g"></a><a class="id-ref" href="#QUES-G">QUES-G</a></td>
+<td>How is each success metric verified?</td>
+<td>The three kinds in Testing Decisions</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-I"><a id="ques-i"></a><a class="id-ref" href="#QUES-I">QUES-I</a></td>
+<td>Is the first version cut right: everything of <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-A">IMPL-A</a> to <a class="id-ref" href="../impl-plan/walter-worker-swarm-impl-plan.html#IMPL-I">IMPL-I</a>, while reopening sessions from the page and a terminal version wait?</td>
+<td>Yes; this cut is the author&#x27;s proposal of 2026-12-25 (<a class="id-ref" href="../decision-history/walter-worker-swarm-decision-history.html#ARD-K">ARD-K</a>), not yet confirmed</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+<tr>
+<td id="QUES-H"><a id="ques-h"></a><a class="id-ref" href="#QUES-H">QUES-H</a></td>
+<td>Is a terminal version of the Live page built?</td>
+<td>Only a mock exists, <code>../raw/mockups/2026-12-25-terminal-live-mock.txt</code>. The comparison recommends no full terminal version and a thin tmux layer instead (a waiting count in the status bar, a pop-up list that jumps to a pane)</td>
+<td>Owner</td>
+<td>no</td>
+</tr>
+</tbody></table></div>
+<p><a class="id-ref" href="#QUES-A">QUES-A</a> to <a class="id-ref" href="#QUES-G">QUES-G</a> each have a brief in the feature&#x27;s map in the tracker (cicidi/agent-job-tracker#103 to #109), where it is talked through; <a class="id-ref" href="#QUES-H">QUES-H</a> and <a class="id-ref" href="#QUES-I">QUES-I</a> have none yet. None blocks the first version, because each has a default that can be changed later.</p>
+<h3 id="reversibility">Reversibility</h3>
+<p>Everything here can be taken out without loss. <code>coworker lead brief</code> and <code>coworker lead reopen</code> read and print. <code>coworker lead start</code> starts Claude Code and changes no file. The skills can be removed. Agent teams are switched on per session by the start command, so not using the command turns them off. Three things are changed outside the repository: the tech-lead folder with its <code>CLAUDE.local.md</code> (delete the folder), three empty-by-default columns in the analytics database under <code>~/.coworker/</code> (they can stay), and the guard line in the owner&#x27;s tmux restore script, whose backup is beside it.</p>
+<h3 id="子问题归属">子问题归属</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>子问题</th>
+<th>归属</th>
+<th>依据</th>
+</tr></thead><tbody>
+<tr>
+<td>Can a teammate work in another folder?</td>
+<td>AI 查</td>
+<td>No: <code>../raw/research/2026-12-25-agent-teams-field-test.md</code>, run 3</td>
+</tr>
+<tr>
+<td>Can a resumed lead reach teammates that survived?</td>
+<td>AI 查</td>
+<td>No: same file, run 1</td>
+</tr>
+<tr>
+<td>Why was the task list missing?</td>
+<td>AI 查</td>
+<td>&lt;https://code.claude.com/docs/en/tools-reference.md#task-tool-availability&gt;</td>
+</tr>
+<tr>
+<td>Do teammates load <code>CLAUDE.local.md</code>?</td>
+<td>AI 查</td>
+<td>Yes: same file, run 3</td>
+</tr>
+<tr>
+<td>Does a session-start hook see a teammate&#x27;s team and name?</td>
+<td>AI 查</td>
+<td>UNKNOWN; the design reads them from the transcript instead</td>
+</tr>
+<tr>
+<td>Behavior in WezTerm and in iTerm2 on macOS</td>
+<td>AI 查完人决定</td>
+<td>UNKNOWN: not tested</td>
+</tr>
+<tr>
+<td>What happens to teammates when the lead&#x27;s terminal window is closed</td>
+<td>AI 查</td>
+<td>UNKNOWN: only a forced kill was tested</td>
+</tr>
+<tr>
+<td>How many sessions at once, and the token cost</td>
+<td>人决定</td>
+<td>UNKNOWN: no measurement; the official page advises three to five teammates</td>
+</tr>
+<tr>
+<td>Whether a message from the tech lead is held for approval by the receiving session</td>
+<td>AI 查</td>
+<td>Delivered in run 3. The rule is on the official page: delivered, held or refused, by the receiver&#x27;s <code>crossSessionInbound</code> setting or else by both sessions&#x27; permission modes (&lt;https://code.claude.com/docs/en/cross-session-messaging.md&gt;); see <a class="id-ref" href="#DSGN-E">DSGN-E</a></td>
+</tr>
+<tr>
+<td>Split and placement, window, folder, task source, recovery, page, verification, terminal version</td>
+<td>人决定</td>
+<td><a class="id-ref" href="#QUES-A">QUES-A</a> to <a class="id-ref" href="#QUES-I">QUES-I</a></td>
+</tr>
+</tbody></table></div>
+<h3 id="glossary">Glossary</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Term</th>
+<th>Meaning</th>
+</tr></thead><tbody>
+<tr>
+<td>Agent team</td>
+<td>An experimental Claude Code feature: one session starts others, messages them and shares a task list with them</td>
+</tr>
+<tr>
+<td>Analytics database</td>
+<td>The SQLite file <code>~/.coworker/analytics/analytics.db</code> in which walter-worker keeps one row per session, with its messages and tool calls</td>
+</tr>
+<tr>
+<td>Brief</td>
+<td>What <code>coworker lead brief</code> prints: projects, checkouts, features and sessions</td>
+</tr>
+<tr>
+<td>Checkout</td>
+<td>One folder holding a working copy of a repository on one branch; git calls an extra one a worktree. One checkout holds one feature</td>
+</tr>
+<tr>
+<td>Feature</td>
+<td>A named piece of work in walter-worker, with its own spec documents</td>
+</tr>
+<tr>
+<td>Handoff</td>
+<td>A few lines a session writes before it stops: what it did, what is left, what it learned</td>
+</tr>
+<tr>
+<td>Hook</td>
+<td>A script Claude Code runs at a fixed moment, such as when a session starts or a reply ends</td>
+</tr>
+<tr>
+<td>Importer</td>
+<td>The part of walter-worker that reads each session&#x27;s transcript into the analytics database</td>
+</tr>
+<tr>
+<td>Lead</td>
+<td>The session that starts a team. &quot;Worktree lead&quot; is the lead of a checkout&#x27;s team</td>
+</tr>
+<tr>
+<td>Live page</td>
+<td>The dashboard page that shows the sessions running now, one card each</td>
+</tr>
+<tr>
+<td>Pane</td>
+<td>One terminal inside a tmux window</td>
+</tr>
+<tr>
+<td>Project catalog</td>
+<td>walter-worker&#x27;s list of the owner&#x27;s projects and their folders</td>
+</tr>
+<tr>
+<td>Roster</td>
+<td>The record of which session belonged to which checkout, feature and team</td>
+</tr>
+<tr>
+<td>Skill</td>
+<td>A file of instructions Claude Code loads when a task fits its description</td>
+</tr>
+<tr>
+<td>Teammate</td>
+<td>A session started by a lead as a member of its team</td>
+</tr>
+<tr>
+<td>Teammate mode</td>
+<td>The Claude Code option that says where teammates run: <code>auto</code>, <code>tmux</code> or <code>in-process</code></td>
+</tr>
+<tr>
+<td>Tech lead</td>
+<td>A session that knows all projects and instructs other sessions; it leads no team</td>
+</tr>
+<tr>
+<td>tmux</td>
+<td>A program that keeps several terminals in one window and keeps them running when the window closes</td>
+</tr>
+<tr>
+<td>Tracker</td>
+<td>The place where the owner&#x27;s tickets and progress notes are kept: issues of a private GitHub repository</td>
+</tr>
+<tr>
+<td>Transcript</td>
+<td>The file in which Claude Code records one session&#x27;s conversation</td>
+</tr>
+</tbody></table></div>
+<h3 id="change-log">Change Log</h3>
+<div class="table-wrap"><table><thead><tr>
+<th>Version</th>
+<th>Date</th>
+<th>Description</th>
+</tr></thead><tbody>
+<tr>
+<td>0.1</td>
+<td>2026-12-25</td>
+<td>First draft: <a class="id-ref" href="#DSGN-A">DSGN-A</a> to <a class="id-ref" href="#DSGN-L">DSGN-L</a>, <a class="id-ref" href="#QUES-A">QUES-A</a> to <a class="id-ref" href="#QUES-H">QUES-H</a></td>
+</tr>
+<tr>
+<td>0.3</td>
+<td>2026-12-25</td>
+<td>After the spec review <code>../raw/review/2026-12-25-spec-review-walter-worker-swarm-gaps.md</code>: permissions, limits of the brief and of reopening, the folder&#x27;s <code>CLAUDE.local.md</code> and no catalog entry, card order back to ARD-CT, sources, glossary, <a class="id-ref" href="#QUES-I">QUES-I</a></td>
+</tr>
+<tr>
+<td>0.2</td>
+<td>2026-12-25</td>
+<td>As built: <code>closed_at</code> as last activity, the wider fetch of the search, <code>coworker lead folder</code> and the README, the facts command carries the peers, two additions to the Live page, the mock for <a class="id-ref" href="#QUES-H">QUES-H</a></td>
+</tr>
+</tbody></table></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Previous and next"><a class="prev" href="../decision-history/walter-worker-swarm-decision-history.html"><span class="label">Previous</span>walter-worker Swarm — Decision History</a><a class="next" href="../impl-plan/walter-worker-swarm-impl-plan.html"><span class="label">Next</span>walter-worker Swarm — Implementation Plan</a></nav>
+  </main>
+</div>
+<footer class="foot"><div class="foot-inner">Assembled from committed <code>.md</code>. The Markdown is authoritative; this page is a reading view.</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>if(window.mermaid){mermaid.initialize({startOnLoad:false});}</script>
+<script src="../../assets/app.js"></script>
+</body>
+</html>
