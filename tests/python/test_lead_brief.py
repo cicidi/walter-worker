@@ -35,6 +35,26 @@ def machine(tmp_path):
     return {"catalog": catalog, "app": app, "lib": lib, "second": second, "root": tmp_path}
 
 
+@pytest.fixture(autouse=True)
+def tracker(tmp_path, monkeypatch):
+    """The tracker's handoffs by feature, instead of GitHub: no test asks the real one."""
+    from coworker import handoff
+
+    kept: dict[str, list] = {}
+    monkeypatch.setenv("HOME", str(tmp_path / "home"))
+
+    def gh(*args, **_):
+        if args[:2] == ("issue", "list"):
+            return json.dumps([{"number": 7, "title": "[map]", "labels": [{"name": "wayfinder:map"}]}])
+        assert args[:2] == ("issue", "view"), f"the brief only reads: {args}"
+        return json.dumps({"comments": kept.get("search", [])})
+
+    monkeypatch.setattr(handoff, "_gh", gh)
+    monkeypatch.setattr("coworker.tracker._gh", gh)
+    monkeypatch.setattr(handoff, "load_feature", lambda name: None)
+    return kept
+
+
 @pytest.fixture
 def db():
     from coworker.analytics.db import SCHEMA
@@ -189,3 +209,46 @@ def test_in_a_folder_of_no_project_only_the_names_are_printed(machine, run, tmp_
     assert out.exit_code == 0 and "- app\n- lib\n" in out.output
     assert "in app" not in out.output and "in lib" not in out.output and str(machine["lib"]) not in out.output
     assert json.loads(run(tmp_path, "--json").output) == {"projects": ["app", "lib"]}
+
+
+def _handoff(at, text, task=""):
+    return {"body": f"## Handoff — 2026-12-25 — feat/search @ search{task}\n- 本次做了: {text}\n- 下一步: next after {text}",
+            "createdAt": at, "url": f"https://x/{at}"}
+
+
+def test_the_brief_shows_the_handoff_that_show_gives(machine, db, tracker):
+    """TST-AC: the newer of the two places with the other's date, a task's handoff beside it, and nothing changed."""
+    from coworker import handoff, lead
+
+    second = machine["second"]
+    with open(second / "CLAUDE.local.md", "a") as f:
+        f.write("\ntracker: github:me/tracker\n")
+    tracker["search"] = [_handoff("2026-12-24T09:00:00Z", "ranking"), _handoff("2026-12-24T10:00:00Z", "paging", " — IMPL-K")]
+    data = lead.brief(db, machine["catalog"], [], "app", now=NOW)
+    assert not (second / "docs/state/handoff.md").exists(), "the brief changes nothing"
+    found = {Path(c["path"]).name: c for c in data["project"]["checkouts"]}
+    assert found["app"]["handoff"] is None
+    kept = found["search"]["handoff"]
+    assert kept["at"] == "2026-12-24T09:00:00Z" and "ranking" in kept["body"] and kept["tasks"][0]["task"] == "IMPL-K"
+    text = lead.render(data)
+    assert "  - handoff of 2026-12-24T09:00:00Z, next: next after ranking" in text
+    assert "The diary has no handoff" in text and "IMPL-K" in text and "after paging" not in text
+    shown = handoff.show("search", str(second))
+    assert kept["body"] in shown and kept["remark"] in shown
+
+    tracker["search"].append(_handoff("2026-12-24T12:00:00Z", "a newer one"))
+    text = lead.render(lead.brief(db, machine["catalog"], [], "app", now=NOW))
+    assert "next after a newer one" in text and "the diary's newest is of 2026-12-24T09:00:00Z" in text
+
+
+def test_a_brief_whose_tracker_is_silent_says_so(machine, db, monkeypatch):
+    from coworker import handoff, lead
+
+    def silent(*_, **__):
+        raise RuntimeError("no network")
+
+    monkeypatch.setattr(handoff, "_gh", silent)
+    with open(machine["second"] / "CLAUDE.local.md", "a") as f:
+        f.write("\ntracker: github:me/tracker\n")
+    text = lead.render(lead.brief(db, machine["catalog"], [], "app", now=NOW))
+    assert "  - handoff: No handoff was read. The tracker could not be reached." in text

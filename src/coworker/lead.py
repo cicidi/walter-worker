@@ -27,6 +27,7 @@ TRACKER_LINE = re.compile(r"^Tracker issue:\s*(\S+)", re.M)
 SWITCHES = {"CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1", "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"}
 NEEDED = ("prd", "design", "impl-plan", "test-plan")  # the documents a lead cuts its tasks and checks from
 OPEN_QUESTIONS = re.compile(r"^#{1,6} +(?:\d+\.? +)?\**Open Questions[\s*]*$", re.I)
+NEXT = re.compile(r"(?m)^- (?:下一步|next)[^:：\n]*[:：](.*(?:\n(?!- |<!--|## ).*)*)", re.I)  # of a handoff
 LAYOUT_HOOK = (
     "tmux set-hook -g after-split-window "
     "'run-shell -b \"sleep 2; tmux select-layout main-vertical\"'; "
@@ -144,6 +145,8 @@ def _place(cwd: str, places: list[tuple[str, str, str]]) -> tuple[str, str]:
 def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict], name: str,
           days: int | None = DAYS, now: datetime | None = None) -> dict:
     """The brief of the project `name` as data. `catalog` is name and local_path per project; `live` the Live page's sessions."""
+    from . import handoff
+
     now = now or datetime.now(timezone.utc)
     project, places = {}, []
     for entry in catalog:
@@ -158,6 +161,8 @@ def brief(conn: sqlite3.Connection, catalog: list[dict], live: list[dict], name:
         for one in found:
             one.update(feature_of(one["path"]), todos=open_todos(one["path"]), sessions=0, running=0)
             places.append((one["path"], entry["name"], one["path"]))
+        for one, kept in zip(found, handoff.newest([(c["feature"], c["path"]) for c in found])):
+            one["handoff"] = kept
         project = {"name": name, "path": path, "remark": remark, "checkouts": found}
     running = {s["id"]: s for s in live if s.get("state") != "ended"}
     by_path = {c["path"]: c for c in project["checkouts"]}
@@ -210,6 +215,19 @@ def _session_row(s: dict, at: str) -> str:
             f"{_cell(where, 30)} | {s['tmux']} | {team} | {s['id'][:8]} |")
 
 
+def _handoff_lines(kept: dict) -> list[str]:
+    """A checkout's handoff in the Markdown brief: its time and what comes next; the text is in --json and `handoff show`."""
+    if kept["body"]:
+        found = NEXT.search(kept["body"])
+        then = re.sub(r"\n\s*- ", "; ", found[1]).strip(" ;") if found else ""
+        lines = [f"  - handoff of {kept['at']}, next: {_cell(then or '(not said)', 150)}"]
+        lines += [f"    - {kept['remark']}"] if kept["remark"] else []
+    else:
+        lines = [f"  - handoff: {kept['remark'] or 'none about the feature itself'}"]
+    tasks = list(dict.fromkeys(t["task"] for t in kept["tasks"]))
+    return lines + ([f"    - later ones about single tasks: {', '.join(tasks)}"] if tasks else [])
+
+
 def render(data: dict) -> str:
     """The brief as Markdown: running sessions, then the checkouts, then the recent sessions."""
     window = f"the last {data['days']} days" if data["days"] is not None else "all time"
@@ -227,6 +245,7 @@ def render(data: dict) -> str:
         feature = f"feature {c['feature']}" + (f" ({c['tracker_issue']})" if c["tracker_issue"] else "") if c["feature"] else "no feature"
         counts = f"{c['sessions']} session{'s' * (c['sessions'] != 1)}, {c['running']} running" if c["sessions"] else "no session"
         out.append(f"- `{c['path']}` · branch {c['branch'] or '(none)'}{' · locked' if c['locked'] else ''} · {feature} · {counts}")
+        out += _handoff_lines(c["handoff"]) if c["handoff"] else []
         out += [f"  - open: {_cell(line, 150)}" for line in c["todos"][:TODO_LINES]]
         if len(c["todos"]) > TODO_LINES:
             out.append(f"  - and {len(c['todos']) - TODO_LINES} more in {c['path']}/docs/state/todo.md")
