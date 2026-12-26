@@ -1,6 +1,6 @@
 import { spawn } from "child_process"
-import { mkdtempSync, writeFileSync } from "fs"
-import { tmpdir } from "os"
+import { accessSync, constants, mkdtempSync, writeFileSync } from "fs"
+import { homedir, tmpdir } from "os"
 import { basename, join } from "path"
 
 // The session summary, as on-session-end.sh runs it for Claude Code: memory
@@ -16,7 +16,20 @@ import { basename, join } from "path"
 // `opencode export`, once this process has let go.
 const RUN =
   '"$1" export "$2" > "$3/transcript.json" 2>/dev/null && ' +
-  'coworker memory capture < "$3/payload.json"; coworker memory close; rm -rf "$3"'
+  '"$4" memory capture < "$3/payload.json"; "$4" memory close; rm -rf "$3"'
+
+// The coworker built in ~/.coworker/bin, the one the Claude Code hooks call
+// (common.sh). Another program named coworker on the PATH is never run.
+// Null until the build exists; the plugin then runs no coworker command.
+export function coworkerBin(): string | null {
+  const bin = join(homedir(), ".coworker", "bin", "coworker")
+  try {
+    accessSync(bin, constants.X_OK)
+    return bin
+  } catch {
+    return null
+  }
+}
 
 // process.execPath is the opencode binary that wrote the session; under a
 // plain runtime (bun in tests, a source checkout) fall back to PATH.
@@ -25,6 +38,8 @@ function opencodeBin(): string {
 }
 
 export function summarise(sessionID: string, cwd: string): void {
+  const coworker = coworkerBin()
+  if (!coworker) return
   const dir = mkdtempSync(join(tmpdir(), "coworker-session-end."))
   const payload = {
     session_id: sessionID,
@@ -33,7 +48,7 @@ export function summarise(sessionID: string, cwd: string): void {
     hook_event_name: "SessionEnd",
   }
   writeFileSync(join(dir, "payload.json"), JSON.stringify(payload))
-  spawn("sh", ["-c", RUN, "sh", opencodeBin(), sessionID, dir], {
+  spawn("sh", ["-c", RUN, "sh", opencodeBin(), sessionID, dir, coworker], {
     detached: true,
     stdio: "ignore",
   }).unref()

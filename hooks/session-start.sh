@@ -6,7 +6,8 @@
 #    below, and no other hook, runs against a half-built tool. Its output is empty
 #    or one JSON line whose "message" is for the user.
 # 2. With no coworker at all (no uv, or the first build failed), the hook shows that
-#    message and does nothing else.
+#    message and does nothing else. A session that is not fresh has no such message;
+#    the hook then says that coworker is not built.
 # 3. The old-install check (DSGN-H) goes at the call point marked below.
 # 4. on-session-start.sh does the rest: plugin options and the first-session message
 #    (coworker options sync), the feature, the tracker message, handoff and notes.
@@ -18,10 +19,17 @@ raw=$(cat)
 
 installed=$(printf '%s' "$raw" | sh "$root/setup/coworker-installer.sh" plugin 2>/dev/null)
 
-CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=$(command -v coworker 2>/dev/null)
+# Only the coworker the plugin built is called, never one on the PATH (as common.sh).
+CW="$HOME/.coworker/bin/coworker"; [[ -x "$CW" ]] || CW=
 if [[ -z "$CW" ]]; then
   # The message is copied as it stands, still a JSON string, so no Python is needed.
   message=$(printf '%s' "$installed" | sed -E -n 's/.*"message": *("([^"\\]|\\.)*").*/\1/p')
+  source=$(printf '%s' "$raw" | tr -d '\n' | sed -n 's/.*"source"[[:space:]]*:[[:space:]]*"\([a-z]*\)".*/\1/p')
+  if [[ -z "$message" && "$source" != startup ]]; then
+    # A resumed, cleared or compacted session: the installer did not run, so every
+    # hook does nothing. The user is told.
+    message='"walter-worker: coworker is not built on this machine, so its hooks do nothing. Start a new session to build it."'
+  fi
   [[ -n "$message" ]] && printf '{"systemMessage": %s}\n' "$message"
   exit 0
 fi
@@ -53,8 +61,8 @@ try:
     message = json.loads(os.environ["FINDING"])["message"]
 except (ValueError, KeyError, TypeError):
     message = ("walter-worker: the old install (setup/install.sh) is still on this machine, so the "
-               "plugin hooks are off. Remove it with: bash " + os.environ["ROOT"] + "/setup/uninstall.sh "
-               "(without --restore-pristine), then start a new session.")
+               "plugin hooks are off. Remove it with: bash " + os.environ["ROOT"] + "/setup/uninstall.sh"
+               ", then start a new session.")
 try:
     built = json.loads(os.environ["INSTALLED"] or "{}")
 except ValueError:
