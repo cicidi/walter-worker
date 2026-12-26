@@ -261,7 +261,7 @@ Verify: TST-AG passes, and TST-I passes again.
 
 ## IMPL-R — Reaching an old teammate
 
-Status: in progress
+Status: done 2026-12-26, commits `27868932`, `0da6bd21`, `9e246e2e`, `8147ba4f`, `bdb884ec`, `255dea27`, `e8c9f811`, `29f18662`
 
 The brief's `--json` carries the pane id of each session that runs in tmux. `coworker lead tell <session> "<text>"` types one line into that session's pane, by the pane's id, and presses Enter, only when the pane shows an empty prompt line; it sends nothing and says why when the pane shows a question or a permission prompt, or when the session has no pane. `coworker lead reopen`, given a name that several sessions carry, takes the sessions of the checkout it is run in first (design DSGN-K, DSGN-F, DSGN-O).
 
