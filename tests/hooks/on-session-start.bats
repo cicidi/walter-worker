@@ -697,6 +697,14 @@ _without_tmux() {  # a PATH of links to every program but tmux
   [[ "$(_system)" == *"tmux is missing"* ]]
 }
 
+@test "a fresh session with a tmux that is too old names its version" {
+  _set_up
+  printf '#!/bin/sh\necho "tmux 3.1c"\n' > "$TEST_TMP/bin/tmux"
+  _run_hook "$PROJ"
+  [ "$status" -eq 0 ]
+  [[ "$(_system)" == "walter-worker: tmux 3.1c is older than 3.2. "*"coworker setup" ]]
+}
+
 @test "a machine where setup never ran is told so, and gets no tmux files" {
   _set_up
   rm -r "$HOME/.coworker/setup.json" "$HOME/.coworker/tmux"

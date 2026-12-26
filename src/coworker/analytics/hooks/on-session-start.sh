@@ -127,13 +127,9 @@ def terminal():
     if not shutil.which("tmux"):
         wrong = "tmux is missing"
     else:
-        try:
-            from coworker import setup_steps
-            version = setup_steps.tmux_version()
-            if version and not setup_steps.new_enough(version):
-                wrong = "tmux {} is older than {}.{}".format(version, *setup_steps.TMUX_NEEDED)
-        except ImportError:  # the system Python can lack click
-            pass
+        version = tmux_block.tmux_version()
+        if version and not tmux_block.new_enough(version):
+            wrong = "tmux {} is older than {}.{}".format(version, *tmux_block.TMUX_NEEDED)
     if wrong:
         told.parent.mkdir(parents=True, exist_ok=True)
         told.write_text(today)

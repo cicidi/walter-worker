@@ -3,12 +3,9 @@ import http.server
 import json
 import os
 import sqlite3
-import subprocess
-import sys
 import threading
 import time
 from datetime import datetime, timezone
-from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
@@ -253,23 +250,6 @@ def test_tmux_that_does_not_answer_is_a_failure_and_no_error(tmp_path, monkeypat
     monkeypatch.setattr(tmux_block, "server_runs", hangs)
     ok, detail = cc.check_tmux(tmp_path)
     assert not ok and "timed out" in detail
-
-
-def test_a_session_start_names_a_tmux_that_is_too_old(tmp_path):
-    """TST-BF. Here and not in on-session-start.bats: the version is read with click installed."""
-    home, programs = tmp_path / "home", tmp_path / "bin"
-    _write(home / ".coworker" / "setup.json", "{}")
-    for path, text in ((home / ".coworker" / "bin" / "python", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n'),
-                       (programs / "tmux", '#!/bin/sh\necho "tmux 3.1c"\n')):
-        _write(path, text).chmod(0o755)
-    hook = Path(cc.__file__).parent / "analytics" / "hooks" / "on-session-start.sh"
-    env = {k: v for k, v in os.environ.items() if k != "TMUX"}
-    done = subprocess.run(
-        ["bash", str(hook)], input=json.dumps({"session_id": "s", "cwd": str(tmp_path), "source": "startup"}),
-        env=env | {"HOME": str(home), "PATH": f"{programs}{os.pathsep}{os.environ['PATH']}",
-                   "PYTHONPATH": str(Path(cc.__file__).parents[1])},
-        cwd=tmp_path, capture_output=True, text=True, timeout=60, check=True)
-    assert "tmux 3.1c is older than 3.2" in json.loads(done.stdout)["systemMessage"]
 
 
 @pytest.fixture
