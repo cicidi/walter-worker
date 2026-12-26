@@ -23,6 +23,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shlex
 import shutil
 import sys
 from dataclasses import dataclass, field
@@ -31,7 +32,7 @@ from pathlib import Path
 from . import migrate, service, tmux_block
 from .config import read_project_catalog
 from .installer import NAMES
-from .features.worktree import checkouts
+from .features.worktree import _git, checkouts
 from .models import ProjectCatalog
 
 PLUGINS = ("walter-worker", "the-super-lab", "mattpocock-skills", "the-super-lab-personal")
@@ -42,13 +43,11 @@ QDRANT_UNIT = "coworker-qdrant.service"
 
 #: Every marked block coworker writes into a CLAUDE.local.md: the feature block
 #: (FEATURE, or an older WW-FEATURE or INITIATIVE), STATIC, the standing rules, the memory snapshot and
-#: the wrong-history snapshot. A block counts only with its own END marker; the
+#: the wrong-history snapshot. A block counts only with its own END marker and no
+#: second START before it: the text after a START left open may be the user's. The
 #: blank lines after END go with it.
-_BLOCK = re.compile(
-    r"<!-- ((?:WW-FEATURE|FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY)"
-    r" START -->.*?<!-- \1 END -->\n*",
-    re.DOTALL,
-)
+_START = r"<!-- ((?:WW-FEATURE|FEATURE|INITIATIVE|MEMORY):[^\n]+?|COWORKER:STATIC|COWORKER:RULES|WRONG-HISTORY) START -->"
+_BLOCK = re.compile(_START + r"(?:(?!<!-- \1 START -->).)*?<!-- \1 END -->(?:\r?\n)*", re.DOTALL)
 
 
 class PurgeError(Exception):
@@ -60,12 +59,30 @@ class PurgeError(Exception):
 def installed_plugins(home: Path) -> list[str]:
     """Keys (name@marketplace) of walter-worker plugins in installed_plugins.json."""
     config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or home / ".claude")
+    path = config / "plugins" / "installed_plugins.json"
+    plugins = _claude_json(path).get("plugins") or {}
+    if not isinstance(plugins, dict):
+        raise _unreadable(path, "`plugins` is no mapping")
+    return sorted(k for k in plugins if k.split("@")[0] in PLUGINS)
+
+
+def _unreadable(path: Path, problem: str) -> PurgeError:
+    return PurgeError(f"Cannot read {path}: {problem}. It says whether walter-worker is still in use. Fix it and run "
+                      "purge again. Nothing was deleted.")
+
+
+def _claude_json(path: Path) -> dict:
+    """A JSON file of Claude Code; {} when there is none. One that cannot be read may say we are in use: refuse."""
     try:
-        data = json.loads((config / "plugins" / "installed_plugins.json").read_text())
-        keys = list(data.get("plugins", {}))
-    except (OSError, ValueError, AttributeError):
-        return []
-    return sorted(k for k in keys if k.split("@")[0] in PLUGINS)
+        data = json.loads(path.read_text(encoding="utf-8-sig"))
+        if isinstance(data, dict):
+            return data
+        problem = "it is no JSON object"
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        problem = str(exc)
+    raise _unreadable(path, problem)
 
 
 def script_installed(home: Path) -> bool:
@@ -90,9 +107,13 @@ def blockers(home: Path) -> list[str]:
     # First, because it also puts back the status line from before; after `statusline off` it does not.
     cmds = ["coworker setup --remove"] if tmux_block.block_there(home) else []
     # Purge deletes the command that status line runs.
-    settings = migrate._read_json(migrate.settings_path(home))
+    path = migrate.settings_path(home)
+    settings = _claude_json(path)
     if migrate.draws_status_line(settings):
         cmds.append("coworker statusline off")
+    # The hooks of the install before the plugins: every session would call files that are gone.
+    if any(migrate.is_old_hook(h.get("command")) for _, _, h in migrate.hook_entries(settings)):
+        cmds.append(f"{shlex.quote(sys.executable)} -m coworker.migrate strip-hooks {shlex.quote(str(path))}")
     if "walter-worker" in names.values():
         # --prune also removes the-super-lab and mattpocock-skills, installed as its
         # dependencies; were one installed on its own, the next purge names it.
@@ -108,8 +129,12 @@ def blockers(home: Path) -> list[str]:
 
 def strip_blocks(text: str) -> tuple[str, list[str]]:
     """The text without coworker's blocks, and the names of the blocks taken out."""
-    names = [m.group(1) for m in _BLOCK.finditer(text)]
-    return _BLOCK.sub("", text), names
+    names: list[str] = []
+
+    def out(block: re.Match) -> str:
+        names.append(block.group(1))
+        return ""
+    return _BLOCK.sub(out, text), names
 
 
 def local_link(home: Path, name: str = "coworker") -> Path | None:
@@ -140,23 +165,42 @@ def _catalog(home: Path) -> ProjectCatalog:
     return catalog
 
 
-def local_md_blocks(home: Path) -> list[tuple[Path, list[str]]]:
-    """Each CLAUDE.local.md of a catalogued project (and its worktrees) that holds blocks."""
+def _read_md(path: Path) -> str:
+    """The text; bytes that are no UTF-8 come back as they were from _bytes()."""
+    return path.read_bytes().decode("utf-8", "surrogateescape")
+
+
+def _bytes(text: str) -> bytes:
+    return text.encode("utf-8", "surrogateescape")
+
+
+def local_md_blocks(home: Path) -> tuple[list[tuple[Path, list[str]]], list[str]]:
+    """Each CLAUDE.local.md of a catalogued project (and its worktrees) that holds blocks, and what stays behind."""
     found: list[tuple[Path, list[str]]] = []
+    stays: list[str] = []
     seen: set[Path] = set()
     for project in _catalog(home).projects:
-        for folder in checkouts(Path(project.local_path).expanduser()):
+        root = Path(project.local_path).expanduser()
+        if (root / ".git").exists() and _git(root, "worktree", "list").returncode:
+            stays.append(f"git cannot read {root}, so its worktrees were not looked at")
+        for folder in checkouts(root) or [root]:
+            if not folder.is_dir():
+                stays.append(f"{folder} is not there. If it is on a disk that is not mounted, walter-worker's "
+                             "blocks stay in it")
             f = folder / "CLAUDE.local.md"
             if f in seen or not f.is_file():
                 continue
             seen.add(f)
             try:
-                names = strip_blocks(f.read_bytes().decode("utf-8"))[1]
-            except (OSError, UnicodeDecodeError):
-                continue
+                text, names = strip_blocks(_read_md(f))
+            except OSError as exc:
+                raise PurgeError(f"Cannot read {f}: {exc.strerror}. Its walter-worker blocks would stay, and the file "
+                                 "that says where it is would be gone. Nothing was deleted.") from None
             if names:
                 found.append((f, names))
-    return found
+            stays += [f"{f}: the block {name} has no end marker of its own, so it stays; take it out by hand"
+                      for name in dict.fromkeys(re.findall(_START, text))]
+    return found, stays
 
 
 def size_of(path: Path) -> int:
@@ -202,6 +246,7 @@ class Plan:
     links: list[Path] = field(default_factory=list)   # our links in ~/.local/bin
     services: list[Path] = field(default_factory=list)
     blocks: list[tuple[Path, list[str]]] = field(default_factory=list)
+    stays: list[str] = field(default_factory=list)    # what purge does not reach, a line each
 
     def empty(self) -> bool:
         return not (self.data or self.links or self.services or self.blocks)
@@ -210,8 +255,9 @@ class Plan:
 def plan(home: Path, platform: str | None = None) -> Plan:
     """Everything purge would delete. Reads the catalog, so call it before deleting ~/.coworker."""
     data = home / ".coworker"
+    blocks, stays = local_md_blocks(home)
     p = Plan(data=None, data_real=None, links=local_links(home),
-             services=_services(home, platform), blocks=local_md_blocks(home))
+             services=_services(home, platform), blocks=blocks, stays=stays)
     if data.is_symlink() or data.exists():
         p.data = data
         p.data_real = Path(os.path.realpath(data)) if data.is_symlink() else data
@@ -239,6 +285,8 @@ def describe(p: Plan) -> list[str]:
         out.append(f"  {f}   {human(size_of(f))}   (service; it is stopped first)")
     for f, names in p.blocks:
         out.append(f"  walter-worker blocks in {f}: {', '.join(names)}   (the rest of the file stays)")
+    if p.stays:
+        out += ["", "Not reached:"] + [f"  {line}" for line in p.stays]
     return out
 
 
@@ -260,11 +308,10 @@ def execute(p: Plan, home: Path, platform: str | None = None) -> list[str]:
                     problems.append(f"{f}: {exc}")
     for f, _ in p.blocks:
         try:
-            raw = f.read_bytes()
-            stripped, names = strip_blocks(raw.decode("utf-8"))
+            stripped, names = strip_blocks(_read_md(f))
             if names:
-                f.write_bytes(stripped.encode("utf-8"))
-        except (OSError, UnicodeDecodeError) as exc:
+                f.write_bytes(_bytes(stripped))
+        except OSError as exc:
             problems.append(f"{f}: {exc}")
     for link in p.links:
         if local_link(home, link.name) != link:   # changed since the plan was shown: no longer ours
@@ -300,4 +347,11 @@ def closing_notes(home: Path, platform: str | None = None) -> list[str]:
     if unit.is_file():
         out.append(f"The hand-made Qdrant service {unit} is still there. Remove it with: "
                    f"systemctl --user disable --now coworker-qdrant && rm {unit}")
+    try:
+        old = service.handmade(home, platform)
+    except service.ServiceError:  # neither Linux nor macOS: walter-worker has no services there
+        old = []
+    if old:
+        out.append("Made by hand and still there, for you to remove, because they call the coworker that is gone: "
+                   + "; ".join(old))
     return out
