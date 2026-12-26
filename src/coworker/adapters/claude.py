@@ -347,9 +347,10 @@ def sync(config: CoworkerConfig, project_dir: Path | None = None) -> list[str]:
             continue
         skill_path = Path(skill.path)
         if not skill_path.is_absolute():
-            base = project_dir or (Path.home() / ".coworker")
+            central = Path.home() / ".coworker"
+            base = skill.base or project_dir or central
             skill_path = base / skill.path
-            if not project_dir and _refresh_bundled_copy(skill.name, skill_path):
+            if base == central and _refresh_bundled_copy(skill.name, skill_path):
                 actions.append(
                     f"  refreshed '{skill.name}' from {BUNDLED_SKILLS / skill.name}"
                 )

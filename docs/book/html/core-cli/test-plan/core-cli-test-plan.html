@@ -215,10 +215,10 @@
 </tr>
 <tr>
 <td><strong id="TST-AR"><a id="tst-ar"></a><a class="id-ref" href="#TST-AR">TST-AR</a></strong></td>
-<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a>, <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a></td>
-<td>A rejected skill is not approved; <code>restore</code> refuses a folder outside the backups; a skill of the global list is found from a project; every shipped skill meets the schema, and a subcommand that does not exist is found in a skill</td>
-<td><code>tests/python</code>, new</td>
-<td>not run</td>
+<td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a>, <a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a>, <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-S">PRD-S</a>, <a class="id-ref" href="../prd/core-cli-prd-skills.html#PRD-V">PRD-V</a></td>
+<td>A rejected skill is not approved, and the command says why; <code>restore</code> refuses a folder outside the backups; a skill of the global list is found from a project, and one of the project from the global <code>sync</code>; every shipped skill meets the schema, and a subcommand that does not exist is found in a skill</td>
+<td><code>test_pending.py</code> <code>test_a_rejected_skill_is_not_approved_later</code>; <code>test_backup.py</code> <code>test_restore_takes_only_a_folder_under_the_backups</code>; <code>test_claude_adapter.py</code> <code>test_a_skill_is_looked_for_beside_the_file_that_names_it</code>; <code>test_settings.py</code> <code>test_a_tracker_setting_that_nothing_read_is_gone</code>; the rest are <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AD">TST-AD</a>, <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AF">TST-AF</a> and <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AH">TST-AH</a></td>
+<td>pass 2026-12-26</td>
 </tr>
 <tr>
 <td><strong id="TST-AS"><a id="tst-as"></a><a class="id-ref" href="#TST-AS">TST-AS</a></strong></td>
@@ -265,7 +265,7 @@
 </tbody></table></div>
 <p><a class="id-ref" href="core-cli-test-plan-settings.html#TST-W">TST-W</a> to <a class="id-ref" href="core-cli-test-plan-settings.html#TST-AA">TST-AA</a> are in the part <a href="core-cli-test-plan-settings.html">the settings file</a>.</p>
 <p><a class="id-ref" href="core-cli-test-plan-skills.html#TST-AB">TST-AB</a> to <a class="id-ref" href="core-cli-test-plan-skills.html#TST-AM">TST-AM</a> are in the part <a href="core-cli-test-plan-skills.html">the shipped skills</a>.</p>
-<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), approving a rejected item (<a class="id-ref" href="../design/core-cli-design.html#QUES-Q">QUES-Q</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass), a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>), and global skills under <code>sync --project</code> (<a class="id-ref" href="../design/core-cli-design.html#QUES-U">QUES-U</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
+<p>Not covered today: <code>init --global</code> (<a class="id-ref" href="#TST-A">TST-A</a>), an invalid configuration (<a class="id-ref" href="../design/core-cli-design.html#QUES-C">QUES-C</a>), the <code>skill pending</code>, <code>approve</code>, and <code>reject</code> commands at the command level, and <code>status</code> with an active feature beyond a smoke test. Also untested: keys outside <code>extra</code> in the per-tool sections and the unused <code>claude</code> section (<a class="id-ref" href="../design/core-cli-design.html#QUES-P">QUES-P</a>), the <code>--approve-all</code> count with a failing item and the <code>--type</code> filter (<a class="id-ref" href="../design/core-cli-design.html#QUES-R">QUES-R</a>; <code>test_pending.py</code> <code>test_batch_approve</code> covers only items that pass) and a skill folder with a subfolder (<a class="id-ref" href="../design/core-cli-design.html#QUES-J">QUES-J</a>). The open questions are in the <a href="../design/core-cli-design.html#open-questions">design</a>.</p>
 <h3 id="test-execution-order">Test Execution Order</h3>
 <p>Run <code>test_config.py</code> and <code>test_backup.py</code> first, because every command builds on them. Then the adapter suites, then <code>test_init_command.py</code>, <code>test_upgrade_command.py</code>, <code>test_state_update.py</code>, <code>test_pending.py</code>, and finally <code>test_cli.py</code>.</p>
 <h3 id="expected-pass-threshold">Expected Pass Threshold</h3>
@@ -289,7 +289,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-D">PRD-D</a></td>
-<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
+<td><a class="id-ref" href="#TST-D">TST-D</a>, <a class="id-ref" href="#TST-E">TST-E</a>, <a class="id-ref" href="#TST-F">TST-F</a>, <a class="id-ref" href="#TST-P">TST-P</a>, <a class="id-ref" href="#TST-AR">TST-AR</a>, <a class="id-ref" href="#TST-AX">TST-AX</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-E">PRD-E</a></td>
@@ -305,7 +305,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-H">PRD-H</a></td>
-<td><a class="id-ref" href="#TST-J">TST-J</a></td>
+<td><a class="id-ref" href="#TST-J">TST-J</a>, <a class="id-ref" href="#TST-AR">TST-AR</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-I">PRD-I</a></td>
@@ -313,7 +313,7 @@
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-J">PRD-J</a></td>
-<td><a class="id-ref" href="#TST-L">TST-L</a></td>
+<td><a class="id-ref" href="#TST-L">TST-L</a>, <a class="id-ref" href="#TST-AR">TST-AR</a></td>
 </tr>
 <tr>
 <td><a class="id-ref" href="../prd/core-cli-prd.html#PRD-K">PRD-K</a></td>
@@ -479,6 +479,11 @@
 </tr>
 <tr>
 <td>0.20</td>
+<td>2026-12-26</td>
+<td><a class="id-ref" href="#TST-AR">TST-AR</a> names its tests and passes</td>
+</tr>
+<tr>
+<td>0.21</td>
 <td>2026-12-26</td>
 <td><a class="id-ref" href="#TST-AX">TST-AX</a> added (<a class="id-ref" href="../design/core-cli-design.html#QUES-AJ">QUES-AJ</a>)</td>
 </tr>
