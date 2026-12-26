@@ -313,7 +313,8 @@ class Checks:
             hashes = {h for e in mate.of("result", tool="Bash") for h in COMMITTED.findall(e.text)}
             # `git commit -q` prints no id: then the commits made while the command ran.
             quiet = [e.t for e in mate.of("result", tool="Bash") if "git commit" in e.args.get("command", "") and not COMMITTED.search(e.text)]
-            hashes |= {h for h, t in made if any(end - 3 <= t <= end + 1 for end in quiet)}
+            told = {h for m in mates for e in m.of("result", tool="Bash") for h in COMMITTED.findall(e.text)}  # two may commit in one second
+            hashes |= {h for h, t in made if h not in told and any(end - 3 <= t <= end + 1 for end in quiet)}
             files = {f for h in hashes for f in subprocess.run(["git", "-C", at, "show", "--name-only", "--format=", h], capture_output=True, text=True).stdout.split()}
             if not files or not task or task[1] not in TASKS:
                 without.append(mate.name)
