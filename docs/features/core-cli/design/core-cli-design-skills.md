@@ -120,6 +120,6 @@ A shipped skill, the schema and the tests are files under version control. An ap
 | 0.1 | 2026-12-25 | DSGN-L to DSGN-P, written from the code at `07fe388` |
 | 0.2 | 2026-12-26 | DSGN-L: the skill `pr-mode` |
 | 0.3 | 2026-12-26 | DSGN-O, DSGN-P: the rule for names (PRD-AG) |
-| 0.4 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |
-| 0.5 | 2026-12-26 | DSGN-M to DSGN-P: the schema, the checks, `skill new` and approvals, as built by IMPL-S |
+| 0.4 | 2026-12-26 | DSGN-M to DSGN-P: the schema, the checks, `skill new` and approvals, as built by IMPL-S |
+| 0.5 | 2026-12-26 | PRD-V is checked in CI (QUES-AC, walter-worker IMPL-I) |
 | 0.6 | 2026-12-26 | The program is called `ww` (walter-worker PRD-X) |

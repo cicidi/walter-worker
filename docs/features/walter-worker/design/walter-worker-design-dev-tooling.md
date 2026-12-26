@@ -167,6 +167,6 @@ The workflow, the tests and the hook are files under version control. What some 
 | 0.2 | 2026-12-26 | DSGN-E: no job runs on a Mac (ARD-N) |
 | 0.3 | 2026-12-26 | The clauses name the new requirements PRD-W |
 | 0.4 | 2026-12-26 | DSGN-F: a plain run holds no key (QUES-J); DSGN-J: `seed_dashboard.py` refuses the database in use (QUES-D); both built by IMPL-H |
-| 0.5 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
-| 0.6 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |
+| 0.5 | 2026-12-26 | DSGN-I: the versions of skills are checked in every pull request (core-cli IMPL-S) |
+| 0.6 | 2026-12-26 | DSGN-E: the skill check in CI, the fixed shellcheck. DSGN-F: a home folder for each test. DSGN-G: no format check is asked for. DSGN-I: the three defects of the hook are mended. DSGN-J: five scripts left (IMPL-I) |
 | 0.7 | 2026-12-26 | The program is called `ww` |

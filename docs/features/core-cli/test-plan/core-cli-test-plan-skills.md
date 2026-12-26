@@ -59,5 +59,5 @@ Every case with a test must pass. TST-AL counts as not run where it is skipped, 
 | 0.1 | 2026-12-25 | TST-AB to TST-AM |
 | 0.2 | 2026-12-26 | Traceability of PRD-AF |
 | 0.3 | 2026-12-26 | TST-AJ has a test and passes |
-| 0.4 | 2026-12-26 | TST-AH passes: CI makes the check (walter-worker IMPL-I) |
-| 0.5 | 2026-12-26 | TST-AD, TST-AF and TST-AH have tests and pass (IMPL-S); TST-AI, TST-AL follow the new code |
+| 0.4 | 2026-12-26 | TST-AD, TST-AF and TST-AH have tests and pass (IMPL-S); TST-AI, TST-AL follow the new code |
+| 0.5 | 2026-12-26 | TST-AH passes: CI makes the check (walter-worker IMPL-I) |

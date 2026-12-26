@@ -268,6 +268,6 @@ Files backed up before a change can be restored with `ww restore <label>`: `init
 | 0.21 | 2026-12-26 | DSGN-E, QUES-S: `project sync` leaves a file without the END marker alone (feature-system IMPL-S) |
 | 0.22 | 2026-12-26 | DSGN-E: what counts as wrong, a file that is no YAML, purge and the hooks; DSGN-F: the rule for names (PRD-AG); QUES-W and QUES-AE are built |
 | 0.23 | 2026-12-26 | From the backfill of 2026-12-12: DSGN-C and DSGN-H cover PRD-AH to PRD-AK; QUES-E answered; QUES-AJ added |
-| 0.24 | 2026-12-26 | DSGN-C: `sync` copies a differing skill before it replaces it; QUES-AJ answered |
-| 0.25 | 2026-12-26 | DSGN-C, DSGN-F, DSGN-H: skill paths, rejected skills and `restore`, as built by IMPL-S; QUES-D half answered |
+| 0.24 | 2026-12-26 | DSGN-C, DSGN-F, DSGN-H: skill paths, rejected skills and `restore`, as built by IMPL-S; QUES-D half answered |
+| 0.25 | 2026-12-26 | DSGN-C: `sync` copies a differing skill before it replaces it; QUES-AJ answered |
 | 0.26 | 2026-12-26 | OpenCode may run the program under both names (walter-worker PRD-X) |

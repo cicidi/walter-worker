@@ -1617,6 +1617,23 @@ def test_a_switch_names_the_folder_it_left_alone(page, board, tmp_path, monkeypa
     assert notes.read_text() == before
 
 
+def test_the_rules_page_says_what_is_wrong_in_the_file_and_when_an_edit_counts(page, board):
+    go(page, board, "rules", "Rules")
+    expect(page.locator(".findings")).to_contain_text("or already holds the rules")
+    expect(page.locator(".findings")).to_contain_text("edit made in the file by hand")
+    file = board.home / ".coworker" / "rules.yaml"
+    before = file.read_text()
+    file.write_text("rules:\n- {id: short, text: Keep it short, added: 2026-12-05}\n")
+    try:
+        page.reload()
+        expect(page.locator("#main")).to_contain_text("rule 'short'")
+        expect(page.locator("#main")).to_contain_text("`added`")
+        assert [e for e in page.errors if e.startswith("409")]
+        page.errors.clear()  # the refusal was the point
+    finally:
+        file.write_text(before)
+
+
 # ── Insights ─────────────────────────────────────────────────────────────────
 
 def test_the_insights_show_the_recorded_figures(page, board):

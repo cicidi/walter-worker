@@ -83,5 +83,5 @@ Status: done 2026-12-26 (PR #201)
 |---|---|---|
 | 0.1 | 2026-12-25 | IMPL-O to IMPL-Q, a record of shipped work |
 | 0.2 | 2026-12-26 | IMPL-S added |
-| 0.3 | 2026-12-26 | IMPL-T added and done |
-| 0.4 | 2026-12-26 | IMPL-S is done |
+| 0.3 | 2026-12-26 | IMPL-S is done |
+| 0.4 | 2026-12-26 | IMPL-T added and done |

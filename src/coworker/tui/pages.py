@@ -610,8 +610,9 @@ def rules(src: Source, extra: dict) -> list:
     return [Head("Rules", "A short list of standing rules for agents. Each one is on or off."),
             SwitchedOn(sum(1 for r in d["rules"] if r["enabled"]), len(d["rules"])), Note(f"Rules file: {d['path']}"),
             Say(rich("Starting or activating a feature writes the rules that are ", strong("on"), " into that folder's CLAUDE.local.md.")),
-            Say("A switch changed here is written at once into every project folder and worktree that has an active feature. A session that is already open "
-                "keeps its old rules until it is restarted."),
+            Say("A switch changed here is written at once into every project folder and worktree that has an active feature or already holds the rules; "
+                "they stay there when the feature ends, because they hold in every session. An edit made in the file by hand reaches a folder with "
+                "the next switch here or the next activation there. A session that is already open keeps its old rules until it is restarted."),
             *(groups or [Note("No rules yet. Add them to the rules file; each needs an id and a text.")]),
             Note("Keep the list short. A rule belongs here only when it is a real habit, a firm requirement, or a safety measure.")]
 
